@@ -77,10 +77,22 @@ async function newSession(id,env){const token=b64(crypto.getRandomValues(new Uin
 async function settings(DB){const rows=await DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};for(const r of rows.results||[])if(!String(r.key||"").startsWith("dumc_folder_name_override:"))out[r.key]=r.value;return out}
 function originOK(req){const origin=req.headers.get("Origin");return !!origin&&origin===new URL(req.url).origin}
 async function sendVerificationEmail(env,{to,code,type="user-registration",expiresInMinutes=10,expiresAt,reason}){
- const response=await fetch(env.GOOGLE_APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:env.GOOGLE_APPS_SCRIPT_TOKEN,type,to,code,expiresInMinutes,expiresAt,reason})});
+ const apiKey=env.RESEND_API_KEY;
+ if(!apiKey)throw new Error("RESEND_API_KEY is not configured");
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ const suspended=type==="account-suspended";
+ const subject=suspended?"Your DRM Premium account is temporarily suspended":"Your DRM Premium verification code";
+ const expiry=suspended&&expiresAt?new Date(Number(expiresAt)*1000).toUTCString():"";
+ const html=suspended
+  ? `<div style="background:#f5f6f8;padding:32px 16px;font-family:Arial,sans-serif;color:#15171c"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:28px"><h1 style="margin:0 0 20px;color:#111827;font-size:22px">DRM– <span style="color:#2563eb">Premium</span></h1><h2 style="font-size:18px">Account temporarily suspended</h2><p>Your DRM Premium account has been temporarily suspended.</p>${reason?`<p><strong>Reason:</strong> ${escapeHtml(reason)}</p>`:""}${expiry?`<p>Access is expected to be restored after ${escapeHtml(expiry)}.</p>`:""}<p style="color:#667085;font-size:13px">If you believe this is a mistake, contact the site administrator.</p></div></div>`
+  : `<div style="background:#f5f6f8;padding:32px 16px;font-family:Arial,sans-serif;color:#15171c"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:28px"><h1 style="margin:0 0 20px;color:#111827;font-size:22px">DRM– <span style="color:#2563eb">Premium</span></h1><h2 style="font-size:18px">Verify your email</h2><p>Use this verification code to continue. It expires in ${Number(expiresInMinutes)||10} minutes.</p><div style="margin:24px 0;padding:18px;background:#f6f8fc;border:1px solid #dce3ef;border-radius:8px;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px;color:#111827">${escapeHtml(code)}</div><p style="color:#667085;font-size:13px">If you did not request this code, you can ignore this email.</p></div></div>`;
+ const text=suspended
+  ? `DRM– Premium account temporarily suspended.\n${reason?`Reason: ${String(reason).slice(0,500)}\n`:""}${expiry?`Access is expected to be restored after ${expiry}.\n`:""}`
+  : `DRM– Premium verification code: ${String(code||"")}\nThis code expires in ${Number(expiresInMinutes)||10} minutes. If you did not request it, ignore this email.`;
+ const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:"DRM– Premium <verification@drmpremium.bond>",to:[to],subject,html,text})});
  let result={};try{result=await response.json()}catch{}
- if(!response.ok||result.ok!==true)throw new Error("Google Apps Script mailer failed with status "+response.status);
- return {provider:"google-apps-script"};
+ if(!response.ok||!result.id)throw new Error("Resend email API failed with status "+response.status);
+ return {provider:"resend",id:result.id};
 }
 async function handle(req,env){
  const u=new URL(req.url),p=u.pathname.replace(/^\/api\/?/,"").split("/").filter(Boolean),m=req.method;
@@ -99,7 +111,7 @@ async function handle(req,env){
   return json({ok:true},200,isNew?{"set-cookie":VISITOR_COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"}:{});
  }
  if(p[0]==="auth"&&p[1]==="register-otp"&&m==="POST"){
-  if(!env.SESSION_SECRET||!env.OWNER_EMAIL||(!env.GOOGLE_APPS_SCRIPT_URL||!env.GOOGLE_APPS_SCRIPT_TOKEN))return fail("Account registration email service is not configured. Configure the Google Apps Script mailer.",503);
+  if(!env.SESSION_SECRET||!env.OWNER_EMAIL||!env.RESEND_API_KEY)return fail("Account registration email service is not configured. Set RESEND_API_KEY in Cloudflare Pages.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),username=String(d?.username||"").trim(),password=d?.password;
   if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password))return fail("সঠিক ইমেইল, ৩–৩০ অক্ষরের username এবং অন্তত ৮ অক্ষরের password দিন।",400);
   if(email===String(env.OWNER_EMAIL).trim().toLowerCase())return fail("এই ইমেইলটি সংরক্ষিত Owner অ্যাকাউন্টের জন্য নির্ধারিত।",409);
@@ -138,7 +150,7 @@ async function handle(req,env){
  if(p[0]==="auth"&&p[1]==="status"&&m==="GET")return json({configured:await adminsExist(env.DB)});
  if(p[0]==="auth"&&p[1]==="owner-otp"&&m==="POST"){
   if(await adminsExist(env.DB))return fail("Initial setup is already complete.",409);
-  if(!env.OWNER_EMAIL||!env.SESSION_SECRET||(!env.GOOGLE_APPS_SCRIPT_URL||!env.GOOGLE_APPS_SCRIPT_TOKEN))return fail("Owner email verification is not configured. Set OWNER_EMAIL, SESSION_SECRET and the Google Apps Script mailer.",503);
+  if(!env.OWNER_EMAIL||!env.SESSION_SECRET||!env.RESEND_API_KEY)return fail("Owner email verification is not configured. Set OWNER_EMAIL, SESSION_SECRET and RESEND_API_KEY in Cloudflare Pages.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase();
   if(!emailOK(email)||email!==env.OWNER_EMAIL.toLowerCase())return fail("ইমেইলটি Owner-এর নির্ধারিত ইমেইলের সঙ্গে মিলছে না।",403);
   const now=Math.floor(Date.now()/1000),recent=await env.DB.prepare("SELECT created_at FROM owner_setup_otps ORDER BY created_at DESC LIMIT 1").first();
