@@ -87,27 +87,11 @@ if (!Array.isArray(entries) || entries.length === 0) {
   }
 }
 
-const draftPath = "governance/schemas/d1-operational-schema.sql";
-try {
-  const draft = await readFile(path.join(root, draftPath), "utf8");
-  if (!/^--.*DRAFT/im.test(draft) || !/^--.*DESIGN ONLY\. NOT A MIGRATION\. DO NOT EXECUTE\./m.test(draft)) {
-    errors.push(`${draftPath}: design-only safety header is missing`);
-  }
-  if (/^\s*CREATE TABLE\s+IF NOT EXISTS\s+duga_/im.test(draft)) {
-    errors.push(`${draftPath}: do not silently convert design draft to executable migration syntax`);
-  }
-  if (await stat(path.join(root, "migrations/0009_duga_governance_foundation.sql")).then(() => true).catch(() => false)) {
-    errors.push("migrations/0009_duga_governance_foundation.sql exists while Preview migration history has not been reconciled; require explicit review");
-  }
-} catch (error) {
-  errors.push(`${draftPath}: ${error.message}`);
-}
-
 if (errors.length) {
   console.error(`D1 migration inventory validation failed (${errors.length} issue(s)):`);
   for (const error of errors) console.error(`- ${error}`);
   process.exitCode = 1;
 } else {
-  console.log("D1 migration inventory passed: manifest, file coverage, dependency order, duplicate-prefix notes and draft safety are consistent.");
+  console.log("D1 migration inventory passed: manifest, file coverage, dependency order and duplicate-prefix notes are consistent.");
   console.log("No D1 database was contacted and no SQL was executed.");
 }

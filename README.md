@@ -77,19 +77,3 @@ For a brand-new empty database, apply all ten SQL files individually in the orde
 ## Site identity
 
 The public-facing product name is DRM- Premium. The current UI still has a few legacy FRAME labels that will be updated in the public-site redesign.
-
-## Governance foundation (DUGA)
-
-DUGA is being introduced as a separate governance layer. The Git-based governance foundation and CI checks are implemented. The D1 operational schema remains a non-executable draft; an initial Owner-only health probe exists, but the full governance API and Control Center are not implemented. DUGA does not replace the existing Owner/Admin/User authorization or become a runtime dependency of the public website. The read-only API foothold now includes `GET /api/governance/changes` (Owner-only filtered/keyset-paginated list) and `GET /api/governance/changes/:id` (Owner-only detail with bounded reviews, approvals, validation runs and audit events). These endpoints do not mutate governance state; their handler tests use mocked D1 and do not establish Preview readiness.
-
-- [DUGA architecture](docs/DUGA-SPEC.md)
-- [DUGA implementation plan](docs/DUGA-IMPLEMENTATION-PLAN.md)
-- [Repository audit baseline](docs/DUGA-REPOSITORY-BASELINE.md)
-- [System registry](governance/registry/systems.json)
-- [Ownership and roles](governance/ownership/)
-- [Dependency baseline](governance/dependencies/systems.json)
-- [AI onboarding entry point](docs/AI-CONTINUITY/MASTER-ONBOARDING.md)
-
-The D1 schema draft has passed in-memory SQLite regression tests only; it has not been applied to Preview or Production. `GET /api/governance/health` is an authenticated Owner-only read-only D1 connectivity/schema-presence probe. It reports `not_installed`, `partial` or `ready` after checking expected tables, required columns, named indexes (including the unique single-platform-owner index) and required triggers. `ready` means those named structures are present, not exact DDL equivalence, migration-history validation or data integrity. Full D1-backed governance APIs, Control Center UI and executable Deep Cleaner remain unimplemented. Preview migration history and backup must be verified before proposing or applying a migration. Keep Preview and Production databases isolated; do not apply a governance migration to Production without a separately approved change.
-
-The design-only DUGA schema is also checked by `scripts/validate-duga-schema-structure.py`, which validates its table/column inventory, index uniqueness/partial flags, trigger body markers, key foreign keys and selected CHECK constraints in in-memory SQLite. This is not a live Preview D1 validation.
