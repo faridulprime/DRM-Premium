@@ -231,8 +231,9 @@ footer span+span{font-size:14px}
 .detail-story{color:#EDE9E4;line-height:1.7;margin:0}
 .detail-player{margin-bottom:20px}
 .detail-downloads h3{margin:0 0 10px}
-.dl-btn{background:var(--red,#e51b13);border:1px solid var(--red,#e51b13);color:#fff;border-radius:999px;padding:11px 18px}
-.dl-btn:hover{border-color:#ff3b30;background:#ff2418;box-shadow:0 0 16px rgba(229,27,19,.35)}
+/* The plain .dl-btn rules above are overridden live by an unidentified higher-specificity rule (same pattern as the admin login button, 2026-12-02): force the red style with the site's high-specificity + !important pattern. */
+html[data-theme="dark"] body .movie-detail-dialog .dl-btn{background:var(--red,#e51b13)!important;border:1px solid var(--red,#e51b13)!important;color:#fff!important;border-radius:999px!important;padding:11px 18px!important}
+html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff3b30!important;background:#ff2418!important;box-shadow:0 0 16px rgba(229,27,19,.35)!important}
 .detail-related{padding:10px 24px 26px}
 .detail-related h3{font-size:16px;margin:0 0 12px}
 .detail-related-card>.rel-thumb{margin-top:0}
