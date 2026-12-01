@@ -14,12 +14,17 @@ let adminHeartbeat=null;
 let visualConfig={},visualSelected=null,visualMode=false;
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`;}
+const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function releaseLabel(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));return m?Number(m[3])+" "+RELEASE_MONTHS_SHORT[Number(m[2])-1]+" "+m[1]:"";}
 let playerClosing=false;
 function play(v){
  const dialog=$("#playerDialog");
  if(playerClosing)return;
  $("#playerTitle").textContent=v.title;
  $("#playerDescription").textContent=v.description||"";
+ const rel=$("#playerReleased");
+ if(rel){if(v.release_date){rel.hidden=false;rel.textContent="Released: "+releaseLabel(v.release_date);}else rel.hidden=true;}
+ const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  $("#playerFrame").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
  if(dialog.open)return;
  dialog.showModal();
@@ -37,6 +42,7 @@ function closePlayer(){
  const finish=()=>{
   if(dialog.open)dialog.close();
   $("#playerFrame").innerHTML="";
+  const u=new URL(location);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u);}
   playerClosing=false;
  };
  if(!dialog.animate){finish();return;}
@@ -95,7 +101,7 @@ function initVisualEditor(){
 }
 
 function videoCardHTML(v){
- return `<article class="video-card" data-id="${esc(v.id)}"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"><div class="card-copy"><h4>${esc(v.title)}</h4><p>${esc(v.description||"ভিডিও দেখুন")}</p></div></article>`;
+ return `<article class="video-card" data-id="${esc(v.id)}"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"><div class="card-copy"><h4>${esc(v.title)}${v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":""}</h4><p>${esc(v.description||"ভিডিও দেখুন")}</p></div></article>`;
 }
 function categoryTabIcon(name){
  const value=String(name||"").trim().toLowerCase();
@@ -396,7 +402,7 @@ restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.targe
  try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
  if(!apiReady)videos=demoVideos;if(!categories.length)categories=[...new Set(videos.map(v=>v.category))].map(name=>({name}));
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();render();syncHomeFilterUrl();
+ applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();render();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)play(target);}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */

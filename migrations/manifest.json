@@ -127,6 +127,18 @@
         "Additive and idempotent; inserts only four system folder records.",
         "Existing 2027–2029 taxonomy nodes remain stored but are excluded from the public Year selector."
       ]
+    },
+    {
+      "order": 13,
+      "file": "0011_release_date.sql",
+      "purpose": "Add an optional release_date (ISO YYYY-MM-DD) column to videos for the Upload Studio Release Date picker, with an index.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "Additive and idempotent; no existing rows are changed.",
+        "Apply to the production D1 database before deploying API code that writes release_date."
+      ]
     }
   ]
 }

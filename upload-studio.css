@@ -234,3 +234,55 @@ body.upload-studio-page.sidebar-open{padding-left:240px!important}
 @media(max-width:600px){.dumc-intro,.dumc-tree-panel,.dumc-detail-panel{padding:14px}.dumc-toolbar{align-items:stretch}.dumc-toolbar button{flex:1}.dumc-brandline h3{font-size:18px}}
 
 .dumc-leaf .dumc-node-summary{width:100%;appearance:none;border:0;background:transparent;color:inherit;text-align:left;font:inherit}
+
+/* Upload Studio major update — Release Date picker, post cards, manage toolbar, pagination. */
+.release-date-wrap{position:relative}
+.release-date-button{width:100%;min-width:0;border:1px solid #9d91ce33;background:#100f26a8;color:#f3f0ff;border-radius:9px;padding:12px 13px;font-size:14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.release-date-button::after{content:"▾";color:#a9a4c5;font-size:12px}
+.release-date-button:focus{border-color:#a48cff;box-shadow:0 0 0 3px #9275ff1c;outline:none}
+.release-date-picker{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#171b30;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.release-date-cols{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}
+.release-date-col label{display:block;color:#d8d3ef;font-size:12px;font-weight:700;margin:0 0 6px}
+.release-date-col select{width:100%;min-width:0}
+.release-date-actions{display:flex;gap:8px;margin-top:12px}
+.release-date-actions .secondary-button,.release-date-actions .use-button{flex:1;margin:0;padding:9px}
+.upload-studio-page .release-date-button{background:var(--ducs-upload-input-bg,#0d0d0d)!important;color:var(--ducs-upload-field-text,#ededed)!important;border:1px solid var(--ducs-upload-field-border,#353535)!important;border-radius:8px}
+.upload-studio-page .release-date-picker{background:#121212;border-color:var(--ducs-upload-panel-border,#303030)}
+.upload-studio-page .release-date-col select{background:var(--ducs-upload-input-bg,#0d0d0d)!important;color:var(--ducs-upload-field-text,#ededed)!important;border:1px solid var(--ducs-upload-field-border,#353535)!important;border-radius:8px}
+.preview-released{font-size:12px;color:var(--muted);margin-top:10px}
+.card-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.card-grid .empty-state{grid-column:1/-1}
+.post-card{background:var(--ducs-upload-panel-bg,#141414);border:1px solid var(--ducs-upload-panel-border,#303030);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.post-card:hover,.post-card:focus-visible{border-color:var(--ducs-upload-accent,#7ce2bd);outline:none}
+.post-card-cover{position:relative;aspect-ratio:16/9;background:#202020;overflow:hidden}
+.post-card-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.post-card-cover-empty{display:grid;place-items:center;height:100%;color:#999;font-size:12px}
+.post-card-tag{position:absolute;font-size:10px;font-weight:700;letter-spacing:.4px;padding:4px 7px;border-radius:6px;background:#000a;color:#fff;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-card-tag-category{top:8px;left:8px}
+.post-card-tag-status{top:8px;right:8px}
+.post-card-tag-published{background:#1c5c39cc}
+.post-card-tag-draft{background:#7a5a12cc}
+.post-card-tag-year{bottom:8px;left:8px}
+.post-card-tag-type{bottom:8px;right:8px;background:#000c}
+.post-card-copy{padding:12px}
+.post-card-copy h4{margin:0;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-card-copy p{margin:6px 0 0;font-size:12px;line-height:1.5;color:#929292;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post-card-copy small{display:block;margin-top:8px;font-size:11px;color:#888}
+.manage-toolbar{display:grid;gap:12px;margin-bottom:16px}
+.manage-toolbar input[type=search]{width:100%;min-width:0;border:1px solid var(--ducs-upload-field-border,#353535);background:var(--ducs-upload-input-bg,#0d0d0d);color:var(--ducs-upload-field-text,#ededed);border-radius:8px;padding:11px 13px;font-size:14px;outline:none}
+.manage-toolbar input[type=search]:focus{border-color:var(--ducs-upload-field-focus-border,#6d9f86);box-shadow:0 0 0 2px var(--ducs-upload-field-focus-ring,#7ce2bd18)}
+.manage-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.manage-tabs button{border:1px solid var(--ducs-upload-secondary-border,#383838);border-radius:20px;padding:7px 12px;background:var(--ducs-upload-control-bg,#181818);color:#bbb;font-size:12px}
+.manage-tabs button span{margin-left:4px;padding:1px 6px;border-radius:20px;background:#4c4078;color:#c9c1ff;font-size:10px}
+.manage-tabs button.active{background:var(--ducs-upload-type-active-bg,#1c2b23);border-color:var(--ducs-upload-type-active-border,#4c8566);color:var(--ducs-upload-active-text,#b9efd2)}
+.pagination{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.pagination button{border:1px solid var(--ducs-upload-secondary-border,#383838);border-radius:8px;background:var(--ducs-upload-control-bg,#181818);color:#ccc;padding:8px 12px;font-size:12px}
+.pagination button.active{background:var(--ducs-upload-type-active-bg,#1c2b23);border-color:var(--ducs-upload-type-active-border,#4c8566);color:var(--ducs-upload-active-text,#b9efd2)}
+.pagination button:disabled{opacity:.45;cursor:default}
+.pagination-ellipsis{color:#888;font-size:12px}
+.pagination-goto{display:flex;gap:6px;align-items:center;margin-left:8px;font-size:12px;color:#aaa}
+.pagination-goto input{width:64px;border:1px solid var(--ducs-upload-field-border,#353535);background:var(--ducs-upload-input-bg,#0d0d0d);color:var(--ducs-upload-field-text,#ededed);border-radius:8px;padding:7px 8px;font-size:12px}
+@media(max-width:1400px){.card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1050px){.card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:380px){.release-date-cols{grid-template-columns:1fr 1fr}.release-date-col:last-child{grid-column:1/-1}}
