@@ -198,10 +198,11 @@
       return;
     }
 
+    // Main title: always go to the homepage, from any page.
     const brand = target && target.closest("header a.brand, header a.profile-brand");
     if (!brand || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    window.location.reload();
+    window.location.assign("/");
   });
 
   document.addEventListener("DOMContentLoaded", () => {
