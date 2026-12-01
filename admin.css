@@ -127,11 +127,14 @@ body.admin-gate-state .live-layout.admin-login-layout>.admin-login-panel{grid-co
 .admin-login-pill{white-space:nowrap}
 .admin-login-form{display:grid;gap:17px;padding:20px 16px 22px}
 .admin-login-form label{display:grid;gap:8px;color:var(--ducs-admin-login-label, #aaa);font-size:10px;font-weight:600;letter-spacing:.06em}
-.admin-login-form input{box-sizing:border-box;width:100%;height:39px;padding:0 12px;border:1px solid var(--ducs-admin-login-field-border, #303030);border-radius:7px;background:var(--ducs-admin-login-field-bg, #171717);color:var(--ducs-admin-login-field-text, #eee);font:12px "Space Grotesk","Hind Siliguri",sans-serif;letter-spacing:normal}
-.admin-login-form input::placeholder{color:var(--ducs-admin-login-placeholder, #6f6f6f)}
-.admin-login-form input:focus{outline:0;border-color:var(--ducs-admin-login-focus-border, #555);box-shadow:0 0 0 2px var(--ducs-admin-login-focus-ring, rgba(255,255,255,.035))}
-.admin-login-form button.primary{justify-self:start;min-width:116px;min-height:38px;padding:0 17px;border:1px solid var(--ducs-admin-login-button-border, #414141);border-radius:7px;background:var(--ducs-admin-login-button-bg, #242424);color:var(--ducs-admin-login-button-text, #eee);font:600 12px "Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
-.admin-login-form button.primary:hover{background:var(--ducs-admin-login-button-hover-bg, #303030);border-color:var(--ducs-admin-login-focus-border, #555)}
+/* Admin login fields match the homepage global field: transparent, thin silver underline. */
+.admin-login-form input{box-sizing:border-box;width:100%;height:38px;padding:0 4px;border:0;border-bottom:1px solid rgba(210,214,224,.27);border-radius:0;outline:0;background:transparent;color:#F3F0ED;font:400 15px Arial,Helvetica,sans-serif;letter-spacing:normal;box-shadow:none;transition:border-color .18s ease,box-shadow .18s ease;appearance:none}
+.admin-login-form input::placeholder{color:#A6A4A6;opacity:1}
+.admin-login-form input:hover,.admin-login-form input:focus{border-bottom-color:rgba(235,239,248,.86);box-shadow:0 9px 17px -13px rgba(228,235,250,.9)}
+/* Admin login button matches the homepage global search button: 44px graphite circle, silver glow. */
+.admin-login-form button.primary{justify-self:start;box-sizing:border-box;appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid rgba(220,224,234,.14);border-radius:50%;background:#1b1d22;color:#E9EDF5;font:600 12px "Hind Siliguri",sans-serif;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22);transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease}
+.admin-login-form button.primary:hover,.admin-login-form button.primary:focus-visible{background:#1b1d22;color:#F3F5FA;border-color:rgba(231,236,247,.36);box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)}
+.admin-login-form button.primary:active{transform:scale(.97)}
 @media(max-width:700px){
  .admin-login-layout{display:block;padding:18px 12px 24px;min-height:calc(100vh - 100px)}
  .admin-login-panel{min-height:calc(100vh - 100px);max-height:none;border-radius:9px}
@@ -155,8 +158,8 @@ body.admin-gate-state .live-layout.admin-login-layout>.admin-login-panel{grid-co
 .user-detail-item strong{font-size:13px}
 .activity-hour-row,.activity-hour-row b,.activity-disclaimer{font-size:12px}
 .admin-login-form label{font-size:14px}
-.admin-login-form input{font-size:16px}
-.admin-login-form button.primary{font-size:14px}
+.admin-login-form input{font-size:15px}
+.admin-login-form button.primary{font-size:12px}
 @media(max-width:760px){
  .admin-main .primary,.admin-main .outline,.admin-main .row-actions button{font-size:var(--duss-button-admin-font-size, 14px)}
  .overview-metric span{font-size:12px}
