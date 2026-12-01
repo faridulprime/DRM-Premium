@@ -172,3 +172,40 @@ footer span+span{font-size:14px}
 .register-form .eyebrow,.suspension-kicker{font-size:12px}
 .register-form label{font-size:14px}
 .profile-bar-message{line-height:1.5}
+
+/* Demo movie cards + reference-style detail dialog (demo-movies.json examples). */
+.card-media{position:relative}
+.card-tag{position:absolute;z-index:2;padding:3px 8px;border-radius:3px;background:rgba(10,10,14,.78);color:#F3F0ED;font:700 11px/1.4 Inter,Arial,sans-serif;letter-spacing:.02em;pointer-events:none}
+.tag-quality{top:8px;left:8px}
+.tag-rating{top:8px;right:8px;color:#FFD166}
+.tag-lang{bottom:8px;left:8px}
+.tag-type{bottom:8px;right:8px}
+.movie-detail-dialog{background:var(--paper,#111216);color:var(--ink,#F3F0ED);border:1px solid var(--ducs-home-modal-border,#aaa);border-radius:4px;padding:25px;width:min(900px,94vw);max-height:90vh;overflow:auto}
+.movie-detail-dialog::backdrop{background:var(--ducs-home-modal-backdrop,#000b)}
+.movie-detail-dialog .close{float:right;background:#242321;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer}
+.detail-banner{clear:both;aspect-ratio:16/9;overflow:hidden;background:#000}
+.detail-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-body h2{margin:18px 0 6px;font-size:24px;line-height:1.3}
+.detail-released{color:#A6A4A6;margin:0 0 14px}
+.detail-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;padding:14px 0;border-top:1px solid rgba(235,238,245,.1);border-bottom:1px solid rgba(235,238,245,.1);margin-bottom:14px}
+.detail-meta-row span{display:block;color:#A6A4A6;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.detail-meta-row strong{font-size:14px;font-weight:600}
+.detail-cast{color:#C6C3C0;line-height:1.6;margin:0 0 10px}
+.detail-cast span{color:#A6A4A6}
+.detail-story{color:#EDE9E4;line-height:1.7;margin:0 0 18px}
+.detail-player{aspect-ratio:16/9;background:#000;margin-bottom:18px}
+.detail-player iframe{width:100%;height:100%;border:0}
+.detail-player-empty{width:100%;height:100%;display:grid;place-content:center;gap:8px;text-align:center;color:#A6A4A6;padding:20px}
+.detail-player-empty span{font-size:40px;color:#F3F0ED}
+.detail-player-empty p{margin:0;font-size:14px}
+.detail-downloads h3,.detail-related h3{font-size:16px;margin:0 0 10px}
+.dl-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.dl-btn{background:#1b1d22;border:1px solid rgba(220,224,234,.16);color:#E9EDF5;border-radius:6px;padding:11px 18px;font:600 14px Inter,Arial,sans-serif;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.dl-btn:hover{border-color:rgba(231,236,247,.4);box-shadow:0 0 14px rgba(220,230,250,.18)}
+.dl-note{margin:10px 0 0;color:#FFD166;font-size:13px}
+.detail-related{margin-top:22px}
+.detail-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.detail-related-card{background:transparent;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
+.detail-related-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.detail-related-card span{display:block;font-size:12px;line-height:1.4;margin-top:6px}
+@media(max-width:760px){.movie-detail-dialog{padding:16px}.detail-body h2{font-size:19px}}
