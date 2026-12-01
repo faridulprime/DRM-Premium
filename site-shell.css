@@ -473,11 +473,11 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
 /* Quiet Halo keeps the two credentials on one horizontal row. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{
   display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
-  flex:0 1 auto!important;margin:0!important;
+  flex:0 1 auto!important;gap:8px!important;margin:0!important;
 }
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
-  flex:0 1 136px!important;width:clamp(104px,8vw,136px)!important;min-width:92px!important;
+  flex:0 1 120px!important;width:clamp(98px,6.5vw,120px)!important;min-width:92px!important;
   height:44px!important;min-height:44px!important;padding:0 3px!important;
   border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;border-radius:0!important;
   background:transparent!important;box-shadow:none!important;
@@ -494,6 +494,10 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 }
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{
   stroke:#E9EDF5!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.42))!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field>.sr-only{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
 }
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{
