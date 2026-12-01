@@ -473,11 +473,11 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
 /* Quiet Halo keeps the two credentials on one horizontal row. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{
   display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
-  flex:0 1 auto!important;gap:8px!important;margin:0!important;
+  flex:0 1 auto!important;gap:6px!important;margin:0!important;
 }
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
-  flex:0 1 120px!important;width:clamp(98px,6.5vw,120px)!important;min-width:92px!important;
+  flex:0 1 110px!important;width:clamp(96px,6vw,110px)!important;min-width:92px!important;
   height:44px!important;min-height:44px!important;padding:0 3px!important;
   border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;border-radius:0!important;
   background:transparent!important;box-shadow:none!important;
@@ -510,13 +510,15 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
   color:#A6A4A6!important;opacity:1!important;
 }
 
+/* Compact account controls so the fixed profile toggle stays fully in view. */
+html[data-theme="dark"] body.home-page .topbar .account-controls{gap:4px!important}
 /* Text-only account actions use the same restrained silver glow as the tabs. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
   box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   flex:0 0 auto!important;min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
-  margin:0!important;padding:0 5px!important;border:0!important;border-radius:0!important;
+  margin:0!important;padding:0 3px!important;border:0!important;border-radius:0!important;
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   color:#C6D8EA!important;box-shadow:none!important;
   font:600 14px/1 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
