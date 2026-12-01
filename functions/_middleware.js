@@ -11,7 +11,7 @@ export async function onRequest(context) {
   const html = await response.text();
   if (html.includes("/site-shell.js")) return new Response(html, response);
 
-  const styles = '<link rel="stylesheet" href="/site-shell.css?v=site-shell-12">';
+  const styles = '<link rel="stylesheet" href="/site-shell.css?v=site-shell-13">';
   const script = '<script src="/site-shell.js?v=site-shell-05" defer></script>';
   const withStyles = html.includes("</head>") ? html.replace("</head>", styles + "</head>") : styles + html;
   const withShell = withStyles.includes("</body>") ? withStyles.replace("</body>", script + "</body>") : withStyles + script;
