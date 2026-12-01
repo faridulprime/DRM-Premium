@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-16">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-05">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-12">
 </head>
 <body class="upload-studio-page">
 <header class="topbar studio-global-topbar">
@@ -69,7 +69,7 @@
  <section id="view-categories" class="view" role="tabpanel" aria-labelledby="studioTabCategories" tabindex="0" hidden><div class="view-heading"><div><p class="eyebrow">ORGANIZATION</p><h2 id="view-categories-title">Categories</h2><p>Categories currently available to your account.</p></div></div><div id="categoryList" class="list-panel"></div></section>
  <section id="view-folders" class="view" role="tabpanel" aria-labelledby="studioTabFolders" tabindex="0" hidden><div class="view-heading"><div><p class="eyebrow">ORGANIZATION</p><h2 id="view-folders-title">Folders</h2><p>DUFS folder relationships and movie metadata are managed in this workspace.</p></div></div><section class="dumc-workspace" aria-labelledby="dumcTitle">
  <div class="dumc-intro"><div class="dumc-brandline"><span class="dumc-mark">D</span><div><p class="eyebrow">DRM UNIVERSAL FOLDER SYSTEM</p><h3 id="dumcTitle">DUFS · Universal Folder System</h3></div></div><p>একটি সিনেমার একটিই মূল রেকর্ড থাকবে। Language, Film Industry, Dubbed Language, Genre, Country ও Year অনুযায়ী একই সিনেমা একাধিক virtual folder-এ দেখা যাবে—duplicate media file তৈরি হবে না।</p><div class="dumc-stats" id="dumcStats"><span>Loading folder taxonomy…</span></div></div>
- <div class="dumc-toolbar"><label class="dumc-search-label" for="dumcSearch">Search folders</label><input id="dumcSearch" type="search" placeholder="Search language, industry, genre or folder name…" autocomplete="off"><button type="button" id="dumcExpandAll">Expand all</button><button type="button" id="dumcCollapseAll">Collapse all</button></div>
+ <div class="dumc-toolbar"><form id="dumcSearchForm" class="global-search dumc-global-search" data-global-search="quiet-halo" role="search" onsubmit="return false"><input id="dumcSearch" type="search" placeholder="Search language, industry, genre or folder name…" autocomplete="off" aria-label="Search folders"><button class="global-search-submit" data-global-search-dispatch type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form><button type="button" id="dumcExpandAll">Expand all</button><button type="button" id="dumcCollapseAll">Collapse all</button></div>
  <div class="dumc-layout"><nav class="dumc-tree-panel" aria-label="DUFS folder tree"><div id="dumcTree" class="dumc-tree"><div class="empty-state">Loading DUFS…</div></div></nav><aside class="dumc-detail-panel" aria-live="polite"><p class="eyebrow">FOLDER DETAILS</p><h3 id="dumcSelectedName">DUFS</h3><p id="dumcSelectedDescription">DRM Universal Folder System</p><div id="dumcSelectedMeta" class="dumc-selected-meta">Root folder · Taxonomy catalog</div></aside></div>
  <p class="dumc-storage-note"><strong>Storage status:</strong> Folder taxonomy is now available for browsing. Persistent folder records, assigning movies to folders and multi-language media relationships require a separately approved database migration and API phase. No existing video or category data is changed by this catalog.</p>
 </section></section>
@@ -84,5 +84,5 @@
 <script src="upload-studio.js?v=dufs-03"></script>
 <script src="dufs-manager.js?v=dufs-05"></script>
 </div>
-<script src="/site-shell.js?v=site-shell-04" defer></script>
+<script src="/site-shell.js?v=site-shell-05" defer></script>
 </body></html>
