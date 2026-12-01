@@ -572,3 +572,79 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
     min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
   }
 }
+
+/* DRM GLOBAL SEARCH — canonical Quiet Halo component.
+   Keep every site search on .global-search with .global-search-submit.
+   Design: compact transparent field, thin silver underline, silver hover/focus glow,
+   and a 44px graphite circle with a silver search glyph. Preserve each page's input
+   IDs and live-filter behavior; page-specific search styling belongs here only. */
+html[data-theme="dark"] body.home-page{padding-top:0!important}
+html[data-theme="dark"] body .global-search.global-search.global-search{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
+  min-height:44px!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]{
+  box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;width:100%!important;
+  height:38px!important;min-height:38px!important;padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;
+  border-radius:0!important;outline:0!important;background:transparent!important;color:#F3F0ED!important;
+  font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;appearance:none!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]::placeholder{color:#A6A4A6!important;opacity:1!important}
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:hover,
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:focus{
+  border-bottom-color:rgba(235,239,248,.86)!important;box-shadow:0 9px 17px -13px rgba(228,235,250,.9)!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;
+  flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;
+  block-size:44px!important;height:44px!important;min-block-size:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+  border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;background:#1b1d22!important;color:#E9EDF5!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
+  cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:hover,
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{
+  background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
+  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:active{transform:scale(.97)!important}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit svg{
+  display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
+  fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit span{display:none!important}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear{
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 26px!important;
+  width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;color:#A6A4A6!important;
+  font:500 20px/1 Arial,Helvetica,sans-serif!important;cursor:pointer!important;
+}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:hover,
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:focus-visible{
+  color:#F3F5FA!important;text-shadow:0 0 8px rgba(230,237,250,.65)!important;
+}
+html[data-theme="dark"] body .live-search.global-search{height:44px!important;margin:15px 16px 13px!important}
+html[data-theme="dark"] body .dumc-home-search.global-search{width:100%!important;height:44px!important}
+html[data-theme="dark"] body .dumc-toolbar>.global-search{flex:1 1 280px!important;min-width:220px!important;width:auto!important}
+@media(max-width:760px){
+  html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+  html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
+}
+
+/* Brand title glow follows the same restrained silver text glow as the navigation. */
+html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
+  transition:text-shadow .18s ease,color .18s ease;
+}
+html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand):is(:hover,:focus-visible) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
+  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
+}
+
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
+html[data-theme="dark"] body header.profile-topbar a.profile-brand>span{transition:text-shadow .18s ease,color .18s ease}
+html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span,
+html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{
+  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
+}
