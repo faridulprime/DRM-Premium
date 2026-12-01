@@ -477,7 +477,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 }
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
-  flex:0 1 110px!important;width:clamp(96px,6vw,110px)!important;min-width:92px!important;
+  flex:0 1 100px!important;width:clamp(92px,5.5vw,100px)!important;min-width:90px!important;
   height:44px!important;min-height:44px!important;padding:0 3px!important;
   border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;border-radius:0!important;
   background:transparent!important;box-shadow:none!important;
@@ -521,7 +521,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
   margin:0!important;padding:0 3px!important;border:0!important;border-radius:0!important;
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   color:#C6D8EA!important;box-shadow:none!important;
-  font:600 14px/1 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
+  font:600 13px/1 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
   text-shadow:0 1px 12px rgba(235,238,255,.22)!important;cursor:pointer!important;
   transition:color .18s ease,text-shadow .18s ease!important;
 }
