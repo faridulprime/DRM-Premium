@@ -578,7 +578,8 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
    Design: compact transparent field, thin silver underline, silver hover/focus glow,
    and a 44px graphite circle with a silver search glyph. Preserve each page's input
    IDs and live-filter behavior; page-specific search styling belongs here only. */
-html[data-theme="dark"] body.home-page{padding-top:0!important}
+/* Shared shell headers are in normal flow, so pages reserve no blank space above them. */
+html[data-theme="dark"] body{padding-top:0!important}
 html[data-theme="dark"] body .global-search.global-search.global-search{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
   min-height:44px!important;padding:0!important;overflow:visible!important;
