@@ -186,6 +186,24 @@
     })();
   }
 
+  document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : null;
+    const searchAction = target && target.closest("[data-global-search-dispatch]");
+    if (searchAction) {
+      const input = searchAction.closest(".global-search")?.querySelector('input[type="search"]');
+      if (input) {
+        input.focus();
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      return;
+    }
+
+    const brand = target && target.closest("header a.brand, header a.profile-brand");
+    if (!brand || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.location.reload();
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     ensureSidebar();
     createProfile();
