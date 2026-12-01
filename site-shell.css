@@ -649,3 +649,11 @@ html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:fo
 html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
+
+/* A hidden header login form must stay hidden after sign-in. The Quiet Halo
+   layout forces display:flex on this form, which otherwise overrides [hidden]
+   (author display rules beat the browser's built-in [hidden] hiding). The
+   first rule outranks the dark-theme flex rule above; the second covers the
+   light theme and every other page that loads this shell. */
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
+#headerLoginForm[hidden]{display:none!important}
