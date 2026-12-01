@@ -63,30 +63,22 @@ function closePlayer(){
 }
 const DL_QUALITIES=["480p","720p","1080p","2K","4K"];
 let detailClosing=false;
-function detailMetaRow(label,value){return value?`<div class="detail-meta-row"><span>${esc(label)}</span><strong>${esc(String(value))}</strong></div>`:"";}
 function detailHTML(v){
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
- const meta=
-  detailMetaRow("Released",v.release_date?releaseLabel(v.release_date):"")+
-  detailMetaRow("Genre",v.genre)+
-  detailMetaRow("Language",[v.language,v.subtitles].filter(Boolean).join(" · "))+
-  detailMetaRow("Quality",v.quality)+
-  detailMetaRow("Resolution",v.resolution)+
-  detailMetaRow("Type",v.type)+
-  detailMetaRow("Rating",v.rating?("★ "+v.rating+" / 10"):"");
+ const chips=[];
+ if(v.type)chips.push(`<span class="chip chip-red">${esc(v.type)}</span>`);
+ if(v.release_date)chips.push(`<span class="chip">📅 Released · ${esc(releaseLabel(v.release_date))}</span>`);
+ if(v.genre)chips.push(`<span class="chip">${esc(v.genre)}</span>`);
+ if(v.language||v.subtitles)chips.push(`<span class="chip">${esc([v.language,v.subtitles].filter(Boolean).join(" · "))}</span>`);
+ if(v.quality&&v.resolution)chips.push(`<span class="chip">${esc(v.resolution)} · ${esc(v.quality)}</span>`);
+ else if(v.quality)chips.push(`<span class="chip">${esc(v.quality)}</span>`);
  const player=v.youtube_id
   ?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
   :`<div class="detail-player-empty"><span>▶</span><p>ডেমো ভিডিও — এই মুভির কোনো ভিডিও যুক্ত করা হয়নি।</p></div>`;
  const related=videos.filter(x=>x.demo&&x.id!==v.id).sort((a,b)=>((b.genre===v.genre)-(a.genre===v.genre))).slice(0,6);
- return `<div class="detail-banner"><img src="${esc(thumb(v))}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"></div>`
-  +`<h2 id="detailTitle">${esc(v.title)}${year?" ("+esc(year)+")":""}</h2>`
-  +(v.release_date?`<p class="detail-released">📅 Released: ${esc(releaseLabel(v.release_date))}${v.genre?" ("+esc(v.genre)+")":""}</p>`:"")
-  +(meta?`<div class="detail-meta">${meta}</div>`:"")
-  +(v.cast?`<p class="detail-cast"><span>Cast:</span> ${esc(v.cast)}</p>`:"")
-  +(v.storyline?`<p class="detail-story">${esc(v.storyline)}</p>`:"")
-  +`<div class="detail-player">${player}</div>`
-  +`<div class="detail-downloads"><h3>Download</h3><div class="dl-buttons">${DL_QUALITIES.map(q=>`<button type="button" class="dl-btn" data-quality="${q}">Download ${q}</button>`).join("")}</div><p id="dlNote" class="dl-note" role="status" hidden></p></div>`
-  +(related.length?`<div class="detail-related"><h3>Related Movies</h3><div class="detail-related-grid">${related.map(r=>`<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"><span>${esc(r.title)}${r.release_date?" ("+esc(String(r.release_date).slice(0,4))+")":""}</span></button>`).join("")}</div></div>`:"");
+ return `<div class="detail-hero"><img class="detail-hero-img" src="${esc(thumb(v))}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"><div class="detail-hero-fade"></div><div class="detail-hero-inner"><div class="detail-poster"><img src="${esc(thumb(v))}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"></div><div class="detail-hero-text"><h2 id="detailTitle">${esc(v.title)}${year?" ("+esc(year)+")":""}</h2>${v.rating?`<span class="badge-rating">★ ${esc(String(v.rating))}/10</span>`:""}${chips.length?`<div class="detail-chips">${chips.join("")}</div>`:""}</div></div></div>`
+  +`<div class="detail-main"><div class="detail-left">${v.cast?`<h3>Cast</h3><p class="detail-cast">${esc(v.cast)}</p>`:""}${v.storyline?`<h3>Synopsis</h3><p class="detail-story">${esc(v.storyline)}</p>`:""}</div><div class="detail-right"><h3>Watch Trailer</h3><div class="detail-player">${player}</div><div class="detail-downloads"><h3>Downloads</h3><div class="dl-buttons">${DL_QUALITIES.map(q=>`<button type="button" class="dl-btn" data-quality="${q}">Download ${q}</button>`).join("")}</div><p id="dlNote" class="dl-note" role="status" hidden></p></div></div></div>`
+  +(related.length?`<div class="detail-related"><h3>Related Movies</h3><div class="detail-related-grid">${related.map(r=>`<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${r.rating?`<span class="rel-rating">★ ${esc(String(r.rating))}</span>`:""}</span><span>${esc(r.title)}${r.release_date?" ("+esc(String(r.release_date).slice(0,4))+")":""}</span></button>`).join("")}</div></div>`:"");
 }
 function openMovieDetail(v){
  const dialog=$("#movieDetailDialog");if(!dialog||detailClosing)return;
