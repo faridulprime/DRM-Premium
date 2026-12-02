@@ -68,3 +68,18 @@
   .su-switch{display:block}
   .su-intro{padding:60px 20px 40px}
 }
+
+/* ---- Forced visibility (2026-12-02): plain .su-container button/h1 rules do not render live
+   (same unidentified button-style-stripping pattern as the admin login button, .dl-btn and
+   .detail-play) — force with the site's high-specificity + !important pattern. ---- */
+html body.home-page .su-container button.su-primary{background-color:rgb(255,13,13)!important;color:#fff!important;border-color:transparent!important}
+html body.home-page .su-container button.su-hidden{background-color:transparent!important;border-color:#fff!important;color:#fff!important}
+html body.home-page .su-container form h1{color:#222!important}
+html body.home-page .su-toggle-panel h1{color:#fff!important}
+html body.home-page .su-success h1{color:#222!important}
+html body.home-page .su-close{background-color:#fff!important;color:#333!important;border-color:rgba(0,0,0,.14)!important}
+html[data-theme="dark"] body.home-page .su-intro p{color:#c9cdd6!important}
+html[data-theme="dark"] body.home-page .su-intro-primary{background-color:#e50914!important;color:#fff!important;border-color:transparent!important}
+html[data-theme="dark"] body.home-page .su-intro-secondary{color:#E8EDF5!important;border-color:rgba(232,237,245,.4)!important;background-color:transparent!important}
+html[data-theme="light"] body.home-page .su-intro-primary{background-color:#e50914!important;color:#fff!important;border-color:transparent!important}
+html[data-theme="light"] body.home-page .su-intro-secondary{color:#222!important;border-color:#ccc!important;background-color:transparent!important}

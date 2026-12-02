@@ -139,7 +139,8 @@ async function submitLogin(e){
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
   if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
   form.reset();
-  showSuccess("Welcome back!","Signed in as "+(me.user?.username?"@"+me.user.username:me.user?.email||"")+".");
+  /* Successful login goes straight to the homepage (2026-12-02). */
+  window.location.assign("/");
  }catch(err){status.textContent=err.message;status.classList.add("su-error");}
  finally{button.disabled=false;button.textContent="Sign In";}
 }
