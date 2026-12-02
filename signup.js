@@ -182,3 +182,17 @@ $("#suLoginForm")?.addEventListener("submit",submitLogin);
   openSignup("signup");
  }catch{openSignup("signup");}
 })();
+
+/* Social icons (2026-12-02): plain spans (no <a>) so the glyph never changes
+   colour on hover. Delegated on the signup container so it covers both forms. */
+const suSocialWrap=document.querySelector("#suContainer");
+if(suSocialWrap){
+ suSocialWrap.addEventListener("click",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-href]");
+  if(icon)window.open(icon.dataset.href,"_blank","noopener");
+ });
+ suSocialWrap.addEventListener("keydown",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-href]");
+  if(icon&&(e.key==="Enter"||e.key===" ")){e.preventDefault();window.open(icon.dataset.href,"_blank","noopener");}
+ });
+}
