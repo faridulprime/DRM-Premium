@@ -196,3 +196,54 @@ if(suSocialWrap){
   if(icon&&(e.key==="Enter"||e.key===" ")){e.preventDefault();window.open(icon.dataset.href,"_blank","noopener");}
  });
 }
+
+/* Directional social tooltips (2026-12-02, design 4 - JS portal): one line, and may
+   extend outside the card. A single fixed tooltip lives in the dialog (top layer)
+   so the card's overflow:hidden and the red panel cannot clip it. */
+const suTip=document.querySelector("#suTooltip");
+const suTipData={
+ facebook:{cls:"su-tip-facebook",pos:"left"},
+ google:{cls:"su-tip-google",pos:"top"},
+ telegram:{cls:"su-tip-telegram",pos:"right"}
+};
+function suTipKey(icon){
+ if(icon.classList.contains("su-social-google"))return "google";
+ const href=icon.dataset.href||"";
+ if(href.includes("facebook"))return "facebook";
+ if(href.includes("t.me"))return "telegram";
+ return null;
+}
+function suShowTip(icon){
+ if(!suTip)return;
+ const key=suTipKey(icon); if(!key)return;
+ const data=suTipData[key];
+ suTip.textContent=icon.dataset.tip||"";
+ suTip.className="su-tooltip "+data.cls;
+ suTip.hidden=false;
+ const r=icon.getBoundingClientRect();
+ const tw=suTip.offsetWidth, th=suTip.offsetHeight;
+ const gap=8;
+ let x,y;
+ if(data.pos==="left"){ x=r.left-gap-tw; y=r.top+(r.height-th)/2; }
+ else if(data.pos==="right"){ x=r.right+gap; y=r.top+(r.height-th)/2; }
+ else { x=r.left+(r.width-tw)/2; y=r.top-gap-th; }
+ suTip.style.left=Math.round(x)+"px";
+ suTip.style.top=Math.round(y)+"px";
+ suTip.classList.add("su-show");
+}
+function suHideTip(){ if(suTip){suTip.classList.remove("su-show"); suTip.hidden=true;} }
+const suTipWrap=document.querySelector("#suContainer");
+if(suTipWrap){
+ suTipWrap.addEventListener("mouseover",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
+  if(icon&&!icon.contains(e.relatedTarget))suShowTip(icon);
+ });
+ suTipWrap.addEventListener("mouseout",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
+  if(icon&&!icon.contains(e.relatedTarget))suHideTip();
+ });
+ document.addEventListener("scroll",suHideTip,true);
+ window.addEventListener("resize",suHideTip);
+ const suDlg=document.querySelector("#signupDialog");
+ if(suDlg)suDlg.addEventListener("close",suHideTip);
+}
