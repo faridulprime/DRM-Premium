@@ -117,8 +117,10 @@ async function handle(req,env){
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),username=String(d?.username||"").trim(),password=d?.password;
   if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password))return fail("সঠিক ইমেইল, ৩–৩০ অক্ষরের username এবং অন্তত ৮ অক্ষরের password দিন।",400);
   if(email===String(env.OWNER_EMAIL).trim().toLowerCase())return fail("এই ইমেইলটি সংরক্ষিত Owner অ্যাকাউন্টের জন্য নির্ধারিত।",409);
-  const existing=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE OR username=? COLLATE NOCASE").bind(email,username).first();
-  if(existing)return fail("এই ইমেইল অথবা Username দিয়ে ইতিমধ্যে অ্যাকাউন্ট রয়েছে।",409);
+  const emailTaken=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
+  if(emailTaken)return fail("This email is already registered.",409);
+  const usernameTaken=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
+  if(usernameTaken)return fail("This username is not available.",409);
   const now=Math.floor(Date.now()/1000),ip=req.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(ip+env.SESSION_SECRET);
   await env.DB.prepare("DELETE FROM user_registration_otps WHERE created_at<?").bind(now-900).run();
   const recent=await env.DB.prepare("SELECT created_at FROM user_registration_otps WHERE email=?").bind(email).first();
@@ -141,8 +143,10 @@ async function handle(req,env){
   if(pending.username!==username||pending.password_hash!==await makePasswordForRegistrationCheck(password,pending.password_hash))return fail("Registration তথ্য পরিবর্তিত হয়েছে। নতুন verification code নিন।",400);
   const expected=await hash(email+":"+code+":"+env.SESSION_SECRET);
   if(expected!==pending.code_hash){await env.DB.prepare("UPDATE user_registration_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Verification code সঠিক নয়।",403)}
-  const duplicate=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE OR username=? COLLATE NOCASE").bind(email,username).first();
-  if(duplicate){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("এই ইমেইল অথবা Username ইতিমধ্যে ব্যবহৃত হয়েছে।",409)}
+  const emailTaken=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
+  if(emailTaken){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This email is already registered.",409)}
+  const usernameTaken=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
+  if(usernameTaken){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This username is not available.",409)}
   const id=crypto.randomUUID();
   try{await env.DB.prepare("INSERT INTO users(id,email,username,password_hash,role,email_verified,created_at) VALUES(?,?,?,?,'user',1,?)").bind(id,email,username.toLowerCase(),pending.password_hash,now).run();}
   catch(e){console.error("Public user registration failed",e);return fail("অ্যাকাউন্ট তৈরি করা যায়নি। ইমেইল বা Username আগে থেকেই ব্যবহৃত হতে পারে।",409)}
