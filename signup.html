@@ -76,16 +76,20 @@
           <span class="su-social-icon" data-href="https://t.me/DRM_Premium" data-tip="🔥 Highly Recommended – Don't Miss It!" role="link" tabindex="0" aria-label="Telegram"><i class="bx bxl-telegram"></i></span>
         </div>
         <span>Register with E-mail</span>
-        <input id="suRegEmail" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
-        <input id="suRegUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="৩–৩০ অক্ষর; A-Z, 0-9, _">
+        <input id="suRegEmail" type="email" maxlength="254" autocomplete="email" required placeholder="input your email">
+        <input id="suRegUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="set a username">
         <div class="su-password-wrap">
-          <input id="suRegPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="কমপক্ষে ৮ অক্ষর">
+          <input id="suRegPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="new password">
           <button type="button" class="su-password-toggle" data-target="suRegPassword" aria-label="Show password"><i class="bx bxs-hide"></i></button>
         </div>
-        <div class="su-otp-group" id="suRegOtpGroup">
-          <input id="suRegCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার কোড" disabled>
+        <div class="su-password-wrap">
+          <input id="suRegPasswordRepeat" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="repeat password">
+          <button type="button" class="su-password-toggle" data-target="suRegPasswordRepeat" aria-label="Show password"><i class="bx bxs-hide"></i></button>
+        </div>
+        <div class="su-otp-group" id="suRegOtpGroup" hidden>
+          <input id="suRegCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="input verification code">
           <p class="su-hint" id="suRegDeliveryHint" hidden>ইমেইলে পাঠানো ৬ সংখ্যার কোডটি দিন। কোড না পেলে Spam ফোল্ডার দেখুন।</p>
-          <button id="suRegResend" class="su-resend" type="button" hidden>কোড আবার পাঠান</button>
+          <button id="suRegResend" class="su-resend" type="button">কোড আবার পাঠান</button>
         </div>
         <button id="suRegSendCode" class="su-primary" type="button">SIGN UP</button>
         <p class="su-status" id="suRegStatus" role="status" aria-live="polite"></p>
@@ -135,7 +139,7 @@
   <div id="suTooltip" class="su-tooltip" role="tooltip" hidden></div>
 </dialog>
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="signup.js?v=su-11"></script>
+<script src="signup.js?v=su-12"></script>
 <script src="/site-shell.js?v=site-shell-06"></script>
 </body>
 </html>

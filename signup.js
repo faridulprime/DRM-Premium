@@ -96,11 +96,12 @@ $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
 let suRegStep="signup"; // "signup" | "verify"
 async function requestRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
-  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value;
+  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value;
  status.classList.remove("su-error");status.textContent="";$("#suRegDeliveryHint").hidden=true;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="সঠিক ইমেইল ঠিকানা দিন।";status.classList.add("su-error");return;}
  if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("su-error");return;}
  if(password.length<8||password.length>200){status.textContent="Password কমপক্ষে ৮ এবং সর্বোচ্চ ২০০ অক্ষরের হতে হবে।";status.classList.add("su-error");return;}
+ if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
  button.disabled=true;button.textContent="Sending…";
  try{
   let data,ownerSetup=false;
@@ -117,7 +118,7 @@ async function requestRegCode(){
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
   $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\">এখানে</span> ক্লিক করুন।";
-  $("#suRegCode").disabled=false;$("#suRegCode").required=true;$("#suRegResend").hidden=false;
+  $("#suRegOtpGroup").hidden=false;$("#suRegCode").required=true;
   suRegStep="verify";
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
   $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
@@ -127,9 +128,10 @@ async function requestRegCode(){
 }
 async function verifyRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
-  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,code=$("#suRegCode").value.trim();
+  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value,code=$("#suRegCode").value.trim();
  status.classList.remove("su-error");status.textContent="";
  if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
+ if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
  button.disabled=true;button.textContent="Verifying…";
  try{
   const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",
