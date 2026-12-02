@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Up — DRM PREMIUM</title>
+<meta name="theme-color" content="#f5f0e9">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var mode=localStorage.getItem("drm-theme-mode");document.documentElement.dataset.theme=(mode==="light"||mode==="dark")?mode:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
+<link rel="stylesheet" href="styles.css?v=ducs-home-13">
+<link rel="stylesheet" href="theme.css?v=ducs-shell-27">
+<link rel="stylesheet" href="/assets/dufs/folder-system.css?v=dufs-04">
+<link rel="stylesheet" href="/assets/dufs/home.css?v=dufs-29">
+<link rel="stylesheet" href="/assets/dusb/scrollbar.css?v=dusb-03">
+<link rel="stylesheet" href="/assets/dulm/list-manager.css?v=dulm-07">
+<link rel="stylesheet" href="/assets/motion/motion.css?v=dume-07">
+<link rel="stylesheet" href="/assets/sizing/tokens.css?v=duss-08">
+<link rel="stylesheet" href="/assets/positioning/tokens.css?v=dups-04">
+<link rel="stylesheet" href="/assets/colors/index.css?v=ducs-tabs-31">
+<link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
+<link rel="stylesheet" href="/theme-mode.css?v=drm-theme-16">
+<script src="/theme-mode.js?v=drm-theme-06" defer></script>
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-14">
+<link rel="stylesheet" href="signup.css?v=su-01">
+</head>
+<body class="home-page signup-page">
+<header class="topbar">
+  <button class="yt-menu-trigger" id="signupMenuToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
+  <a class="brand" href="/" aria-label="DRM– Premium — Homepage" data-environment-link="home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 2.8 27 7v8.1c0 7.1-4.7 11.8-11 14.1C9.7 26.9 5 22.2 5 15.1V7l11-4.2Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="m10.8 15.8 3.4 3.4 7.2-7.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="signupBrandName" class="brand-word"><span class="brand-word-main">DRM–</span><span class="brand-word-accent">Premium</span></span></a>
+  <form class="yt-search global-search" id="signupSearchForm" data-global-search="quiet-halo" role="search"><input id="signupSearch" type="search" placeholder="Search" aria-label="কনটেন্ট খুঁজুন"><button type="submit" class="global-search-submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span aria-hidden="true">Search</span></button></form>
+  <div class="account-controls"></div>
+  <button class="yt-login-action" id="headerSigninButton" type="button">Sign In</button>
+</header>
+<div class="sidebar-backdrop" id="signupSidebarBackdrop" hidden></div>
+<aside class="yt-sidebar" id="signupSidebar" aria-label="প্রধান মেনু">
+  <div class="sidebar-primary">
+    <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
+    <a class="side-link" href="/movies"><span class="side-icon">▣</span><span>Movies</span></a>
+  </div>
+  <div class="sidebar-section"><div class="sidebar-heading">You</div>
+    <a class="side-link" href="/admin"><span class="side-icon">◉</span><span>Admin dashboard</span></a>
+    <a class="side-link" href="#about"><span class="side-icon">ⓘ</span><span>About</span></a>
+  </div>
+</aside>
+<main class="signup-main">
+  <section class="su-intro" id="suIntro">
+    <h1>Join DRM Premium</h1>
+    <p>Create your account to save movies, build your list and upload your own.</p>
+    <div class="su-intro-actions">
+      <button class="su-intro-primary" id="openSignupDialog" type="button">Create Account</button>
+      <button class="su-intro-secondary" id="openSigninDialog" type="button">Sign In</button>
+    </div>
+  </section>
+  <section class="su-intro" id="suSignedIn" hidden>
+    <h1>You&rsquo;re already signed in</h1>
+    <p>Signed in as <b id="suSignedInName"></b>.</p>
+    <div class="su-intro-actions">
+      <a class="su-intro-primary" href="/">Go to homepage</a>
+    </div>
+  </section>
+</main>
+<footer id="about"><span id="footerBrand">DRM PREMIUM</span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
+<dialog id="signupDialog" class="signup-dialog" aria-label="Sign up or sign in">
+  <button class="su-close" id="suClose" type="button" aria-label="Close">×</button>
+  <div class="su-container" id="suContainer">
+    <div class="su-form-container su-sign-up">
+      <form id="suRegisterForm">
+        <h1>Create Account</h1>
+        <span>Register with E-mail</span>
+        <input id="suRegEmail" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com">
+        <input id="suRegUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="৩–৩০ অক্ষর; English, number বা _">
+        <input id="suRegPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="কমপক্ষে ৮ অক্ষর">
+        <div class="su-otp-group" id="suRegOtpGroup" hidden>
+          <input id="suRegCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার কোড">
+          <p class="su-hint" id="suRegDeliveryHint" hidden>ইমেইলে পাঠানো ৬ সংখ্যার কোডটি দিন। কোড না পেলে Spam ফোল্ডার দেখুন।</p>
+        </div>
+        <button id="suRegSendCode" class="su-primary" type="button">Send verification code</button>
+        <button id="suRegVerify" class="su-primary" type="submit" hidden>Verify &amp; create account</button>
+        <p class="su-status" id="suRegStatus" role="status" aria-live="polite"></p>
+        <p class="su-footnote" id="suRegFootnote">অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। Admin বা Owner permission স্বয়ংক্রিয়ভাবে দেওয়া হবে না।</p>
+        <button type="button" class="su-switch" data-su-switch="signin">Already have an account? Sign In</button>
+      </form>
+    </div>
+    <div class="su-form-container su-sign-in">
+      <form id="suLoginForm">
+        <h1>Sign In</h1>
+        <span>Login With Email &amp; Password</span>
+        <input id="suLoginEmail" type="email" maxlength="254" autocomplete="username" required placeholder="name@example.com">
+        <input id="suLoginPassword" type="password" autocomplete="current-password" required placeholder="Password">
+        <button id="suLoginButton" class="su-primary" type="submit">Sign In</button>
+        <p class="su-status" id="suLoginStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="su-switch" data-su-switch="signup">Don&rsquo;t have an account? Sign Up</button>
+      </form>
+    </div>
+    <div class="su-toggle-container">
+      <div class="su-toggle">
+        <div class="su-toggle-panel su-toggle-left">
+          <h1>Welcome Back</h1>
+          <p>Sign in to continue watching DRM Premium</p>
+          <button class="su-hidden" id="suLoginBtn" type="button">Sign In</button>
+        </div>
+        <div class="su-toggle-panel su-toggle-right">
+          <h1>Hello, Movie Lover</h1>
+          <p>Join DRM Premium to watch, save and share your favourite movies</p>
+          <button class="su-hidden" id="suRegisterBtn" type="button">Sign Up</button>
+        </div>
+      </div>
+    </div>
+    <div class="su-success" id="suSuccess" hidden>
+      <h1 id="suSuccessTitle">Account created successfully</h1>
+      <p id="suSuccessText">Welcome to DRM Premium.</p>
+      <button id="suContinue" class="su-primary" type="button">Continue to DRM Premium</button>
+    </div>
+  </div>
+</dialog>
+<script src="/assets/motion/motion-controller.js?v=dume-10"></script>
+<script src="signup.js?v=su-01"></script>
+<script src="/site-shell.js?v=site-shell-06"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* Signup page (2026-12-02): Code With Patel sliding login/register card, namespaced
+   (.su-*) so it never clashes with the site's styles, inside a movie-detail-style dialog. */
+
+/* ---- Page behind the dialog ---- */
+.signup-main{min-height:70vh}
+.su-intro{max-width:640px;margin:0 auto;padding:90px 20px 60px;text-align:center}
+.su-intro h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
+.su-intro p{font-size:16px;line-height:1.6;color:var(--ducs-home-hero-text,#555);margin:0 0 26px}
+.su-intro-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.su-intro-primary,.su-intro-secondary{font:700 14px 'Hind Siliguri',sans-serif;padding:13px 28px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+.su-intro-primary{background:var(--red,#e50914);color:#fff;border:1px solid transparent}
+.su-intro-secondary{background:transparent;color:var(--ink,#222);border:1px solid var(--line,#ccc)}
+
+/* ---- Dialog (movie-detail style: no border, no scrollbar, dimmed blurred backdrop) ---- */
+.signup-dialog{padding:0;border:0;outline:0;border-radius:30px;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
+.signup-dialog::-webkit-scrollbar{display:none}
+.signup-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.su-close{position:absolute;top:12px;right:14px;z-index:2001;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.14);background:#fff;color:#333;font-size:20px;line-height:1;cursor:pointer}
+
+/* ---- Sliding card (reference design, namespaced) ---- */
+.su-container{background-color:#fff;border-radius:30px;box-shadow:0 5px 15px rgba(255,255,255,.35);position:relative;overflow:hidden;width:768px;max-width:100%;min-height:480px;font-family:'Montserrat','Hind Siliguri',sans-serif;color:#222}
+.su-container p{font-size:14px;line-height:20px;letter-spacing:.3px;margin:20px 0}
+.su-container span{font-size:12px}
+.su-container a{color:#333;font-size:13px;text-decoration:none;margin:15px 0 10px}
+.su-container button{background-color:rgb(255,13,13);color:#fff;font-size:12px;padding:10px 45px;border:1px solid transparent;border-radius:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:10px;cursor:pointer}
+.su-container button:disabled{opacity:.65;cursor:default}
+.su-container button.su-hidden{background-color:transparent;border-color:#fff}
+.su-container form{background-color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 40px;height:100%}
+.su-container form h1{font-size:28px;margin:0 0 6px;color:#222}
+.su-container input{background-color:#eee;border:none;margin:8px 0;padding:10px 15px;font-size:13px;border-radius:8px;width:100%;outline:none;color:#222}
+.su-form-container{position:absolute;top:0;height:100%;transition:all .6s ease-in-out}
+.su-sign-in{left:0;width:50%;z-index:2}
+.su-container.su-active .su-sign-in{transform:translateX(100%)}
+.su-sign-up{left:0;width:50%;opacity:0;z-index:1}
+.su-container.su-active .su-sign-up{transform:translateX(100%);opacity:1;z-index:5;animation:su-move .6s}
+@keyframes su-move{
+  0%,49.99%{opacity:0;z-index:1}
+  50%,100%{opacity:1;z-index:5}
+}
+.su-otp-group{width:100%}
+.su-hint{font-size:12px!important;line-height:1.5!important;color:#555!important;margin:4px 0 0!important;text-align:center}
+.su-status{font-size:13px!important;line-height:1.4!important;min-height:18px!important;margin:8px 0 0!important;color:#333!important;text-align:center}
+.su-status.su-error{color:#d21f1f!important}
+.su-footnote{font-size:11px!important;line-height:1.5!important;color:#777!important;margin:10px 0 0!important;text-align:center}
+.su-switch{display:none;background:none!important;border:none!important;color:#d21f1f!important;font-size:13px!important;text-transform:none!important;letter-spacing:0!important;padding:6px 0!important;margin-top:12px!important;cursor:pointer}
+.su-toggle-container{position:absolute;top:0;left:50%;width:50%;height:100%;overflow:hidden;transition:all .6s ease-in-out;border-radius:20px;z-index:1000}
+.su-container.su-active .su-toggle-container{transform:translateX(-100%);border-radius:20px}
+.su-toggle{background-color:rgba(255,4,4,.952);height:100%;color:#fff;position:relative;left:-100%;width:200%;transform:translateX(0);transition:all .6s ease-in-out}
+.su-container.su-active .su-toggle{transform:translateX(50%)}
+.su-toggle-panel{position:absolute;width:50%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 30px;text-align:center;top:0;transform:translateX(0);transition:all .6s ease-in-out}
+.su-toggle-panel h1{font-size:26px;line-height:1.25;color:#fff}
+.su-toggle-left{transform:translateX(-200%)}
+.su-container.su-active .su-toggle-left{transform:translateX(0)}
+.su-toggle-right{right:0;transform:translateX(0)}
+.su-success{position:absolute;inset:0;z-index:2000;background:#fff;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:10px}
+.su-success h1{font-size:26px;color:#222}
+.su-success p{font-size:14px;color:#555}
+
+/* ---- Mobile: no sliding panel — fade between full-width forms, switch links below ---- */
+@media(max-width:700px){
+  .su-container{min-height:620px}
+  .su-toggle-container{display:none}
+  .su-form-container{width:100%!important;left:0!important;height:100%;overflow-y:auto}
+  .su-form-container form{padding:28px;justify-content:flex-start}
+  .su-sign-up{transform:none!important;opacity:0;pointer-events:none}
+  .su-container.su-active .su-sign-up{transform:none!important;opacity:1;pointer-events:auto;z-index:5}
+  .su-container.su-active .su-sign-in{opacity:0;pointer-events:none}
+  .su-switch{display:block}
+  .su-intro{padding:60px 20px 40px}
+}

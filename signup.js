@@ -1,0 +1,168 @@
+/* Signup page (2026-12-02): Code With Patel sliding card inside a movie-detail-style
+   dialog, wired to the site's real auth API (same endpoints as the header register dialog). */
+const $=s=>document.querySelector(s);
+const dialog=$("#signupDialog"),container=$("#suContainer");
+let dialogClosing=false;
+
+function setMode(mode){container.classList.toggle("su-active",mode==="signup");}
+function openSignup(mode){
+ if(!dialog)return;
+ setMode(mode||"signup");
+ if(dialog.open)return;
+ dialog.showModal();
+ if(dialog.animate){
+  dialog.animate(
+   [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
+   {duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"}
+  );
+ }
+}
+function closeSignup(){
+ if(!dialog?.open||dialogClosing)return;
+ dialogClosing=true;
+ const finish=()=>{if(dialog.open)dialog.close();dialogClosing=false;};
+ if(!dialog.animate){finish();return;}
+ const animation=dialog.animate(
+  [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
+  {duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}
+ );
+ animation.onfinish=finish;
+}
+/* Popup scroll rule (same as the movie dialogs): wheel inside scrolls only the popup;
+   wheel over the backdrop scrolls the page behind. */
+function bindDialogScroll(d){
+ if(!d||d._scrollBound)return;d._scrollBound=true;
+ d.addEventListener("wheel",e=>{
+  const dy=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*d.clientHeight:e.deltaY;
+  if(e.target===d){e.preventDefault();window.scrollBy(0,dy);return;}
+  const atTop=d.scrollTop<=0;
+  const atBottom=d.scrollTop+d.clientHeight>=d.scrollHeight-1;
+  if((dy<0&&atTop)||(dy>0&&atBottom))e.preventDefault();
+ },{passive:false});
+}
+bindDialogScroll(dialog);
+$("#suClose")?.addEventListener("click",closeSignup);
+dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
+dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
+
+/* Sliding toggle */
+$("#suRegisterBtn")?.addEventListener("click",()=>setMode("signup"));
+$("#suLoginBtn")?.addEventListener("click",()=>setMode("signin"));
+document.querySelectorAll("[data-su-switch]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.suSwitch)));
+$("#openSignupDialog")?.addEventListener("click",()=>openSignup("signup"));
+$("#openSigninDialog")?.addEventListener("click",()=>openSignup("signin"));
+$("#headerSigninButton")?.addEventListener("click",()=>openSignup("signin"));
+$("#suContinue")?.addEventListener("click",()=>{window.location.assign("/");});
+
+/* Header search -> homepage search */
+$("#signupSearchForm")?.addEventListener("submit",e=>{
+ e.preventDefault();
+ const q=$("#signupSearch").value.trim();
+ if(q)window.location.assign("/?q="+encodeURIComponent(q));
+});
+
+/* Sidebar menu (same pattern as the homepage) */
+$("#signupMenuToggle")?.addEventListener("click",()=>{
+ const sidebar=$("#signupSidebar"),backdrop=$("#signupSidebarBackdrop");
+ const mobile=window.matchMedia("(max-width: 760px)").matches;
+ if(mobile){sidebar.classList.toggle("mobile-open");}
+ else{document.body.classList.toggle("sidebar-open");}
+ if(backdrop)backdrop.hidden=false;
+});
+$("#signupSidebarBackdrop")?.addEventListener("click",()=>{
+ document.body.classList.remove("sidebar-open");
+ $("#signupSidebar")?.classList.remove("mobile-open");
+ $("#signupSidebarBackdrop").hidden=true;
+});
+
+/* ---- Sign Up: request verification code (same flow as the header register dialog) ---- */
+async function requestRegCode(){
+ const button=$("#suRegSendCode"),status=$("#suRegStatus"),
+  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value;
+ status.classList.remove("su-error");status.textContent="";$("#suRegDeliveryHint").hidden=true;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="সঠিক ইমেইল ঠিকানা দিন।";status.classList.add("su-error");return;}
+ if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("su-error");return;}
+ if(password.length<8||password.length>200){status.textContent="Password কমপক্ষে ৮ এবং সর্বোচ্চ ২০০ অক্ষরের হতে হবে।";status.classList.add("su-error");return;}
+ button.disabled=true;button.textContent="Sending…";
+ try{
+  let data,ownerSetup=false;
+  const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
+  if(authState?.configured===false){
+   const ownerRes=await fetch("/api/auth/owner-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email})});
+   const ownerData=await ownerRes.json().catch(()=>({}));
+   if(ownerRes.ok){ownerSetup=true;data=ownerData;}
+  }
+  if(!ownerSetup){
+   const res=await fetch("/api/auth/register-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password})});
+   data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
+  }
+  $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
+  $("#suRegFootnote").textContent=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। Admin বা Owner permission স্বয়ংক্রিয়ভাবে দেওয়া হবে না।";
+  $("#suRegOtpGroup").hidden=false;$("#suRegVerify").hidden=false;$("#suRegCode").required=true;
+  status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
+  $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
+ }catch(error){
+  $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
+ }finally{button.disabled=false;button.textContent="Resend code";}
+}
+async function submitReg(e){
+ e.preventDefault();
+ const button=$("#suRegVerify"),status=$("#suRegStatus"),
+  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,code=$("#suRegCode").value.trim();
+ status.classList.remove("su-error");status.textContent="";
+ if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
+ button.disabled=true;button.textContent="Verifying…";
+ try{
+  const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",
+   endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify",
+   res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),
+   data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
+  if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");
+  showSuccess("Account created successfully","Welcome to DRM Premium"+(me.user?.username?", @"+me.user.username:"")+"!");
+ }catch(error){status.textContent=error.message;status.classList.add("su-error");}
+ finally{button.disabled=false;button.textContent="Verify & create account";}
+}
+
+/* ---- Sign In ---- */
+async function submitLogin(e){
+ e.preventDefault();
+ const form=e.currentTarget,button=$("#suLoginButton"),status=$("#suLoginStatus"),
+  email=$("#suLoginEmail").value.trim(),password=$("#suLoginPassword").value;
+ status.classList.remove("su-error");status.textContent="";button.disabled=true;button.textContent="...";
+ try{
+  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
+  if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
+  form.reset();
+  showSuccess("Welcome back!","Signed in as "+(me.user?.username?"@"+me.user.username:me.user?.email||"")+".");
+ }catch(err){status.textContent=err.message;status.classList.add("su-error");}
+ finally{button.disabled=false;button.textContent="Sign In";}
+}
+function showSuccess(title,text){
+ $("#suSuccessTitle").textContent=title;
+ $("#suSuccessText").textContent=text;
+ $("#suSuccess").hidden=false;
+}
+$("#suRegSendCode")?.addEventListener("click",requestRegCode);
+$("#suRegisterForm")?.addEventListener("submit",submitReg);
+$("#suLoginForm")?.addEventListener("submit",submitLogin);
+
+/* ---- Session restore: signed-in users see a note; everyone else gets the popup on load ---- */
+(async()=>{
+ try{
+  const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
+  if(access?.restricted&&access.restriction?.type==="suspend")return;
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).catch(()=>({authenticated:false}));
+  if(me.authenticated){
+   $("#suSignedInName").textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";
+   $("#suSignedIn").hidden=false;$("#suIntro").hidden=true;$("#headerSigninButton").hidden=true;
+   return;
+  }
+  openSignup("signup");
+ }catch{openSignup("signup");}
+})();
