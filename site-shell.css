@@ -673,8 +673,8 @@ html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word
 /* Light mode: dark slate DRM- so it reads on pale backgrounds. */
 html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 /* On the red promo panels the name must be solid white (gradient is unreadable on red). */
-.su-toggle-panel .drm-name{filter:none!important}
-.su-toggle-panel .drm-name .drm-main,.su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
+#signupDialog .su-toggle-panel .drm-name{filter:none!important}
+#signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
 /* On the white success panel the DRM- must be dark slate in both themes. */
 #suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 
