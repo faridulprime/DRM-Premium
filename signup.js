@@ -47,19 +47,13 @@ dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
 /* Footnote "এখানে" is a button (2026-12-02): the <a> link's hover style never took
    effect, so it is a button styled like a link. Delegated on the footnote so the
-   handlers survive the innerHTML rewrite below. */
+   click handler survives the innerHTML rewrite below. NOTE: no hover rule or
+   hover handler here — every hover treatment tried so far made the text fade to
+   pale/white instead, so the button now keeps its red colour on hover too. */
 const suFootnote=document.querySelector("#suRegFootnote");
 if(suFootnote){
  suFootnote.addEventListener("click",e=>{
   if(e.target?.closest?.(".su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");
- });
- suFootnote.addEventListener("mouseover",e=>{
-  const b=e.target?.closest?.(".su-footnote-link");
-  if(b)b.style.color="#16a34a";
- });
- suFootnote.addEventListener("mouseout",e=>{
-  const b=e.target?.closest?.(".su-footnote-link");
-  if(b)b.style.color="";
  });
 }
 
