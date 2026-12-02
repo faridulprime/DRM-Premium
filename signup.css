@@ -75,8 +75,8 @@
 /* ---- Forced visibility (2026-12-02): plain .su-container button/h1 rules do not render live
    (same unidentified button-style-stripping pattern as the admin login button, .dl-btn and
    .detail-play) — force with the site's high-specificity + !important pattern. ---- */
-html body.home-page .su-container button.su-primary{background-color:rgb(255,13,13)!important;color:#fff!important;border-color:transparent!important}
-html body.home-page .su-container button.su-hidden{background-color:transparent!important;border-color:#fff!important;color:#fff!important}
+html body.home-page .su-container button.su-primary{background-color:rgb(255,13,13)!important;color:#fff!important;border-color:transparent!important;border-radius:999px!important}
+html body.home-page .su-container button.su-hidden{background-color:transparent!important;border-color:#fff!important;color:#fff!important;border-radius:999px!important}
 html body.home-page .su-container form h1{color:#222!important}
 html body.home-page .su-toggle-panel h1{color:#fff!important}
 html body.home-page .su-success h1{color:#222!important}
