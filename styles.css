@@ -313,8 +313,8 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 /* Register footnote (2026-12-02): notice is 3px larger than before (12px -> 15px) and the
    "এখানে" admin-permission link is red + underlined so it reads as a link. */
 .register-footnote{font-size:15px}
-.register-footnote a{color:#fff;background:#2f7bff;text-decoration:none;padding:2px 9px;border-radius:999px}
+.register-footnote a{color:#e50914;background-color:#fde8e8;text-decoration:underline;padding:2px 8px;border-radius:999px}
 
 /* Register footnote link hover (2026-12-02): on hover the link turns blue instead of
    white (white on the light card is invisible); normal state stays red. */
-.register-footnote a:hover{color:#fff!important;background:#1d4ed8!important;text-decoration:none!important}
+.register-footnote a:hover{color:#e50914!important;background-color:#fde8e8!important;text-decoration:underline!important}
