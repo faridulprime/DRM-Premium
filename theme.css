@@ -1576,3 +1576,7 @@ html::-webkit-scrollbar-thumb:hover{
 }
 
 /* Shared header and drawer layout rules live in site-shell.css. */
+
+/* Main title (header brand) glow (2026-12-02): white glow under the white "DRM–" part, blue glow under the blue "Premium" part. Same selectors as the theme's no-glow rules above, placed later so they win. */
+.topbar .brand .brand-word-main{text-shadow:0 0 10px rgba(232,237,245,.65),0 4px 18px rgba(232,237,245,.35)!important}
+.topbar .brand .brand-word-accent{text-shadow:0 0 10px rgba(140,184,242,.75),0 4px 18px rgba(96,165,250,.45)!important}

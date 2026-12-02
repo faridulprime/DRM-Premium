@@ -298,4 +298,4 @@ body.upload-studio-page.sidebar-open{padding-left:240px!important}
 .post-card:hover .post-card-cover img,.post-card:focus-within .post-card-cover img{animation:thumbZoomIn .6s cubic-bezier(.16,1,.3,1) forwards}
 /* Manage card title glow on hover (studio green accent). */
 .post-card-copy h4{transition:text-shadow .3s ease}
-.post-card-copy h4:hover{text-shadow:0 0 14px rgba(124,226,189,.55)}
+.post-card-copy h4:hover{text-shadow:0 0 12px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.45)}

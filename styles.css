@@ -298,7 +298,7 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 
 /* Card title glow on hover (2026-12-02): the title glows when the pointer is on it. */
 .video-card .card-copy h4,.detail-related-card .rel-title{transition:text-shadow .3s ease}
-.video-card .card-copy h4:hover,.detail-related-card .rel-title:hover{text-shadow:0 0 14px rgba(229,9,20,.55)}
+.video-card .card-copy h4:hover,.detail-related-card .rel-title:hover{text-shadow:0 0 12px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.45)}
 
 /* Main website title glow (2026-12-02): the bar below the "DRM PREMIUM" hero title is blue with a blue glow — only for the main title; the site's red accent is unchanged everywhere else. */
 .hero .red-rule{background:#2f7bff;box-shadow:0 0 16px rgba(47,123,255,.6),0 0 42px rgba(47,123,255,.3)}
