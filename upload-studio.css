@@ -291,3 +291,11 @@ body.upload-studio-page.sidebar-open{padding-left:240px!important}
 .card-grid{align-items:start}
 .post-card-cover{aspect-ratio:var(--card-ar,16/9);max-height:340px}
 .post-card-cover img{aspect-ratio:auto}
+
+/* Cinematic card hover (2026-12-02): only the cover zooms (~7%), never the text. Keyframe push-in on hover; the cover's own transition eases it back out. Class-based, so future cards get it automatically. */
+@keyframes thumbZoomIn{to{transform:scale(1.07);filter:brightness(1.07)}}
+.post-card-cover img{transition:transform 420ms cubic-bezier(.2,.8,.2,1),filter 420ms ease}
+.post-card:hover .post-card-cover img,.post-card:focus-within .post-card-cover img{animation:thumbZoomIn .6s cubic-bezier(.16,1,.3,1) forwards}
+/* Manage card title glow on hover (studio green accent). */
+.post-card-copy h4{transition:text-shadow .3s ease}
+.post-card-copy h4:hover{text-shadow:0 0 14px rgba(124,226,189,.55)}

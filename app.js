@@ -95,6 +95,17 @@ function openMovieDetail(v){
   );
  }
 }
+/* Popup scroll rule (2026-12-02): wheel over the popup scrolls only the popup — the page behind never moves. Wheel over the backdrop (outside the popup box) scrolls the page behind instead. */
+function bindDialogScroll(dialog){
+ if(!dialog||dialog._scrollBound)return;dialog._scrollBound=true;
+ dialog.addEventListener("wheel",e=>{
+  const dy=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*dialog.clientHeight:e.deltaY;
+  if(e.target===dialog){e.preventDefault();window.scrollBy(0,dy);return;}
+  const atTop=dialog.scrollTop<=0;
+  const atBottom=dialog.scrollTop+dialog.clientHeight>=dialog.scrollHeight-1;
+  if((dy<0&&atTop)||(dy>0&&atBottom))e.preventDefault();
+ },{passive:false});
+}
 function closeMovieDetail(){
  const dialog=$("#movieDetailDialog");
  if(!dialog?.open||detailClosing)return;
@@ -483,6 +494,7 @@ restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.targe
  $("#movieDetailDialog")?.addEventListener("cancel",e=>{e.preventDefault();closeMovieDetail();});
  $("#movieDetailDialog")?.addEventListener("click",e=>{if(e.target===$("#movieDetailDialog"))closeMovieDetail();});
  $("#movieDetailDialog")?.addEventListener("close",()=>{const b=$("#detailBody");if(b)b.innerHTML="";detailClosing=false;});
+ bindDialogScroll($("#playerDialog"));bindDialogScroll($("#movieDetailDialog"));
  $("#detailBody")?.addEventListener("click",e=>{
   const dl=e.target.closest(".dl-btn");
   if(dl){const note=$("#dlNote");if(note){note.hidden=false;note.textContent="এটি একটি ডেমো — এই মুভির কোনো ডাউনলোড ফাইল যুক্ত করা হয়নি।";}return;}
