@@ -269,3 +269,14 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
  .detail-related{padding:20px 16px 22px}
  .detail-related-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 }
+
+/* Poster-ratio cards (2026-12-02): a card's image area follows its poster's own width:height ratio — portrait posters make tall narrow cards, landscape posters make wide flat cards. JS sets --card-ar from the image's real dimensions once it loads (16/9 is the fallback before load). The max-height is the cap: no card grows past the main size, even for very tall posters. */
+.cards{align-items:start}
+.card-media{aspect-ratio:var(--card-ar,16/9);max-height:380px;overflow:hidden}
+.card-media .thumb{aspect-ratio:auto;height:100%}
+.rel-thumb{aspect-ratio:var(--card-ar,16/9);max-height:320px}
+.rel-thumb img{aspect-ratio:auto;height:100%}
+@media(max-width:760px){
+ .card-media{max-height:300px}
+ .rel-thumb{max-height:240px}
+}

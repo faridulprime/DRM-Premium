@@ -118,6 +118,19 @@ async function loadDUFS(){
  }catch(error){$("#dumcTree").innerHTML='<div class="empty-state">'+esc(error.message)+'</div>';}
 }
 function postThumb(v){return v.thumbnail_url||(v.youtube_id?"https://img.youtube.com/vi/"+encodeURIComponent(v.youtube_id)+"/hqdefault.jpg":"");}
+/* Manage cards follow their poster's own aspect ratio (same rule as the public cards), capped by the CSS max-height. --card-ar is set from the image's real dimensions once it loads; 16/9 is the fallback before load. */
+function fitPostCardCover(img){
+ if(!img||!img.naturalWidth||!img.naturalHeight)return;
+ const box=img.closest(".post-card-cover");
+ if(!box)return;
+ const ar=img.naturalWidth/img.naturalHeight;
+ if(!Number.isFinite(ar)||ar<=0)return;
+ box.style.setProperty("--card-ar",ar.toFixed(3));
+}
+function fitAllPostCovers(root){
+ (root||document).querySelectorAll(".post-card-cover img").forEach(img=>{if(img.complete)fitPostCardCover(img);});
+}
+document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")fitPostCardCover(e.target);},true);
 function postCardHTML(v){
  const year=v.release_date?String(v.release_date).slice(0,4):"",thumb=postThumb(v);
  const title=esc(v.title)+(year?" ("+year+")":"");
@@ -151,11 +164,12 @@ function renderManage(){
  $("#managePagination").innerHTML=paginationHTML(totalPages,manageState.page);
  const tabs=[["All",state.videos.length],...state.categories.map(c=>[c.name,state.videos.filter(v=>v.category===c.name).length])];
  $("#manageTabs").innerHTML=tabs.map(([name,n])=>'<button type="button" role="tab" aria-selected="'+String(manageState.category===name)+'" data-manage-category="'+esc(name)+'"'+(manageState.category===name?' class="active"':"")+'>'+esc(name)+' <span>'+n+'</span></button>').join("");
+ fitAllPostCovers();
 }
 function openPostCard(id){if(!id)return;location.assign("/?v="+encodeURIComponent(id));}
 async function refresh(){state.categories=await api("admin/categories");renderCategories();state.videos=await api("admin/videos");$("#categoryList").innerHTML=state.categories.map(c=>'<div class="list-row"><strong>'+esc(c.name)+'</strong><small>Existing category</small></div>').join("")||'<div class="empty-state">No categories yet.</div>';renderManage();renderDrafts();await loadDUFS();}
 async function savePost(){const title=$("#postTitle").value.trim(),description=$("#postDescription").value.trim(),status=$("#publishStatus").value;if(!title){setMessage("Post title is required.",true);$("#postTitle").focus();return;}if(state.type!=="video"){setMessage("Article and Link publishing are being built in the next backend phase. Video posts can be saved now.",true);return;}if(!state.videoId){loadYouTube();if(!state.videoId){setMessage("Valid YouTube URL is required.",true);return;}}const selected=[...$("#categorySelect").selectedOptions].map(o=>o.value);if(!selected.length){setMessage("Select at least one category.",true);return;}if(status==="scheduled"){setMessage("Scheduled publishing is not enabled in the current backend.",true);return;}const body={title,description,category:selected[0],youtube_id:state.videoId,thumbnail_url:$("#coverUrl").value.trim()||state.cover,featured:false,published:status==="published",release_date:state.releaseDate||null};$("#savePost").disabled=true;setSaveStatus("Saving…");try{const created=await api("admin/videos",{method:"POST",body:JSON.stringify(body)});let folderNote="";if($("#folderSelect")?.value&&window.DUFSLinkFolder){try{await window.DUFSLinkFolder(created.id,$("#folderSelect").value);folderNote=" DUFS folder linked.";}catch(e){folderNote=" DUFS folder link failed: "+e.message;}}setSaveStatus("Saved");setMessage((status==="published"?"Post published.":"Draft saved. Note: drafts use the existing unpublished-video storage.")+folderNote);await refresh();if(status==="draft")switchView("drafts");}catch(e){setSaveStatus("Save failed");setMessage(e.message,true);}finally{$("#savePost").disabled=false;}}
-function renderDrafts(){const drafts=state.videos.filter(v=>!Number(v.published));const totalPages=Math.max(1,Math.ceil(drafts.length/MANAGE_PAGE_SIZE));draftPage=Math.min(Math.max(1,draftPage),totalPages);const pageItems=drafts.slice((draftPage-1)*MANAGE_PAGE_SIZE,draftPage*MANAGE_PAGE_SIZE);$("#draftList").innerHTML=pageItems.length?pageItems.map(postCardHTML).join(""):'<div class="empty-state">No drafts yet.</div>';$("#draftPagination").innerHTML=paginationHTML(totalPages,draftPage);$("#draftCount").textContent=String(drafts.length);$("#tabDraftCount").textContent=String(drafts.length);}
+function renderDrafts(){const drafts=state.videos.filter(v=>!Number(v.published));const totalPages=Math.max(1,Math.ceil(drafts.length/MANAGE_PAGE_SIZE));draftPage=Math.min(Math.max(1,draftPage),totalPages);const pageItems=drafts.slice((draftPage-1)*MANAGE_PAGE_SIZE,draftPage*MANAGE_PAGE_SIZE);$("#draftList").innerHTML=pageItems.length?pageItems.map(postCardHTML).join(""):'<div class="empty-state">No drafts yet.</div>';$("#draftPagination").innerHTML=paginationHTML(totalPages,draftPage);$("#draftCount").textContent=String(drafts.length);$("#tabDraftCount").textContent=String(drafts.length);fitAllPostCovers();}
 async function init(){try{const me=await api("auth/me");if(!me.authenticated||!["owner","admin"].includes(me.user?.role))throw new Error("Admin or Owner access is required. Please sign in through the admin panel first.");state.user=me.user;$("#identity").innerHTML=studioRoleBadge(me.user.role)+'<span class="studio-header-email">'+esc(me.user.email||"")+'</span>';await refresh();$("#studioContent").hidden=false;renderDrafts();}catch(e){$("#accessError").hidden=false;$("#accessError").textContent=e.message;}
 $("#dumcSearch").addEventListener("input",renderDUFS);$("#dumcTree").addEventListener("click",e=>{const summary=e.target.closest("[data-dumc-id]");if(summary)selectDUFSNode(summary.dataset.dumcId);});$("#dumcExpandAll").onclick=()=>$("#dumcTree").querySelectorAll("details").forEach(d=>d.open=true);$("#dumcCollapseAll").onclick=()=>$("#dumcTree").querySelectorAll("details").forEach(d=>{d.open=false;});document.querySelectorAll(".type").forEach(b=>b.onclick=()=>setType(b.dataset.type));document.querySelectorAll('.tab[role="tab"]').forEach(b=>b.onclick=()=>switchView(b.dataset.tab));
 document.querySelectorAll('.page-tabs[role="tablist"]').forEach(list=>list.addEventListener("keydown",event=>{

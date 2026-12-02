@@ -286,3 +286,8 @@ body.upload-studio-page.sidebar-open{padding-left:240px!important}
 @media(max-width:1050px){.card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(max-width:380px){.release-date-cols{grid-template-columns:1fr 1fr}.release-date-col:last-child{grid-column:1/-1}}
+
+/* Poster-ratio manage cards (2026-12-02): same rule as the public cards — the cover follows the poster's own ratio, capped so no card grows past the main size. JS sets --card-ar from the image's real dimensions once it loads. */
+.card-grid{align-items:start}
+.post-card-cover{aspect-ratio:var(--card-ar,16/9);max-height:340px}
+.post-card-cover img{aspect-ratio:auto}

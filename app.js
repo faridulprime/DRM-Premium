@@ -84,6 +84,7 @@ function openMovieDetail(v){
  const dialog=$("#movieDetailDialog");if(!dialog||detailClosing)return;
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
+ fitAllCardMedia(body);
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  if(dialog.open)return;
  dialog.showModal();
@@ -170,6 +171,19 @@ function videoCardHTML(v){
  if(v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
  return `<article class="video-card" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":""}</h4><p>${esc(v.description||"ভিডিও দেখুন")}</p></div></article>`;
 }
+/* Cards follow their poster's own aspect ratio: portrait posters make tall narrow cards, landscape posters make wide flat cards. --card-ar is set from the image's real dimensions once it loads (16/9 is the fallback before load); the CSS max-height caps the card so it never grows past the main size. */
+function fitCardMedia(img){
+ if(!img||!img.naturalWidth||!img.naturalHeight)return;
+ const box=img.closest(".card-media,.rel-thumb");
+ if(!box)return;
+ const ar=img.naturalWidth/img.naturalHeight;
+ if(!Number.isFinite(ar)||ar<=0)return;
+ box.style.setProperty("--card-ar",ar.toFixed(3));
+}
+function fitAllCardMedia(root){
+ (root||document).querySelectorAll(".card-media img,.rel-thumb img").forEach(img=>{if(img.complete)fitCardMedia(img);});
+}
+document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")fitCardMedia(e.target);},true);
 function categoryTabIcon(name){
  const value=String(name||"").trim().toLowerCase();
  let path;
@@ -225,6 +239,7 @@ function render(append=false){
  }
  $("#emptyState").hidden=filteredAll.length>0;
  const more=$("#loadMoreVideos");if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
+ fitAllCardMedia();
 }
 
 async function sendTabView(tab){try{await fetch("/api/analytics/event",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({tab})});}catch{}}
