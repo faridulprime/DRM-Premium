@@ -45,23 +45,22 @@ $("#suClose")?.addEventListener("click",closeSignup);
 dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
 dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
-/* Footnote "এখানে" link hover -> green (2026-12-02): the CSS :hover rule alone does
-   not take on this link, so force the colour with an inline style too. The parent
-   mousemove check uses the link's position, so it works even if the link itself
-   does not receive the hover event. */
-const suFootnoteLink=document.querySelector("#suRegFootnote a");
+/* Footnote "এখানে" is a button (2026-12-02): the <a> link's hover style never took
+   effect, so it is a button styled like a link. Delegated on the footnote so the
+   handlers survive the innerHTML rewrite below. */
 const suFootnote=document.querySelector("#suRegFootnote");
-if(suFootnoteLink){
- suFootnoteLink.addEventListener("mouseenter",()=>{suFootnoteLink.style.color="#16a34a";});
- suFootnoteLink.addEventListener("mouseleave",()=>{suFootnoteLink.style.color="";});
-}
-if(suFootnote&&suFootnoteLink){
- suFootnote.addEventListener("mousemove",e=>{
-  const r=suFootnoteLink.getBoundingClientRect();
-  const over=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
-  suFootnoteLink.style.color=over?"#16a34a":"";
+if(suFootnote){
+ suFootnote.addEventListener("click",e=>{
+  if(e.target?.closest?.(".su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");
  });
- suFootnote.addEventListener("mouseleave",()=>{suFootnoteLink.style.color="";});
+ suFootnote.addEventListener("mouseover",e=>{
+  const b=e.target?.closest?.(".su-footnote-link");
+  if(b)b.style.color="#16a34a";
+ });
+ suFootnote.addEventListener("mouseout",e=>{
+  const b=e.target?.closest?.(".su-footnote-link");
+  if(b)b.style.color="";
+ });
 }
 
 /* Sliding toggle */
@@ -117,7 +116,7 @@ async function requestRegCode(){
    if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
-  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <a href=\"https://t.me/TF_Faridul\" target=\"_blank\" rel=\"noopener\">এখানে</a> ক্লিক করুন।";
+  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <button type=\"button\" class=\"su-footnote-link\">এখানে</button> ক্লিক করুন।";
   $("#suRegOtpGroup").hidden=false;$("#suRegVerify").hidden=false;$("#suRegCode").required=true;
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
   $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
