@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
 <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-16">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-15">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-16">
 <link rel="stylesheet" href="signup.css?v=su-22">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
@@ -48,7 +48,7 @@
 </aside>
 <main class="signup-main">
   <section class="su-intro" id="suIntro">
-    <h1>Join DRM Premium</h1>
+    <h1>Join <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></h1>
     <p>Create your account to save movies, build your list and upload your own.</p>
     <div class="su-intro-actions">
       <button class="su-intro-primary" id="openSignupDialog" type="button">Create Account</button>
@@ -63,7 +63,7 @@
     </div>
   </section>
 </main>
-<footer id="about"><span id="footerBrand">DRM PREMIUM</span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
+<footer id="about"><span id="footerBrand" class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
 <dialog id="signupDialog" class="signup-dialog" aria-label="Sign up or sign in">
   <button class="su-close" id="suClose" type="button" aria-label="Close">×</button>
   <div class="su-container" id="suContainer">
@@ -120,20 +120,20 @@
       <div class="su-toggle">
         <div class="su-toggle-panel su-toggle-left">
           <h1>Welcome Back</h1>
-          <p>Sign in to continue watching DRM Premium</p>
+          <p>Sign in to continue watching <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></p>
           <button class="su-hidden" id="suLoginBtn" type="button">Sign In</button>
         </div>
         <div class="su-toggle-panel su-toggle-right">
           <h1>Hello, Movie Lover</h1>
-          <p>Join DRM Premium to watch, save and share your favourite movies</p>
+          <p>Join <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> to watch, save and share your favourite movies</p>
           <button class="su-hidden" id="suRegisterBtn" type="button">Sign Up</button>
         </div>
       </div>
     </div>
     <div class="su-success" id="suSuccess" hidden>
       <h1 id="suSuccessTitle">Account created successfully</h1>
-      <p id="suSuccessText">Welcome to DRM Premium.</p>
-      <button id="suContinue" class="su-primary" type="button">Continue to DRM Premium</button>
+      <p id="suSuccessText">Welcome to <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span>.</p>
+      <button id="suContinue" class="su-primary" type="button">Continue to DRM– Premium. &lt;/&gt;
     </div>
   </div>
   <div id="suTooltip" class="su-tooltip" role="tooltip" hidden></div>

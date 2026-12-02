@@ -665,3 +665,12 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
 /* Light mode: "DRM-" must be a DARK slate-silver so it reads on the pale header (white/silver is invisible there). "Premium. </>" keeps the rose-red gradient. */
 html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+
+/* Reusable styled site name (text-only, no icon) — same design as the header title: silver DRM- + rose-red Premium. </>. Size inherits from context. */
+.drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
+.drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+.drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+/* Light mode: dark slate DRM- so it reads on pale backgrounds. */
+html[data-theme="light"] .drm-name .drm-main{background:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important}
+/* Inside the white signup card the DRM- must be dark slate in both themes. */
+#signupDialog .drm-name .drm-main{background:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important}

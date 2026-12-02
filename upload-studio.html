@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-16">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-15">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-16">
 </head>
 <body class="upload-studio-page">
 <header class="topbar studio-global-topbar">
@@ -78,7 +78,7 @@
      <p class="field-hint">Days update automatically for the chosen month and year, including leap years. The date appears on the post preview and the public video page.</p>
     </section>
    </div>
-   <aside class="preview-column"><section class="panel sticky-preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h3>Post appearance</h3></div><div class="device-switch" role="group" aria-label="Preview device size"><button class="active" data-device="desktop" title="Desktop" aria-label="Desktop preview" aria-pressed="true">▰</button><button data-device="tablet" title="Tablet" aria-label="Tablet preview" aria-pressed="false">▯</button><button data-device="mobile" title="Mobile" aria-label="Mobile preview" aria-pressed="false">▯</button></div></div><div id="postPreview" class="post-preview desktop"><div class="post-cover" id="previewCover"><span>Cover preview</span></div><div class="post-preview-copy"><span class="preview-type" id="previewType">VIDEO</span><h2 id="previewTitle">Your post title</h2><p id="previewDescription">Your description will appear here.</p><div class="preview-released" id="previewReleased" hidden>Released: <span id="previewReleasedDate"></span></div><div class="preview-meta">DRM PREMIUM · PREVIEW</div></div></div><div class="preview-foot">Preview updates as you edit the form.</div></section>
+   <aside class="preview-column"><section class="panel sticky-preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h3>Post appearance</h3></div><div class="device-switch" role="group" aria-label="Preview device size"><button class="active" data-device="desktop" title="Desktop" aria-label="Desktop preview" aria-pressed="true">▰</button><button data-device="tablet" title="Tablet" aria-label="Tablet preview" aria-pressed="false">▯</button><button data-device="mobile" title="Mobile" aria-label="Mobile preview" aria-pressed="false">▯</button></div></div><div id="postPreview" class="post-preview desktop"><div class="post-cover" id="previewCover"><span>Cover preview</span></div><div class="post-preview-copy"><span class="preview-type" id="previewType">VIDEO</span><h2 id="previewTitle">Your post title</h2><p id="previewDescription">Your description will appear here.</p><div class="preview-released" id="previewReleased" hidden>Released: <span id="previewReleasedDate"></span></div><div class="preview-meta"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> · PREVIEW</div></div></div><div class="preview-foot">Preview updates as you edit the form.</div></section>
     <section class="panel publish-panel"><p class="eyebrow">PUBLISHING</p><label for="publishStatus">Post status</label><select id="publishStatus"><option value="draft">Save as Draft</option><option value="published">Publish Now</option><option value="scheduled" disabled>Schedule · Coming soon</option></select><div id="scheduleFields" hidden><label for="scheduleAt">Publish date and time</label><input id="scheduleAt" type="datetime-local" disabled><p class="field-hint">Scheduling is not enabled until the scheduled publishing backend is deployed.</p></div><button id="savePost" class="publish-button">Save Draft</button><button id="resetForm" class="secondary-button">Discard changes</button><p id="formMessage" class="form-message" role="status"></p></section>
    </aside>
   </div>
@@ -94,7 +94,7 @@
 </section></section>
  <section id="view-media" class="view" role="tabpanel" aria-labelledby="studioTabMedia" tabindex="0" hidden><div class="view-heading"><div><p class="eyebrow">ASSET LIBRARY</p><h2 id="view-media-title">Media Library</h2><p>Reusable image assets.</p></div></div><div class="list-panel"><div class="empty-state">Media Library storage requires an approved Cloudflare storage binding. For now, use HTTPS image URLs.</div></div></section>
  </section>
- <footer class="studio-footer">DRM PREMIUM · UPLOAD STUDIO <span>Preview branch workspace</span></footer>
+ <footer class="studio-footer"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> · UPLOAD STUDIO <span>Preview branch workspace</span></footer>
 </main>
 </div>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText"><form method="dialog"><h3 id="confirmTitle">Confirm action</h3><p id="confirmText">Are you sure?</p><div class="dialog-actions"><button value="cancel" class="secondary-button">Cancel</button><button id="confirmAccept" value="confirm" class="publish-button">Confirm</button></div></form></dialog>
