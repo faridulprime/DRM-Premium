@@ -42,6 +42,7 @@ function bindDialogScroll(d){
 }
 bindDialogScroll(dialog);
 $("#suClose")?.addEventListener("click",closeSignup);
+$("#suClose")?.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();closeSignup();}});
 dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
 dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
