@@ -45,15 +45,18 @@ $("#suClose")?.addEventListener("click",closeSignup);
 dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
 dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
-/* Footnote "এখানে" is a button (2026-12-02): the <a> link's hover style never took
-   effect, so it is a button styled like a link. Delegated on the footnote so the
-   click handler survives the innerHTML rewrite below. NOTE: no hover rule or
-   hover handler here — every hover treatment tried so far made the text fade to
-   pale/white instead, so the button now keeps its red colour on hover too. */
+/* Footnote "এখানে" is a plain span (2026-12-02): the <a> link's hover style never
+   took effect, and the <button> version still faded to pale/white on hover even
+   with ALL hover styling removed — so the fade is tied to the interactive
+   elements themselves, not to any rule. A span has no native hover behaviour.
+   Delegated on the footnote so the handlers survive the innerHTML rewrite below. */
 const suFootnote=document.querySelector("#suRegFootnote");
 if(suFootnote){
  suFootnote.addEventListener("click",e=>{
   if(e.target?.closest?.(".su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");
+ });
+ suFootnote.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.(".su-footnote-link")){e.preventDefault();window.open("https://t.me/TF_Faridul","_blank","noopener");}
  });
 }
 
@@ -110,7 +113,7 @@ async function requestRegCode(){
    if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
-  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <button type=\"button\" class=\"su-footnote-link\">এখানে</button> ক্লিক করুন।";
+  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\">এখানে</span> ক্লিক করুন।";
   $("#suRegOtpGroup").hidden=false;$("#suRegVerify").hidden=false;$("#suRegCode").required=true;
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
   $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
