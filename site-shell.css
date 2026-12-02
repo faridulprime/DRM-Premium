@@ -657,3 +657,11 @@ html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:fo
    light theme and every other page that loads this shell. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
 #headerLoginForm[hidden]{display:none!important}
+
+/* Main title redesign override (2026-12-03): silver "DRM-" + rose-red gradient "Premium. </>", no glow in ANY state (incl. hover).
+   Placed last in the shell with higher specificity than the dark-mode brand color rules (158-159) and the hover-glow rule (~641). */
+html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+/* Light mode: "DRM-" must be a DARK slate-silver so it reads on the pale header (white/silver is invisible there). "Premium. </>" keeps the rose-red gradient. */
+html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
