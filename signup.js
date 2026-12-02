@@ -45,6 +45,25 @@ $("#suClose")?.addEventListener("click",closeSignup);
 dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
 dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
+/* Footnote "এখানে" link hover -> green (2026-12-02): the CSS :hover rule alone does
+   not take on this link, so force the colour with an inline style too. The parent
+   mousemove check uses the link's position, so it works even if the link itself
+   does not receive the hover event. */
+const suFootnoteLink=document.querySelector("#suRegFootnote a");
+const suFootnote=document.querySelector("#suRegFootnote");
+if(suFootnoteLink){
+ suFootnoteLink.addEventListener("mouseenter",()=>{suFootnoteLink.style.color="#16a34a";});
+ suFootnoteLink.addEventListener("mouseleave",()=>{suFootnoteLink.style.color="";});
+}
+if(suFootnote&&suFootnoteLink){
+ suFootnote.addEventListener("mousemove",e=>{
+  const r=suFootnoteLink.getBoundingClientRect();
+  const over=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  suFootnoteLink.style.color=over?"#16a34a":"";
+ });
+ suFootnote.addEventListener("mouseleave",()=>{suFootnoteLink.style.color="";});
+}
+
 /* Sliding toggle */
 $("#suRegisterBtn")?.addEventListener("click",()=>setMode("signup"));
 $("#suLoginBtn")?.addEventListener("click",()=>setMode("signin"));
