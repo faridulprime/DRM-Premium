@@ -671,6 +671,12 @@ html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word
 .drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 /* Light mode: dark slate DRM- so it reads on pale backgrounds. */
-html[data-theme="light"] .drm-name .drm-main{background:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important}
-/* Inside the white signup card the DRM- must be dark slate in both themes. */
-#signupDialog .drm-name .drm-main{background:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important}
+html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+/* On the red promo panels the name must be solid white (gradient is unreadable on red). */
+.su-toggle-panel .drm-name{filter:none!important}
+.su-toggle-panel .drm-name .drm-main,.su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
+/* On the white success panel the DRM- must be dark slate in both themes. */
+#suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+
+/* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
+footer#about{padding-bottom:64px!important}
