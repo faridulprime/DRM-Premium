@@ -117,7 +117,7 @@ async function requestRegCode(){
    if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
-  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\">এখানে</span> ক্লিক করুন।";
+  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
   $("#suRegOtpGroup").hidden=false;$("#suRegCode").required=true;
   suRegStep="verify";
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
