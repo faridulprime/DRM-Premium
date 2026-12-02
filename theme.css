@@ -178,7 +178,8 @@ main#home{max-width:none;margin:0;padding:0 var(--duss-page-gutter-home-desktop,
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 .video-row h3{margin:0 0 14px!important;color:var(--ink)!important;font-size:18px;font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px!important}
+/* Homepage grid: 6 cards per row (reference-style density, 2026-12-02). theme.css loads after styles.css, so this rule owns the grid — a grid rule in styles.css alone cannot change it. */
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px!important}
 .video-card{
   min-width:0;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;
   background:transparent!important;color:var(--ink)!important;box-shadow:none!important;
@@ -243,7 +244,7 @@ footer span+span{margin-left:12px;font-size:13px;font-weight:400}
   .topbar{gap:12px!important;padding:0 14px!important}
   .topbar .yt-auth-field{width:108px}
   .yt-search{margin:0 8px;max-width:460px}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
   .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.sidebar-open{padding-left:var(--duss-sidebar-width, 240px)}
   body.sidebar-open .yt-sidebar{width:var(--duss-sidebar-width, 240px);padding:8px 12px}

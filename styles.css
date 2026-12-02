@@ -281,9 +281,8 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
  .rel-thumb{max-height:240px}
 }
 
-/* 6 cards per row (2026-12-02, reference-style density): desktop grid is 6 columns; mobile keeps its 2-column rule (max-width:760px). At 6-per-row the card is narrow, so the description paragraph is hidden — poster + title carry the card, like the reference site; the full storyline stays in the detail dialog. */
+/* Dense-card typography (2026-12-02): at the 6-per-row density the card is narrow, so the description paragraph is hidden — poster + title carry the card, like the reference site; the full storyline stays in the detail dialog. (The 6-column grid itself lives in theme.css, which loads after this file.) */
 @media(min-width:761px){
- .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
  .video-card .card-copy{padding:10px}
  .video-card .card-copy h4{font-size:14px}
  .video-card .card-copy p{display:none}
