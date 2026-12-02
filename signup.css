@@ -18,11 +18,11 @@
 .su-close{position:absolute;top:12px;right:14px;z-index:2001;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.14);background:#fff;color:#333;font-size:20px;line-height:1;cursor:pointer}
 
 /* ---- Sliding card (reference design, namespaced) ---- */
-.su-container{background-color:#fff;border-radius:30px;box-shadow:0 5px 15px rgba(255,255,255,.35);position:relative;overflow:hidden;width:768px;max-width:100%;min-height:480px;font-family:'Montserrat','Hind Siliguri',sans-serif;color:#222}
+.su-container{background-color:#fff;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);position:relative;overflow:hidden;width:768px;max-width:100%;min-height:480px;font-family:'Montserrat','Hind Siliguri',sans-serif;color:#222}
 .su-container p{font-size:14px;line-height:20px;letter-spacing:.3px;margin:20px 0}
 .su-container span{font-size:12px}
 .su-container a{color:#333;font-size:13px;text-decoration:none;margin:15px 0 10px}
-.su-container button{background-color:rgb(255,13,13);color:#fff;font-size:12px;padding:10px 45px;border:1px solid transparent;border-radius:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:10px;cursor:pointer}
+.su-container button{background-color:rgb(255,13,13);color:#fff;font-size:12px;padding:10px 45px;border:1px solid transparent;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:10px;cursor:pointer}
 .su-container button:disabled{opacity:.65;cursor:default}
 .su-container button.su-hidden{background-color:transparent;border-color:#fff}
 .su-container form{background-color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 40px;height:100%}
@@ -38,6 +38,7 @@
   50%,100%{opacity:1;z-index:5}
 }
 .su-otp-group{width:100%}
+.su-resend{background:none!important;border:none!important;color:#d21f1f!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;padding:4px 0!important;margin-top:6px!important;text-decoration:underline!important;cursor:pointer}
 .su-hint{font-size:12px!important;line-height:1.5!important;color:#555!important;margin:4px 0 0!important;text-align:center}
 .su-status{font-size:13px!important;line-height:1.4!important;min-height:18px!important;margin:8px 0 0!important;color:#333!important;text-align:center}
 .su-status.su-error{color:#d21f1f!important}

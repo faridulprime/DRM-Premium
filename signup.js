@@ -90,7 +90,10 @@ $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
  $("#signupSidebarBackdrop").hidden=true;
 });
 
-/* ---- Sign Up: request verification code (same flow as the header register dialog) ---- */
+/* ---- Sign Up: two steps in one window (2026-12-02, design 3) ----
+   Step 1: the single button reads "SIGN UP" and sends the verification code.
+   Step 2: the same button reads "VERIFY" and verifies the code, then goes home. */
+let suRegStep="signup"; // "signup" | "verify"
 async function requestRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value;
@@ -114,16 +117,16 @@ async function requestRegCode(){
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
   $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\">এখানে</span> ক্লিক করুন।";
-  $("#suRegOtpGroup").hidden=false;$("#suRegVerify").hidden=false;$("#suRegCode").required=true;
+  $("#suRegOtpGroup").hidden=false;$("#suRegCode").required=true;
+  suRegStep="verify";
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
   $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
  }catch(error){
   $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
- }finally{button.disabled=false;button.textContent="Resend code";}
+ }finally{button.disabled=false;button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
 }
-async function submitReg(e){
- e.preventDefault();
- const button=$("#suRegVerify"),status=$("#suRegStatus"),
+async function verifyRegCode(){
+ const button=$("#suRegSendCode"),status=$("#suRegStatus"),
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,code=$("#suRegCode").value.trim();
  status.classList.remove("su-error");status.textContent="";
  if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
@@ -136,11 +139,13 @@ async function submitReg(e){
   if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
   if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");
-  showSuccess("Account created successfully","Welcome to DRM Premium"+(me.user?.username?", @"+me.user.username:"")+"!");
+  /* A verified code takes the user straight to the homepage (2026-12-02). */
+  window.location.assign("/");
  }catch(error){status.textContent=error.message;status.classList.add("su-error");}
- finally{button.disabled=false;button.textContent="Verify & create account";}
+ finally{button.disabled=false;button.textContent="VERIFY";}
 }
 
+function suRegAction(){ if(suRegStep==="verify")verifyRegCode(); else requestRegCode(); }
 /* ---- Sign In ---- */
 async function submitLogin(e){
  e.preventDefault();
@@ -164,8 +169,9 @@ function showSuccess(title,text){
  $("#suSuccessText").textContent=text;
  $("#suSuccess").hidden=false;
 }
-$("#suRegSendCode")?.addEventListener("click",requestRegCode);
-$("#suRegisterForm")?.addEventListener("submit",submitReg);
+$("#suRegSendCode")?.addEventListener("click",suRegAction);
+$("#suRegResend")?.addEventListener("click",()=>{ requestRegCode(); });
+$("#suRegisterForm")?.addEventListener("submit",e=>{e.preventDefault();suRegAction();});
 $("#suLoginForm")?.addEventListener("submit",submitLogin);
 
 /* ---- Session restore: signed-in users see a note; everyone else gets the popup on load ---- */
