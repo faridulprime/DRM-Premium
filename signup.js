@@ -220,13 +220,15 @@ function suShowTip(icon){
  suTip.textContent=icon.dataset.tip||"";
  suTip.className="su-tooltip "+data.cls;
  suTip.hidden=false;
+ const dlgEl=document.querySelector("#signupDialog");
  const r=icon.getBoundingClientRect();
+ const dr=dlgEl?dlgEl.getBoundingClientRect():{left:0,top:0};
  const tw=suTip.offsetWidth, th=suTip.offsetHeight;
  const gap=8;
  let x,y;
- if(data.pos==="left"){ x=r.left-gap-tw; y=r.top+(r.height-th)/2; }
- else if(data.pos==="right"){ x=r.right+gap; y=r.top+(r.height-th)/2; }
- else { x=r.left+(r.width-tw)/2; y=r.top-gap-th; }
+ if(data.pos==="left"){ x=(r.left-dr.left)-gap-tw; y=(r.top-dr.top)+(r.height-th)/2; }
+ else if(data.pos==="right"){ x=(r.right-dr.left)+gap; y=(r.top-dr.top)+(r.height-th)/2; }
+ else { x=(r.left-dr.left)+(r.width-tw)/2; y=(r.top-dr.top)-gap-th; }
  suTip.style.left=Math.round(x)+"px";
  suTip.style.top=Math.round(y)+"px";
  suTip.classList.add("su-show");
