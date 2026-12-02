@@ -39,6 +39,10 @@
 }
 .su-otp-group{width:100%}
 .su-resend{background:none!important;border:none!important;color:#d21f1f!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;padding:4px 0!important;margin-top:6px!important;text-decoration:underline!important;cursor:pointer}
+.su-password-wrap{position:relative;width:100%;margin:8px 0}
+.su-password-wrap input{margin:0!important;padding:10px 44px 10px 15px!important}
+html body.home-page .su-container button.su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+.su-container input:disabled{opacity:.55!important;cursor:not-allowed}
 .su-hint{font-size:12px!important;line-height:1.5!important;color:#555!important;margin:4px 0 0!important;text-align:center}
 .su-status{font-size:13px!important;line-height:1.4!important;min-height:18px!important;margin:8px 0 0!important;color:#333!important;text-align:center}
 .su-status.su-error{color:#d21f1f!important}

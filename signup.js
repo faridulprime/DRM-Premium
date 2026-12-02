@@ -117,7 +117,7 @@ async function requestRegCode(){
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
   $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\">এখানে</span> ক্লিক করুন।";
-  $("#suRegOtpGroup").hidden=false;$("#suRegCode").required=true;
+  $("#suRegCode").disabled=false;$("#suRegCode").required=true;$("#suRegResend").hidden=false;
   suRegStep="verify";
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
   $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
@@ -255,3 +255,17 @@ if(suTipWrap){
  const suDlg=document.querySelector("#signupDialog");
  if(suDlg)suDlg.addEventListener("close",suHideTip);
 }
+
+/* Password visibility toggles (2026-12-02): an eye on both password fields.
+   Default is hidden (eye closed); tapping the eye shows the password. */
+document.querySelectorAll(".su-password-toggle").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  const input=document.querySelector("#"+btn.dataset.target);
+  if(!input)return;
+  const show=input.type==="password";
+  input.type=show?"text":"password";
+  const icon=btn.querySelector("i");
+  if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+ });
+});
