@@ -302,3 +302,10 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 
 /* Main website title glow (2026-12-02): the bar below the "DRM PREMIUM" hero title is blue with a blue glow — only for the main title; the site's red accent is unchanged everywhere else. */
 .hero .red-rule{background:#2f7bff;box-shadow:0 0 16px rgba(47,123,255,.6),0 0 42px rgba(47,123,255,.3)}
+
+/* Library title removed (2026-12-02): the #browse section no longer has a section-head,
+   so tighten its top padding and drop the first video row's top margin — no empty gap
+   left between the category bar and the first row heading. */
+#browse{padding-top:24px}
+#browse .video-row:first-child{margin-top:0}
+@media(max-width:760px){#browse{padding-top:16px}}
