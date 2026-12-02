@@ -85,3 +85,15 @@ html[data-theme="dark"] body.home-page .su-intro-primary{background-color:#e5091
 html[data-theme="dark"] body.home-page .su-intro-secondary{color:#E8EDF5!important;border-color:rgba(232,237,245,.4)!important;background-color:transparent!important}
 html[data-theme="light"] body.home-page .su-intro-primary{background-color:#e50914!important;color:#fff!important;border-color:transparent!important}
 html[data-theme="light"] body.home-page .su-intro-secondary{color:#222!important;border-color:#ccc!important;background-color:transparent!important}
+
+/* Social icons row (2026-12-02, Patel-style): Facebook / Google / Telegram. */
+.su-social-icons{display:flex;justify-content:center;gap:10px;margin:16px 0 6px}
+.su-social-icons .su-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:1px solid #ccc;border-radius:10px;background:#fff;color:#333;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
+.su-social-icons .su-social-icon i{font-size:22px;line-height:1}
+.su-social-icons .su-social-icon:hover{border-color:#8a8f98}
+.su-social-icons .su-social-icon.su-social-google{cursor:default}
+/* Tooltip bubble below the icon, reads data-tip. */
+.su-social-icons .su-social-icon::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%) translateY(-4px);width:max-content;max-width:210px;background:#111;color:#fff;font-size:12px;line-height:1.4;font-weight:500;text-align:center;padding:7px 11px;border-radius:8px;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:40}
+.su-social-icons .su-social-icon:hover::after{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.su-social-icons .su-social-icon::before{content:"";position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#111;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s;z-index:40}
+.su-social-icons .su-social-icon:hover::before{opacity:1;visibility:visible}
