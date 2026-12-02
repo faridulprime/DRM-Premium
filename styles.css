@@ -309,3 +309,8 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 #browse{padding-top:24px}
 #browse .video-row:first-child{margin-top:0}
 @media(max-width:760px){#browse{padding-top:16px}}
+
+/* Register footnote (2026-12-02): notice is 3px larger than before (12px -> 15px) and the
+   "এখানে" admin-permission link is red + underlined so it reads as a link. */
+.register-footnote{font-size:15px}
+.register-footnote a{color:#e50914;text-decoration:underline}

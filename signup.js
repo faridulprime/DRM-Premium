@@ -98,7 +98,7 @@ async function requestRegCode(){
    if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
-  $("#suRegFootnote").textContent=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। Admin বা Owner permission স্বয়ংক্রিয়ভাবে দেওয়া হবে না।";
+  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"অ্যাকাউন্টটি সাধারণ User হিসেবে তৈরি হবে। অ্যাডমিন পার্মিশন পেতে <a href=\"https://t.me/TF_Faridul\" target=\"_blank\" rel=\"noopener\">এখানে</a> ক্লিক করুন।";
   $("#suRegOtpGroup").hidden=false;$("#suRegVerify").hidden=false;$("#suRegCode").required=true;
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
   $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
