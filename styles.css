@@ -314,3 +314,7 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
    "এখানে" admin-permission link is red + underlined so it reads as a link. */
 .register-footnote{font-size:15px}
 .register-footnote a{color:#e50914;text-decoration:underline}
+
+/* Register footnote link hover (2026-12-02): on hover the link turns blue instead of
+   white (white on the light card is invisible); normal state stays red. */
+.register-footnote a:hover{color:#2f7bff!important;text-decoration:underline!important}
