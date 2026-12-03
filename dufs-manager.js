@@ -1,13 +1,16 @@
 (()=>{
 "use strict";
+/* ================= SECTION: Helpers (display name + API) ================= */
 const displayDumcFolderName=value=>window.DUFS?.displayFolderName(value)??String(value??"").replaceAll("_"," ").trim();
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api=async(path,opts={})=>window.DUFS?.request?window.DUFS.request("/api/"+path,opts):(async()=>{const r=await fetch("/api/"+path,{...opts,credentials:"same-origin",headers:{"Content-Type":"application/json",...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d})();
 let root=null,live=false,selected="DUMC",movies=[],current=null;
+/* ---- Tree helpers (flatten / count / find) ---- */
 const flatten=(n,out=[])=>{out.push(n);(n.children||[]).forEach(c=>flatten(c,out));return out;};
 const count=n=>1+(n.children||[]).reduce((a,c)=>a+count(c),0);
 const find=(n,id)=>n.id===id?n:(n.children||[]).map(c=>find(c,id)).find(Boolean)||null;
 function status(msg,error=false){const el=$("#dumcManagerStatus");if(el){el.textContent=msg;el.dataset.error=String(error);}}
+/* ================= SECTION: Render tree ================= */
 function renderTree(){
  if(!root)return;const q=($("#dumcSearch")?.value||"").trim().toLowerCase();
  function nodeHTML(n,depth=0){
@@ -26,6 +29,7 @@ function renderTree(){
  if($("#dumcAddFolder"))$("#dumcAddFolder").disabled=!live;
  const detail=find(root,selected);if(detail){$("#dumcSelectedName").textContent=detail.name;$("#dumcSelectedDescription").textContent=detail.description||"";$("#dumcSelectedMeta").textContent=(detail.kind||"Folder")+" · "+(detail.children?.length||0)+" subfolders · "+detail.id;}
 }
+/* ================= SECTION: Editor ================= */
 function addEditor(){
  if($("#dumcEditor"))return;
  const section=document.createElement("section");section.id="dumcEditor";section.className="dumc-editor";
@@ -34,6 +38,7 @@ function addEditor(){
  if(!section.dataset.bound){section.dataset.bound="1";$("#dumcMovieSelect").addEventListener("change",()=>{current=null;loadMovie().catch(e=>status(e.message,true));});$("#dumcSave").addEventListener("click",saveMovie);$("#dumcAddAudio").addEventListener("click",()=>registerAsset("audio"));$("#dumcAddSubtitle").addEventListener("click",()=>registerAsset("subtitle"));}
  const style=document.createElement("style");style.textContent='.dumc-editor{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px;display:grid;gap:13px}.dumc-editor h3{margin:0 0 5px}.dumc-editor p{color:var(--muted);font-size:12px}.dumc-editor label{display:block;color:var(--muted);font-size:12px;margin:5px 0}.dumc-editor select,.dumc-editor input{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)}.dumc-editor select[multiple]{min-height:118px}.dumc-editor-grid,.dumc-assets-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dumc-editor-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dumc-editor button{border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:10px 14px}.dumc-assets-grid>div{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}.dumc-assets-grid h4{margin:0;font-size:13px}.dumc-editor [data-error=true]{color:#ffabb7}@media(max-width:650px){.dumc-editor-grid,.dumc-assets-grid{grid-template-columns:1fr}}';document.head.append(style);
 }
+/* ================= SECTION: Fill (folder selects) ================= */
 function fill(id,parent){const nodes=flatten(root).filter(n=>n.parent_id===parent||n.parentId===parent);$(id).innerHTML='<option value="">Not specified</option>'+nodes.map(n=>'<option value="'+esc(n.id)+'">'+esc(displayDumcFolderName(n.name))+'</option>').join("");}
 const values=id=>Array.from($(id).selectedOptions).map(o=>o.value).filter(Boolean);
 async function loadTree(){
@@ -65,7 +70,9 @@ async function linkSelectedFolder(videoId,folderId){
   await api("admin/dufs/movies/"+encodeURIComponent(videoId)+"/folders",{method:"PUT",body:JSON.stringify({assignments})});
  }
 }
+/* ---- Public API (DUFSLinkFolder) ---- */
 window.DUFSLinkFolder=linkSelectedFolder;window.DUMCLinkFolder=window.DUFSLinkFolder;
+/* ================= SECTION: Bind listeners ================= */
 function bind(){
  $("#dumcSearch")?.addEventListener("input",renderTree);
  $("#dumcTree")?.addEventListener("click",e=>{const n=e.target.closest("[data-dumc-id]");if(n){selected=n.dataset.dumcId;const detail=find(root,selected);if(detail){$("#dumcSelectedName").textContent=detail.name;$("#dumcSelectedDescription").textContent=detail.description||"";$("#dumcSelectedMeta").textContent=(detail.kind||"Folder")+" · "+(detail.children?.length||0)+" subfolders · "+detail.id;}document.querySelectorAll(".dumc-node-summary").forEach(x=>x.classList.toggle("is-selected",x.dataset.dumcId===selected));}});

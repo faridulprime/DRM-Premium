@@ -46,10 +46,10 @@
 `theme-mode.css`, `theme-mode.js`, and everything under `/assets/`
 (`folder-system.*`, `home.*`, `scrollbar.*`, `list-manager.*`, `motion.*`,
 `sizing/*`, `positioning/*`, `colors/*`, `dumc/movies-route.css`).
-Also live-only (NOT in this repo, so they cannot be bannered):
-`live-users.js`, `live-users.css`, `profile.js`, `profile.css`,
-`dufs-manager.js`. Their pages (`live-users.html`, `profile.html`) ARE in the
-repo and ARE bannered; their JS/CSS is mapped by HTML line only.
+**Brought into the repo 2026-12-03** (were live-only, now in the repo +
+bannered): `live-users.js`, `live-users.css`, `profile.js`, `profile.css`,
+`dufs-manager.js`. They were verified byte-identical to the live site before
+bannering, so the push changes nothing but the banner comments.
 The repo working copy is a PARTIAL snapshot; those files exist only on the live site.
 
 ---
@@ -253,7 +253,7 @@ The Create Post form has 5 steps; step 05 is the Release Date picker.
 | View: Folders / DUFS | 101–107 | `#dumc-workspace` — DUFS folder tree + movie metadata |
 | View: Media Library | 108 | Empty state: "Media Library storage requires an approved Cloudflare storage binding. For now, use HTTPS image URLs." |
 | Footer | 110 | `.drm-name` + "UPLOAD STUDIO · Preview branch workspace" |
-| Scripts | 115–121 | motion-controller, folder-system.js, **`upload-studio.js`**, **`dufs-manager.js`** (live-only), site-shell.js |
+| Scripts | 115–121 | motion-controller, folder-system.js, **`upload-studio.js`**, **`dufs-manager.js`**, site-shell.js |
 
 **Upload Studio JS — `upload-studio.js` (215 lines, `?v=dufs-05`):**
 | Area | Lines / function | What it does |
@@ -286,6 +286,19 @@ The file already has good section comments (lines ~9, ~24, ~56, ~65, ~122,
 | Release Date picker | ~238–252 | `.release-date-button`, `.release-date-picker` (Date/Month/Year columns), actions |
 | Post card grid | ~253–302 | `.card-grid` (6 per row) + `.post-card` (cover, title, year, VIDEO tag, status) |
 
+**DUFS Manager JS — `dufs-manager.js` (85 lines, `?v=dufs-05`):**
+The folder-system manager used by the Upload Studio Folders view. Exposes
+`window.DUFSLinkFolder` (used by `upload-studio.js savePost()` to link a new
+post to a DUFS folder).
+| Area | Lines / function | What it does |
+|---|---|---|
+| Helpers | 4 `displayDumcFolderName`, 6 `api()` | Folder name display (underscores → spaces); API via `window.DUFS.request` if present, else plain `fetch` |
+| Tree helpers | 9 `flatten`, ~10 `count`, ~11 `find` | Flatten / count / find a folder node by id |
+| Render tree | 14 `renderTree()` | Renders the DUFS folder tree (with search filter) |
+| Editor | 33 `addEditor()` | The folder editor (add/edit folder, movie metadata) |
+| Fill | 42 `fill()` | Fills the folder `<select>`s from the tree |
+| Public API + bind | 74 `window.DUFSLinkFolder`, 76 `bind()` | Exposes the folder-link function; wires search, tree click, expand/collapse, add-folder |
+
 ---
 
 ## 8. Live Users page — `live-users.html` (110 lines)
@@ -305,13 +318,30 @@ and restrict (ban/suspend) an account from there.
 | Live list | 72–76 | `#liveList` — the online users list (aria-live) |
 | User drawer | 78–86 | `#liveUserDrawer` — account control panel for the selected user (owner) |
 | Restrictions modal | 87–104 | `#liveRestrictionsModal` — "Restricted Users": Banned tab + Suspended tab (with counts) + list |
-| Scripts | 106–110 | motion-controller, **`live-users.js`** (LIVE-ONLY, not in the repo), site-shell.js |
+| Scripts | 106–110 | motion-controller, **`live-users.js`**, site-shell.js |
 
-**Live Users JS/CSS — LIVE-ONLY (not in the repo, cannot be bannered):**
-`live-users.js?v=phantom-dimension-01` and `live-users.css?v=ducs-live-04`.
-Fetch them live when you need them. The HTML above is the map to the page's
-structure; the JS holds the presence polling, search, drawer, and
-ban/suspend actions.
+**Live Users JS — `live-users.js` (165 lines, `?v=phantom-dimension-01`):**
+| Area | Lines / function | What it does |
+|---|---|---|
+| Sidebar menu | 5 `setLiveMenu()` | Sidebar open/close (mobile) |
+| Overlay lifecycle | 33 `syncOverlayLifecycle()` | Shows/hides the backdrop, locks body scroll while any overlay (drawer / restrictions / dialog) is open |
+| API helper | 67 `api()` | Same pattern as `admin.js` |
+| Render | 74 `render()` | Filters the user list by the search box; updates the count + "UPDATED hh:mm" |
+| Load + heartbeat | 78 `loadUsers()`, 79 `heartbeat()` | Loads active users + all accounts; heartbeat every 30s (`/api/presence` + `/api/admin/presence`); list refreshes every 15s |
+| User drawer | 82 `openDrawer()`, 89 `closeDrawer()` | Opens the account-control drawer for the selected user |
+| Restrictions | 93 `renderRestrictions()` | Banned + Suspended lists (with counts) |
+| Details + activity | 120 `detailRows()`, ~121 `showDetails()`, ~122 `showActivity()` | Account details dialog; "Most Active Hours" (24-hour bar chart, last 90 days) |
+| Account actions | 124 `changeRole()`, ~125 `revokeSessions()`, ~126 `restrictUser()`, ~127 `handleDrawerAction()` | Promote/demote admin, revoke all sessions, suspend 24h / ban permanently / restore access (with reason prompt; ban asks twice) |
+| Init + listeners | 129 `init()` | Owner-only check, then heartbeat + load + 30s/15s timers; search, list click, drawer actions |
+
+**Live Users CSS — `live-users.css` (369 lines, `?v=ducs-live-04`):**
+| Block | Lines | What it is |
+|---|---|---|
+| Header | 5–11 | `.live-topbar` (fixed, 62px) + brand + back link |
+| Layout + panel | 14–19 | `.live-layout` (2-column grid) + `.live-panel` (the main card) + heading + count line |
+| Search | 23–24 | `.live-search` field |
+| Live list | 31–41 | `.live-list` + user rows (with source highlight) |
+| User drawer | 66–… | `.live-drawer-backdrop`, `.live-drawer-head`, drawer body + actions |
 
 ---
 
@@ -330,11 +360,26 @@ them.
 | Avatar section | 43–52 | Avatar preview (initial or image), "Remove" button, file input (JPEG/PNG/WebP) |
 | Profile fields | 59–66 | Full name (required), About you (bio, 500 chars), Date of birth, Gender, Location |
 | Profile footer | 67–71 | "Your personal details are not displayed publicly…" + **Save profile** button |
-| Scripts | 75–77 | **`profile.js`** (LIVE-ONLY, not in the repo), site-shell.js |
+| Scripts | 75–77 | **`profile.js`**, site-shell.js |
 
-**Profile JS/CSS — LIVE-ONLY (not in the repo, cannot be bannered):**
-`profile.js?v=profile-page-01` and `profile.css?v=ducs-profile-02`.
-Fetch them live when you need them.
+**Profile JS — `profile.js` (21 lines, `?v=profile-page-01`):**
+| Area | Lines / function | What it does |
+|---|---|---|
+| Helpers | 4 `setStatus()`, 5 `showAvatar()`, 6 `fileToDataURL()` | Status message; avatar preview (image or initial); file → data URL |
+| Load profile | 8 `loadProfile()` | `GET /api/profile` → fills the form (401 → redirect to `/`) |
+| Avatar upload | 12 | File input: only JPG/PNG/WebP, max 2 MB; preview on select |
+| Remove avatar | 13 | Marks the avatar for removal (takes effect on save) |
+| Save profile | 15–20 | `PUT /api/profile` with full_name, bio, date_of_birth, gender, location (+ avatar data URL or remove_avatar) |
+
+**Profile CSS — `profile.css` (110 lines, `?v=ducs-profile-02`):**
+| Block | Lines | What it is |
+|---|---|---|
+| Header | 5–7 | `.profile-topbar` + brand + "← Back to Home" |
+| Layout | 10–11 | `.profile-shell` (760px centred) + heading |
+| Profile card | 15–18 | `.profile-card` (the form card) |
+| Avatar | 17–19 | `.avatar-section` (88px round preview) + upload/remove buttons |
+| Profile fields | 25–27 | `.profile-fields` (2-column grid) + field styles |
+| Footer + Save | 35–38 | `.profile-footer` + `.save-profile` (green outline button) |
 
 ---
 
@@ -399,7 +444,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 - **"Movies" appears twice in the top nav.** Pre-existing, known, fix offered but not yet decided. (2026-12-02)
 - **Bengali strings do not byte-match a retype.** The word "স্বয়ংক্রিয়ভাবে" (and similar) looks identical when retyped but fails exact-match edits. Edit Bengali text with regex/substring matching anchored on ASCII parts, never by retyping. (2026-12-02)
 - **Binary files cannot be pushed through the GitHub connector.** `push-files` is UTF-8 text only (max 2,000 files / 16 MiB). Posters are embedded as data URIs in `demo-movies.json` instead. (2026-12-02)
-- **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners in the pilot (homepage + signup) + 92 more for movies, admin, upload-studio, live-users, profile and their page JS/CSS — **151 total**. `signup.css` and `upload-studio.css` already had section comments. Search for a banner to find a section — it survives line-number drift. **Live-only files cannot be bannered** (they are not in the repo): `live-users.js`, `live-users.css`, `profile.js`, `profile.css`, `dufs-manager.js`, `theme-mode.*`, `/assets/*`. They are mapped by their HTML only.
+- **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners in the pilot (homepage + signup) + 92 more for movies, admin, upload-studio, live-users, profile and their page JS/CSS + 31 more for the 5 brought-in live-only files — **182 total**. `signup.css` and `upload-studio.css` already had section comments. Search for a banner to find a section — it survives line-number drift. **Still live-only (not in the repo, cannot be bannered):** `theme-mode.*` and everything under `/assets/*`.
 
 ---
 
@@ -432,5 +477,6 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
-*Map version: all 7 pages (2026-12-03, banners added to every page + page JS/CSS).*
-*151 SECTION banners total (59 pilot + 92 this round).*
+*Map version: all 7 pages + all page JS/CSS (2026-12-03).*
+*182 SECTION banners total (59 pilot + 92 pages + 31 brought-in files).*
+*The 5 former live-only files are now in the repo, verified byte-identical to live before bannering.*
