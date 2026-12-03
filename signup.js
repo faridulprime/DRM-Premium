@@ -10,6 +10,11 @@ function openSignup(mode){
  setMode(mode||"signup");
  if(dialog.open)return;
  dialog.showModal();
+ /* Focus-ring fix (2026-12-03): showModal() auto-focuses the close button,
+    which draws a focus ring around the ×. Move focus to the visible form's
+    first email field instead, so the × has nothing behind it on load. */
+ const firstField=(mode||"signup")==="signin"?$("#suLoginEmail"):$("#suRegEmail");
+ firstField?.focus({preventScroll:true});
  if(dialog.animate){
   dialog.animate(
    [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
