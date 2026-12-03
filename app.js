@@ -419,6 +419,73 @@ async function submitHeaderLogin(e){e.preventDefault();const form=e.currentTarge
 function showProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar)return;if(backdrop)backdrop.hidden=false;bar.hidden=false;bar.classList.remove("is-hiding");requestAnimationFrame(()=>{backdrop?.classList.add("is-visible");bar.classList.add("is-visible");});}
 function hideProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar||bar.hidden)return;bar.classList.remove("is-visible");bar.classList.add("is-hiding");backdrop?.classList.remove("is-visible");setTimeout(()=>{bar.hidden=true;bar.classList.remove("is-hiding");if(backdrop)backdrop.hidden=true;},260);}
 /* ================= SECTION: Init + event listeners ================= */
+/* ================= SECTION: Sidebar social icons ================= */
+/* Sidebar social icons (2026-12-03): the same Patel-style icons as the signup
+   dialog, in the sidebar "Follow Us" section. Tooltip is a single fixed portal
+   positioned to the RIGHT of the icon (the sidebar sits on the left edge). */
+const drmTipData={
+ email:{cls:"drm-tip-email"},
+ facebook:{cls:"drm-tip-facebook"},
+ telegram:{cls:"drm-tip-telegram"}
+};
+let drmTip=null;
+function drmTipKey(icon){
+ const href=icon.dataset.href||"";
+ if(href.startsWith("mailto:"))return "email";
+ if(href.includes("facebook"))return "facebook";
+ if(href.includes("t.me"))return "telegram";
+ return null;
+}
+function drmShowTip(icon){
+ if(!drmTip)return;
+ const key=drmTipKey(icon);if(!key)return;
+ const data=drmTipData[key];
+ drmTip.textContent=icon.dataset.tip||"";
+ drmTip.className="drm-tooltip "+data.cls;
+ drmTip.hidden=false;
+ const r=icon.getBoundingClientRect();
+ const tw=drmTip.offsetWidth,th=drmTip.offsetHeight,gap=8;
+ let x=r.right+gap,y=r.top+(r.height-th)/2;
+ /* Keep the tooltip inside the viewport. */
+ x=Math.max(8,Math.min(x,window.innerWidth-tw-8));
+ y=Math.max(8,Math.min(y,window.innerHeight-th-8));
+ drmTip.style.left=Math.round(x)+"px";
+ drmTip.style.top=Math.round(y)+"px";
+ drmTip.classList.add("drm-show");
+}
+function drmHideTip(){if(drmTip){drmTip.classList.remove("drm-show");drmTip.hidden=true;}}
+function drmOpenSocial(icon){
+ const href=icon.dataset.href||"";if(!href)return;
+ if(href.startsWith("mailto:")){window.location.href=href;return;}
+ window.open(href,"_blank","noopener");
+}
+function initSidebarSocial(){
+ const wrap=document.querySelector("#ytSidebar");if(!wrap)return;
+ if(!drmTip){
+  drmTip=document.createElement("div");
+  drmTip.id="drmTooltip";drmTip.className="drm-tooltip";drmTip.hidden=true;
+  document.body.appendChild(drmTip);
+ }
+ wrap.addEventListener("mouseover",e=>{
+  const icon=e.target?.closest?.(".drm-social-icon[data-tip]");
+  if(icon&&!icon.contains(e.relatedTarget))drmShowTip(icon);
+ });
+ wrap.addEventListener("mouseout",e=>{
+  const icon=e.target?.closest?.(".drm-social-icon[data-tip]");
+  if(icon&&!icon.contains(e.relatedTarget))drmHideTip();
+ });
+ wrap.addEventListener("click",e=>{
+  const icon=e.target?.closest?.(".drm-social-icon[data-href]");
+  if(icon)drmOpenSocial(icon);
+ });
+ wrap.addEventListener("keydown",e=>{
+  const icon=e.target?.closest?.(".drm-social-icon[data-href]");
+  if(icon&&(e.key==="Enter"||e.key===" ")){e.preventDefault();drmOpenSocial(icon);}
+ });
+ document.addEventListener("scroll",drmHideTip,true);
+ window.addEventListener("resize",drmHideTip);
+}
+
 async function init(){
  $("#profileBarClose")?.addEventListener("click",hideProfileCompleteBar);
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
@@ -444,6 +511,7 @@ async function init(){
  $("#registerSendCode")?.addEventListener("click",requestRegistrationCode);
  $("#registerForm")?.addEventListener("submit",submitRegistration);
  $("#menuToggle")?.addEventListener("click",()=>{const sidebar=$("#ytSidebar"),mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?!sidebar?.classList.contains("mobile-open"):!document.body.classList.contains("sidebar-open"));});
+ initSidebarSocial();
  $("#sidebarLogoutButton")?.addEventListener("click",async()=>{
   const button=$("#sidebarLogoutButton"),status=$("#sidebarLogoutStatus");
   if(!button||button.disabled)return;
