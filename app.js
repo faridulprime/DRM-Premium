@@ -425,7 +425,7 @@ function hideProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$(
    nothing. Facebook/Telegram open their link on click. Email copies the
    address to the clipboard and shows the premium copy toast. */
 let drmCopyToast=null,drmCopyTimer=null;
-function drmShowCopyToast(addr){
+function drmShowCopyToast(addr,anchorEl){
  if(!drmCopyToast){
   drmCopyToast=document.createElement("div");
   drmCopyToast.id="drmCopyToast";drmCopyToast.className="drm-copy-toast";
@@ -436,6 +436,24 @@ function drmShowCopyToast(addr){
  const addrEl=drmCopyToast.querySelector(".drm-copy-addr");
  if(addrEl)addrEl.textContent=addr;
  drmCopyToast.hidden=false;
+ /* Position: a little BELOW the element that was clicked (not top-centre).
+    Centred on the icon, clamped inside the viewport; if there is no room
+    below, show it just above the icon instead. */
+ if(anchorEl){
+  const r=anchorEl.getBoundingClientRect();
+  const gap=10;
+  const tw=drmCopyToast.offsetWidth,th=drmCopyToast.offsetHeight;
+  let cx=r.left+r.width/2;
+  cx=Math.max(tw/2+16,Math.min(cx,window.innerWidth-tw/2-16));
+  let top=r.bottom+gap;
+  if(top+th>window.innerHeight-16)top=r.top-th-gap;
+  top=Math.max(16,top);
+  drmCopyToast.style.left=Math.round(cx)+"px";
+  drmCopyToast.style.top=Math.round(top)+"px";
+ }else{
+  drmCopyToast.style.left="50%";
+  drmCopyToast.style.top="22px";
+ }
  /* Restart the show animation + the auto-hide timer. */
  drmCopyToast.classList.remove("drm-show");
  void drmCopyToast.offsetWidth;
@@ -460,7 +478,7 @@ async function drmCopyText(text){
 async function drmCopyEmail(icon){
  const addr=icon.dataset.copy||"info@drmpremium.bond";
  const ok=await drmCopyText(addr);
- if(ok)drmShowCopyToast(addr);
+ if(ok)drmShowCopyToast(addr,icon);
 }
 function drmOpenSocial(icon){
  const href=icon.dataset.href||"";if(!href)return;

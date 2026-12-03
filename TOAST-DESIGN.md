@@ -10,13 +10,13 @@
 
 ## 1. What it is (in plain words)
 
-A small, premium, minimal popup that floats up at the **top-centre of the
-screen** to confirm a completed action, then fades away on its own. It is a
-**Toast** (also called a Toast Notification; Google's Material Design calls
-the same pattern a **Snackbar**). It is **NOT** a tooltip (a tooltip appears
-on hover to explain something) and **NOT** a notice/banner (those stay on the
-page). A toast appears after a click, confirms the action, and disappears
-by itself.
+A small, premium, minimal popup that floats up **a little below the element
+that was clicked** to confirm a completed action, then fades away on its own.
+It is a **Toast** (also called a Toast Notification; Google's Material Design
+calls the same pattern a **Snackbar**). It is **NOT** a tooltip (a tooltip
+appears on hover to explain something) and **NOT** a notice/banner (those
+stay on the page). A toast appears after a click, confirms the action, and
+disappears by itself.
 
 **First use (2026-12-03):** clicking the Email icon in the sidebar
 ("Follow Us") copies `info@drmpremium.bond` to the clipboard and shows this
@@ -28,7 +28,8 @@ design to be saved as the standard.
 ## 2. What it looks like
 
 - **Shape:** a dark, rounded **pill / capsule** (fully rounded ends,
-  `border-radius: 999px`), centred at the top of the screen.
+  `border-radius: 999px`), appearing **just below the element that was
+  clicked** (10px gap, centred on it).
 - **Background:** near-black glass — `rgba(17,17,17,.94)` with a thin
   light border (`rgba(255,255,255,.14)`), a soft drop shadow, and a slight
   backdrop blur. It reads the same in dark mode and light mode.
@@ -49,7 +50,7 @@ design to be saved as the standard.
 
 | Property | Value |
 |---|---|
-| Position | `fixed`, `top: 22px`, `left: 50%`, centred with `translate(-50%, …)` |
+| Position | **Anchored to the clicked element:** `top` = the element's bottom edge + 10px gap, `left` = the element's horizontal centre (toast centred on it with `translateX(-50%)`). Clamped inside the viewport (at least 16px from every edge). If there is no room below the element, it appears just **above** it instead. When no anchor element is given, it falls back to top-centre (`top: 22px`, `left: 50%`). The position is set by JavaScript (`drmShowCopyToast`), not by the CSS defaults. |
 | z-index | `10000` (above everything, including dialogs) |
 | Max width | `calc(100vw - 32px)` (never touches the screen edges) |
 | Padding | `11px 18px 11px 14px` |
@@ -112,7 +113,7 @@ If you edit it, bump the version query.
 
 ```js
 let drmCopyToast=null,drmCopyTimer=null;
-function drmShowCopyToast(addr){
+function drmShowCopyToast(addr,anchorEl){
  if(!drmCopyToast){
   drmCopyToast=document.createElement("div");
   drmCopyToast.id="drmCopyToast";drmCopyToast.className="drm-copy-toast";
@@ -123,6 +124,24 @@ function drmShowCopyToast(addr){
  const addrEl=drmCopyToast.querySelector(".drm-copy-addr");
  if(addrEl)addrEl.textContent=addr;
  drmCopyToast.hidden=false;
+ /* Position: a little BELOW the element that was clicked (not top-centre).
+    Centred on the icon, clamped inside the viewport; if there is no room
+    below, show it just above the icon instead. */
+ if(anchorEl){
+  const r=anchorEl.getBoundingClientRect();
+  const gap=10;
+  const tw=drmCopyToast.offsetWidth,th=drmCopyToast.offsetHeight;
+  let cx=r.left+r.width/2;
+  cx=Math.max(tw/2+16,Math.min(cx,window.innerWidth-tw/2-16));
+  let top=r.bottom+gap;
+  if(top+th>window.innerHeight-16)top=r.top-th-gap;
+  top=Math.max(16,top);
+  drmCopyToast.style.left=Math.round(cx)+"px";
+  drmCopyToast.style.top=Math.round(top)+"px";
+ }else{
+  drmCopyToast.style.left="50%";
+  drmCopyToast.style.top="22px";
+ }
  /* Restart the show animation + the auto-hide timer. */
  drmCopyToast.classList.remove("drm-show");
  void drmCopyToast.offsetWidth;
@@ -148,6 +167,9 @@ async function drmCopyText(text){
 
 **Rule:** the toast is shown ONLY when the copy actually succeeds
 (`drmCopyText` returns `true`). If the copy fails, no toast appears.
+**Rule:** always pass the clicked element as `anchorEl` so the toast
+appears just below it. Pass nothing (or `null`) only if there is no
+clicked element — then it falls back to top-centre.
 
 ---
 
@@ -167,8 +189,10 @@ async function drmCopyText(text){
    thing that was copied/saved.
 4. **Keep the timing:** 0.25s in/out, 2600 ms visible, auto-hide, no
    dismiss button.
-5. **Keep the position and shape:** top-centre, dark glass pill, green
-   check. Do not move it to a corner and do not make it a rectangle.
+5. **Keep the position and shape:** just below the clicked element (10px
+   gap, centred on it, clamped to the viewport), dark glass pill, green
+   check. Do not move it to a corner or to the top-centre, and do not make
+   it a rectangle. Always pass the clicked element as the anchor.
 6. **Trigger it only after the action succeeds** (copy/save actually
    worked), never before.
 7. **Bump the version query** (`?v=…`) on any CSS/JS file you change, push
@@ -192,8 +216,8 @@ async function drmCopyText(text){
 
 | Piece | File | Notes |
 |---|---|---|
-| CSS (`.drm-copy-toast`) | `site-shell.css` (v `site-shell-21`) | Shared, loads last. Search for `SECTION: Sidebar social icons`. |
-| JS (`drmShowCopyToast`, `drmCopyText`, `drmCopyEmail`) | `app.js` (v `dufs-17`) | Shared by homepage + `/movies`. Search for `SECTION: Sidebar social icons`. |
+| CSS (`.drm-copy-toast`) | `site-shell.css` (v `site-shell-22`) | Shared, loads last. Search for `SECTION: Sidebar social icons`. The `top: 22px` / `left: 50%` in the CSS are only the fallback — the real position is set by JS (see §3). |
+| JS (`drmShowCopyToast`, `drmCopyText`, `drmCopyEmail`) | `app.js` (v `dufs-18`) | Shared by homepage + `/movies`. Search for `SECTION: Sidebar social icons`. |
 | Trigger (email icon) | `index.html` + `movies.html` (sidebar "Follow Us") | `data-copy="info@drmpremium.bond"` on the envelope icon. |
 | This document | `TOAST-DESIGN.md` (repo root) | The canonical reference. Link it from `CODEMAP.md`. |
 
@@ -201,6 +225,12 @@ async function drmCopyText(text){
 any sidebar icon shows no tooltip; clicking Email shows this toast
 (`Email copied` / `info@drmpremium.bond`) and it fades away on its own
 after ~5 seconds. All 4 checks passed.
+
+**Position changed 2026-12-03 (Maria's call):** the toast used to appear at
+the top-centre of the screen. She asked for it to appear **a little below
+the place she clicked** instead. It is now anchored just below the clicked
+icon (10px gap, centred on it, clamped to the viewport; above the icon if
+there is no room below). Top-centre is now only the fallback.
 
 ---
 

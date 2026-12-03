@@ -701,7 +701,9 @@ footer#about{padding-bottom:64px!important}
 html[data-theme="dark"] .drm-social-icons .drm-social-icon{color:#E8EDF5!important}
 html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
 /* Copy toast (2026-12-03): a small premium minimal popup shown when the email
-   icon is clicked. Dark glass pill, top-centre, fades in and out on its own. */
+   icon is clicked. Dark glass pill, fades in and out on its own. Position is
+   set by JS: a little BELOW the clicked icon (top:22px / left:50% below are
+   only the fallback when no anchor element is given). */
 .drm-copy-toast{position:fixed;top:22px;left:50%;z-index:10000;transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:11px 18px 11px 14px;border-radius:999px;background:rgba(17,17,17,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
 .drm-copy-toast.drm-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .drm-copy-toast .drm-copy-check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1}
