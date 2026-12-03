@@ -65,7 +65,7 @@ The repo working copy is a PARTIAL snapshot; those files exist only on the live 
 | Header brand (title + icon) | 34 | Icon = Heart Circle (pink→red gradient, white heart). Title = `DRM– Premium. </>` (text only). See section 8. |
 | Profile complete bar | 49–50 | Welcome bar shown after profile setup |
 | Sidebar | 56–66 | `.yt-sidebar` + backdrop |
-| Sidebar social icons | 66–73 | **"Follow Us" section** in the sidebar (2026-12-03): Email (`bxs-envelope`, tooltip = the address, click = `mailto:info@drmpremium.bond`), Facebook, Telegram — the same Patel-style icons as the signup dialog. Styles in `site-shell.css` (`.drm-social-*`); JS in `app.js` (`initSidebarSocial()`). Boxicons CDN is loaded on this page + `/movies`. |
+| Sidebar social icons | 66–73 | **"Follow Us" section** in the sidebar (2026-12-03): Email (`bxs-envelope`, click = copies `info@drmpremium.bond` + shows the premium copy toast), Facebook, Telegram — the same Patel-style icons as the signup dialog. **NO tooltips** (removed 2026-12-03). Styles in `site-shell.css` (`.drm-social-*`, `.drm-copy-toast`); JS in `app.js` (`initSidebarSocial()`). Boxicons CDN is loaded on this page + `/movies`. |
 | Profile drawer | 73–89 | Account menu drawer |
 | **Tabs** — category bar | 96 | `.category-bar` / `#categoryTabs` (All, Movies, …). Note: "Movies" appears twice in the nav (known, unfixed). |
 | Main | 98–124 | `#home` |
@@ -399,8 +399,8 @@ Stylesheets load in this order (later = wins at equal specificity):
 - **`<a>` / `<button>` footnote links fade to pale/white on hover even with NO hover rule.** A plain `<span>` (with `role="link"`, `tabindex="0"`, delegated click + Enter/Space handlers) is the fix that works. The in-page register dialog still uses an `<a>` footnote — it has the same bug.
 
 **Current live versions (2026-12-03):**
-`app.js dufs-16`, `styles.css ducs-home-20`, `theme.css ducs-shell-30`,
-`site-shell.css site-shell-20`, `site-shell.js site-shell-06`,
+`app.js dufs-17`, `styles.css ducs-home-20`, `theme.css ducs-shell-30`,
+`site-shell.css site-shell-21`, `site-shell.js site-shell-06`,
 `signup.css su-28`, `signup.js su-15`, `upload-studio.js dufs-05`, `upload-studio.css dumc-05`, `admin.css ducs-admin-03`.
 
 ---
@@ -412,7 +412,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 | Site title (`.drm-name`) | `site-shell.css` (~672) | Footer (all pages), signup heading, admin, live-users, upload-studio, profile, suspension, register eyebrow | `.drm-main` = silver gradient (dark-slate in light mode); `.drm-accent` = rose-red gradient `#FF1717 → #FF1742`. **Text only — NO icon** except in the header. Sizes differ per place; style is the same. |
 | Header brand (icon + title) | `theme.css` (icon, ~486) + `site-shell.css` (text) + `app.js:132` (JS rewrite) | Header on all pages | Icon = Heart Circle, 3D floating depth (pink `#FF4D8D → #E01135`, white heart, deep red-tinted shadow, hover lift −2px). Title = `DRM– Premium. </>` (Manrope 800). **NO glow anywhere** — hover only deepens a dark drop-shadow (light depth). |
 | Theme toggle pill | `theme-mode.js` + `theme-mode.css` (LIVE-ONLY) | All pages, fixed bottom-**right** | Moved to the right (site-shell.css override, ~687) because it covered the footer brand at bottom-left. Do NOT move it back to the left. |
-| Sidebar social icons (`.drm-social-*`) | `site-shell.css` (styles + tooltip) + `app.js` (`initSidebarSocial()`) | Homepage + Movies sidebars ("Follow Us") | Same Patel-style icons as the signup dialog (42px bare glyphs, hover = soft drop-shadow glow only, one-line JS tooltip). **Email** (`bxs-envelope`, tooltip = `info@drmpremium.bond`, click = `mailto:`), **Facebook** (`bxl-facebook`), **Telegram** (`bxl-telegram`). Tooltip is a fixed portal positioned to the RIGHT of the icon. Boxicons CDN must be loaded on any page that shows them. |
+| Sidebar social icons (`.drm-social-*`) | `site-shell.css` (styles + copy toast) + `app.js` (`initSidebarSocial()`) | Homepage + Movies sidebars ("Follow Us") | Same Patel-style icons as the signup dialog (42px bare glyphs, hover = soft drop-shadow glow only). **NO tooltips** (removed 2026-12-03 — hovering shows nothing). **Email** (`bxs-envelope`, click = copies `info@drmpremium.bond` to the clipboard + shows the premium copy toast "Email copied" + the address, auto-hides after 2.6s), **Facebook** (`bxl-facebook`), **Telegram** (`bxl-telegram`) — clicking those two opens their link. Boxicons CDN must be loaded on any page that shows them. |
 | Demo movies | `demo-movies.json` (1.44 MB) | Homepage + `/movies` | 20 INVENTED example movies (nothing copied). Loaded by `app.js loadDemoMovies()`. Deleting the file removes the cards. Full-res poster masters are local only (`demo-posters/`, NOT pushed — the JSON embeds 640×960 WebP data URIs). |
 
 ---
@@ -447,6 +447,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 - **Bengali strings do not byte-match a retype.** The word "স্বয়ংক্রিয়ভাবে" (and similar) looks identical when retyped but fails exact-match edits. Edit Bengali text with regex/substring matching anchored on ASCII parts, never by retyping. (2026-12-02)
 - **Binary files cannot be pushed through the GitHub connector.** `push-files` is UTF-8 text only (max 2,000 files / 16 MiB). Posters are embedded as data URIs in `demo-movies.json` instead. (2026-12-02)
 - **Sidebar social icons = the signup icons, shared (`.drm-social-*`).** The signup icons live in `signup.css` (`.su-social-*`), which the homepage does NOT load, so the sidebar uses a shared copy in `site-shell.css` + `app.js` — same 42px bare glyphs, same hover glow, same one-line tooltips. Boxicons CDN must be loaded on the homepage/movies pages too (it was only on signup). The email icon shows the address in its tooltip and opens `mailto:info@drmpremium.bond` on click; Facebook/Telegram open their links. Tooltip is a fixed portal to the RIGHT of the icon (the sidebar is on the left edge). (2026-12-03)
+- **Sidebar social icons: NO tooltips; Email copies + toast (2026-12-03).** Maria changed her mind: hovering any of the three icons shows NOTHING. Facebook/Telegram still open their link on click. Email no longer opens `mailto:` — clicking it copies `info@drmpremium.bond` to the clipboard (`navigator.clipboard` with a textarea/`execCommand` fallback) and shows a small premium minimal toast (dark glass pill, top-centre, green check + "Email copied" + the address, auto-hides after 2.6s). The tooltip code/CSS (`drmTip*`, `.drm-tooltip`, `data-tip`) was removed entirely; the signup dialog's own tooltips (`su-tooltip`) are untouched.
 - **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners in the pilot (homepage + signup) + 92 more for movies, admin, upload-studio, live-users, profile and their page JS/CSS + 31 more for the 5 brought-in live-only files — **182 total**. `signup.css` and `upload-studio.css` already had section comments. Search for a banner to find a section — it survives line-number drift. **Still live-only (not in the repo, cannot be bannered):** `theme-mode.*` and everything under `/assets/*`.
 
 ---

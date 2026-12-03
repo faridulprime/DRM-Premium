@@ -421,69 +421,66 @@ function hideProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$(
 /* ================= SECTION: Init + event listeners ================= */
 /* ================= SECTION: Sidebar social icons ================= */
 /* Sidebar social icons (2026-12-03): the same Patel-style icons as the signup
-   dialog, in the sidebar "Follow Us" section. Tooltip is a single fixed portal
-   positioned to the RIGHT of the icon (the sidebar sits on the left edge). */
-const drmTipData={
- email:{cls:"drm-tip-email"},
- facebook:{cls:"drm-tip-facebook"},
- telegram:{cls:"drm-tip-telegram"}
-};
-let drmTip=null;
-function drmTipKey(icon){
- const href=icon.dataset.href||"";
- if(href.startsWith("mailto:"))return "email";
- if(href.includes("facebook"))return "facebook";
- if(href.includes("t.me"))return "telegram";
- return null;
+   dialog, in the sidebar "Follow Us" section. NO tooltips: hovering shows
+   nothing. Facebook/Telegram open their link on click. Email copies the
+   address to the clipboard and shows the premium copy toast. */
+let drmCopyToast=null,drmCopyTimer=null;
+function drmShowCopyToast(addr){
+ if(!drmCopyToast){
+  drmCopyToast=document.createElement("div");
+  drmCopyToast.id="drmCopyToast";drmCopyToast.className="drm-copy-toast";
+  drmCopyToast.setAttribute("role","status");drmCopyToast.setAttribute("aria-live","polite");
+  drmCopyToast.innerHTML='<span class="drm-copy-check" aria-hidden="true">✓</span><span class="drm-copy-text"><span class="drm-copy-title">Email copied</span><span class="drm-copy-addr"></span></span>';
+  document.body.appendChild(drmCopyToast);
+ }
+ const addrEl=drmCopyToast.querySelector(".drm-copy-addr");
+ if(addrEl)addrEl.textContent=addr;
+ drmCopyToast.hidden=false;
+ /* Restart the show animation + the auto-hide timer. */
+ drmCopyToast.classList.remove("drm-show");
+ void drmCopyToast.offsetWidth;
+ drmCopyToast.classList.add("drm-show");
+ clearTimeout(drmCopyTimer);
+ drmCopyTimer=setTimeout(()=>{drmCopyToast.classList.remove("drm-show");},2600);
 }
-function drmShowTip(icon){
- if(!drmTip)return;
- const key=drmTipKey(icon);if(!key)return;
- const data=drmTipData[key];
- drmTip.textContent=icon.dataset.tip||"";
- drmTip.className="drm-tooltip "+data.cls;
- drmTip.hidden=false;
- const r=icon.getBoundingClientRect();
- const tw=drmTip.offsetWidth,th=drmTip.offsetHeight,gap=8;
- let x=r.right+gap,y=r.top+(r.height-th)/2;
- /* Keep the tooltip inside the viewport. */
- x=Math.max(8,Math.min(x,window.innerWidth-tw-8));
- y=Math.max(8,Math.min(y,window.innerHeight-th-8));
- drmTip.style.left=Math.round(x)+"px";
- drmTip.style.top=Math.round(y)+"px";
- drmTip.classList.add("drm-show");
+async function drmCopyText(text){
+ try{await navigator.clipboard.writeText(text);return true;}
+ catch(e){
+  /* Fallback for browsers without async clipboard (http / older). */
+  try{
+   const ta=document.createElement("textarea");
+   ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();
+   const ok=document.execCommand("copy");
+   document.body.removeChild(ta);
+   return ok;
+  }catch(e2){return false;}
+ }
 }
-function drmHideTip(){if(drmTip){drmTip.classList.remove("drm-show");drmTip.hidden=true;}}
+async function drmCopyEmail(icon){
+ const addr=icon.dataset.copy||"info@drmpremium.bond";
+ const ok=await drmCopyText(addr);
+ if(ok)drmShowCopyToast(addr);
+}
 function drmOpenSocial(icon){
  const href=icon.dataset.href||"";if(!href)return;
- if(href.startsWith("mailto:")){window.location.href=href;return;}
  window.open(href,"_blank","noopener");
 }
 function initSidebarSocial(){
  const wrap=document.querySelector("#ytSidebar");if(!wrap)return;
- if(!drmTip){
-  drmTip=document.createElement("div");
-  drmTip.id="drmTooltip";drmTip.className="drm-tooltip";drmTip.hidden=true;
-  document.body.appendChild(drmTip);
- }
- wrap.addEventListener("mouseover",e=>{
-  const icon=e.target?.closest?.(".drm-social-icon[data-tip]");
-  if(icon&&!icon.contains(e.relatedTarget))drmShowTip(icon);
- });
- wrap.addEventListener("mouseout",e=>{
-  const icon=e.target?.closest?.(".drm-social-icon[data-tip]");
-  if(icon&&!icon.contains(e.relatedTarget))drmHideTip();
- });
  wrap.addEventListener("click",e=>{
+  const copyIcon=e.target?.closest?.(".drm-social-icon[data-copy]");
+  if(copyIcon){drmCopyEmail(copyIcon);return;}
   const icon=e.target?.closest?.(".drm-social-icon[data-href]");
   if(icon)drmOpenSocial(icon);
  });
  wrap.addEventListener("keydown",e=>{
+  if(!(e.key==="Enter"||e.key===" "))return;
+  const copyIcon=e.target?.closest?.(".drm-social-icon[data-copy]");
+  if(copyIcon){e.preventDefault();drmCopyEmail(copyIcon);return;}
   const icon=e.target?.closest?.(".drm-social-icon[data-href]");
-  if(icon&&(e.key==="Enter"||e.key===" ")){e.preventDefault();drmOpenSocial(icon);}
+  if(icon){e.preventDefault();drmOpenSocial(icon);}
  });
- document.addEventListener("scroll",drmHideTip,true);
- window.addEventListener("resize",drmHideTip);
 }
 
 async function init(){
