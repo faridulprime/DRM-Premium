@@ -680,3 +680,5 @@ html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(18
 
 /* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
 footer#about{padding-bottom:64px!important}
+/* Theme pill: move to bottom-right so it never covers the footer brand (bottom-left). */
+.drm-theme-switch{left:auto!important;right:12px!important}
