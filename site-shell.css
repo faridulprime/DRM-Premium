@@ -656,6 +656,7 @@ html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:fo
    first rule outranks the dark-theme flex rule above; the second covers the
    light theme and every other page that loads this shell. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
+/* ================= SECTION: Hidden-form fix ================= */
 #headerLoginForm[hidden]{display:none!important}
 
 /* Main title redesign override (2026-12-03): silver "DRM-" + rose-red gradient "Premium. </>", no glow in ANY state (incl. hover).
@@ -667,6 +668,7 @@ html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word
 html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 
 /* Reusable styled site name (text-only, no icon) — same design as the header title: silver DRM- + rose-red Premium. </>. Size inherits from context. */
+/* ================= SECTION: Shared site title (.drm-name) ================= */
 .drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
@@ -679,6 +681,7 @@ html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(18
 #suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 
 /* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
+/* ================= SECTION: Footer + theme pill position ================= */
 footer#about{padding-bottom:64px!important}
 /* Theme pill: move to bottom-right so it never covers the footer brand (bottom-left). */
 .drm-theme-switch{left:auto!important;right:12px!important}

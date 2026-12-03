@@ -28,6 +28,7 @@
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page signup-page">
+<!-- ================= SECTION: Header (.topbar) ================= -->
 <header class="topbar">
   <button class="yt-menu-trigger" id="signupMenuToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
   <a class="brand" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage" data-environment-link="home"><span class="icon"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg></span><span id="signupBrandName" class="brand-word word"><span class="brand-word-main w1">DRM–</span><span class="brand-word-accent w2">Premium. &lt;/&gt;</span></span></a>
@@ -35,6 +36,7 @@
   <div class="account-controls"></div>
   <button class="yt-login-action" id="headerSigninButton" type="button">Sign In</button>
 </header>
+<!-- ================= SECTION: Sidebar ================= -->
 <div class="sidebar-backdrop" id="signupSidebarBackdrop" hidden></div>
 <aside class="yt-sidebar" id="signupSidebar" aria-label="প্রধান মেনু">
   <div class="sidebar-primary">
@@ -46,7 +48,9 @@
     <a class="side-link" href="#about"><span class="side-icon">ⓘ</span><span>About</span></a>
   </div>
 </aside>
+<!-- ================= SECTION: Main content ================= -->
 <main class="signup-main">
+<!-- ---- Intro ---- -->
   <section class="su-intro" id="suIntro">
     <h1>Join <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></h1>
     <p>Create your account to save movies, build your list and upload your own.</p>
@@ -55,6 +59,7 @@
       <button class="su-intro-secondary" id="openSigninDialog" type="button">Sign In</button>
     </div>
   </section>
+<!-- ---- Signed-in note ---- -->
   <section class="su-intro" id="suSignedIn" hidden>
     <h1>You&rsquo;re already signed in</h1>
     <p>Signed in as <b id="suSignedInName"></b>.</p>
@@ -63,11 +68,16 @@
     </div>
   </section>
 </main>
+<!-- ================= SECTION: Footer ================= -->
 <footer id="about"><span id="footerBrand" class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
+<!-- ================= SECTION: Signup dialog ================= -->
 <dialog id="signupDialog" class="signup-dialog" aria-label="Sign up or sign in">
+<!-- ---- Close button (.su-close) ---- -->
   <span class="su-close" id="suClose" role="button" tabindex="0" aria-label="Close">×</span>
+<!-- ---- Sliding card (.su-container) ---- -->
   <div class="su-container" id="suContainer">
     <div class="su-form-container su-sign-up">
+<!-- ---- Register form (4 fields) ---- -->
       <form id="suRegisterForm">
         <h1>Create Account</h1>
         <div class="su-social-icons">
@@ -98,6 +108,7 @@
       </form>
     </div>
     <div class="su-form-container su-sign-in">
+<!-- ---- Login form ---- -->
       <form id="suLoginForm">
         <h1>Sign In</h1>
         <div class="su-social-icons">
@@ -115,6 +126,7 @@
         <p class="su-status" id="suLoginStatus" role="status" aria-live="polite"></p>
         <button type="button" class="su-switch" data-su-switch="signup">Don&rsquo;t have an account? Sign Up</button>
       </form>
+<!-- ---- Toggle panel (red) ---- -->
     </div>
     <div class="su-toggle-container">
       <div class="su-toggle">
@@ -130,14 +142,17 @@
         </div>
       </div>
     </div>
+<!-- ---- Success view (#suSuccess, dead code) ---- -->
     <div class="su-success" id="suSuccess" hidden>
       <h1 id="suSuccessTitle">Account created successfully</h1>
       <p id="suSuccessText">Welcome to <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span>.</p>
       <button id="suContinue" class="su-primary" type="button">Continue to DRM– Premium. &lt;/&gt;
     </div>
   </div>
+<!-- ---- Tooltip portal (#suTooltip) ---- -->
   <div id="suTooltip" class="su-tooltip" role="tooltip" hidden></div>
 </dialog>
+<!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
 <script src="signup.js?v=su-15"></script>
 <script src="/site-shell.js?v=site-shell-06"></script>

@@ -5,6 +5,7 @@ const demoVideos=[
  {id:"demo3",title:"Creative Inspiration",category:"Entertainment",youtube_id:"aqz-KE-bpKQ",description:"বিনোদন বিভাগের নমুনা ভিডিও।",featured:0,thumbnail_url:""}
 ];
 let demoMovieList=[];
+/* ================= SECTION: Demo movies ================= */
 async function loadDemoMovies(){
  try{
   const r=await fetch("/demo-movies.json",{cache:"no-store"});
@@ -13,6 +14,7 @@ async function loadDemoMovies(){
   demoMovieList=Array.isArray(d.movies)?d.movies.filter(m=>m&&m.id&&m.title):[];
  }catch{/* demo movies are optional example data */}
 }
+/* ================= SECTION: State ================= */
 let videos=[],categories=[],settings={};
 let categoryOptionsKey="";
 let searchRenderTimer=null;
@@ -26,6 +28,7 @@ function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeUR
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function releaseLabel(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));return m?Number(m[3])+" "+RELEASE_MONTHS_SHORT[Number(m[2])-1]+" "+m[1]:"";}
 let playerClosing=false;
+/* ================= SECTION: Video player ================= */
 function play(v){
  const dialog=$("#playerDialog");
  if(playerClosing)return;
@@ -63,6 +66,7 @@ function closePlayer(){
 }
 const DL_QUALITIES=["480p","720p","1080p","2K","4K"];
 let detailClosing=false;
+/* ================= SECTION: Movie detail popup ================= */
 function detailHTML(v){
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
  const chips=[];
@@ -96,6 +100,7 @@ function openMovieDetail(v){
  }
 }
 /* Popup scroll rule (2026-12-02): wheel over the popup scrolls only the popup — the page behind never moves. Wheel over the backdrop (outside the popup box) scrolls the page behind instead. */
+/* ================= SECTION: Dialog scroll rule ================= */
 function bindDialogScroll(dialog){
  if(!dialog||dialog._scrollBound)return;dialog._scrollBound=true;
  dialog.addEventListener("wheel",e=>{
@@ -123,6 +128,7 @@ function closeMovieDetail(){
  );
  animation.onfinish=finish;
 }
+/* ================= SECTION: Settings + brand (applySettings) ================= */
 function applySettings(){
  const pairs={heroEyebrow:"hero_eyebrow",libraryEyebrow:"library_eyebrow",libraryTitle:"library_title",footerText:"footer_text"};
  for(const [id,key] of Object.entries(pairs)){const el=$("#"+id);if(el&&settings[key])el.textContent=settings[key];}
@@ -171,6 +177,7 @@ function initVisualEditor(){
  $("#veReset").onclick=()=>{if(!visualSelected)return;if(!confirm("নির্বাচিত element-এর saved style বর্তমান public website থেকে reset হবে। Continue?"))return;const id=visualSelector(visualSelected);delete visualConfig[id];visualSelected.removeAttribute("style");fetch("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({visual_editor_config:JSON.stringify(visualConfig)})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Reset save failed");$("#veStatus").textContent="নির্বাচিত public website style reset ও সংরক্ষণ হয়েছে।";}).catch(e=>$("#veStatus").textContent=e.message);};
 }
 
+/* ================= SECTION: Cards ================= */
 function videoCardHTML(v){
  const tags=[];
  if(v.quality)tags.push(`<span class="card-tag tag-quality">${esc(v.quality)}</span>`);
@@ -208,6 +215,7 @@ function categoryTabIcon(name){
  else path='<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 7h16M8 11h8M8 15h6"/>';
  return '<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+path+'</svg></span>';
 }
+/* ================= SECTION: Tabs + render ================= */
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
  const names=[...new Set(categories.map(c=>c.name).filter(Boolean))];
@@ -253,6 +261,7 @@ function render(append=false){
  fitAllCardMedia();
 }
 
+/* ================= SECTION: Admin dashboard + analytics ================= */
 async function sendTabView(tab){try{await fetch("/api/analytics/event",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({tab})});}catch{}}
 function accountAge(ts){const raw=Number(ts||Date.now()),createdAt=raw<1e12?raw*1000:raw,days=Math.max(0,Math.floor((Date.now()-createdAt)/86400000));const years=Math.floor(days/365),months=Math.floor((days%365)/30);return years?years+" বছর "+months+" মাস":months?months+" মাস "+(days%30)+" দিন":days+" দিন";}
 function renderAdminActivity(items){const el=$("#adminActivity");if(!items.length){el.innerHTML='<p class="admin-empty">এখনো কোনো Admin নেই।</p>';return;}el.innerHTML=items.map(x=>'<div class="report-row"><div class="report-label"><span>'+esc(x.email)+' · '+(x.role==="owner"?"Owner":"Admin")+'<small class="account-age">অ্যাকাউন্টের বয়স: '+accountAge(x.created_at)+'</small></span><strong>'+bn(x.post_count)+' পোস্ট</strong></div><div class="report-track"><i style="width:'+Math.max(2,Math.round(Number(x.post_count||0)/Math.max(1,...items.map(a=>Number(a.post_count||0)))*100))+'%"></i></div></div>').join("");}
@@ -313,6 +322,7 @@ profileDrawerBreakpoint.addEventListener?.("change",()=>{
  const panel=$("#profileDrawer");
  if(panel?.classList.contains("is-open"))panel.setAttribute("aria-modal",String(profileDrawerBreakpoint.matches));
 });
+/* ================= SECTION: Profile drawer + account menu ================= */
 function closeProfileDrawer(){openProfileDrawer(false);}
 let accountMenuCloseTimer=null;
 const accountMenuBreakpoint=window.matchMedia("(max-width: 760px)");accountMenuBreakpoint.addEventListener?.("change",()=>openAccountMenu(false));
@@ -342,6 +352,7 @@ function openAccountMenu(open){
  toggle.setAttribute("aria-label",state?"মেনু বন্ধ করুন":"মেনু খুলুন");
 }
 let suspensionPoll=null,suspensionClock=null,suspensionExpiry=0,suspensionStarted=0;
+/* ================= SECTION: Suspension ================= */
 function renderSuspensionClock(){
  const screen=$("#accountSuspensionScreen");if(!screen||screen.hidden||!suspensionExpiry)return;
  const remaining=Math.max(0,Math.ceil(suspensionExpiry-Date.now()/1000));
@@ -382,6 +393,7 @@ async function checkAccountAccess(){
 }
 $("#suspensionCheckButton")?.addEventListener("click",checkAccountAccess);
 async function restoreAccount(){try{const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(access.restricted&&access.restriction?.type==="suspend"){showSuspensionScreen(access.restriction);return;}const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());setSignedIn(me.authenticated?me.user:null);}catch{setSignedIn(null);}}
+/* ================= SECTION: Register + header login (auth) ================= */
 async function requestRegistrationCode(){
  const button=$("#registerSendCode"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value;
  status.classList.remove("error");status.textContent="";$("#registerDeliveryHint").hidden=true;
@@ -403,8 +415,10 @@ async function submitRegistration(e){
  finally{button.disabled=false;button.textContent="Verify & create account";}
 }
 async function submitHeaderLogin(e){e.preventDefault();const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;status.classList.remove("error");status.textContent="";button.disabled=true;button.textContent="...";try{const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");form.reset();setSignedIn(me.user);status.textContent="";}catch(err){status.textContent=err.message;status.classList.add("error");}finally{button.disabled=false;button.textContent="Login";}}
+/* ---- Profile complete bar ---- */
 function showProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar)return;if(backdrop)backdrop.hidden=false;bar.hidden=false;bar.classList.remove("is-hiding");requestAnimationFrame(()=>{backdrop?.classList.add("is-visible");bar.classList.add("is-visible");});}
 function hideProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar||bar.hidden)return;bar.classList.remove("is-visible");bar.classList.add("is-hiding");backdrop?.classList.remove("is-visible");setTimeout(()=>{bar.hidden=true;bar.classList.remove("is-hiding");if(backdrop)backdrop.hidden=true;},260);}
+/* ================= SECTION: Init + event listeners ================= */
 async function init(){
  $("#profileBarClose")?.addEventListener("click",hideProfileCompleteBar);
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));

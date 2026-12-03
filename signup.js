@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s);
 const dialog=$("#signupDialog"),container=$("#suContainer");
 let dialogClosing=false;
 
+/* ================= SECTION: Dialog open / close ================= */
 function setMode(mode){container.classList.toggle("su-active",mode==="signup");}
 function openSignup(mode){
  if(!dialog)return;
