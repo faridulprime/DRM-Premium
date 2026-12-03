@@ -2,7 +2,9 @@ const $=s=>document.querySelector(s);
 let state={videos:[],categories:[],settings:{},analytics:null,user:null}
 let activeUsersTimer=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ================= SECTION: Role badges ================= */
 function setRoleBadge(el,role){if(!el)return;const key=role==="owner"?"owner":role==="admin"?"admin":role==="user"||role==="member"?"member":"";el.classList.add("role-badge");el.classList.remove("role-badge--owner","role-badge--admin","role-badge--member");if(key)el.classList.add("role-badge--"+key);}
+/* ================= SECTION: API helper ================= */
 async function api(path,opts={}){const res=await fetch("/api/"+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||("Request failed ("+res.status+")"));return data}
 function show(id){
  ["loading","setup","login","dashboard"].forEach(x=>$("#"+x).hidden=x!==id);
@@ -24,11 +26,13 @@ function show(id){
 }
 function notice(msg,error=false){const el=$("#notice");if(!el)return;el.textContent=msg;el.classList.toggle("error",error)}
 function ytId(value){const s=value.trim();if(/^[\w-]{11}$/.test(s))return s;try{const u=new URL(s),host=u.hostname.toLowerCase();if(host==="youtu.be"){const id=u.pathname.split("/").filter(Boolean)[0]||"";return /^[\w-]{11}$/.test(id)?id:""}if(!["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(host))return"";const id=u.searchParams.get("v")||u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]||"";return /^[\w-]{11}$/.test(id)?id:""}catch{return ""}}
+/* ================= SECTION: Auth status / gate ================= */
 async function status(){try{applyAdminTheme();const s=await api("auth/status");if(!s.configured){show("setup");return}const me=await api("auth/me");if(me.authenticated&&(me.user?.role==="owner"||me.user?.role==="admin")){state.user=me.user;show("dashboard");startAdminPresence();$("#adminIdentity").textContent=me.user.email+" · "+(me.user.role==="owner"?"OWNER":"ADMIN");await refresh();activateAdminTab(currentAdminTab())}else{state.user=null;show("login")}}catch(e){state.user=null;show("login");notice(e.message,true)}}
 async function applyAdminTheme(){try{const settings=await api("settings");if(/^#[0-9a-f]{6}$/i.test(settings.accent_color||"")){document.documentElement.style.setProperty("--accent",settings.accent_color);document.documentElement.style.setProperty("--red",settings.accent_color);}}catch{}}
 async function refresh(){const [videos,categories]=await Promise.all([api("admin/videos"),api("admin/categories")]);state={...state,videos,categories};renderVideos();renderCategories();await loadOverviewAnalytics();renderOverview();if(state.user.role==="owner"){const settings=await api("settings");state.settings=settings;renderSettings();applyAdminThemeFromSettings(settings);["headerSiteTab","sidebarSiteTab","liveUsersSidebarTab","headerLiveUsersTab"].forEach(id=>$("#"+id).hidden=false);}else{["headerSiteTab","sidebarSiteTab","liveUsersSidebarTab","headerLiveUsersTab"].forEach(id=>$("#"+id).hidden=true);}}
 function applyAdminThemeFromSettings(settings){if(/^#[0-9a-f]{6}$/i.test(settings?.accent_color||"")){document.documentElement.style.setProperty("--accent",settings.accent_color);document.documentElement.style.setProperty("--red",settings.accent_color);}}
 async function loadOverviewAnalytics(){try{state.analytics=await api("admin/analytics")}catch{state.analytics=null}}
+/* ---- Overview render ---- */
 function renderOverview(){
  const videos=state.videos||[],published=videos.filter(v=>!!v.published).length,unpublished=videos.length-published,featured=videos.filter(v=>!!v.featured).length;
  const active=state.analytics?.online_count;
@@ -41,19 +45,24 @@ function renderOverview(){
  $("#overviewActivity").innerHTML='<span>Recorded tab views</span><strong>'+(state.analytics?Number(state.analytics.total_tab_views||0).toLocaleString():"—")+'</strong><small>সমস্ত রেকর্ডকৃত পৃষ্ঠা ভিজিট</small>';
 }
 document.querySelectorAll("[data-go-tab]").forEach(b=>b.addEventListener("click",()=>{const tab=b.dataset.goTab;navigateAdminTab(tab);if(b.dataset.action==="new-video")setTimeout(()=>editVideo(""),0)}));
+/* ---- Videos render ---- */
 function renderVideos(){$("#videoCategory").innerHTML=state.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");$("#videoList").innerHTML=state.videos.map(v=>`<div class="data-row"><div><strong>${esc(v.title)}</strong><small>${esc(v.category)} · ${v.published?"Published":"Unpublished"} · ${v.featured?"Featured":"Standard"}</small></div><div class="row-actions"><button data-edit="${esc(v.id)}">Edit</button><button class="delete" data-remove-video="${esc(v.id)}">Delete</button></div></div>`).join("")||'<p class="muted">এখনো কোনো ভিডিও নেই।</p>';document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editVideo(b.dataset.edit));document.querySelectorAll("[data-remove-video]").forEach(b=>b.onclick=()=>removeVideo(b.dataset.removeVideo))}
 function editVideo(id){const v=state.videos.find(x=>x.id===id),f=$("#videoForm");f.hidden=false;f.elements.id.value=v?.id||"";f.elements.title.value=v?.title||"";f.elements.category.value=v?.category||state.categories[0]?.name||"";f.elements.youtube_id.value=v?.youtube_id||"";f.elements.thumbnail_url.value=v?.thumbnail_url||"";f.elements.description.value=v?.description||"";f.elements.release_date.value=v?.release_date||"";f.elements.featured.checked=!!v?.featured;f.elements.published.checked=v?!!v.published:true;f.scrollIntoView({behavior:"smooth",block:"center"})}
 async function removeVideo(id){if(!confirm("এই ভিডিওটি মুছে ফেলবেন?"))return;try{await api("admin/videos/"+encodeURIComponent(id),{method:"DELETE"});await refresh();notice("ভিডিও মুছে ফেলা হয়েছে।")}catch(e){notice(e.message,true)}}
+/* ---- Categories render ---- */
 function renderCategories(){$("#categoryList").innerHTML=state.categories.map(c=>`<div class="data-row"><strong>${esc(c.name)}</strong><div class="row-actions"><button data-edit-cat="${esc(c.id)}">Edit</button><button class="delete" data-remove-cat="${esc(c.id)}">Delete</button></div></div>`).join("")||'<p class="muted">কোনো ক্যাটাগরি নেই।</p>';document.querySelectorAll("[data-edit-cat]").forEach(b=>b.onclick=()=>editCategory(b.dataset.editCat));document.querySelectorAll("[data-remove-cat]").forEach(b=>b.onclick=()=>removeCategory(b.dataset.removeCat))}
 async function editCategory(id){const c=state.categories.find(x=>x.id===id);if(!c)return;const name=prompt("নতুন ক্যাটাগরির নাম লিখুন:",c.name);if(name===null||!name.trim())return;try{await api("admin/categories/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify({name:name.trim()})});await refresh();notice("ক্যাটাগরি পরিবর্তন হয়েছে।")}catch(e){notice(e.message,true)}}
 async function removeCategory(id){if(!confirm("ক্যাটাগরিটি মুছবেন? সংশ্লিষ্ট ভিডিও আগে অন্য category-তে সরানো থাকতে হবে।"))return;try{await api("admin/categories/"+encodeURIComponent(id),{method:"DELETE"});await refresh();notice("ক্যাটাগরি মুছে ফেলা হয়েছে।")}catch(e){notice(e.message,true)}}
+/* ---- Settings render ---- */
 function renderSettings(){const f=$("#settingsForm");for(const el of f.elements){if(!el.name||state.settings[el.name]===undefined)continue;if(el.type==="checkbox")el.checked=state.settings[el.name]!=="false";else el.value=state.settings[el.name]}}
+/* ================= SECTION: Presence ================= */
 function startAdminPresence(){const beat=()=>{api("presence",{method:"POST",body:"{}"}).catch(()=>{});api("admin/presence",{method:"POST",body:"{}"}).catch(()=>{});};beat();if(activeUsersTimer)clearInterval(activeUsersTimer);activeUsersTimer=setInterval(()=>{beat();if(state.user?.role==="owner")loadOverviewAnalytics().then(renderOverview);},30000);}
 
 $("#sendOwnerCode").onclick=async()=>{const f=$("#setupForm"),email=f.elements.email.value.trim();if(!email){notice("Owner email দিন।",true);return}try{await api("auth/owner-otp",{method:"POST",body:JSON.stringify({email})});notice("Verification code ইমেইলে পাঠানো হয়েছে।")}catch(err){notice(err.message,true)}};
 $("#setupForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api("auth/setup",{method:"POST",body:JSON.stringify({email:f.get("email"),username:f.get("username"),password:f.get("password"),code:f.get("code")})});notice("Owner account তৈরি হয়েছে।");await status()}catch(err){notice(err.message,true)}};
 $("#loginForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api("auth/login",{method:"POST",body:JSON.stringify({email:f.get("email"),password:f.get("password")})});e.target.reset();await status()}catch(err){notice(err.message,true)}};
 $("#logout").onclick=async()=>{const button=$("#logout");button.disabled=true;try{await api("auth/logout",{method:"POST",body:"{}"});state.user=null;if(activeUsersTimer){clearInterval(activeUsersTimer);activeUsersTimer=null;}show("login");closeAdminMenu();notice("সফলভাবে Logout হয়েছে।")}catch(e){notice(e.message,true)}finally{button.disabled=false}};
+/* ---- Tab helpers ---- */
 function validAdminTab(value){return ["overview","videos","categories","site"].includes(value)?value:"overview";}
 async function recordAdminTabView(tab){try{await api("analytics/event",{method:"POST",body:JSON.stringify({tab})});if(tab==="overview"){await loadOverviewAnalytics();renderOverview();}}catch(error){console.error("Admin analytics event failed:",error);}}
 function syncAdminTabAccessibility(target){
@@ -69,6 +78,7 @@ function syncAdminTabAccessibility(target){
   if(label)panel.setAttribute("aria-labelledby",label.id);
  }
 }
+/* ================= SECTION: Tabs ================= */
 function activateAdminTab(value){
  const target=validAdminTab(value),allowedButton=document.querySelector('[data-tab="'+target+'"]:not([hidden])'),allowedPanel=$("#tab-"+target);
  if(!allowedButton||!allowedPanel)return;
@@ -97,6 +107,7 @@ $("#videoForm").onsubmit=async e=>{e.preventDefault();const f=e.target,body={tit
 $("#categoryForm").onsubmit=async e=>{e.preventDefault();const name=new FormData(e.target).get("name").trim();try{await api("admin/categories",{method:"POST",body:JSON.stringify({name})});e.target.reset();await refresh();notice("ক্যাটাগরি যোগ হয়েছে।")}catch(err){notice(err.message,true)}};
 $("#settingsForm").onsubmit=async e=>{e.preventDefault();const f=e.target,body={};for(const el of f.elements)if(el.name)body[el.name]=el.type==="checkbox"?(el.checked?"true":"false"):el.value;try{await api("admin/settings",{method:"PUT",body:JSON.stringify(body)});await refresh();notice("ওয়েবসাইটের সেটিংস সংরক্ষণ হয়েছে।")}catch(err){notice(err.message,true)}};
 let adminMenuCloseTimer=null;
+/* ================= SECTION: Admin menu ================= */
 function openAdminMenu(open){
  const isOpen=Boolean(open),backdrop=$("#adminSidebarBackdrop"),sidebar=$("#adminSidebar");
  clearTimeout(adminMenuCloseTimer);

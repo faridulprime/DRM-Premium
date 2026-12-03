@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/site-shell.css?v=site-shell-19">
 </head>
 <body class="admin-gate-state">
+<!-- ================= SECTION: Header (.topbar) ================= -->
 <header class="topbar admin-topbar">
   <button class="yt-menu-trigger" id="adminMenuToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg>
@@ -43,6 +44,7 @@
   </div>
 </header>
 <div class="sidebar-backdrop" id="adminSidebarBackdrop" hidden></div>
+<!-- ================= SECTION: Sidebar ================= -->
 <aside class="yt-sidebar admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
   <div class="sidebar-primary">
     <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
@@ -63,6 +65,7 @@
     </button>
   </div>
 </aside>
+<!-- ================= SECTION: Tabs (dashboard sections) ================= -->
 <nav class="category-bar admin-category-bar" id="adminCategoryBar" aria-label="Dashboard sections" hidden>
   <div class="category-tabs" role="group" aria-label="Dashboard sections">
     <button class="category-chip active" type="button" data-tab="overview" aria-pressed="true" aria-controls="tab-overview"><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></span><span class="tab-label">Overview</span></button>
@@ -72,8 +75,11 @@
     <a class="category-chip" href="/live-users.html" id="headerLiveUsersTab" hidden><span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span class="tab-label">Live Users</span></a>
   </div>
 </nav>
+<!-- ================= SECTION: Main content ================= -->
 <main class="admin-main">
+<!-- ---- Gate: Loading ---- -->
  <section id="loading" class="panel gate-panel"><p>Admin System পরীক্ষা করা হচ্ছে…</p></section>
+<!-- ---- Gate: Owner setup (first-time) ---- -->
  <section id="setup" class="panel gate-panel" hidden>
   <p class="eyebrow">FIRST-TIME SETUP</p><h1>প্রথম Owner অ্যাকাউন্ট তৈরি</h1>
   <p class="muted">আপনার নির্ধারিত Owner ইমেইলে ৬ সংখ্যার verification code পাঠানো হবে।</p>
@@ -86,6 +92,7 @@
   </form>
  </section>
  <div class="live-layout admin-login-layout">
+<!-- ---- Gate: Admin login ---- -->
   <section id="login" class="live-panel admin-login-panel" aria-labelledby="adminLoginTitle" hidden>
    <header class="live-heading">
     <div class="live-kicker"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> / ADMINISTRATION</div>
@@ -106,6 +113,7 @@
    <div><p class="eyebrow"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> MANAGEMENT</p><h1>Dashboard</h1><p class="muted" id="adminIdentity"></p></div>
    <div class="dash-meta"><span class="dash-role" id="dashRole">ADMIN</span></div>
   </div>
+<!-- ---- Tab: Overview ---- -->
   <section id="tab-overview" class="tab-panel overview-panel" role="tabpanel" tabindex="0" aria-labelledby="adminSideTabOverview">
   <div class="overview-heading"><div><p class="eyebrow">WORKSPACE SUMMARY</p><h2 id="overviewPanelTitle">Overview</h2><p class="muted">আপনার DRM– Premium কনটেন্ট ও কার্যক্রমের সংক্ষিপ্ত চিত্র।</p></div><span class="overview-live"><i></i> Live workspace</span></div>
   <div class="overview-metrics" id="overviewMetrics" aria-live="polite">
@@ -118,6 +126,7 @@
    <section class="overview-card"><div class="overview-card-head"><div><h3>Workspace activity</h3><p class="muted">সিস্টেমে রেকর্ড হওয়া ভিজিট</p></div></div><div id="overviewActivity" class="overview-activity"><span>Tab views</span><strong>—</strong></div></section>
   </div>
  </section>
+<!-- ---- Tab: Videos ---- -->
  <section id="tab-videos" class="panel tab-panel" role="tabpanel" tabindex="0" aria-labelledby="adminSideTabVideos" hidden>
    <div class="panel-head"><div><h2 id="videosPanelTitle">ভিডিও পরিচালনা</h2><p class="muted">YouTube URL/ID, Thumbnail, category ও প্রকাশের অবস্থা।</p></div><button id="newVideo" class="primary small">＋ নতুন ভিডিও</button></div>
    <form id="videoForm" class="editor" hidden>
@@ -133,11 +142,13 @@
    </form>
    <div id="videoList" class="data-list"></div>
   </section>
+<!-- ---- Tab: Categories ---- -->
   <section id="tab-categories" class="panel tab-panel" role="tabpanel" tabindex="0" aria-labelledby="adminSideTabCategories" hidden>
    <h2 id="categoriesPanelTitle">ক্যাটাগরি পরিচালনা</h2>
    <form id="categoryForm" class="inline-form"><label>নতুন ক্যাটাগরি<input name="name" maxlength="50" required placeholder="যেমন: Documentary"></label><button class="primary">যোগ করুন</button></form>
    <div id="categoryList" class="data-list"></div>
   </section>
+<!-- ---- Tab: Site settings ---- -->
   <section id="tab-site" class="panel tab-panel" role="tabpanel" tabindex="0" aria-labelledby="sidebarSiteTab" hidden>
    <h2 id="sitePanelTitle">ওয়েবসাইট ও ডিজাইন</h2>
    <form id="settingsForm" class="editor">
@@ -161,6 +172,7 @@
 
 <p id="notice" class="notice" role="status" aria-live="polite"></p>
 </main>
+<!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-03"></script>
 <script src="admin.js?v=owner-badge-purple-01"></script>
 <script src="/site-shell.js?v=site-shell-06" defer></script>

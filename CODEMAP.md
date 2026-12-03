@@ -19,9 +19,9 @@
 2. **Find the SECTION** inside that page (header, tabs, content, footer, dialog, …).
 3. The map gives you the **file + line range**. Go there directly — or search for
    the section's `SECTION:` banner in that file.
-4. **Before editing CSS**, read section 5 ("Who wins") — the file you expect to
+4. **Before editing CSS**, read section 10 ("Who wins") — the file you expect to
    control a style is often NOT the file that wins live.
-5. **Before changing a past fix**, read section 8 (Decision Log) — it records
+5. **Before changing a past fix**, read section 13 (Decision Log) — it records
    WHY each fix exists.
 6. **After editing a CSS/JS file**, bump its version query (`?v=…`) in every HTML
    file that references it, or the live site will keep serving the cached copy.
@@ -35,17 +35,21 @@
 | Page | File | Lines | URL | What it is |
 |---|---|---|---|---|
 | Homepage | `index.html` | 180 | `/` | Main site: cards, player, detail popup, register dialog |
-| Movies | `movies.html` | 171 | `/movies` | Same layout as homepage, movies listing |
+| Movies | `movies.html` | 187 | `/movies` | Same layout as homepage, movies listing (shares `app.js` + styles with homepage) |
 | Signup | `signup.html` | 160 | `/signup` | Sliding login/register card in a popup dialog |
-| Admin | `admin.html` | 167 | `/admin` | Admin login + management panel |
-| Upload Studio | `upload-studio.html` | 107 | `/upload-studio.html` | Create/manage posts, Release Date picker |
-| Live Users | `live-users.html` | 100 | `/live-users.html` | Live users view |
-| Profile | `profile.html` | 70 | `/profile.html` | User profile page |
+| Admin | `admin.html` | 179 | `/admin` | Admin login + management panel (Overview, Videos, Categories, Site) |
+| Upload Studio | `upload-studio.html` | 122 | `/upload-studio.html` | Create/manage posts, Release Date picker |
+| Live Users | `live-users.html` | 110 | `/live-users.html` | Live users view (owner only) |
+| Profile | `profile.html` | 78 | `/profile.html` | User profile page |
 
 **Live-only files (NOT in this repo — fetch them live when needed):**
 `theme-mode.css`, `theme-mode.js`, and everything under `/assets/`
 (`folder-system.*`, `home.*`, `scrollbar.*`, `list-manager.*`, `motion.*`,
-`sizing/*`, `positioning/*`, `colors/*`).
+`sizing/*`, `positioning/*`, `colors/*`, `dumc/movies-route.css`).
+Also live-only (NOT in this repo, so they cannot be bannered):
+`live-users.js`, `live-users.css`, `profile.js`, `profile.css`,
+`dufs-manager.js`. Their pages (`live-users.html`, `profile.html`) ARE in the
+repo and ARE bannered; their JS/CSS is mapped by HTML line only.
 The repo working copy is a PARTIAL snapshot; those files exist only on the live site.
 
 ---
@@ -55,7 +59,7 @@ The repo working copy is a PARTIAL snapshot; those files exist only on the live 
 | Section | Lines | Notes |
 |---|---|---|
 | Head: fonts + theme bootstrap | 1–12 | Inline script (line 12) reads the saved theme before first paint |
-| Stylesheets (load order) | 13–27 | See section 5 for the order and who wins |
+| Stylesheets (load order) | 13–27 | See section 10 for the order and who wins |
 | Visual Editor toggle + panel | 31–32 | Hidden site-builder editor (`#visualEditorPanel`) |
 | **Header** — `.topbar` | 34–45 | Menu trigger, **brand** (34), search, header login form (36–41), account controls |
 | Header brand (title + icon) | 34 | Icon = Heart Circle (pink→red gradient, white heart). Title = `DRM– Premium. </>` (text only). See section 8. |
@@ -68,7 +72,7 @@ The repo working copy is a PARTIAL snapshot; those files exist only on the live 
 | **Content** — browse / cards | 113–117 | `#browse`, `#videoRows` (cards are rendered by `app.js`), Load more, empty state |
 | Reference / Articles / Books | 118–121 | Placeholder sections (empty) |
 | Admin dashboard section | 122–124 | `#admin` — stats + activity (admin/owner only) |
-| Register dialog (in-page) | 125–139 | `#registerDialog` — the OLD register form. Its footnote still uses an `<a>` (see section 8). |
+| Register dialog (in-page) | 125–139 | `#registerDialog` — the OLD register form. Its footnote still uses an `<a>` (see section 13). |
 | Footer | 140 | `#about` — `#footerBrand` (`.drm-name`, text only, NO icon) + tagline |
 | Player dialog | 142 | `#playerDialog` — video player (`#playerReleased` shows the release date) |
 | Movie detail dialog | 144 | `#movieDetailDialog` — the popup with poster, trailer, download buttons |
@@ -93,7 +97,7 @@ The repo working copy is a PARTIAL snapshot; those files exist only on the live 
 | Init | 422 `init()` | All event listeners (sidebar, search, tabs, cards, dialogs); `restoreHomeFilters()` 489, `syncHomeFilterUrl()` 496 |
 | Site Builder | 537–710 `sb*()` functions | The hidden Website Builder (owner only) |
 
-**Homepage CSS — which file owns what (see also section 5):**
+**Homepage CSS — which file owns what (see also section 10):**
 | File | Lines | Owns |
 |---|---|---|
 | `styles.css` | 324 | Base/home styles; demo + detail dialog styles (appended blocks); dialog footnote (`.register-footnote`) |
@@ -113,7 +117,7 @@ The repo working copy is a PARTIAL snapshot; those files exist only on the live 
 | Main | 52–71 | `.signup-main`: intro (54–62, "Join DRM Premium" + open buttons), signed-in note (63–71) |
 | Footer | 72 | Same `#footerBrand` (`.drm-name`) as homepage |
 | **Signup dialog** | 74–153 | `#signupDialog` — auto-opens on load (signed-out only) |
-| Close button | 76 | `<span class="su-close" id="suClose">×</span>` — plain span, NOT a `<button>`. See section 8. |
+| Close button | 76 | `<span class="su-close" id="suClose">×</span>` — plain span, NOT a `<button>`. See section 13. |
 | Sliding card | 78–150 | `.su-container` — the "Code With Patel" sliding card |
 | Register form | 81–111 | 4 fields: Email, Username, Password (eye toggle), **Password Repeat** (eye toggle); code group (hidden until SIGN UP); SIGN UP button; status; **footnote** (plain `<span>`, NOT `<a>`) |
 | Login form | 112–130 | Email, Password (eye toggle), Sign In button |
@@ -148,7 +152,193 @@ The repo working copy is a PARTIAL snapshot; those files exist only on the live 
 
 ---
 
-## 5. Who wins (CSS load order — read this before editing any style)
+## 5. Movies page — `movies.html` (187 lines)
+
+Nearly identical to the homepage (same header, sidebar, drawer, tabs, hero,
+cards, dialogs, site builder, suspension screen) — it shares `app.js` and all
+stylesheets with the homepage. The only differences: it loads the extra
+`/assets/dumc/movies-route.css` and it has NO admin section and NO reference
+sections. If you fix something in `app.js`, it affects BOTH pages.
+
+| Section | Lines | Notes |
+|---|---|---|
+| Visual Editor toggle + panel | 33 | Same owner-only editor as homepage |
+| **Header** — `.topbar` | 36–47 | Same as homepage (brand, search, login form, account controls) |
+| Profile complete bar | 51 | Same as homepage |
+| Sidebar | 58 | Same as homepage |
+| Profile drawer | 75 | Same as homepage |
+| **Tabs** — category bar | 98 | Same category tabs as homepage (note: "Movies" appears twice in the nav — known, unfixed) |
+| Main | 100–135 | `#home` |
+| Hero | 102 | **HIDDEN** — `theme.css:162 .hero{display:none!important}` (same as homepage) |
+| **Content** — browse / cards | 122–128 | `#browse`, `#videoRows` (cards rendered by `app.js`), Load more, empty state |
+| Register dialog (in-page) | 132–146 | Same `#registerDialog` as homepage — its footnote still uses an `<a>` (see section 13) |
+| Footer | 147 | Same `#footerBrand` (`.drm-name`) as homepage |
+| Player dialog | 149 | Same `#playerDialog` |
+| Movie detail dialog | 151 | Same `#movieDetailDialog` |
+| Site Builder section | 153 | Same hidden builder UI |
+| Suspension screen | 155 | Same account-suspended overlay |
+| Scripts (load order) | 179–185 | motion-controller, **`app.js`**, folder-system.js, home.js, scrollbar.js, list-manager.js, site-shell.js |
+
+**Movies JS/CSS:** none of its own — it uses `app.js` (see section 3) and the
+shared stylesheets (see section 10). Its one extra stylesheet,
+`/assets/dumc/movies-route.css`, is LIVE-ONLY (not in the repo).
+
+---
+
+## 6. Admin page — `admin.html` (179 lines)
+
+The admin panel. Three gates in order: Loading → (if no admins) Owner setup →
+(if not signed in as admin/owner) Admin login → Dashboard (4 tabs).
+Only the **owner** sees the Site tab and the Live Users links.
+
+| Section | Lines | Notes |
+|---|---|---|
+| **Header** — `.topbar` (`.admin-topbar`) | 28–44 | Menu, **brand** (33: `DRM– Premium. </>` + the word "Admin" as a suffix — `.brand-admin-suffix`), dashboard search, account controls (41–44: identity badge + pro badge) |
+| Sidebar | 48–65 | `.yt-sidebar.admin-sidebar` — tab buttons: Overview (53), Videos (54), Categories (55), Site (56, owner only, hidden otherwise), Live Users link (57, owner only), logout area (61) |
+| **Tabs** — dashboard sections | 69–74 | `.admin-category-bar` — the same 4 tabs as chips (Site + Live Users hidden for non-owners) |
+| Main | 79–175 | `.admin-main` |
+| Gate: Loading | 81 | "Admin System পরীক্ষা করা হচ্ছে…" |
+| Gate: Owner setup | 83–88 | First-time owner account: email, username, password, 6-digit code; "ইমেইলে কোড পাঠান" sends the code |
+| Gate: Admin login | 96–108 | `#login` — email + password, "Admin Login" title, SECURE pill, footnote with the `.drm-name` title (100) |
+| Tab: Overview | 117–129 | `#tab-overview` — stats + activity (admin list, tab views) |
+| Tab: Videos | 130–145 | `#tab-videos` — video list + the video form (title, category, YouTube ID, thumbnail, description, **Release Date** field, featured, published) |
+| Tab: Categories | 146–151 | `#tab-categories` — category list + add/edit/delete |
+| Tab: Site settings | 152–163 | `#tab-site` (owner only) — site settings form (accent colour, hero text, footer text, …) |
+| Scripts | 176–179 | motion-controller, **`admin.js`**, site-shell.js |
+
+**Admin JS — `admin.js` (137 lines, `?v=owner-badge-purple-01`):**
+| Area | Lines / function | What it does |
+|---|---|---|
+| Role badges | 6 `setRoleBadge()` | Owner/Admin/Member badge classes (`.role-badge--owner` etc.) |
+| API helper | 8 `api()` | `fetch("/api/" + path)` with JSON + error handling |
+| Gate | 9 `show()`, 30 `status()` | Shows one gate/panel; `status()` checks `/api/auth/status` then `/api/auth/me` and routes to setup / login / dashboard |
+| Theme | 31 `applyAdminTheme()`, 33 `applyAdminThemeFromSettings()` | Sets `--accent` / `--red` from the site settings |
+| Refresh | 32 `refresh()` | Loads videos + categories, renders everything; owners also load settings and unhide the Site/Live Users links |
+| Render | 36 `renderOverview()`, 49 `renderVideos()`, 53 `renderCategories()`, 57 `renderSettings()` | Renders each tab's content |
+| Video edit/delete | 50 `editVideo()`, 51 `removeVideo()` | Fills the video form (incl. `release_date`); delete asks for confirmation |
+| Category edit/delete | 54 `editCategory()`, 55 `removeCategory()` | Rename via `prompt()`; delete asks for confirmation |
+| Presence | 59 `startAdminPresence()` | Heartbeat every 30s (`/api/presence` + `/api/admin/presence`); owners refresh analytics too |
+| Tabs | 66 `validAdminTab()`, 67 `recordAdminTabView()`, 68 `syncAdminTabAccessibility()`, 82 `activateAdminTab()`, 92 `currentAdminTab()`, 93 `navigateAdminTab()` | Tab state lives in the URL hash (`#tab=overview` etc.); tab views are recorded as analytics events |
+| Admin menu | 111 `openAdminMenu()`, 129 `closeAdminMenu()` | Sidebar open/close |
+
+**Admin CSS — `admin.css` (288 lines, `?v=ducs-admin-03`):**
+| Block | Lines | What it is |
+|---|---|---|
+| Layout | 7–12 | `.admin-main` (full width, no max-width) + headings |
+| Gate panels | 15–22 | `.gate-panel` / `.panel` (loading, setup, login) |
+| Buttons | 26–34 | `.primary` / `.outline` — **high-specificity `!important` rules** (plain `.admin-main button` rules do NOT render live on this site) |
+| Form fields | 39–43 | Inputs, selects, textareas, checkboxes |
+| Data rows | 51–57 | `.data-list` / `.data-row` (video + category rows) + `.row-actions` buttons |
+
+---
+
+## 7. Upload Studio — `upload-studio.html` (122 lines)
+
+The creator workspace (owner/admin only). 6 views under one set of page tabs:
+Create Post, Drafts, Manage Posts, Categories, Folders (DUFS), Media Library.
+The Create Post form has 5 steps; step 05 is the Release Date picker.
+
+| Section | Lines | Notes |
+|---|---|---|
+| **Header** — `.topbar` (`.studio-global-topbar`) | 23–29 | Menu, **brand** (26: `DRM– Premium. </>` + the word "Creator" as a suffix — `.brand-admin-suffix`), identity ("Checking access…" → role badge + email) |
+| Sidebar | 33–44 | Same admin sidebar as the admin page |
+| Main | 48–121 | `.main-area` |
+| Studio heading | 50 | "Upload Studio" + "Create, organize and publish your content." + "Preview workspace" status pill |
+| Page tabs | 54 | Create Post, Drafts (with count), Manage Posts, Categories, Folders, Media Library |
+| View: Create Post | 56–94 | The 5-step form: step 01 type (video/article/link — only video can be saved yet), step 02 YouTube URL + title/description, step 03 cover image, step 04 organization (categories, folders, tags, slug), **step 05 Release Date** (71–82: Date/Month/Year dropdowns; day count follows month/year, Feb 28/29, leap years, 1888–current+1) |
+| Live preview | 89 | Sticky preview panel: cover, title, description, "Released: …" line, `.drm-name` meta, device switch (Desktop/Tablet/Mobile) |
+| View: Drafts | 95 | `#draftList` card grid (6 per row) + numbered pagination (12 per page) |
+| View: Manage Posts | 97 | `#managedList` card grid + search + category tabs with live counts + numbered pagination |
+| View: Categories | 99 | `#categoryList` — categories available to the account |
+| View: Folders / DUFS | 101–107 | `#dumc-workspace` — DUFS folder tree + movie metadata |
+| View: Media Library | 108 | Empty state: "Media Library storage requires an approved Cloudflare storage binding. For now, use HTTPS image URLs." |
+| Footer | 110 | `.drm-name` + "UPLOAD STUDIO · Preview branch workspace" |
+| Scripts | 115–121 | motion-controller, folder-system.js, **`upload-studio.js`**, **`dufs-manager.js`** (live-only), site-shell.js |
+
+**Upload Studio JS — `upload-studio.js` (215 lines, `?v=dufs-05`):**
+| Area | Lines / function | What it does |
+|---|---|---|
+| Studio menu | 6 `setStudioMenu()` | Sidebar open/close |
+| API helper | 30 `api()` | Same pattern as `admin.js` |
+| Routing | 35 `readStudioRoute()`, 53 `switchView()` | View + type + device live in the URL hash; `switchView()` shows one view |
+| Live preview | 69 `updatePreview()` | Updates the preview panel on every keystroke (title, description, cover, "Released: …") |
+| Release Date | 74 `daysInReleaseMonth()`, 83 `safeMarkdown()` is below, 87 `renderCategories()`… | Release-date helpers: `daysInReleaseMonth` (74), `formatReleaseDate` (~75), `releaseDateParts` (~76), `fillReleaseDays` (~77), `fillReleasePicker` (~78), `readReleasePicker` (~79), `setReleaseDateOpen` (~80), `clearReleaseDate` (~81) |
+| Markdown + YouTube | 83 `safeMarkdown()`, ~84 `loadYouTube()` | Safe basic Markdown rendering (no raw HTML); YouTube URL → thumbnail preview (metadata API not connected) |
+| Categories | 87 `renderCategories()` | Fills the category `<select>` |
+| DUFS / folders | 93 `dumcCount()`, ~94 `dumcFind()`, ~95 `dumcNodeHTML()`, ~105 `selectDUFSNode()`, ~113 `renderDUFS()`, ~121 `loadDUFS()` | DUFS folder tree (count, find, render, select, load) |
+| Post cards | 130 `postThumb()`, ~132 `fitPostCardCover()`, ~140 `fitAllPostCovers()`, 144 `postCardHTML()` | Card markup + poster-ratio sizing (same `--card-ar` pattern as the homepage, max-height 340px) |
+| Pagination | 150 `paginationHTML()`, ~161 `paginationClick()` | Numbered pagination (12 per page, prev/next, jump-to-page) |
+| Manage view | 171 `renderManage()` | Filtered list (search + category) + pagination |
+| Refresh + save | 183 `refresh()`, 184 `savePost()`, 185 `renderDrafts()` | `refresh()` loads categories + videos + DUFS; `savePost()` POSTs to `/api/admin/videos` (only video posts can be saved; article/link are "being built in the next backend phase"; scheduled publishing is not enabled); drafts go to the Drafts view |
+| Init + listeners | 187 `init()` | Checks admin/owner access, loads everything, wires all event listeners (tabs, device switch, release-date picker, search, pagination, save/reset) |
+
+**Upload Studio CSS — `upload-studio.css` (302 lines, `?v=dumc-05`):**
+The file already has good section comments (lines ~9, ~24, ~56, ~65, ~122,
+~129, ~153, ~198, ~238). Key blocks:
+| Block | Lines | What it is |
+|---|---|---|
+| Workspace surfaces | ~9–23 | Opaque, non-sticky creator surfaces (dark theme) |
+| Typography | ~24–64 | Typography audit + final pass |
+| Shared dark theme + nav | ~65–121 | The Live Users dark theme + universal navigation |
+| Account identity | ~122–128 | Role badge vs email separation |
+| Mobile | ~129–197 | Mobile UI system v2 (creator workspace sizing + form ergonomics) |
+| DUMC | ~198–237 | DRM Universal Movie Section (folder system) |
+| Release Date picker | ~238–252 | `.release-date-button`, `.release-date-picker` (Date/Month/Year columns), actions |
+| Post card grid | ~253–302 | `.card-grid` (6 per row) + `.post-card` (cover, title, year, VIDEO tag, status) |
+
+---
+
+## 8. Live Users page — `live-users.html` (110 lines)
+
+Owner-only live view of who is online right now. Presence refreshes
+automatically (online window: 90 seconds). The owner can open a user's drawer
+and restrict (ban/suspend) an account from there.
+
+| Section | Lines | Notes |
+|---|---|---|
+| **Header** — `.topbar` (`.live-topbar`) | 27–35 | Menu, **brand** (same as homepage: Heart Circle icon + `DRM– Premium. </>`), search, account controls |
+| Sidebar | 39–50 | Same admin sidebar as the admin page |
+| Main | 54–105 | `.live-layout` |
+| Live panel | 56–74 | The main panel |
+| Heading + live count | 58–64 | "Live Users" + LIVE pill + "Block List" button (63) + count line ("— ACTIVE NOW") |
+| Search | 65–71 | Search by username or email (with clear button) |
+| Live list | 72–76 | `#liveList` — the online users list (aria-live) |
+| User drawer | 78–86 | `#liveUserDrawer` — account control panel for the selected user (owner) |
+| Restrictions modal | 87–104 | `#liveRestrictionsModal` — "Restricted Users": Banned tab + Suspended tab (with counts) + list |
+| Scripts | 106–110 | motion-controller, **`live-users.js`** (LIVE-ONLY, not in the repo), site-shell.js |
+
+**Live Users JS/CSS — LIVE-ONLY (not in the repo, cannot be bannered):**
+`live-users.js?v=phantom-dimension-01` and `live-users.css?v=ducs-live-04`.
+Fetch them live when you need them. The HTML above is the map to the page's
+structure; the JS holds the presence polling, search, drawer, and
+ban/suspend actions.
+
+---
+
+## 9. Profile page — `profile.html` (78 lines)
+
+The user's own profile form (signed-in users). One form, one save button.
+Profile details are NOT displayed publicly unless the user chooses to share
+them.
+
+| Section | Lines | Notes |
+|---|---|---|
+| **Header** — `.topbar` (`.profile-topbar`) | 25–30 | **Brand** (26: `.drm-name` text only, NO icon — the profile page has its own slim header) + "← Back to Home" link |
+| Main | 33–77 | `.profile-shell` |
+| Profile heading | 35–40 | "Profile" heading + subtext |
+| Profile form | 41–75 | `#profileForm` — the whole form is one card |
+| Avatar section | 43–52 | Avatar preview (initial or image), "Remove" button, file input (JPEG/PNG/WebP) |
+| Profile fields | 59–66 | Full name (required), About you (bio, 500 chars), Date of birth, Gender, Location |
+| Profile footer | 67–71 | "Your personal details are not displayed publicly…" + **Save profile** button |
+| Scripts | 75–77 | **`profile.js`** (LIVE-ONLY, not in the repo), site-shell.js |
+
+**Profile JS/CSS — LIVE-ONLY (not in the repo, cannot be bannered):**
+`profile.js?v=profile-page-01` and `profile.css?v=ducs-profile-02`.
+Fetch them live when you need them.
+
+---
+
+## 10. Who wins (CSS load order — read this before editing any style)
 
 Stylesheets load in this order (later = wins at equal specificity):
 
@@ -169,7 +359,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
-## 6. Shared components (one definition, used everywhere)
+## 11. Shared components (one definition, used everywhere)
 
 | Component | Lives in | Used on | Notes |
 |---|---|---|---|
@@ -180,7 +370,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
-## 7. API — `functions/api/[[path]].js` (572 lines)
+## 12. API — `functions/api/[[path]].js` (572 lines)
 
 | Area | Lines | Routes |
 |---|---|---|
@@ -196,7 +386,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
-## 8. Decision Log (why things are the way they are)
+## 13. Decision Log (why things are the way they are)
 
 - **Brand overrides in site-shell.css (0,0,7,4).** `theme.css` brand rules were beaten by `site-shell.css` (loads last, higher specificity). (2026-12-03)
 - **app.js rewrites `#brandName`.** `applySettings()` (~line 132) replaces the brand spans a few seconds after load. Any brand text/class change MUST update that JS line, or the design flashes then reverts. (2026-12-03)
@@ -209,11 +399,11 @@ Stylesheets load in this order (later = wins at equal specificity):
 - **"Movies" appears twice in the top nav.** Pre-existing, known, fix offered but not yet decided. (2026-12-02)
 - **Bengali strings do not byte-match a retype.** The word "স্বয়ংক্রিয়ভাবে" (and similar) looks identical when retyped but fails exact-match edits. Edit Bengali text with regex/substring matching anchored on ASCII parts, never by retyping. (2026-12-02)
 - **Binary files cannot be pushed through the GitHub connector.** `push-files` is UTF-8 text only (max 2,000 files / 16 MiB). Posters are embedded as data URIs in `demo-movies.json` instead. (2026-12-02)
-- **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners now mark every major section in `index.html`, `signup.html`, `app.js`, `signup.js`, `styles.css`, `site-shell.css`, `theme.css`. `signup.css` already had section comments. Search for a banner to find a section — it survives line-number drift.
+- **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners in the pilot (homepage + signup) + 92 more for movies, admin, upload-studio, live-users, profile and their page JS/CSS — **151 total**. `signup.css` and `upload-studio.css` already had section comments. Search for a banner to find a section — it survives line-number drift. **Live-only files cannot be bannered** (they are not in the repo): `live-users.js`, `live-users.css`, `profile.js`, `profile.css`, `dufs-manager.js`, `theme-mode.*`, `/assets/*`. They are mapped by their HTML only.
 
 ---
 
-## 9. Naming law
+## 14. Naming law
 
 | Prefix / pattern | Meaning | Example |
 |---|---|---|
@@ -227,7 +417,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
-## 10. How to add a new section or page
+## 15. How to add a new section or page
 
 1. Add the section to this map FIRST (page → section → file + lines).
 2. Add a `SECTION:` banner in the code at the start of the section.
@@ -238,9 +428,9 @@ Stylesheets load in this order (later = wins at equal specificity):
    file that references it.
 6. Push as ONE batch (one approval), then verify live in a browser (fresh load,
    settled state, both themes) before reporting done.
-7. Append the decision to section 8 if it changes how a past fix works.
+7. Append the decision to section 13 if it changes how a past fix works.
 
 ---
 
-*Map version: pilot — homepage + signup (2026-12-03, banners added).*
-*Next: extend to movies, admin, upload-studio, live-users, profile the same way.*
+*Map version: all 7 pages (2026-12-03, banners added to every page + page JS/CSS).*
+*151 SECTION banners total (59 pilot + 92 this round).*

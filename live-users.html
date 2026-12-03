@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/site-shell.css?v=site-shell-19">
 </head>
 <body class="live-users-page">
+<!-- ================= SECTION: Header (.topbar) ================= -->
 <header class="live-topbar topbar">
   <button class="yt-menu-trigger" id="liveMenuToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg>
@@ -34,6 +35,7 @@
   <a class="live-back-link" href="/admin"><span aria-hidden="true">←</span> Admin Dashboard</a>
 </header>
 <div class="sidebar-backdrop" id="liveSidebarBackdrop" hidden></div>
+<!-- ================= SECTION: Sidebar ================= -->
 <aside class="yt-sidebar admin-sidebar" id="liveSidebar" aria-label="Main navigation">
   <div class="sidebar-primary">
     <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
@@ -48,25 +50,31 @@
     <a class="side-link active" href="/live-users.html"><span class="side-icon">●</span><span>Live Users</span></a>
   </div>
 </aside>
+<!-- ================= SECTION: Main content ================= -->
 <main class="live-layout">
+<!-- ---- Live panel ---- -->
   <section class="live-panel" aria-labelledby="liveTitle">
+<!-- ---- Heading + live count ---- -->
     <header class="live-heading">
       <div class="live-kicker"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> / ADMINISTRATION</div>
       <div class="live-title-line"><h1 id="liveTitle">Live Users</h1><span class="live-pill"><i></i> LIVE</span><button id="liveRestrictionsOpen" class="live-banned-trigger" type="button">Block List</button></div>
       <div class="live-count-line"><strong id="liveCount">—</strong><span>ACTIVE NOW</span></div>
       <p class="live-subtitle">Currently active accounts</p>
     </header>
+<!-- ---- Search ---- -->
     <form id="liveSearchForm" class="live-search global-search" data-global-search="quiet-halo" role="search" onsubmit="return false">
       <input id="liveSearch" type="search" placeholder="Search username or email..." autocomplete="off" aria-label="Search username or email">
       <button id="liveSearchClear" class="global-search-clear" type="button" aria-label="Clear search" hidden>×</button>
       <button id="liveSearchSubmit" class="global-search-submit" data-global-search-dispatch type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
     </form>
     <div class="live-list-meta"><span>ONLINE USERS</span><span id="liveUpdated">CONNECTING…</span></div>
+<!-- ---- Live list ---- -->
     <div id="liveList" class="live-list" aria-live="polite"><div class="live-state">Checking secure access…</div></div>
     <footer class="live-footnote">Presence refreshes automatically · Online window 90 seconds</footer>
   </section>
   <aside class="live-empty-space" aria-hidden="true"></aside>
 </main>
+<!-- ---- User drawer ---- -->
   <aside id="liveUserDrawer" class="live-user-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="drawerTitle" tabindex="-1" inert>
     <div class="live-drawer-head">
       <div><span class="live-drawer-kicker">ACCOUNT CONTROL / OWNER</span><h2 id="drawerTitle">Selected User</h2></div>
@@ -75,6 +83,7 @@
     <div id="liveDrawerBody" class="live-drawer-body"></div>
   </aside>
   <div id="liveDrawerBackdrop" class="live-drawer-backdrop" hidden></div>
+<!-- ---- Restrictions modal (Block List) ---- -->
   <section id="liveRestrictionsModal" class="live-restrictions-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="liveRestrictionsTitle" tabindex="-1" inert>
     <header class="live-restrictions-head">
       <div><span class="live-drawer-kicker">ACCOUNT SECURITY / OWNER</span><h2 id="liveRestrictionsTitle">Restricted Users</h2></div>
@@ -93,6 +102,7 @@
   <div id="liveDialogBody" class="live-dialog-body"></div>
 </dialog>
 <p id="liveNotice" class="live-notice" role="status" aria-live="polite"></p>
+<!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-03"></script>
 <script src="live-users.js?v=phantom-dimension-01"></script>
 <script src="/site-shell.js?v=site-shell-06" defer></script>

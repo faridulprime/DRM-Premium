@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="/site-shell.css?v=site-shell-19">
 </head>
 <body class="profile-page">
+<!-- ================= SECTION: Header (.topbar) ================= -->
 <header class="profile-topbar">
  <a class="profile-brand" href="/" aria-label="DRM– Premium. &lt;/&gt; Home">
   
@@ -28,13 +29,17 @@
  </a>
  <a class="profile-back" href="/">← Back to Home</a>
 </header>
+<!-- ================= SECTION: Main content ================= -->
 <main class="profile-shell">
+<!-- ---- Profile heading ---- -->
  <section class="profile-heading">
   <p class="profile-eyebrow">ACCOUNT PERSONALIZATION</p>
   <h1>Complete your profile</h1>
   <p class="profile-subtitle">A few details help make your <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> experience feel more personal.</p>
  </section>
+<!-- ================= SECTION: Profile form ================= -->
  <form id="profileForm" class="profile-card">
+<!-- ---- Avatar section ---- -->
   <section class="avatar-section">
    <div class="avatar-preview" id="avatarPreview"><span id="avatarInitial">U</span></div>
    <div class="avatar-copy">
@@ -50,6 +55,7 @@
   </section>
   <div class="profile-divider"></div>
   <div class="profile-fields">
+<!-- ---- Profile fields ---- -->
    <label class="profile-field full"><span>Full name <i>Required</i></span><input id="fullName" name="full_name" type="text" maxlength="100" placeholder="Enter your full name" autocomplete="name" required></label>
    <label class="profile-field full"><span>About you <small>Optional</small></span><textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Write a short introduction (up to 500 characters)"></textarea></label>
    <label class="profile-field"><span>Date of birth <small>Optional</small></span><input id="dateOfBirth" name="date_of_birth" type="date" autocomplete="bday"></label>
@@ -57,6 +63,7 @@
    <label class="profile-field full"><span>Location <small>Optional</small></span><input id="location" name="location" type="text" maxlength="120" placeholder="City or country" autocomplete="address-level2"></label>
   </div>
   <p id="profileStatus" class="profile-status" role="status" aria-live="polite"></p>
+<!-- ---- Profile footer ---- -->
   <div class="profile-footer">
    <span>Your personal details are not displayed publicly unless you choose to share them.</span>
    <button class="save-profile" id="saveProfile" type="submit">Save profile</button>
@@ -64,6 +71,7 @@
  </form>
  <p class="profile-bottom-note">You can update your profile details at any time.</p>
 </main>
+<!-- ================= SECTION: Scripts ================= -->
 <script src="/profile.js?v=profile-page-01"></script>
 <script src="/site-shell.js?v=site-shell-06" defer></script>
 </body>

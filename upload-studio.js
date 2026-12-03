@@ -2,6 +2,7 @@ const displayDumcFolderName=value=>window.DUFS?.displayFolderName(value)??String
 const $=s=>document.querySelector(s);
 const studioMenuToggle=$("#studioMenuToggle"),studioSidebar=$("#liveSidebar"),studioSidebarBackdrop=$("#liveSidebarBackdrop");
 let studioMenuCloseTimer=null;
+/* ================= SECTION: Studio menu ================= */
 function setStudioMenu(open){
  if(!studioMenuToggle||!studioSidebar)return;
  const isOpen=Boolean(open),mobile=window.matchMedia("(max-width:760px)").matches;
@@ -25,10 +26,12 @@ window.matchMedia("(max-width:760px)").addEventListener?.("change",()=>setStudio
 const state={user:null,type:"video",videoId:"",cover:"",categories:[],drafts:[],videos:[],releaseDate:""};const manageState={query:"",category:"All",page:1};let draftPage=1,manageSearchTimer=null;const MANAGE_PAGE_SIZE=12;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function studioRoleBadge(role){const key=role==="owner"?"owner":role==="admin"?"admin":role==="user"?"member":"";const label=key?key.toUpperCase():"GUEST";return '<span class="studio-role-badge role-badge '+(key?"role-badge--"+key:"")+'">'+label+'</span>';}
+/* ================= SECTION: API helper ================= */
 async function api(path,opts={}){const r=await fetch("/api/"+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d;}
 function ytId(v){try{const s=v.trim();if(/^[\w-]{11}$/.test(s))return s;const u=new URL(s),host=u.hostname.toLowerCase();if(host==="youtu.be"){const id=u.pathname.split("/").filter(Boolean)[0]||"";return /^[\w-]{11}$/.test(id)?id:""}if(!["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(host))return"";const id=u.searchParams.get("v")||u.pathname.match(/\/(?:embed|shorts)\/([^/?]+)/)?.[1]||"";return /^[\w-]{11}$/.test(id)?id:""}catch{return""}}
 function setMessage(t,error=false){const el=$("#formMessage");el.textContent=t;el.classList.toggle("error",Boolean(error));el.classList.toggle("success",!error)}
 const STUDIO_VIEWS=["create","drafts","manage","categories","folders","media"];
+/* ================= SECTION: Routing ================= */
 function readStudioRoute(){
  const raw=location.hash.slice(1),params=new URLSearchParams(raw.startsWith("view=")?raw:"");
  const legacy=STUDIO_VIEWS.includes(raw)?raw:"create";
@@ -46,6 +49,7 @@ function writeStudioRoute(patch={},replace=false){
  const hash="#"+params.toString(),url=location.pathname+location.search+hash;
  if(replace)history.replaceState(null,"",url);else if(location.hash!==hash)location.hash=hash;
 }
+/* ================= SECTION: Views ================= */
 function switchView(name,updateUrl=true){
  if(!STUDIO_VIEWS.includes(name))name="create";
  document.querySelectorAll(".tab[role=tab]").forEach(b=>{const selected=b.dataset.tab===name;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;});
@@ -61,10 +65,12 @@ function restoreStudioRoute(){
  $("#postPreview").className="post-preview "+route.device;
  switchView(route.view,false);
 }
+/* ================= SECTION: Live preview ================= */
 function updatePreview(){const title=$("#postTitle").value.trim()||"Your post title",desc=$("#postDescription").value.trim()||"Your description will appear here.";$("#previewTitle").textContent=title;$("#previewDescription").textContent=desc;$("#previewType").textContent=state.type.toUpperCase();const cover=$("#previewCover");cover.innerHTML=state.cover?'<img src="'+esc(state.cover)+'" alt="">':'<span>Cover preview</span>';const box=$("#coverPreview");box.innerHTML=state.cover?'<img src="'+esc(state.cover)+'" alt="Cover preview">':'<span>No cover selected</span>';const rel=$("#previewReleased");if(state.releaseDate){rel.hidden=false;$("#previewReleasedDate").textContent=formatReleaseDate(state.releaseDate);}else rel.hidden=true;}
 function setType(type,updateUrl=true){type="video";state.type=type;document.querySelectorAll(".type").forEach(b=>{const selected=b.dataset.type===type;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected));});$("#videoSource").hidden=type!=="video";$("#articleFields").hidden=type!=="article";$("#linkFields").hidden=type!=="link";updatePreview();if(updateUrl)writeStudioRoute({type});}
 const RELEASE_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+/* ================= SECTION: Release Date picker ================= */
 function daysInReleaseMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
 function formatReleaseDate(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));if(!m)return"";return Number(m[3])+" "+RELEASE_MONTHS_SHORT[Number(m[2])-1]+" "+m[1];}
 function releaseDateParts(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(state.releaseDate||"");return m?{y:Number(m[1]),m:Number(m[2]),d:Number(m[3])}:null;}
@@ -73,14 +79,17 @@ function fillReleasePicker(){const now=new Date(),currentYear=now.getFullYear(),
 function readReleasePicker(){const y=Number($("#releaseYear").value),m=Number($("#releaseMonth").value),d=Number($("#releaseDay").value);if(!y||!m||!d)return;state.releaseDate=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");$("#releaseDateValue").value=state.releaseDate;$("#releaseDateButton").textContent=formatReleaseDate(state.releaseDate);updatePreview();}
 function setReleaseDateOpen(open){const picker=$("#releaseDatePicker"),button=$("#releaseDateButton");picker.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open)fillReleasePicker();}
 function clearReleaseDate(){state.releaseDate="";$("#releaseDateValue").value="";$("#releaseDateButton").textContent="Select release date";setReleaseDateOpen(false);updatePreview();}
+/* ================= SECTION: Markdown + YouTube ================= */
 function safeMarkdown(src){let s=esc(src);s=s.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/\n- (.*)/g,"<br>• $1").replace(/\n/g,"<br>");return s;}
 function loadYouTube(){const id=ytId($("#youtubeUrl").value);if(!id){$("#youtubeFeedback").textContent="সঠিক YouTube URL দিন।";$("#youtubePreview").hidden=true;return;}state.videoId=id;const thumb="https://img.youtube.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg";$("#youtubeThumb").src=thumb;$("#ytTitle").textContent="Thumbnail preview ready";$("#ytChannel").textContent="Video ID: "+id+" · Metadata API not connected";$("#ytDescription").textContent="Thumbnail preview loaded. Title and description can be entered manually.";$("#youtubePreview").hidden=false;$("#youtubeFeedback").textContent="Thumbnail loaded. Public title/channel metadata needs a YouTube Data API integration.";if(!$("#coverUrl").value.trim()){state.cover=thumb;updatePreview();}}
 function setSaveStatus(t){$("#saveStatus").textContent="● "+t;}
+/* ---- Categories ---- */
 function renderCategories(){const select=$("#categorySelect");select.innerHTML=state.categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join("")||'<option disabled>No categories found</option>';}
 
 let dumcTaxonomy=null;
 let dumcSelectedNode=null;
 let dumcLive=false;
+/* ================= SECTION: DUFS / folders ================= */
 function dumcCount(node){return 1+(node.children||[]).reduce((n,c)=>n+dumcCount(c),0);}
 function dumcFind(node,id){if(node.id===id)return node;for(const child of node.children||[]){const found=dumcFind(child,id);if(found)return found;}return null;}
 function dumcNodeHTML(node,depth=0,query=""){
@@ -117,6 +126,7 @@ async function loadDUFS(){
   renderDUFS();selectDUFSNode(dumcSelectedNode);
  }catch(error){$("#dumcTree").innerHTML='<div class="empty-state">'+esc(error.message)+'</div>';}
 }
+/* ================= SECTION: Post cards ================= */
 function postThumb(v){return v.thumbnail_url||(v.youtube_id?"https://img.youtube.com/vi/"+encodeURIComponent(v.youtube_id)+"/hqdefault.jpg":"");}
 /* Manage cards follow their poster's own aspect ratio (same rule as the public cards), capped by the CSS max-height. --card-ar is set from the image's real dimensions once it loads; 16/9 is the fallback before load. */
 function fitPostCardCover(img){
@@ -136,6 +146,7 @@ function postCardHTML(v){
  const title=esc(v.title)+(year?" ("+year+")":"");
  return '<article class="post-card" data-id="'+esc(v.id)+'" tabindex="0" role="link" aria-label="'+esc(v.title)+'"><div class="post-card-cover">'+(thumb?'<img src="'+esc(thumb)+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM\'">':'<span class="post-card-cover-empty">No cover</span>')+'<span class="post-card-tag post-card-tag-category">'+esc(v.category)+'</span><span class="post-card-tag post-card-tag-status '+(v.published?"post-card-tag-published":"post-card-tag-draft")+'">'+(v.published?"Published":"Draft")+'</span>'+(year?'<span class="post-card-tag post-card-tag-year">'+year+'</span>':'')+'<span class="post-card-tag post-card-tag-type">VIDEO</span></div><div class="post-card-copy"><h4>'+title+'</h4>'+(v.description?'<p>'+esc(v.description)+'</p>':'')+'<small>'+(v.release_date?"Released "+esc(formatReleaseDate(v.release_date))+" · ":"")+esc(v.category)+'</small></div></article>';
 }
+/* ================= SECTION: Pagination ================= */
 function paginationHTML(totalPages,current){
  if(totalPages<=1)return"";
  const pages=[];const push=p=>{if(!pages.includes(p))pages.push(p);};
@@ -156,6 +167,7 @@ function paginationClick(e,current,totalPages,onPage){
  if(Number.isFinite(next))onPage(Math.min(Math.max(1,next),totalPages));
 }
 function filteredManage(){const q=manageState.query.trim().toLowerCase();return state.videos.filter(v=>(manageState.category==="All"||v.category===manageState.category)&&(!q||(v.title+" "+(v.description||"")+" "+v.category).toLowerCase().includes(q)));}
+/* ---- Manage view ---- */
 function renderManage(){
  const all=filteredManage(),totalPages=Math.max(1,Math.ceil(all.length/MANAGE_PAGE_SIZE));
  manageState.page=Math.min(Math.max(1,manageState.page),totalPages);
@@ -167,9 +179,11 @@ function renderManage(){
  fitAllPostCovers();
 }
 function openPostCard(id){if(!id)return;location.assign("/?v="+encodeURIComponent(id));}
+/* ================= SECTION: Refresh + save ================= */
 async function refresh(){state.categories=await api("admin/categories");renderCategories();state.videos=await api("admin/videos");$("#categoryList").innerHTML=state.categories.map(c=>'<div class="list-row"><strong>'+esc(c.name)+'</strong><small>Existing category</small></div>').join("")||'<div class="empty-state">No categories yet.</div>';renderManage();renderDrafts();await loadDUFS();}
 async function savePost(){const title=$("#postTitle").value.trim(),description=$("#postDescription").value.trim(),status=$("#publishStatus").value;if(!title){setMessage("Post title is required.",true);$("#postTitle").focus();return;}if(state.type!=="video"){setMessage("Article and Link publishing are being built in the next backend phase. Video posts can be saved now.",true);return;}if(!state.videoId){loadYouTube();if(!state.videoId){setMessage("Valid YouTube URL is required.",true);return;}}const selected=[...$("#categorySelect").selectedOptions].map(o=>o.value);if(!selected.length){setMessage("Select at least one category.",true);return;}if(status==="scheduled"){setMessage("Scheduled publishing is not enabled in the current backend.",true);return;}const body={title,description,category:selected[0],youtube_id:state.videoId,thumbnail_url:$("#coverUrl").value.trim()||state.cover,featured:false,published:status==="published",release_date:state.releaseDate||null};$("#savePost").disabled=true;setSaveStatus("Saving…");try{const created=await api("admin/videos",{method:"POST",body:JSON.stringify(body)});let folderNote="";if($("#folderSelect")?.value&&window.DUFSLinkFolder){try{await window.DUFSLinkFolder(created.id,$("#folderSelect").value);folderNote=" DUFS folder linked.";}catch(e){folderNote=" DUFS folder link failed: "+e.message;}}setSaveStatus("Saved");setMessage((status==="published"?"Post published.":"Draft saved. Note: drafts use the existing unpublished-video storage.")+folderNote);await refresh();if(status==="draft")switchView("drafts");}catch(e){setSaveStatus("Save failed");setMessage(e.message,true);}finally{$("#savePost").disabled=false;}}
 function renderDrafts(){const drafts=state.videos.filter(v=>!Number(v.published));const totalPages=Math.max(1,Math.ceil(drafts.length/MANAGE_PAGE_SIZE));draftPage=Math.min(Math.max(1,draftPage),totalPages);const pageItems=drafts.slice((draftPage-1)*MANAGE_PAGE_SIZE,draftPage*MANAGE_PAGE_SIZE);$("#draftList").innerHTML=pageItems.length?pageItems.map(postCardHTML).join(""):'<div class="empty-state">No drafts yet.</div>';$("#draftPagination").innerHTML=paginationHTML(totalPages,draftPage);$("#draftCount").textContent=String(drafts.length);$("#tabDraftCount").textContent=String(drafts.length);fitAllPostCovers();}
+/* ================= SECTION: Init + event listeners ================= */
 async function init(){try{const me=await api("auth/me");if(!me.authenticated||!["owner","admin"].includes(me.user?.role))throw new Error("Admin or Owner access is required. Please sign in through the admin panel first.");state.user=me.user;$("#identity").innerHTML=studioRoleBadge(me.user.role)+'<span class="studio-header-email">'+esc(me.user.email||"")+'</span>';await refresh();$("#studioContent").hidden=false;renderDrafts();}catch(e){$("#accessError").hidden=false;$("#accessError").textContent=e.message;}
 $("#dumcSearch").addEventListener("input",renderDUFS);$("#dumcTree").addEventListener("click",e=>{const summary=e.target.closest("[data-dumc-id]");if(summary)selectDUFSNode(summary.dataset.dumcId);});$("#dumcExpandAll").onclick=()=>$("#dumcTree").querySelectorAll("details").forEach(d=>d.open=true);$("#dumcCollapseAll").onclick=()=>$("#dumcTree").querySelectorAll("details").forEach(d=>{d.open=false;});document.querySelectorAll(".type").forEach(b=>b.onclick=()=>setType(b.dataset.type));document.querySelectorAll('.tab[role="tab"]').forEach(b=>b.onclick=()=>switchView(b.dataset.tab));
 document.querySelectorAll('.page-tabs[role="tablist"]').forEach(list=>list.addEventListener("keydown",event=>{

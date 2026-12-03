@@ -29,8 +29,10 @@
 <link rel="stylesheet" href="/site-shell.css?v=site-shell-19">
 </head>
 <body class="home-page movies-route">
+<!-- ================= SECTION: Visual Editor (owner-only) ================= -->
 <button id="visualEditorToggle" class="visual-editor-toggle" type="button" hidden aria-label="Folder Editing Mode" aria-pressed="false" title="Edit folder names">✎</button>
 <aside id="visualEditorPanel" class="visual-editor-panel" hidden aria-label="Visual Editor"><div class="ve-head"><strong>Website Editor</strong><button id="veClose" type="button" aria-label="বন্ধ করুন">×</button></div><p id="veHelp">সম্পাদনার জন্য পেজের কোনো লেখা নির্বাচন করুন।</p><label for="veText">Text</label><textarea id="veText" rows="3"></textarea><label for="veFontSize">Font size (px)</label><input id="veFontSize" type="number" min="8" max="96" value="16"><label for="veColor">Text color</label><input id="veColor" type="color" value="#183d5c"><label for="veBackground">Text background</label><input id="veBackground" type="color" value="#ffffff"><label for="veShadowColor">Text shadow color</label><input id="veShadowColor" type="color" value="#000000"><div class="ve-grid"><div><label for="veShadowX">Shadow X</label><input id="veShadowX" type="number" min="-20" max="20" value="0"></div><div><label for="veShadowY">Shadow Y</label><input id="veShadowY" type="number" min="-20" max="20" value="0"></div><div><label for="veShadowBlur">Blur</label><input id="veShadowBlur" type="number" min="0" max="30" value="0"></div></div><div class="ve-actions"><button id="veApply" type="button">Apply Preview</button><button id="veSave" type="button">Save Changes</button><button id="veReset" type="button">Reset Selected</button></div><p id="veStatus" role="status" aria-live="polite"></p></aside>
+<!-- ================= SECTION: Header (.topbar) ================= -->
 <header class="topbar">
   <button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
   <a class="brand" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage" data-environment-link="home"><span class="icon"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg></span><span id="brandName" class="brand-word word"><span class="brand-word-main w1">DRM–</span><span class="brand-word-accent w2">Premium. &lt;/&gt;</span></span></a>
@@ -45,12 +47,14 @@
   <div class="account-controls"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="প্রোফাইল মেনু খুলুন" aria-expanded="false" hidden><img id="headerProfileAvatar" alt="" hidden><span id="headerProfileInitial">U</span></button><a id="quickUploadButton" class="nav-upload" href="/upload-studio.html" hidden aria-label="আপলোড">＋</a></div>
 </header>
 <div id="profileBarBackdrop" class="profile-bar-backdrop" hidden aria-hidden="true"></div>
+<!-- ================= SECTION: Profile complete bar ================= -->
 <aside id="profileCompleteBar" class="profile-complete-bar" role="status" aria-live="polite" hidden>
  <p class="profile-bar-message"><span class="profile-welcome">Welcome to</span> <span class="profile-brand-lockup"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></span><span class="profile-welcome">. Please complete your profile.</span></p>
  <a class="profile-bar-action" href="/profile.html">Setup Profile</a>
  <button id="profileBarClose" class="profile-bar-close" type="button" aria-label="বার্তাটি বন্ধ করুন">×</button>
 </aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+<!-- ================= SECTION: Sidebar ================= -->
 <aside class="yt-sidebar" id="ytSidebar" aria-label="প্রধান মেনু">
   <div class="sidebar-primary">
     <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
@@ -67,6 +71,7 @@
   </div>
 </aside>
 <div id="profileDrawerBackdrop" class="profile-drawer-backdrop" hidden></div>
+<!-- ================= SECTION: Profile drawer ================= -->
 <aside id="profileDrawer" class="profile-drawer" aria-label="Profile menu" aria-hidden="true">
  <div class="profile-drawer-head"><span class="profile-drawer-kicker">YOUR ACCOUNT</span><button id="profileDrawerClose" class="profile-drawer-close" type="button" aria-label="Close profile menu">×</button></div>
  <div class="profile-drawer-identity"><div class="profile-drawer-avatar" id="drawerAvatar"><span id="drawerAvatarInitial">U</span><img id="drawerAvatarImage" alt="" hidden></div><div class="profile-drawer-name"><strong id="drawerFullName">Your profile</strong><span id="drawerUsername">@username</span></div></div>
@@ -89,8 +94,11 @@
   </button>
  </div>
 </aside>
+<!-- ================= SECTION: Tabs (category bar) ================= -->
 <nav class="category-bar" aria-label="ভিডিও ক্যাটাগরি"><div id="categoryTabs" class="category-tabs"><button class="category-chip active" type="button" data-category="all">All</button></div></nav> 
+<!-- ================= SECTION: Main content ================= -->
 <main id="home">
+<!-- ---- Hero (HIDDEN: theme.css .hero{display:none}) ---- -->
 <section class="hero" id="hero">
   <div class="hero-copy">
     <h1><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></h1>
@@ -110,6 +118,7 @@
  <div class="dumc-home-grid" id="dumcHomeGrid"><p class="empty">মুভি লাইব্রেরি প্রস্তুত হচ্ছে…</p></div>
  <button class="secondary dumc-home-more" id="dumcHomeMore" type="button" hidden>আরও মুভি দেখুন</button>
 </section>
+<!-- ---- Content: Browse / video cards ---- -->
 <section class="content" id="browse">
   <div class="library-tools"><select id="categoryFilter" aria-label="ক্যাটাগরি"><option value="all">সব ক্যাটাগরি</option></select></div>
   <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button><p id="emptyState" class="empty" hidden>কোনো ভিডিও পাওয়া যায়নি।</p>
@@ -119,6 +128,7 @@
 <section class="content resource-section" id="books"><div class="section-head"><div><p class="eyebrow">BOOKS</p><h2>বইপত্র</h2></div></div><p class="empty">বইপত্র বিভাগে শিগগিরই কনটেন্ট যোগ করা হবে।</p></section>
 <section class="content resource-section admin-section" id="admin"><div class="section-head"><div><p class="eyebrow">ADMINISTRATION</p><h2>এডমিন ড্যাশবোর্ড</h2></div></div><div id="adminGuest" class="admin-message">এই পেইজের তথ্য দেখার জন্য আপনাকে অবশ্যই এডমিন হতে হবে। নাহলে এই পেইজের তথ্য দেখতে পারবেন না।</div><div id="adminStats" hidden><div class="admin-metrics"><article class="metric-card"><span>অনলাইন Admin</span><strong id="onlineAdminCount">০</strong></article><article class="metric-card"><span>মোট Admin/Owner</span><strong id="totalAdminCount">০</strong></article><article class="metric-card"><span>মোট পোস্ট</span><strong id="totalPostCount">০</strong></article><article class="metric-card"><span>মোট ট্যাব ভিজিট</span><strong id="totalTabViews">০</strong></article></div><div class="admin-report-grid"><section class="admin-report"><h3>Admin কার্যক্রম</h3><div id="adminActivity"></div></section><section class="admin-report"><h3>জনপ্রিয় ট্যাব</h3><div id="tabActivity"></div></section></div><p class="admin-updated" id="adminUpdated"></p></div><p class="admin-error" id="adminError" hidden></p></section>
 </main>
+<!-- ================= SECTION: Register dialog (in-page) ================= -->
 <dialog id="registerDialog" class="register-dialog" aria-labelledby="registerTitle">
  <form id="registerForm" class="register-form" novalidate>
   <button class="register-close" id="registerClose" type="button" aria-label="Close">×</button>
@@ -133,10 +143,15 @@
   <p class="register-footnote">for <a href="https://t.me/TF_Faridul" target="_blank" rel="noopener"><b>Admin Role</b></a> please contact our developer.</p>
  </form>
 </dialog>
+<!-- ================= SECTION: Footer ================= -->
 <footer id="about"><span id="footerBrand" class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
+<!-- ================= SECTION: Player dialog ================= -->
 <dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle"><button class="close" type="button" data-close="playerDialog" aria-label="Close video player">✕</button><div id="playerFrame" class="player-frame"></div><div class="player-info"><h2 id="playerTitle"></h2><p id="playerDescription"></p></div></dialog>
+<!-- ================= SECTION: Movie detail dialog ================= -->
 <dialog id="movieDetailDialog" class="movie-detail-dialog" aria-labelledby="detailTitle"><button class="close" type="button" data-close="movieDetailDialog" aria-label="Close details">✕</button><div id="detailBody" class="detail-body"></div></dialog>
+<!-- ================= SECTION: Site Builder (hidden) ================= -->
 <section id="siteBuilder" class="site-builder" hidden aria-label="Website Builder"><header class="sb-top"><div><strong>DRM PREMIUM BUILDER</strong><small id="sbSaveState">Draft not loaded</small></div><div class="sb-top-actions"><button id="sbUndo" type="button">Undo</button><button id="sbRedo" type="button">Redo</button><button id="sbPreview" type="button">Preview width</button><button id="sbHistory" type="button">History</button><button id="sbSave" class="sb-primary" type="button">Save Draft</button><button id="sbExit" type="button" aria-label="Close builder">×</button></div></header><div class="sb-workspace"><aside class="sb-sidebar"><div class="sb-side-head"><strong>Pages & Layers</strong><select id="sbPage" aria-label="Page"></select></div><div class="sb-add-row"><button id="sbAddSection" type="button">＋ Section</button><button id="sbAddElement" type="button">＋ Element</button></div><div id="sbLayers" class="sb-layers"></div><div class="sb-side-foot"><button id="sbAddPage" type="button">＋ Add page</button><p>Backend, authentication, API ও database এই Builder-এর বাইরে সুরক্ষিত থাকবে।</p></div></aside><main class="sb-stage-wrap"><div class="sb-stage-label"><span>LIVE CANVAS · DRAFT</span><span id="sbViewportLabel">Desktop</span></div><div id="sbCanvas" class="sb-canvas" aria-label="Visual page canvas"><div class="sb-empty">একটি Section যোগ করে শুরু করুন।</div></div></main><aside class="sb-inspector"><div class="sb-inspector-head"><strong>Smart Toolbar</strong><span id="sbSelectedType">Nothing selected</span></div><div id="sbInspectorBody" class="sb-inspector-body"><p>Canvas বা Layers থেকে কোনো element নির্বাচন করুন।</p></div></aside></div><footer class="sb-footer"><span id="sbMessage" role="status">Draft editor · changes are not public until a future publish workflow exists.</span><span>Owner only</span></footer></section><dialog id="sbHistoryDialog" class="sb-dialog" aria-labelledby="sbHistoryDialogTitle"><form method="dialog"><button class="sb-dialog-close" aria-label="Close draft history">×</button><h2 id="sbHistoryDialogTitle">Draft history</h2><div id="sbHistoryList">Loading…</div><p>History থেকে restore এখনো সক্রিয় নয়।</p></form></dialog>
+<!-- ================= SECTION: Suspension screen ================= -->
 <section id="accountSuspensionScreen" class="suspension-screen" hidden role="alertdialog" aria-modal="true" aria-labelledby="suspensionTitle">
  <div class="suspension-grain" aria-hidden="true"></div>
  <div class="suspension-content">
@@ -160,6 +175,7 @@
   <div class="suspension-wordmark"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> <span>·</span> ACCOUNT SECURITY</div>
  </div>
 </section>
+<!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
 <script src="app.js?v=dufs-15"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
