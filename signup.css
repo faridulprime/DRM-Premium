@@ -15,7 +15,7 @@
 .signup-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
 .signup-dialog::-webkit-scrollbar{display:none}
 .signup-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
-.su-close{position:absolute;top:12px;right:14px;z-index:2001;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.14);background:#fff;color:#111;-webkit-text-fill-color:#111;font-size:20px;line-height:1;cursor:pointer;transition:color .25s ease,background-color .25s ease,border-color .25s ease,text-shadow .25s ease}
+.su-close{position:absolute;top:14px;right:16px;z-index:2001;width:36px;height:36px;border:0;border-radius:0;background:transparent;color:#111;-webkit-text-fill-color:#111;font-size:20px;line-height:1;cursor:pointer;transition:color .25s ease,text-shadow .25s ease}
 
 /* ---- Sliding card (reference design, namespaced) ---- */
 .su-container{background-color:#fff;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);position:relative;overflow:hidden;width:768px;max-width:100%;min-height:480px;font-family:'Montserrat','Hind Siliguri',sans-serif;color:#222}
@@ -84,9 +84,9 @@ html body.home-page .su-container button.su-hidden{background-color:transparent!
 html body.home-page .su-container form h1{color:#222!important}
 html body.home-page .su-toggle-panel h1{color:#fff!important}
 html body.home-page .su-success h1{color:#222!important}
-html body.home-page .su-close{background-color:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;border-color:rgba(0,0,0,.14)!important}
+html body.home-page .su-close{background:transparent!important;background-color:transparent!important;color:#111!important;-webkit-text-fill-color:#111!important;border:0!important}
 /* Close button hover: stays black, deepens (cinematic) — never white. */
-html body.home-page .su-close:hover,html body.home-page .su-close:focus-visible{color:#000!important;-webkit-text-fill-color:#000!important;background-color:#ededed!important;border-color:rgba(0,0,0,.30)!important;text-shadow:0 2px 6px rgba(0,0,0,.55)!important}
+html body.home-page .su-close:hover,html body.home-page .su-close:focus-visible{color:#000!important;-webkit-text-fill-color:#000!important;background:transparent!important;background-color:transparent!important;border:0!important;text-shadow:0 2px 6px rgba(0,0,0,.55)!important}
 html[data-theme="dark"] body.home-page .su-intro p{color:#c9cdd6!important}
 html[data-theme="dark"] body.home-page .su-intro-primary{background-color:#e50914!important;color:#fff!important;border-color:transparent!important}
 html[data-theme="dark"] body.home-page .su-intro-secondary{color:#E8EDF5!important;border-color:rgba(232,237,245,.4)!important;background-color:transparent!important}
