@@ -139,7 +139,7 @@ function applySettings(){
  if(settings.show_hero==="false")$("#hero").hidden=true;
  if(settings.show_library==="false")$("#browse").hidden=true;
  if(settings.accent_color&&/^#[0-9a-f]{6}$/i.test(settings.accent_color)){document.documentElement.style.setProperty("--red",settings.accent_color);document.documentElement.style.setProperty("--accent",settings.accent_color);}
- document.title="DRM– Premium. </>";
+ document.title=location.pathname.replace(/\/+$/,"")==="/movies"?"DRM– Movies. </>":"DRM– Homepage. </>";
 }
 
 function visualSelector(el){
