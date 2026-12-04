@@ -493,7 +493,7 @@ function render(append=false){
    const el=document.createElement("section");
    el.className="video-row home-row";
    el.dataset.sectionId=sec.id;
-   el.innerHTML=`<h3 class="drm-section-title">${sectionTitleHTML(sec.title)}</h3><div class="cards"></div>`;
+   el.innerHTML=`<h3 class="drm-section-title">${sectionTitleHTML(sec.title)}</h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
    el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(videoCardHTML).join(""));
    rows.append(el);
    renderedSections++;
