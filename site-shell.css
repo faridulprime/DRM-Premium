@@ -11,7 +11,7 @@
  position:fixed;z-index:95;top:var(--duss-header-height-desktop,64px);bottom:0;left:0;
  width:var(--duss-sidebar-width,240px);padding:8px 12px 24px;box-sizing:border-box;
  overflow-y:auto;background:var(--paper,#0f1014);border-right:1px solid rgba(255,255,255,.06);
- transform:translateX(-105%);visibility:hidden;pointer-events:none;
+ transform:translateX(-110%);visibility:hidden;pointer-events:none;
  /* Patel motion: the transition lives on the BASE so BOTH open and close animate.
     Close = 350ms ease-in (this rule); open = 700ms expo-out (the .site-shell-menu-open rule below). */
  transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
@@ -149,10 +149,6 @@ html body :is(main#home,.admin-main,.live-layout){width:auto!important}
   margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-right-offset) - var(--shell-open-width))/2)))!important;
   margin-right:var(--shell-right-offset)!important;
  }
-}
-@media(min-width:761px){
- html body .yt-sidebar.yt-sidebar{transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important}
- html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important}
 }
 /* Reduced-motion gate REMOVED (2026-12-04, owner request): this block used to set
    transition:none on the sidebar/profile drawer when the OS had
@@ -1000,5 +996,22 @@ html body .profile-drawer.profile-drawer{
 }
 html body .profile-drawer.profile-drawer.is-open{
   transform:translateX(0)!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
+}
+/* Main menu (sidebar) — rebuilt the same way (2026-12-04; Maria's call).
+   The old sidebar transition (site-shell.css:169-170) omitted opacity, so on
+   close opacity snapped 0 instantly and the sidebar vanished instead of
+   sliding out with the page — that was the close trouble. Now transform +
+   opacity + visibility together, 700ms open / 350ms close, same as the
+   profile drawer. Desktop only (body.sidebar-open); mobile uses the
+   mobile-open class + mobileUniversalDrawerEnter animation (theme.css). */
+html body .yt-sidebar.yt-sidebar{
+  transform:translateX(-110%)!important;
+  opacity:0!important;
+  transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important;
+}
+html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
+  transform:translateX(0)!important;
+  opacity:1!important;
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
 }
