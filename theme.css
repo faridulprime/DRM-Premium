@@ -113,7 +113,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 }
 .account-controls{display:flex;align-items:center;gap:20px;flex:0 0 auto;margin:0}
 .pro-badge{color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.06em;text-shadow:none;border:0}
-.nav-upload{color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px rgba(0,200,120,.8))}
+.nav-upload{color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 /* Category chips form a separate fixed row beneath the header. */
 .category-bar{
   position:fixed;z-index:var(--dups-layer-category-bar, 90);top:var(--duss-header-height-desktop, 64px);left:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);height:var(--duss-category-bar-height-desktop, 52px);

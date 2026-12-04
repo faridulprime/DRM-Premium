@@ -931,6 +931,20 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[dat
   html body .topbar .account-controls #profileMenuToggle{order:2!important}
 }
 
+/* Upload icon hover glow — copied exactly from the main search button (#searchSubmit).
+   (2026-12-04; Maria's call: glow ONLY on hover, never always-on; copy the search
+   button's glow.) Search hover = button box-shadow halo (site-shell.css:481) + icon
+   drop-shadow (site-shell.css:490). The always-on green drop-shadow that was on
+   .nav-upload was WRONG and is removed (theme.css). */
+html[data-theme="dark"] body .topbar .account-controls>#quickUploadButton:hover,
+html[data-theme="dark"] body .topbar .account-controls>#quickUploadButton:focus-visible{
+  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
+}
+html[data-theme="dark"] body .topbar .account-controls>#quickUploadButton:hover svg,
+html[data-theme="dark"] body .topbar .account-controls>#quickUploadButton:focus-visible svg{
+  filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
+}
+
 /* Profile drawer squeeze — via main/category-bar margins, like the sidebar
    (2026-12-04). The body-padding-right push (commit 2f66999f) narrowed the
    whole body INCLUDING the header (an in-flow body child), so the header
