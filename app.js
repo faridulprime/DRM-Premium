@@ -252,8 +252,9 @@ function render(append=false){
  // Homepage: two fixed sections (Latest Released + Top Rated) instead of category rows.
  if(location.pathname.replace(/\/+$/,"")!=="/movies"){
   $("#videoRows").replaceChildren();
-  const byDate=[...filteredAll].sort((x,y)=>String(y.release_date||"").localeCompare(String(x.release_date||"")));
-  const byRating=[...filteredAll].sort((x,y)=>(Number(y.rating)||0)-(Number(x.rating)||0));
+  const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
+  const byDate=[...homePool].sort((x,y)=>String(y.release_date||"").localeCompare(String(x.release_date||"")));
+  const byRating=[...homePool].sort((x,y)=>(Number(y.rating)||0)-(Number(x.rating)||0));
   const rows=$("#videoRows");
   const mkHomeRow=(title,items)=>{
    const sec=document.createElement("section");
@@ -264,7 +265,7 @@ function render(append=false){
   };
   mkHomeRow("Latest Released",byDate);
   mkHomeRow("Top Rated",byRating);
-  $("#emptyState").hidden=filteredAll.length>0;
+  $("#emptyState").hidden=homePool.length>0;
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   fitAllCardMedia();
   return;
