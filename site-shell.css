@@ -1508,3 +1508,24 @@ html[data-theme="light"] body .ve-actions #veSave{background:#141414!important;c
 html[data-theme="light"] body .ve-head button{color:#141414!important}
 html[data-theme="light"] body.upload-studio-page .dumc-toolbar button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
 html[data-theme="light"] body.upload-studio-page .dumc-toolbar button:hover{background:#232323!important}
+
+/* ================= SECTION: Light mode — audio player red → #141414, play button NO background (2026-12-05, Maria) ================= */
+/* Every red thing in the audio player becomes #141414 in light mode. The play button is #141414
+   with NO background at all (overrides the all-buttons dark circle) — just the dark play/pause icon.
+   The icon uses fill="currentColor", so color:#141414 colours it. */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:hover,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:active,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:#141414!important;
+}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-eq i{background:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing{background:rgba(20,20,20,.08)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star:hover{border-color:#141414!important}
