@@ -1719,3 +1719,80 @@ html[data-theme="light"] body .detail-related-card .rel-rating{
   backdrop-filter:blur(10px)!important;
   -webkit-backdrop-filter:blur(10px)!important;
 }
+
+/* ================= SECTION: Light mode — Sapphire Blue (2026-12-05, Maria) ================= */
+/* Maria picked design #03 "Sapphire Blue" from the colour-options gallery. Colour-only update
+   for light mode — no logic, layout, size, or behaviour change. Accent #3B82F6; title gradient
+   linear-gradient(92deg,#1E40AF,#60A5FA). Play button keeps NO background (Maria's rule);
+   only its icon becomes Sapphire. EQ bars use the accent #3B82F6 (the gallery did not define
+   them separately). NOTE: the #signupDialog red-panel white-title exception (line 988, ID
+   specificity) is untouched and still wins over the .drm-accent override below. */
+
+/* --- 1. Main title gradient → Sapphire (header brand + section titles) --- */
+/* background shorthand first, then re-assert background-clip/text (shorthand resets clip). */
+html[data-theme="light"] .drm-name .drm-accent{
+  background:linear-gradient(92deg,#1E40AF,#60A5FA)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  color:transparent!important;
+  text-shadow:none!important;
+}
+html[data-theme="light"] .drm-section-title .dst-accent{
+  background:linear-gradient(92deg,#1E40AF,#60A5FA)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  color:transparent!important;
+  text-shadow:none!important;
+}
+
+/* --- 2. Card badges → Sapphire text on near-black bg --- */
+/* Blur stays blur(10px) — the live value, NOT the gallery's 6px (colour-only update). */
+html[data-theme="light"] body .card-tag,
+html[data-theme="light"] body .detail-related-card .rel-rating{
+  background:rgba(10,10,12,.88)!important;
+  background-color:rgba(10,10,12,.88)!important;
+  color:#3B82F6!important;
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+}
+
+/* --- 3. Audio player → Sapphire, bg unchanged --- */
+/* Play/Pause: NO background in ANY state (Maria's rule); icon Sapphire only. */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:hover,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:active,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:#3B82F6!important;
+}
+/* Prev / Next / Playlist / Mute icons Sapphire (backgrounds untouched). */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-prev,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-next,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-mute{
+  color:#3B82F6!important;
+}
+/* Playlist expanded state: icon Sapphire (background rgba(20,20,20,.14) untouched). */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{
+  color:#3B82F6!important;
+}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-eq i{background:#3B82F6!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:linear-gradient(90deg,#1E40AF,#60A5FA)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:#3B82F6!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:#3B82F6!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:#3B82F6!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:#3B82F6!important}
+
+/* --- 4. Upload icon → Sapphire + black glow --- */
+/* Stroke only — Maria's exact SVG (paths, stroke-width 3, 24x24) is untouched in the HTML;
+   this CSS recolour overrides the stroke="#00C878" presentation attribute in light mode only.
+   Dark mode keeps green #00C878. */
+html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg g{
+  stroke:#3B82F6!important;
+}
+html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.55))!important;
+}
