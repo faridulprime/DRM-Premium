@@ -25,7 +25,7 @@ var volumeEl=document.getElementById("dapVolume");
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!nextBtn||!muteBtn||!volumeEl)return;
 
 var tracks=[],currentIndex=0,pref={playing:true,position:0,volume:0.8,track_id:null};
-var failedIds={},bc=null,firstInteractArmed=false,silentPause=false;
+var failedIds={},bc=null,firstInteractArmed=false,firstInteractHandler=null,silentPause=false;
 var shouldPlay=true,restorePosition=0;
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 
@@ -90,6 +90,7 @@ function setTrack(index,autoplay){
  setTitle(t);
  restorePosition=0;
  if(audio.getAttribute("src")!==t.url){audio.src=t.url;audio.load();}
+ else{audio.currentTime=0;}
  if(autoplay){attemptPlay();}
  savePref("state");
  broadcast("track");
@@ -115,17 +116,29 @@ function attemptPlay(){
    });
  }else{setPlayingUI(true);}
 }
+function disarmFirstInteraction(){
+ if(!firstInteractArmed)return;
+ firstInteractArmed=false;
+ if(firstInteractHandler){
+  document.removeEventListener("pointerdown",firstInteractHandler,true);
+  document.removeEventListener("keydown",firstInteractHandler,true);
+  firstInteractHandler=null;
+ }
+}
 function armFirstInteraction(){
  if(firstInteractArmed)return;
  firstInteractArmed=true;
- var handler=function(){
-  firstInteractArmed=false;
-  document.removeEventListener("pointerdown",handler,true);
-  document.removeEventListener("keydown",handler,true);
+ firstInteractHandler=function(ev){
+  // A click/tap/keypress on the player's own controls handles playback
+  // itself — do not auto-attempt here or it double-toggles with the
+  // button's own click handler (first click would cancel itself).
+  // Stay armed for the next interaction outside the player.
+  if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".drm-audio-player"))return;
+  disarmFirstInteraction();
   if(shouldPlay&&audio.paused)attemptPlay();
  };
- document.addEventListener("pointerdown",handler,true);
- document.addEventListener("keydown",handler,true);
+ document.addEventListener("pointerdown",firstInteractHandler,true);
+ document.addEventListener("keydown",firstInteractHandler,true);
 }
 function togglePlay(){
  if(audio.paused){shouldPlay=true;attemptPlay();}
@@ -179,7 +192,7 @@ progressEl.addEventListener("keydown",function(ev){
  savePref("position");
 });
 
-audio.addEventListener("play",function(){shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");});
+audio.addEventListener("play",function(){shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");disarmFirstInteraction();});
 audio.addEventListener("pause",function(){
  setPlayingUI(false);
  if(!silentPause)savePref("state");
