@@ -509,7 +509,7 @@ function setSignedIn(user){setVisualEditor(user);const form=$("#headerLoginForm"
 let accountProfileData=null;
 function renderAccountProfile(user,profile){accountProfileData={user,profile};const profileComplete=Boolean(String(profile?.full_name||"").trim());const profileLink=$("#profileDrawerView");if(profileLink)profileLink.innerHTML=(profileComplete?"View Profile":"Setup Profile")+' <span aria-hidden="true">→</span>';const initial=(String(profile?.full_name||user?.username||"U").trim()[0]||"U").toUpperCase(),avatar=profile?.avatar_url||"";const headerImg=$("#headerProfileAvatar"),headerInitial=$("#headerProfileInitial"),drawerImg=$("#drawerAvatarImage"),drawerInitial=$("#drawerAvatarInitial");if(headerImg){headerImg.hidden=!avatar;headerImg.src=avatar||"";}if(headerInitial){headerInitial.hidden=!!avatar;headerInitial.textContent=initial;}if(drawerImg){drawerImg.hidden=!avatar;drawerImg.src=avatar||"";}if(drawerInitial){drawerInitial.hidden=!!avatar;drawerInitial.textContent=initial;}$("#drawerFullName").textContent=profile?.full_name||"Profile not completed";$("#drawerUsername").textContent=user?.username?"@"+user.username:"";$("#drawerBio").textContent=profile?.bio||"Not added yet";$("#drawerDob").textContent=profile?.date_of_birth||"Not added";$("#drawerGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[profile?.gender]||"Not specified";$("#drawerLocation").textContent=profile?.location||"Not added";$("#drawerEmail").textContent=user?.email||"—";}
 async function loadAccountProfile(user){try{const response=await fetch("/api/profile",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Profile unavailable");const data=await response.json();renderAccountProfile(user,data.profile||{});}catch{renderAccountProfile(user,null);}}
-let profileDrawerCloseTimer=null,profileDrawerOpenFrame=null,profileDrawerReturnFocus=null;
+let profileDrawerCloseTimer=null,profileDrawerReturnFocus=null;
 const profileDrawerBreakpoint=window.matchMedia("(max-width: 760px)");
 function profileDrawerFocusable(){
  const panel=$("#profileDrawer");if(!panel)return [];
@@ -528,17 +528,20 @@ function openProfileDrawer(open){
  if(!panel||!backdrop||!toggle)return;
  const state=Boolean(open),mobile=profileDrawerBreakpoint.matches;
  clearTimeout(profileDrawerCloseTimer);
- if(profileDrawerOpenFrame!==null){cancelAnimationFrame(profileDrawerOpenFrame);profileDrawerOpenFrame=null;}
  if(state){
   if(!panel.classList.contains("is-open"))profileDrawerReturnFocus=document.activeElement;
   backdrop.hidden=false;panel.inert=false;panel.setAttribute("aria-hidden","false");
   panel.setAttribute("aria-modal",String(mobile));document.body.classList.add("profile-drawer-open");
   toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","প্রোফাইল মেনু বন্ধ করুন");
-  profileDrawerOpenFrame=requestAnimationFrame(()=>{
-   profileDrawerOpenFrame=null;if(panel.inert)return;
-   backdrop.classList.add("is-visible");panel.classList.add("is-open");
-   $("#profileDrawerClose")?.focus({preventScroll:true});
-  });
+  /* Mirror openAccountMenu (sidebar): reset to the closed frame, force layout,
+     then apply the open state synchronously — so the 700ms slide runs instead
+     of snapping in. The old single requestAnimationFrame never let the closed
+     frame commit, so the browser rendered the final state directly. */
+  panel.classList.remove("is-open");
+  backdrop.classList.remove("is-visible");
+  void panel.offsetWidth;
+  backdrop.classList.add("is-visible");panel.classList.add("is-open");
+  $("#profileDrawerClose")?.focus({preventScroll:true});
  }else{
   if(!panel.classList.contains("is-open")&&backdrop.hidden)return;
   panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");
