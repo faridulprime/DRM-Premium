@@ -63,6 +63,18 @@ html body.home-page .su-container button.su-password-toggle{position:absolute!im
 .su-success h1{font-size:26px;color:#222}
 .su-success p{font-size:14px;color:#555}
 
+/* ---- Button Y-alignment (2026-12-04): all buttons sit at the same Y as the register
+   form's SIGN UP button (below the 4 fields). Measured live 2026-12-04 (card 480px tall):
+   register SIGN UP top = 350px from card top (reference, unchanged);
+   panel buttons were 49px higher (301px), login form SIGN IN was 25px higher (325px).
+   translateY moves only the button, not the centred layout around it.
+   Desktop only — on mobile the red panel is hidden and forms are top-aligned. ---- */
+@media(min-width:701px){
+  .su-container #suLoginBtn{transform:translateY(49px)!important}
+  .su-container #suRegisterBtn{transform:translateY(49px)!important}
+  .su-container #suLoginButton{transform:translateY(25px)!important}
+}
+
 /* ---- Mobile: no sliding panel — fade between full-width forms, switch links below ---- */
 @media(max-width:700px){
   .su-container{min-height:620px}
