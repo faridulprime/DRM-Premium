@@ -118,7 +118,21 @@ function setTrack(index,autoplay){
   // row), so the play() promise is created WITH user activation and
   // resolves once the new track is ready. playAfterLoad + the
   // loadedmetadata retry below stay as a harmless fallback only.
+  // dap-07 — PAUSE FIRST when switching while playing: the src change is
+  // async, so at the moment the synchronous attemptPlay() below runs, the
+  // element is STILL playing the old track and play() on an already-playing
+  // element is a no-op (resolved promise, no new "play" event); the src
+  // change then leaves the element paused on the new track and the async
+  // loadedmetadata retry (no user activation) does not rescue it — this is
+  // why a playlist row-click on a different track while playing loaded the
+  // track paused (Prev happened to work). Pausing first puts the element in
+  // the paused state, so the synchronous play() is a real playback
+  // initiation for the new track — the same state as the working
+  // row-click-while-paused case. Only when autoplay is true: BroadcastChannel
+  // sync and the error handler pass autoplay=false and must not interrupt
+  // playback. The "ended" auto-advance is unaffected (paused at ended).
   playAfterLoad=!!autoplay;
+  if(autoplay&&!audio.paused)audio.pause();
   audio.src=t.url;
   if(autoplay)attemptPlay();
  }else{
