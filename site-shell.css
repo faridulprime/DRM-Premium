@@ -913,7 +913,7 @@ html[data-theme="dark"] body .global-search.global-search.global-search>.global-
   display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
   fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit svg{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;stroke-width:1.8!important;filter:)!important}
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit svg{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;stroke-width:1.8!important;filter:none!important}
 html body .global-search.global-search.global-search>.global-search-submit span{display:none!important}
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear{
   box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 26px!important;
@@ -1530,3 +1530,192 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:#1414
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing{background:rgba(20,20,20,.08)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star:hover{border-color:#141414!important}
+
+/* ================= SECTION: Light mode — five fixes (2026-12-05, Maria) ================= */
+/* Maria (2026-12-05 04:33): five light-mode-only changes, in order:
+   1. Upload icon gets a light black shadow (drop-shadow on the SVG only — no square bg).
+   2. ALL glows site-wide become #141414.
+   3. Hover states become #141414 (not white / another colour).
+   4. Delete the thin line between the header and the content section.
+   5. Card badge backgrounds become frosted (blurred) for a premium look.
+   All rules below are scoped to html[data-theme="light"] (dark mode untouched);
+   site-shell.css loads last so these win. Only glow/hover/border colours change —
+   geometry, positions, and the final layout are unchanged. */
+
+/* --- TASK 1: Upload icon — light black shadow, no square background --- */
+/* filter:drop-shadow follows the cloud SVG's alpha shape (the stroked cloud + arrow),
+   so the shadow is the shape of the icon — there is NO square background, NO box-shadow,
+   NO border, NO background on the button. Always-on (not hover-only). The "Upload Now"
+   tooltip (::after on the button) is untouched — the filter is on the SVG child only,
+   so the tooltip bubble gets no shadow from this rule. Maria's SVG (stroke #00C878,
+   stroke-width 3) is untouched. */
+html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
+  filter:drop-shadow(0 2px 5px rgba(20,20,20,.28))!important;
+}
+
+/* --- TASK 2: ALL glows site-wide -> #141414 (light mode only) --- */
+/* Method: every glow below keeps its ORIGINAL geometry (offsets, blur, spread, alpha)
+   — only the COLOUR changes to rgba(20,20,20,<same alpha>). Dark shadows
+   (rgba(0,0,0,…), rgba(20,20,20,…)) are already #141414-family and are NOT touched.
+   Brand rose-red GRADIENTS, semantic colours, and Maria's green upload SVG are NOT touched.
+   Dark-scoped rules are NOT edited; unscoped rules get a light override here. */
+
+/* (2a) Quiet Halo search submit — the light mirror kept the dark white glows
+   (the all-buttons change fixed bg/color/stroke but not these shadows). */
+/* Base: white ring + white text-shadow -> dark. (The text-shadow has no visible text
+   to glow — the span is hidden and the icon is SVG — but it is recoloured anyway.) */
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
+  box-shadow:0 0 0 1px rgba(20,20,20,.015),0 4px 14px rgba(0,0,0,.22)!important;
+  text-shadow:0 0 7px rgba(20,20,20,.66),0 0 18px rgba(20,20,20,.35)!important;
+}
+/* Hover/focus: pale white-blue halo + white text-shadow -> dark. */
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
+  box-shadow:0 0 14px rgba(20,20,20,.2),0 0 25px rgba(20,20,20,.14)!important;
+  text-shadow:0 0 7px rgba(20,20,20,.72),0 0 18px rgba(20,20,20,.4)!important;
+}
+/* Search icon: white drop-shadow -> dark (dark on the dark #141414 button = invisible,
+   i.e. the glow is gone and the icon is flat light-on-dark). */
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{
+  filter:drop-shadow(0 0 5px rgba(20,20,20,.58))!important;
+}
+
+/* (2b) Section-editor dialog card — red glow -> dark. The card stays dark #181818. */
+html[data-theme="light"] body .sec-dialog-card{
+  box-shadow:0 0 50px rgba(20,20,20,.28),0 25px 70px rgba(0,0,0,.5)!important;
+}
+
+/* (2c) Signup card (Design 3 Red Glow) — red glow -> dark. The card stays white;
+   the red toggle panel inside stays red (only the glow changes). */
+html[data-theme="light"] body .su-container{
+  box-shadow:0 0 50px rgba(20,20,20,.28),0 25px 70px rgba(0,0,0,.5)!important;
+}
+
+/* (2d) Card title + related-card title, white glow on hover -> dark. */
+html[data-theme="light"] body .video-card .card-copy h4:hover,
+html[data-theme="light"] body .detail-related-card .rel-title:hover{
+  text-shadow:0 0 12px rgba(20,20,20,.9),0 0 26px rgba(20,20,20,.45)!important;
+}
+
+/* (2e) Download button hover glows -> dark.
+   Base .dl-btn:hover (outside the dialog): pale white-blue glow -> dark. */
+html[data-theme="light"] body .dl-btn:hover{
+  box-shadow:0 0 14px rgba(20,20,20,.18)!important;
+}
+/* Inside the movie-detail dialog: red glow -> dark (bg/border already #232323). */
+html[data-theme="light"] body .movie-detail-dialog .dl-btn:hover{
+  box-shadow:0 0 16px rgba(20,20,20,.35)!important;
+}
+
+/* (2f) Audio rank star, current rank ring — red ring -> dark.
+   (border-color:#fff is left as-is — a border, not a glow.) */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star.is-current{
+  box-shadow:0 0 0 2px rgba(20,20,20,.55)!important;
+}
+
+/* (2g) Profile drawer (the LIVE drawer is .profile-drawer, theme.css, dark #0F0F0F
+   in both modes — the .site-shell-profile-drawer rules are dead code: site-shell.js
+   only creates that drawer when #profileDrawer is absent, and the HTML has one).
+   White/pale text-shadow glows on the light text -> dark (text stays #F3F0ED,
+   readable on the dark drawer, just without the white halo). The logout pink text
+   (#E99A9F / #FFC0C3, danger semantic) is KEPT — only its glow changes. */
+html[data-theme="light"] body .profile-drawer-kicker,
+html[data-theme="light"] body .profile-drawer-name span,
+html[data-theme="light"] body .profile-drawer-detail>span,
+html[data-theme="light"] body .profile-drawer-footer,
+html[data-theme="light"] body .profile-drawer-view{
+  text-shadow:0 1px 10px rgba(20,20,20,.24)!important;
+}
+html[data-theme="light"] body .profile-drawer-name strong{
+  text-shadow:0 0 8px rgba(20,20,20,.24),0 1px 16px rgba(20,20,20,.18)!important;
+}
+html[data-theme="light"] body .profile-drawer-detail p{
+  text-shadow:0 1px 12px rgba(20,20,20,.22)!important;
+}
+html[data-theme="light"] body .profile-drawer-close{
+  text-shadow:0 0 9px rgba(20,20,20,.3)!important;
+}
+html[data-theme="light"] body .profile-drawer-close:hover,
+html[data-theme="light"] body .profile-drawer-view:hover{
+  text-shadow:0 0 8px rgba(20,20,20,.72),0 0 18px rgba(20,20,20,.4)!important;
+}
+html[data-theme="light"] body .profile-drawer .profile-drawer-logout-button{
+  text-shadow:0 1px 10px rgba(20,20,20,.24)!important;
+}
+html[data-theme="light"] body .profile-drawer .profile-drawer-logout-button:hover{
+  text-shadow:0 0 8px rgba(20,20,20,.7),0 0 18px rgba(20,20,20,.38)!important;
+}
+
+/* (2h) Brand heart icon — red cast shadow -> dark. The icon itself stays the red
+   gradient (brand, kept); the white inset top highlight (glossy 3D look) is KEPT. */
+html[data-theme="light"] body .topbar .brand .icon{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.22),0 22px 28px rgba(20,20,20,.35),0 8px 14px rgba(0,0,0,.45)!important;
+}
+
+/* (2i) Suspension screen kicker dot — gold glow -> dark. The dot stays gold #c8a36d
+   (indicator colour); only the glow changes. (Suspension screen is rarely shown.) */
+html[data-theme="light"] body .suspension-kicker i{
+  box-shadow:0 0 14px rgba(20,20,20,.6)!important;
+}
+
+/* (2j) Theme-switch knob — white halo -> dark. NOTE: alpha .95 is preserved, so this
+   is a STRONG dark halo around the light knob on the grey track. If Maria finds it
+   too heavy, the glow can be removed (box-shadow none) instead. */
+html[data-theme="light"] body .drm-theme-switch .drm-theme-knob{
+  box-shadow:0 0 8px rgba(20,20,20,.95),0 0 2px rgba(45,62,82,.18)!important;
+}
+
+/* (2k) /movies folder-browser movie card (live-only home.css) — gold hover glow -> dark.
+   The gold border-color on hover (folder-browser accent) is KEPT; only the glow changes.
+   (No movie cards exist yet — "79 folders · 0 movies" — so this is not visible today.) */
+html[data-theme="light"] body .dumc-movie-card:hover{
+  box-shadow:0 16px 34px rgba(0,0,0,.32),0 0 20px rgba(20,20,20,.07),inset 0 1px 0 rgba(255,255,255,.075)!important;
+}
+
+/* --- TASK 3: Hover states -> #141414 (light mode only) --- */
+/* Audio player Prev + Playlist buttons: the unscoped base hover is a white wash
+   rgba(255,255,255,.1); the light override only covered Next + Mute. Match them
+   to the same dark wash (rgba(0,0,0,.08)) as Next/Mute. */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-prev:hover,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist:hover{
+  background:rgba(0,0,0,.08)!important;
+}
+/* Everything else that hovers white/saturated in light mode was already fixed by the
+   all-buttons change (all filled-button hovers #232323; .dl-btn, .sec-*, .su-primary,
+   .sb-inspector, .primary/.secondary, admin, upload-studio, profile hovers) or by the
+   audio fix (.dap-play transparent; .dap-pl-row rgba(0,0,0,.05); .dap-next/.dap-mute
+   rgba(0,0,0,.08); .dap-pl-star border #141414). The subtle light-grey hover steps
+   (#e5e5e5/#f0f0f0 on sidebar links, tabs, folder rows, live rows, menu trigger) are
+   deliberately LEFT — they are hover feedback, not a colour change. See the delivery
+   report for the two hovers deliberately left/flagged (.sec-order-row button,
+   .sec-cat-list label — both on the dark section-editor dialog). */
+
+/* --- TASK 4: Delete the thin line between the header and the content (light only) --- */
+/* TWO 1px #d5d5d5 dividers sit in the header area in light mode:
+   - .topbar border-bottom (theme.css:35) — the header's own bottom edge;
+   - .category-bar border-bottom (theme.css:121) — the All/Movies strip's bottom edge,
+     directly above the content (the "1px divider under the strip" kept by site-shell-51).
+   Both are deleted in light mode only (the header area and the content are all #E8E8E8
+   now, so the dividers serve no purpose). Dark mode untouched. No other border/divider
+   is touched. */
+html[data-theme="light"] body .topbar{
+  border-bottom:0!important;
+}
+html[data-theme="light"] body .category-bar{
+  border-bottom:0!important;
+}
+
+/* --- TASK 5: Card badge backgrounds — frosted glass (light mode only) --- */
+/* .card-tag (quality/rating/language/type) and .rel-rating sat on a SOLID #E8E8E8 pill
+   (site-shell-58). Now the pill is translucent + backdrop-blurred, so the poster shows
+   through softly behind the text — frosted glass, premium look. Text stays #141414
+   (the site-shell-58 colour rule still applies). The badge must sit over the poster
+   (it does — position:absolute, z-index:2) for the blur to have something to blur.
+   .card-copy (title area) has no background — nothing to blur there; left alone. */
+html[data-theme="light"] body .card-tag,
+html[data-theme="light"] body .detail-related-card .rel-rating{
+  background:rgba(232,232,232,.55)!important;
+  background-color:rgba(232,232,232,.55)!important;
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+}
