@@ -1,9 +1,5 @@
 const $=s=>document.querySelector(s);
-const demoVideos=[
- {id:"demo1",title:"The Art of Cinematic Storytelling",category:"Featured",youtube_id:"ysz5S6PUM-U",description:"একটি নমুনা ভিডিও। Admin Panel থেকে নিজের ভিডিও যোগ করুন।",featured:1,thumbnail_url:""},
- {id:"demo2",title:"Learn Something New Today",category:"Education",youtube_id:"ScMzIvxBSi4",description:"শিক্ষামূলক ভিডিওর নমুনা।",featured:0,thumbnail_url:""},
- {id:"demo3",title:"Creative Inspiration",category:"Entertainment",youtube_id:"aqz-KE-bpKQ",description:"বিনোদন বিভাগের নমুনা ভিডিও।",featured:0,thumbnail_url:""}
-];
+const demoVideos=[];
 let demoMovieList=[];
 /* ================= SECTION: Demo movies ================= */
 async function loadDemoMovies(){
@@ -218,8 +214,7 @@ function categoryTabIcon(name){
 /* ================= SECTION: Tabs + render ================= */
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
- const hiddenTabs=["Featured","Education","Entertainment"];
- const names=[...new Set(categories.map(c=>c.name).filter(Boolean))].filter(n=>!hiddenTabs.includes(n)&&String(n).toLowerCase()!=="movies");
+ const names=[...new Set(categories.map(c=>c.name).filter(Boolean))].filter(n=>String(n).toLowerCase()!=="movies");
  const all=[{name:"All",value:"all"},...names.map(name=>({name,value:name})),{name:"Movies",value:"__movies__"}];
  const onMoviesPage=location.pathname.replace(/\/+$/,"")==="/movies";
  const activeValue=onMoviesPage?"__movies__":($("#categoryFilter")?.value||"all");
@@ -241,7 +236,7 @@ function render(append=false){
  }
  renderCategoryTabs();
  const activeCategory=$("#categoryFilter").value;
- const filteredAll=videos.filter(v=>!["Featured","Education","Entertainment"].includes(v.category)&&(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
+ const filteredAll=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
  const featured=videos.find(v=>Number(v.featured))||videos[0];
