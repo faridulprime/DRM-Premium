@@ -919,11 +919,16 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[dat
   }
   html body .topbar .account-controls{
     position:absolute!important;
-    right:clamp(24px,5vw,84px)!important;
+    right:0!important;
     top:50%!important;
     transform:translateY(-50%)!important;
     z-index:2!important;
   }
+  /* Profile icon at the very corner (2026-12-04; Maria's call: "একদম কর্ণার এর দিকে").
+     The pill is the rightmost child (Upload "+" moves left of it) so the pill
+     itself sits at the screen's right edge. */
+  html body .topbar .account-controls #quickUploadButton{order:1!important}
+  html body .topbar .account-controls #profileMenuToggle{order:2!important}
 }
 
 /* Profile drawer squeeze — via main/category-bar margins, like the sidebar

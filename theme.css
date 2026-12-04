@@ -182,7 +182,7 @@ main#home{max-width:none;margin:0;padding:0 var(--duss-page-gutter-home-desktop,
 .video-row h3{margin:0 0 14px!important;color:var(--ink)!important;font-size:18px;font-weight:700}
 /* Homepage grid: 6 cards per row (reference-style density, 2026-12-02). theme.css loads after styles.css, so this rule owns the grid — a grid rule in styles.css alone cannot change it. */
 /* ================= SECTION: Card grid (6 per row) ================= */
-.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px!important}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px!important;justify-items:center!important}
 .video-card{
   min-width:0;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;
   background:transparent!important;color:var(--ink)!important;box-shadow:none!important;
