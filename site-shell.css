@@ -974,24 +974,36 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[dat
        padding-left stays 0 for the sidebar (site-shell.css:92 zeroes it and nothing
        restores it). The profile drawer DOES restore body padding-right, so the header
        narrows by ~350px, pushing the profile pill left and truncating the audio
-       player. Fix: exempt ONLY the header — width:auto (so it can grow past the
-       body's content box) + margin-right:-390px (exactly cancelling the body
-       padding), animated in sync with the body padding (700ms open / 350ms close,
-       same easings), so the header width stays exactly the viewport width throughout
-       and never moves. The page content below (main, category-bar) still squeezes
-       via body padding, as approved. Desktop only; mobile keeps its overlay (body
-       padding-right:0), so no compensation is needed there. */
+       player. First fix (3d5dda94) — width:auto + margin-right:-390px — only fixed
+       the BORDER box (background spanned 0–1920) but NOT the content box: the flex
+       items (pill, audio player, search) still squeezed into the body's narrowed
+       ~1530px content width, so the pill moved ~370px left and the audio title
+       truncated to "FUNK POWE". New fix: set the header WIDTH itself to
+       calc(100% + 390px) when the drawer is open, and drop margin-right entirely
+       (it would double-count: a 1920px width plus a -390px margin = ~2310px).
+       Box-sizing is border-box (styles.css:2 *{box-sizing:border-box}), so
+       width:calc(100%+390px) makes the border box 1920px and the content box
+       1920−44px padding = 1876px — exactly the closed-state content width — so
+       the flex items lay out full-width. Base width is 100% (not auto) so the
+       width transition is interpolable (auto cannot animate). The width transition
+       is in sync with the body padding transition (700ms open / 350ms close, same
+       easings, same trigger), so the used width stays exactly the viewport width
+       throughout open and close and the header never moves; it ends exactly at
+       the viewport edge, so no horizontal scrollbar appears. The page content
+       below (main, category-bar) still squeezes via body padding, as approved.
+       Desktop only; mobile keeps its overlay (body padding-right:0), so no
+       compensation is needed there. */
 html body>header.topbar.topbar{
-  width:auto!important;
-  transition:margin-right 350ms cubic-bezier(.4,0,1,1)!important;
+  width:100%!important;
+  transition:width 350ms cubic-bezier(.4,0,1,1)!important;
 }
 html body .profile-drawer.profile-drawer{
   top:var(--duss-header-height-desktop,64px)!important;
 }
 @media(min-width:761px){
   html body.profile-drawer-open.profile-drawer-open>header.topbar.topbar{
-    margin-right:calc(-1 * var(--duss-profile-drawer-width,390px))!important;
-    transition:margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
+    width:calc(100% + var(--duss-profile-drawer-width,390px))!important;
+    transition:width 700ms cubic-bezier(.16,1,.3,1)!important;
   }
 }
 @media(max-width:760px){
