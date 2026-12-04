@@ -242,7 +242,7 @@ function render(append=false){
  }
  renderCategoryTabs();
  const activeCategory=$("#categoryFilter").value;
- const filteredAll=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
+ const filteredAll=videos.filter(v=>!["Featured","Education","Entertainment"].includes(v.category)&&(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
  const featured=videos.find(v=>Number(v.featured))||videos[0];
