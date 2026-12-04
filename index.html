@@ -122,12 +122,6 @@
   <div class="library-tools"><select id="categoryFilter" aria-label="ক্যাটাগরি"><option value="all">সব ক্যাটাগরি</option></select></div>
   <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button><p id="emptyState" class="empty" hidden>কোনো ভিডিও পাওয়া যায়নি।</p>
 </section>
-<!-- ---- Content: Reference / Articles / Books (placeholders) ---- -->
-<section class="content resource-section" id="references"><div class="section-head"><div><p class="eyebrow">REFERENCE</p><h2>রেফারেন্স</h2></div></div><p class="empty">রেফারেন্স বিভাগে শিগগিরই কনটেন্ট যোগ করা হবে।</p></section>
-<section class="content resource-section" id="articles"><div class="section-head"><div><p class="eyebrow">ARTICLES</p><h2>আর্টিকেল</h2></div></div><p class="empty">আর্টিকেল বিভাগে শিগগিরই কনটেন্ট যোগ করা হবে।</p></section>
-<section class="content resource-section" id="books"><div class="section-head"><div><p class="eyebrow">BOOKS</p><h2>বইপত্র</h2></div></div><p class="empty">বইপত্র বিভাগে শিগগিরই কনটেন্ট যোগ করা হবে।</p></section>
-<!-- ---- Content: Admin dashboard ---- -->
-<section class="content resource-section admin-section" id="admin"><div class="section-head"><div><p class="eyebrow">ADMINISTRATION</p><h2>এডমিন ড্যাশবোর্ড</h2></div></div><div id="adminGuest" class="admin-message">এই পেইজের তথ্য দেখার জন্য আপনাকে অবশ্যই এডমিন হতে হবে। নাহলে এই পেইজের তথ্য দেখতে পারবেন না।</div><div id="adminStats" hidden><div class="admin-metrics"><article class="metric-card"><span>অনলাইন Admin</span><strong id="onlineAdminCount">০</strong></article><article class="metric-card"><span>মোট Admin/Owner</span><strong id="totalAdminCount">০</strong></article><article class="metric-card"><span>মোট পোস্ট</span><strong id="totalPostCount">০</strong></article><article class="metric-card"><span>মোট ট্যাব ভিজিট</span><strong id="totalTabViews">০</strong></article></div><div class="admin-report-grid"><section class="admin-report"><h3>Admin কার্যক্রম</h3><div id="adminActivity"></div></section><section class="admin-report"><h3>জনপ্রিয় ট্যাব</h3><div id="tabActivity"></div></section></div><p class="admin-updated" id="adminUpdated"></p></div><p class="admin-error" id="adminError" hidden></p></section>
 </main>
 <!-- ================= SECTION: Register dialog (in-page) ================= -->
 <dialog id="registerDialog" class="register-dialog" aria-labelledby="registerTitle">
@@ -144,8 +138,6 @@
   <p class="register-footnote">for <span class="su-footnote-link" role="link" tabindex="0"><b>Admin Role</b></span> please contact our developer.</p>
  </form>
 </dialog>
-<!-- ================= SECTION: Footer ================= -->
-<footer id="about"><span id="footerBrand" class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
 <!-- ================= SECTION: Player dialog ================= -->
 <dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle"><button class="close" type="button" data-close="playerDialog" aria-label="Close video player">✕</button><div id="playerFrame" class="player-frame"></div><div class="player-info"><h2 id="playerTitle"></h2><p id="playerDescription"></p><p id="playerReleased" class="player-released" hidden></p></div></dialog>
 <!-- ================= SECTION: Movie detail dialog ================= -->
@@ -178,7 +170,7 @@
 </section>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="app.js?v=dufs-21"></script>
+<script src="app.js?v=dufs-22"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
 <script src="/assets/dufs/home.js?v=dufs-19"></script>
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>
