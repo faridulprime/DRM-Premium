@@ -32,7 +32,7 @@ var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
 function currentTrackId(){var t=currentTrack();return t?t.id:null;}
-function setTitle(t){if(titleEl)titleEl.textContent=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";}
+function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";}
 function setPlayingUI(playing){
  if(playing){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
  else{player.classList.remove("is-playing");playBtn.setAttribute("aria-label","Play");}
