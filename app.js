@@ -249,6 +249,26 @@ function render(append=false){
  $("#heroDescription").textContent=settings.hero_description||(featured?(featured.description||featured.category):"নতুন ভিডিও শিগগিরই আসছে।");
  $("#heroPlay").disabled=!featured;$("#heroPlay").onclick=()=>featured&&play(featured);
  if(!append)$("#videoRows").replaceChildren();
+ // Homepage: two fixed sections (Latest Released + Top Rated) instead of category rows.
+ if(location.pathname.replace(/\/+$/,"")!=="/movies"){
+  $("#videoRows").replaceChildren();
+  const byDate=[...filteredAll].sort((x,y)=>String(y.release_date||"").localeCompare(String(x.release_date||"")));
+  const byRating=[...filteredAll].sort((x,y)=>(Number(y.rating)||0)-(Number(x.rating)||0));
+  const rows=$("#videoRows");
+  const mkHomeRow=(title,items)=>{
+   const sec=document.createElement("section");
+   sec.className="video-row home-row";
+   sec.innerHTML=`<h3>${esc(title)}</h3><div class="cards"></div>`;
+   sec.querySelector(".cards").insertAdjacentHTML("beforeend",items.slice(0,30).map(videoCardHTML).join(""));
+   rows.append(sec);
+  };
+  mkHomeRow("Latest Released",byDate);
+  mkHomeRow("Top Rated",byRating);
+  $("#emptyState").hidden=filteredAll.length>0;
+  const more=$("#loadMoreVideos");if(more)more.hidden=true;
+  fitAllCardMedia();
+  return;
+ }
  const groups=new Map();
  visible.forEach(v=>{const name=v.category||"অন্যান্য";if(!groups.has(name))groups.set(name,[]);groups.get(name).push(v);});
  for(const [name,items] of groups){

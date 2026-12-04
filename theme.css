@@ -770,6 +770,7 @@ body.profile-drawer-open .category-bar{right:var(--dups-anchor-profile-drawer-cl
  .home-page .section-head h2{font-size:21px;line-height:1.3}
  .home-page .video-row{margin:10px 0 26px!important}
  .home-page .video-row h3{font-size:17px;line-height:1.35;margin-bottom:12px!important}
+ .home-page .video-row.home-row h3{font-size:15px!important;line-height:1.35;margin-bottom:12px!important}
  .home-page .cards{gap:20px 12px!important}
  .home-page .thumb{border-radius:10px}
  .home-page .card-copy{padding:9px 1px!important}
