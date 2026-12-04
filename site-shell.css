@@ -1352,3 +1352,159 @@ html[data-theme="light"] body .detail-related-card .rel-rating{
   background-color:#E8E8E8!important;
   color:#141414!important;
 }
+
+/* ================= SECTION: Light mode — ALL buttons #141414 (2026-12-05, Maria) ================= */
+/* Maria: "লাইট মোডে সমস্ত বাটননের কালার হবে #141414" — every filled button's background is #141414,
+   its text/icon #E8E8E8 (readable on the dark button). Bare/text-only buttons get #141414 text/icon
+   and NO background. Hover #232323, active/pressed #000000. Dark mode untouched (all rules scoped
+   to html[data-theme="light"]; site-shell.css loads last so these win over base/dark rules).
+   Deliberately NOT changed: Login/Create account (text-only by design), upload SVG (sacred #00C878),
+   theme-switch pill (a toggle), .badge-rating (a badge, not a button), tabs/toggles/links
+   (category-chip, .tab, .type, .device-switch — transparent in light mode), .su-hidden (white text
+   on the red signup panel), .dap-pl-row (playlist rows), EQ bars / progress fill (indicators),
+   .preview-thumb (its bg sits behind an image), .sb-layer (layer rows). */
+
+/* --- Search submit buttons: dark graphite circle -> #141414, glyph -> #E8E8E8 --- */
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:active{background:#000000!important}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{stroke:#E8E8E8!important}
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:hover,
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:active{background:#000000!important}
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit svg{stroke:#E8E8E8!important}
+html[data-theme="light"] body:not(.home-page) .yt-search button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body:not(.home-page) .yt-search button:hover,
+html[data-theme="light"] body:not(.home-page) .yt-search button:focus-visible{background:#232323!important;color:#E8E8E8!important}
+html[data-theme="light"] body .global-search.global-search.global-search>.global-search-clear{color:#141414!important}
+
+/* --- Audio player: red play -> #141414; expanded playlist, volume thumbs, rank stars --- */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play{background:#141414!important;color:#E8E8E8!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:hover{background:#232323!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-play:active{background:#000000!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(20,20,20,.14)!important;color:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star{background:#141414!important;border-color:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star[data-rank="1"] svg,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:#E8E8E8!important}
+
+/* --- Movie detail + player dialogs: red play / download / close -> #141414 --- */
+html[data-theme="light"] body .movie-detail-dialog .detail-play{background:#141414!important;color:#E8E8E8!important}
+html[data-theme="light"] body .movie-detail-dialog .dl-btn{background:#141414!important;border-color:#141414!important;color:#E8E8E8!important}
+html[data-theme="light"] body .movie-detail-dialog .dl-btn:hover{background:#232323!important;border-color:#232323!important;color:#E8E8E8!important}
+html[data-theme="light"] body .movie-detail-dialog .dl-btn:active{background:#000000!important}
+html[data-theme="light"] body .movie-detail-dialog .close{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .player-dialog .close{background:#141414!important;color:#E8E8E8!important}
+
+/* --- Signup / sign-in: red primary -> #141414; ghost/text buttons -> #141414 text --- */
+html[data-theme="light"] body.home-page .su-container button.su-primary{background-color:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.home-page .su-container button.su-primary:hover{background-color:#232323!important}
+html[data-theme="light"] body.home-page .su-container button.su-primary:active{background-color:#000000!important}
+html[data-theme="light"] body.home-page .su-intro-primary{background-color:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.home-page .su-intro-secondary{color:#141414!important;border-color:#141414!important}
+html[data-theme="light"] body.home-page .su-container button.su-password-toggle{color:#141414!important}
+html[data-theme="light"] body.home-page .su-resend{color:#141414!important}
+html[data-theme="light"] body.home-page .su-switch{color:#141414!important}
+html[data-theme="light"] body.home-page .su-close{color:#141414!important;-webkit-text-fill-color:#141414!important}
+html[data-theme="light"] body.home-page .su-close:hover,
+html[data-theme="light"] body.home-page .su-close:focus-visible{color:#141414!important;-webkit-text-fill-color:#141414!important}
+
+/* --- Section editor + visual editor toggle --- */
+html[data-theme="light"] body .sec-primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .sec-primary:hover{background:#232323!important}
+html[data-theme="light"] body .sec-primary:active{background:#000000!important}
+html[data-theme="light"] body .sec-delete{color:#141414!important;border-color:#141414!important}
+html[data-theme="light"] body .sec-delete:hover{background:rgba(20,20,20,.08)!important;border-color:#141414!important;color:#141414!important}
+html[data-theme="light"] body .sec-ghost{color:#141414!important;border-color:#141414!important}
+html[data-theme="light"] body .sec-ghost:hover{border-color:#141414!important;color:#141414!important}
+html[data-theme="light"] body .sec-close{color:#141414!important}
+html[data-theme="light"] body .sec-close:hover{color:#141414!important}
+html[data-theme="light"] body .sec-edit-pen{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .sec-edit-pen:hover{background:#232323!important;border-color:#232323!important;color:#E8E8E8!important}
+html[data-theme="light"] body .sec-add-btn{color:#141414!important;border-color:#141414!important}
+html[data-theme="light"] body .sec-add-btn:hover{background:rgba(20,20,20,.08)!important;color:#141414!important}
+html[data-theme="light"] body .visual-editor-toggle{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .visual-editor-toggle.active{background:#000000!important;color:#E8E8E8!important}
+
+/* --- Site Builder --- */
+html[data-theme="light"] body .sb-top button,
+html[data-theme="light"] body .sb-add-row button,
+html[data-theme="light"] body .sb-side-foot button,
+html[data-theme="light"] body .sb-inspector button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .sb-top button:hover,
+html[data-theme="light"] body .sb-add-row button:hover,
+html[data-theme="light"] body .sb-side-foot button:hover,
+html[data-theme="light"] body .sb-inspector button:hover{background:#232323!important;color:#E8E8E8!important}
+html[data-theme="light"] body .sb-top button.sb-primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .sb-inspector-actions .danger{color:#E8E8E8!important}
+html[data-theme="light"] body .sb-dialog-close{color:#141414!important}
+
+/* --- Generic primary / secondary / login buttons (hero + Load More) --- */
+html[data-theme="light"] body .primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .primary:hover{background:#232323!important}
+html[data-theme="light"] body .secondary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .secondary:hover{background:#232323!important}
+html[data-theme="light"] body .load-more-videos:hover{background:#232323!important}
+html[data-theme="light"] body .login-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .register-primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .register-primary:hover:not(:disabled){background:#232323!important;border-color:#232323!important}
+html[data-theme="light"] body .register-close{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+
+/* --- Admin --- */
+html[data-theme="light"] body .admin-main .primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .admin-main .primary:hover{background:#232323!important;border-color:#232323!important}
+html[data-theme="light"] body .admin-main .row-actions button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .admin-main .row-actions button:hover{background:#232323!important}
+html[data-theme="light"] body .overview-actions button,
+html[data-theme="light"] body .overview-text-action{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .overview-actions button:hover,
+html[data-theme="light"] body .overview-text-action:hover{background:#232323!important;border-color:#232323!important}
+
+/* --- Upload Studio --- */
+html[data-theme="light"] body.upload-studio-page .url-row button,
+html[data-theme="light"] body.upload-studio-page .use-button,
+html[data-theme="light"] body.upload-studio-page .manage-inline button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.upload-studio-page .url-row button:hover,
+html[data-theme="light"] body.upload-studio-page .use-button:hover,
+html[data-theme="light"] body.upload-studio-page .manage-inline button:hover{background:#232323!important}
+html[data-theme="light"] body.upload-studio-page .secondary-button,
+html[data-theme="light"] body.upload-studio-page .list-row button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.upload-studio-page .secondary-button:hover,
+html[data-theme="light"] body.upload-studio-page .list-row button:hover{background:#232323!important}
+html[data-theme="light"] body.upload-studio-page .publish-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;box-shadow:none!important}
+html[data-theme="light"] body.upload-studio-page .publish-button:hover{background:#232323!important}
+html[data-theme="light"] body.upload-studio-page .release-date-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.upload-studio-page .release-date-button::after{color:#E8E8E8!important}
+
+/* --- Profile --- */
+html[data-theme="light"] body .upload-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .save-profile{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .save-profile:hover{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
+html[data-theme="light"] body .profile-drawer-close{color:#141414!important}
+html[data-theme="light"] body .profile-bar-close{color:#141414!important}
+html[data-theme="light"] body .profile-bar-close:hover{background:rgba(0,0,0,.08)!important;color:#141414!important}
+
+/* --- Live Users --- */
+html[data-theme="light"] body .live-search button{color:#141414!important}
+html[data-theme="light"] body .live-drawer-close,
+html[data-theme="light"] body .live-dialog-body~button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .live-user-dialog>header button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .live-banned-trigger{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .live-banned-trigger:hover{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
+
+/* --- Sidebar / profile-drawer logout (text buttons, no background added) --- */
+html[data-theme="light"] body .sidebar-logout-button{color:#141414!important}
+html[data-theme="light"] body .site-shell-profile-drawer__logout{color:#141414!important}
+html[data-theme="light"] body .site-shell-profile-drawer__logout:hover{color:#141414!important}
+
+/* --- Visual Editor panel actions + Upload Studio toolbar (missed in first pass, added 2026-12-05) --- */
+html[data-theme="light"] body .ve-actions button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body .ve-actions button:hover{background:#232323!important}
+html[data-theme="light"] body .ve-actions #veSave{background:#141414!important;color:#E8E8E8!important}
+html[data-theme="light"] body .ve-head button{color:#141414!important}
+html[data-theme="light"] body.upload-studio-page .dumc-toolbar button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+html[data-theme="light"] body.upload-studio-page .dumc-toolbar button:hover{background:#232323!important}
