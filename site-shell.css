@@ -592,6 +592,154 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
     min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
   }
 }
+/* Light-mode Quiet Halo (2026-12-05; Maria: copy ALL header positions from Dark Mode). Full mirror of the dark Quiet Halo above: identical selectors, dimensions, spacing, gaps, heights, widths, flex and responsive rules — only the COLORS are light-adapted. The search submit button keeps its dark graphite circle + light glyph in both modes (deliberate design element, already dark in light mode from the base theme). Login/Create use dark text #353535 (not the dark silver #C6D8EA, invisible on light). */
+/* Prevent header padding from widening the fixed-width homepage header past the viewport. */
+html[data-theme="light"] body.home-page>header.topbar{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+}
+/* Final Quiet Halo homepage controls, adjusted to the selected reference. */
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
+  flex:0 1 312px!important;width:min(312px,100%)!important;min-width:180px!important;max-width:312px!important;
+  height:44px!important;min-height:44px!important;margin:0 auto!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search{
+  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
+  width:100%!important;height:38px!important;min-height:0!important;min-block-size:0!important;
+  padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(0,0,0,.27)!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;color:#353535!important;
+  font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search::placeholder{
+  color:#848484!important;opacity:1!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search:hover,
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search:focus{
+  border-bottom-color:rgba(0,0,0,.55)!important;
+  box-shadow:0 9px 17px -13px rgba(0,0,0,.18)!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
+  display:grid!important;place-items:center!important;
+  flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;
+  block-size:44px!important;height:44px!important;min-block-size:44px!important;min-height:44px!important;
+  margin:0!important;padding:0!important;border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;
+  background:#1b1d22!important;color:#E9EDF5!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
+  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
+  background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
+  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
+  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:active{
+  transform:scale(.97)!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{
+  display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
+  fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;
+  filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
+}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit span{
+  display:none!important;
+}
+/* Quiet Halo keeps the two credentials on one horizontal row. */
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
+  flex:0 1 auto!important;gap:8px!important;margin:0!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
+  flex:0 1 120px!important;width:clamp(98px,6.5vw,120px)!important;min-width:92px!important;
+  height:44px!important;min-height:44px!important;padding:0 3px!important;
+  border:0!important;border-bottom:1px solid rgba(0,0,0,.27)!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:hover,
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
+  border-bottom-color:rgba(0,0,0,.55)!important;
+  box-shadow:0 8px 16px -13px rgba(0,0,0,.18)!important;background:transparent!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{
+  width:15px!important;height:15px!important;flex:0 0 15px!important;fill:none!important;stroke:#666666!important;
+  transition:stroke .18s ease,filter .18s ease!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{
+  stroke:#353535!important;filter:drop-shadow(0 0 5px rgba(0,0,0,.20))!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field>.sr-only{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{
+  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
+  width:100%!important;height:100%!important;block-size:100%!important;min-height:0!important;min-block-size:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;color:#353535!important;font:400 14px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{
+  color:#848484!important;opacity:1!important;
+}
+/* Compact account controls so the fixed profile toggle stays fully in view. */
+html[data-theme="light"] body.home-page .topbar .account-controls{gap:20px!important}
+/* Text-only account actions use the same restrained silver glow as the tabs. */
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
+  margin:0!important;padding:0 5px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  color:#353535!important;box-shadow:none!important;
+  font:600 14px/1 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
+  text-shadow:0 1px 12px rgba(0,0,0,.12)!important;cursor:pointer!important;
+  transition:color .18s ease,text-shadow .18s ease!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover:not(:disabled),
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton:hover:not(:disabled){
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  color:#1a1a1a!important;text-shadow:0 0 7px rgba(0,0,0,.25),0 0 18px rgba(0,0,0,.15)!important;
+}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:disabled{
+  opacity:.55!important;cursor:wait!important;
+}
+@media(min-width:901px) and (max-width:1100px){html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
+    flex-basis:260px!important;width:260px!important;max-width:260px!important;min-width:150px!important;
+  }
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:8px!important}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+    flex-basis:104px!important;width:104px!important;min-width:86px!important;
+  }
+}
+@media(min-width:761px) and (max-width:900px){html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
+    flex-basis:150px!important;width:150px!important;max-width:190px!important;min-width:118px!important;
+  }
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:5px!important}
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+    flex-basis:82px!important;width:82px!important;min-width:72px!important;padding-inline:3px!important;gap:5px!important;
+  }
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
+  html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
+    padding-inline:4px!important;font-size:12px!important;
+  }
+}
+@media(max-width:760px){html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
+    flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;
+    height:44px!important;min-height:44px!important;margin:0!important;gap:7px!important;
+  }
+html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{display:none!important}
+html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
+    flex:0 0 44px!important;inline-size:44px!important;width:44px!important;
+    min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
+  }
+}
 /* DRM GLOBAL SEARCH — canonical Quiet Halo component.
    Keep every site search on .global-search with .global-search-submit.
    Design: compact transparent field, thin silver underline, silver hover/focus glow,
@@ -864,19 +1012,6 @@ html body .topbar .drm-audio-player .dap-rank-err{margin-top:8px;text-align:cent
 /* Light theme: panel + volume track stay readable. */
 html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-runnable-track{background:rgba(0,0,0,.35)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-track{background:rgba(0,0,0,.35)!important}
-/* Light-mode header: same layout as dark (Quiet Halo mirror, layout only). The dark-only Quiet Halo made the search 312px and Login/Create text-only silver in dark mode, but light mode fell back to a 640px search pill and grey/blue pill buttons — so the audio player and account controls sat in different places per mode and the header crowded in light mode. This block mirrors the DIMENSIONS (not the dark colors): search is 312px and centered in light mode too, Login/Create are text-only with DARK text (#353535, readable on #E8E8E8 — NOT the dark #C6D8EA silver, which would be invisible here). Header audit 2026-12-05. */
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
-  flex:0 1 312px!important;width:min(312px,100%)!important;min-width:180px!important;max-width:312px!important;
-  height:44px!important;min-height:44px!important;margin:0 auto!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
-  background:transparent!important;border:0!important;box-shadow:none!important;
-  color:#353535!important;height:44px!important;min-height:44px!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
-  height:44px!important;min-height:44px!important;
-}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist-panel{background:rgba(232,232,232,.98)!important;border-color:rgba(0,0,0,.14)!important;color:#1f1f1f!important;box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row:hover{background:rgba(0,0,0,.05)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-artist,html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-dur,html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-count{color:rgba(0,0,0,.55)!important}
