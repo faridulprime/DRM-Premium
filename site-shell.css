@@ -84,6 +84,8 @@ html body>.category-bar.category-bar{
  width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
  transform:none!important;transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
+/* Category strip: NO separate background in either mode (2026-12-05; Maria's call). The All/Movies strip blends with the page background in dark and light — no band, no shadow. (Beats the theme-mode.css light rule background:#E0E0E0!important; specificity (0,2,2) > (0,2,1).) */
+html body .category-bar.category-bar{background:transparent!important;box-shadow:none!important;}
 html body main{
  transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
