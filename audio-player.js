@@ -7,7 +7,9 @@
    where stopped, auto-advance to the next track, one tab playing at a time via
    BroadcastChannel('drm-audio'). The player stays hidden until tracks load.
    Previous + Playlist buttons (2026-12-04); the playlist panel opens with the
-   Patel animation (window.DRMAnim). Owner-only star ranking: the owner ranks
+   Patel animation (direct panel.animate() with the Patel keyframes — NOT
+   window.DRMAnim, whose reduced-motion gate made the panel snap; see
+   openPlaylist). Owner-only star ranking: the owner ranks
    songs 1/2/3 (gold/silver/bronze) and ranked songs play first, in rank order —
    the rank-1 song is what visitors hear on entry. Non-owners see no star boxes. */
 (function(){
@@ -105,14 +107,20 @@ function setTrack(index,autoplay){
  setTitle(t);
  restorePosition=0;
  if(audio.getAttribute("src")!==t.url){
-  // New track: do NOT call attemptPlay() synchronously — play() races the
-  // just-reset element (no data yet) and the track loads paused instead of
-  // playing. Record the intent and start playback from loadedmetadata once
-  // the new track's data is present.
+  // New track: setting audio.src ALREADY starts loading the new resource
+  // (the resource selection algorithm) — do NOT call audio.load(): the
+  // explicit load() reset the element and raced the play() call, so the
+  // track loaded paused (H1). And do NOT defer play() to loadedmetadata
+  // as the primary path: a play() from an async handler has no user
+  // activation, so the browser's autoplay policy blocks it (H2 — why the
+  // dap-05 playAfterLoad fix also failed). Call attemptPlay() SYNCHRONOUSLY
+  // here instead: setTrack runs inside a click handler (prev/next/playlist
+  // row), so the play() promise is created WITH user activation and
+  // resolves once the new track is ready. playAfterLoad + the
+  // loadedmetadata retry below stay as a harmless fallback only.
   playAfterLoad=!!autoplay;
   audio.src=t.url;
-  audio.load();
-  if(audio.readyState>=1){playAfterLoad=false;attemptPlay();}
+  if(autoplay)attemptPlay();
  }else{
   audio.currentTime=0;
   if(autoplay)attemptPlay();
@@ -183,6 +191,13 @@ function seekToRatio(ratio){
 }
 
 /* ---- Playlist panel (Patel open/close) + owner star ranking ---- */
+function panelReducedMotion(){
+ // Checked explicitly at the call site (not via window.DRMAnim): DRMAnim
+ // returns null under reduced-motion AND the old if(DRMAnim)/else-if chain
+ // then never reached the panel.animate() fallback, so the panel snapped
+ // in both directions with no animation at all.
+ try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}
+}
 function renderPlaylist(){
  if(!plList)return;
  var owner=isOwnerUser();
@@ -233,8 +248,16 @@ function openPlaylist(){
  // animation starts — otherwise the first keyframe can be skipped and the
  // panel appears to snap open with no visible motion.
  void panel.offsetHeight;
- if(window.DRMAnim&&DRMAnim.popOpen){DRMAnim.popOpen(panel);}
- else if(panel.animate){panel.animate([{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});}
+ // Animate the panel DIRECTLY with panel.animate() (bypass window.DRMAnim):
+ // DRMAnim.popOpen returns null when prefers-reduced-motion matches, and
+ // the old if(DRMAnim)/else-if(panel.animate) chain then never reached the
+ // fallback — the panel snapped open with no animation. Same Patel
+ // keyframes/duration/easing (700ms cubic-bezier(.16,1,.3,1), fill both);
+ // reduced-motion users still get the instant (correct) behaviour, checked
+ // explicitly above via panelReducedMotion().
+ if(!panelReducedMotion()&&panel.animate){
+  panel.animate([{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+ }
 }
 function closePlaylist(){
  if(!panel||!panelOpen)return;
@@ -243,12 +266,17 @@ function closePlaylist(){
  closeRankMenu();
  // Cancel any running open animation first so the close starts cleanly from
  // the panel's base state (a mid-open close would otherwise fight it).
- // panel.hidden=true is set ONLY inside done() (popClose onfinish).
+ // panel.hidden=true is set ONLY inside done() (close onfinish).
  if(panel.getAnimations)panel.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});
  var done=function(){panel.hidden=true;if(panel.getAnimations)panel.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});};
- if(window.DRMAnim&&DRMAnim.popClose){DRMAnim.popClose(panel,done);}
- else if(panel.animate){var a=panel.animate([{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],{duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});a.onfinish=done;}
- else done();
+ // Direct panel.animate() (see openPlaylist): bypass DRMAnim, whose
+ // popClose calls done() immediately under prefers-reduced-motion AND whose
+ // presence made the panel.animate() fallback unreachable — the panel
+ // snapped shut. Same Patel close keyframes (350ms cubic-bezier(.4,0,1,1)).
+ if(!panelReducedMotion()&&panel.animate){
+  var a=panel.animate([{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],{duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+  a.onfinish=done;
+ }else done();
 }
 function togglePlaylist(){if(panelOpen)closePlaylist();else openPlaylist();}
 function closeRankMenu(){
