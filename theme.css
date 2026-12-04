@@ -194,6 +194,10 @@ main#home{max-width:none;margin:0;padding:0 var(--duss-page-gutter-home-desktop,
   border:0;border-radius:12px;background:#222;
   box-shadow:none!important;filter:none!important;
 }
+/* Poster container keeps the 12px rounding on hover (2026-12-05, Maria: rounding vanished on hover, both modes).
+   The zoomed poster is clipped to this rounded box, not the square card, so the corners stay rounded.
+   Same pattern as .rel-thumb (8px + overflow:hidden). Tags sit 8px in from the corners, so they are not clipped. */
+.card-media{border-radius:12px}
 .card-copy{padding:10px 2px!important}
 .card-copy h4{margin:0 0 6px;color:var(--ink)!important;font-size:14px;font-weight:600;line-height:1.45}
 .card-copy p{margin:0;color:#aaa!important;font-size:12px;line-height:1.5}
