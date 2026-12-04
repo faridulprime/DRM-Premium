@@ -157,10 +157,12 @@ html body :is(main#home,.admin-main,.live-layout){width:100%!important}
  html body .yt-sidebar.yt-sidebar{transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 700ms!important}
  html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important}
 }
-@media(prefers-reduced-motion:reduce){
- html body main,html body>.category-bar.category-bar,html body .yt-sidebar.yt-sidebar,
- html body .profile-drawer,html body .site-shell-profile-drawer{transition:none!important}
-}
+/* Reduced-motion gate REMOVED (2026-12-04, owner request): this block used to set
+   transition:none on the sidebar/profile drawer when the OS had
+   prefers-reduced-motion on. The owner explicitly wants the Patel animation
+   everywhere, and her Windows has reduced-motion on, so the sidebar snapped
+   in her Chrome. Animations now always run; do not re-add a transition:none
+   gate here. */
 
 /* Quiet Halo dark theme shared by every route. Keep motion in the content area;
    the common header stays geometrically fixed while drawers expand. */
@@ -897,4 +899,36 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[dat
 @media(max-width:760px){
  html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px}
  html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player .dap-progress,html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next{display:none!important}
+}
+
+/* ================= SECTION: Header auth-slot stability (desktop) ================= */
+/* Player position must not move with the login state (2026-12-04, Maria's call):
+   before login the player sits in the middle (login form visible to its right);
+   after login the form hid (display:none) and freed ~500px, so the search's
+   auto margins recentred and the player (flex-grow) shifted right. Fix, desktop
+   single-row layout only (>1100px):
+   (1) The login form keeps its layout space when [hidden] (signed in): it stays
+       display:flex but becomes visibility:hidden, so it still occupies its
+       natural width and the free space — hence the search's auto margins and
+       the player's size/position — are identical in both states. The signed-out
+       position is the reference and does not move.
+   (2) .account-controls leaves the flex flow (position:absolute, right edge
+       aligned to the content area) so its appearing/disappearing (0px signed
+       out, ~72px signed in) never changes the flex free space either. It stays
+       at the far right in both states; its children are still [hidden]-toggled
+       by app.js. Scoped to >1100px so the wrapped (<=1100px) and mobile
+       (<=760px) layouts are untouched. */
+@media(min-width:1101px){
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden],
+  #headerLoginForm[hidden]{
+    display:flex!important;
+    visibility:hidden!important;
+  }
+  html body .topbar .account-controls{
+    position:absolute!important;
+    right:clamp(24px,5vw,84px)!important;
+    top:50%!important;
+    transform:translateY(-50%)!important;
+    z-index:2!important;
+  }
 }

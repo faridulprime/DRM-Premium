@@ -206,11 +206,11 @@ function seekToRatio(ratio){
 
 /* ---- Playlist panel (Patel open/close) + owner star ranking ---- */
 function panelReducedMotion(){
- // Checked explicitly at the call site (not via window.DRMAnim): DRMAnim
- // returns null under reduced-motion AND the old if(DRMAnim)/else-if chain
- // then never reached the panel.animate() fallback, so the panel snapped
- // in both directions with no animation at all.
- try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}
+ // Owner explicitly requested the Patel animation (2026-12-04): her Windows/
+ // Chrome has prefers-reduced-motion on, which was suppressing the playlist
+ // panel (and the sidebar) in her browser while they animated fine in the
+ // cloud browser. The panel now always animates, regardless of the setting.
+ return false;
 }
 function renderPlaylist(){
  if(!plList)return;

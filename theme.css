@@ -816,9 +816,9 @@ body.profile-drawer-open .category-bar{right:var(--dups-anchor-profile-drawer-cl
  .home-page .topbar>#headerLoginForm>.yt-login-action,.home-page .topbar .yt-create-button{font-size:13px;padding-inline:7px}
  .home-page .category-chip{font-size:12px;padding-inline:10px}
 }
-@media(prefers-reduced-motion:reduce){
- .home-page .yt-sidebar,.home-page .sidebar-backdrop{transition:none!important}
-}
+/* (2026-12-04) Reduced-motion gate for the sidebar/backdrop removed: the owner
+   explicitly wants the Patel animation; her system has reduced-motion on, so the
+   sidebar/backdrop snapped in her Chrome. Animations now always run. */
 
 
 /* Global mobile universal drawer width — shared by every page using theme.css.
@@ -844,9 +844,7 @@ body.profile-drawer-open .category-bar{right:var(--dups-anchor-profile-drawer-cl
   will-change:transform,opacity;
  }
 }
-@media(max-width:760px) and (prefers-reduced-motion:reduce){
- .yt-sidebar.mobile-open{animation:none!important}
-}
+/* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
 
 
 /* One shared mobile entrance animation for every universal drawer state.
@@ -859,11 +857,7 @@ body.profile-drawer-open .category-bar{right:var(--dups-anchor-profile-drawer-cl
   will-change:transform,opacity;
  }
 }
-@media(max-width:760px) and (prefers-reduced-motion:reduce){
- body.drawer-open .yt-sidebar,
- body.sidebar-open .yt-sidebar,
- .yt-sidebar.mobile-open{animation:none!important}
-}
+/* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
 
 /* Universal mobile header v3 — Admin-aligned title row, compact search row. */
 @media(max-width:760px){
@@ -997,9 +991,7 @@ body.profile-drawer-open .category-bar{right:var(--dups-anchor-profile-drawer-cl
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s!important;
  }
 }
-@media(max-width:760px) and (prefers-reduced-motion:reduce){
- .home-page #ytSidebar,.home-page #ytSidebar.mobile-open{transition:none!important}
-}
+/* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
 
 
 /* Mobile header correction — compact search, profile aligned with brand, shared drawer trigger. */
@@ -1087,9 +1079,7 @@ body.profile-drawer-open .category-bar{right:var(--dups-anchor-profile-drawer-cl
   animation-fill-mode:both!important;
  }
 }
-@media (max-width:760px) and (prefers-reduced-motion:reduce){
- .home-page #ytSidebar,.home-page #ytSidebar.mobile-open{transition:none!important}
-}
+/* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
 
 
 /* Profile drawer logout action — compact, restrained and clearly actionable. */

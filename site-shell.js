@@ -18,7 +18,11 @@
     EASE_CLOSE: "cubic-bezier(.4,0,1,1)",
     DUR_OPEN: 700,
     DUR_CLOSE: 350,
-    reduced(){ try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(_){ return false; } },
+    // Owner explicitly requested the Patel animation (2026-12-04): her Windows/
+    // Chrome has prefers-reduced-motion on, which was suppressing every animation
+    // (sidebar + playlist panel snapped in her browser while animating fine in the
+    // cloud browser). Animations now always run, regardless of the setting.
+    reduced(){ return false; },
     popOpen(el){
       if(!el||!el.animate||this.reduced())return null;
       return el.animate(
