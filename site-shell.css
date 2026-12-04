@@ -31,6 +31,7 @@ body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
  transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
 }
 .site-shell-profile-drawer.is-open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s}
+
 /* ================= SECTION: Shared Patel motion component (.drm-motion-*) ================= */
 /* One motion language for every menu/drawer/dialog, copied from the /signup "Patel
    window": open = 700ms expo-out, close = 350ms ease-in. The WAAPI helper
@@ -56,17 +57,17 @@ body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
 .site-shell-profile-drawer__close{border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
 .site-shell-profile-drawer__identity{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;margin-bottom:28px}
 .site-shell-profile-drawer__avatar{display:grid;place-items:center;width:56px;height:56px;border:1px solid rgba(255,255,255,.14);border-radius:50%;font-size:22px;font-weight:700}
-.site-shell-profile-drawer__name{font-size:19px;font-weight:700}
-.site-shell-profile-drawer__user{margin-top:4px;color:var(--muted,#aaa);font-size:13px}
+.site-shell-profile-drawer__name{font-size:19px;font-weight:700}.site-shell-profile-drawer__user{margin-top:4px;color:var(--muted,#aaa);font-size:13px}
 .site-shell-profile-drawer__profile{display:flex;justify-content:space-between;padding:16px 0;color:inherit;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.09)}
 .site-shell-profile-drawer__details{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;padding-top:24px}
-.site-shell-profile-drawer__detail{min-width:0}
-.site-shell-profile-drawer__detail--full{grid-column:1/-1}
+.site-shell-profile-drawer__detail{min-width:0}.site-shell-profile-drawer__detail--full{grid-column:1/-1}
 .site-shell-profile-drawer__label{display:block;margin-bottom:6px;color:var(--muted,#aaa);font-size:10px;font-weight:700;letter-spacing:.11em}
 .site-shell-profile-drawer__value{font-size:14px;font-weight:600;overflow-wrap:anywhere}
-@media(max-width:760px){.site-shell-sidebar{top:0;width:min(280px,82vw);padding-top:18px}
-.site-shell-profile-drawer{top:var(--duss-header-height-mobile,58px);width:min(390px,100vw)}
+@media(max-width:760px){
+ .site-shell-sidebar{top:0;width:min(280px,82vw);padding-top:18px}
+ .site-shell-profile-drawer{top:var(--duss-header-height-mobile,58px);width:min(390px,100vw)}
 }
+
 /* Keep the page header in the same flow and isolate drawer motion to content. */
 :root{--duss-profile-drawer-width:390px}
 html body>header.topbar.topbar,
@@ -87,59 +88,60 @@ html body main{
  transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
 html body :is(main#home,.admin-main,.live-layout){width:auto!important}
-@media(min-width:761px){html body.sidebar-open.sidebar-open,html body.profile-drawer-open.profile-drawer-open{
+@media(min-width:761px){
+ html body.sidebar-open.sidebar-open,html body.profile-drawer-open.profile-drawer-open{
   padding-top:0!important;padding-left:0!important;padding-right:0!important;transition:none!important;
  }
-html body.sidebar-open.sidebar-open main{
+ html body.sidebar-open.sidebar-open main{
   margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
   margin-right:0!important;
  }
-html body.sidebar-open.sidebar-open>.category-bar.category-bar{
+ html body.sidebar-open.sidebar-open>.category-bar.category-bar{
   margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;margin-right:0!important;
  }
-html body.profile-drawer-open.profile-drawer-open main{
+ html body.profile-drawer-open.profile-drawer-open main{
   margin-right:var(--duss-profile-drawer-width,390px)!important;
  }
-html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
+ html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
   margin-right:var(--duss-profile-drawer-width,390px)!important;
  }
-/* Close-sync (2026-12-04): the page must finish with the drawer in BOTH
+ /* Close-sync (2026-12-04): the page must finish with the drawer in BOTH
     directions. Base = close (350ms, above); when EITHER drawer is open the
     page transitions at 700ms (open). Margins only — main width is auto in
     every state (see the Drawer System block at the end of this file), so
     width/max-width never change and need no transition. */
-html body.sidebar-open.sidebar-open main,
+ html body.sidebar-open.sidebar-open main,
  html body.profile-drawer-open.profile-drawer-open main{
   transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
  }
-html body.sidebar-open.sidebar-open>.category-bar.category-bar,
+ html body.sidebar-open.sidebar-open>.category-bar.category-bar,
  html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
   transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
  }
-html body.sidebar-open.sidebar-open.profile-drawer-open main{
+ html body.sidebar-open.sidebar-open.profile-drawer-open main{
   margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
   margin-right:var(--duss-profile-drawer-width,390px)!important;
  }
-html body.sidebar-open.sidebar-open.profile-drawer-open>.category-bar.category-bar{
+ html body.sidebar-open.sidebar-open.profile-drawer-open>.category-bar.category-bar{
   margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
   margin-right:var(--duss-profile-drawer-width,390px)!important;
  }
-html body.sidebar-open.sidebar-open main.main-area{margin-left:252px!important}
-html body.profile-page.sidebar-open.sidebar-open main.profile-shell{
+ html body.sidebar-open.sidebar-open main.main-area{margin-left:252px!important}
+ html body.profile-page.sidebar-open.sidebar-open main.profile-shell{
   --shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
   --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
   width:var(--shell-open-width)!important;max-width:760px!important;
   margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)))!important;
   margin-right:0!important;
  }
-html body.profile-page.profile-drawer-open.profile-drawer-open main.profile-shell{
+ html body.profile-page.profile-drawer-open.profile-drawer-open main.profile-shell{
   --shell-right-offset:var(--duss-profile-drawer-width,390px);
   --shell-open-width:min(760px,calc(100% - var(--shell-right-offset) - 32px));
   width:var(--shell-open-width)!important;max-width:760px!important;
   margin-left:max(0px,calc((100% - var(--shell-right-offset) - var(--shell-open-width))/2))!important;
   margin-right:var(--shell-right-offset)!important;
  }
-html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profile-shell{
+ html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profile-shell{
   --shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
   --shell-right-offset:var(--duss-profile-drawer-width,390px);
   --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - var(--shell-right-offset) - 32px));
@@ -154,6 +156,7 @@ html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profil
    everywhere, and her Windows has reduced-motion on, so the sidebar snapped
    in her Chrome. Animations now always run; do not re-add a transition:none
    gate here. */
+
 /* Quiet Halo dark theme shared by every route. Keep motion in the content area;
    the common header stays geometrically fixed while drawers expand. */
 html[data-theme="dark"] body{
@@ -164,6 +167,7 @@ html[data-theme="dark"] body{
   --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
 }
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
+
 /* One shared header treatment, including the standalone profile page header. */
 html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){
   background:#111216!important;color:#F3F0ED!important;
@@ -202,6 +206,7 @@ html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle) svg{
   width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;
 }
+
 /* DUCS resets controls to square corners. Keep profile photo controls circular. */
 html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle){
   border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;
@@ -209,6 +214,7 @@ html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-
 html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
   border-radius:50%!important;object-fit:cover!important;
 }
+
 /* The page drawers share the homepage's transparent, silver-glow navigation. */
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){
   background:#111216!important;border:0!important;box-shadow:none!important;
@@ -268,6 +274,7 @@ html[data-theme="dark"] body .site-shell-profile-drawer__logout:hover{
   background:transparent!important;color:#FFC0C5!important;
   text-shadow:0 0 7px rgba(238,242,255,.50),0 0 16px rgba(211,223,255,.26)!important;
 }
+
 /* Match Upload Studio's workspace surfaces to the site's neutral graphite palette. */
 html[data-theme="dark"] body.upload-studio-page{
   --ducs-upload-sidebar-bg:#111216;--ducs-upload-panel-strong-bg:#18191d;
@@ -301,6 +308,7 @@ html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.subhead,.fiel
   color:#A6A4A6!important;
 }
 html[data-theme="dark"] body.upload-studio-page .studio-shell{background:#111216!important}
+
 /* Quiet Halo's dark content surfaces across the administrative routes. */
 html[data-theme="dark"] body:is(.admin-gate-state,.admin-dashboard-state) .admin-main :is(.panel,.overview-card,.gate-panel,.metric-card,.admin-report){
   background:#17181d!important;color:#F3F0ED!important;
@@ -318,6 +326,7 @@ html[data-theme="dark"] body.live-users-page .live-panel{
   background:#141519!important;border-color:rgba(235,238,245,.10)!important;
   box-shadow:8px 8px 20px rgba(0,0,0,.24),-2px -2px 12px rgba(255,255,255,.018)!important;
 }
+
 /* Keep all route tabs text-only with a glowing underline and no hover backplate. */
 html[data-theme="dark"] body :is(.category-tabs,.dufn-tabs,.live-restrictions-tabs,.page-tabs,.type-switch,.device-switch){
   border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
@@ -339,6 +348,7 @@ html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-
   background:linear-gradient(90deg,transparent,#F0F1F5,transparent)!important;
   box-shadow:0 0 9px rgba(226,230,245,.42)!important;pointer-events:none!important;
 }
+
 /* Ice Glow category rail selected for the public library tabs. */
 html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active,
 html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
@@ -349,6 +359,7 @@ html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-cu
   background:linear-gradient(90deg,#d6e6ff,#fff,#a8caff)!important;
   box-shadow:0 0 9px rgba(212,229,255,.8),0 0 19px rgba(123,169,255,.47)!important;
 }
+
 /* Obsidian Command header search and credential fields. */
 html[data-theme="dark"] body .topbar .yt-search.yt-search{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
@@ -411,18 +422,24 @@ html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-aut
   box-shadow:none!important;
 }
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{color:#a7abb4!important;opacity:1!important}
-@media(max-width:760px){html[data-theme="dark"] body .topbar .yt-search.yt-search{
+@media(max-width:760px){
+  html[data-theme="dark"] body .topbar .yt-search.yt-search{
     flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;height:40px!important;
     margin:0!important;padding:2px 3px 2px 9px!important;gap:5px!important;
   }
-html[data-theme="dark"] body .topbar .yt-search.yt-search>button{
+  html[data-theme="dark"] body .topbar .yt-search.yt-search>button{
     flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;
   }
-html[data-theme="dark"] body .topbar .yt-search.yt-search>button span{display:none!important}
-html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+  html[data-theme="dark"] body .topbar .yt-search.yt-search>button span{display:none!important}
+  html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
     flex:1 1 0!important;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;border-radius:12px!important;
   }
 }
+
+
+
+
+
 /* Prevent header padding from widening the fixed-width homepage header past the viewport. */
 html[data-theme="dark"] body.home-page>header.topbar{
   box-sizing:border-box!important;width:100%!important;max-width:100%!important;
@@ -478,6 +495,7 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
 html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit span{
   display:none!important;
 }
+
 /* Quiet Halo keeps the two credentials on one horizontal row. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{
   display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
@@ -517,6 +535,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{
   color:#A6A4A6!important;opacity:1!important;
 }
+
 /* Compact account controls so the fixed profile toggle stays fully in view. */
 html[data-theme="dark"] body.home-page .topbar .account-controls{gap:20px!important}
 /* Text-only account actions use the same restrained silver glow as the tabs. */
@@ -540,36 +559,41 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:disabled{
   opacity:.55!important;cursor:wait!important;
 }
-@media(min-width:901px) and (max-width:1100px){html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+
+@media(min-width:901px) and (max-width:1100px){
+  html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
     flex-basis:260px!important;width:260px!important;max-width:260px!important;min-width:150px!important;
   }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:8px!important}
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:8px!important}
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
     flex-basis:104px!important;width:104px!important;min-width:86px!important;
   }
 }
-@media(min-width:761px) and (max-width:900px){html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+@media(min-width:761px) and (max-width:900px){
+  html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
     flex-basis:150px!important;width:150px!important;max-width:190px!important;min-width:118px!important;
   }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:5px!important}
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:5px!important}
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
     flex-basis:82px!important;width:82px!important;min-width:72px!important;padding-inline:3px!important;gap:5px!important;
   }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
   html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
     padding-inline:4px!important;font-size:12px!important;
   }
 }
-@media(max-width:760px){html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+@media(max-width:760px){
+  html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
     flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;
     height:44px!important;min-height:44px!important;margin:0!important;gap:7px!important;
   }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{display:none!important}
-html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{display:none!important}
+  html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
     flex:0 0 44px!important;inline-size:44px!important;width:44px!important;
     min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
   }
 }
+
 /* DRM GLOBAL SEARCH — canonical Quiet Halo component.
    Keep every site search on .global-search with .global-search-submit.
    Design: compact transparent field, thin silver underline, silver hover/focus glow,
@@ -626,9 +650,11 @@ html[data-theme="dark"] body .global-search.global-search.global-search>.global-
 html[data-theme="dark"] body .live-search.global-search{height:44px!important;margin:15px 16px 13px!important}
 html[data-theme="dark"] body .dumc-home-search.global-search{width:100%!important;height:44px!important}
 html[data-theme="dark"] body .dumc-toolbar>.global-search{flex:1 1 280px!important;min-width:220px!important;width:auto!important}
-@media(max-width:760px){html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
-html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
+@media(max-width:760px){
+  html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+  html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
 }
+
 /* Brand title glow follows the same restrained silver text glow as the navigation. */
 html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
   transition:text-shadow .18s ease,color .18s ease;
@@ -636,12 +662,15 @@ html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.p
 html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand):is(:hover,:focus-visible) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
+
+
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
 html[data-theme="dark"] body header.profile-topbar a.profile-brand>span{transition:text-shadow .18s ease,color .18s ease}
 html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span,
 html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
+
 /* A hidden header login form must stay hidden after sign-in. The Quiet Halo
    layout forces display:flex on this form, which otherwise overrides [hidden]
    (author display rules beat the browser's built-in [hidden] hiding). The
@@ -650,20 +679,28 @@ html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:fo
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
 /* ================= SECTION: Hidden-form fix ================= */
 #headerLoginForm[hidden]{display:none!important}
+
 /* Main title redesign override (2026-12-03): silver "DRM-" + rose-red gradient "Premium. </>", no glow in ANY state (incl. hover).
    Placed last in the shell with higher specificity than the dark-mode brand color rules (158-159) and the hover-glow rule (~641). */
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+/* Light mode: "DRM-" must be a DARK slate-silver so it reads on the pale header (white/silver is invisible there). "Premium. </>" keeps the rose-red gradient. */
+html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#787878,#444444 45%,#1c1c1c 78%,#585858)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+
 /* Reusable styled site name (text-only, no icon) — same design as the header title: silver DRM- + rose-red Premium. </>. Size inherits from context. */
 /* ================= SECTION: Shared site title (.drm-name) ================= */
 .drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+/* Light mode: dark slate DRM- so it reads on pale backgrounds. */
+html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(180deg,#787878,#444444 45%,#1c1c1c 78%,#585858)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 /* On the red promo panels the name must be solid white (gradient is unreadable on red). */
 #signupDialog .su-toggle-panel .drm-name{filter:none!important}
 #signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
 /* On the white success panel the DRM- must be dark slate in both themes. */
 #suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+
 /* Homepage section titles — the SAME colour system as the main site title
    (.drm-name): silver for the leading words, rose-red for the last word.
    app.js sectionTitleHTML() splits any heading this way, so every section
@@ -672,6 +709,8 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
 .drm-section-title{font-family:"Manrope",sans-serif!important;font-weight:800!important;font-size:15px!important;line-height:1.35;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-section-title .dst-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-section-title .dst-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+/* Light mode: dark slate leading words so they read on pale backgrounds. */
+html[data-theme="light"] .drm-section-title .dst-main{background-image:linear-gradient(180deg,#787878,#444444 45%,#1c1c1c 78%,#585858)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 /* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
 body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
 /* ================= SECTION: Home-section divider (Design 05 — Traveling Dot) ================= */
@@ -679,9 +718,8 @@ body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:
 /* diamond (dot) now travels from one end of the line to the other and back, forever. */
 .video-row.home-row .sec-glow-line{position:relative;height:1px;margin:8px 0 14px;background:linear-gradient(90deg,transparent,rgba(255,23,66,.55) 25%,rgba(255,23,66,.85) 50%,rgba(255,23,66,.55) 75%,transparent)}
 .video-row.home-row .sec-glow-line::after{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#ff1742;animation:secDotTravel 6s ease-in-out infinite alternate}
-@keyframes secDotTravel{from{left:5px}
-to{left:calc(100% - 5px)}
-}
+@keyframes secDotTravel{from{left:5px}to{left:calc(100% - 5px)}}
+
 /* ================= SECTION: Homepage section editing (owner pen icons) ================= */
 /* Small pen at the end of each section title — only ever inserted while the
    owner is in section-edit mode (app.js applySectionEditUI). */
@@ -689,6 +727,7 @@ to{left:calc(100% - 5px)}
 .sec-edit-pen:hover{background:#e50914;border-color:#e50914;color:#fff}
 .sec-add-btn{display:block;margin:20px auto 6px;padding:11px 26px;border:1.5px dashed #e50914;border-radius:999px;background:transparent;color:#ff6b6b;font-size:14px;font-weight:700;letter-spacing:.02em;cursor:pointer}
 .sec-add-btn:hover{background:rgba(229,9,20,.12);color:#ff8585}
+
 /* ================= SECTION: Section editor dialog (Patel-style card) ================= */
 /* Same dialog shape as the signup sliding card (rounded 30px, blurred
    backdrop, red pill buttons) but a dark card to match the site theme. */
@@ -727,11 +766,13 @@ to{left:calc(100% - 5px)}
 .sec-ghost:hover{border-color:#999;color:#fff}
 .sec-delete{margin-left:auto;background:transparent;color:#ff6b6b;font-size:12px;padding:11px 20px;border:1px solid #7a2b2b;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
 .sec-delete:hover{background:rgba(229,9,20,.14);border-color:#e50914;color:#ff8585}
+
 /* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
 /* ================= SECTION: Footer + theme pill position ================= */
 footer#about{padding-bottom:64px!important}
 /* Theme pill: bottom-left (2026-12-05; Maria's call: move it from the right side to the left side). NOTE: it was bottom-right because at bottom-left it covered the footer brand ("DRM–") on pages that still have a footer (movies.html); the homepage footer is deleted, so it is clear there. The live-only theme-mode.css base is already left:12px/bottom:9px — this rule only makes the left position explicit. */
 .drm-theme-switch{left:12px!important;right:auto!important}
+
 /* ================= SECTION: Sidebar social icons ================= */
 /* Shared social icons (2026-12-03): the same Patel-style icons as the signup
    dialog, now in the homepage/movies sidebar ("Follow Us"). Plain spans (no
@@ -756,6 +797,7 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 .drm-copy-toast .drm-copy-text{display:flex;flex-direction:column;line-height:1.25;text-align:left}
 .drm-copy-toast .drm-copy-title{color:#fff;font:700 13px 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.01em}
 .drm-copy-toast .drm-copy-addr{color:rgba(255,255,255,.65);font:500 11.5px 'Manrope','Hind Siliguri',sans-serif}
+
 /* ================= SECTION: Mini audio player (header) ================= */
 /* Mini audio player in the header (2026-12-04): compact horizontal player
    between the search box and the login form. Dark glass look, red accent.
@@ -776,9 +818,7 @@ html body .topbar .drm-audio-player.is-playing .dap-eq i{animation:dapEq .9s eas
 html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(2){animation-delay:.15s}
 html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(3){animation-delay:.3s}
 html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(4){animation-delay:.45s}
-@keyframes dapEq{0%,100%{transform:scaleY(.3)}
-50%{transform:scaleY(1)}
-}
+@keyframes dapEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 'Manrope','Hind Siliguri',sans-serif;color:var(--ink,#F3F0ED)}
 html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
 html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
@@ -832,13 +872,28 @@ html body .topbar .drm-audio-player .dap-rank-star span{position:absolute;inset:
 html body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] span{color:#fff}
 html body .topbar .drm-audio-player .dap-rank-star.is-current{border-color:#fff;box-shadow:0 0 0 2px rgba(255,23,66,.55)}
 html body .topbar .drm-audio-player .dap-rank-err{margin-top:8px;text-align:center;font:600 11px/1.4 'Manrope','Hind Siliguri',sans-serif;color:#ff8fa0}
+/* Light theme: panel + volume track stay readable. */
+html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-runnable-track{background:rgba(0,0,0,.22)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-track{background:rgba(0,0,0,.22)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist-panel{background:rgba(255,255,255,.98)!important;border-color:rgba(0,0,0,.14)!important;color:#1f1f1f!important;box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row:hover{background:rgba(0,0,0,.05)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-artist,html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-dur,html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-count{color:rgba(0,0,0,.55)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star{border-color:rgba(0,0,0,.3)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star svg{stroke:rgba(0,0,0,.6)!important}
+/* Light theme: darker glass + darker progress track so the player stays visible. */
+html[data-theme="light"] body .topbar .drm-audio-player{background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.14)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-progress{background:rgba(0,0,0,.18)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[data-theme="light"] body .topbar .drm-audio-player .dap-mute:hover{background:rgba(0,0,0,.08)!important}
 /* Mid widths: drop the volume controls first so search + login still fit. */
-@media(max-width:1240px){html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
+@media(max-width:1240px){
+ html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
 }
 /* Mobile (<=760px): play/pause + title only. */
-@media(max-width:760px){html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px}
-html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player .dap-progress,html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next{display:none!important}
+@media(max-width:760px){
+ html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px}
+ html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player .dap-progress,html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next{display:none!important}
 }
+
 /* ================= SECTION: Header auth-slot stability (desktop) ================= */
 /* Player position must not move with the login state (2026-12-04, Maria's call):
    before login the player sits in the middle (login form visible to its right);
@@ -856,24 +911,26 @@ html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player 
        at the far right in both states; its children are still [hidden]-toggled
        by app.js. Scoped to >1100px so the wrapped (<=1100px) and mobile
        (<=760px) layouts are untouched. */
-@media(min-width:1101px){html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden],
+@media(min-width:1101px){
+  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden],
   #headerLoginForm[hidden]{
     display:flex!important;
     visibility:hidden!important;
   }
-html body .topbar .account-controls{
+  html body .topbar .account-controls{
     position:absolute!important;
     right:48px!important;
     top:50%!important;
     transform:translateY(-50%)!important;
     z-index:2!important;
   }
-/* Profile icon at the very corner (2026-12-04; Maria's call: "একদম কর্ণার এর দিকে").
+  /* Profile icon at the very corner (2026-12-04; Maria's call: "একদম কর্ণার এর দিকে").
      The pill is the rightmost child (Upload "+" moves left of it) so the pill
      itself sits at the screen's right edge. */
-html body .topbar .account-controls #quickUploadButton{order:1!important}
-html body .topbar .account-controls #profileMenuToggle{order:2!important}
+  html body .topbar .account-controls #quickUploadButton{order:1!important}
+  html body .topbar .account-controls #profileMenuToggle{order:2!important}
 }
+
 /* Upload button tooltip — "Upload Now" on hover (plain black text).
    (2026-12-04; Maria's call: cancel the glow entirely, add a tooltip instead.)
    The hover glow copied from the search button is REMOVED. CSS-only ::after tooltip
@@ -903,6 +960,7 @@ html body .topbar .account-controls>#quickUploadButton:hover::after,
 html body .topbar .account-controls>#quickUploadButton:focus-visible::after{
   opacity:1!important;
 }
+
 /* Profile drawer squeeze — via main/category-bar margins, like the sidebar
    (2026-12-04). The body-padding-right push (commit 2f66999f) narrowed the
    whole body INCLUDING the header (an in-flow body child), so the header
@@ -913,6 +971,7 @@ html body .topbar .account-controls>#quickUploadButton:focus-visible::after{
    margins zeroed) is DELETED; do not restore it. The header needs NO
    width/margin compensation. Desktop (>=761px) only; mobile keeps its
    overlay (padding-right:0). */
+
 /* Profile drawer vs header (2026-12-04; Maria's call 21:27 +06) — the drawer must
    start BELOW the header (like the sidebar), and the header must not move or narrow
    when the drawer opens.
@@ -932,10 +991,12 @@ html body .topbar .account-controls>#quickUploadButton:focus-visible::after{
 html body .profile-drawer.profile-drawer{
   top:var(--duss-header-height-desktop,64px)!important;
 }
-@media(max-width:760px){html body .profile-drawer.profile-drawer{
+@media(max-width:760px){
+  html body .profile-drawer.profile-drawer{
     top:var(--duss-home-mobile-header-height,86px)!important;
   }
 }
+
 /* ============ DRAWER SYSTEM — clean rebuild (2026-12-04) ============
    Maria's call (22:31 +06): delete all the previous drawer styles and
    rebuild from scratch — there were contradictions. This block is now
