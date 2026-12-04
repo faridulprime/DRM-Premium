@@ -528,7 +528,7 @@ fetch("/api/audio-tracks",{credentials:"same-origin"})
  .then(function(data){
   var list=(data&&Array.isArray(data.tracks))?data.tracks:[];
   tracks=list.filter(function(t){return t&&typeof t.id==="string"&&typeof t.url==="string"&&t.url;});
-  if(!tracks.length)return;
+  if(!tracks.length){player.classList.add("is-unavailable");return;}
   return loadPref().then(function(p){
    pref=p;
    shouldPlay=pref.playing;
@@ -558,5 +558,5 @@ fetch("/api/audio-tracks",{credentials:"same-origin"})
    }
   });
  })
- .catch(function(){/* Player stays hidden; the page never breaks. */});
+ .catch(function(){player.classList.add("is-unavailable");/* Player stays hidden; the page never breaks. */});
 })();
