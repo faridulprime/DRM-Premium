@@ -162,6 +162,18 @@
         "INSERT OR IGNORE seed; re-running is safe.",
         "Already applied to production drmdatabase (2026-12-04). Songs are MP3 files under /audio/ in the repo, served by Cloudflare Pages — no R2."
       ]
+    },
+    {
+      "order": 16,
+      "file": "0014_audio_rank.sql",
+      "purpose": "Add optional rank (1/2/3, NULL = unranked) to audio_tracks for the owner star ranking; ranked songs play first in rank order, then unranked by sort_order.",
+      "depends_on": [
+        "0013_audio_player.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ... ADD COLUMN is not re-runnable once applied.",
+        "Already applied to production drmdatabase (2026-12-04). Rank uniqueness is enforced by POST /api/audio-tracks/rank, not by a DB constraint."
+      ]
     }
   ]
 }
