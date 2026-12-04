@@ -111,9 +111,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
   top:calc(100% + 8px);right:var(--dups-offset-0, 0);z-index:var(--dups-layer-header-status, 110);max-width:min(360px,80vw);
   white-space:normal;background:var(--ducs-shell-status-bg, #272727);border:1px solid var(--ducs-shell-status-border, #444);color:var(--ink);
 }
-.account-controls{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin:0}
+.account-controls{display:flex;align-items:center;gap:20px;flex:0 0 auto;margin:0}
 .pro-badge{color:var(--ink);font-size:12px;font-weight:700;letter-spacing:.06em;text-shadow:none;border:0}
-.nav-upload{color:var(--accent);text-decoration:none}
+.nav-upload{color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 /* Category chips form a separate fixed row beneath the header. */
 .category-bar{
   position:fixed;z-index:var(--dups-layer-category-bar, 90);top:var(--duss-header-height-desktop, 64px);left:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);height:var(--duss-category-bar-height-desktop, 52px);

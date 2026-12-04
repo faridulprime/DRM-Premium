@@ -537,7 +537,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 }
 
 /* Compact account controls so the fixed profile toggle stays fully in view. */
-html[data-theme="dark"] body.home-page .topbar .account-controls{gap:4px!important}
+html[data-theme="dark"] body.home-page .topbar .account-controls{gap:20px!important}
 /* Text-only account actions use the same restrained silver glow as the tabs. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
@@ -919,7 +919,7 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[dat
   }
   html body .topbar .account-controls{
     position:absolute!important;
-    right:0!important;
+    right:48px!important;
     top:50%!important;
     transform:translateY(-50%)!important;
     z-index:2!important;
