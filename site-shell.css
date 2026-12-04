@@ -1341,3 +1341,14 @@ html[data-theme="light"] body .video-card .card-media{
   border:0!important;
   box-shadow:none!important;
 }
+
+/* ================= SECTION: Light mode — card badge texts #141414 on #E8E8E8 (2026-12-05, Maria) ================= */
+/* Card badges (quality, rating, language, type) were white/gold text on a dark pill.
+   In light mode they are now #141414 text on a solid #E8E8E8 pill — no more white text on black.
+   Covers .card-tag (all four badges) and .rel-rating (related-card rating badge, same pattern). */
+html[data-theme="light"] body .card-tag,
+html[data-theme="light"] body .detail-related-card .rel-rating{
+  background:#E8E8E8!important;
+  background-color:#E8E8E8!important;
+  color:#141414!important;
+}
