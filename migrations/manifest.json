@@ -139,6 +139,17 @@
         "Additive and idempotent; no existing rows are changed.",
         "Apply to the production D1 database before deploying API code that writes release_date."
       ]
+    },
+    {
+      "order": 14,
+      "file": "0012_home_sections.sql",
+      "purpose": "Create home_sections (owner-managed homepage sections) with Latest Released + Top Rated seeds; add optional rating column to videos.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "INSERT OR IGNORE seeds; ALTER TABLE videos ADD COLUMN rating is not re-runnable once applied."
+      ]
     }
   ]
 }
