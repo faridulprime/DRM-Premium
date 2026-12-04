@@ -219,9 +219,11 @@ function categoryTabIcon(name){
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
  const names=[...new Set(categories.map(c=>c.name).filter(Boolean))];
- const all=[{name:"All",value:"all"},...names.map(name=>({name,value:name})),{name:"Movies",value:"__movies__"}];
+ const hasMovies=names.some(n=>String(n).toLowerCase()==="movies");
+ const all=[{name:"All",value:"all"},...names.map(name=>({name,value:name}))];
+ if(!hasMovies)all.push({name:"Movies",value:"__movies__"});
  const onMoviesPage=location.pathname.replace(/\/+$/,"")==="/movies";
- const activeValue=onMoviesPage?"__movies__":($("#categoryFilter")?.value||"all");
+ const activeValue=onMoviesPage?(hasMovies?"Movies":"__movies__"):($("#categoryFilter")?.value||"all");
  host.innerHTML=all.map(item=>{
   const active=activeValue===item.value,icon=categoryTabIcon(item.name);
   const label='<span class="tab-label">'+esc(item.name)+'</span>';
@@ -395,22 +397,24 @@ $("#suspensionCheckButton")?.addEventListener("click",checkAccountAccess);
 async function restoreAccount(){try{const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(access.restricted&&access.restriction?.type==="suspend"){showSuspensionScreen(access.restriction);return;}const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());setSignedIn(me.authenticated?me.user:null);}catch{setSignedIn(null);}}
 /* ================= SECTION: Register + header login (auth) ================= */
 async function requestRegistrationCode(){
- const button=$("#registerSendCode"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value;
+ const button=$("#registerSendCode"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value,repeatPassword=$("#registerPasswordRepeat").value;
  status.classList.remove("error");status.textContent="";$("#registerDeliveryHint").hidden=true;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="সঠিক ইমেইল ঠিকানা দিন।";status.classList.add("error");return;}
  if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("error");return;}
  if(password.length<8||password.length>200){status.textContent="Password কমপক্ষে ৮ এবং সর্বোচ্চ ২০০ অক্ষরের হতে হবে।";status.classList.add("error");return;}
+ if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("error");return;}
  button.disabled=true;button.textContent="Sending…";
- try{let data,ownerSetup=false;const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);if(authState?.configured===false){const ownerRes=await fetch("/api/auth/owner-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email})});const ownerData=await ownerRes.json().catch(()=>({}));if(ownerRes.ok){ownerSetup=true;data=ownerData;}}if(!ownerSetup){const res=await fetch("/api/auth/register-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password})});data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");}$("#registerForm").dataset.ownerSetup=ownerSetup?"true":"false";$("#registerForm .register-footnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"for <a href=\"https://t.me/TF_Faridul\" target=\"_blank\" rel=\"noopener\"><b>Admin Role</b></a> please contact our developer.";$("#registerOtpGroup").hidden=false;$("#registerVerify").hidden=false;$("#registerCode").required=true;status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");$("#registerDeliveryHint").hidden=false;$("#registerCode").focus();}
+ try{let data,ownerSetup=false;const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);if(authState?.configured===false){const ownerRes=await fetch("/api/auth/owner-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email})});const ownerData=await ownerRes.json().catch(()=>({}));if(ownerRes.ok){ownerSetup=true;data=ownerData;}}if(!ownerSetup){const res=await fetch("/api/auth/register-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password})});data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");}$("#registerForm").dataset.ownerSetup=ownerSetup?"true":"false";$("#registerForm .register-footnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";$("#registerOtpGroup").hidden=false;$("#registerVerify").hidden=false;$("#registerCode").required=true;status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");$("#registerDeliveryHint").hidden=false;$("#registerCode").focus();}
  catch(error){$("#registerDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("error");}
  finally{button.disabled=false;button.textContent="Resend code";}
 }
 async function submitRegistration(e){
- e.preventDefault();const button=$("#registerVerify"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value,code=$("#registerCode").value.trim();
+ e.preventDefault();const button=$("#registerVerify"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value,repeatPassword=$("#registerPasswordRepeat").value,code=$("#registerCode").value.trim();
  status.classList.remove("error");status.textContent="";
  if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("error");return;}
+ if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("error");return;}
  button.disabled=true;button.textContent="Verifying…";
- try{const ownerSetup=$("#registerForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify",res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");$("#registerDialog").close();$("#registerForm").reset();delete $("#registerForm").dataset.ownerSetup;$("#registerForm .register-footnote").innerHTML="for <a href=\"https://t.me/TF_Faridul\" target=\"_blank\" rel=\"noopener\"><b>Admin Role</b></a> please contact our developer.";$("#registerOtpGroup").hidden=true;$("#registerVerify").hidden=true;$("#registerCode").required=false;$("#registerSendCode").textContent="Send verification code";$("#headerLoginForm").reset();setSignedIn(me.user);$("#headerLoginStatus").textContent=ownerSetup?"Owner account created successfully.":"Account created successfully.";showProfileCompleteBar();}
+ try{const ownerSetup=$("#registerForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify",res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");$("#registerDialog").close();$("#registerForm").reset();delete $("#registerForm").dataset.ownerSetup;$("#registerForm .register-footnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";$("#registerOtpGroup").hidden=true;$("#registerVerify").hidden=true;$("#registerCode").required=false;$("#registerSendCode").textContent="Send verification code";$("#headerLoginForm").reset();setSignedIn(me.user);$("#headerLoginStatus").textContent=ownerSetup?"Owner account created successfully.":"Account created successfully.";showProfileCompleteBar();}
  catch(error){status.textContent=error.message;status.classList.add("error");}
  finally{button.disabled=false;button.textContent="Verify & create account";}
 }
@@ -525,6 +529,21 @@ async function init(){
  });
  $("#registerSendCode")?.addEventListener("click",requestRegistrationCode);
  $("#registerForm")?.addEventListener("submit",submitRegistration);
+/* Dialog footnote "Admin Role" is a span (same as /signup): open Telegram on click / Enter / Space. */
+document.addEventListener("click",e=>{if(e.target?.closest?.("#registerForm .su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.("#registerForm .su-footnote-link")){e.preventDefault();window.open("https://t.me/TF_Faridul","_blank","noopener");}});
+/* Dialog password eye toggles (same as /signup). */
+document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  const input=document.querySelector("#"+btn.dataset.target);
+  if(!input)return;
+  const show=input.type==="password";
+  input.type=show?"text":"password";
+  const icon=btn.querySelector("i");
+  if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+ });
+});
  $("#menuToggle")?.addEventListener("click",()=>{const sidebar=$("#ytSidebar"),mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?!sidebar?.classList.contains("mobile-open"):!document.body.classList.contains("sidebar-open"));});
  initSidebarSocial();
  $("#sidebarLogoutButton")?.addEventListener("click",async()=>{

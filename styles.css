@@ -322,3 +322,11 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 /* Register footnote link hover (2026-12-02): on hover the link turns blue instead of
    white (white on the light card is invisible); normal state stays red. */
 .register-footnote a:hover{color:#e50914!important;background-color:#fde8e8!important;text-decoration:none!important}
+/* Dialog footnote "Admin Role" is a span (not a link) — same pattern as /signup.
+   A link fades pale on hover on this site; only the span holds its colour. */
+.register-footnote .su-footnote-link{color:#e50914!important;text-decoration:none!important;cursor:pointer!important;padding:2px 8px!important;border-radius:999px!important}
+.register-footnote .su-footnote-link:hover{color:#16a34a!important;text-decoration:none!important}
+/* Dialog password fields: eye toggle (same as /signup). */
+.register-form .su-password-wrap{position:relative;width:100%}
+.register-form .su-password-wrap input{padding-right:44px!important}
+.register-form .su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
