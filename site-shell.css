@@ -85,9 +85,16 @@ html body>.category-bar.category-bar{
 }
 /* Category strip: NO separate background in either mode (2026-12-05; Maria's call). The All/Movies strip blends with the page background in dark and light — no band, no shadow. (Beats the theme-mode.css light rule background:#E8E8E8!important; specificity (0,2,2) > (0,2,1).) */
 html body .category-bar.category-bar{background:transparent!important;box-shadow:none!important;}
-/* Light mode: force the remaining white surfaces to #E8E8E8 (2026-12-05; Maria's call: "আমি যেটা বললাম সেটা ঠিকমত বাস্তবায়ন করো"). The theme-mode sweep only changed light-rule colors, but the strip, the card title areas and the sidebar were still white in light mode — so force them explicitly here (site-shell loads last, !important wins over variables and live-only files). background-image:none removes any gradient band on the strip; box-shadow:none removes its soft shadow. Dark mode untouched (scoped to light only). */
-html[data-theme="light"] body .category-bar,
-html[data-theme="light"] body .category-tabs,
+/* All/Movies strip: DELETE the extra background for BOTH modes (2026-12-05 02:27; Maria's call: "All / Movies যেখানে লেখা আছে সেখানে একটি ব্যাকগ্রাউন্ড দেখা যাচ্ছে এক্সট্রা। দুই মোড-এর জন্যই এটা ডিলিট করে দাও।"). The strip still showed a pale gradient band with a shadow even after the transparent rule and the #E8E8E8 force — so delete it outright, both modes, max specificity: the nav (doubled class), the tabs container (class + its #categoryTabs ID, which beats any class rule), background + background-color + background-image all transparent/none, box-shadow none. The 1px border-bottom divider is kept (she asked about the background only). */
+html body .category-bar.category-bar,
+html body .category-bar .category-tabs,
+html body #categoryTabs{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+/* Light mode: force the remaining white surfaces to #E8E8E8 (2026-12-05; Maria's call: "আমি যেটা বললাম সেটা ঠিকমত বাস্তবায়ন করো"). The theme-mode sweep only changed light-rule colors, but the card title areas and the sidebar were still white in light mode — so force them explicitly here (site-shell loads last, !important wins over variables and live-only files). The strip is NOT in this rule (it is deleted outright by the rule above, both modes). Dark mode untouched (scoped to light only). */
 html[data-theme="light"] body .yt-sidebar,
 html[data-theme="light"] body .video-card,
 html[data-theme="light"] body .card-copy{
