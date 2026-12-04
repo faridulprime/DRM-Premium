@@ -718,13 +718,12 @@ html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(18
 html[data-theme="light"] .drm-section-title .dst-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 /* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
 body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
-/* ================= SECTION: Home-section glow divider (Design 05 — Center Orb) ================= */
-/* Maria picked Design 05 (2026-12-04): a thin full-width line under each home-section title, */
-/* glowing high-low forever, with a pulsing red diamond at its exact centre. */
-.video-row.home-row .sec-glow-line{position:relative;height:1px;margin:8px 0 14px;background:linear-gradient(90deg,transparent,rgba(255,23,66,.55) 25%,rgba(255,23,66,.85) 50%,rgba(255,23,66,.55) 75%,transparent);box-shadow:0 0 8px 1px rgba(255,23,66,.45);animation:secGlowPulse 2.6s ease-in-out infinite}
-.video-row.home-row .sec-glow-line::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#ff1742;box-shadow:0 0 14px 4px rgba(255,23,66,.9),0 0 30px 10px rgba(255,23,66,.45);animation:secOrbPulse 2.6s ease-in-out infinite}
-@keyframes secGlowPulse{0%,100%{opacity:.5;box-shadow:0 0 6px 1px rgba(255,23,66,.35)}50%{opacity:1;box-shadow:0 0 14px 3px rgba(255,23,66,.75)}}
-@keyframes secOrbPulse{0%,100%{transform:translate(-50%,-50%) rotate(45deg) scale(.8);opacity:.65}50%{transform:translate(-50%,-50%) rotate(45deg) scale(1.3);opacity:1}}
+/* ================= SECTION: Home-section divider (Design 05 — Traveling Dot) ================= */
+/* Maria refined Design 05 (2026-12-04): exactly the gallery example, but NO glow — the red */
+/* diamond (dot) now travels from one end of the line to the other and back, forever. */
+.video-row.home-row .sec-glow-line{position:relative;height:1px;margin:8px 0 14px;background:linear-gradient(90deg,transparent,rgba(255,23,66,.55) 25%,rgba(255,23,66,.85) 50%,rgba(255,23,66,.55) 75%,transparent)}
+.video-row.home-row .sec-glow-line::after{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#ff1742;animation:secDotTravel 6s ease-in-out infinite alternate}
+@keyframes secDotTravel{from{left:5px}to{left:calc(100% - 5px)}}
 
 /* ================= SECTION: Homepage section editing (owner pen icons) ================= */
 /* Small pen at the end of each section title — only ever inserted while the
