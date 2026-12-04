@@ -218,12 +218,11 @@ function categoryTabIcon(name){
 /* ================= SECTION: Tabs + render ================= */
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
- const names=[...new Set(categories.map(c=>c.name).filter(Boolean))];
- const hasMovies=names.some(n=>String(n).toLowerCase()==="movies");
- const all=[{name:"All",value:"all"},...names.map(name=>({name,value:name}))];
- if(!hasMovies)all.push({name:"Movies",value:"__movies__"});
+ const hiddenTabs=["Featured","Education","Entertainment"];
+ const names=[...new Set(categories.map(c=>c.name).filter(Boolean))].filter(n=>!hiddenTabs.includes(n)&&String(n).toLowerCase()!=="movies");
+ const all=[{name:"All",value:"all"},...names.map(name=>({name,value:name})),{name:"Movies",value:"__movies__"}];
  const onMoviesPage=location.pathname.replace(/\/+$/,"")==="/movies";
- const activeValue=onMoviesPage?(hasMovies?"Movies":"__movies__"):($("#categoryFilter")?.value||"all");
+ const activeValue=onMoviesPage?"__movies__":($("#categoryFilter")?.value||"all");
  host.innerHTML=all.map(item=>{
   const active=activeValue===item.value,icon=categoryTabIcon(item.name);
   const label='<span class="tab-label">'+esc(item.name)+'</span>';
