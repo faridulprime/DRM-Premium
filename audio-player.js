@@ -37,7 +37,7 @@ if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!nextBtn||!m
 
 var tracks=[],currentIndex=0,pref={playing:true,position:0,volume:0.8,track_id:null};
 var failedIds={},bc=null,firstInteractArmed=false,firstInteractHandler=null,silentPause=false;
-var shouldPlay=true,restorePosition=0;
+var shouldPlay=true,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 
@@ -104,9 +104,19 @@ function setTrack(index,autoplay){
  if(!t)return;
  setTitle(t);
  restorePosition=0;
- if(audio.getAttribute("src")!==t.url){audio.src=t.url;audio.load();}
- else{audio.currentTime=0;}
- if(autoplay){attemptPlay();}
+ if(audio.getAttribute("src")!==t.url){
+  // New track: do NOT call attemptPlay() synchronously — play() races the
+  // just-reset element (no data yet) and the track loads paused instead of
+  // playing. Record the intent and start playback from loadedmetadata once
+  // the new track's data is present.
+  playAfterLoad=!!autoplay;
+  audio.src=t.url;
+  audio.load();
+  if(audio.readyState>=1){playAfterLoad=false;attemptPlay();}
+ }else{
+  audio.currentTime=0;
+  if(autoplay)attemptPlay();
+ }
  savePref("state");
  broadcast("track");
  markPlayingRow();
@@ -162,7 +172,7 @@ function armFirstInteraction(){
 }
 function togglePlay(){
  if(audio.paused){shouldPlay=true;attemptPlay();}
- else{shouldPlay=false;audio.pause();}
+ else{shouldPlay=false;playAfterLoad=false;audio.pause();}
 }
 function seekToRatio(ratio){
  var d=audio.duration;
@@ -219,6 +229,10 @@ function openPlaylist(){
  renderPlaylist();
  if(panel.getAnimations)panel.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});
  panel.hidden=false;
+ // Force a reflow so the panel is laid out in its base state before the
+ // animation starts — otherwise the first keyframe can be skipped and the
+ // panel appears to snap open with no visible motion.
+ void panel.offsetHeight;
  if(window.DRMAnim&&DRMAnim.popOpen){DRMAnim.popOpen(panel);}
  else if(panel.animate){panel.animate([{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});}
 }
@@ -227,6 +241,10 @@ function closePlaylist(){
  panelOpen=false;
  if(playlistBtn)playlistBtn.setAttribute("aria-expanded","false");
  closeRankMenu();
+ // Cancel any running open animation first so the close starts cleanly from
+ // the panel's base state (a mid-open close would otherwise fight it).
+ // panel.hidden=true is set ONLY inside done() (popClose onfinish).
+ if(panel.getAnimations)panel.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});
  var done=function(){panel.hidden=true;if(panel.getAnimations)panel.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});};
  if(window.DRMAnim&&DRMAnim.popClose){DRMAnim.popClose(panel,done);}
  else if(panel.animate){var a=panel.animate([{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],{duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});a.onfinish=done;}
@@ -369,7 +387,7 @@ progressEl.addEventListener("keydown",function(ev){
  savePref("position");
 });
 
-audio.addEventListener("play",function(){shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");disarmFirstInteraction();});
+audio.addEventListener("play",function(){playAfterLoad=false;shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");disarmFirstInteraction();});
 audio.addEventListener("pause",function(){
  setPlayingUI(false);
  if(!silentPause)savePref("state");
@@ -392,7 +410,7 @@ audio.addEventListener("loadedmetadata",function(){
  }
  restorePosition=0;
  setProgressUI();
- if(shouldPlay)attemptPlay();
+ if(playAfterLoad||shouldPlay){playAfterLoad=false;attemptPlay();}
 });
 audio.addEventListener("error",function(){
  // A track URL failed (bad link, offline host): try the next track once each.
@@ -415,6 +433,9 @@ if("BroadcastChannel" in window){
    if(d.type==="playing"){
     // Another tab started playing: yield (pause silently so the shared
     // stored preference still says "playing" — yielding is not a user pause).
+    // Also cancel any pending autoplay so a track still loading here does
+    // not start playing while the other tab owns playback.
+    playAfterLoad=false;
     if(!audio.paused){silentPause=true;audio.pause();}
     if(d.trackId&&d.trackId!==currentTrackId())setTrackById(d.trackId,false);
     setPlayingUI(false);

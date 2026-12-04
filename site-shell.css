@@ -808,7 +808,7 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
    between the search box and the login form. Dark glass look, red accent.
    Hidden until audio-player.js loads tracks and adds .is-ready. The equalizer
    bars animate only while .is-playing; mobile collapses to play/pause + title. */
-html body .topbar .drm-audio-player{position:relative;display:none!important;align-items:center;gap:6px;flex:1 1 440px;max-width:520px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
+html body .topbar .drm-audio-player{position:relative;display:none!important;align-items:center;gap:6px;flex:1 1 440px;max-width:560px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
 html body .topbar .drm-audio-player.is-ready{display:flex!important}
 html body .topbar .drm-audio-player .dap-play{flex:0 0 auto;display:grid!important;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:#e50914;color:#fff;cursor:pointer}
 html body .topbar .drm-audio-player .dap-play:hover{background:#ff1742}
@@ -824,7 +824,7 @@ html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(2){animation-
 html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(3){animation-delay:.3s}
 html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(4){animation-delay:.45s}
 @keyframes dapEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12px/1.2 'Manrope','Hind Siliguri',sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 'Manrope','Hind Siliguri',sans-serif;color:var(--ink,#F3F0ED)}
 html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
 html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
 html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
