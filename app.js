@@ -518,7 +518,6 @@ async function init(){
  document.addEventListener("pointerdown",e=>{const panel=$("#profileDrawer"),toggle=$("#profileMenuToggle");if(panel?.classList.contains("is-open")&&!panel.contains(e.target)&&!toggle?.contains(e.target))closeProfileDrawer();},true);
 
  $("#headerLoginForm").addEventListener("submit",submitHeaderLogin);
- $("#createAccountButton")?.addEventListener("click",()=>{window.location.assign("/signup");});
  $("#registerClose")?.addEventListener("click",()=>$("#registerDialog").close());
  $("#registerDialog")?.addEventListener("click",e=>{if(e.target===$("#registerDialog"))$("#registerDialog").close();});
  $("#registerDialog")?.addEventListener("keydown",e=>{

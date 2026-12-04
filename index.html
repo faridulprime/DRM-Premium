@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>(function(){try{var mode=localStorage.getItem("drm-theme-mode");document.documentElement.dataset.theme=(mode==="light"||mode==="dark")?mode:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
-<link rel="stylesheet" href="styles.css?v=ducs-home-21">
+<link rel="stylesheet" href="styles.css?v=ducs-home-22">
 <link rel="stylesheet" href="theme.css?v=ducs-shell-30">
 <link rel="stylesheet" href="/assets/dufs/folder-system.css?v=dufs-04">
 <link rel="stylesheet" href="/assets/dufs/home.css?v=dufs-29">
@@ -40,7 +40,7 @@
     <label class="header-field yt-auth-field"><span class="sr-only">Email</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3-5 7-5s6.3 1.6 7 5"/></svg><input id="headerEmail" name="email" type="email" placeholder="Email" autocomplete="username" required></label>
     <label class="header-field yt-auth-field"><span class="sr-only">Password</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="headerPassword" name="password" type="password" placeholder="Password" autocomplete="current-password" required></label>
     <button class="yt-login-action" id="headerLoginButton" type="submit">Login</button>
-    <button class="yt-create-button" id="createAccountButton" type="button">Create account</button>
+    <a class="yt-create-button" id="createAccountButton" href="/signup">Create account</a>
     <span id="headerLoginStatus" class="header-login-status" role="status" aria-live="polite"></span>
   </form>
   <div class="account-controls"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="প্রোফাইল মেনু খুলুন" aria-expanded="false" aria-controls="profileDrawer" hidden><img id="headerProfileAvatar" alt="" hidden><span id="headerProfileInitial">U</span></button><a id="quickUploadButton" class="nav-upload" href="/upload-studio.html" hidden aria-label="আপলোড">＋</a></div>
@@ -178,7 +178,7 @@
 </section>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="app.js?v=dufs-19"></script>
+<script src="app.js?v=dufs-20"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
 <script src="/assets/dufs/home.js?v=dufs-19"></script>
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>
