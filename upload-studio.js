@@ -13,7 +13,7 @@ function setStudioMenu(open){
  document.body.classList.remove("sidebar-open","drawer-open");
  if(studioSidebarBackdrop){studioSidebarBackdrop.classList.remove("is-closing");if(isOpen&&mobile)studioSidebarBackdrop.hidden=false;}
  if(isOpen){if(mobile){studioSidebar.classList.add("mobile-open");document.body.classList.add("drawer-open");}else document.body.classList.add("sidebar-open");}
- else if(studioSidebarBackdrop&&!studioSidebarBackdrop.hidden){studioSidebarBackdrop.classList.add("is-closing");studioMenuCloseTimer=setTimeout(()=>{studioSidebarBackdrop.hidden=true;studioSidebarBackdrop.classList.remove("is-closing");},720);}
+ else if(studioSidebarBackdrop&&!studioSidebarBackdrop.hidden){studioSidebarBackdrop.classList.add("is-closing");studioMenuCloseTimer=setTimeout(()=>{studioSidebarBackdrop.hidden=true;studioSidebarBackdrop.classList.remove("is-closing");},370);}
  studioMenuToggle.setAttribute("aria-expanded",String(isOpen));
  studioMenuToggle.setAttribute("aria-label",isOpen?"মেনু বন্ধ করুন":"মেনু খুলুন");
 }
@@ -77,7 +77,7 @@ function releaseDateParts(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(state.relea
 function fillReleaseDays(y,m,keepDay){const max=daysInReleaseMonth(y,m),daySel=$("#releaseDay");const prev=keepDay??Number(daySel.value||0),day=Math.min(Math.max(1,prev||1),max);let opts="";for(let d=1;d<=max;d++)opts+='<option value="'+d+'"'+(d===day?" selected":"")+'>'+d+'</option>';daySel.innerHTML=opts;}
 function fillReleasePicker(){const now=new Date(),currentYear=now.getFullYear(),parts=releaseDateParts();const selM=parts?parts.m:now.getMonth()+1,selY=parts?parts.y:currentYear;$("#releaseMonth").innerHTML=RELEASE_MONTHS.map((name,i)=>'<option value="'+(i+1)+'"'+(i+1===selM?" selected":"")+'>'+name+'</option>').join("");let years="";for(let y=currentYear+1;y>=1888;y--)years+='<option value="'+y+'"'+(y===selY?" selected":"")+'>'+y+'</option>';$("#releaseYear").innerHTML=years;fillReleaseDays(selY,selM,parts?parts.d:now.getDate());}
 function readReleasePicker(){const y=Number($("#releaseYear").value),m=Number($("#releaseMonth").value),d=Number($("#releaseDay").value);if(!y||!m||!d)return;state.releaseDate=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");$("#releaseDateValue").value=state.releaseDate;$("#releaseDateButton").textContent=formatReleaseDate(state.releaseDate);updatePreview();}
-function setReleaseDateOpen(open){const picker=$("#releaseDatePicker"),button=$("#releaseDateButton");picker.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open)fillReleasePicker();}
+function setReleaseDateOpen(open){const picker=$("#releaseDatePicker"),button=$("#releaseDateButton");button.setAttribute("aria-expanded",String(open));if(open){picker.hidden=false;if(window.DRMAnim)window.DRMAnim.popOpen(picker);fillReleasePicker();}else if(!picker.hidden){if(window.DRMAnim)window.DRMAnim.popClose(picker,()=>{picker.hidden=true;});else picker.hidden=true;}}
 function clearReleaseDate(){state.releaseDate="";$("#releaseDateValue").value="";$("#releaseDateButton").textContent="Select release date";setReleaseDateOpen(false);updatePreview();}
 /* ================= SECTION: Markdown + YouTube ================= */
 function safeMarkdown(src){let s=esc(src);s=s.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/\n- (.*)/g,"<br>• $1").replace(/\n/g,"<br>");return s;}

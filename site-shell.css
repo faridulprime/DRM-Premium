@@ -12,9 +12,11 @@
  width:var(--duss-sidebar-width,240px);padding:8px 12px 24px;box-sizing:border-box;
  overflow-y:auto;background:var(--paper,#0f1014);border-right:1px solid rgba(255,255,255,.06);
  transform:translateX(-105%);visibility:hidden;pointer-events:none;
- transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 700ms;
+ /* Patel motion: the transition lives on the BASE so BOTH open and close animate.
+    Close = 350ms ease-in (this rule); open = 700ms expo-out (the .site-shell-menu-open rule below). */
+ transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
 }
-body.site-shell-menu-open .site-shell-sidebar{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1)}
+body.site-shell-menu-open .site-shell-sidebar{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s}
 .site-shell-backdrop{position:fixed;z-index:94;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity 700ms ease}
 body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
 .site-shell-sidebar .side-link{display:flex;align-items:center;gap:16px;min-height:42px;padding:0 12px;color:var(--ink,#f5f5f5);text-decoration:none;border-radius:10px}
@@ -24,9 +26,33 @@ body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
  position:fixed;z-index:181;top:var(--duss-header-height-desktop,64px);right:0;bottom:0;width:min(390px,100vw);
  padding:25px;box-sizing:border-box;overflow-y:auto;background:var(--paper,#0f1014);color:var(--ink,#f5f5f5);
  border-left:1px solid rgba(255,255,255,.08);transform:translateX(110%);visibility:hidden;pointer-events:none;
- transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 700ms;
+ /* Patel motion: transition on the BASE so the close animates too (350ms ease-in);
+    the .is-open rule below uses the 700ms expo-out for opening. */
+ transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
 }
-.site-shell-profile-drawer.is-open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1)}
+.site-shell-profile-drawer.is-open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s}
+
+/* ================= SECTION: Shared Patel motion component (.drm-motion-*) ================= */
+/* One motion language for every menu/drawer/dialog, copied from the /signup "Patel
+   window": open = 700ms expo-out, close = 350ms ease-in. The WAAPI helper
+   (window.DRMAnim in site-shell.js) drives dialogs/popups with these exact values;
+   side drawers use the same values via CSS transitions (base = close, open class =
+   open), so both expand and collapse animate. Do NOT put a transition only on an
+   open class — the base must carry the close transition, or the close snaps shut.
+   Reduced-motion users get no animation (see the prefers-reduced-motion block). */
+:root{
+ --drm-motion-ease-open:cubic-bezier(.16,1,.3,1);
+ --drm-motion-ease-close:cubic-bezier(.4,0,1,1);
+ --drm-motion-dur-open:700ms;
+ --drm-motion-dur-close:350ms;
+}
+/* Popups / panels / dropdowns (vertical pop). The WAAPI helper animates these; this
+   class marks an element as Patel-motion so it is easy to find and reuse. */
+.drm-motion-pop{will-change:transform,opacity}
+/* Side drawers (horizontal slide). Apply to a drawer whose open state is a class on
+   itself or on <body>; the base carries the 350ms close, the open state the 700ms open. */
+.drm-drawer{transition:transform var(--drm-motion-dur-close) var(--drm-motion-ease-close),opacity var(--drm-motion-dur-close) var(--drm-motion-ease-close),visibility 0s linear var(--drm-motion-dur-close)}
+.drm-drawer.is-open,body.sidebar-open .drm-drawer,body.profile-drawer-open .drm-drawer,.drm-drawer.mobile-open{transition:transform var(--drm-motion-dur-open) var(--drm-motion-ease-open),opacity var(--drm-motion-dur-open) var(--drm-motion-ease-open),visibility 0s linear 0s}
 .site-shell-profile-drawer__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px;color:var(--muted,#aaa);font-size:11px;font-weight:700;letter-spacing:.12em}
 .site-shell-profile-drawer__close{border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
 .site-shell-profile-drawer__identity{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;margin-bottom:28px}

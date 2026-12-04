@@ -123,7 +123,7 @@ function openAdminMenu(open){
   if(isOpen)backdrop.hidden=false;
   else if(!backdrop.hidden){
    backdrop.classList.add("is-closing");
-   adminMenuCloseTimer=setTimeout(()=>{backdrop.hidden=true;backdrop.classList.remove("is-closing");},720);
+   adminMenuCloseTimer=setTimeout(()=>{backdrop.hidden=true;backdrop.classList.remove("is-closing");},370);
   }
  }
 }

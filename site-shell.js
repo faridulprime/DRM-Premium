@@ -6,6 +6,65 @@
   const header = () => q("header");
   const menuIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg>';
 
+  /* ================= Shared Patel open/close motion (2026-12-04) ================= */
+  /* One motion language for every menu/drawer/dialog on the site, copied from the
+     /signup "Patel window" (signup.js openSignup/closeSignup): open = 700ms expo-out
+     (fade + rise + scale), close = 350ms ease-in (fade + sink + scale). Side drawers
+     slide horizontally instead of rising, with the same durations/easings. Dialogs
+     and popups call popOpen/popClose (or dialogOpen/dialogClose); side drawers call
+     drawerOpen/drawerClose. Reduced-motion users get no animation (instant). */
+  const DRMAnim = {
+    EASE_OPEN: "cubic-bezier(.16,1,.3,1)",
+    EASE_CLOSE: "cubic-bezier(.4,0,1,1)",
+    DUR_OPEN: 700,
+    DUR_CLOSE: 350,
+    reduced(){ try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(_){ return false; } },
+    popOpen(el){
+      if(!el||!el.animate||this.reduced())return null;
+      return el.animate(
+        [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
+        {duration:700,easing:this.EASE_OPEN,fill:"both"}
+      );
+    },
+    popClose(el,done){
+      if(!el||!el.animate||this.reduced()){ if(done)done(); return null; }
+      const a=el.animate(
+        [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
+        {duration:350,easing:this.EASE_CLOSE,fill:"forwards"}
+      );
+      a.onfinish=()=>{ if(done)done(); };
+      return a;
+    },
+    drawerOpen(el,side){
+      if(!el||!el.animate||this.reduced())return null;
+      const from=side==="left"?"translateX(-24px)":"translateX(24px)";
+      return el.animate(
+        [{opacity:0,transform:from+" scale(.98)"},{opacity:1,transform:"translateX(0) scale(1)"}],
+        {duration:700,easing:this.EASE_OPEN,fill:"both"}
+      );
+    },
+    drawerClose(el,side,done){
+      if(!el||!el.animate||this.reduced()){ if(done)done(); return null; }
+      const to=side==="left"?"translateX(-14px)":"translateX(14px)";
+      const a=el.animate(
+        [{opacity:1,transform:"translateX(0) scale(1)"},{opacity:0,transform:to+" scale(.985)"}],
+        {duration:350,easing:this.EASE_CLOSE,fill:"forwards"}
+      );
+      a.onfinish=()=>{ if(done)done(); };
+      return a;
+    },
+    dialogOpen(dialog){
+      if(!dialog||dialog.open)return;
+      dialog.showModal();
+      this.popOpen(dialog);
+    },
+    dialogClose(dialog,done){
+      if(!dialog||!dialog.open){ if(done)done(); return; }
+      this.popClose(dialog,()=>{ if(dialog.open)dialog.close(); if(done)done(); });
+    }
+  };
+  window.DRMAnim = DRMAnim;
+
   function ensureSidebar() {
     if (q(".yt-sidebar")) return;
     const host = header();

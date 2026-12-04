@@ -16,7 +16,7 @@ function setLiveMenu(open){
   else document.body.classList.add("sidebar-open");
  }else if(liveSidebarBackdrop&&!liveSidebarBackdrop.hidden){
   liveSidebarBackdrop.classList.add("is-closing");
-  liveMenuCloseTimer=setTimeout(()=>{liveSidebarBackdrop.hidden=true;liveSidebarBackdrop.classList.remove("is-closing");},720);
+  liveMenuCloseTimer=setTimeout(()=>{liveSidebarBackdrop.hidden=true;liveSidebarBackdrop.classList.remove("is-closing");},370);
  }
  liveMenuToggle.setAttribute("aria-expanded",String(isOpen));
  liveMenuToggle.setAttribute("aria-label",isOpen?"মেনু বন্ধ করুন":"মেনু খুলুন");
