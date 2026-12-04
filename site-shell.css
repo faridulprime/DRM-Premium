@@ -1327,3 +1327,17 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
   opacity:1!important;
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
 }
+
+/* ================= SECTION: Light mode — movie cards have NO background (2026-12-05, Maria) ================= */
+/* Card background REMOVED in light mode: the title sits directly on the page #E8E8E8.
+   This overrides styles.css .video-card{background:var(--ducs-home-card-bg,#fffdfa)} (white fallback)
+   and any live-only card rule, so the card can never show a separate background. #E8E8E8 is final. */
+html[data-theme="light"] body .video-card,
+html[data-theme="light"] body .video-card .card-copy,
+html[data-theme="light"] body .video-card .card-media{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
