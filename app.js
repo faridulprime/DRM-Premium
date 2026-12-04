@@ -59,7 +59,7 @@ async function fetchHomeSections(force=false){
 }
 function sortSectionItems(pool,sec){
  const dir=sec.sort_dir==="asc"?1:-1,arr=[...pool];
- if(sec.sort_by==="rating")return arr.sort((a,b)=>dir*((Number(b.rating)||0)-(Number(a.rating)||0)));
+ if(sec.sort_by==="rating")return arr.sort((a,b)=>dir*((Number(a.rating)||0)-(Number(b.rating)||0)));
  if(sec.sort_by==="title")return arr.sort((a,b)=>dir*String(a.title||"").localeCompare(String(b.title||"")));
  return arr.sort((a,b)=>{
   const da=String(a.release_date||""),db=String(b.release_date||"");
