@@ -680,6 +680,66 @@ html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(18
 /* On the white success panel the DRM- must be dark slate in both themes. */
 #suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 
+/* Homepage section titles — the SAME colour system as the main site title
+   (.drm-name): silver for the leading words, rose-red for the last word.
+   app.js sectionTitleHTML() splits any heading this way, so every section
+   title — including ones Maria creates later — gets these colours automatically. */
+/* ================= SECTION: Homepage section titles (.drm-section-title) ================= */
+.drm-section-title{font-family:"Manrope",sans-serif!important;font-weight:800!important;font-size:15px!important;line-height:1.35;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
+.drm-section-title .dst-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+.drm-section-title .dst-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+/* Light mode: dark slate leading words so they read on pale backgrounds. */
+html[data-theme="light"] .drm-section-title .dst-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+/* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
+body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* ================= SECTION: Homepage section editing (owner pen icons) ================= */
+/* Small pen at the end of each section title — only ever inserted while the
+   owner is in section-edit mode (app.js applySectionEditUI). */
+.sec-edit-pen{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;padding:0;border:1px solid #444;border-radius:50%;background:#272727;color:#f1f1f1;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.sec-edit-pen:hover{background:#e50914;border-color:#e50914;color:#fff}
+.sec-add-btn{display:block;margin:20px auto 6px;padding:11px 26px;border:1.5px dashed #e50914;border-radius:999px;background:transparent;color:#ff6b6b;font-size:14px;font-weight:700;letter-spacing:.02em;cursor:pointer}
+.sec-add-btn:hover{background:rgba(229,9,20,.12);color:#ff8585}
+
+/* ================= SECTION: Section editor dialog (Patel-style card) ================= */
+/* Same dialog shape as the signup sliding card (rounded 30px, blurred
+   backdrop, red pill buttons) but a dark card to match the site theme. */
+.sec-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
+.sec-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.sec-dialog-card{position:relative;background:#181818;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:'Montserrat','Hind Siliguri',sans-serif}
+.sec-dialog-card h2{font-size:22px;margin:0 0 4px;color:#fff}
+.sec-dialog-card .sec-sub{font-size:13px;color:#9aa7b8;margin:0 0 16px}
+.sec-close{position:absolute;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#aaa;font-size:22px;line-height:1;cursor:pointer}
+.sec-close:hover{color:#fff}
+.sec-field{display:block;margin:14px 0 4px;font-size:13px;font-weight:700;color:#ddd}
+.sec-field .sec-optional{font-weight:400;color:#888}
+.sec-dialog-card input[type=text],.sec-dialog-card input[type=number],.sec-dialog-card select{width:100%;box-sizing:border-box;padding:10px 15px;font-size:14px;border:1px solid #444;border-radius:8px;background:#0f0f0f;color:#eee;outline:none}
+.sec-dialog-card input:focus,.sec-dialog-card select:focus{border-color:#e50914}
+.sec-title-preview{margin:12px 0 4px;padding:12px 16px;border:1px dashed #444;border-radius:12px;background:#0f0f0f}
+.sec-title-preview .sec-preview-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:6px}
+.sec-sort-hint{font-size:12px;color:#888;margin:4px 0 0}
+.sec-cat-list{display:grid;gap:6px;margin:10px 0 4px;padding:10px 12px;border:1px solid #333;border-radius:12px;background:#0f0f0f;max-height:180px;overflow:auto}
+.sec-cat-list label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:14px;color:#ddd;cursor:pointer}
+.sec-cat-list label:hover{background:#1e1e1e}
+.sec-cat-list label.sec-cat-all{font-weight:700;color:#fff;border-bottom:1px solid #2a2a2a}
+.sec-cat-list input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#e50914;cursor:pointer}
+.sec-row{display:flex;gap:12px;align-items:flex-end}
+.sec-row .sec-col{flex:1}
+.sec-order-row{display:flex;gap:8px;margin-top:6px}
+.sec-order-row button{flex:1;padding:9px 10px;border:1px solid #444;border-radius:999px;background:#222;color:#ddd;font-size:13px;font-weight:600;cursor:pointer}
+.sec-order-row button:hover:not(:disabled){border-color:#e50914;color:#fff}
+.sec-order-row button:disabled{opacity:.4;cursor:default}
+.sec-visible-row{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:14px;font-weight:600;color:#ddd;cursor:pointer}
+.sec-visible-row input[type=checkbox]{width:18px;height:18px;accent-color:#e50914;cursor:pointer}
+.sec-status{font-size:13px;line-height:1.5;color:#ff8585;min-height:20px;margin:10px 0 0}
+.sec-actions{display:flex;gap:10px;align-items:center;margin-top:14px}
+.sec-primary{background:rgb(255,13,13);color:#fff;font-size:12px;padding:11px 34px;border:1px solid transparent;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.sec-primary:disabled{opacity:.65;cursor:default}
+.sec-ghost{background:transparent;color:#ddd;font-size:12px;padding:11px 24px;border:1px solid #555;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.sec-ghost:hover{border-color:#999;color:#fff}
+.sec-delete{margin-left:auto;background:transparent;color:#ff6b6b;font-size:12px;padding:11px 20px;border:1px solid #7a2b2b;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.sec-delete:hover{background:rgba(229,9,20,.14);border-color:#e50914;color:#ff8585}
+
 /* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
 /* ================= SECTION: Footer + theme pill position ================= */
 footer#about{padding-bottom:64px!important}

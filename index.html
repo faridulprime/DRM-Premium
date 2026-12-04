@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-16">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-22">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-23">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
@@ -138,6 +138,49 @@
   <p class="register-footnote">for <span class="su-footnote-link" role="link" tabindex="0"><b>Admin Role</b></span> please contact our developer.</p>
  </form>
 </dialog>
+<!-- ================= SECTION: Section editor dialog (owner) ================= -->
+<dialog id="sectionEditorDialog" class="sec-dialog" aria-labelledby="secEditorTitle">
+ <div class="sec-dialog-card">
+  <button class="sec-close" id="secClose" type="button" aria-label="Close">×</button>
+  <h2 id="secEditorTitle">Edit Section</h2>
+  <p class="sec-sub">Homepage section — title, sort order, categories and cards.</p>
+  <label class="sec-field" for="secTitle">Section title</label>
+  <input id="secTitle" type="text" maxlength="60" required placeholder="e.g. Latest Released" autocomplete="off">
+  <div class="sec-title-preview" id="secTitlePreview" aria-live="polite"></div>
+  <label class="sec-field" for="secSort">Sort by</label>
+  <select id="secSort">
+   <option value="release_date|desc">Release Date — Newest first</option>
+   <option value="release_date|asc">Release Date — Oldest first</option>
+   <option value="rating|desc">Rating — Highest first</option>
+   <option value="rating|asc">Rating — Lowest first</option>
+   <option value="title|asc">Title — A–Z</option>
+   <option value="title|desc">Title — Z–A</option>
+  </select>
+  <p class="sec-sort-hint">Cards are taken from the categories below, sorted this way.</p>
+  <span class="sec-field">Categories</span>
+  <div class="sec-cat-list" id="secCategories"></div>
+  <div class="sec-row">
+   <div class="sec-col">
+    <label class="sec-field" for="secLimit">Cards <span class="sec-optional">(5 lines = 30)</span></label>
+    <input id="secLimit" type="number" min="6" max="60" step="1" value="30">
+   </div>
+   <div class="sec-col" id="secOrderRow">
+    <span class="sec-field">Order</span>
+    <div class="sec-order-row">
+     <button id="secMoveUp" type="button">↑ Move up</button>
+     <button id="secMoveDown" type="button">↓ Move down</button>
+    </div>
+   </div>
+  </div>
+  <label class="sec-visible-row"><input id="secVisible" type="checkbox" checked> Show this section on the homepage</label>
+  <p id="secStatus" class="sec-status" role="status" aria-live="polite"></p>
+  <div class="sec-actions">
+   <button id="secSave" class="sec-primary" type="button">Save</button>
+   <button id="secCancel" class="sec-ghost" type="button">Cancel</button>
+   <button id="secDelete" class="sec-delete" type="button" hidden>Delete</button>
+  </div>
+ </div>
+</dialog>
 <!-- ================= SECTION: Player dialog ================= -->
 <dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle"><button class="close" type="button" data-close="playerDialog" aria-label="Close video player">✕</button><div id="playerFrame" class="player-frame"></div><div class="player-info"><h2 id="playerTitle"></h2><p id="playerDescription"></p><p id="playerReleased" class="player-released" hidden></p></div></dialog>
 <!-- ================= SECTION: Movie detail dialog ================= -->
@@ -170,7 +213,7 @@
 </section>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="app.js?v=dufs-27"></script>
+<script src="app.js?v=dufs-28"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
 <script src="/assets/dufs/home.js?v=dufs-19"></script>
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>

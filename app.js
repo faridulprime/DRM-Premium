@@ -16,6 +16,15 @@ let categoryOptionsKey="";
 let searchRenderTimer=null;
 let renderLimit=24;
 const RENDER_BATCH=24;
+/* Homepage sections (owner-editable, D1 home_sections). Fetched once per page
+   load; refetched after any save/delete. null = fetch failed or not tried yet
+   (render falls back to the two built-in sections); [] = owner deleted all. */
+let homeSections=null,homeSectionsPromise=null;
+let sectionEditMode=false,editingSection=null;
+const FALLBACK_SECTIONS=[
+ {id:"sec_latest",title:"Latest Released",sort_by:"release_date",sort_dir:"desc",categories:["all"],card_limit:30,sort_order:1,visible:1},
+ {id:"sec_toprated",title:"Top Rated",sort_by:"rating",sort_dir:"desc",categories:["all"],card_limit:30,sort_order:2,visible:1}
+];
 const bn=n=>Number(n||0).toLocaleString("bn-BD");
 let adminHeartbeat=null;
 let visualConfig={},visualSelected=null,visualMode=false;
@@ -23,6 +32,43 @@ function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`;}
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function releaseLabel(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));return m?Number(m[3])+" "+RELEASE_MONTHS_SHORT[Number(m[2])-1]+" "+m[1]:"";}
+/* Section heading colours (automatic): the main title's colour system — all
+   words except the last in silver (.dst-main), the last word in rose-red
+   (.dst-accent). A one-word title is entirely rose-red. Any heading rendered
+   through this helper gets the colours with no extra work. */
+function sectionTitleHTML(text){
+ const words=String(text||"").trim().split(/\s+/).filter(Boolean);
+ if(!words.length)return "";
+ if(words.length===1)return '<span class="dst-accent">'+esc(words[0])+'</span>';
+ const last=words.pop();
+ return '<span class="dst-main">'+esc(words.join(" "))+'</span> <span class="dst-accent">'+esc(last)+'</span>';
+}
+async function fetchHomeSections(force=false){
+ if(!force&&homeSections)return homeSections;
+ if(!force&&homeSectionsPromise)return homeSectionsPromise;
+ homeSectionsPromise=(async()=>{
+  try{
+   const r=await fetch("/api/home-sections",{credentials:"same-origin",cache:"no-store"});
+   if(!r.ok)throw new Error("home-sections unavailable");
+   const d=await r.json();
+   homeSections=Array.isArray(d)?d:[];
+  }catch(e){homeSections=null;}
+  return homeSections;
+ })();
+ return homeSectionsPromise;
+}
+function sortSectionItems(pool,sec){
+ const dir=sec.sort_dir==="asc"?1:-1,arr=[...pool];
+ if(sec.sort_by==="rating")return arr.sort((a,b)=>dir*((Number(b.rating)||0)-(Number(a.rating)||0)));
+ if(sec.sort_by==="title")return arr.sort((a,b)=>dir*String(a.title||"").localeCompare(String(b.title||"")));
+ return arr.sort((a,b)=>{
+  const da=String(a.release_date||""),db=String(b.release_date||"");
+  if(!da&&!db)return 0;
+  if(!da)return 1;
+  if(!db)return -1;
+  return sec.sort_dir==="desc"?db.localeCompare(da):da.localeCompare(db);
+ });
+}
 let playerClosing=false;
 /* ================= SECTION: Video player ================= */
 function play(v){
@@ -173,6 +219,192 @@ function initVisualEditor(){
  $("#veReset").onclick=()=>{if(!visualSelected)return;if(!confirm("নির্বাচিত element-এর saved style বর্তমান public website থেকে reset হবে। Continue?"))return;const id=visualSelector(visualSelected);delete visualConfig[id];visualSelected.removeAttribute("style");fetch("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({visual_editor_config:JSON.stringify(visualConfig)})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Reset save failed");$("#veStatus").textContent="নির্বাচিত public website style reset ও সংরক্ষণ হয়েছে।";}).catch(e=>$("#veStatus").textContent=e.message);};
 }
 
+/* ================= SECTION: Homepage sections editor (owner) ================= */
+/* The floating owner pen (#visualEditorToggle) is inert on the homepage — the
+   DULM folder editor only starts on /movies (it needs #dumcHomeCategories) —
+   so this wires the toggle directly: clicking it toggles section-edit mode,
+   which puts a small pen at the end of every section title plus a
+   "+ New Section" button. On /movies the toggle is DULM's; this stays out. */
+function isHomePage(){return location.pathname.replace(/\/+$/,"")!=="/movies";}
+function applySectionEditUI(){
+ document.querySelectorAll(".sec-edit-pen,.sec-add-btn").forEach(el=>el.remove());
+ if(!sectionEditMode||!isHomePage())return;
+ document.querySelectorAll("#videoRows .home-row h3.drm-section-title").forEach(h3=>{
+  const secEl=h3.closest("[data-section-id]");if(!secEl)return;
+  const pen=document.createElement("button");
+  pen.type="button";pen.className="sec-edit-pen";pen.dataset.sectionId=secEl.dataset.sectionId;
+  pen.setAttribute("aria-label","Edit section");pen.textContent="✎";
+  h3.append(pen);
+ });
+ const rows=$("#videoRows");if(!rows)return;
+ const add=document.createElement("button");
+ add.type="button";add.id="secAddBtn";add.className="sec-add-btn";
+ add.textContent="+ New Section";
+ rows.append(add);
+}
+function syncSectionEditMode(){
+ const on=sectionEditMode&&isHomePage();
+ document.body.classList.toggle("section-editing",on);
+ const toggle=$("#visualEditorToggle");
+ if(toggle){toggle.classList.toggle("active",on);toggle.setAttribute("aria-pressed",on?"true":"false");}
+ applySectionEditUI();
+}
+function exitSectionEditMode(){
+ if(!sectionEditMode)return;
+ sectionEditMode=false;syncSectionEditMode();
+}
+function secCategoryNames(){
+ const names=[...new Set([...categories.map(c=>c.name),...videos.map(v=>v.category)].filter(Boolean))];
+ return names.sort((a,b)=>String(a).localeCompare(String(b)));
+}
+function buildSecCategoryList(selected){
+ const host=$("#secCategories");if(!host)return;
+ const names=secCategoryNames();
+ const sel=new Set(Array.isArray(selected)?selected:[]);
+ const allOn=!sel.size||sel.has("all");
+ host.innerHTML='<label class="sec-cat-all"><input type="checkbox" data-sec-cat="all"'+(allOn?" checked":"")+'> All</label>'
+  +names.map(n=>'<label><input type="checkbox" data-sec-cat="'+esc(n)+'"'+(allOn||sel.has(n)?" checked":"")+'> '+esc(n)+'</label>').join("");
+ const allBox=host.querySelector('[data-sec-cat="all"]');
+ host.querySelectorAll("input[data-sec-cat]").forEach(box=>{
+  box.addEventListener("change",()=>{
+   if(box===allBox){
+    host.querySelectorAll('input[data-sec-cat]:not([data-sec-cat="all"])').forEach(b=>{b.checked=allBox.checked;});
+   }else if(!box.checked){
+    allBox.checked=false;
+   }else if([...host.querySelectorAll('input[data-sec-cat]:not([data-sec-cat="all"])')].every(b=>b.checked)){
+    allBox.checked=true;
+   }
+  });
+ });
+}
+function secFormValues(){
+ const title=$("#secTitle").value.trim();
+ const sortVal=$("#secSort").value.split("|");
+ const boxes=[...document.querySelectorAll('#secCategories input[data-sec-cat]:not([data-sec-cat="all"])')];
+ const allChecked=$("#secCategories input[data-sec-cat=\"all\"]")?.checked;
+ const chosen=allChecked||boxes.every(b=>b.checked)?["all"]:boxes.filter(b=>b.checked).map(b=>b.dataset.secCat);
+ const limit=Math.max(6,Math.min(60,Math.floor(Number($("#secLimit").value)||30)));
+ return {title,sort_by:sortVal[0]||"release_date",sort_dir:sortVal[1]==="asc"?"asc":"desc",categories:chosen.length?chosen:["all"],card_limit:limit,visible:$("#secVisible").checked?1:0};
+}
+function updateSecTitlePreview(){
+ const preview=$("#secTitlePreview");if(!preview)return;
+ const value=$("#secTitle").value.trim();
+ preview.innerHTML='<span class="sec-preview-label">Preview</span><span class="drm-section-title">'+sectionTitleHTML(value||"Section title")+"</span>";
+}
+function refreshSecOrderButtons(){
+ const up=$("#secMoveUp"),down=$("#secMoveDown"),orderRow=$("#secOrderRow");
+ if(!up||!down)return;
+ if(!editingSection){if(orderRow)orderRow.hidden=true;return;}
+ if(orderRow)orderRow.hidden=false;
+ const list=[...(homeSections||[])].filter(s=>s.visible!==0).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ const idx=list.findIndex(s=>s.id===editingSection.id);
+ up.disabled=idx<=0;down.disabled=idx<0||idx>=list.length-1;
+}
+function openSectionEditor(sec){
+ const dialog=$("#sectionEditorDialog");if(!dialog)return;
+ editingSection=sec||null;
+ const isNew=!sec;
+ $("#secEditorTitle").textContent=isNew?"New Section":"Edit Section";
+ $("#secTitle").value=sec?sec.title:"";
+ $("#secSort").value=(sec?sec.sort_by:"release_date")+"|"+(sec?sec.sort_dir:"desc");
+ $("#secLimit").value=sec?sec.card_limit:30;
+ $("#secVisible").checked=sec?!!sec.visible:true;
+ buildSecCategoryList(sec?sec.categories:["all"]);
+ $("#secDelete").hidden=isNew;
+ $("#secStatus").textContent="";
+ refreshSecOrderButtons();
+ updateSecTitlePreview();
+ if(!dialog.open)dialog.showModal();
+ $("#secTitle").focus();
+}
+async function saveSectionEditor(){
+ const status=$("#secStatus");if(status)status.textContent="";
+ const v=secFormValues();
+ if(!v.title){if(status)status.textContent="সেকশনের টাইটেল দিন।";$("#secTitle").focus();return;}
+ const saveBtn=$("#secSave");saveBtn.disabled=true;
+ try{
+  const isNew=!editingSection;
+  const url=isNew?"/api/home-sections":"/api/home-sections/"+encodeURIComponent(editingSection.id);
+  const r=await fetch(url,{method:isNew?"POST":"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(v)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===403?"শুধু Owner এই কাজটি করতে পারবেন।":(d.error||"সংরক্ষণ করা যায়নি।"));
+  await fetchHomeSections(true);
+  render();
+  $("#sectionEditorDialog").close();
+ }catch(e){
+  if(status)status.textContent=e.message||"সংরক্ষণ করা যায়নি।";
+ }finally{saveBtn.disabled=false;}
+}
+async function deleteSectionEditor(){
+ if(!editingSection)return;
+ if(!confirm("এই সেকশনটি ডিলিট করবেন?"))return;
+ const status=$("#secStatus");if(status)status.textContent="";
+ try{
+  const r=await fetch("/api/home-sections/"+encodeURIComponent(editingSection.id),{method:"DELETE",credentials:"same-origin"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===403?"শুধু Owner এই কাজটি করতে পারবেন।":(d.error||"ডিলিট করা যায়নি।"));
+  await fetchHomeSections(true);
+  render();
+  $("#sectionEditorDialog").close();
+ }catch(e){if(status)status.textContent=e.message||"ডিলিট করা যায়নি।";}
+}
+async function moveSectionEditor(dir){
+ if(!editingSection)return;
+ const list=[...(homeSections||[])].filter(s=>s.visible!==0).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ const idx=list.findIndex(s=>s.id===editingSection.id);
+ const other=list[idx+dir];
+ if(!other)return;
+ const status=$("#secStatus");if(status)status.textContent="";
+ try{
+  const a=await fetch("/api/home-sections/"+encodeURIComponent(editingSection.id),{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({...editingSection,sort_order:other.sort_order})});
+  if(!a.ok)throw new Error("সরানো যায়নি।");
+  const b=await fetch("/api/home-sections/"+encodeURIComponent(other.id),{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({...other,sort_order:editingSection.sort_order})});
+  if(!b.ok)throw new Error("সরানো যায়নি।");
+  await fetchHomeSections(true);
+  editingSection=(homeSections||[]).find(s=>s.id===editingSection.id)||editingSection;
+  render();
+  refreshSecOrderButtons();
+ }catch(e){if(status)status.textContent=e.message||"সরানো যায়নি।";}
+}
+function initSectionEditor(){
+ const toggle=$("#visualEditorToggle");
+ if(toggle)toggle.addEventListener("click",()=>{
+  if(!isHomePage())return;
+  sectionEditMode=!sectionEditMode;
+  syncSectionEditMode();
+ });
+ const veClose=$("#veClose");
+ if(veClose)veClose.addEventListener("click",exitSectionEditMode);
+ document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||!sectionEditMode)return;
+  if($("#sectionEditorDialog")?.open)return;
+  exitSectionEditMode();
+ });
+ const rows=$("#videoRows");
+ if(rows)rows.addEventListener("click",e=>{
+  const pen=e.target.closest(".sec-edit-pen");
+  if(pen){
+   const id=pen.dataset.sectionId;
+   const sec=(homeSections||[]).find(s=>s.id===id)||FALLBACK_SECTIONS.find(s=>s.id===id);
+   if(sec)openSectionEditor(sec);
+   return;
+  }
+  if(e.target.closest("#secAddBtn"))openSectionEditor(null);
+ });
+ const dialog=$("#sectionEditorDialog");
+ if(dialog){
+  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  $("#secClose")?.addEventListener("click",()=>dialog.close());
+  $("#secCancel")?.addEventListener("click",()=>dialog.close());
+  $("#secTitle")?.addEventListener("input",updateSecTitlePreview);
+  $("#secSave")?.addEventListener("click",saveSectionEditor);
+  $("#secDelete")?.addEventListener("click",deleteSectionEditor);
+  $("#secMoveUp")?.addEventListener("click",()=>moveSectionEditor(-1));
+  $("#secMoveDown")?.addEventListener("click",()=>moveSectionEditor(1));
+  bindDialogScroll(dialog);
+ }
+}
+
 /* ================= SECTION: Cards ================= */
 function videoCardHTML(v){
  const tags=[];
@@ -244,25 +476,32 @@ function render(append=false){
  $("#heroDescription").textContent=settings.hero_description||(featured?(featured.description||featured.category):"নতুন ভিডিও শিগগিরই আসছে।");
  $("#heroPlay").disabled=!featured;$("#heroPlay").onclick=()=>featured&&play(featured);
  if(!append)$("#videoRows").replaceChildren();
- // Homepage: two fixed sections (Latest Released + Top Rated) instead of category rows.
+ // Homepage: owner-managed sections from GET /api/home-sections (each section:
+ // title, sort order, categories, card limit). Falls back to the two built-in
+ // sections if the fetch failed; zero sections shows the empty state.
  if(location.pathname.replace(/\/+$/,"")!=="/movies"){
   $("#videoRows").replaceChildren();
   const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
-  const byDate=[...homePool].sort((x,y)=>String(y.release_date||"").localeCompare(String(x.release_date||"")));
-  const byRating=[...homePool].sort((x,y)=>(Number(y.rating)||0)-(Number(x.rating)||0));
+  const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
   const rows=$("#videoRows");
-  const mkHomeRow=(title,items)=>{
-   const sec=document.createElement("section");
-   sec.className="video-row home-row";
-   sec.innerHTML=`<h3>${esc(title)}</h3><div class="cards"></div>`;
-   sec.querySelector(".cards").insertAdjacentHTML("beforeend",items.slice(0,30).map(videoCardHTML).join(""));
-   rows.append(sec);
-  };
-  mkHomeRow("Latest Released",byDate);
-  mkHomeRow("Top Rated",byRating);
-  $("#emptyState").hidden=homePool.length>0;
+  let renderedSections=0;
+  for(const sec of sections){
+   if(!sec.visible)continue;
+   const cats=Array.isArray(sec.categories)?sec.categories:[];
+   const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.includes(v.category));
+   const items=sortSectionItems(pool,sec).slice(0,Math.max(1,Math.min(60,Number(sec.card_limit)||30)));
+   const el=document.createElement("section");
+   el.className="video-row home-row";
+   el.dataset.sectionId=sec.id;
+   el.innerHTML=`<h3 class="drm-section-title">${sectionTitleHTML(sec.title)}</h3><div class="cards"></div>`;
+   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(videoCardHTML).join(""));
+   rows.append(el);
+   renderedSections++;
+  }
+  $("#emptyState").hidden=renderedSections>0&&homePool.length>0;
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   fitAllCardMedia();
+  applySectionEditUI();
   return;
  }
  const groups=new Map();
@@ -641,7 +880,7 @@ restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.targe
   videos=[...demoMovieList.filter(m=>!seen.has(m.id)),...videos];
   if(!categories.some(c=>c.name==="Movies"))categories.push({name:"Movies"});
  }
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();render();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target);}}
+ applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target);}}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
