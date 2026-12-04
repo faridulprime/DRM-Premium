@@ -403,7 +403,8 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 **Current live versions (2026-12-04):**
 `app.js dufs-31`, `styles.css ducs-home-24`, `theme.css ducs-shell-32`,
-`site-shell.css site-shell-26`, `site-shell.js site-shell-07`,
+`site-shell.css site-shell-27`, `site-shell.js site-shell-07`,
+`audio-player.js dap-01`,
 `signup.css su-29`, `signup.js su-15`, `upload-studio.js dufs-07`, `upload-studio.css dumc-05`, `admin.css ducs-admin-03`, `admin.js owner-badge-purple-03`.
 
 ---
@@ -422,7 +423,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
-## 12. API — `functions/api/[[path]].js` (572 lines)
+## 12. API — `functions/api/[[path]].js` (595 lines)
 
 | Area | Lines | Routes |
 |---|---|---|
@@ -432,10 +433,11 @@ Stylesheets load in this order (later = wins at equal specificity):
 | Auth — session | 195, 206–208 | `POST /api/auth/login` (→ homepage on success), `GET /api/auth/access-state`, `GET /api/auth/me`, `POST /api/auth/logout` |
 | Public data | 278, 280 | `GET /api/videos`, `GET /api/settings` |
 | Home sections | 284–287 | `GET /api/home-sections` (public: visible only; owner: all, ordered by `sort_order`), `POST`, `PUT /:id` (accepts `sort_order`), `DELETE /:id` (owner only; `sectionOK` validates title 1–60 chars, sort_by in {release_date, rating, title}, categories array, card_limit 1–60) |
+| Audio player | 296–301 | `GET /api/audio-tracks` (public: active tracks in `sort_order`), `POST` / `PUT` / `DELETE /api/audio-tracks` (owner only), `GET /api/audio-pref` (defaults playing/0/0.8/null), `POST /api/audio-pref` (validates playing, position ≥ 0, volume 0–1, track_id; key `user:<id>` when logged in else `ip:<sha256-hex>`) |
 | Analytics | 281 | `POST /api/analytics/event` |
 | Admin | 328, 537–558 | `/api/admin/dumc`, `/api/admin/users/:id/avatar`, `/api/admin/active-users`, `/api/admin/presence`, `/api/admin/analytics`, `/api/admin/videos` (GET/POST/PUT — PUT touches `release_date` only when the key is present) |
 
-**Database:** Cloudflare D1 `drmdatabase`. `videos` table has a `release_date` column (migration `0011_release_date.sql`) and a `rating REAL` column plus the `home_sections` table (migration `0012_home_sections.sql`, seeded with Latest Released + Top Rated). Migrations are NOT automatic (`migrations/manifest.json`: `"automatic": false`).
+**Database:** Cloudflare D1 `drmdatabase`. `videos` table has a `release_date` column (migration `0011_release_date.sql`) and a `rating REAL` column plus the `home_sections` table (migration `0012_home_sections.sql`, seeded with Latest Released + Top Rated), plus `audio_tracks` + `audio_prefs` (migration `0013_audio_player.sql`, seeded with the placeholder track). Migrations are NOT automatic (`migrations/manifest.json`: `"automatic": false`).
 
 ---
 
@@ -472,6 +474,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 - **Unified Patel open/close animation + expand/collapse fix (2026-12-04, Maria's call; app.js dufs-31, site-shell.css site-shell-26, site-shell.js site-shell-07, theme.css ducs-shell-32).** One motion language copied from the /signup "Patel window" (signup.js, untouched as the reference): open 700ms expo-out `cubic-bezier(.16,1,.3,1)` (fade + rise + scale), close 350ms ease-in `cubic-bezier(.4,0,1,1)` (fade + sink + scale). Shared helper `window.DRMAnim` (site-shell.js: popOpen/popClose, drawerOpen/drawerClose, dialogOpen/dialogClose; skips animation for prefers-reduced-motion) + shared CSS component `.drm-motion-pop` / `.drm-drawer` and motion tokens in site-shell.css. Dialogs now call it (player, movie detail, register, section editor in app.js); the release-date picker and visual-editor panel / site builder pop in/out through it. Side drawers (sidebar, profile drawer) use the same 700/350 split via CSS transitions on the BASE selector (base = 350ms close, open class = 700ms open), so both expand and collapse animate; backdrop hide timers shortened 720ms → 370ms to match the 350ms close. **Bugs fixed:** (1) the profile-drawer BACKDROP had no opacity transition and no `.is-visible` rule, so it snapped in/out instantly while the drawer itself animated — added the fade (is-visible in 700ms, is-closing out 350ms) in theme.css; (2) version drift — admin/upload-studio/live-users/profile/signup pages were loading stale site-shell.css site-shell-19 and theme.css ducs-shell-30 while index/movies were on site-shell-24 / ducs-shell-31; all 7 pages now load site-shell-26 / ducs-shell-32. **Note:** the brief's stated root cause (transition only on `.is-open`, base forcing `transition:none!important`) did not match the current code — the base `.profile-drawer` / `.site-shell-profile-drawer` already carried a transition (theme.css:1483, site-shell.css:29) and the `transition:none!important` is only inside `@media(prefers-reduced-motion:reduce)`, which is kept. The real close-snap was the backdrop. **Not verified live:** the parent must check the open/close animation on every menu/drawer in the browser (desktop + mobile); the mobile path still delegates to the live-only `window.DRMMotion.drawer` (`/assets/motion`, not in this repo) and was not changed.
 
 ---
+- **Mini audio player in the header (2026-12-04, Maria's call; `audio-player.js` dap-01, site-shell.css site-shell-27, API `audio-tracks`/`audio-pref`, migration 0013).** A compact horizontal player in the header between the search box and the login form (index.html + movies.html): round red play/pause button, song title + artist, clickable progress bar, next-track button, volume slider + mute, and 4 animated equalizer bars that only animate while `.is-playing`. Mobile (<=760px) collapses to play/pause + title only; mid widths (<=1240px) drop the volume controls first so search + login still fit. **Songs:** MP3 files under `/audio/` in the repo, served by Cloudflare Pages at `https://drmpremium.bond/audio/<file>.mp3` — NOT R2, because R2 needs a Cloudflare payment method and Maria has none (Google Drive was rejected: slow, unreliable streaming links; GitHub cannot host audio; S3 charges egress). The playlist is D1 `audio_tracks` (owner-managed via POST/PUT/DELETE `/api/audio-tracks`; public `GET /api/audio-tracks` returns active tracks in sort_order). Seeded with ONE placeholder track (`track_placeholder`, SoundHelix Song 1) so the player is testable — replace it with Maria's real MP3s when she uploads them (see `audio/README.md`). **Remembered forever:** play/pause + position + volume + current track. Logged-in users: account, D1 `audio_prefs` key `user:<id>`; guests: browser localStorage (primary) + server-side IP fallback, D1 key `ip:<sha256-hex>` (raw IP never stored). Default for a brand-new visitor: playing, position 0, volume 0.8. **Autoplay honesty:** browsers block autoplay with sound for new visitors, so on load the player attempts `audio.play()` and, if it fails with NotAllowedError, arms a one-time pointerdown/keydown listener that starts playback on the visitor's first click/tap anywhere; if the saved preference is paused, no autoplay is attempted at all. **Other behaviour:** resume from the saved position (clamped to duration after metadata loads); auto-advance to the next track on ended (wraps); position saved to localStorage every ~5s and to the server throttled ~15s while playing, plus immediately on pause/track change/beforeunload; volume changes saved debounced ~500ms; one tab plays at a time via `BroadcastChannel('drm-audio')` — a tab that yields pauses silently (without overwriting the stored "playing" preference) and syncs its title/track from the playing tab. A failed track URL advances to the next track; if all fail, the player stays paused on the title and never crashes the page. The player stays hidden until tracks load (`.is-ready`). **Not verified live:** the parent must check the player in the browser (desktop + mobile, both themes, logged-in + guest).
 
 ## 14. Naming law
 

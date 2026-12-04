@@ -150,6 +150,18 @@
       "notes": [
         "INSERT OR IGNORE seeds; ALTER TABLE videos ADD COLUMN rating is not re-runnable once applied."
       ]
+    },
+    {
+      "order": 15,
+      "file": "0013_audio_player.sql",
+      "purpose": "Create audio_tracks (header mini-player playlist, seeded with one placeholder track) and audio_prefs (remembered play/pause + position + volume + current track, keyed user:<id> or ip:<sha256-hex>).",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "INSERT OR IGNORE seed; re-running is safe.",
+        "Already applied to production drmdatabase (2026-12-04). Songs are MP3 files under /audio/ in the repo, served by Cloudflare Pages — no R2."
+      ]
     }
   ]
 }

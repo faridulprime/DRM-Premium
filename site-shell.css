@@ -802,3 +802,49 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 .drm-copy-toast .drm-copy-text{display:flex;flex-direction:column;line-height:1.25;text-align:left}
 .drm-copy-toast .drm-copy-title{color:#fff;font:700 13px 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.01em}
 .drm-copy-toast .drm-copy-addr{color:rgba(255,255,255,.65);font:500 11.5px 'Manrope','Hind Siliguri',sans-serif}
+
+/* ================= SECTION: Mini audio player (header) ================= */
+/* Mini audio player in the header (2026-12-04): compact horizontal player
+   between the search box and the login form. Dark glass look, red accent.
+   Hidden until audio-player.js loads tracks and adds .is-ready. The equalizer
+   bars animate only while .is-playing; mobile collapses to play/pause + title. */
+html body .topbar .drm-audio-player{display:none!important;align-items:center;gap:8px;flex:0 1 340px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
+html body .topbar .drm-audio-player.is-ready{display:flex!important}
+html body .topbar .drm-audio-player .dap-play{flex:0 0 auto;display:grid!important;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:#e50914;color:#fff;cursor:pointer}
+html body .topbar .drm-audio-player .dap-play:hover{background:#ff1742}
+html body .topbar .drm-audio-player .dap-play svg{width:16px;height:16px;display:block}
+html body .topbar .drm-audio-player .dap-play .dap-ic-pause{display:none}
+html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
+html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
+html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden}
+html body .topbar .drm-audio-player .dap-eq{display:flex;align-items:flex-end;gap:2px;flex:0 0 auto;height:14px}
+html body .topbar .drm-audio-player .dap-eq i{display:block;width:2px;height:100%;border-radius:1px;background:#ff1742;transform:scaleY(.3);transform-origin:bottom}
+html body .topbar .drm-audio-player.is-playing .dap-eq i{animation:dapEq .9s ease-in-out infinite}
+html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(2){animation-delay:.15s}
+html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(3){animation-delay:.3s}
+html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(4){animation-delay:.45s}
+@keyframes dapEq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12px/1.2 'Manrope','Hind Siliguri',sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 90px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
+html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
+html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
+html body .topbar .drm-audio-player .dap-next,html body .topbar .drm-audio-player .dap-mute{flex:0 0 auto;display:grid!important;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink,#F3F0ED);cursor:pointer}
+html body .topbar .drm-audio-player .dap-next:hover,html body .topbar .drm-audio-player .dap-mute:hover{background:rgba(255,255,255,.1)}
+html body .topbar .drm-audio-player .dap-next svg,html body .topbar .drm-audio-player .dap-mute svg{width:17px;height:17px;display:block}
+html body .topbar .drm-audio-player .dap-mute .dap-ic-muted{display:none}
+html body .topbar .drm-audio-player.is-muted .dap-mute .dap-ic-vol{display:none}
+html body .topbar .drm-audio-player.is-muted .dap-mute .dap-ic-muted{display:block}
+html body .topbar .drm-audio-player .dap-volume{flex:0 0 auto;width:64px;accent-color:#ff1742;cursor:pointer}
+/* Light theme: darker glass + darker progress track so the player stays visible. */
+html[data-theme="light"] body .topbar .drm-audio-player{background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.14)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-progress{background:rgba(0,0,0,.18)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[data-theme="light"] body .topbar .drm-audio-player .dap-mute:hover{background:rgba(0,0,0,.08)!important}
+/* Mid widths: drop the volume controls first so search + login still fit. */
+@media(max-width:1240px){
+ html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
+}
+/* Mobile (<=760px): play/pause + title only. */
+@media(max-width:760px){
+ html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px}
+ html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player .dap-progress,html body .topbar .drm-audio-player .dap-next{display:none!important}
+}
