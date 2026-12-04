@@ -85,9 +85,9 @@ html body>.category-bar.category-bar{
  transform:none!important;transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
 html body main{
- transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1),width 350ms cubic-bezier(.4,0,1,1),max-width 350ms cubic-bezier(.4,0,1,1)!important;
+ transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
-html body :is(main#home,.admin-main,.live-layout){width:100%!important}
+html body :is(main#home,.admin-main,.live-layout){width:auto!important}
 @media(min-width:761px){
  html body.sidebar-open.sidebar-open,html body.profile-drawer-open.profile-drawer-open{
   padding-top:0!important;padding-left:0!important;padding-right:0!important;transition:none!important;
@@ -107,11 +107,12 @@ html body :is(main#home,.admin-main,.live-layout){width:100%!important}
  }
  /* Close-sync (2026-12-04): the page must finish with the drawer in BOTH
     directions. Base = close (350ms, above); when EITHER drawer is open the
-    page transitions at 700ms (open). Without this, main/category-bar would
-    close at the 350ms base while the sidebar (700ms) is still sliding. */
+    page transitions at 700ms (open). Margins only — main width is auto in
+    every state (see the Drawer System block at the end of this file), so
+    width/max-width never change and need no transition. */
  html body.sidebar-open.sidebar-open main,
  html body.profile-drawer-open.profile-drawer-open main{
-  transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1),width 700ms cubic-bezier(.16,1,.3,1),max-width 700ms cubic-bezier(.16,1,.3,1)!important;
+  transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
  }
  html body.sidebar-open.sidebar-open>.category-bar.category-bar,
  html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
@@ -124,22 +125,6 @@ html body :is(main#home,.admin-main,.live-layout){width:100%!important}
  html body.sidebar-open.sidebar-open.profile-drawer-open>.category-bar.category-bar{
   margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
   margin-right:var(--duss-profile-drawer-width,390px)!important;
- }
- html body.sidebar-open.sidebar-open :is(main#home,.admin-main,.live-layout),
- html body.profile-drawer-open.profile-drawer-open :is(main#home,.admin-main,.live-layout){
-  box-sizing:border-box!important;width:auto!important;max-width:100%!important;
- }
- html body.sidebar-open.sidebar-open :is(main#home,.admin-main,.live-layout){
-  width:calc(100% - var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px)))!important;
-  max-width:calc(100% - var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px)))!important;
- }
- html body.profile-drawer-open.profile-drawer-open :is(main#home,.admin-main,.live-layout){
-  width:calc(100% - var(--duss-profile-drawer-width,390px))!important;
-  max-width:calc(100% - var(--duss-profile-drawer-width,390px))!important;
- }
- html body.sidebar-open.sidebar-open.profile-drawer-open :is(main#home,.admin-main,.live-layout){
-  width:calc(100% - var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px)) - var(--duss-profile-drawer-width,390px))!important;
-  max-width:calc(100% - var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px)) - var(--duss-profile-drawer-width,390px))!important;
  }
  html body.sidebar-open.sidebar-open main.main-area{margin-left:252px!important}
  html body.profile-page.sidebar-open.sidebar-open main.profile-shell{
@@ -979,4 +964,41 @@ html body .profile-drawer.profile-drawer{
   html body .profile-drawer.profile-drawer{
     top:var(--duss-home-mobile-header-height,86px)!important;
   }
+}
+
+/* ============ DRAWER SYSTEM — clean rebuild (2026-12-04) ============
+   Maria's call (22:31 +06): delete all the previous drawer styles and
+   rebuild from scratch — there were contradictions. This block is now
+   the SINGLE source of truth for the drawer slide + page push. Do not
+   add another drawer/push/transition rule anywhere else.
+   CONTRADICTIONS REMOVED:
+   - theme.css body.profile-drawer-open{padding-right:390px} said the page
+     pushes via body padding; site-shell.css said padding-right:0. Body
+     padding is now 0 always (the rule above) — the header is untouched.
+   - theme.css body.profile-drawer-open .category-bar{right:390px} said the
+     bar moves via `right`; site-shell.css said right:auto + margin. The
+     bar now moves via margin-right only.
+   - theme.css had TWO .profile-drawer.is-open transition rules (opacity
+     520ms vs 700ms). One definition now, here.
+   - site-shell.css had width:calc() push rules for main that fought the
+     base width:100%. Main width is now auto in EVERY state, so it never
+     changes and needs no transition.
+   MECHANISM (one pattern for BOTH drawers):
+   - Drawers slide via transform only (compositor, smooth). Sidebar left
+     240px, profile right 390px. Both: open 700ms cubic-bezier(.16,1,.3,1),
+     close 350ms cubic-bezier(.4,0,1,1) — Patel.
+   - Page pushes via main + category-bar MARGINS only (margin-left for the
+     sidebar, margin-right for the profile). Same 700ms open / 350ms close
+     and the same easings as the drawers, so drawer + page read as ONE
+     motion in both directions. No body padding, no width calc, no header
+     compensation — the header is a body child and body padding stays 0.
+   - The sidebar transform lives at site-shell.css:169-170 (350ms base /
+     700ms open) and is already Patel-consistent; it is NOT redefined here. */
+html body .profile-drawer.profile-drawer{
+  transform:translateX(110%)!important;
+  transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important;
+}
+html body .profile-drawer.profile-drawer.is-open{
+  transform:translateX(0)!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
 }
