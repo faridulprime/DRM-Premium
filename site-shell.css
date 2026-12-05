@@ -2069,3 +2069,15 @@ html[data-theme="dark"] body .visual-editor-toggle{background-color:#272727!impo
 html[data-theme="dark"] body .visual-editor-toggle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#272727;z-index:-1;pointer-events:none}
 html[data-theme="dark"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
 html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#000000}
+
+/* --- Hover: NO glow, only darker (2026-12-05, Maria; site-shell-70). --- */
+/* No existing .visual-editor-toggle:hover rule was found anywhere (checked site-shell.css,
+   theme.css, styles.css and the live /assets files), so there was nothing to delete. The
+   pen keeps box-shadow:none, so it never glows on hover. Hover only darkens the circle:
+   light #141414 → #000000, dark #272727 → #000000. Both the button's background-color AND
+   the ::before disc darken, so the circle reads darker either way. Glyph stays #FFFFFF.
+   box-shadow / text-shadow / filter are forced to none on hover so no glow can appear. */
+html[data-theme="light"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+html[data-theme="light"] body .visual-editor-toggle:hover::before{background:#000000}
+html[data-theme="dark"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+html[data-theme="dark"] body .visual-editor-toggle:hover::before{background:#000000}
