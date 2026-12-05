@@ -2598,7 +2598,12 @@ html[data-theme="dark"] body .color-hacker-dialog{
 .color-hacker-dialog .ch-mode{margin:5px 0 0;font:600 13px/1.4 'Manrope','Hind Siliguri',sans-serif;opacity:.7}
 .color-hacker-dialog .ch-lights{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding-top:7px}
 .color-hacker-dialog .ch-light{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);padding:0}
-.color-hacker-dialog .ch-light-red{background:#FF5F57;cursor:pointer;position:relative}
+/* Traffic lights: RED is a <button>, so it needs the site's proven high-specificity +
+   !important fix — a plain class rule on a <button> does not reliably render its
+   background here (the yellow/green <span>s render fine). Same fix below for every
+   dialog button. */
+html[data-theme="light"] body .color-hacker-dialog .ch-light-red,
+html[data-theme="dark"] body .color-hacker-dialog .ch-light-red{background:#FF5F57!important;background-color:#FF5F57!important;cursor:pointer;position:relative;appearance:none;-webkit-appearance:none}
 .color-hacker-dialog .ch-light-yellow{background:#FEBC2E;cursor:default}
 .color-hacker-dialog .ch-light-green{background:#28C840;cursor:default}
 .color-hacker-dialog .ch-light-x{position:absolute;inset:0;display:grid;place-items:center;color:rgba(0,0,0,.6);font-size:9px;font-weight:800;line-height:1;opacity:0;transition:opacity .12s ease}
@@ -2612,63 +2617,29 @@ html[data-theme="dark"] body .color-hacker-dialog{
 .color-hacker-dialog .ch-row input[type="color"]{width:44px;height:32px;border-radius:8px}
 .color-hacker-dialog .ch-row input.ch-hex{flex:1;min-width:0;width:auto;padding:9px 12px;border-radius:8px;background:rgba(128,128,128,.08);font:600 13px ui-monospace,Menlo,Consolas,monospace}
 @media (max-width:560px){.color-hacker-dialog .ch-row>label{flex-basis:96px}}
-/* Presets: dark pills; the active one is filled with the accent. */
-.color-hacker-dialog .ch-preset{
-  background:#141414;color:#E8E8E8;border:1px solid #141414;
-  padding:8px 12px;gap:8px;font:600 12.5px 'Manrope','Hind Siliguri',sans-serif;
+/* Presets: dark pills; the active one is filled with the accent. High-specificity +
+   !important (see the traffic-light note above) — plain class rules on these <button>s
+   did not render their background (verified by pixel sampling: pills were transparent,
+   only the coloured dots showed). */
+html[data-theme="light"] body .color-hacker-dialog .ch-preset{
+  background:#141414!important;background-color:#141414!important;color:#E8E8E8!important;border:1px solid #141414!important;
+  padding:8px 12px;gap:8px;font:600 12.5px 'Manrope','Hind Siliguri',sans-serif;appearance:none;-webkit-appearance:none;
 }
-html[data-theme="dark"] body .color-hacker-dialog .ch-preset{background:#2E2E33;border-color:#2E2E33;color:#F3F0ED}
+html[data-theme="dark"] body .color-hacker-dialog .ch-preset{background:#2E2E33!important;background-color:#2E2E33!important;border-color:#2E2E33!important;color:#F3F0ED!important;appearance:none;-webkit-appearance:none}
 .color-hacker-dialog .ch-preset:hover{border-color:var(--drm-accent)}
-.color-hacker-dialog .ch-preset.is-active{background:var(--drm-accent);border-color:transparent;color:#fff}
+html[data-theme="light"] body .color-hacker-dialog .ch-preset.is-active,
+html[data-theme="dark"] body .color-hacker-dialog .ch-preset.is-active{background:var(--drm-accent)!important;background-color:var(--drm-accent)!important;border-color:transparent!important;color:#fff!important}
 .color-hacker-dialog .ch-preset.is-active .ch-preset-dot{background:#fff!important;border-color:rgba(255,255,255,.6)}
 .color-hacker-dialog .ch-preset-del{color:rgba(255,255,255,.75)}
 .color-hacker-dialog .ch-preset-del:hover{background:rgba(255,255,255,.16)}
 /* "Save current as preset": dark button, cloud icon aligned with the text. */
 .color-hacker-dialog .ch-save-preset .ch-btn{display:inline-flex;align-items:center;gap:7px}
 .color-hacker-dialog .ch-btn-icon{flex:0 0 auto}
-/* Action buttons: all dark (Save included), like the reference. */
-.color-hacker-dialog .ch-btn{background:#141414;border-color:#141414;color:#E8E8E8}
-html[data-theme="dark"] body .color-hacker-dialog .ch-btn{background:#2E2E33;border-color:#2E2E33;color:#F3F0ED}
+/* Action buttons: all dark (Save included), like the reference. High-specificity +
+   !important (see the traffic-light note above) — the plain .ch-btn rule and even the
+   !important .ch-btn-primary rule did not render their background. */
+html[data-theme="light"] body .color-hacker-dialog .ch-btn{background:#141414!important;background-color:#141414!important;border-color:#141414!important;color:#E8E8E8!important;appearance:none;-webkit-appearance:none}
+html[data-theme="dark"] body .color-hacker-dialog .ch-btn{background:#2E2E33!important;background-color:#2E2E33!important;border-color:#2E2E33!important;color:#F3F0ED!important;appearance:none;-webkit-appearance:none}
 .color-hacker-dialog .ch-btn:hover{filter:brightness(1.18)}
-.color-hacker-dialog .ch-btn-primary{background:#141414!important;border-color:#141414!important;color:#E8E8E8!important}
-html[data-theme="dark"] body .color-hacker-dialog .ch-btn-primary{background:#2E2E33!important;border-color:#2E2E33!important;color:#F3F0ED!important}
-/* --- Homepage main menu hover — Option 06: Line Motion (2026-12-05; Maria selected). --- */
-/* Keep the button face quiet; only the three hamburger strokes shift and thicken. The scope is
-   the homepage trigger only, leaving Movies and every other menu control unchanged. */
-html[data-theme="light"] body.home-page .topbar>#menuToggle.yt-menu-trigger:hover,
-html[data-theme="light"] body.home-page .topbar>#menuToggle.yt-menu-trigger:focus-visible{
-  background:transparent!important;
-  border-color:rgba(20,20,20,.28)!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
-}
-html[data-theme="dark"] body.home-page .topbar>#menuToggle.yt-menu-trigger:hover,
-html[data-theme="dark"] body.home-page .topbar>#menuToggle.yt-menu-trigger:focus-visible{
-  background:transparent!important;
-  border-color:rgba(220,230,250,.28)!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
-}
-html body.home-page #menuToggle.yt-menu-trigger svg line{
-  transform-box:fill-box;
-  transform-origin:center;
-  transition:transform .26s ease,stroke-width .22s ease;
-}
-html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg line{
-  stroke-width:2.15;
-}
-html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-top{
-  transform:translateX(2px);
-}
-html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-middle{
-  transform:scaleX(.78);
-}
-html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-bottom{
-  transform:translateX(-2px);
-}
-@media(prefers-reduced-motion:reduce){
-  html body.home-page #menuToggle.yt-menu-trigger svg line{transition:none!important}
-  html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-top,
-  html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-middle,
-  html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-bottom{transform:none!important}
-}
+html[data-theme="light"] body .color-hacker-dialog .ch-btn-primary{background:#141414!important;background-color:#141414!important;border-color:#141414!important;color:#E8E8E8!important}
+html[data-theme="dark"] body .color-hacker-dialog .ch-btn-primary{background:#2E2E33!important;background-color:#2E2E33!important;border-color:#2E2E33!important;color:#F3F0ED!important}
