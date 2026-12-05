@@ -304,6 +304,75 @@ async function handle(req,env){
  if(p[0]==="audio-tracks"&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক ডিলিট করতে পারবেন।",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);const r=await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(d.id).run();return r.meta.changes?json({ok:true}):fail("ট্র্যাক পাওয়া যায়নি।",404)}
  if(p[0]==="audio-pref"&&m==="GET"){const key=await audioPrefKey(req,env);const row=await env.DB.prepare("SELECT playing,position,volume,track_id FROM audio_prefs WHERE key=?").bind(key).first();return json(row?{playing:row.playing===1,position:Number(row.position)||0,volume:Number(row.volume)||0,track_id:row.track_id||null}:{playing:true,position:0,volume:0.8,track_id:null})}
  if(p[0]==="audio-pref"&&m==="POST"){const d=await readBody(req);if(!d||typeof d!=="object"||Array.isArray(d))return fail("Audio preference object required.",400);if(!(d.playing===true||d.playing===false||d.playing===0||d.playing===1))return fail("playing must be true/false or 0/1.",400);const pos=Number(d.position);if(!Number.isFinite(pos)||pos<0)return fail("position must be a number >= 0.",400);const vol=Number(d.volume);if(!Number.isFinite(vol)||vol<0||vol>1)return fail("volume must be a number between 0 and 1.",400);if(!(d.track_id===null||d.track_id===undefined||(typeof d.track_id==="string"&&d.track_id.length<=120)))return fail("track_id must be a string or null.",400);const key=await audioPrefKey(req,env);await env.DB.prepare("INSERT INTO audio_prefs(key,playing,position,volume,track_id,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET playing=excluded.playing,position=excluded.position,volume=excluded.volume,track_id=excluded.track_id,updated_at=datetime('now')").bind(key,d.playing===true||d.playing===1?1:0,pos,vol,d.track_id||null).run();return json({ok:true})}
+ // Color Hacker (2026-12-05): owner-managed live theme. Tokens live in D1
+ // site_theme (one row per mode) and theme_presets (saved named themes).
+ // GET /api/theme is public (the page paints from it); all writes are owner-only.
+ // Defaults below MUST match the live CSS (site-shell.css site-shell-65) and the
+ // D1 seed rows; GET falls back to them when a mode has no row.
+ const THEME_TOKENS=["accent","accent2","bg","ink","badge_bg","border","success","danger","warning","info","heart_start","heart_end","star_gold","star_silver","star_bronze"];
+ const THEME_DEFAULTS={
+  light:{accent:"#FF2626",accent2:"#FF5252",bg:"#E8E8E8",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32"},
+  dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#111216",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32"}
+ };
+ function themeColorOK(v){
+  if(typeof v!=="string")return false;
+  const s=v.trim();
+  if(/^#[0-9a-f]{3}$/i.test(s)||/^#[0-9a-f]{6}$/i.test(s))return true;
+  const m=/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(0|1|0?\.\d+)\s*)?\)$/i.exec(s);
+  if(!m)return false;
+  return +m[1]<=255&&+m[2]<=255&&+m[3]<=255;
+ }
+ function themeTokensOK(d){
+  if(!d||typeof d!=="object"||Array.isArray(d))return null;
+  const out={};
+  for(const k of Object.keys(d)){
+   if(!THEME_TOKENS.includes(k)||!themeColorOK(d[k]))return null;
+   out[k]=String(d[k]).trim();
+  }
+  return out;
+ }
+ function themeParseTokens(v,fb){
+  try{const x=JSON.parse(v);if(!x||typeof x!=="object"||Array.isArray(x))return {...fb};const clean=themeTokensOK(x);return clean?{...fb,...clean}:{...fb}}catch{return {...fb}}
+ }
+ if(p[0]==="theme"&&p.length===1&&m==="GET"){
+  const rows=await env.DB.prepare("SELECT mode,tokens FROM site_theme WHERE mode IN ('light','dark')").all();
+  const out={light:{...THEME_DEFAULTS.light},dark:{...THEME_DEFAULTS.dark}};
+  for(const r of rows.results||[])if(r.mode==="light"||r.mode==="dark")out[r.mode]=themeParseTokens(r.tokens,THEME_DEFAULTS[r.mode]);
+  return json(out);
+ }
+ if(p[0]==="theme"&&p.length===1&&m==="POST"){
+  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম পরিবর্তন করতে পারবেন।",403);
+  const d=await readBody(req);
+  if(d?.mode!=="light"&&d?.mode!=="dark")return fail("mode 'light' অথবা 'dark' দিন।",400);
+  const clean=themeTokensOK(d?.tokens);
+  if(!clean||!Object.keys(clean).length)return fail("কমপক্ষে একটি সঠিক রং দিন।",400);
+  const mode=d.mode,row=await env.DB.prepare("SELECT tokens FROM site_theme WHERE mode=?").bind(mode).first();
+  const merged={...THEME_DEFAULTS[mode],...themeParseTokens(row?.tokens,THEME_DEFAULTS[mode]),...clean};
+  const now=new Date().toISOString();
+  await env.DB.prepare("INSERT INTO site_theme(mode,tokens,updated_at) VALUES(?,?,?) ON CONFLICT(mode) DO UPDATE SET tokens=excluded.tokens,updated_at=excluded.updated_at").bind(mode,JSON.stringify(merged),now).run();
+  return json({ok:true,mode,tokens:merged});
+ }
+ if(p[0]==="theme"&&p[1]==="presets"&&p.length===2&&m==="GET"){
+  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট দেখতে পারবেন।",403);
+  const rows=await env.DB.prepare("SELECT id,name,mode,tokens,created_at FROM theme_presets ORDER BY name").all();
+  return json({presets:(rows.results||[]).map(r=>({id:r.id,name:r.name,mode:r.mode,tokens:themeParseTokens(r.tokens,THEME_DEFAULTS[r.mode==="dark"?"dark":"light"]),created_at:r.created_at}))});
+ }
+ if(p[0]==="theme"&&p[1]==="presets"&&p.length===2&&m==="POST"){
+  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট সেভ করতে পারবেন।",403);
+  const d=await readBody(req);
+  if(!textOK(d?.name,60))return fail("প্রিসেটের নাম ১–৬০ অক্ষরের মধ্যে দিন।",400);
+  if(d?.mode!=="light"&&d?.mode!=="dark")return fail("mode 'light' অথবা 'dark' দিন।",400);
+  const clean=themeTokensOK(d?.tokens);
+  if(!clean||!Object.keys(clean).length)return fail("কমপক্ষে একটি সঠিক রং দিন।",400);
+  const mode=d.mode,merged={...THEME_DEFAULTS[mode],...clean},id="preset-"+crypto.randomUUID(),now=new Date().toISOString();
+  await env.DB.prepare("INSERT INTO theme_presets(id,name,mode,tokens,created_at) VALUES(?,?,?,?,?)").bind(id,d.name.trim(),mode,JSON.stringify(merged),now).run();
+  return json({ok:true,id,name:d.name.trim(),mode,tokens:merged},201);
+ }
+ if(p[0]==="theme"&&p[1]==="presets"&&p.length===3&&m==="DELETE"){
+  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট ডিলিট করতে পারবেন।",403);
+  const r=await env.DB.prepare("DELETE FROM theme_presets WHERE id=?").bind(p[2]).run();
+  return r.meta.changes?json({ok:true}):fail("প্রিসেট পাওয়া যায়নি।",404);
+ }
 
  if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,Math.floor(Date.now()/1000)).run();return json({ok:true},201)}
  if(p[0]==="profile"){
