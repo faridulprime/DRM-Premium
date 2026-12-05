@@ -2428,6 +2428,15 @@ html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:ho
 html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
   color:var(--drm-hover,#000000)!important;
 }
+/* The icon inside a menu link has its own colour rule (theme.css:157 color:var(--ink)),
+   so it does NOT inherit the link's hover colour — force it (and any child span) to the
+   same Settings hover colour, or the icon stays the old colour while the text changes. */
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover span,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active span{
+  color:var(--drm-hover,#000000)!important;
+}
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip:hover,
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
@@ -2697,4 +2706,26 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:
 }
 @media(prefers-reduced-motion:reduce){
   .color-hacker-dialog,.color-hacker-dialog *,.color-hacker-dialog *::before,.color-hacker-dialog *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* --- Hover colour — FINAL (2026-12-06; Maria's call; site-shell-88). --- */
+/* Maria: she saved the hover colour as black in Settings, but the main menu (sidebar) still
+   turned white on hover — and she wants the Settings value to be FINAL: any other hover
+   colour anywhere must be deleted. Root cause: the menu ICON (.side-icon) has its own colour
+   rule (theme.css:157 color:var(--ink)), so it never inherited the link's hover colour, and
+   the link colour itself was set by an earlier rule that a competing rule could beat. Fix:
+   this FINAL block, placed LAST in the file so it wins the cascade, forces the whole menu
+   item — link text, icon and every child span — to the Settings hover colour
+   (var(--drm-hover), default black) on hover/active, with a transparent background so no
+   hover background can whiten or darken it. The Settings value is now the single source of
+   truth for the main-menu hover colour. */
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover span,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active span{
+  color:var(--drm-hover,#000000)!important;
+  background:transparent!important;background-image:none!important;
+  text-shadow:none!important;
 }
