@@ -573,6 +573,12 @@ Stylesheets load in this order (later = wins at equal specificity):
 
 ---
 
+## 16. Settings modal design previews
+
+`design-previews/settings-modal/` is a standalone, interactive comparison gallery with 10 distinct Settings-window concepts. `index.html` defines the gallery and comparison; `styles.css` contains the 16:9 skins and responsive layout; `preview.js` implements local-only palette, Advanced-token and Close/Reopen interactions. The previews do not call the production theme API or save site settings. The recommended concept is **Option 09 — Precision Minimal**: clearest scan order from primary colours to presets and Advanced tokens, with minimal decoration and an always-visible action bar. Option 03 — Swiss Grid is the next-closest alternative.
+
+---
+
 *Map version: all 7 pages + all page JS/CSS (2026-12-03).*
 *182 SECTION banners total (59 pilot + 92 pages + 31 brought-in files).*
 *The 5 former live-only files are now in the repo, verified byte-identical to live before bannering.*
