@@ -2273,3 +2273,36 @@ html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.
   background-color:#E8E8E8!important;
   background-image:none!important;
 }
+
+/* --- Top area: ONE flat bg #E8E8E8, no shadow band (2026-12-05; Maria's screenshot; site-shell-75). --- */
+/* Maria's screenshot showed a different bg/shadow in the marked area (header brand + All/Movies
+   strip): a soft grey gradient below the tabs, darkest ~#CFCFCF fading to #E8E8E8 over ~10px
+   (measured by pixel sampling her screenshot). Root cause: theme-mode.css light rules give
+   .topbar AND .category-bar `box-shadow:0 3px 14px rgba(39,55,74,.06)`. The site-shell delete
+   rule (line 87) kills the .category-bar shadow, but NO rule ever killed the .topbar shadow, and
+   the active "All" chip's ::after underline carries a glow (0 0 9px + 0 0 19px). So the top area
+   still showed a soft shadow band. Fix: kill every box-shadow in the top area in light mode and
+   force flat #E8E8E8 — header, strip, tabs container, chips. The 2px active underline itself
+   stays (functional indicator); only its glow goes. Dark mode untouched. */
+html[data-theme="light"] body .topbar,
+html[data-theme="light"] body .live-topbar,
+html[data-theme="light"] body .profile-topbar,
+html[data-theme="light"] body .category-bar.category-bar,
+html[data-theme="light"] body .category-bar .category-tabs,
+html[data-theme="light"] body #categoryTabs{
+  background:#E8E8E8!important;
+  background-color:#E8E8E8!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip,
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]::after{
+  box-shadow:none!important;
+}
