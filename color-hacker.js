@@ -254,20 +254,32 @@
     dialog.setAttribute("aria-label", "Color Hacker");
     dialog.innerHTML =
       '<div class="ch-body">' +
-        '<div class="ch-head"><h2>Color Hacker</h2><button type="button" class="ch-close" aria-label="Close">×</button></div>' +
-        '<p class="ch-mode"></p>' +
-        '<p class="ch-hint">Pick a colour and the whole site repaints live. Nothing is saved until you press Save.</p>' +
-        '<label class="ch-both"><input type="checkbox" id="chBothModes"> Apply accent to both modes</label>' +
-        '<div class="ch-primary"></div>' +
-        '<details class="ch-advanced"><summary>Advanced — all colours</summary><div class="ch-advanced-rows"></div></details>' +
-        '<div class="ch-section-title">Presets</div>' +
-        '<div class="ch-presets"></div>' +
-        '<div class="ch-save-preset"><input id="chPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="ch-btn" id="chSavePresetBtn">Save current as preset</button></div>' +
-        '<p class="ch-status" role="status" aria-live="polite"></p>' +
-        '<div class="ch-actions">' +
-          '<button type="button" class="ch-btn" id="chResetBtn">Reset to default</button>' +
-          '<button type="button" class="ch-btn" id="chCancelBtn">Cancel</button>' +
-          '<button type="button" class="ch-btn ch-btn-primary" id="chSaveBtn">Save</button>' +
+        '<div class="ch-head">' +
+          '<button type="button" class="ch-close" aria-label="Close">×</button>' +
+          '<div class="ch-title"><h2>Color Hacker</h2><p class="ch-mode"></p></div>' +
+        '</div>' +
+        '<div class="ch-intro">' +
+          '<p class="ch-hint">Pick a colour and the whole site repaints live. Nothing is saved until you press Save.</p>' +
+          '<label class="ch-both"><input type="checkbox" id="chBothModes"> Apply accent to both modes</label>' +
+        '</div>' +
+        '<div class="ch-layout">' +
+          '<section class="ch-fields" aria-label="Colour controls">' +
+            '<div class="ch-primary"></div>' +
+            '<details class="ch-advanced"><summary>Advanced — all colours</summary><div class="ch-advanced-rows"></div></details>' +
+          '</section>' +
+          '<section class="ch-presets-panel" aria-label="Presets">' +
+            '<div class="ch-section-title">Presets</div>' +
+            '<div class="ch-presets"></div>' +
+            '<div class="ch-save-preset"><input id="chPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="ch-btn" id="chSavePresetBtn">Save current as preset</button></div>' +
+          '</section>' +
+        '</div>' +
+        '<div class="ch-footer">' +
+          '<p class="ch-status" role="status" aria-live="polite"></p>' +
+          '<div class="ch-actions">' +
+            '<button type="button" class="ch-btn" id="chResetBtn">Reset to default</button>' +
+            '<button type="button" class="ch-btn" id="chCancelBtn">Cancel</button>' +
+            '<button type="button" class="ch-btn ch-btn-primary" id="chSaveBtn">Save</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dialog);
