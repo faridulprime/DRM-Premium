@@ -259,13 +259,11 @@
     dialog.setAttribute("aria-label", "Settings");
     dialog.innerHTML =
       '<header class="sw-titlebar">' +
+        '<span class="sw-titlebar-spacer" aria-hidden="true"></span>' +
+        '<div class="sw-title">Settings</div>' +
         '<div class="sw-window-controls" role="group" aria-label="Window controls">' +
           '<button type="button" class="sw-close" aria-label="Close settings and discard unsaved changes" title="Close settings"></button>' +
-          '<span class="sw-traffic sw-yellow" aria-hidden="true"></span>' +
-          '<span class="sw-traffic sw-green" aria-hidden="true"></span>' +
         '</div>' +
-        '<div class="sw-title">Settings</div>' +
-        '<span class="sw-titlebar-spacer" aria-hidden="true"></span>' +
       '</header>' +
       '<div class="sw-main">' +
         '<main class="sw-content">' +
