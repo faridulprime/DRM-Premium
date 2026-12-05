@@ -2492,3 +2492,29 @@ html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.ac
   background:transparent!important;
   background-image:none!important;
 }
+
+/* --- Sidebar shadow band removed + hover text darker black in light mode (2026-12-05; Maria's call; site-shell-79). --- */
+/* (1) Maria: "হয়নি" — the sidebar fix was not enough. Pixel sampling her new screenshot proved
+   why: the link backgrounds ARE fixed now (the Home row is #E8E8E8 except for text
+   anti-aliasing), but the sidebar's box-shadow (theme-mode.css light: 8px 0 24px
+   rgba(39,55,74,.06)) still casts a visible grey gradient band at the sidebar's right edge
+   (measured: #e2e3e3 at x=220 → #e5e6e6 → #e7e7e7 → #E8E8E8 by x=250). That band is what her
+   red box marks. Fix: box-shadow:none on the sidebar in light mode — the edge is now flat
+   #E8E8E8. This reverses the earlier deliberate choice (commit 838c74bf) that kept the sidebar
+   shadow "to distinguish it". Dark mode already has no sidebar shadow, so nothing changes there. */
+/* (2) Maria: in light mode, hovering over ANY text must NOT make it white — it must become a
+   darker black. So hover (and active) text on the sidebar links and the strip tabs/chips is now
+   #000000 in light mode, overriding any rule that would whiten it. Buttons and dark dialogs
+   are NOT touched — white text on a dark/coloured button background stays correct there. */
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar,.sidebar,.admin-sidebar){
+  box-shadow:none!important;
+}
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
+  color:#000000!important;
+}
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip:hover,
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
+html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
+  color:#000000!important;
+}
