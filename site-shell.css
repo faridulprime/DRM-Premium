@@ -1428,7 +1428,8 @@ html[data-theme="light"] body .sec-edit-pen{background:#141414!important;color:#
 html[data-theme="light"] body .sec-edit-pen:hover{background:#232323!important;border-color:#232323!important;color:#E8E8E8!important}
 html[data-theme="light"] body .sec-add-btn{color:#141414!important;border-color:#141414!important}
 html[data-theme="light"] body .sec-add-btn:hover{background:rgba(20,20,20,.08)!important;color:#141414!important}
-html[data-theme="light"] body .visual-editor-toggle{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+/* Pen icon black in light mode (2026-12-05, Maria; site-shell-66) — glyph #141414 on #E8E8E8 bg so the black pencil reads; active stays black bg + light glyph. */
+html[data-theme="light"] body .visual-editor-toggle{background:#E8E8E8!important;color:#141414!important;border-color:#141414!important}
 html[data-theme="light"] body .visual-editor-toggle.active{background:#000000!important;color:#E8E8E8!important}
 
 /* --- Site Builder --- */
