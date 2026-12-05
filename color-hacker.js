@@ -1,6 +1,6 @@
 /* Color Hacker — owner-only live theme editor (2026-12-05, Maria's call).
-   Version: ch-02. Loaded on index.html + movies.html only (the two pages with the
-   header + pen). See site-shell.css site-shell-76 for the --drm-* tokens and the
+   Version: ch-01. Loaded on index.html + movies.html only (the two pages with the
+   header + pen). See site-shell.css site-shell-65 for the --drm-* tokens and the
    dialog/button styles, and CODEMAP.md §13 for the design decisions.
    HOW IT WORKS
    - On load it paints the saved theme: localStorage fast path, then GET /api/theme
@@ -51,10 +51,10 @@
   let theme = {light:{...DEFAULTS.light}, dark:{...DEFAULTS.dark}};
   let savedTheme = JSON.parse(JSON.stringify(theme)); /* last saved theme (Cancel reverts to this) */
   let presets = [];
-  let dialog = null, dialogBuilt = false, closeKeepsTheme = false;
+  let dialog = null, dialogBuilt = false, closeKeepsTheme = false, appliedPresetId = null;
   let gradientTouched = false; /* true once Maria edits Gradient end by hand this session */
   let rowEls = {}; /* token key -> {swatch, color, hex} */
-  let statusEl = null, presetsEl = null, presetNameEl = null, bothModesEl = null, modeEl = null;
+  let statusEl = null, contrastEl = null, presetsEl = null, presetNameEl = null, bothModesEl = null, modeEl = null;
 
   const $ = (s, r) => (r || document).querySelector(s);
   const currentMode = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -114,6 +114,19 @@
     const rgb = hslToRgb(hsl.h, hsl.s, hsl.l);
     return toHex("#" + [rgb.r, rgb.g, rgb.b].map(n => n.toString(16).padStart(2, "0")).join(""));
   }
+  function luminance(c){
+    const f = v => {v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);};
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+  function compositeOver(c, base){ /* rgba colour over an opaque base colour */
+    const a = c.a;
+    return {r:Math.round(c.r * a + base.r * (1 - a)), g:Math.round(c.g * a + base.g * (1 - a)), b:Math.round(c.b * a + base.b * (1 - a))};
+  }
+  function contrastRatio(c1, c2){
+    const l1 = luminance(c1), l2 = luminance(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
   /* ---------- Apply the theme (live repaint) ---------- */
   function themeVarsCSS(t){
     const rule = mode => {
@@ -192,7 +205,7 @@
     chToastTimer = setTimeout(() => chToast.classList.remove("drm-show"), 2600);
   }
 
-  /* ---------- "Color Hacker" header button (owner + edit mode only) ---------- */
+  /* ---------- "Settings" header button (owner + edit mode only) ---------- */
   let chBtn = null;
   function isOwner(){
     if(window.DUFSOwner === true) return true;
@@ -215,8 +228,8 @@
         chBtn = document.createElement("button");
         chBtn.type = "button";
         chBtn.id = "colorHackerBtn";
-        chBtn.textContent = "Color Hacker";
-        chBtn.setAttribute("aria-label", "Color Hacker — manage the website colours");
+        chBtn.textContent = "Settings";
+        chBtn.setAttribute("aria-label", "Settings — manage the website colours");
         chBtn.addEventListener("click", openDialog);
       }
       if(!chBtn.isConnected){
@@ -251,39 +264,29 @@
     dialog = document.createElement("dialog");
     dialog.id = "colorHackerDialog";
     dialog.className = "color-hacker-dialog";
-    dialog.setAttribute("aria-label", "Color Hacker");
+    dialog.setAttribute("aria-label", "Settings");
     dialog.innerHTML =
       '<div class="ch-body">' +
-        '<div class="ch-head">' +
-          '<button type="button" class="ch-close" aria-label="Close">×</button>' +
-          '<div class="ch-title"><h2>Color Hacker</h2><p class="ch-mode"></p></div>' +
-        '</div>' +
-        '<div class="ch-intro">' +
-          '<p class="ch-hint">Pick a colour and the whole site repaints live. Nothing is saved until you press Save.</p>' +
-          '<label class="ch-both"><input type="checkbox" id="chBothModes"> Apply accent to both modes</label>' +
-        '</div>' +
-        '<div class="ch-layout">' +
-          '<section class="ch-fields" aria-label="Colour controls">' +
-            '<div class="ch-primary"></div>' +
-            '<details class="ch-advanced"><summary>Advanced — all colours</summary><div class="ch-advanced-rows"></div></details>' +
-          '</section>' +
-          '<section class="ch-presets-panel" aria-label="Presets">' +
-            '<div class="ch-section-title">Presets</div>' +
-            '<div class="ch-presets"></div>' +
-            '<div class="ch-save-preset"><input id="chPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="ch-btn" id="chSavePresetBtn">Save current as preset</button></div>' +
-          '</section>' +
-        '</div>' +
-        '<div class="ch-footer">' +
-          '<p class="ch-status" role="status" aria-live="polite"></p>' +
-          '<div class="ch-actions">' +
-            '<button type="button" class="ch-btn" id="chResetBtn">Reset to default</button>' +
-            '<button type="button" class="ch-btn" id="chCancelBtn">Cancel</button>' +
-            '<button type="button" class="ch-btn ch-btn-primary" id="chSaveBtn">Save</button>' +
-          '</div>' +
+        '<div class="ch-head"><div class="ch-title-wrap"><h2>Settings</h2><p class="ch-mode"></p></div>' +
+        '<div class="ch-lights" role="group" aria-label="Window controls"><button type="button" class="ch-light ch-light-red" aria-label="Close"><span class="ch-light-x" aria-hidden="true">×</span></button><span class="ch-light ch-light-yellow" aria-hidden="true"></span><span class="ch-light ch-light-green" aria-hidden="true"></span></div></div>' +
+        '<p class="ch-hint">Pick a colour and the whole site repaints live. Nothing is saved until you press Save.</p>' +
+        '<label class="ch-both"><input type="checkbox" id="chBothModes"> Apply accent to both modes</label>' +
+        '<div class="ch-primary"></div>' +
+        '<details class="ch-advanced"><summary>Advanced — all colours</summary><div class="ch-advanced-rows"></div></details>' +
+        '<div class="ch-section-title">Presets</div>' +
+        '<div class="ch-presets"></div>' +
+        '<div class="ch-save-preset"><input id="chPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="ch-btn" id="chSavePresetBtn"><svg class="ch-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16l-4-4-4 4"/><path d="M12 12v9"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>Save current as preset</button></div>' +
+        '<div class="ch-contrast" aria-live="polite"></div>' +
+        '<p class="ch-status" role="status" aria-live="polite"></p>' +
+        '<div class="ch-actions">' +
+          '<button type="button" class="ch-btn" id="chResetBtn">Reset to default</button>' +
+          '<button type="button" class="ch-btn" id="chCancelBtn">Cancel</button>' +
+          '<button type="button" class="ch-btn ch-btn-primary" id="chSaveBtn">Save</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dialog);
     statusEl = $(".ch-status", dialog);
+    contrastEl = $(".ch-contrast", dialog);
     presetsEl = $(".ch-presets", dialog);
     presetNameEl = $("#chPresetName", dialog);
     bothModesEl = $("#chBothModes", dialog);
@@ -312,11 +315,11 @@
       els.hex.addEventListener("input", () => {
         const v = els.hex.value.trim();
         if(colorOK(v)){ els.hex.style.borderColor = ""; setToken(def.key, v, "hex"); }
-        else els.hex.style.borderColor = "var(--ch-error)";
+        else els.hex.style.borderColor = "var(--drm-danger)";
       });
     }
 
-    $(".ch-close", dialog).addEventListener("click", () => requestClose(false));
+    $(".ch-light-red", dialog).addEventListener("click", () => requestClose(false));
     $("#chCancelBtn", dialog).addEventListener("click", () => requestClose(false));
     $("#chSaveBtn", dialog).addEventListener("click", saveTheme);
     $("#chResetBtn", dialog).addEventListener("click", resetTheme);
@@ -331,6 +334,11 @@
   }
   function setToken(key, value, source){
     if(!colorOK(value)) return;
+    /* A manual colour change means the theme no longer matches a preset. */
+    if(appliedPresetId !== null){
+      appliedPresetId = null;
+      document.querySelectorAll(".ch-preset.is-active").forEach(b => b.classList.remove("is-active"));
+    }
     const mode = currentMode();
     theme[mode][key] = String(value).trim();
     if(key === "accent" && !gradientTouched){
@@ -341,6 +349,7 @@
     if(key === "accent2" && source === "picker") gradientTouched = true;
     syncRow(key);
     applyTheme();
+    updateContrast();
   }
   function syncRow(key){
     const els = rowEls[key];
@@ -358,6 +367,21 @@
       modeEl.textContent = "Editing: " + (mode === "light" ? "Light mode" : "Dark mode") +
         " — changes preview live on this page; Save makes them permanent for every visitor.";
     }
+    updateContrast();
+  }
+  function updateContrast(){
+    if(!contrastEl) return;
+    const mode = currentMode(), tk = theme[mode];
+    const bg = parseColor(tk.bg) || {r:232, g:232, b:232};
+    const accent = parseColor(tk.accent) || {r:255, g:38, b:38};
+    const ink = parseColor(tk.ink) || {r:20, g:20, b:20};
+    const ratio = (a, b) => contrastRatio(a, b);
+    const verdict = r => r >= 4.5 ? "Readable" : r >= 3 ? "OK for large text only" : "Low contrast — hard to read";
+    const ra = ratio(accent, bg), ri = ratio(ink, bg);
+    contrastEl.innerHTML =
+      "Accent on background: " + ra.toFixed(1) + ":1 — " + verdict(ra) + "<br>" +
+      "Text on background: " + ri.toFixed(1) + ":1 — " + verdict(ri);
+    contrastEl.classList.toggle("is-low", ra < 3 || ri < 4.5);
   }
   function setStatus(msg, isError){
     if(!statusEl) return;
@@ -406,6 +430,23 @@
     }catch(e){/* presets stay as-is; the dialog still works */}
     renderPresets();
   }
+  /* Which saved preset (if any) matches the current theme? Compares the 4 primary
+     tokens in the current mode — accent, gradient end, background, text. Used so the
+     active preset can be highlighted (filled) like the reference design. */
+  function findMatchingPreset(){
+    const mode = currentMode();
+    const t = theme[mode];
+    if(!t || !Array.isArray(presets)) return null;
+    const norm = v => String(v || "").trim().toLowerCase();
+    for(const p of presets){
+      if(p.mode !== mode || !p.tokens) continue;
+      if(norm(p.tokens.accent) === norm(t.accent) &&
+         norm(p.tokens.accent2) === norm(t.accent2) &&
+         norm(p.tokens.bg) === norm(t.bg) &&
+         norm(p.tokens.ink) === norm(t.ink)) return p.id;
+    }
+    return null;
+  }
   function renderPresets(){
     if(!presetsEl) return;
     presetsEl.innerHTML = "";
@@ -413,10 +454,12 @@
       presetsEl.innerHTML = '<span class="ch-hint">No presets yet.</span>';
       return;
     }
+    if(appliedPresetId === null) appliedPresetId = findMatchingPreset();
     for(const p of presets){
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ch-preset";
+      btn.classList.toggle("is-active", p.id === appliedPresetId);
       const dot = document.createElement("span");
       dot.className = "ch-preset-dot";
       dot.style.background = (p.tokens && p.tokens.accent) || "#888";
@@ -451,6 +494,10 @@
     }
     populateRows();
     applyTheme();
+    /* Same-mode preset = full apply, so it is the active preset. A cross-mode preset
+       only lends its accent, so it is not the active preset. */
+    appliedPresetId = (p.mode === mode) ? p.id : null;
+    renderPresets();
     setStatus("Preset “" + p.name + "” applied as a preview — Save to keep it.");
   }
   async function savePreset(){

@@ -1931,7 +1931,7 @@ html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank=
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg{fill:var(--drm-star-silver)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:var(--drm-star-bronze)!important}
 
-/* --- 10. Color Hacker button + dialog (color-hacker.js ch-03; site-shell-81) --- */
+/* --- 10. Color Hacker button + dialog (color-hacker.js ch-01) --- */
 /* The button only exists while the owner is in edit mode (pen clicked); color-hacker.js
    inserts it right after the header search form and removes it when edit mode ends. */
 #colorHackerBtn{
@@ -1946,136 +1946,91 @@ html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank=
 @media(max-width:760px){
   #colorHackerBtn{height:32px;padding:0 10px;font-size:11.5px}
 }
-/* Dialog: fixed, theme-specific chrome independent of live --drm-* previews. */
+/* Dialog: same window language as the movie-detail dialog (Patel open/close via
+   window.DRMAnim, 16px radius, deep shadow), narrower because it is a form. Its
+   background/text follow the bg/ink tokens, so it matches the page in both modes. */
 .color-hacker-dialog{
-  --ch-surface:rgba(248,248,248,.70);--ch-ink:#141414;--ch-muted:rgba(20,20,20,.74);
-  --ch-border:rgba(20,20,20,.20);--ch-field:rgba(255,255,255,.62);--ch-focus:#141414;--ch-error:#991b1b;
-  color-scheme:light;box-sizing:border-box;
-  width:min(960px,94vw,calc(88vh * 16 / 9));height:auto;aspect-ratio:16/9;max-height:88vh;
-  overflow:hidden;margin:auto;padding:0;border:1px solid var(--ch-border);border-radius:18px;
-  background:var(--ch-surface);color:var(--ch-ink);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  width:min(640px,94vw);max-height:88vh;overflow:auto;
+  padding:0;border:1px solid var(--drm-border);border-radius:16px;
+  background:var(--drm-bg);color:var(--drm-ink);
   box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;
 }
-html[data-theme="dark"] .color-hacker-dialog{
-  --ch-surface:rgba(28,29,34,.70);--ch-ink:#f3f0ed;--ch-muted:rgba(243,240,237,.76);
-  --ch-border:rgba(235,238,245,.20);--ch-field:rgba(17,18,22,.60);--ch-focus:#f3f0ed;--ch-error:#ef8383;
-  color-scheme:dark;
-}
 .color-hacker-dialog::-webkit-scrollbar{display:none}
-.color-hacker-dialog::backdrop{background:rgba(0,0,0,.42)}
-.color-hacker-dialog .ch-body{
-  box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;
-  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding:17px 22px 16px;
-}
-.color-hacker-dialog .ch-head{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
-.color-hacker-dialog .ch-title{min-width:0}
-.color-hacker-dialog .ch-head h2{margin:0;font:800 19px/1.15 'Manrope','Hind Siliguri',sans-serif}
+.color-hacker-dialog::backdrop{background:rgba(0,0,0,.7)}
+.color-hacker-dialog .ch-body{padding:20px 22px 22px}
+.color-hacker-dialog .ch-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
+.color-hacker-dialog .ch-head h2{margin:0;font:800 18px/1.2 'Manrope','Hind Siliguri',sans-serif}
 .color-hacker-dialog .ch-close{
-  flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;padding:0;
-  border-radius:50%;border:1px solid rgba(0,0,0,.12);background:#ff5f57;color:#fff;
-  font:700 16px/1 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.34),0 2px 6px rgba(0,0,0,.16);
+  flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;
+  border-radius:50%;border:1px solid var(--drm-border);background:transparent;
+  color:var(--drm-ink);font-size:19px;line-height:1;cursor:pointer;
 }
-.color-hacker-dialog .ch-close:hover{background:#f4514a;color:#fff}
-.color-hacker-dialog .ch-close:focus-visible{outline:2px solid #ff5f57;outline-offset:3px}
-.color-hacker-dialog .ch-mode{margin:3px 0 0;color:var(--ch-muted);font:600 12px/1.3 'Manrope','Hind Siliguri',sans-serif}
-.color-hacker-dialog .ch-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
-.color-hacker-dialog .ch-hint{max-width:66%;margin:0;color:var(--ch-muted);font:500 11.5px/1.45 'Manrope','Hind Siliguri',sans-serif}
-.color-hacker-dialog .ch-both{display:inline-flex;align-items:center;gap:8px;margin:0;white-space:nowrap;font:600 12px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer}
-.color-hacker-dialog .ch-both input{width:16px;height:16px;accent-color:var(--ch-focus);cursor:pointer}
-.color-hacker-dialog .ch-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:20px;min-height:0;overflow:hidden}
-.color-hacker-dialog .ch-fields,.color-hacker-dialog .ch-presets-panel{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin}
-.color-hacker-dialog .ch-fields{padding-right:12px;border-right:1px solid var(--ch-border)}
-.color-hacker-dialog .ch-presets-panel{display:flex;flex-direction:column;gap:8px;padding-left:2px}
+.color-hacker-dialog .ch-mode{margin:0 0 4px;font:600 12px/1.4 'Manrope','Hind Siliguri',sans-serif;opacity:.75}
+.color-hacker-dialog .ch-hint{margin:0 0 12px;font:500 12px/1.5 'Manrope','Hind Siliguri',sans-serif;opacity:.75}
+.color-hacker-dialog .ch-both{display:flex;align-items:center;gap:8px;margin:0 0 14px;font:600 13px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer}
+.color-hacker-dialog .ch-both input{width:16px;height:16px;accent-color:var(--drm-accent);cursor:pointer}
 /* One token row: label + swatch + native colour picker + hex text input. */
-.color-hacker-dialog .ch-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ch-border)}
+.color-hacker-dialog .ch-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--drm-border)}
 .color-hacker-dialog .ch-row>label{flex:1;min-width:0;font:600 13px 'Manrope','Hind Siliguri',sans-serif}
-.color-hacker-dialog .ch-swatch{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--ch-border)}
+.color-hacker-dialog .ch-swatch{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--drm-border)}
 .color-hacker-dialog .ch-row input[type="color"]{
-  flex:0 0 auto;width:42px;height:30px;padding:2px;border:1px solid var(--ch-border);
-  border-radius:6px;background:var(--ch-field);cursor:pointer;
+  flex:0 0 auto;width:42px;height:30px;padding:2px;border:1px solid var(--drm-border);
+  border-radius:6px;background:transparent;cursor:pointer;
 }
 .color-hacker-dialog .ch-row input.ch-hex{
-  flex:0 0 auto;width:118px;padding:7px 8px;border:1px solid var(--ch-border);border-radius:6px;
-  background:var(--ch-field);color:var(--ch-ink);font:600 12px ui-monospace,Menlo,Consolas,monospace;
+  flex:0 0 auto;width:118px;padding:7px 8px;border:1px solid var(--drm-border);border-radius:6px;
+  background:transparent;color:var(--drm-ink);font:600 12px ui-monospace,Menlo,Consolas,monospace;
 }
-.color-hacker-dialog .ch-row input.ch-hex:focus{outline:2px solid var(--ch-focus);outline-offset:1px}
+.color-hacker-dialog .ch-row input.ch-hex:focus{outline:2px solid var(--drm-accent);outline-offset:1px}
 /* Advanced (collapsible): the remaining 11 tokens, same row UI. */
 .color-hacker-dialog details.ch-advanced{margin-top:10px}
 .color-hacker-dialog details.ch-advanced>summary{
   padding:10px 0;font:700 13px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;list-style:none;
 }
 .color-hacker-dialog details.ch-advanced>summary::-webkit-details-marker{display:none}
-.color-hacker-dialog details.ch-advanced>summary::before{content:"▸ ";color:var(--ch-focus)}
+.color-hacker-dialog details.ch-advanced>summary::before{content:"▸ ";color:var(--drm-accent)}
 .color-hacker-dialog details.ch-advanced[open]>summary::before{content:"▾ "}
 /* Presets: one pill per saved theme (accent dot + name); built-ins + owner-saved alike.
    Clicking applies it live. The × on an owner-saved preset deletes it. */
 .color-hacker-dialog .ch-section-title{
-  margin:0 0 2px;font:700 13px 'Manrope','Hind Siliguri',sans-serif;
+  margin-top:14px;font:700 13px 'Manrope','Hind Siliguri',sans-serif;
 }
 .color-hacker-dialog .ch-presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .color-hacker-dialog .ch-preset{
-  display:inline-flex;align-items:center;gap:7px;padding:7px 11px;
-  border-radius:999px;border:1px solid var(--ch-border);background:transparent;
-  color:var(--ch-ink);font:600 11.5px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;
-  box-shadow:0 4px 10px rgba(0,0,0,.13),inset 0 1px 1px rgba(255,255,255,.16);
-  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+  display:inline-flex;align-items:center;gap:7px;padding:6px 8px 6px 10px;
+  border-radius:999px;border:1px solid var(--drm-border);background:transparent;
+  color:var(--drm-ink);font:600 12px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;
 }
-.color-hacker-dialog .ch-preset:hover{border-color:var(--ch-focus)}
-.color-hacker-dialog .ch-preset-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:1px solid var(--ch-border)}
+.color-hacker-dialog .ch-preset:hover{border-color:var(--drm-accent)}
+.color-hacker-dialog .ch-preset-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:1px solid var(--drm-border)}
 .color-hacker-dialog .ch-preset-del{
   display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:50%;
-  background:transparent;color:var(--ch-ink);font-size:13px;line-height:1;cursor:pointer;opacity:.6;
+  background:transparent;color:var(--drm-ink);font-size:13px;line-height:1;cursor:pointer;opacity:.6;
 }
 .color-hacker-dialog .ch-preset-del:hover{opacity:1;background:rgba(128,128,128,.25)}
 .color-hacker-dialog .ch-save-preset{display:flex;gap:8px;margin-top:10px}
 .color-hacker-dialog .ch-save-preset input{
-  flex:1;min-width:0;padding:8px 10px;border:1px solid var(--ch-border);border-radius:8px;
-  background:var(--ch-field);color:var(--ch-ink);font:500 13px 'Manrope','Hind Siliguri',sans-serif;
+  flex:1;min-width:0;padding:8px 10px;border:1px solid var(--drm-border);border-radius:8px;
+  background:transparent;color:var(--drm-ink);font:500 13px 'Manrope','Hind Siliguri',sans-serif;
 }
-.color-hacker-dialog .ch-save-preset input:focus{outline:2px solid var(--ch-focus);outline-offset:1px}
-/* Status line + action buttons. Action buttons are black in both themes. */
-.color-hacker-dialog .ch-status{min-width:0;flex:1;min-height:18px;margin:0;font:600 12.5px/1.4 'Manrope','Hind Siliguri',sans-serif}
-.color-hacker-dialog .ch-status.is-error{color:var(--ch-error)}
-.color-hacker-dialog .ch-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
-.color-hacker-dialog .ch-actions{display:flex;align-items:center;gap:9px;justify-content:flex-end;margin:0}
+.color-hacker-dialog .ch-save-preset input:focus{outline:2px solid var(--drm-accent);outline-offset:1px}
+/* Contrast readout: WCAG ratio for accent-on-bg and ink-on-bg. */
+.color-hacker-dialog .ch-contrast{
+  margin-top:14px;padding:9px 12px;border-radius:8px;border:1px solid var(--drm-border);
+  font:600 12px/1.6 'Manrope','Hind Siliguri',sans-serif;
+}
+.color-hacker-dialog .ch-contrast.is-low{border-color:var(--drm-danger);color:var(--drm-danger)}
+/* Status line + action buttons (Save = filled accent, Reset/Cancel = ghost). */
+.color-hacker-dialog .ch-status{min-height:18px;margin:12px 0 0;font:600 12.5px/1.4 'Manrope','Hind Siliguri',sans-serif}
+.color-hacker-dialog .ch-status.is-error{color:var(--drm-danger)}
+.color-hacker-dialog .ch-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 .color-hacker-dialog .ch-btn{
-  padding:9px 16px;border-radius:999px;border:1px solid #000;
-  background:#000;color:#fff;font:700 12.5px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;
-  box-shadow:0 5px 12px rgba(0,0,0,.16),inset 0 1px 1px rgba(255,255,255,.18);
-  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+  padding:10px 18px;border-radius:999px;border:1px solid var(--drm-border);
+  background:transparent;color:var(--drm-ink);font:700 13px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;
 }
-html[data-theme] body .color-hacker-dialog button:not(.ch-close){
-  background:#000!important;background-color:#000!important;background-image:none!important;
-  border-color:#000!important;color:#fff!important;opacity:1!important;filter:none!important;
-}
-html[data-theme] body .color-hacker-dialog button:not(.ch-close):hover:not(:disabled){
-  background:#000!important;background-color:#000!important;background-image:none!important;
-  border-color:#4b4b4b!important;color:#fff!important;transform:translateY(-1px);
-  box-shadow:0 7px 14px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.2);
-}
-html[data-theme] body .color-hacker-dialog button:not(.ch-close):active{transform:translateY(0);box-shadow:inset 0 2px 5px rgba(0,0,0,.34)}
-html[data-theme] body .color-hacker-dialog button:not(.ch-close):focus-visible{outline:2px solid var(--ch-focus);outline-offset:3px}
-html[data-theme] body .color-hacker-dialog button:not(.ch-close):disabled{background:#000!important;background-color:#000!important;color:#aaa!important;cursor:not-allowed}
-html[data-theme] body .color-hacker-dialog button.ch-close{background:#ff5f57!important;background-color:#ff5f57!important;background-image:none!important;border-color:rgba(0,0,0,.12)!important;color:#fff!important;opacity:1!important;filter:none!important}
-html[data-theme] body .color-hacker-dialog button.ch-close:hover{background:#f4514a!important;background-color:#f4514a!important;color:#fff!important}
-@media(max-width:760px){
-  .color-hacker-dialog{width:min(640px,94vw);height:auto;aspect-ratio:auto;max-height:90vh;overflow:auto}
-  .color-hacker-dialog .ch-body{height:auto;min-height:0;overflow:visible;display:block;padding:16px}
-  .color-hacker-dialog .ch-head{margin-bottom:12px}
-  .color-hacker-dialog .ch-intro{align-items:flex-start;flex-direction:column;gap:8px;margin-bottom:12px}
-  .color-hacker-dialog .ch-hint{max-width:none}
-  .color-hacker-dialog .ch-layout{grid-template-columns:minmax(0,1fr);gap:12px;overflow:visible}
-  .color-hacker-dialog .ch-fields,.color-hacker-dialog .ch-presets-panel{overflow:visible}
-  .color-hacker-dialog .ch-fields{padding:0 0 10px;border-right:0;border-bottom:1px solid var(--ch-border)}
-  .color-hacker-dialog .ch-presets-panel{padding-left:0}
-  .color-hacker-dialog .ch-save-preset{flex-wrap:wrap}
-  .color-hacker-dialog .ch-save-preset input{flex:1 1 145px}
-  .color-hacker-dialog .ch-footer{display:block}
-  .color-hacker-dialog .ch-status{margin:10px 0}
-  .color-hacker-dialog .ch-actions{flex-wrap:wrap;gap:8px}
-}
+.color-hacker-dialog .ch-btn-primary{background:var(--drm-accent);border-color:var(--drm-accent);color:#fff}
+.color-hacker-dialog .ch-btn-primary:hover{filter:brightness(1.08)}
+.color-hacker-dialog .ch-btn:disabled{opacity:.5;cursor:default}
 
 
 /* ================= SECTION: Pen icon — rebuilt fresh (2026-12-05, Maria; site-shell-69) ================= */
@@ -2597,3 +2552,83 @@ html[data-theme="light"] body #categoryTabs{
   background-image:none!important;
   box-shadow:none!important;
 }
+
+/* --- Settings dialog — macOS frosted-glass redesign (2026-12-05; Maria's call + approved plan; site-shell-81, ch-02). --- */
+/* Maria renamed the "Color Hacker" button to "Settings" and asked for the dialog to match her
+   reference image (macOS style, frosted glass) — with the close button on the RIGHT, not the
+   left like macOS. Decisions (approved by her): the button AND the dialog title are both
+   "Settings"; the macOS traffic lights (red/yellow/green) sit at the TOP-RIGHT, mirrored —
+   red is the close button (reverts unsaved changes, like Cancel), yellow/green are visual
+   macOS chrome only (a settings dialog has no minimise/maximise); the dialog is frosted
+   glass in BOTH modes (translucent + backdrop blur, so the live site shows through blurred
+   behind it) with a dimmed, blurred backdrop; the 4 primary rows (Accent, Gradient end,
+   Background, Text) keep the reference layout (label left, swatch + picker + wide hex right);
+   presets are dark pills with a colour dot and the active one is filled with the accent
+   (the JS now tracks the active preset: appliedPresetId, set on apply, cleared on any manual
+   colour change, matched against the theme on open); Reset / Cancel / Save are all dark
+   buttons, bottom-right, like the reference. The hex field has NO fake dropdown chevron —
+   it is a free-text input, and a chevron that does nothing would be dishonest UI.
+   UNCHANGED: live preview, nothing saved until Save, Cancel/X/backdrop/Escape reverts,
+   Reset restores defaults, the contrast readout, "Apply accent to both modes", Patel open/close. */
+/* Dialog shell: frosted glass, wider, rounder. */
+.color-hacker-dialog{
+  width:min(760px,94vw);
+  border-radius:18px;
+  background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+  backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 24px 70px rgba(0,0,0,.28),0 4px 16px rgba(0,0,0,.12);
+}
+html[data-theme="dark"] body .color-hacker-dialog{
+  background:rgba(22,22,25,.86);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 24px 70px rgba(0,0,0,.6),0 4px 16px rgba(0,0,0,.4);
+}
+.color-hacker-dialog::backdrop{
+  background:rgba(0,0,0,.42);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+.color-hacker-dialog .ch-body{padding:18px 24px 22px}
+/* Header: title block left, traffic lights right. */
+.color-hacker-dialog .ch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:4px}
+.color-hacker-dialog .ch-title-wrap{min-width:0}
+.color-hacker-dialog .ch-head h2{margin:0;font:800 22px/1.2 'Manrope','Hind Siliguri',sans-serif}
+.color-hacker-dialog .ch-mode{margin:5px 0 0;font:600 13px/1.4 'Manrope','Hind Siliguri',sans-serif;opacity:.7}
+.color-hacker-dialog .ch-lights{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding-top:7px}
+.color-hacker-dialog .ch-light{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);padding:0}
+.color-hacker-dialog .ch-light-red{background:#FF5F57;cursor:pointer;position:relative}
+.color-hacker-dialog .ch-light-yellow{background:#FEBC2E;cursor:default}
+.color-hacker-dialog .ch-light-green{background:#28C840;cursor:default}
+.color-hacker-dialog .ch-light-x{position:absolute;inset:0;display:grid;place-items:center;color:rgba(0,0,0,.6);font-size:9px;font-weight:800;line-height:1;opacity:0;transition:opacity .12s ease}
+.color-hacker-dialog .ch-light-red:hover .ch-light-x,
+.color-hacker-dialog .ch-light-red:focus-visible .ch-light-x{opacity:1}
+.color-hacker-dialog .ch-light-red:focus-visible{outline:2px solid var(--drm-accent);outline-offset:2px}
+/* Token rows: taller, wider hex field (reference layout). */
+.color-hacker-dialog .ch-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--drm-border)}
+.color-hacker-dialog .ch-row>label{flex:0 0 128px;min-width:0;font:600 14px 'Manrope','Hind Siliguri',sans-serif}
+.color-hacker-dialog .ch-swatch{width:32px;height:32px;border-radius:9px}
+.color-hacker-dialog .ch-row input[type="color"]{width:44px;height:32px;border-radius:8px}
+.color-hacker-dialog .ch-row input.ch-hex{flex:1;min-width:0;width:auto;padding:9px 12px;border-radius:8px;background:rgba(128,128,128,.08);font:600 13px ui-monospace,Menlo,Consolas,monospace}
+@media (max-width:560px){.color-hacker-dialog .ch-row>label{flex-basis:96px}}
+/* Presets: dark pills; the active one is filled with the accent. */
+.color-hacker-dialog .ch-preset{
+  background:#141414;color:#E8E8E8;border:1px solid #141414;
+  padding:8px 12px;gap:8px;font:600 12.5px 'Manrope','Hind Siliguri',sans-serif;
+}
+html[data-theme="dark"] body .color-hacker-dialog .ch-preset{background:#2E2E33;border-color:#2E2E33;color:#F3F0ED}
+.color-hacker-dialog .ch-preset:hover{border-color:var(--drm-accent)}
+.color-hacker-dialog .ch-preset.is-active{background:var(--drm-accent);border-color:transparent;color:#fff}
+.color-hacker-dialog .ch-preset.is-active .ch-preset-dot{background:#fff!important;border-color:rgba(255,255,255,.6)}
+.color-hacker-dialog .ch-preset-del{color:rgba(255,255,255,.75)}
+.color-hacker-dialog .ch-preset-del:hover{background:rgba(255,255,255,.16)}
+/* "Save current as preset": dark button, cloud icon aligned with the text. */
+.color-hacker-dialog .ch-save-preset .ch-btn{display:inline-flex;align-items:center;gap:7px}
+.color-hacker-dialog .ch-btn-icon{flex:0 0 auto}
+/* Action buttons: all dark (Save included), like the reference. */
+.color-hacker-dialog .ch-btn{background:#141414;border-color:#141414;color:#E8E8E8}
+html[data-theme="dark"] body .color-hacker-dialog .ch-btn{background:#2E2E33;border-color:#2E2E33;color:#F3F0ED}
+.color-hacker-dialog .ch-btn:hover{filter:brightness(1.18)}
+.color-hacker-dialog .ch-btn-primary{background:#141414!important;border-color:#141414!important;color:#E8E8E8!important}
+html[data-theme="dark"] body .color-hacker-dialog .ch-btn-primary{background:#2E2E33!important;border-color:#2E2E33!important;color:#F3F0ED!important}
