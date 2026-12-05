@@ -2635,6 +2635,46 @@ html[data-theme="dark"] body .color-hacker-dialog .ch-preset.is-active{backgroun
 /* "Save current as preset": dark button, cloud icon aligned with the text. */
 .color-hacker-dialog .ch-save-preset .ch-btn{display:inline-flex;align-items:center;gap:7px}
 .color-hacker-dialog .ch-btn-icon{flex:0 0 auto}
+/* --- Homepage main menu hover — Option 06: Line Motion (2026-12-05; Maria selected). --- */
+/* Keep the button face quiet; only the three hamburger strokes shift and thicken. The scope is
+   the homepage trigger only, leaving Movies and every other menu control unchanged. */
+html[data-theme="light"] body.home-page .topbar>#menuToggle.yt-menu-trigger:hover,
+html[data-theme="light"] body.home-page .topbar>#menuToggle.yt-menu-trigger:focus-visible{
+  background:transparent!important;
+  border-color:rgba(20,20,20,.28)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html[data-theme="dark"] body.home-page .topbar>#menuToggle.yt-menu-trigger:hover,
+html[data-theme="dark"] body.home-page .topbar>#menuToggle.yt-menu-trigger:focus-visible{
+  background:transparent!important;
+  border-color:rgba(255,255,255,.2)!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html body.home-page #menuToggle.yt-menu-trigger svg line{
+  transition:transform 170ms ease,stroke-width 170ms ease;
+  transform-origin:center;
+  stroke-width:1.85;
+}
+html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg line{
+  stroke-width:2.15;
+}
+html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-top{
+  transform:translateX(2px);
+}
+html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-middle{
+  transform:scaleX(.78);
+}
+html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-bottom{
+  transform:translateX(-2px);
+}
+@media(prefers-reduced-motion:reduce){
+  html body.home-page #menuToggle.yt-menu-trigger svg line{transition:none!important}
+  html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-top,
+  html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-middle,
+  html body.home-page #menuToggle.yt-menu-trigger:is(:hover,:focus-visible) svg .menu-line-bottom{transform:none!important}
+}
 /* Action buttons: all dark (Save included), like the reference. High-specificity +
    !important (see the traffic-light note above) — the plain .ch-btn rule and even the
    !important .ch-btn-primary rule did not render their background. */
