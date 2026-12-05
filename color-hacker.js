@@ -1,6 +1,6 @@
 /* Color Hacker — owner-only live theme editor (2026-12-05, Maria's call).
-   Version: ch-01. Loaded on index.html + movies.html only (the two pages with the
-   header + pen). See site-shell.css site-shell-65 for the --drm-* tokens and the
+   Version: ch-02. Loaded on index.html + movies.html only (the two pages with the
+   header + pen). See site-shell.css site-shell-76 for the --drm-* tokens and the
    dialog/button styles, and CODEMAP.md §13 for the design decisions.
    HOW IT WORKS
    - On load it paints the saved theme: localStorage fast path, then GET /api/theme
@@ -54,7 +54,7 @@
   let dialog = null, dialogBuilt = false, closeKeepsTheme = false;
   let gradientTouched = false; /* true once Maria edits Gradient end by hand this session */
   let rowEls = {}; /* token key -> {swatch, color, hex} */
-  let statusEl = null, contrastEl = null, presetsEl = null, presetNameEl = null, bothModesEl = null, modeEl = null;
+  let statusEl = null, presetsEl = null, presetNameEl = null, bothModesEl = null, modeEl = null;
 
   const $ = (s, r) => (r || document).querySelector(s);
   const currentMode = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -114,19 +114,6 @@
     const rgb = hslToRgb(hsl.h, hsl.s, hsl.l);
     return toHex("#" + [rgb.r, rgb.g, rgb.b].map(n => n.toString(16).padStart(2, "0")).join(""));
   }
-  function luminance(c){
-    const f = v => {v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);};
-    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-  }
-  function compositeOver(c, base){ /* rgba colour over an opaque base colour */
-    const a = c.a;
-    return {r:Math.round(c.r * a + base.r * (1 - a)), g:Math.round(c.g * a + base.g * (1 - a)), b:Math.round(c.b * a + base.b * (1 - a))};
-  }
-  function contrastRatio(c1, c2){
-    const l1 = luminance(c1), l2 = luminance(c2);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-  }
-
   /* ---------- Apply the theme (live repaint) ---------- */
   function themeVarsCSS(t){
     const rule = mode => {
@@ -276,7 +263,6 @@
         '<div class="ch-section-title">Presets</div>' +
         '<div class="ch-presets"></div>' +
         '<div class="ch-save-preset"><input id="chPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="ch-btn" id="chSavePresetBtn">Save current as preset</button></div>' +
-        '<div class="ch-contrast" aria-live="polite"></div>' +
         '<p class="ch-status" role="status" aria-live="polite"></p>' +
         '<div class="ch-actions">' +
           '<button type="button" class="ch-btn" id="chResetBtn">Reset to default</button>' +
@@ -286,7 +272,6 @@
       '</div>';
     document.body.appendChild(dialog);
     statusEl = $(".ch-status", dialog);
-    contrastEl = $(".ch-contrast", dialog);
     presetsEl = $(".ch-presets", dialog);
     presetNameEl = $("#chPresetName", dialog);
     bothModesEl = $("#chBothModes", dialog);
@@ -315,7 +300,7 @@
       els.hex.addEventListener("input", () => {
         const v = els.hex.value.trim();
         if(colorOK(v)){ els.hex.style.borderColor = ""; setToken(def.key, v, "hex"); }
-        else els.hex.style.borderColor = "var(--drm-danger)";
+        else els.hex.style.borderColor = "var(--ch-error)";
       });
     }
 
@@ -344,7 +329,6 @@
     if(key === "accent2" && source === "picker") gradientTouched = true;
     syncRow(key);
     applyTheme();
-    updateContrast();
   }
   function syncRow(key){
     const els = rowEls[key];
@@ -362,21 +346,6 @@
       modeEl.textContent = "Editing: " + (mode === "light" ? "Light mode" : "Dark mode") +
         " — changes preview live on this page; Save makes them permanent for every visitor.";
     }
-    updateContrast();
-  }
-  function updateContrast(){
-    if(!contrastEl) return;
-    const mode = currentMode(), tk = theme[mode];
-    const bg = parseColor(tk.bg) || {r:232, g:232, b:232};
-    const accent = parseColor(tk.accent) || {r:255, g:38, b:38};
-    const ink = parseColor(tk.ink) || {r:20, g:20, b:20};
-    const ratio = (a, b) => contrastRatio(a, b);
-    const verdict = r => r >= 4.5 ? "Readable" : r >= 3 ? "OK for large text only" : "Low contrast — hard to read";
-    const ra = ratio(accent, bg), ri = ratio(ink, bg);
-    contrastEl.innerHTML =
-      "Accent on background: " + ra.toFixed(1) + ":1 — " + verdict(ra) + "<br>" +
-      "Text on background: " + ri.toFixed(1) + ":1 — " + verdict(ri);
-    contrastEl.classList.toggle("is-low", ra < 3 || ri < 4.5);
   }
   function setStatus(msg, isError){
     if(!statusEl) return;
