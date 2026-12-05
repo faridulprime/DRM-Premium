@@ -2518,3 +2518,37 @@ html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
   color:#000000!important;
 }
+
+/* --- Top area: ONE flat bg #E8E8E8, no divider at all (2026-12-05; Maria's call; site-shell-80). --- */
+/* Maria: looking at the marked brand/header area, the header looks separate from the
+   content/category section — she wants NO difference in bg colour anywhere; ONE bg #E8E8E8
+   in light mode. Pixel sampling her screenshot showed the flat areas already ARE #E8E8E8
+   (header, strip and content), with no visible shadow or line rendering — but the CSS still
+   carries two 1px dividers that draw that separation: .topbar border-bottom (theme.css:35,
+   #d5d5d5 in light mode) and .category-bar border-bottom (theme.css:121). Fix: in light mode,
+   remove BOTH borders outright (border:0 + border-bottom:0) and reinforce flat #E8E8E8 with
+   no shadow, no gradient and no backdrop blur on the whole top area — header, strip, tabs
+   container and chips — so the page reads as one continuous #E8E8E8 from the top edge through
+   the header, the strip and the content. Dark mode untouched. */
+html[data-theme="light"] body .topbar,
+html[data-theme="light"] body .live-topbar,
+html[data-theme="light"] body .profile-topbar,
+html[data-theme="light"] body .category-bar.category-bar{
+  border:0!important;
+  border-bottom:0!important;
+  background:#E8E8E8!important;
+  background-color:#E8E8E8!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+html[data-theme="light"] body .category-bar .category-tabs,
+html[data-theme="light"] body #categoryTabs{
+  border:0!important;
+  border-bottom:0!important;
+  background:#E8E8E8!important;
+  background-color:#E8E8E8!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
