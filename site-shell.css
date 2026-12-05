@@ -2729,3 +2729,40 @@ html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.ac
   background:transparent!important;background-image:none!important;
   text-shadow:none!important;
 }
+
+/* --- Main menu colours — REBUILT FRESH (2026-12-06; Maria's call; site-shell-90). --- */
+/* Maria: the homepage main menu STILL turned white on hover in light mode, even after
+   three fixes — the old colour rules had piled up and conflicted (DUCS var(--ink) with a
+   near-white #f5f5f5 fallback, a white-wash hover background, a dark hover background,
+   competing text-shadows, and the icon's own colour rule). She asked to BREAK the
+   previous colour and rebuild it fresh. So this block is now the SINGLE source of truth
+   for the main menu (.yt-sidebar) colours in light mode. It explicitly resets every
+   colour property for the link, its icon and its text spans in every state (base /
+   hover / active / focus), then sets the new colours — nothing else in the file
+   (and nothing in theme.css / DUCS) can change the menu colour any more:
+   - Base: text + icon = #141414 (the light-mode ink).
+   - Hover / Active / Focus: text + icon = the Settings hover colour var(--drm-hover)
+     (default black). The black menu NEVER turns white on hover.
+   - Background: transparent in every state — the menu never gains a hover background.
+   - Text-shadow / box-shadow / border: none in every state — no glow, no ring.
+   Dark mode is NOT touched (its light-text hover is the established dark design). */
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link span{
+  color:#141414!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  text-shadow:none!important;box-shadow:none!important;border:0!important;border-color:transparent!important;
+}
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover span,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active span,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:focus-visible,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:focus-visible .side-icon,
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:focus-visible span{
+  color:var(--drm-hover,#000000)!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  text-shadow:none!important;box-shadow:none!important;border:0!important;border-color:transparent!important;
+}
