@@ -1612,37 +1612,23 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star.is-curren
   box-shadow:0 0 0 2px rgba(20,20,20,.55)!important;
 }
 
-/* (2g) Profile drawer (the LIVE drawer is .profile-drawer, theme.css, dark #0F0F0F
-   in both modes — the .site-shell-profile-drawer rules are dead code: site-shell.js
-   only creates that drawer when #profileDrawer is absent, and the HTML has one).
-   White/pale text-shadow glows on the light text -> dark (text stays #F3F0ED,
-   readable on the dark drawer, just without the white halo). The logout pink text
-   (#E99A9F / #FFC0C3, danger semantic) is KEPT — only its glow changes. */
-html[data-theme="light"] body .profile-drawer-kicker,
-html[data-theme="light"] body .profile-drawer-name span,
-html[data-theme="light"] body .profile-drawer-detail>span,
-html[data-theme="light"] body .profile-drawer-footer,
-html[data-theme="light"] body .profile-drawer-view{
-  text-shadow:0 1px 10px rgba(20,20,20,.24)!important;
+/* (2g) The actual HTML Profile Drawer is .profile-drawer, not the fallback
+   .site-shell-profile-drawer. Its surface is light in light mode; pale text and
+   dark-on-dark assumptions were therefore wrong. Keep only the semantic danger hue. */
+html[data-theme="light"] body .profile-drawer{
+  background:#E8E8E8!important;color:#141414!important;
 }
-html[data-theme="light"] body .profile-drawer-name strong{
-  text-shadow:0 0 8px rgba(20,20,20,.24),0 1px 16px rgba(20,20,20,.18)!important;
+html[data-theme="light"] body .profile-drawer :is(.profile-drawer-kicker,.profile-drawer-name strong,.profile-drawer-name span,.profile-drawer-detail>span,.profile-drawer-detail p,.profile-drawer-footer,.profile-drawer-view,.profile-drawer-close){
+  color:#141414!important;text-shadow:none!important;
 }
-html[data-theme="light"] body .profile-drawer-detail p{
-  text-shadow:0 1px 12px rgba(20,20,20,.22)!important;
-}
-html[data-theme="light"] body .profile-drawer-close{
-  text-shadow:0 0 9px rgba(20,20,20,.3)!important;
-}
-html[data-theme="light"] body .profile-drawer-close:hover,
-html[data-theme="light"] body .profile-drawer-view:hover{
-  text-shadow:0 0 8px rgba(20,20,20,.72),0 0 18px rgba(20,20,20,.4)!important;
+html[data-theme="light"] body .profile-drawer :is(.profile-drawer-close,.profile-drawer-view):hover{
+  background:#e5e5e5!important;color:#141414!important;box-shadow:none!important;text-shadow:none!important;
 }
 html[data-theme="light"] body .profile-drawer .profile-drawer-logout-button{
-  text-shadow:0 1px 10px rgba(20,20,20,.24)!important;
+  color:#991b1b!important;text-shadow:none!important;
 }
 html[data-theme="light"] body .profile-drawer .profile-drawer-logout-button:hover{
-  text-shadow:0 0 8px rgba(20,20,20,.7),0 0 18px rgba(20,20,20,.38)!important;
+  background:#e5e5e5!important;color:#7f1d1d!important;box-shadow:none!important;text-shadow:none!important;
 }
 
 /* (2h) Brand heart icon — red cast shadow -> dark. The icon itself stays the red
@@ -2070,6 +2056,113 @@ html[data-theme="dark"] body .visual-editor-toggle::before{content:"";position:a
 html[data-theme="dark"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
 html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#000000}
 
+/* --- LIGHT MODE RENDERED-STATE REPAIRS (2026-12-05) --- */
+/* Replace the stale dark DULM dialog/list palette; retain the page surface and neutral ink. */
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"]{
+  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
+  border-color:#bcbcbc!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"]>.dufn-panel-head{
+  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
+  border-bottom:1px solid #bcbcbc!important;box-shadow:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"] .dufn-panel-count{
+  color:#5f5f5f!important;font-size:12px!important;text-shadow:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"] .dufn-future-year{
+  color:#5f5f5f!important;opacity:1!important;text-shadow:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"] .dufn-future-year.active{
+  color:#141414!important;opacity:1!important;
+}
+html[data-theme="light"] body dialog.dulm-rename-dialog{
+  background:#E8E8E8!important;color:#141414!important;border-color:#9c9c9c!important;
+}
+html[data-theme="light"] body .dulm-rename-dialog :is(.dulm-rename-kicker,.dulm-rename-head h2,.dulm-rename-field){color:#141414!important;text-shadow:none!important}
+html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-field input{
+  background:#E8E8E8!important;color:#141414!important;border-color:#9c9c9c!important;
+}
+html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-field input::placeholder{color:#666666!important;opacity:1!important}
+html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-field input:focus-visible{
+  border-color:#141414!important;outline:2px solid #141414!important;outline-offset:2px!important;box-shadow:none!important;
+}
+html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-status{color:#b42318!important}
+html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-actions button{
+  background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;
+}
+html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-actions button:hover:not(:disabled){
+  background:#232323!important;color:#E8E8E8!important;border-color:#232323!important;
+}
+
+/* DULM tabs/folders: meaningful light hover, legible labels/icons, and clear selection. */
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab,
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder{
+  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
+  border-color:#bcbcbc!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab:hover,
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder:hover{
+  background:#e5e5e5!important;background-image:none!important;color:#141414!important;
+  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab.is-open,
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder.active{
+  background:#d7e3ef!important;background-image:none!important;color:#141414!important;
+  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab.is-open::after,
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder.active::after{
+  background:#141414!important;box-shadow:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .tab-icon,
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dumc-folder-icon{
+  color:#141414!important;opacity:1!important;filter:none!important;
+}
+html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:hover,
+html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:focus-visible{
+  background:#e5e5e5!important;background-image:none!important;color:#141414!important;
+  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip.active{
+  background:#d7e3ef!important;background-image:none!important;color:#141414!important;
+  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip{
+  color:#141414!important;text-shadow:none!important;
+}
+
+/* Visible 2px keyboard focus in light mode; do not rely on pale shadow-only rings. */
+html[data-theme="light"] body :is(button,a,[role="button"],[role="tab"],input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:2px solid #141414!important;outline-offset:2px!important;
+}
+html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:focus-visible{
+  outline:2px solid #141414!important;outline-offset:2px!important;
+}
+html[data-theme="light"] body .topbar .yt-search:focus-within{
+  outline:2px solid #141414!important;outline-offset:3px!important;box-shadow:none!important;
+}
+html[data-theme="light"] body .topbar .yt-search input:focus-visible,
+html[data-theme="light"] body .global-search.global-search.global-search>input[type="search"]:focus-visible,
+html[data-theme="light"] body .live-search input:focus-visible{
+  outline:2px solid #141414!important;outline-offset:2px!important;box-shadow:none!important;
+}
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder:focus-visible,
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab:focus-visible{
+  outline:2px solid #141414!important;outline-offset:2px!important;box-shadow:none!important;
+}
+html[data-theme="light"] body .global-search input:is(:hover,:focus){border-bottom-color:#141414!important}
+
+/* Disabled rows must not show the enabled-row hover background or navigation arrow. */
+html[data-theme="light"] body .live-user-row[disabled]:hover{
+  background:transparent!important;box-shadow:none!important;color:inherit!important;cursor:default!important;
+}
+html[data-theme="light"] body .live-user-row[disabled]:hover .live-row-arrow{opacity:0!important}
+
+/* Small Website Builder helper labels were too pale against its light surfaces. */
+html[data-theme="light"] body .site-builder :is(.sb-top small,.sb-muted,.sb-layer small,.sb-side-foot p,.sb-stage-label,.sb-empty,.sb-inspector-head span,.sb-footer,.sb-live-preview-head span,.sb-draft-area-head span,.sb-image-placeholder,.sb-field){
+  color:#5f5f5f!important;
+}
+
 /* --- Hover: NO glow, only darker (2026-12-05, Maria; site-shell-70). --- */
 /* No existing .visual-editor-toggle:hover rule was found anywhere (checked site-shell.css,
    theme.css, styles.css and the live /assets files), so there was nothing to delete. The
@@ -2081,3 +2174,57 @@ html[data-theme="light"] body .visual-editor-toggle:hover{background-color:#0000
 html[data-theme="light"] body .visual-editor-toggle:hover::before{background:#000000}
 html[data-theme="dark"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 html[data-theme="dark"] body .visual-editor-toggle:hover::before{background:#000000}
+
+/* Light-mode Live Users surfaces: replace the dark-only gradients and keep action
+   buttons consistent with Maria's #141414 fill / readable semantic foreground spec. */
+html[data-theme="light"] body .live-user-drawer,
+html[data-theme="light"] body .live-restrictions-modal{
+  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
+  border-color:#bcbcbc!important;box-shadow:0 28px 90px rgba(20,20,20,.18),inset 0 1px rgba(20,20,20,.06)!important;
+}
+html[data-theme="light"] body .live-drawer-head,
+html[data-theme="light"] body .live-restrictions-head,
+html[data-theme="light"] body .live-drawer-profile{
+  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
+  border-color:#bcbcbc!important;box-shadow:none!important;
+}
+html[data-theme="light"] body .live-restrictions-head h2{color:#141414!important}
+html[data-theme="light"] body .live-user-drawer .live-drawer-body{scrollbar-color:#9c9c9c #E8E8E8}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action{
+  background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;transition:none!important;
+}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action:hover:not(:disabled){
+  background:#232323!important;color:#E8E8E8!important;border-color:#232323!important;
+}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action .action-symbol{
+  background:#141414!important;color:#E8E8E8!important;border-color:#9c9c9c!important;
+}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning,
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning:hover:not(:disabled),
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning .action-symbol{
+  color:#fef3c7!important;
+}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning .action-symbol{border-color:#fef3c7!important}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger,
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger:hover:not(:disabled),
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger .action-symbol{
+  color:#fecaca!important;
+}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger .action-symbol{border-color:#fecaca!important}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action:disabled{
+  background:#bcbcbc!important;color:#454545!important;border-color:#9c9c9c!important;opacity:1!important;cursor:not-allowed!important;
+}
+html[data-theme="light"] body .live-user-drawer .live-drawer-action:disabled .action-symbol{
+  background:#bcbcbc!important;color:#454545!important;border-color:#454545!important;
+}
+html[data-theme="light"] body .live-restrictions-head .live-drawer-kicker{color:#5f5f5f!important}
+html[data-theme="light"] body .live-restrictions-list{scrollbar-color:#9c9c9c #E8E8E8}
+html[data-theme="light"] body #liveRestrictionsModal#liveRestrictionsModal .live-restricted-user-row{
+  background:#E8E8E8!important;color:#141414!important;border-color:#bcbcbc!important;
+}
+html[data-theme="light"] body #liveRestrictionsModal#liveRestrictionsModal .live-restricted-user-row:hover{
+  background:#e5e5e5!important;color:#141414!important;border-color:#b42318!important;
+}
+html[data-theme="light"] body .live-restricted-copy strong,
+html[data-theme="light"] body .live-restricted-copy small,
+html[data-theme="light"] body .live-restricted-copy .live-restricted-detail{color:#141414!important}
