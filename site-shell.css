@@ -1930,7 +1930,7 @@ html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank=
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg{fill:var(--drm-star-silver)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:var(--drm-star-bronze)!important}
 
-/* --- 10. Color Hacker button + dialog (color-hacker.js ch-02; site-shell-76) --- */
+/* --- 10. Color Hacker button + dialog (color-hacker.js ch-02; site-shell-77) --- */
 /* The button only exists while the owner is in edit mode (pen clicked); color-hacker.js
    inserts it right after the header search form and removes it when edit mode ends. */
 #colorHackerBtn{
@@ -1963,8 +1963,9 @@ html[data-theme="dark"] .color-hacker-dialog{
   color-scheme:dark;
 }
 .color-hacker-dialog::-webkit-scrollbar{display:none}
+/* Dim the page without blurring it; the modal panel keeps its own glass blur. */
 .color-hacker-dialog::backdrop{
-  background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  background:rgba(0,0,0,.42);
 }
 .color-hacker-dialog .ch-body{padding:20px 22px 22px}
 .color-hacker-dialog .ch-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
