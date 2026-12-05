@@ -2120,15 +2120,16 @@ html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dumc-folde
 }
 html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:hover,
 html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:focus-visible{
-  background:#e5e5e5!important;background-image:none!important;color:#141414!important;
-  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;
+  background:transparent!important;background-image:none!important;color:#141414!important;
+  border-color:transparent!important;box-shadow:none!important;text-shadow:0 1px 2px rgba(0,0,0,.18),0 3px 9px rgba(0,0,0,.22)!important;
 }
 html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip.active{
-  background:#d7e3ef!important;background-image:none!important;color:#141414!important;
-  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;
+  background:transparent!important;background-image:none!important;color:#141414!important;
+  border-color:transparent!important;box-shadow:none!important;text-shadow:0 1px 2px rgba(0,0,0,.18),0 3px 9px rgba(0,0,0,.22)!important;
 }
 html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip{
-  color:#141414!important;text-shadow:none!important;
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+  color:#141414!important;text-shadow:0 1px 2px rgba(0,0,0,.14),0 3px 8px rgba(0,0,0,.16)!important;
 }
 
 /* Visible 2px keyboard focus in light mode; do not rely on pale shadow-only rings. */
