@@ -117,18 +117,6 @@
     const rgb = hslToRgb(hsl.h, hsl.s, hsl.l);
     return toHex("#" + [rgb.r, rgb.g, rgb.b].map(n => n.toString(16).padStart(2, "0")).join(""));
   }
-  function luminance(c){
-    const f = v => {v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);};
-    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-  }
-  function compositeOver(c, base){ /* rgba colour over an opaque base colour */
-    const a = c.a;
-    return {r:Math.round(c.r * a + base.r * (1 - a)), g:Math.round(c.g * a + base.g * (1 - a)), b:Math.round(c.b * a + base.b * (1 - a))};
-  }
-  function contrastRatio(c1, c2){
-    const l1 = luminance(c1), l2 = luminance(c2);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-  }
 
   /* ---------- Apply the theme (live repaint) ---------- */
   function themeVarsCSS(t){
@@ -294,7 +282,6 @@
             '<div class="sw-section-heading"><strong>Curated palettes</strong><span>Choose a starting point</span></div>' +
             '<div class="sw-presets"></div>' +
             '<div class="sw-toggle-row"><span>Apply accent to both light and dark modes</span><label class="sw-switch" aria-label="Apply accent to both modes"><input type="checkbox" id="swBothModes"><span class="sw-track"></span></label></div>' +
-            '<p class="sw-contrast" aria-live="polite"></p>' +
           '</div>' +
           '<div class="sw-page" data-page="themes" hidden>' +
             '<div class="sw-content-heading"><div><h1>Themes</h1><p class="sw-description">Curated palettes — pick one as a starting point.</p></div></div>' +
@@ -304,12 +291,10 @@
           '<div class="sw-page" data-page="interface" hidden>' +
             '<div class="sw-content-heading"><div><h1>Interface</h1><p class="sw-description">How the Settings window behaves.</p></div></div>' +
             '<p class="sw-note">Pick a colour and the whole site repaints live. Nothing is saved until you press Save changes.</p>' +
-            '<p class="sw-contrast" aria-live="polite"></p>' +
           '</div>' +
           '<div class="sw-page" data-page="advanced" hidden>' +
             '<div class="sw-content-heading"><div><h1>Advanced — all colours</h1><p class="sw-description">Every theme token, including badges, borders and stars.</p></div></div>' +
             '<div class="sw-fields sw-advanced-fields"></div>' +
-            '<p class="sw-contrast" aria-live="polite"></p>' +
           '</div>' +
         '</main>' +
       '</div>' +
@@ -392,7 +377,6 @@
     if(key === "accent2" && source === "picker") gradientTouched = true;
     syncRow(key);
     applyTheme();
-    updateContrast();
   }
   function syncRow(key){
     const els = rowEls[key];
@@ -408,26 +392,8 @@
       const mode = currentMode();
       subtitleEl.textContent = "DRM Premium · Editing: " + (mode === "light" ? "Light mode" : "Dark mode");
     }
-    updateContrast();
   }
-  function updateContrast(){
-    if(!dialog) return;
-    const mode = currentMode(), tk = theme[mode];
-    const bg = parseColor(tk.bg) || {r:232, g:232, b:232};
-    const accent = parseColor(tk.accent) || {r:255, g:38, b:38};
-    const ink = parseColor(tk.ink) || {r:20, g:20, b:20};
-    const ratio = (a, b) => contrastRatio(a, b);
-    const verdict = r => r >= 4.5 ? "Readable" : r >= 3 ? "OK for large text only" : "Low contrast — hard to read";
-    const ra = ratio(accent, bg), ri = ratio(ink, bg);
-    const html =
-      "Accent on background: " + ra.toFixed(1) + ":1 — " + verdict(ra) + "<br>" +
-      "Text on background: " + ri.toFixed(1) + ":1 — " + verdict(ri);
-    const low = ra < 3 || ri < 4.5;
-    dialog.querySelectorAll(".sw-contrast").forEach(el => {
-      el.innerHTML = html;
-      el.classList.toggle("is-low", low);
-    });
-  }
+  /* Contrast readout deleted 2026-12-05 (Maria's call): updateContrast, the contrast helpers and the .sw-contrast elements are gone for good — do not re-add. */
   /* Status is now the Swiss toast inside the dialog (not a status line): it shows
      for ~2.6s, then hides. Empty message hides it at once. */
   function setStatus(msg, isError){

@@ -2536,7 +2536,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
 html[data-theme="dark"] body .color-hacker-dialog .sw-close:focus-visible{outline-color:#f5f5f5}
 /* Main: 190px sidebar + scrolling content. */
 .color-hacker-dialog .sw-main{display:grid;grid-template-columns:190px minmax(0,1fr);flex:1;min-height:0}
-.color-hacker-dialog .sw-sidebar{padding:22px 14px;border-right:1px solid #dedfe2;background:#f0f0f0;overflow-y:auto}
+.color-hacker-dialog .sw-sidebar{padding:22px 14px;border-right:1px solid #dedfe2;background:#f0f0f0;overflow:hidden}
 .color-hacker-dialog .sw-sidebar-label{
   padding:0 10px 11px;color:#858990;font-size:9px;font-weight:800;
   letter-spacing:.15em;text-transform:uppercase;
@@ -2568,9 +2568,11 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-nav-item.is-active{
   background:#2a2b30!important;background-color:#2a2b30!important;color:#f3f0ed;font-weight:800;
 }
 .color-hacker-dialog .sw-nav-icon{width:17px;flex:0 0 auto;text-align:center;font-size:14px;line-height:1}
-/* Content pages. */
-.color-hacker-dialog .sw-content{padding:22px 26px 18px;overflow:auto;min-width:0}
-.color-hacker-dialog .sw-content-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:17px}
+/* Content pages — NEVER scroll: overflow hidden + scrollbar hidden, and the content
+   is compacted (see the field/padding rules below) so every page fits the 16/9 window. */
+.color-hacker-dialog .sw-content{padding:16px 22px 14px;overflow:hidden;min-width:0;scrollbar-width:none}
+.color-hacker-dialog .sw-content::-webkit-scrollbar{display:none}
+.color-hacker-dialog .sw-content-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .color-hacker-dialog .sw-content h1{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.045em;line-height:1.2}
 .color-hacker-dialog .sw-description{margin:0;color:#777b82;font-size:10px;font-weight:500;line-height:1.4}
 .color-hacker-dialog .sw-preview-label{
@@ -2580,12 +2582,14 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-nav-item.is-active{
 .color-hacker-dialog .sw-note{margin:0 0 12px;color:#777b82;font-size:11px;font-weight:500;line-height:1.6}
 /* Token fields: 2-col grid of white cards. The colour input IS the swatch (25px);
    the hex is an editable input styled to look like plain text. */
-.color-hacker-dialog .sw-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.color-hacker-dialog .sw-field{min-width:0;padding:10px 12px;background:#fff;border:1px solid #dedfe2;border-radius:7px}
-.color-hacker-dialog .sw-field label{display:block;margin-bottom:7px;color:#777b82;font-size:9px;font-weight:700;line-height:1.3}
+.color-hacker-dialog .sw-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Advanced has 11 fields — 3 columns so all fit without scrolling (the window never scrolls). */
+.color-hacker-dialog .sw-advanced-fields{grid-template-columns:repeat(3,1fr)}
+.color-hacker-dialog .sw-field{min-width:0;padding:8px 10px;background:#fff;border:1px solid #dedfe2;border-radius:7px}
+.color-hacker-dialog .sw-field label{display:block;margin-bottom:5px;color:#777b82;font-size:9px;font-weight:700;line-height:1.3}
 .color-hacker-dialog .sw-field-control{display:flex;align-items:center;gap:9px}
 .color-hacker-dialog .sw-field input[type="color"]{
-  width:25px;height:25px;flex:0 0 auto;padding:0;border:1px solid #dedfe2;border-radius:4px;
+  width:22px;height:22px;flex:0 0 auto;padding:0;border:1px solid #dedfe2;border-radius:4px;
   background:transparent;cursor:pointer;
 }
 .color-hacker-dialog .sw-value{
@@ -2594,7 +2598,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-nav-item.is-active{
 }
 .color-hacker-dialog .sw-value:focus-visible{outline:2px solid #20242b;outline-offset:2px;border-radius:3px}
 /* Curated palettes + preset pills. */
-.color-hacker-dialog .sw-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 8px}
+.color-hacker-dialog .sw-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 6px}
 .color-hacker-dialog .sw-section-heading strong{font-size:10px;font-weight:800}
 .color-hacker-dialog .sw-section-heading span{color:#777b82;font-size:9px;font-weight:500}
 .color-hacker-dialog .sw-presets{display:flex;flex-wrap:wrap;gap:7px}
@@ -2637,7 +2641,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{
 /* Both-modes toggle row + iOS-style switch (track/knob are spans, not buttons). */
 .color-hacker-dialog .sw-toggle-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin-top:12px;padding:10px 12px;border:1px solid #dedfe2;border-radius:7px;
+  margin-top:10px;padding:8px 12px;border:1px solid #dedfe2;border-radius:7px;
   background:#fff;font-size:10px;font-weight:500;line-height:1.4;
 }
 .color-hacker-dialog .sw-switch{position:relative;width:32px;height:18px;flex:0 0 auto;display:block}
@@ -2651,7 +2655,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{
 .color-hacker-dialog .sw-switch input:checked + .sw-track::after{transform:translateX(14px)}
 .color-hacker-dialog .sw-switch input:focus-visible + .sw-track{outline:2px solid #20242b;outline-offset:2px}
 /* Themes page: save-as-preset row. */
-.color-hacker-dialog .sw-save-preset{display:flex;gap:8px;margin-top:12px}
+.color-hacker-dialog .sw-save-preset{display:flex;gap:8px;margin-top:10px}
 .color-hacker-dialog .sw-save-preset input{
   flex:1;min-width:0;padding:9px 12px;border:1px solid #dedfe2;border-radius:7px;
   background:#fff;color:#20242b;font-size:10px;font-weight:500;line-height:1.4;
@@ -2705,12 +2709,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-button:focus-visible{outli
 }
 .color-hacker-dialog .sw-toast.show{opacity:1;transform:translateY(0)}
 .color-hacker-dialog .sw-toast.is-error{background:#b91c1c}
-/* Contrast readout (WCAG ratios). */
-.color-hacker-dialog .sw-contrast{
-  margin:12px 0 0;padding:9px 12px;border:1px solid #dedfe2;border-radius:7px;
-  color:#777b82;font-size:10px;font-weight:600;line-height:1.6;
-}
-.color-hacker-dialog .sw-contrast.is-low{border-color:#b91c1c;color:#b91c1c}
+/* Contrast readout deleted 2026-12-05 (Maria's call) — the .sw-contrast elements and rules are gone for good. */
 /* Responsive (Swiss ≤680px): full width, no aspect ratio, narrower sidebar, 1-col fields. */
 @media (max-width:680px){
   .color-hacker-dialog{width:100%;aspect-ratio:auto;min-height:650px;max-height:none}
@@ -2719,6 +2718,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-button:focus-visible{outli
   .color-hacker-dialog .sw-nav-item{padding:9px 6px;gap:6px;font-size:9px}
   .color-hacker-dialog .sw-content{padding:17px 12px}
   .color-hacker-dialog .sw-fields{grid-template-columns:1fr}
+  .color-hacker-dialog .sw-advanced-fields{grid-template-columns:1fr 1fr}
   .color-hacker-dialog .sw-titlebar{padding:0 14px}
   .color-hacker-dialog .sw-footer{padding:10px 14px}
   .color-hacker-dialog .sw-footer-note{display:none}
@@ -2761,5 +2761,3 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:#3
 html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#9a9da3}
 html[data-theme="dark"] body .color-hacker-dialog .sw-toast{background:#f5f5f5;color:#141414}
 html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:#ef8383;color:#141414}
-html[data-theme="dark"] body .color-hacker-dialog .sw-contrast{color:#9a9da3;border-color:#33353a}
-html[data-theme="dark"] body .color-hacker-dialog .sw-contrast.is-low{border-color:#ef8383;color:#ef8383}
