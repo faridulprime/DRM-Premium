@@ -342,10 +342,10 @@ async function handle(req,env){
  // GET /api/theme is public (the page paints from it); all writes are owner-only.
  // Defaults below MUST match the live CSS (site-shell.css site-shell-65) and the
  // D1 seed rows; GET falls back to them when a mode has no row.
- const THEME_TOKENS=["accent","accent2","bg","ink","badge_bg","border","success","danger","warning","info","heart_start","heart_end","star_gold","star_silver","star_bronze"];
+ const THEME_TOKENS=["accent","accent2","bg","ink","badge_bg","border","success","danger","warning","info","heart_start","heart_end","star_gold","star_silver","star_bronze","hover"];
  const THEME_DEFAULTS={
-  light:{accent:"#FF2626",accent2:"#FF5252",bg:"#E8E8E8",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32"},
-  dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#111216",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32"}
+  light:{accent:"#FF2626",accent2:"#FF5252",bg:"#E8E8E8",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#000000"},
+  dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#111216",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#F3F0ED"}
  };
  function themeColorOK(v){
   if(typeof v!=="string")return false;

@@ -2426,12 +2426,12 @@ html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar,.sidebar,.admi
 }
 html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
 html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
-  color:#000000!important;
+  color:var(--drm-hover,#000000)!important;
 }
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip:hover,
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
 html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
-  color:#000000!important;
+  color:var(--drm-hover,#000000)!important;
 }
 
 /* --- Top area: ONE flat bg #E8E8E8, no divider at all (2026-12-05; Maria's call; site-shell-80). --- */
@@ -2490,18 +2490,25 @@ html[data-theme="light"] body #categoryTabs{
   border-bottom:1px solid rgba(30,32,36,.13);background:rgba(255,255,255,.12)
 }
 .color-hacker-dialog .sw-window-controls{display:flex;align-items:center;gap:8px;width:max-content;justify-self:end}
-.color-hacker-dialog .sw-close{
-  width:28px;height:28px;flex:0 0 28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)
-}
+/* Close button — FORCED circle (Maria: it stayed square in light mode because DUCS resets
+   buttons to square corners; the circle must be enforced with high-specificity + !important
+   + clip-path, the same fix as the profile toggle). Red circle + white ×, always. */
 html[data-theme="light"] body .color-hacker-dialog .sw-close,
 html[data-theme="dark"] body .color-hacker-dialog .sw-close{
-  display:grid;place-items:center;padding:0;border:0!important;
+  display:grid!important;place-items:center;padding:0!important;border:0!important;
+  width:28px!important;height:28px!important;flex:0 0 28px!important;
+  border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);
   background:#ff5f57!important;background-color:#ff5f57!important;
-  color:#fff;font:800 16px/1 -apple-system,BlinkMacSystemFont,'Manrope',sans-serif;
+  color:#fff!important;font:800 16px/1 -apple-system,BlinkMacSystemFont,'Manrope',sans-serif;
   cursor:pointer;appearance:none;-webkit-appearance:none;transition:filter .15s ease
 }
 .color-hacker-dialog .sw-close::before{content:'×';opacity:1;transform:scale(1);transition:opacity .12s,transform .12s}
-.color-hacker-dialog .sw-close:hover{filter:brightness(.93)}
+html[data-theme="light"] body .color-hacker-dialog .sw-close:hover,
+html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
+  background:#ff5f57!important;background-color:#ff5f57!important;color:#fff!important;
+  border-radius:50%!important;clip-path:circle(50%)!important;filter:brightness(.93);
+}
 .color-hacker-dialog .sw-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .color-hacker-dialog .sw-title{text-align:center;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
 .color-hacker-dialog .sw-titlebar-spacer{width:28px;height:1px}
@@ -2546,7 +2553,14 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset{
 }
 html[data-theme="light"] body .color-hacker-dialog .sw-preset:hover,
 html[data-theme="light"] body .color-hacker-dialog .sw-preset.selected{
-  border-color:#141414!important;background:#dcdcdc!important;background-color:#dcdcdc!important;color:#000000
+  border-color:#141414!important;background:#dcdcdc!important;background-color:#dcdcdc!important;color:var(--drm-hover,#000000)
+}
+/* Light-mode hover colour (Maria's call): the "Hover colour (light mode)" token (--drm-hover)
+   drives the hover TEXT colour for interactive text/buttons/icons in light mode. */
+html[data-theme="light"] body .color-hacker-dialog .sw-text-button:hover,
+html[data-theme="light"] body .color-hacker-dialog .sw-advanced-trigger:hover,
+html[data-theme="light"] body .color-hacker-dialog .sw-back-button:hover{
+  color:var(--drm-hover,#000000)!important;
 }
 .color-hacker-dialog .sw-preset:focus-visible,.color-hacker-dialog .sw-preset-del:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--dot,#888)}

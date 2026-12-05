@@ -35,14 +35,15 @@
     {key:"star_gold", label:"Star — gold (rank 1)", group:"advanced"},
     {key:"star_silver", label:"Star — silver (rank 2)", group:"advanced"},
     {key:"star_bronze", label:"Star — bronze (rank 3)", group:"advanced"},
+    {key:"hover", label:"Hover colour (light mode)", group:"advanced"},
   ];
   const TOKEN_KEYS = TOKEN_DEFS.map(d => d.key);
   /* Built-in defaults — MUST equal the live CSS (site-shell.css site-shell-65),
      the API THEME_DEFAULTS and the D1 seed rows. Used for Reset and as the
      fallback when the API has no row. */
   const DEFAULTS = {
-    light:{accent:"#FF2626",accent2:"#FF5252",bg:"#E8E8E8",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32"},
-    dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#111216",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32"}
+    light:{accent:"#FF2626",accent2:"#FF5252",bg:"#E8E8E8",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#000000"},
+    dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#111216",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#F3F0ED"}
   };
   /* The five built-in presets (seeded in D1). Only owner-saved presets get a delete ×. */
   const BUILTIN_PRESET_IDS = new Set(["preset-original-red","preset-sapphire-blue","preset-ff2626","preset-emerald-teal","preset-sunset-orange"]);
@@ -274,7 +275,7 @@
             '<div class="sw-presets" aria-label="Available colour presets"></div>' +
             '<div class="sw-save-preset" id="swSavePresetRow" hidden><input id="swPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="sw-button" id="swSavePresetBtn">Save preset</button></div>' +
             '<div class="sw-toggle-row"><span>Apply accent to both light and dark modes</span><label class="sw-switch" aria-label="Apply accent to both modes"><input type="checkbox" id="swBothModes"><span class="sw-track"></span></label></div>' +
-            '<button type="button" class="sw-advanced-trigger" id="swViewAdvancedBtn" aria-controls="swAdvancedView" aria-expanded="false"><span>Advanced colours</span><span>11 tokens <b aria-hidden="true">→</b></span></button>' +
+            '<button type="button" class="sw-advanced-trigger" id="swViewAdvancedBtn" aria-controls="swAdvancedView" aria-expanded="false"><span>Advanced colours</span><span>12 tokens <b aria-hidden="true">→</b></span></button>' +
           '</section>' +
           '<section class="sw-view sw-advanced-view" data-view="advanced" id="swAdvancedView" hidden>' +
             '<div class="sw-content-heading"><div><h1>Advanced colours</h1><p class="sw-description">Fine-tune badges, borders, status colours and stars.</p></div><button type="button" class="sw-back-button" id="swBackBtn"><span aria-hidden="true">←</span> Appearance</button></div>' +
