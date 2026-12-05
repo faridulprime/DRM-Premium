@@ -1,9 +1,8 @@
 /* Settings — owner-only live theme editor (2026-12-05, Maria's call).
-   Version: ch-03 (Swiss Precision reskin — the dialog presentation was rebuilt from
-   Maria's ChatGPT "Swiss Precision" design; all logic unchanged). Loaded on
-   index.html + movies.html only (the two pages with the header + pen). See
-   site-shell.css site-shell-83 for the --drm-* tokens and the dialog styles, and
-   CODEMAP.md §13 for the design decisions.
+   Version: ch-05 — Option 09 Precision Minimal with macOS frosted glass, correct
+   left-side traffic lights, no-scroll Appearance/Advanced views, and focused
+   accessibility fixes; theme APIs and persistence behavior are preserved. Loaded
+   on index.html + movies.html only. See site-shell.css site-shell-85 and CODEMAP.md §13.
    HOW IT WORKS
    - On load it paints the saved theme: localStorage fast path, then GET /api/theme
      (public). The theme is written into a <style id="drmThemeVars"> element with
@@ -11,11 +10,11 @@
    - When the owner is logged in AND edit mode is on (pen clicked — body gets
      .section-editing on the homepage, .dulm-editing on /movies), a "Settings"
      button appears in the header right after the search form. Clicking it opens
-     the dialog (Swiss Precision window: titlebar + sidebar pages + footer,
-     Patel open/close via window.DRMAnim).
+     the macOS-style window; window.DRMAnim is used for its open/close animation
+     when available.
    - Picking a colour repaints the LIVE page instantly (preview). Nothing is saved
-     until Save changes (POST /api/theme). Cancel / X / backdrop / Escape reverts
-     the preview to the last saved theme and closes without saving. */
+     until Save changes (POST /api/theme). Cancel / red close / backdrop / Escape
+     reverts the preview to the last saved theme and closes without saving. */
 (() => {
   "use strict";
 
@@ -57,7 +56,7 @@
   let dialog = null, dialogBuilt = false, closeKeepsTheme = false, appliedPresetId = null;
   let gradientTouched = false; /* true once Maria edits Gradient end by hand this session */
   let rowEls = {}; /* token key -> {color, hex} */
-  let toastEl = null, toastTimer = null, presetNameEl = null, bothModesEl = null, subtitleEl = null;
+  let toastEl = null, toastTimer = null, presetNameEl = null, bothModesEl = null;
 
   const $ = (s, r) => (r || document).querySelector(s);
   const currentMode = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -249,9 +248,8 @@
     setTimeout(syncButton, 3000);
   }
 
-  /* ---------- Dialog (Swiss Precision presentation, ch-03) ---------- */
-  /* Swiss label wording for the 4 primary tokens (TOKEN_DEFS itself is untouched —
-     these are display labels only; the token keys stay the same). */
+  /* ---------- Dialog (Precision Minimal, macOS glass, ch-05) ---------- */
+  /* Display labels only; token keys and API payloads stay unchanged. */
   const SWISS_LABELS = {accent:"Accent colour", accent2:"Gradient end", bg:"Background surface", ink:"Primary text"};
   function buildDialog(){
     if(dialogBuilt) return;
@@ -261,45 +259,33 @@
     dialog.setAttribute("aria-label", "Settings");
     dialog.innerHTML =
       '<header class="sw-titlebar">' +
-        '<div class="sw-identity">' +
-          '<div class="sw-logo" aria-hidden="true">D</div>' +
-          '<div><div class="sw-product-name">Appearance settings</div><div class="sw-product-subtitle"></div></div>' +
+        '<div class="sw-window-controls" role="group" aria-label="Window controls">' +
+          '<button type="button" class="sw-close" aria-label="Close settings and discard unsaved changes" title="Close settings"></button>' +
+          '<span class="sw-traffic sw-yellow" aria-hidden="true"></span>' +
+          '<span class="sw-traffic sw-green" aria-hidden="true"></span>' +
         '</div>' +
-        '<button type="button" class="sw-close" aria-label="Close settings">×</button>' +
+        '<div class="sw-title">Settings</div>' +
+        '<span class="sw-titlebar-spacer" aria-hidden="true"></span>' +
       '</header>' +
       '<div class="sw-main">' +
-        '<aside class="sw-sidebar">' +
-          '<div class="sw-sidebar-label">Preferences</div>' +
-          '<button type="button" class="sw-nav-item is-active" data-page="appearance"><span class="sw-nav-icon" aria-hidden="true">◈</span>Appearance</button>' +
-          '<button type="button" class="sw-nav-item" data-page="themes"><span class="sw-nav-icon" aria-hidden="true">◉</span>Themes</button>' +
-          '<button type="button" class="sw-nav-item" data-page="interface"><span class="sw-nav-icon" aria-hidden="true">⌘</span>Interface</button>' +
-          '<button type="button" class="sw-nav-item" data-page="advanced"><span class="sw-nav-icon" aria-hidden="true">⚙</span>Advanced</button>' +
-        '</aside>' +
         '<main class="sw-content">' +
-          '<div class="sw-page" data-page="appearance">' +
-            '<div class="sw-content-heading"><div><h1>Colour system</h1><p class="sw-description">Fine-tune the visual identity of your workspace.</p></div><span class="sw-preview-label">● LIVE PREVIEW</span></div>' +
+          '<section class="sw-view sw-overview" data-view="appearance">' +
+            '<div class="sw-content-heading"><div><h1>Colour system</h1><p class="sw-description">Fine-tune the visual identity of your workspace.</p></div><span class="sw-preview-label"><i aria-hidden="true"></i>LIVE PREVIEW</span></div>' +
             '<div class="sw-fields sw-primary-fields"></div>' +
-            '<div class="sw-section-heading"><strong>Curated palettes</strong><span>Choose a starting point</span></div>' +
-            '<div class="sw-presets"></div>' +
+            '<div class="sw-section-heading"><strong>Curated palettes</strong><button type="button" class="sw-text-button" id="swShowSavePresetBtn" aria-expanded="false" aria-controls="swSavePresetRow">+ Save preset</button></div>' +
+            '<div class="sw-presets" aria-label="Available colour presets"></div>' +
+            '<div class="sw-save-preset" id="swSavePresetRow" hidden><input id="swPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="sw-button" id="swSavePresetBtn">Save preset</button></div>' +
             '<div class="sw-toggle-row"><span>Apply accent to both light and dark modes</span><label class="sw-switch" aria-label="Apply accent to both modes"><input type="checkbox" id="swBothModes"><span class="sw-track"></span></label></div>' +
-          '</div>' +
-          '<div class="sw-page" data-page="themes" hidden>' +
-            '<div class="sw-content-heading"><div><h1>Themes</h1><p class="sw-description">Curated palettes — pick one as a starting point.</p></div></div>' +
-            '<div class="sw-presets sw-presets-themes"></div>' +
-            '<div class="sw-save-preset"><input id="swPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="sw-button" id="swSavePresetBtn">Save current as preset</button></div>' +
-          '</div>' +
-          '<div class="sw-page" data-page="interface" hidden>' +
-            '<div class="sw-content-heading"><div><h1>Interface</h1><p class="sw-description">How the Settings window behaves.</p></div></div>' +
-            '<p class="sw-note">Pick a colour and the whole site repaints live. Nothing is saved until you press Save changes.</p>' +
-          '</div>' +
-          '<div class="sw-page" data-page="advanced" hidden>' +
-            '<div class="sw-content-heading"><div><h1>Advanced — all colours</h1><p class="sw-description">Every theme token, including badges, borders and stars.</p></div></div>' +
+            '<button type="button" class="sw-advanced-trigger" id="swViewAdvancedBtn" aria-controls="swAdvancedView" aria-expanded="false"><span>Advanced colours</span><span>11 tokens <b aria-hidden="true">→</b></span></button>' +
+          '</section>' +
+          '<section class="sw-view sw-advanced-view" data-view="advanced" id="swAdvancedView" hidden>' +
+            '<div class="sw-content-heading"><div><h1>Advanced colours</h1><p class="sw-description">Fine-tune badges, borders, status colours and stars.</p></div><button type="button" class="sw-back-button" id="swBackBtn"><span aria-hidden="true">←</span> Appearance</button></div>' +
             '<div class="sw-fields sw-advanced-fields"></div>' +
-          '</div>' +
+          '</section>' +
         '</main>' +
       '</div>' +
       '<footer class="sw-footer">' +
-        '<span class="sw-footer-note">Changes preview instantly · Save to publish</span>' +
+        '<span class="sw-footer-note">Changes preview live · Save to keep them</span>' +
         '<div class="sw-actions">' +
           '<button type="button" class="sw-button" id="swResetBtn">Reset</button>' +
           '<button type="button" class="sw-button" id="swCancelBtn">Cancel</button>' +
@@ -311,7 +297,6 @@
     toastEl = $(".sw-toast", dialog);
     presetNameEl = $("#swPresetName", dialog);
     bothModesEl = $("#swBothModes", dialog);
-    subtitleEl = $(".sw-product-subtitle", dialog);
 
     const primaryHost = $(".sw-primary-fields", dialog);
     const advancedHost = $(".sw-advanced-fields", dialog);
@@ -319,12 +304,13 @@
     for(const def of TOKEN_DEFS){
       const labelText = SWISS_LABELS[def.key] || def.label;
       const field = document.createElement("div");
+      const colorId = "sw-" + def.key + "-color";
       field.className = "sw-field";
       field.dataset.token = def.key;
       field.innerHTML =
-        '<label>' + labelText + '</label>' +
+        '<label for="' + colorId + '">' + labelText + '</label>' +
         '<div class="sw-field-control">' +
-        '<input type="color" aria-label="' + labelText + ' colour picker">' +
+        '<input type="color" id="' + colorId + '" aria-label="' + labelText + ' colour picker">' +
         '<input class="sw-value" type="text" spellcheck="false" aria-label="' + labelText + ' hex value">' +
         '</div>';
       (def.group === "primary" ? primaryHost : advancedHost).appendChild(field);
@@ -339,6 +325,9 @@
         if(colorOK(v)){ els.hex.style.borderColor = ""; setToken(def.key, v, "hex"); }
         else els.hex.style.borderColor = "var(--drm-danger)";
       });
+      els.hex.addEventListener("blur", () => {
+        if(!colorOK(els.hex.value.trim())) syncRow(def.key);
+      });
     }
 
     $(".sw-close", dialog).addEventListener("click", () => requestClose(false));
@@ -346,7 +335,15 @@
     $("#swSaveBtn", dialog).addEventListener("click", saveTheme);
     $("#swResetBtn", dialog).addEventListener("click", resetTheme);
     $("#swSavePresetBtn", dialog).addEventListener("click", savePreset);
-    dialog.querySelectorAll(".sw-nav-item").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+    $("#swShowSavePresetBtn", dialog).addEventListener("click", () => {
+      const row = $("#swSavePresetRow", dialog);
+      row.hidden = !row.hidden;
+      $("#swShowSavePresetBtn", dialog).setAttribute("aria-expanded", String(!row.hidden));
+      if(row.hidden) presetNameEl.value = "";
+      else presetNameEl.focus();
+    });
+    $("#swViewAdvancedBtn", dialog).addEventListener("click", () => showView("advanced", true));
+    $("#swBackBtn", dialog).addEventListener("click", () => showView("appearance", true));
     dialog.addEventListener("click", e => { if(e.target === dialog) requestClose(false); });
     /* Escape: stop app.js from exiting section-edit mode behind the dialog, and
        treat Escape as Cancel (revert the preview). */
@@ -355,17 +352,29 @@
     dialog.addEventListener("close", () => { if(!closeKeepsTheme) revertPreview(); });
     dialogBuilt = true;
   }
-  function showPage(page){
+  function showView(view, moveFocus){
     if(!dialog) return;
-    dialog.querySelectorAll(".sw-nav-item").forEach(b => b.classList.toggle("is-active", b.dataset.page === page));
-    dialog.querySelectorAll(".sw-page").forEach(p => { p.hidden = p.dataset.page !== page; });
+    const advanced = view === "advanced";
+    const appearanceView = $(".sw-overview", dialog);
+    const advancedView = $(".sw-advanced-view", dialog);
+    appearanceView.hidden = advanced;
+    advancedView.hidden = !advanced;
+    $("#swViewAdvancedBtn", dialog).setAttribute("aria-expanded", String(advanced));
+    dialog.dataset.view = advanced ? "advanced" : "appearance";
+    if(moveFocus){
+      const target = advanced ? $("#swBackBtn", dialog) : $("#swViewAdvancedBtn", dialog);
+      if(target) target.focus({preventScroll:true});
+    }
   }
   function setToken(key, value, source){
     if(!colorOK(value)) return;
     /* A manual colour change means the theme no longer matches a preset. */
     if(appliedPresetId !== null){
       appliedPresetId = null;
-      document.querySelectorAll(".sw-preset.selected").forEach(b => b.classList.remove("selected"));
+      if(dialog) dialog.querySelectorAll(".sw-preset.selected").forEach(b => {
+        b.classList.remove("selected");
+        b.setAttribute("aria-pressed", "false");
+      });
     }
     const mode = currentMode();
     theme[mode][key] = String(value).trim();
@@ -388,13 +397,9 @@
   }
   function populateRows(){
     for(const k of TOKEN_KEYS) syncRow(k);
-    if(subtitleEl){
-      const mode = currentMode();
-      subtitleEl.textContent = "DRM Premium · Editing: " + (mode === "light" ? "Light mode" : "Dark mode");
-    }
   }
   /* Contrast readout deleted 2026-12-05 (Maria's call): updateContrast, the contrast helpers and the .sw-contrast elements are gone for good — do not re-add. */
-  /* Status is now the Swiss toast inside the dialog (not a status line): it shows
+  /* Status uses a compact toast inside the dialog (not a status line): it shows
      for ~2.6s, then hides. Empty message hides it at once. */
   function setStatus(msg, isError){
     if(!toastEl) return;
@@ -411,21 +416,28 @@
   }
   function setBusy(busy){
     if(!dialog) return;
-    ["#swSaveBtn", "#swResetBtn", "#swCancelBtn", "#swSavePresetBtn"].forEach(s => {
+    ["#swSaveBtn", "#swResetBtn", "#swCancelBtn", "#swSavePresetBtn", ".sw-close", "#swShowSavePresetBtn", "#swViewAdvancedBtn", "#swBackBtn"].forEach(s => {
       const b = $(s, dialog);
       if(b) b.disabled = busy;
     });
   }
   function revertPreview(){
     theme = clone(savedTheme);
+    appliedPresetId = null;
     applyTheme();
+    renderPresets();
   }
   function openDialog(){
     buildDialog();
-    showPage("appearance"); /* always open on the main page, not the last-viewed one */
+    setBusy(false); /* A successful save closes while busy; re-enable on next open. */
+    showView("appearance", false); /* always open on the main view */
     savedTheme = clone(theme); /* snapshot BEFORE any preview change */
+    appliedPresetId = null; /* resolve selection against the current saved mode */
     gradientTouched = false;
     closeKeepsTheme = false;
+    presetNameEl.value = "";
+    $("#swSavePresetRow", dialog).hidden = true;
+    $("#swShowSavePresetBtn", dialog).setAttribute("aria-expanded", "false");
     if(bothModesEl) bothModesEl.checked = false;
     populateRows();
     setStatus("");
@@ -469,8 +481,8 @@
     }
     return null;
   }
-  /* The same preset buttons are rendered into BOTH .sw-presets containers
-     (Appearance page + Themes page), so applying a preset works from either. */
+  /* Presets remain independent, accessible buttons; custom-preset deletion is a
+     sibling action, never an invalid nested button. */
   function renderPresets(){
     if(!dialog) return;
     const hosts = dialog.querySelectorAll(".sw-presets");
@@ -483,10 +495,13 @@
         return;
       }
       for(const p of presets){
+        const wrap = document.createElement("div");
+        wrap.className = "sw-preset-wrap";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sw-preset";
         btn.classList.toggle("selected", p.id === appliedPresetId);
+        btn.setAttribute("aria-pressed", String(p.id === appliedPresetId));
         const dot = document.createElement("span");
         dot.className = "sw-dot";
         dot.style.setProperty("--dot", (p.tokens && p.tokens.accent) || "#888");
@@ -495,6 +510,7 @@
         label.textContent = p.name + (p.mode === currentMode() ? "" : " · " + (p.mode === "light" ? "Light" : "Dark"));
         btn.appendChild(label);
         btn.addEventListener("click", () => applyPreset(p));
+        wrap.appendChild(btn);
         if(!BUILTIN_PRESET_IDS.has(p.id)){
           const del = document.createElement("button");
           del.type = "button";
@@ -502,9 +518,9 @@
           del.textContent = "×";
           del.setAttribute("aria-label", "Delete preset " + p.name);
           del.addEventListener("click", e => { e.stopPropagation(); deletePreset(p.id, p.name); });
-          btn.appendChild(del);
+          wrap.appendChild(del);
         }
-        host.appendChild(btn);
+        host.appendChild(wrap);
       }
     });
   }
@@ -539,6 +555,8 @@
       if(!r.ok) throw new Error(d.error || "Preset could not be saved.");
       presets.push({id:d.id, name:d.name, mode:d.mode, tokens:d.tokens});
       presetNameEl.value = "";
+      $("#swSavePresetRow", dialog).hidden = true;
+      $("#swShowSavePresetBtn", dialog).setAttribute("aria-expanded", "false");
       renderPresets();
       setStatus("Preset “" + d.name + "” saved.");
     }catch(e){ setStatus(e.message || "Preset could not be saved.", true); }
@@ -591,7 +609,9 @@
     setBusy(true); setStatus("Resetting…");
     try{
       theme[mode] = {...DEFAULTS[mode]};
+      appliedPresetId = null;
       populateRows();
+      renderPresets();
       applyTheme();
       const saved = await postTheme(mode, theme[mode]);
       theme[mode] = saved;

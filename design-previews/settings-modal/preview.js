@@ -7,7 +7,7 @@ const designs=[
   {id:'06',name:'Line Motion',tag:'Fine motion',note:'সংযত animated hairline ও steady two-column control rhythm.'},
   {id:'07',name:'Editorial Split',tag:'Asymmetric split',note:'Preset-first side rail; মূল color controls আলাদা workspace-এ.'},
   {id:'08',name:'Aurora Glass',tag:'Cool glass',note:'Icy blue translucent material, restrained cyan/lilac edge tint.'},
-  {id:'09',name:'Precision Minimal',tag:'Fast scan',note:'Core fields, preset এবং ১১টি advanced token এক নজরে সাজানো.'},
+  {id:'09',name:'Precision Minimal',tag:'Fast scan',note:'Core fields ও presets সামনে; Advanced আলাদা fit-to-window view, আর লাল traffic light-ই একমাত্র close control.'},
   {id:'10',name:'Satin Graphite',tag:'Satin metal',note:'Layered graphite surfaces, precise rules, hardware-like feel.'}
 ];
 const tokens=[['Badge background','#111114'],['Border','#D5D5D5'],['Success','#16A34A'],['Danger','#991B1B'],['Warning','#805500'],['Info','#2563EB'],['Heart start','#FF4D8D'],['Heart end','#E01135'],['Star — gold','#FFD700'],['Star — silver','#C0C0C0'],['Star — bronze','#CD7F32']];
@@ -19,11 +19,14 @@ const fieldMarkup=fields.map(([name,value],i)=>`<label class="field"><span class
 const tokenMarkup=tokens.map(([name,value])=>`<label class="advanced-field"><span title="${name}">${name}</span><input type="color" value="${value}" aria-label="${name} picker"><input type="text" value="${value}" aria-label="${name} value"></label>`).join('');
 function cardMarkup(item){
   const presetMarkup=presets.map(([name,color],i)=>`<button type="button" class="preset-chip${i===0?' active':''}" data-color="${color}"><i class="preset-dot" style="--dot:${color}"></i>${name}</button>`).join('');
+  const titlebarMarkup=item.id==='09'
+    ? `<header class="titlebar"><span class="lights" aria-label="macOS window controls"><button type="button" class="traffic traffic-close" aria-label="Close preview and discard unsaved changes" title="Close preview"></button><i class="traffic" aria-hidden="true"></i><i class="traffic" aria-hidden="true"></i></span><span class="window-title">Settings</span><span class="titlebar-spacer" aria-hidden="true"></span></header>`
+    : `<header class="titlebar"><span class="lights" aria-hidden="true"><i class="traffic"></i><i class="traffic"></i><i class="traffic"></i></span><span class="window-title">Settings</span><button class="close-button" type="button" aria-label="Close preview"><span class="x" aria-hidden="true">×</span><span>Close</span></button></header>`;
   return `<article class="design-card" data-design="${item.id}">
     <header class="card-head"><span class="card-number">${item.id}</span><h2>${item.name}</h2><span class="card-tag">${item.tag}</span></header>
     <div class="modal-frame d${item.id}">
       <section class="modal-window" role="group" aria-label="${item.name} settings preview">
-        <header class="titlebar"><span class="lights" aria-hidden="true"><i class="traffic"></i><i class="traffic"></i><i class="traffic"></i></span><span class="window-title">Settings</span><button class="close-button" type="button" aria-label="Close preview"><span class="x" aria-hidden="true">×</span><span>Close</span></button></header>
+        ${titlebarMarkup}
         <div class="modal-content">
           <section class="core-block"><p class="section-caption">Core colors</p><div class="field-grid">${fieldMarkup}</div></section>
           <section class="preset-block"><p class="section-caption">Presets</p><div class="preset-list">${presetMarkup}</div></section>
@@ -51,7 +54,7 @@ gallery.addEventListener('input',event=>{
 });
 gallery.addEventListener('click',event=>{
   const target=event.target,card=target.closest('.design-card');if(!card)return;
-  if(target.closest('.close-button')){card.querySelector('.closed-state').hidden=false;return;}
+  if(target.closest('.close-button, .traffic-close')){card.querySelector('.closed-state').hidden=false;return;}
   const preset=target.closest('.preset-chip');
   if(preset){card.querySelectorAll('.preset-chip').forEach(button=>button.classList.toggle('active',button===preset));setPalette(card,preset.dataset.color);setStatus(card,`${preset.textContent.trim()} preview applied · not saved`);return;}
   const action=target.closest('[data-action]')?.dataset.action;if(!action)return;
