@@ -186,6 +186,18 @@
         "INSERT OR IGNORE seeds; re-running is safe.",
         "Already applied to production drmdatabase (2026-12-05, via Cloudflare API). Managed by the owner from the Color Hacker dialog (color-hacker.js ch-01); GET /api/theme is public, all writes are owner-only."
       ]
+    },
+    {
+      "order": 18,
+      "file": "0016_tabs.sql",
+      "purpose": "Create tabs (owner-managed strip tabs shown between All and Movies; kind filter|link, target category name or URL, optional icon override keyword, sort_order, visible).",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE IF NOT EXISTS + CREATE INDEX IF NOT EXISTS; re-running is safe.",
+        "No seed rows. Managed by the owner from the Add Tab dialog (tab-editor.js tab-01); GET /api/tabs is public (visible only for guests), all writes are owner-only. Creating a filter tab also INSERT OR IGNOREs the category into categories (API), so videos can be assigned to it in Upload Studio."
+      ]
     }
   ]
 }

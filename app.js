@@ -17,7 +17,7 @@ async function loadDemoMovies(){
  }catch{/* demo movies are optional example data */}
 }
 /* ================= SECTION: State ================= */
-let videos=[],categories=[],settings={};
+let videos=[],categories=[],settings={},tabs=[];
 let categoryOptionsKey="";
 let searchRenderTimer=null;
 let renderLimit=24;
@@ -424,19 +424,67 @@ function categoryTabIcon(name){
  return '<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+path+'</svg></span>';
 }
 /* ================= SECTION: Tabs + render ================= */
+/* Tabs are DATA now (Add Tab, tab-01): custom tabs come from GET /api/tabs
+   (D1 `tabs`), rendered between the permanent "All" and "Movies" in
+   sort_order. A filter tab is a <button data-category="<category name>"> (same
+   as the old category tabs); a link tab is an <a href="<url>"> (same pattern
+   as __movies__). Hidden tabs are returned by the API for the owner only and
+   render dimmed (class is-hidden) so the owner can edit/unhide them. The
+   per-tab edit pens and the "Add Tab" button are rendered by tab-editor.js,
+   not here — this function only renders the tabs themselves. */
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
- const names=[...new Set(categories.map(c=>c.name).filter(Boolean))].filter(n=>String(n).toLowerCase()!=="movies");
- const all=[{name:"All",value:"all"},...names.map(name=>({name,value:name})),{name:"Movies",value:"__movies__"}];
+ const custom=(Array.isArray(tabs)?tabs:[]).slice().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
  const onMoviesPage=location.pathname.replace(/\/+$/,"")==="/movies";
  const activeValue=onMoviesPage?"__movies__":($("#categoryFilter")?.value||"all");
- host.innerHTML=all.map(item=>{
-  const active=activeValue===item.value,icon=categoryTabIcon(item.name);
-  const label='<span class="tab-label">'+esc(item.name)+'</span>';
-  if(item.value==="__movies__")return '<a class="category-chip '+(active?'active':'')+'" href="/movies" data-category="__movies__"'+(active?' aria-current="page"':'')+'>'+icon+label+'</a>';
-  return '<button type="button" class="category-chip '+(active?'active':'')+'" data-category="'+esc(item.value)+'" aria-pressed="'+(active?'true':'false')+'">'+icon+label+'</button>';
- }).join("");
+ const parts=[];
+ parts.push('<button type="button" class="category-chip'+(activeValue==="all"?" active":"")+'" data-category="all" aria-pressed="'+(activeValue==="all"?"true":"false")+'">'+categoryTabIcon("All")+'<span class="tab-label">All</span></button>');
+ for(const t of custom){
+  const label=String(t.label||"").trim();if(!label)continue;
+  const icon=categoryTabIcon(t.icon||label);
+  const labelHtml='<span class="tab-label">'+esc(label)+'</span>';
+  const hidden=Number(t.visible)===0?" is-hidden":"";
+  if(t.kind==="link"){
+   const href=String(t.target||"").trim();
+   let linkActive=false;
+   try{linkActive=new URL(href,location.origin).pathname.replace(/\/+$/,"")===location.pathname.replace(/\/+$/,"");}catch(e){}
+   parts.push('<a class="category-chip'+(linkActive?" active":"")+hidden+'" href="'+esc(href)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="link" data-category="__link__"'+(linkActive?' aria-current="page"':'')+'>'+icon+labelHtml+'</a>');
+  }else{
+   const cat=String(t.target||"").trim();
+   const active=activeValue===cat;
+   parts.push('<button type="button" class="category-chip'+(active?" active":"")+hidden+'" data-category="'+esc(cat)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="filter" aria-pressed="'+(active?"true":"false")+'">'+icon+labelHtml+'</button>');
+  }
+ }
+ parts.push('<a class="category-chip'+(activeValue==="__movies__"?" active":"")+'" href="/movies" data-category="__movies__"'+(activeValue==="__movies__"?' aria-current="page"':'')+'>'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></a>');
+ host.innerHTML=parts.join("");
 }
+/* Add Tab (tab-01) helpers, exposed for tab-editor.js. */
+window.DRMTabs=tabs;
+window.DRMCategoryPreview=function(name){
+ const key=String(name||"").trim().toLowerCase();
+ const list=(videos||[]).filter(v=>String(v.category||"").trim().toLowerCase()===key);
+ return {count:list.length,posters:list.slice(0,4).map(v=>({src:v.thumbnail_url||"",title:v.title||""}))};
+};
+/* Re-fetch tabs + categories after a tab is created/edited/deleted/moved, then
+   rebuild the strip and the #categoryFilter <select> (so a just-created
+   filter tab's category is selectable before the next render()). */
+async function reloadTabData(){
+ try{
+  const [tr,cr]=await Promise.all([fetch("/api/tabs",{cache:"no-store"}),fetch("/api/categories",{cache:"no-store"})]);
+  if(tr.ok){tabs=await tr.json();window.DRMTabs=tabs;}
+  if(cr.ok){categories=await cr.json();}
+ }catch(e){/* keep the last good lists; the strip still renders */}
+ renderCategoryTabs();
+ const sel=$("#categoryFilter");
+ if(sel){
+  const cats=[...new Set(categories.map(c=>c.name).filter(Boolean))].sort();
+  categoryOptionsKey=cats.join("\u0000");
+  const prev=sel.value;
+  sel.innerHTML='<option value="all">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+  if(prev)sel.value=prev;
+ }
+}
+window.DRMReloadTabData=reloadTabData;
 function render(append=false){
  const q=$("#search").value.toLowerCase().trim(),cat=$("#categoryFilter").value;
  const cats=[...new Set(categories.map(c=>c.name).filter(Boolean))].sort();
@@ -820,7 +868,7 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
   if(!opened||sidebar.contains(e.target)||toggle.contains(e.target))return;
   openAccountMenu(false);
  },true);
- $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.dataset.category==="__movies__")return;$("#categoryFilter").value=chip.dataset.category;syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
+ $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;/* link tabs (<a>, incl. __movies__) navigate; filter tabs filter */$("#categoryFilter").value=chip.dataset.category;syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
  $("#searchSubmit")?.addEventListener("click",()=>$("#search").dispatchEvent(new Event("input",{bubbles:true})));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
@@ -854,7 +902,7 @@ restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.targe
   if(rel){const target=videos.find(x=>x.id===rel.dataset.detailId);if(target)openMovieDetail(target);}
  });
  let apiReady=false;
- try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
+ try{const [vr,cr,sr,tr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings"),fetch("/api/tabs")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();if(tr.ok){tabs=await tr.json();window.DRMTabs=tabs;}}
  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
  if(!apiReady)videos=demoVideos;if(!categories.length)categories=[...new Set(videos.map(v=>v.category))].map(name=>({name}));
  await loadDemoMovies();

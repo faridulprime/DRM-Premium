@@ -77,6 +77,28 @@ function releaseDateValue(v){if(v==null||v==="")return null;const s=String(v).tr
 function safeJSON(v,fb){try{const x=JSON.parse(v);return x??fb}catch{return fb}}
 function ratingValue(v){if(v==null||v==="")return null;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=10?Math.round(n*10)/10:null;}
 function sectionOK(d){if(!d||typeof d!=="object")return null;const title=typeof d.title==="string"?d.title.trim():"";if(!title||title.length>60)return null;const sortBy=["release_date","rating","title"].includes(d.sort_by)?d.sort_by:"release_date";const sortDir=d.sort_dir==="asc"?"asc":"desc";let cats=Array.isArray(d.categories)?d.categories.filter(c=>typeof c==="string"&&c.trim().length>0&&c.trim().length<=50).map(c=>c.trim()):[];if(!cats.length||cats.includes("all"))cats=["all"];const limit=Number.isFinite(Number(d.card_limit))?Math.max(1,Math.min(60,Math.floor(Number(d.card_limit)))):30;const visible=d.visible===false||d.visible===0?0:1;return {title,sort_by:sortBy,sort_dir:sortDir,categories:JSON.stringify(cats),card_limit:limit,visible};}
+/* Add Tab (2026-12-05): validate a strip tab. kind is 'filter' (target = a
+   category name, max 50 chars) or 'link' (target = a site-relative path or an
+   http(s) URL, max 500 chars). icon is an override keyword from TAB_ICON_KEYS
+   or null (auto-pick from the label, same keyword rules as categoryTabIcon in
+   app.js). Returns the cleaned row, or null when the label/target is invalid. */
+const TAB_ICON_KEYS=new Set(["film","video","reference","book","science","folder","default"]);
+function tabOK(d){
+ if(!d||typeof d!=="object")return null;
+ const label=typeof d.label==="string"?d.label.trim():"";
+ if(!label||label.length>50)return null;
+ const kind=d.kind==="link"?"link":"filter";
+ const target=typeof d.target==="string"?d.target.trim():"";
+ if(!target||target.length>500)return null;
+ if(kind==="filter"){if(target.length>50)return null;}
+ else if(target.startsWith("/")){if(target.length<2||/\s/.test(target))return null;}
+ else{try{const u=new URL(target);if(!["http:","https:"].includes(u.protocol))return null;}catch{return null;}}
+ const icon=typeof d.icon==="string"&&TAB_ICON_KEYS.has(d.icon.trim())?d.icon.trim():null;
+ const sort_order=Number.isFinite(Number(d.sort_order))?Math.floor(Number(d.sort_order)):null;
+ const visible=d.visible===false||d.visible===0?0:1;
+ return {label,kind,target,icon,sort_order,visible};
+}
+function tabRow(r){return r?{id:r.id,label:r.label,kind:r.kind,target:r.target,icon:r.icon||null,sort_order:Number(r.sort_order)||0,visible:Number(r.visible)===1?1:0}:null;}
 async function adminsExist(DB){const r=await DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first();return Number(r.n)>0}
 async function getSession(req,env){const token=cookieToken(req);if(!token)return null;const now=Math.floor(Date.now()/1000);return await env.DB.prepare("SELECT u.id,u.email,u.username,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await hash(token),now).first()}
 // Mini audio player: preference key is user:<id> when logged in, else ip:<sha256-hex of the IP>.
@@ -290,6 +312,17 @@ async function handle(req,env){
  if(p[0]==="home-sections"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner হোমপেজ সেকশন তৈরি করতে পারবেন।",403);const d=await readBody(req),v=sectionOK(d);if(!v)return fail("সেকশনের টাইটেল প্রয়োজন (সর্বোচ্চ ৬০ অক্ষর)।");const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);const mx=await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM home_sections").first();await env.DB.prepare("INSERT INTO home_sections(id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(id,v.title,v.sort_by,v.sort_dir,v.categories,v.card_limit,Number(mx.n)+1,v.visible,now,now).run();return json({ok:true,id},201)}
  if(p[0]==="home-sections"&&p.length===2&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner হোমপেজ সেকশন এডিট করতে পারবেন।",403);const d=await readBody(req),v=sectionOK(d);if(!v)return fail("সেকশনের টাইটেল প্রয়োজন (সর্বোচ্চ ৬০ অক্ষর)।");const sets=["title=?","sort_by=?","sort_dir=?","categories=?","card_limit=?","visible=?"],vals=[v.title,v.sort_by,v.sort_dir,v.categories,v.card_limit,v.visible];if(Number.isFinite(Number(d.sort_order))){sets.push("sort_order=?");vals.push(Math.floor(Number(d.sort_order)));}sets.push("updated_at=?");vals.push(Math.floor(Date.now()/1000));const r=await env.DB.prepare("UPDATE home_sections SET "+sets.join(",")+" WHERE id=?").bind(...vals,p[1]).run();return r.meta.changes?json({ok:true}):fail("সেকশন পাওয়া যায়নি।",404)}
  if(p[0]==="home-sections"&&p.length===2&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner হোমপেজ সেকশন ডিলিট করতে পারবেন।",403);const r=await env.DB.prepare("DELETE FROM home_sections WHERE id=?").bind(p[1]).run();return r.meta.changes?json({ok:true}):fail("সেকশন পাওয়া যায়নি।",404)}
+ // Add Tab (2026-12-05): owner-managed strip tabs. GET is public (guests see
+ // visible tabs only; the owner sees all, including hidden ones). POST/PUT/
+ // DELETE are owner-only. "All" and "Movies" are NOT rows here — they stay
+ // hardcoded in app.js renderCategoryTabs. Deleting a tab removes ONLY the tab
+ // row; videos and categories are never touched. Creating/editing a filter tab
+ // also INSERT OR IGNOREs its category into categories, so videos can be
+ // assigned to it in Upload Studio right away.
+ if(p[0]==="tabs"&&m==="GET"){const user=await getSession(req,env);const isOwner=Boolean(user&&user.role==="owner");const r=await env.DB.prepare(isOwner?"SELECT id,label,kind,target,icon,sort_order,visible FROM tabs ORDER BY sort_order ASC, id ASC":"SELECT id,label,kind,target,icon,sort_order,visible FROM tabs WHERE visible=1 ORDER BY sort_order ASC, id ASC").all();return json((r.results||[]).map(tabRow))}
+ if(p[0]==="tabs"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner ট্যাব তৈরি করতে পারবেন।",403);const d=await readBody(req),v=tabOK(d);if(!v)return fail("ট্যাবের নাম (সর্বোচ্চ ৫০ অক্ষর) এবং সঠিক টার্গেট প্রয়োজন।",400);const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);const order=v.sort_order!==null?v.sort_order:Number((await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM tabs").first()).n)+1;await env.DB.prepare("INSERT INTO tabs(id,label,kind,target,icon,sort_order,visible,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,v.label,v.kind,v.target,v.icon,order,v.visible,now,now).run();if(v.kind==="filter"){await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(crypto.randomUUID(),v.target,user.id,Date.now()).run();}return json({ok:true,id},201)}
+ if(p[0]==="tabs"&&p.length===2&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner ট্যাব এডিট করতে পারবেন।",403);const d=await readBody(req),v=tabOK(d);if(!v)return fail("ট্যাবের নাম (সর্বোচ্চ ৫০ অক্ষর) এবং সঠিক টার্গেট প্রয়োজন।",400);const sets=["label=?","kind=?","target=?","icon=?","visible=?"],vals=[v.label,v.kind,v.target,v.icon,v.visible];if(v.sort_order!==null){sets.push("sort_order=?");vals.push(v.sort_order);}sets.push("updated_at=?");vals.push(Math.floor(Date.now()/1000));const r=await env.DB.prepare("UPDATE tabs SET "+sets.join(",")+" WHERE id=?").bind(...vals,p[1]).run();if(!r.meta.changes)return fail("ট্যাব পাওয়া যায়নি।",404);if(v.kind==="filter"){await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(crypto.randomUUID(),v.target,user.id,Date.now()).run();}return json({ok:true})}
+ if(p[0]==="tabs"&&p.length===2&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner ট্যাব ডিলিট করতে পারবেন।",403);const r=await env.DB.prepare("DELETE FROM tabs WHERE id=?").bind(p[1]).run();return r.meta.changes?json({ok:true}):fail("ট্যাব পাওয়া যায়নি।",404)}
  // Mini audio player (2026-12-04): playlist tracks + remembered play/pause.
  // Owner star ranking (2026-12-04): audio_tracks.rank (NULL = unranked, 1/2/3 =
  // top 3). GET returns play order (rank 1, 2, 3 first, then unranked by
