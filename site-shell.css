@@ -2228,3 +2228,47 @@ html[data-theme="light"] body #liveRestrictionsModal#liveRestrictionsModal .live
 html[data-theme="light"] body .live-restricted-copy strong,
 html[data-theme="light"] body .live-restricted-copy small,
 html[data-theme="light"] body .live-restricted-copy .live-restricted-detail{color:#141414!important}
+
+
+/* Uniform light-mode page planes across the whole site (Maria, 2026-12-05).
+   Keep section backgrounds solid #E8E8E8; controls retain their own state colors. */
+html[data-theme="light"]{
+  background-color:#E8E8E8!important;
+}
+html[data-theme="light"] body{
+  background-color:#E8E8E8!important;
+  background-image:none!important;
+}
+html[data-theme="light"] body :is(
+  .topbar,
+  .profile-topbar,
+  .category-bar,
+  .category-tabs,
+  #categoryTabs,
+  .dufn-tabs,
+  [role="tablist"],
+  main,
+  #home,
+  .hero,
+  .content,
+  .resource-section,
+  .video-row,
+  .section-head,
+  .signup-main,
+  .profile-shell,
+  .admin-main,
+  .admin-section,
+  .live-layout,
+  .main-area,
+  .view[role="tabpanel"],
+  .manage-toolbar
+){
+  background-color:#E8E8E8!important;
+  background-image:none!important;
+}
+
+/* The DUFS category rail has a separate high-specificity theme gradient; flatten it too. */
+html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs{
+  background-color:#E8E8E8!important;
+  background-image:none!important;
+}
