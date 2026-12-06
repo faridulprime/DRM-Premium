@@ -147,4 +147,7 @@
 /* Global typography scaling controlled from Design Studio */
 .settings-window .workspace-copy strong,.settings-window .search-wrap input,.settings-window .setting-link,.settings-window .breadcrumb,.settings-window .setting-description h2,.settings-window .form-line h2,.settings-window .setting-description p,.settings-window .form-line p,.settings-window .select-control,.settings-window .color-control,.settings-window .overview-card p,.settings-window .overview-card button,.settings-window .token strong,.settings-window .footer-note,.settings-window .button,.settings-window .theme-card>span,.settings-window .density-card>span,.settings-window .studio-card-head p,.settings-window .studio-control,.settings-window .studio-btn,.settings-window .studio-input,.settings-window .studio-select{font-size:calc(1em * var(--text-scale,1))}
 .settings-window .page-heading h1{font-size:calc(27px * var(--heading-scale,1))}
-.settings-window .page-heading p{font-size:calc(13px * var(--text-scale,1))}\n/* v1.2 same-origin embedded owner window */\nhtml,body.embedded-mode{background:transparent!important;overflow:hidden!important}\n.embedded-mode .site-backdrop,.embedded-mode .scrim{display:none!important}\n
+.settings-window .page-heading p{font-size:calc(13px * var(--text-scale,1))}
+/* v1.2 same-origin embedded owner window */
+html,body.embedded-mode{background:transparent!important;overflow:hidden!important}
+.embedded-mode .site-backdrop,.embedded-mode .scrim{display:none!important}
