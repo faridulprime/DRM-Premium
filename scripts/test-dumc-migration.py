@@ -91,9 +91,9 @@ class DumcMigrationTests(unittest.TestCase):
         self.assertEqual(wrong_category, [])
 
     def test_upload_studio_loads_the_interactive_manager(self):
-        html = (ROOT / "upload-studio.html").read_text(encoding="utf-8")
+        html = (ROOT / "DRM-Studio.html").read_text(encoding="utf-8")
         manager = (ROOT / "dufs-manager.js").read_text(encoding="utf-8")
-        upload = (ROOT / "upload-studio.js").read_text(encoding="utf-8")
+        upload = (ROOT / "DRM-Studio.js").read_text(encoding="utf-8")
         self.assertIn("dufs-manager.js?v=dufs-05", html)
         self.assertIn("window.DUFSLinkFolder", manager)
         self.assertIn("DUFSLinkFolder(created.id", upload)
