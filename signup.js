@@ -101,6 +101,57 @@ $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
    Step 1: the single button reads "SIGN UP" and sends the verification code.
    Step 2: the same button reads "VERIFY" and verifies the code, then goes home. */
 let suRegStep="signup"; // "signup" | "verify"
+const suOtpInputs=Array.from(document.querySelectorAll(".su-otp-digit")),suOtpStage=$("#suOtpStage"),suOtpOrbit=$("#suOtpOrbit");
+let suOtpVerifying=false;
+function setOtpState(state){if(suOtpStage)suOtpStage.dataset.state=state;}
+function clearOtpError(){
+ if(suOtpStage?.dataset.state!=="error")return;
+ setOtpState("idle");suOtpInputs.forEach(field=>field.classList.remove("is-error"));
+ const status=$("#suRegStatus");status?.classList.remove("su-error");if(status)status.textContent="";
+}
+function syncOtpCode(){
+ const code=$("#suRegCode");
+ if(code)code.value=suOtpInputs.map(input=>input.value).join("");
+ suOtpInputs.forEach(input=>input.classList.toggle("is-filled",!!input.value));
+ return code?.value||"";
+}
+function populateOtp(start,raw){
+ clearOtpError();
+ const digits=String(raw||"").replace(/\D/g,"").slice(0,suOtpInputs.length-start);
+ for(let i=start;i<suOtpInputs.length;i++)suOtpInputs[i].value="";
+ for(let i=0;i<digits.length;i++)suOtpInputs[start+i].value=digits[i];
+ const next=Math.min(start+digits.length,suOtpInputs.length-1);
+ syncOtpCode();
+ if(digits.length)suOtpInputs[next]?.focus();
+ if(suRegStep==="verify"&&syncOtpCode().length===6&&!suOtpVerifying)verifyRegCode();
+}
+suOtpInputs.forEach((input,index)=>{
+ input.addEventListener("input",()=>{
+  if(suOtpVerifying)return;
+  const raw=input.value.replace(/\D/g,"");
+  if(raw.length>1){input.value="";populateOtp(index,raw);return;}
+  input.value=raw.slice(0,1);
+  clearOtpError();
+  const code=syncOtpCode();
+  if(input.value&&index<suOtpInputs.length-1)suOtpInputs[index+1].focus();
+  if(suRegStep==="verify"&&code.length===6&&!suOtpVerifying)verifyRegCode();
+ });
+ input.addEventListener("keydown",event=>{
+  if(event.key==="ArrowLeft"&&index>0){event.preventDefault();suOtpInputs[index-1].focus();}
+  if(event.key==="ArrowRight"&&index<suOtpInputs.length-1){event.preventDefault();suOtpInputs[index+1].focus();}
+  if(event.key==="Backspace"&&!input.value&&index>0){event.preventDefault();suOtpInputs[index-1].focus();}
+ });
+ input.addEventListener("paste",event=>{
+  const pasted=event.clipboardData?.getData("text")||"";
+  if(!/\d/.test(pasted))return;
+  event.preventDefault();populateOtp(index,pasted);
+ });
+});
+if(suOtpOrbit){
+ suOtpOrbit.replaceChildren(...Array.from({length:6},(_,index)=>{
+  const node=document.createElement("span");node.className="su-otp-orbit-node";node.style.setProperty("--otp-angle",`${index*60}deg`);return node;
+ }));
+}
 async function requestRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value;
@@ -109,7 +160,7 @@ async function requestRegCode(){
  if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("su-error");return;}
  if(password.length<8||password.length>200){status.textContent="Password কমপক্ষে ৮ এবং সর্বোচ্চ ২০০ অক্ষরের হতে হবে।";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
- button.disabled=true;button.textContent="Sending…";
+ button.disabled=true;button.textContent="Sending…";$("#suRegResend").disabled=true;
  try{
   let data,ownerSetup=false;
   const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
@@ -125,20 +176,26 @@ async function requestRegCode(){
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
   $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
-  $("#suRegOtpGroup").hidden=false;$("#suRegCode").required=true;
+  $("#suRegOtpGroup").hidden=false;$("#suOtpIntro").hidden=false;$("#suOtpEmail").textContent=email;container.classList.add("su-otp-mode");
+  suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});
+  syncOtpCode();setOtpState("idle");
   suRegStep="verify";
   status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
-  $("#suRegDeliveryHint").hidden=false;$("#suRegCode").focus();
+  $("#suRegDeliveryHint").hidden=false;suOtpInputs[0]?.focus();
  }catch(error){
   $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
- }finally{button.disabled=false;button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
+ }finally{button.disabled=false;$("#suRegResend").disabled=false;button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
 }
 async function verifyRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value,code=$("#suRegCode").value.trim();
+ if(suOtpVerifying)return;
  status.classList.remove("su-error");status.textContent="";
  if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
+ suOtpVerifying=true;setOtpState("verifying");
+ $("#suRegResend").disabled=true;
+ if(suOtpOrbit)suOtpOrbit.querySelectorAll(".su-otp-orbit-node").forEach((node,index)=>{node.textContent=code[index]||"";});
  button.disabled=true;button.textContent="Verifying…";
  try{
   const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",
@@ -148,13 +205,24 @@ async function verifyRegCode(){
   if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
   if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");
+  setOtpState("success");status.textContent="ইমেইল যাচাই হয়েছে। Homepage-এ নেওয়া হচ্ছে…";
+  await new Promise(resolve=>setTimeout(resolve,650));
   /* A verified code takes the user straight to the homepage (2026-12-02). */
   window.location.assign("/");
- }catch(error){status.textContent=error.message;status.classList.add("su-error");}
- finally{button.disabled=false;button.textContent="VERIFY";}
+ }catch(error){setOtpState("error");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");}
+ finally{suOtpVerifying=false;$("#suRegResend").disabled=false;button.disabled=false;button.textContent="VERIFY";}
 }
 
 function suRegAction(){ if(suRegStep==="verify")verifyRegCode(); else requestRegCode(); }
+function editRegistrationDetails(){
+ if(suOtpVerifying||$("#suRegSendCode")?.disabled)return;
+ suRegStep="signup";container.classList.remove("su-otp-mode");$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
+ $("#suRegDeliveryHint").hidden=true;$("#suRegStatus").classList.remove("su-error");$("#suRegStatus").textContent="";
+ $("#suRegFootnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
+ delete $("#suRegisterForm").dataset.ownerSetup;
+ suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();setOtpState("idle");
+ $("#suRegSendCode").textContent="SIGN UP";$("#suRegEmail").focus();
+}
 /* ---- Sign In ---- */
 async function submitLogin(e){
  e.preventDefault();
@@ -179,7 +247,8 @@ function showSuccess(title,text){
  $("#suSuccess").hidden=false;
 }
 $("#suRegSendCode")?.addEventListener("click",suRegAction);
-$("#suRegResend")?.addEventListener("click",()=>{ requestRegCode(); });
+$("#suRegResend")?.addEventListener("click",()=>{ if(!suOtpVerifying)requestRegCode(); });
+$("#suOtpEdit")?.addEventListener("click",editRegistrationDetails);
 $("#suRegisterForm")?.addEventListener("submit",e=>{e.preventDefault();suRegAction();});
 $("#suLoginForm")?.addEventListener("submit",submitLogin);
 

@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-25">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
 <link rel="stylesheet" href="/site-shell.css?v=site-shell-90">
-<link rel="stylesheet" href="signup.css?v=su-29">
+<link rel="stylesheet" href="signup.css?v=su-30">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page signup-page">
@@ -80,6 +80,10 @@
 <!-- ---- Register form (4 fields) ---- -->
       <form id="suRegisterForm">
         <h1>Create Account</h1>
+        <div class="su-otp-intro" id="suOtpIntro" hidden>
+          <h1>Verify your email</h1>
+          <p>A 6-digit code was sent to <strong id="suOtpEmail"></strong>.</p>
+        </div>
         <div class="su-social-icons">
           <span class="su-social-icon" data-href="https://www.facebook.com/DRM.Premium" data-tip="Follow Us &amp; Stay Updated!" role="link" tabindex="0" aria-label="Facebook"><i class="bx bxl-facebook"></i></span>
           <span class="su-social-icon su-social-google" data-tip="Coming Soon" role="img" aria-label="Google — Coming Soon"><i class="bx bxl-google"></i></span>
@@ -97,9 +101,23 @@
           <button type="button" class="su-password-toggle" data-target="suRegPasswordRepeat" aria-label="Show password"><i class="bx bxs-hide"></i></button>
         </div>
         <div class="su-otp-group" id="suRegOtpGroup" hidden>
-          <input id="suRegCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="input verification code">
+          <div class="su-otp-stage" id="suOtpStage" data-state="idle">
+            <div class="su-otp-digits" id="suOtpDigits" role="group" aria-label="৬ সংখ্যার ইমেইল verification code">
+              <input class="su-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6 of 6">
+            </div>
+            <div class="su-otp-orbit" id="suOtpOrbit" aria-hidden="true"></div>
+            <div class="su-otp-loading" aria-hidden="true"><span class="su-otp-spinner"></span><span>Verifying code</span></div>
+            <div class="su-otp-success" role="status" aria-live="polite"><span class="su-otp-check" aria-hidden="true">✓</span><span>Verified</span></div>
+          </div>
+          <input id="suRegCode" type="hidden" autocomplete="one-time-code">
           <p class="su-hint" id="suRegDeliveryHint" hidden>ইমেইলে পাঠানো ৬ সংখ্যার কোডটি দিন। কোড না পেলে Spam ফোল্ডার দেখুন।</p>
           <button id="suRegResend" class="su-resend" type="button">কোড আবার পাঠান</button>
+          <button id="suOtpEdit" class="su-otp-edit" type="button">Change account details</button>
         </div>
         <button id="suRegSendCode" class="su-primary" type="button">SIGN UP</button>
         <p class="su-status" id="suRegStatus" role="status" aria-live="polite"></p>
@@ -154,7 +172,7 @@
 </dialog>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="signup.js?v=su-15"></script>
+<script src="signup.js?v=su-16"></script>
 <script src="/site-shell.js?v=site-shell-08"></script>
 </body>
 </html>

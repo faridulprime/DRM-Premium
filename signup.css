@@ -125,3 +125,57 @@ html body .su-tooltip.su-show{opacity:1!important;visibility:visible!important;d
 .su-tooltip.su-tip-facebook{background:#dbeafe!important;border:1px solid #bfdbfe!important}
 .su-tooltip.su-tip-google{background:#fef3c7!important;border:1px solid #fde68a!important}
 .su-tooltip.su-tip-telegram{background:#e0f2fe!important;border:1px solid #bae6fd!important}
+
+/* ---- Email OTP (adapted from the supplied Secure Vault Access concept) ---- */
+.su-otp-group{width:100%;margin-top:4px;text-align:center}
+.su-otp-stage{position:relative;width:100%;height:72px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.su-otp-digits{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:opacity .24s ease,transform .24s ease,filter .24s ease}
+html body.home-page .su-container .su-otp-digit{flex:0 1 39px;width:39px!important;height:48px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid rgba(34,34,34,.1)!important;border-radius:10px!important;background:#eee!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important;color:#222!important;-webkit-text-fill-color:#222!important;font:600 20px/1 'Montserrat','Hind Siliguri',sans-serif!important;text-align:center!important;caret-color:#e50914!important;outline:none!important;transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease!important}
+html body.home-page .su-container .su-otp-digit:focus{border-color:#e50914!important;box-shadow:0 0 0 3px rgba(229,9,20,.12),0 4px 12px rgba(0,0,0,.05)!important;transform:translateY(-2px)}
+html body.home-page .su-container .su-otp-digit.is-filled{border-color:rgba(229,9,20,.4)!important;background:#fff!important}
+html body.home-page .su-container .su-otp-digit.is-error{border-color:#d21f1f!important;box-shadow:0 0 0 3px rgba(210,31,31,.1)!important}
+.su-otp-orbit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
+.su-otp-orbit-node{position:absolute;top:50%;left:50%;width:26px;height:32px;margin:-16px 0 0 -13px;display:flex;align-items:center;justify-content:center;border:1.5px solid #e50914;border-radius:9px;background:#fff;color:#222;font:600 15px/1 'Montserrat','Hind Siliguri',sans-serif;box-shadow:0 0 12px rgba(229,9,20,.16);transform:rotate(var(--otp-angle)) translateY(-31px) rotate(calc(var(--otp-angle)*-1));animation:su-otp-node-in .28s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes su-otp-node-in{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.su-otp-loading,.su-otp-success{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3px;color:#555;font:500 10px/1.2 'Montserrat','Hind Siliguri',sans-serif;text-align:center;pointer-events:none}
+.su-otp-spinner{width:22px;height:22px;border:2px solid rgba(229,9,20,.16);border-top-color:#e50914;border-radius:50%;animation:su-otp-spin .75s linear infinite}
+@keyframes su-otp-spin{to{transform:rotate(360deg)}}
+.su-otp-stage[data-state="verifying"] .su-otp-digits{opacity:.12;transform:scale(.84);filter:blur(1px)}
+.su-otp-stage[data-state="verifying"] .su-otp-orbit{display:flex;animation:su-otp-spin 1.9s linear infinite}
+.su-otp-stage[data-state="verifying"] .su-otp-loading{display:flex}
+.su-otp-stage[data-state="error"] .su-otp-digits{opacity:1;transform:none;filter:none}
+.su-otp-stage[data-state="success"] .su-otp-digits{opacity:0;transform:scale(.78);filter:blur(2px)}
+.su-otp-stage[data-state="success"] .su-otp-success{display:flex;animation:su-otp-success-in .42s cubic-bezier(.34,1.56,.64,1) both;color:#222;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.su-otp-check{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e50914;color:#fff;font:700 20px/1 'Montserrat',sans-serif;box-shadow:0 0 0 5px rgba(229,9,20,.12),0 8px 20px rgba(229,9,20,.2)}
+@keyframes su-otp-success-in{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+.su-otp-group .su-hint{margin:1px 0 0!important}
+html body.home-page .su-container button.su-resend{display:inline-block!important;margin:4px 0 0!important;padding:5px 12px!important;border:1px solid rgba(229,9,20,.16)!important;border-radius:999px!important;background:rgba(229,9,20,.045)!important;color:#d21f1f!important;font-size:11px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;transition:background .2s ease,transform .2s ease!important}
+html body.home-page .su-container button.su-resend:hover{background:rgba(229,9,20,.1)!important;transform:translateY(-1px)}
+html body.home-page .su-container button.su-resend:focus-visible{outline:2px solid #e50914!important;outline-offset:2px}
+@media(max-width:700px){
+ .su-otp-stage{height:76px}
+ .su-otp-digits{gap:6px}
+ html body.home-page .su-container .su-otp-digit{flex-basis:38px;width:38px!important;height:46px!important}
+}
+@media(max-width:360px){
+ .su-otp-digits{gap:4px}
+ html body.home-page .su-container .su-otp-digit{flex-basis:35px;width:35px!important;height:44px!important;font-size:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .su-otp-digits,.su-otp-digit,.su-otp-orbit-node,.su-otp-stage *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* Keep the 6-digit challenge inside the original fixed-height signup card. */
+html body.home-page .su-container.su-otp-mode .su-sign-up form>h1,
+html body.home-page .su-container.su-otp-mode .su-sign-up .su-social-icons,
+html body.home-page .su-container.su-otp-mode .su-sign-up form>span,
+html body.home-page .su-container.su-otp-mode .su-sign-up #suRegEmail,
+html body.home-page .su-container.su-otp-mode .su-sign-up #suRegUsername,
+html body.home-page .su-container.su-otp-mode .su-sign-up .su-password-wrap,
+html body.home-page .su-container.su-otp-mode .su-sign-up #suRegFootnote{display:none!important}
+html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro{width:100%;margin:0 0 8px;text-align:center}
+html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro h1{font-size:25px!important;line-height:1.2;margin:0 0 6px!important;color:#222!important}
+html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro p{margin:0!important;color:#555;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+html body.home-page .su-container.su-otp-mode .su-sign-up #suOtpEmail{font-weight:700;color:#222}
+html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit{display:block!important;margin:3px auto 0!important;padding:4px 8px!important;border:0!important;background:transparent!important;color:#555!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#e50914!important;text-decoration:underline}
