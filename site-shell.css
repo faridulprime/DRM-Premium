@@ -2883,9 +2883,73 @@ html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:fo
     min-height:98px!important;padding-top:10px!important;padding-bottom:42px!important;align-items:flex-start!important;
   }
 }
+/* Repeat control: off → repeat one → repeat all, with an explicit click rotation. */
+html body .topbar .drm-audio-player .dap-repeat{
+  appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;
+  display:grid!important;place-items:center!important;flex:0 0 28px!important;
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:var(--ink,#F3F0ED)!important;opacity:.62;
+  cursor:pointer;transition:background-color .16s ease,color .16s ease,opacity .16s ease;
+}
+html body .topbar .drm-audio-player .dap-repeat:hover{background:rgba(255,255,255,.1)!important;opacity:1}
+html body .topbar .drm-audio-player .dap-repeat:focus-visible{outline:2px solid var(--drm-accent2,#ff1742)!important;outline-offset:3px}
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"],
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"]{color:#ff1742!important;opacity:1}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-repeat:hover{background:rgba(0,0,0,.08)!important}
+html body .topbar .drm-audio-player .dap-repeat .dap-repeat-icon{display:none!important;width:17px;height:17px;overflow:visible}
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="off"] .dap-repeat-off,
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"] .dap-repeat-one,
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"] .dap-repeat-all{display:block!important}
+html body .topbar .drm-audio-player .dap-repeat.is-rotating{animation:dapRepeatRotate .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes dapRepeatRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* Hide only the playlist scrollbar chrome; keep the panel's native touch, wheel and keyboard scrolling. */
+html body .topbar .drm-audio-player .dap-playlist-panel{overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 @media(max-width:760px){
   html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
   html body .topbar.is-audio-playing{
     min-height:var(--dap-transport-reserved-height,180px)!important;
   }
+}
+
+/* Responsive header for the Search-adjacent audio player (2026-12-07).
+   Keep the player 15px after Search on medium desktop widths while reserving a
+   separate row for the mutually exclusive login form or signed-in controls. */
+@media (min-width:761px) and (max-width:1240px){
+  html body.home-page .topbar{
+    display:grid!important;
+    grid-template-columns:44px minmax(0,1fr) clamp(118px,18vw,220px) minmax(196px,220px)!important;
+    grid-template-rows:44px auto!important;
+    column-gap:15px!important;row-gap:8px!important;
+    height:auto!important;min-height:64px!important;padding:10px 14px!important;
+    align-items:center!important;box-sizing:border-box!important;
+  }
+  html body.home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1}
+  html body.home-page .topbar>.brand{grid-column:2;grid-row:1;min-width:0!important;max-width:100%!important}
+  html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{
+    grid-column:3;grid-row:1;justify-self:stretch!important;display:flex!important;
+    flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;
+  }
+  html body.home-page .topbar>.drm-audio-player{
+    grid-column:4;grid-row:1;justify-self:stretch!important;flex:0 0 auto!important;
+    width:100%!important;min-width:196px!important;max-width:220px!important;margin:0!important;
+  }
+  html[data-theme] body.home-page header.topbar>form#headerLoginForm.yt-account-actions:not([hidden]){
+    grid-column:2/-1;grid-row:2;justify-self:end!important;width:max-content!important;
+    max-width:100%!important;min-width:0!important;margin:0!important;
+  }
+  html[data-theme] body.home-page header.topbar>form#headerLoginForm.yt-account-actions[hidden]{
+    display:none!important;visibility:hidden!important;
+  }
+  html body.home-page header.topbar>.account-controls{
+    grid-column:2/-1!important;grid-row:2!important;justify-self:end!important;align-self:center!important;
+    position:static!important;inset:auto!important;transform:none!important;margin:0!important;max-width:100%!important;
+  }
+  html body.home-page .topbar.is-audio-playing{
+    grid-template-rows:44px 36px auto!important;min-height:64px!important;
+    padding:10px 14px!important;align-items:start!important;
+  }
+  html body.home-page .topbar.is-audio-playing>#headerLoginForm.yt-account-actions:not([hidden]),
+  html body.home-page .topbar.is-audio-playing>.account-controls{grid-row:3!important}
 }

@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-25">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-95">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-96">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
@@ -39,6 +39,7 @@
   <!-- ================= SECTION: Mini audio player ================= -->
   <div class="drm-audio-player" id="drmAudioPlayer" role="region" aria-label="Audio player">
     <audio id="drmAudio" preload="metadata"></audio>
+    <button class="dap-repeat" id="dapRepeat" type="button" data-repeat-mode="off" aria-label="Repeat off" aria-pressed="false" title="Repeat off"><svg class="dap-repeat-icon dap-repeat-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 3-4 3M3 11V9a3 3 0 0 1 3-3h14M7 21l-4-3 4-3M21 13v2a3 3 0 0 1-3 3H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 5l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="dap-repeat-icon dap-repeat-one" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 3-4 3M3 11V9a3 3 0 0 1 3-3h14M7 21l-4-3 4-3M21 13v2a3 3 0 0 1-3 3H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15" text-anchor="middle" font-size="8" font-family="Arial,sans-serif" font-weight="700" fill="currentColor">1</text></svg><svg class="dap-repeat-icon dap-repeat-all" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 3-4 3M3 11V9a3 3 0 0 1 3-3h14M7 21l-4-3 4-3M21 13v2a3 3 0 0 1-3 3H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dap-play" id="dapPlay" type="button" aria-label="Play"><svg class="dap-ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="dap-ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" fill="currentColor"/></svg></button>
     <div class="dap-meta"><span class="dap-title" id="dapTitle">Loading&hellip;</span></div>
     <div class="dap-timeline">
@@ -262,7 +263,7 @@
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>
 <script src="/assets/dulm/list-manager.js?v=dulm-04"></script>
 <script src="/site-shell.js?v=site-shell-08" defer></script>
-<script src="/audio-player.js?v=dap-14" defer></script>
+<script src="/audio-player.js?v=dap-15" defer></script>
 <script src="/color-hacker.js?v=ch-08" defer></script>
 <script src="/tab-editor.js?v=tab-01" defer></script>
 </body>

@@ -4,8 +4,9 @@
    Position + volume + current track remembered (logged-in: account via
    /api/audio-pref; guest: localStorage primary + server IP fallback); saved
    position is restored while paused, and saved playing state is never resumed.
-   where stopped, auto-advance to the next track, one tab playing at a time via
-   BroadcastChannel('drm-audio'). The player stays hidden until tracks load.
+   Repeat-one loops the current song, repeat-all cycles the playlist, and off
+   stops after the current song; one tab plays at a time via BroadcastChannel.
+   The player stays hidden until tracks load.
    Playlist control; external Previous/Next controls expand only while audio is active.
    The playlist panel opens with the Patel animation (direct panel.animate()
    with the Patel keyframes — NOT window.DRMAnim, whose reduced-motion gate
@@ -23,6 +24,7 @@ var tabId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"tab-"+Date.now
 var player=document.getElementById("drmAudioPlayer");
 var audio=document.getElementById("drmAudio");
 var playBtn=document.getElementById("dapPlay");
+var repeatBtn=document.getElementById("dapRepeat");
 var titleEl=document.getElementById("dapTitle");
 var progressEl=document.getElementById("dapProgress");
 var progressFill=document.getElementById("dapProgressFill");
@@ -37,10 +39,12 @@ var volumeEl=document.getElementById("dapVolume");
 var transportTray=document.getElementById("dapTransportTray");
 var prevBtn=document.getElementById("dapPrev");
 var nextBtn=document.getElementById("dapNext");
+var searchBtn=document.getElementById("searchSubmit");
 var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
 
 var tracks=[],currentIndex=0,pref={playing:false,position:0,volume:0.8,track_id:null};
+var repeatMode="off";
 var failedIds={},bc=null,silentPause=false;
 var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
@@ -53,6 +57,28 @@ function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DUFS
 function fmtDur(sec){if(!Number.isFinite(sec)||sec<=0)return "";sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
 function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";}
+function setRepeatMode(mode,animate){
+ repeatMode=mode==="one"||mode==="all"?mode:"off";
+ audio.loop=repeatMode==="one";
+ if(!repeatBtn)return;
+ var label=repeatMode==="one"?"Repeat one":repeatMode==="all"?"Repeat all":"Repeat off";
+ repeatBtn.dataset.repeatMode=repeatMode;
+ repeatBtn.setAttribute("aria-label",label);
+ repeatBtn.setAttribute("aria-pressed",repeatMode==="off"?"false":"true");
+ repeatBtn.title=label;
+ if(animate){repeatBtn.classList.remove("is-rotating");void repeatBtn.offsetWidth;repeatBtn.classList.add("is-rotating");}
+}
+function positionPlayerNearSearch(){
+ if(!player)return;
+ if(!searchBtn||!topbar||window.innerWidth<=760){player.style.left="";return;}
+ var searchRect=searchBtn.getBoundingClientRect(),playerRect=player.getBoundingClientRect();
+ if(!searchRect.width||!playerRect.width){player.style.left="";return;}
+ var currentOffset=parseFloat(player.style.left)||0;
+ var naturalLeft=playerRect.left-currentOffset;
+ player.style.left=(searchRect.right+15-naturalLeft)+"px";
+}
+setRepeatMode(repeatMode,false);
+positionPlayerNearSearch();
 function positionTransportTray(){
  if(!player||!transportTray||!topbar)return;
  var playerRect=player.getBoundingClientRect(),headerRect=topbar.getBoundingClientRect(),trayRect=transportTray.getBoundingClientRect();
@@ -138,7 +164,7 @@ function setTrack(index,autoplay){
   // dap-05 playAfterLoad fix also failed). Call attemptPlay() SYNCHRONOUSLY
   // here instead: a playlist-row selection reaches setTrack directly inside
   // the user click, so that path creates the play() promise with activation.
-  // Automatic end-of-track advance keeps its existing continuation path.
+  // Repeat-all end-of-track advance keeps its existing continuation path.
   // The loadedmetadata retry below stays as a harmless fallback only.
   // dap-07 — PAUSE FIRST when switching while playing: the src change is
   // async, so at the moment the synchronous attemptPlay() below runs, the
@@ -152,7 +178,7 @@ function setTrack(index,autoplay){
   // initiation for the new track — the same state as the working
   // row-click-while-paused case. Only when autoplay is true: BroadcastChannel
   // sync and the error handler pass autoplay=false and must not interrupt
-  // playback. The "ended" auto-advance is unaffected (paused at ended).
+  // playback. Repeat-all switches tracks from the paused ended state.
   playAfterLoad=!!autoplay;
   if(autoplay&&!audio.paused)audio.pause();
   audio.src=t.url;
@@ -345,6 +371,10 @@ function refreshTracksAfterRank(){
 }
 
 playBtn.addEventListener("click",function(){togglePlay();});
+if(repeatBtn){
+ repeatBtn.addEventListener("click",function(){setRepeatMode(repeatMode==="off"?"one":repeatMode==="one"?"all":"off",true);});
+ repeatBtn.addEventListener("animationend",function(ev){if(ev.animationName==="dapRepeatRotate")repeatBtn.classList.remove("is-rotating");});
+}
 if(prevBtn)prevBtn.addEventListener("click",function(){previousTrack(!audio.paused);});
 if(nextBtn)nextBtn.addEventListener("click",function(){nextTrack(!audio.paused);});
 if(playlistBtn)playlistBtn.addEventListener("click",function(){togglePlaylist();});
@@ -436,7 +466,24 @@ audio.addEventListener("pause",function(){
  if(!silentPause)savePref("state");
  silentPause=false;
 });
-audio.addEventListener("ended",function(){nextTrack(shouldPlay);});
+audio.addEventListener("ended",function(){
+ if(shouldPlay&&repeatMode==="one"){
+  audio.currentTime=0;
+  attemptPlay();
+  return;
+ }
+ if(shouldPlay&&repeatMode==="all"){
+  nextTrack(true);
+  return;
+ }
+ shouldPlay=false;
+ playAfterLoad=false;
+ if(!audio.paused)audio.pause();
+ try{audio.currentTime=0;}catch(e){}
+ setProgressUI();
+ setPlayingUI(false);
+ savePref("state");
+});
 audio.addEventListener("timeupdate",function(){
  setProgressUI();
  if(!audio.paused){
@@ -466,14 +513,14 @@ audio.addEventListener("error",function(){
  else{setPlayingUI(false);}
 });
 window.addEventListener("beforeunload",saveBeforeUnload);
-if(transportTray&&topbar){
- window.addEventListener("resize",positionTransportTray,{passive:true});
- if(window.ResizeObserver){
-  var transportObserver=new ResizeObserver(positionTransportTray);
-  transportObserver.observe(topbar);
-  transportObserver.observe(player);
-  transportObserver.observe(transportTray);
- }
+function positionAudioLayout(){positionPlayerNearSearch();positionTransportTray();}
+window.addEventListener("resize",positionAudioLayout,{passive:true});
+if(topbar&&window.ResizeObserver){
+ var transportObserver=new ResizeObserver(positionAudioLayout);
+ transportObserver.observe(topbar);
+ transportObserver.observe(player);
+ if(transportTray)transportObserver.observe(transportTray);
+ if(searchBtn)transportObserver.observe(searchBtn);
 }
 
 if("BroadcastChannel" in window){
