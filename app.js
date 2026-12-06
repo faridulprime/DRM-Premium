@@ -161,7 +161,7 @@ function applySettings(){
  if(settings.show_hero==="false")$("#hero").hidden=true;
  if(settings.show_library==="false")$("#browse").hidden=true;
  if(settings.accent_color&&/^#[0-9a-f]{6}$/i.test(settings.accent_color)){document.documentElement.style.setProperty("--red",settings.accent_color);document.documentElement.style.setProperty("--accent",settings.accent_color);}
- document.title=location.pathname.replace(/\/+$/,"")==="/movies"?"DRM– Movies. </>":"DRM– Homepage. </>";
+ document.title="DRM– Homepage. </>";
 }
 
 function visualSelector(el){
@@ -200,12 +200,9 @@ function initVisualEditor(){
 }
 
 /* ================= SECTION: Homepage sections editor (owner) ================= */
-/* The floating owner pen (#visualEditorToggle) is inert on the homepage — the
-   DULM folder editor only starts on /movies (it needs #dumcHomeCategories) —
-   so this wires the toggle directly: clicking it toggles section-edit mode,
-   which puts a small pen at the end of every section title plus a
-   "+ New Section" button. On /movies the toggle is DULM's; this stays out. */
-function isHomePage(){return location.pathname.replace(/\/+$/,"")!=="/movies";}
+/* The shared owner toggle manages folder renaming through DULM. Homepage section
+   editing remains available alongside the in-page Movie Library. */
+function isHomePage(){return true;}
 function applySectionEditUI(){
  document.querySelectorAll(".sec-edit-pen,.sec-add-btn").forEach(el=>el.remove());
  if(!sectionEditMode||!isHomePage())return;
@@ -435,7 +432,7 @@ function categoryTabIcon(name){
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
  const custom=(Array.isArray(tabs)?tabs:[]).slice().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
- const onMoviesPage=location.pathname.replace(/\/+$/,"")==="/movies";
+ const onMoviesPage=false;
  const activeValue=onMoviesPage?"__movies__":($("#categoryFilter")?.value||"all");
  const parts=[];
  parts.push('<button type="button" class="category-chip'+(activeValue==="all"?" active":"")+'" data-category="all" aria-pressed="'+(activeValue==="all"?"true":"false")+'">'+categoryTabIcon("All")+'<span class="tab-label">All</span></button>');
@@ -455,7 +452,7 @@ function renderCategoryTabs(){
    parts.push('<button type="button" class="category-chip'+(active?" active":"")+hidden+'" data-category="'+esc(cat)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="filter" aria-pressed="'+(active?"true":"false")+'">'+icon+labelHtml+'</button>');
   }
  }
- parts.push('<a class="category-chip'+(activeValue==="__movies__"?" active":"")+'" href="/movies" data-category="__movies__"'+(activeValue==="__movies__"?' aria-current="page"':'')+'>'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></a>');
+ parts.push('<a class="category-chip'+(activeValue==="__movies__"?" active":"")+'" href="/#movies" data-category="__movies__"'+(activeValue==="__movies__"?' aria-current="page"':'')+'>'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></a>');
  host.innerHTML=parts.join("");
 }
 /* Add Tab (tab-01) helpers, exposed for tab-editor.js. */
@@ -507,7 +504,7 @@ function render(append=false){
  // Homepage: owner-managed sections from GET /api/home-sections (each section:
  // title, sort order, categories, card limit). Falls back to the two built-in
  // sections if the fetch failed; zero sections shows the empty state.
- if(location.pathname.replace(/\/+$/,"")!=="/movies"){
+ if(true){
   $("#videoRows").replaceChildren();
   const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
   const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);

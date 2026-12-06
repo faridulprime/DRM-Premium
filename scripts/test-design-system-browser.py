@@ -20,7 +20,6 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {
     "homepage": ("/", "#menuToggle", "#ytSidebar", "#sidebarBackdrop", True),
-    "movies": ("/movies", "#menuToggle", "#ytSidebar", "#sidebarBackdrop", True),
     "admin": ("/admin.html", "#adminMenuToggle", "#adminSidebar", "#adminSidebarBackdrop", True),
     "live-users": ("/live-users.html", "#liveMenuToggle", "#liveSidebar", "#liveSidebarBackdrop", True),
     "upload-studio": ("/upload-studio.html", "#studioMenuToggle", "#liveSidebar", "#liveSidebarBackdrop", True),
@@ -2153,14 +2152,14 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                     body='{"system":"DUFS","folders":[],"movies":[]}',
                 ),
             )
-            page.goto(base_url + "/movies", wait_until="load", timeout=30000)
+            page.goto(base_url + "/", wait_until="load", timeout=30000)
             page.wait_for_selector("#dumcHomeCategories .dufn-tab", timeout=10000)
             page.wait_for_function(
                 "() => document.querySelectorAll('#dumcHomeCategories .dufn-tab').length === 7"
             )
             config = page.evaluate("() => window.DRMMotion?.config || null")
             if not config:
-                fail(f"movies/DUFS/{scenario}: DUME controller did not load")
+                fail(f"homepage/Movie-Library/DUFS/{scenario}: DUME controller did not load")
                 continue
             if bool(config["reducedMotion"]) != reduced_motion:
                 fail(f"movies/DUFS/{scenario}: reduced-motion preference was not reflected by DUME")

@@ -1,23 +1,13 @@
-/* Settings — owner-only live theme editor (2026-12-05, Maria's call).
-   Version: ch-08 — Aristotle Taxonomy Sidebar (design 03 from the
-   settings-layout-designs gallery, picked by Maria 2026-12-07: "3 number").
-   Left sidebar taxonomy (Colour System / Palettes / Modes / Advanced / Presets),
-   editor content on the right. All theme logic is unchanged; only the dialog
-   presentation moved from the Precision Minimal single column to the sidebar
-   layout. Loaded on index.html + movies.html only. See site-shell.css
-   site-shell-92 and CODEMAP.md §13.
-   HOW IT WORKS
-   - On load it paints the saved theme: localStorage fast path, then GET /api/theme
-     (public). The theme is written into a <style id="drmThemeVars"> element with
-     per-mode rules, so switching light/dark just works.
-   - When the owner is logged in AND edit mode is on (pen clicked — body gets
-     .section-editing on the homepage, .dulm-editing on /movies), a "Settings"
-     button appears in the header right after the search form. Clicking it opens
-     the macOS-style window; window.DRMAnim is used for its open/close animation
-     when available.
-   - Picking a colour repaints the LIVE page instantly (preview). Nothing is saved
-     until Save changes (POST /api/theme). Cancel / red close / backdrop / Escape
-     reverts the preview to the last saved theme and closes without saving. */
+/* Site Customizer — owner-facing website customization controller.
+   File: site-customizer.js (renamed from color-hacker.js; 2026-12-07).
+   Current responsibilities:
+   - Load, preview, and save the site's appearance/theme tokens through /api/theme.
+   - Expose the owner-only UI Customization v1.2 launcher in the header.
+   - Host the v1.2 Design Studio in a same-origin dialog iframe.
+   The theme editor's existing token/API behaviour is preserved. The wider
+   customization workspace is being expanded in stages. Loaded on index.html
+   and movies.html only; appearance tokens are defined in site-shell.css.
+*/
 (() => {
   "use strict";
 
@@ -199,37 +189,51 @@
     chToastTimer = setTimeout(() => chToast.classList.remove("drm-show"), 2600);
   }
 
-  /* ---------- "Settings" header button (owner + edit mode only) ---------- */
+  /* ---------- Owner-only UI Customization launcher (v1.2) ---------- */
   let chBtn = null;
+  let uiCustomizationDialog = null;
   function isOwner(){
     if(window.DUFSOwner === true) return true;
     const pen = $("#visualEditorToggle");
     return !!pen && pen.dataset.owner === "true";
   }
-  function isEditMode(){
-    if(document.body.classList.contains("section-editing")) return true; /* homepage (app.js) */
-    if(document.body.classList.contains("dulm-editing")) return true;    /* /movies (DULM) */
-    if(window.DULM && window.DULM.editing) return true;
-    return false;
+  function openUiCustomization(){
+    if(!isOwner()) return;
+    if(!uiCustomizationDialog){
+      uiCustomizationDialog = document.createElement("dialog");
+      uiCustomizationDialog.id = "drmUiCustomizationDialog";
+      uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v1.2");
+      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v1.2" src="/ui-customization/" loading="eager"></iframe>';
+      document.body.appendChild(uiCustomizationDialog);
+      uiCustomizationDialog.addEventListener("click", event => {
+        if(event.target === uiCustomizationDialog) uiCustomizationDialog.close();
+      });
+    }
+    if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
   }
-  function headerSearchForm(){
-    return document.querySelector("header.topbar form.global-search");
-  }
+  window.addEventListener("message", event => {
+    if(event.origin !== window.location.origin) return;
+    if(event.data && event.data.type === "drm-ui-customization-close" && uiCustomizationDialog && uiCustomizationDialog.open){
+      uiCustomizationDialog.close();
+    }
+  });
   function syncButton(){
-    const show = isOwner() && isEditMode();
+    const show = isOwner();
     if(show){
       if(!chBtn){
         chBtn = document.createElement("button");
         chBtn.type = "button";
-        chBtn.id = "colorHackerBtn";
-        chBtn.textContent = "Settings";
-        chBtn.setAttribute("aria-label", "Settings — manage the website colours");
-        chBtn.addEventListener("click", openDialog);
+        chBtn.id = "uiCustomizationBtn";
+        chBtn.className = "ui-customization-btn";
+        chBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 1.2");
+        chBtn.setAttribute("aria-haspopup", "dialog");
+        chBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>UI Customization</span><span class="ui-customization-version">v1.2</span>';
+        chBtn.addEventListener("click", openUiCustomization);
       }
       if(!chBtn.isConnected){
-        const form = headerSearchForm();
-        if(form) form.insertAdjacentElement("afterend", chBtn);
-        else return; /* header not rendered yet — a later sync will place it */
+        const player = $("#drmAudioPlayer");
+        if(player) player.insertAdjacentElement("afterend", chBtn);
+        else return; /* Wait for the header audio player to exist. */
       }
       chBtn.hidden = false;
     }else if(chBtn){

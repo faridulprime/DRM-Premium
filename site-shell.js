@@ -94,7 +94,7 @@
     sidebar.innerHTML = `
       <div class="sidebar-primary">
         <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
-        <a class="side-link" href="/movies.html"><span class="side-icon">▣</span><span>Movies</span></a>
+        <a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a>
         <a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>
         <a class="side-link" href="/#references"><span class="side-icon">▤</span><span>References</span></a>
         <a class="side-link" href="/#articles"><span class="side-icon">▧</span><span>Articles</span></a>

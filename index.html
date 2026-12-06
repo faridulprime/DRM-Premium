@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-25">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-96">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-97">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
@@ -101,7 +101,7 @@
 <aside class="yt-sidebar" id="ytSidebar" aria-label="প্রধান মেনু">
   <div class="sidebar-primary">
     <a class="side-link active" href="#home"><span class="side-icon">⌂</span><span>Home</span></a>
-    <a class="side-link" href="/movies"><span class="side-icon">▣</span><span>Movies</span></a>
+    <a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a>
     <a class="side-link" href="#browse"><span class="side-icon">▶</span><span>Videos</span></a>
     <a class="side-link" href="#references"><span class="side-icon">▤</span><span>References</span></a>
     <a class="side-link" href="#articles"><span class="side-icon">▧</span><span>Articles</span></a>
@@ -161,6 +161,15 @@
   <div class="hero-corner"></div>
 </section>
 
+<!-- ================= SECTION: Unified Movie Directory ================= -->
+<section class="content dufs-system dumc-home" id="movies" aria-label="Movie library directory">
+ <div class="dumc-directory-layout" id="dumcDirectoryLayout">
+  <div id="dumcHomeCategories" class="dumc-category-columns" aria-label="Movie categories"></div>
+ </div>
+ <div class="dumc-home-toolbar"><div class="dumc-contents-title"><span class="dumc-directory-kicker">MOVIE LIBRARY</span><h3>Contents</h3></div><form class="dumc-home-search global-search" data-global-search="quiet-halo" role="search" onsubmit="return false"><input id="dumcHomeSearch" type="search" placeholder="মুভির নাম খুঁজুন…" aria-label="মুভির নাম খুঁজুন"><button class="global-search-submit" data-global-search-dispatch type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></form><span id="dumcHomeStatus" role="status" aria-live="polite"></span></div>
+ <div class="dumc-home-grid" id="dumcHomeGrid"><p class="empty">মুভি লাইব্রেরি প্রস্তুত হচ্ছে…</p></div>
+ <button class="secondary dumc-home-more" id="dumcHomeMore" type="button" hidden>আরও মুভি দেখুন</button>
+</section>
 <!-- ---- Content: Browse / video cards ---- -->
 <section class="content" id="browse">
   <div class="library-tools"><select id="categoryFilter" aria-label="ক্যাটাগরি"><option value="all">সব ক্যাটাগরি</option></select></div>
@@ -264,7 +273,7 @@
 <script src="/assets/dulm/list-manager.js?v=dulm-04"></script>
 <script src="/site-shell.js?v=site-shell-08" defer></script>
 <script src="/audio-player.js?v=dap-15" defer></script>
-<script src="/color-hacker.js?v=ch-08" defer></script>
+<script src="/site-customizer.js?v=sc-01" defer></script>
 <script src="/tab-editor.js?v=tab-01" defer></script>
 </body>
 </html>

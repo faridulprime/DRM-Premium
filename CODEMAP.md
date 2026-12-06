@@ -38,7 +38,6 @@
 | Page | File | Lines | URL | What it is |
 |---|---|---|---|---|
 | Homepage | `index.html` | 180 | `/` | Main site: cards, player, detail popup, register dialog |
-| Movies | `movies.html` | 187 | `/movies` | Same layout as homepage, movies listing (shares `app.js` + styles with homepage) |
 | Signup | `signup.html` | 160 | `/signup` | Sliding login/register card in a popup dialog |
 | Admin | `admin.html` | 179 | `/admin` | Admin login + management panel (Overview, Videos, Categories, Site) |
 | Upload Studio | `upload-studio.html` | 122 | `/upload-studio.html` | Create/manage posts, Release Date picker |
@@ -48,7 +47,7 @@
 **Live-only files (NOT in this repo — fetch them live when needed):**
 `theme-mode.css`, `theme-mode.js`, and everything under `/assets/`
 (`folder-system.*`, `home.*`, `scrollbar.*`, `list-manager.*`, `motion.*`,
-`sizing/*`, `positioning/*`, `colors/*`, `dumc/movies-route.css`).
+`sizing/*`, `positioning/*`, `colors/*`).
 **Brought into the repo 2026-12-03** (were live-only, now in the repo +
 bannered): `live-users.js`, `live-users.css`, `profile.js`, `profile.css`,
 `dufs-manager.js`. They were verified byte-identical to the live site before
@@ -589,3 +588,10 @@ Stylesheets load in this order (later = wins at equal specificity):
 *Map version: all 7 pages + all page JS/CSS (2026-12-03).*
 *182 SECTION banners total (59 pilot + 92 pages + 31 brought-in files).*
 *The 5 former live-only files are now in the repo, verified byte-identical to live before bannering.*
+
+
+- **File rename — site-customizer.js (2026-12-07; UI Customization v1.2 integration).** Renamed the former `color-hacker.js` entry point to `site-customizer.js` because its responsibilities now include the owner-facing site customization launcher and Design Studio host, in addition to appearance/theme editing. Updated the script references on `index.html`, and updated the live theme-controller description in `site-shell.css`. The existing theme token/API behaviour and internal CSS/dialog selectors remain unchanged. Historical entries above retain the former filename where they describe earlier releases.
+
+- **Unified Movie Library (2026-12-07).** Retired the standalone `movies.html` page. The DUMC folder directory, category columns, movie search, movie grid, and Load More control now live in `index.html` at `#movies`; the homepage retains its Latest Released / Top Rated sections. Shared assets `/assets/dufs/home.js`, `/assets/dufs/home.css`, `/assets/dufs/folder-system.js`, and `/assets/dulm/list-manager.js` are already loaded on the homepage and continue to provide taxonomy, folder browsing, and owner rename functionality. Sidebar Movies and the Movies category chip now target `/#movies`. The obsolete route redirect file and route-only stylesheet have also been deleted; `/movies` and `/movies.html` are not supported routes. Folder browsing and renaming run directly in the homepage DOM, without a page navigation. `movies.html` has been deleted. Browser verification after deployment remains required.
+
+- **Homepage-only Movie Library follow-up (2026-12-07).** Removed the old `/movies` and `/movies.html` route handling from `app.js`; the homepage is now the only Movie Library host. Removed `_redirects` rather than redirecting the retired URLs, and deleted the route-only `assets/dumc/movies-route.css`. DUMC, DUFS and DULM assets remain under `/assets/` and are loaded by `index.html`; opening category/folder contents uses the existing in-page directory UI.
