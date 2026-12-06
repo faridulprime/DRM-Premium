@@ -6,9 +6,10 @@
    position is restored while paused, and saved playing state is never resumed.
    where stopped, auto-advance to the next track, one tab playing at a time via
    BroadcastChannel('drm-audio'). The player stays hidden until tracks load.
-   Previous + Playlist buttons (2026-12-04); the playlist panel opens with the
-   Patel animation (direct panel.animate() with the Patel keyframes — NOT
-   window.DRMAnim, whose reduced-motion gate made the panel snap; see
+   Playlist control; the playback strip expands only while audio is active.
+   The playlist panel opens with the Patel animation (direct panel.animate()
+   with the Patel keyframes — NOT window.DRMAnim, whose reduced-motion gate
+   made the panel snap; see
    openPlaylist). Owner-only star ranking: the owner ranks
    songs 1/2/3 (gold/silver/bronze) and ranked songs are selected first, in rank
    order. Visitors still have to press Play. Non-owners see no star boxes. */
@@ -25,8 +26,6 @@ var playBtn=document.getElementById("dapPlay");
 var titleEl=document.getElementById("dapTitle");
 var progressEl=document.getElementById("dapProgress");
 var progressFill=document.getElementById("dapProgressFill");
-var prevBtn=document.getElementById("dapPrev");
-var nextBtn=document.getElementById("dapNext");
 var playlistBtn=document.getElementById("dapPlaylist");
 var panel=document.getElementById("dapPlaylistPanel");
 var plList=document.getElementById("dapPlList");
@@ -35,7 +34,7 @@ var rankMenu=document.getElementById("dapRankMenu");
 var rankErr=document.getElementById("dapRankErr");
 var muteBtn=document.getElementById("dapMute");
 var volumeEl=document.getElementById("dapVolume");
-if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!nextBtn||!muteBtn||!volumeEl)return;
+if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
 
 var tracks=[],currentIndex=0,pref={playing:false,position:0,volume:0.8,track_id:null};
 var failedIds={},bc=null,silentPause=false;
@@ -114,18 +113,18 @@ function setTrack(index,autoplay){
   // as the primary path: a play() from an async handler has no user
   // activation, so the browser's autoplay policy blocks it (H2 — why the
   // dap-05 playAfterLoad fix also failed). Call attemptPlay() SYNCHRONOUSLY
-  // here instead: setTrack runs inside a click handler (prev/next/playlist
-  // row), so the play() promise is created WITH user activation and
-  // resolves once the new track is ready. playAfterLoad + the
-  // loadedmetadata retry below stay as a harmless fallback only.
+  // here instead: a playlist-row selection reaches setTrack directly inside
+  // the user click, so that path creates the play() promise with activation.
+  // Automatic end-of-track advance keeps its existing continuation path.
+  // The loadedmetadata retry below stays as a harmless fallback only.
   // dap-07 — PAUSE FIRST when switching while playing: the src change is
   // async, so at the moment the synchronous attemptPlay() below runs, the
   // element is STILL playing the old track and play() on an already-playing
   // element is a no-op (resolved promise, no new "play" event); the src
   // change then leaves the element paused on the new track and the async
   // loadedmetadata retry (no user activation) does not rescue it — this is
-  // why a playlist row-click on a different track while playing loaded the
-  // track paused (Prev happened to work). Pausing first puts the element in
+  // why choosing a different playlist row while playing loaded the new track
+  // paused. Pausing first puts the element in
   // the paused state, so the synchronous play() is a real playback
   // initiation for the new track — the same state as the working
   // row-click-while-paused case. Only when autoplay is true: BroadcastChannel
@@ -150,10 +149,6 @@ function setTrackById(id,autoplay){
 function nextTrack(autoplay){
  if(!tracks.length)return;
  setTrack(currentIndex+1,autoplay);
-}
-function prevTrack(autoplay){
- if(!tracks.length)return;
- setTrack(currentIndex-1,autoplay);
 }
 function attemptPlay(){
  var p;
@@ -323,8 +318,6 @@ function refreshTracksAfterRank(){
 }
 
 playBtn.addEventListener("click",function(){togglePlay();});
-if(prevBtn)prevBtn.addEventListener("click",function(){prevTrack(!audio.paused);});
-nextBtn.addEventListener("click",function(){nextTrack(!audio.paused);});
 if(playlistBtn)playlistBtn.addEventListener("click",function(){togglePlaylist();});
 if(plList)plList.addEventListener("click",function(ev){
  var starBtn=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-star"):null;

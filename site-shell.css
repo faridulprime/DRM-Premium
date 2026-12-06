@@ -1085,8 +1085,8 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 /* ================= SECTION: Mini audio player (header) ================= */
 /* Mini audio player in the header (2026-12-04): compact horizontal player
    between the search box and the login form. Dark glass look, red accent.
-   Hidden until audio-player.js loads tracks and adds .is-ready. The equalizer
-   bars animate only while .is-playing; mobile collapses to play/pause + title. */
+   Hidden until audio-player.js loads tracks and adds .is-ready. The waveform
+   strip expands below the seek bar only while .is-playing. */
 html body .topbar .drm-audio-player{position:relative;display:flex!important;visibility:hidden!important;align-items:center;gap:6px;flex:1 1 440px;max-width:560px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
 html body .topbar .drm-audio-player.is-ready{visibility:visible!important}
 html body .topbar .drm-audio-player.is-unavailable{display:none!important}
@@ -1097,22 +1097,13 @@ html body .topbar .drm-audio-player .dap-play .dap-ic-pause{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
 html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden}
-html body .topbar .drm-audio-player .dap-eq{display:flex;align-items:flex-end;gap:2px;flex:0 0 auto;height:14px}
-html body .topbar .drm-audio-player .dap-eq i{display:block;width:2px;height:100%;border-radius:1px;background:#ff1742;transform:scaleY(.3);transform-origin:bottom}
-html body .topbar .drm-audio-player.is-playing .dap-eq i{animation:dapEq .9s ease-in-out infinite}
-html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(2){animation-delay:.15s}
-html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(3){animation-delay:.3s}
-html body .topbar .drm-audio-player.is-playing .dap-eq i:nth-child(4){animation-delay:.45s}
-@keyframes dapEq{0%,100%{transform:scaleY(.3)}
-50%{transform:scaleY(1)}
-}
 html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 'Manrope','Hind Siliguri',sans-serif;color:var(--ink,#F3F0ED)}
 html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
 html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
 html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
-html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next,html body .topbar .drm-audio-player .dap-playlist,html body .topbar .drm-audio-player .dap-mute{flex:0 0 auto;display:grid!important;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink,#F3F0ED);cursor:pointer}
-html body .topbar .drm-audio-player .dap-prev:hover,html body .topbar .drm-audio-player .dap-next:hover,html body .topbar .drm-audio-player .dap-playlist:hover,html body .topbar .drm-audio-player .dap-mute:hover{background:rgba(255,255,255,.1)}
-html body .topbar .drm-audio-player .dap-prev svg,html body .topbar .drm-audio-player .dap-next svg,html body .topbar .drm-audio-player .dap-playlist svg,html body .topbar .drm-audio-player .dap-mute svg{width:17px;height:17px;display:block}
+html body .topbar .drm-audio-player .dap-playlist,html body .topbar .drm-audio-player .dap-mute{flex:0 0 auto;display:grid!important;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink,#F3F0ED);cursor:pointer}
+html body .topbar .drm-audio-player .dap-playlist:hover,html body .topbar .drm-audio-player .dap-mute:hover{background:rgba(255,255,255,.1)}
+html body .topbar .drm-audio-player .dap-playlist svg,html body .topbar .drm-audio-player .dap-mute svg{width:17px;height:17px;display:block}
 html body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(255,23,66,.22);color:#ff1742}
 html body .topbar .drm-audio-player .dap-mute .dap-ic-muted{display:none}
 html body .topbar .drm-audio-player.is-muted .dap-mute .dap-ic-vol{display:none}
@@ -1170,13 +1161,12 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star svg{stroke:
 /* Light theme: darker glass + darker progress track so the player stays visible. */
 html[data-theme="light"] body .topbar .drm-audio-player{background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.14)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-progress{background:rgba(0,0,0,.18)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[data-theme="light"] body .topbar .drm-audio-player .dap-mute:hover{background:rgba(0,0,0,.08)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-mute:hover{background:rgba(0,0,0,.08)!important}
 /* Mid widths: drop the volume controls first so search + login still fit. */
 @media(max-width:1240px){html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
 }
-/* Mobile (<=760px): play/pause + title only. */
+/* Mobile (<=760px): keep the seek bar and expanded playback strip usable. */
 @media(max-width:760px){html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px;grid-column:1/-1!important;grid-row:3!important}
-html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player .dap-progress,html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next{display:none!important}
 }
 /* ================= SECTION: Header auth-slot stability (desktop) ================= */
 /* Player position must not move with the login state (2026-12-04, Maria's call):
@@ -1363,7 +1353,7 @@ html[data-theme="light"] body .detail-related-card .rel-rating{
    Deliberately NOT changed: Login/Create account (text-only by design), upload SVG (sacred #00C878),
    theme-switch pill (a toggle), .badge-rating (a badge, not a button), tabs/toggles/links
    (category-chip, .tab, .type, .device-switch — transparent in light mode), .su-hidden (white text
-   on the red signup panel), .dap-pl-row (playlist rows), EQ bars / progress fill (indicators),
+   on the red signup panel), .dap-pl-row (playlist rows), playback waveform / progress fill (indicators),
    .preview-thumb (its bg sits behind an image), .sb-layer (layer rows). */
 
 /* --- Search submit buttons: dark graphite circle -> #141414, glyph -> #E8E8E8 --- */
@@ -1524,7 +1514,8 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
   box-shadow:none!important;
   color:var(--drm-hover,#141414)!important;
 }
-html[data-theme="light"] body .topbar .drm-audio-player .dap-eq i{background:#141414!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-live-wave i,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-live-dot{background:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing{background:rgba(20,20,20,.08)!important}
@@ -1659,17 +1650,14 @@ html[data-theme="light"] body .dumc-movie-card:hover{
 }
 
 /* --- TASK 3: Hover states -> #141414 (light mode only) --- */
-/* Audio player Prev + Playlist buttons: the unscoped base hover is a white wash
-   rgba(255,255,255,.1); the light override only covered Next + Mute. Match them
-   to the same dark wash (rgba(0,0,0,.08)) as Next/Mute. */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-prev:hover,
+/* The remaining Playlist button uses a dark hover wash in light mode. */
 html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist:hover{
   background:rgba(0,0,0,.08)!important;
 }
 /* Everything else that hovers white/saturated in light mode was already fixed by the
    all-buttons change (all filled-button hovers #232323; .dl-btn, .sec-*, .su-primary,
    .sb-inspector, .primary/.secondary, admin, upload-studio, profile hovers) or by the
-   audio fix (.dap-play transparent; .dap-pl-row rgba(0,0,0,.05); .dap-next/.dap-mute
+   audio fix (.dap-play transparent; .dap-pl-row rgba(0,0,0,.05); .dap-mute
    rgba(0,0,0,.08); .dap-pl-star border #141414). The subtle light-grey hover steps
    (#e5e5e5/#f0f0f0 on sidebar links, tabs, folder rows, live rows, menu trigger) are
    deliberately LEFT — they are hover feedback, not a colour change. See the delivery
@@ -1710,7 +1698,7 @@ html[data-theme="light"] body .detail-related-card .rel-rating{
 /* Maria replaced Sapphire Blue with #FF2626 (her call: "সুন্দর লাগছে না"). Colour-only update
    for light mode — no logic, layout, size, or behaviour change. Accent #FF2626; title gradient
    linear-gradient(92deg,#FF2626,#FF5252). Play button keeps NO background (Maria's rule);
-   only its icon becomes #FF2626. EQ bars use the accent #FF2626 (Sapphire gallery did not define
+   only its icon becomes #FF2626. Playback waveform bars use the accent #FF2626 (Sapphire gallery did not define
    them separately). NOTE: the #signupDialog red-panel white-title exception (line 988, ID
    specificity) is untouched and still wins over the .drm-accent override below.
    CONVERTED 2026-12-05 (Color Hacker, site-shell-65): the hardcoded #FF2626/#FF5252 values
@@ -1758,9 +1746,7 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
   box-shadow:none!important;
   color:var(--drm-accent)!important;
 }
-/* Prev / Next / Playlist / Mute icons #FF2626 (backgrounds untouched). */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-prev,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-next,
+/* Playlist / Mute icons #FF2626 (backgrounds untouched). */
 html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist,
 html[data-theme="light"] body .topbar .drm-audio-player .dap-mute{
   color:var(--drm-accent)!important;
@@ -1769,7 +1755,8 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-mute{
 html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{
   color:var(--drm-accent)!important;
 }
-html[data-theme="light"] body .topbar .drm-audio-player .dap-eq i{background:var(--drm-accent)!important}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-live-wave i,
+html[data-theme="light"] body .topbar .drm-audio-player .dap-live-dot{background:var(--drm-accent)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:linear-gradient(90deg,var(--drm-accent),var(--drm-accent2))!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:var(--drm-accent)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:var(--drm-accent)!important}
@@ -1863,16 +1850,95 @@ html[data-theme="dark"] body .detail-related-card .rel-rating{
 }
 
 /* --- 4. Audio player, DARK mode only --- */
-/* Dark EQ bars, progress fill, volume thumbs and the expanded-playlist colour are #ff1742
+/* Dark waveform bars, progress fill, volume thumbs and the expanded-playlist colour are #ff1742
    (= accent2) today; they now follow the accent2 token. Light mode is wired in the converted
    site-shell-64 section (accent token). The play button background is NOT wired (dark #e50914
    / light transparent are Maria's deliberate rules). */
-html[data-theme="dark"] body .topbar .drm-audio-player .dap-eq i{background:var(--drm-accent2)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-live-wave i,
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-live-dot{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-progress-fill{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{color:var(--drm-accent2)!important}
 
+/* ================= SECTION: Compact playback timeline + expanding waveform (2026-12-07) ================= */
+/* Keep the track title available to assistive technology but outside visual layout.
+   The requested playback animation remains active in Windows reduced-motion mode too. */
+html body .topbar .drm-audio-player{flex:0 1 auto;width:max-content;max-width:560px;min-width:0}
+html body .topbar .drm-audio-player .dap-meta{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0;
+}
+html body .topbar .drm-audio-player .dap-title{flex:0 0 1px;min-width:0;width:1px;height:1px;overflow:hidden}
+html body .topbar .drm-audio-player .dap-timeline{
+  display:flex;flex:0 1 112px;flex-direction:column;align-items:stretch;gap:0;
+  width:112px;min-width:84px;max-width:160px;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress{
+  position:relative;flex:0 0 auto;width:100%;height:10px;min-height:10px;margin:0;
+  overflow:visible;background:transparent!important;box-sizing:border-box;cursor:pointer;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress::before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:3px;border-radius:999px;
+  background:rgba(255,255,255,.2);transform:translateY(-50%);pointer-events:none;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress:hover{height:12px}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress-fill{
+  z-index:1;top:50%;height:3px;transform:translateY(-50%);pointer-events:none;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
+  outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px;
+}
+html body .topbar .drm-audio-player .dap-live-strip{
+  display:flex;flex:0 0 auto;align-items:center;gap:6px;width:100%;height:0;max-height:0;
+  margin-top:0;padding:0 7px;overflow:hidden;box-sizing:border-box;border:0 solid transparent;
+  border-radius:999px;background:transparent;opacity:0;transform:translateY(-4px) scale(.97);
+  pointer-events:none;transition:height .34s cubic-bezier(.2,.8,.2,1),max-height .34s cubic-bezier(.2,.8,.2,1),
+  margin-top .34s cubic-bezier(.2,.8,.2,1),padding .34s ease,border-width .34s ease,border-color .34s ease,
+  background-color .34s ease,opacity .22s ease,transform .34s cubic-bezier(.2,.8,.2,1);
+}
+html body .topbar .drm-audio-player.is-playing .dap-live-strip{
+  height:20px;max-height:20px;margin-top:5px;padding:0 7px;border-width:1px;
+  border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.055);
+  box-shadow:inset 0 1px rgba(255,255,255,.06);opacity:1;transform:translateY(0) scale(1);
+}
+html body .topbar .drm-audio-player .dap-live-dot{
+  flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--drm-accent2,#ff1742);
+  opacity:.7;transform:scale(.82);
+}
+html body .topbar .drm-audio-player.is-playing .dap-live-dot{animation:dapLivePulse 1.2s ease-in-out infinite}
+html body .topbar .drm-audio-player .dap-live-wave{
+  display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:2px;min-width:0;height:13px;
+}
+html body .topbar .drm-audio-player .dap-live-wave i{
+  display:block;flex:0 0 2px;width:2px;height:5px;border-radius:999px;
+  background:var(--drm-accent2,#ff1742);opacity:.72;transform:scaleY(.42);transform-origin:center;
+}
+html body .topbar .drm-audio-player.is-playing .dap-live-wave i{opacity:1;animation:dapLiveWave .82s ease-in-out infinite alternate}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(2){height:9px;animation-delay:-.16s}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(3){height:6px;animation-delay:-.31s}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(4){height:11px;animation-delay:-.08s}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(5){height:7px;animation-delay:-.24s}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(6){height:10px;animation-delay:-.38s}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(7){height:6px;animation-delay:-.12s}
+html body .topbar .drm-audio-player .dap-live-wave i:nth-child(8){height:8px;animation-delay:-.28s}
+html body .topbar .drm-audio-player .dap-live-label{
+  flex:0 0 auto;color:var(--ink,#F3F0ED);font:800 7px/1 'Manrope','Hind Siliguri',sans-serif;
+  letter-spacing:.12em;white-space:nowrap;opacity:.68;
+}
+@keyframes dapLiveWave{from{transform:scaleY(.38)}to{transform:scaleY(1)}}
+@keyframes dapLivePulse{0%,100%{opacity:.7;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-timeline .dap-progress::before{background:rgba(0,0,0,.22)!important}
+html[data-theme="light"] body .topbar .drm-audio-player.is-playing .dap-live-strip{
+  border-color:rgba(0,0,0,.12)!important;background:rgba(0,0,0,.045)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.42)!important;
+}
+html[data-theme="light"] body .topbar .drm-audio-player .dap-live-label{color:var(--drm-ink,#141414)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-live-label{color:var(--drm-ink,#F3F0ED)!important}
+@media(max-width:760px){
+  html body .topbar .drm-audio-player{flex:0 0 auto;width:max-content;max-width:calc(100vw - 24px);height:40px;padding:0 8px;justify-self:start}
+  html body .topbar .drm-audio-player .dap-timeline{flex:0 1 96px;width:96px;min-width:82px;max-width:96px}
+}
 /* --- 5. Page background + text (bg / ink tokens) --- */
 /* Body, header and sidebar follow the bg token; body text and dark headings follow ink.
    The light .video-card/.card-copy backgrounds are NOT reintroduced here — cards stay
