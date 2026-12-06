@@ -703,7 +703,28 @@ async function submitRegistration(e){
  catch(error){status.textContent=error.message;status.classList.add("error");}
  finally{button.disabled=false;button.textContent="Verify & create account";}
 }
-async function submitHeaderLogin(e){e.preventDefault();const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;status.classList.remove("error");status.textContent="";button.disabled=true;button.textContent="...";try{const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");form.reset();setSignedIn(me.user);status.textContent="";}catch(err){status.textContent=err.message;status.classList.add("error");}finally{button.disabled=false;button.textContent="Login";}}
+async function submitHeaderLogin(e){
+ e.preventDefault();
+ const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;
+ let navigatingToSignup=false;
+ status.classList.remove("error");status.textContent="";button.disabled=true;button.textContent="...";
+ try{
+  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok&&res.status===404&&data.code==="ACCOUNT_NOT_FOUND"){
+   try{
+    sessionStorage.removeItem("drm.signup.handoff.v1");
+    sessionStorage.setItem("drm.signup.handoff.v1",JSON.stringify({email,password,createdAt:Date.now()}));
+   }catch{throw new Error("Signup page-এ তথ্য নিরাপদে পাঠানো যায়নি। আবার চেষ্টা করুন।");}
+   form.reset();navigatingToSignup=true;window.location.assign("/signup");return;
+  }
+  if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
+  if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
+  form.reset();setSignedIn(me.user);status.textContent="";
+ }catch(err){status.textContent=err.message;status.classList.add("error");}
+ finally{if(!navigatingToSignup){button.disabled=false;button.textContent=button.dataset.idleLabel||"Login/Join";}}
+}
 /* ---- Profile complete bar ---- */
 function showProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar)return;if(backdrop)backdrop.hidden=false;bar.hidden=false;bar.classList.remove("is-hiding");requestAnimationFrame(()=>{backdrop?.classList.add("is-visible");bar.classList.add("is-visible");});}
 function hideProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar||bar.hidden)return;bar.classList.remove("is-visible");bar.classList.add("is-hiding");backdrop?.classList.remove("is-visible");setTimeout(()=>{bar.hidden=true;bar.classList.remove("is-hiding");if(backdrop)backdrop.hidden=true;},260);}

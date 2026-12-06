@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-25">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-90">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-91">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
@@ -61,11 +61,10 @@
       </div>
     </div>
   </div>
-  <form id="headerLoginForm" class="top-actions yt-account-actions" aria-label="Account login" hidden>
+  <form id="headerLoginForm" class="top-actions yt-account-actions" aria-label="Login or join with email and password" hidden>
     <label class="header-field yt-auth-field"><span class="sr-only">Email</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3-5 7-5s6.3 1.6 7 5"/></svg><input id="headerEmail" name="email" type="email" placeholder="Email" autocomplete="username" required></label>
     <label class="header-field yt-auth-field"><span class="sr-only">Password</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="headerPassword" name="password" type="password" placeholder="Password" autocomplete="current-password" required></label>
-    <button class="yt-login-action" id="headerLoginButton" type="submit">Login</button>
-    <a class="yt-create-button" id="createAccountButton" href="/signup">Create account</a>
+    <button class="yt-login-action" id="headerLoginButton" data-idle-label="Login/Join" aria-label="Login or join" type="submit">Login/Join</button>
     <span id="headerLoginStatus" class="header-login-status" role="status" aria-live="polite"></span>
   </form>
   <div class="account-controls"><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="প্রোফাইল মেনু খুলুন" aria-expanded="false" aria-controls="profileDrawer" hidden><img id="headerProfileAvatar" alt="" hidden><span id="headerProfileInitial">U</span></button><a id="quickUploadButton" class="nav-upload" href="/upload-studio.html" hidden aria-label="আপলোড"><svg xmlns="http://www.w3.org/2000/svg"
@@ -253,7 +252,7 @@
 </section>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="app.js?v=dufs-34"></script>
+<script src="app.js?v=dufs-35"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
 <script src="/assets/dufs/home.js?v=dufs-19"></script>
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>

@@ -227,7 +227,8 @@ async function handle(req,env){
   const d=await readBody(req);if(!emailOK(d?.email)||typeof d?.password!=="string")return fail("Email এবং password প্রয়োজন।");
   const now=Math.floor(Date.now()/1000);
   const user=await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE email=?").bind(d.email.toLowerCase()).first();
-  if(!user||user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("Email অথবা password সঠিক নয়।",401);
+  if(!user)return json({error:"এই ইমেইলে কোনো account নেই। Signup করুন।",code:"ACCOUNT_NOT_FOUND"},404);
+  if(user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("Email অথবা password সঠিক নয়।",401);
   const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
   if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"এই অ্যাকাউন্ট স্থায়ীভাবে নিষিদ্ধ করা হয়েছে।":("এই অ্যাকাউন্ট সাময়িকভাবে স্থগিত। পুনরায় চেষ্টা করুন: "+until),403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();

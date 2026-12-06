@@ -3,6 +3,17 @@
 const $=s=>document.querySelector(s);
 const dialog=$("#signupDialog"),container=$("#suContainer");
 let dialogClosing=false;
+function consumeSignupHandoff(){
+ const key="drm.signup.handoff.v1";let raw="";
+ try{raw=sessionStorage.getItem(key)||"";sessionStorage.removeItem(key);}catch{return null;}
+ if(!raw)return null;
+ try{
+  const value=JSON.parse(raw),email=String(value.email||"").trim(),password=value.password,age=Date.now()-Number(value.createdAt);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||typeof password!=="string"||!password||password.length>200||!Number.isFinite(age)||age<0||age>120000)return null;
+  return {email,password};
+ }catch{return null;}
+}
+const signupHandoff=consumeSignupHandoff();
 
 /* ================= SECTION: Dialog open / close ================= */
 function setMode(mode){container.classList.toggle("su-active",mode==="signup");}
@@ -22,6 +33,13 @@ function openSignup(mode){
    {duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"}
   );
  }
+}
+function openSignupWithHandoff(handoff){
+ if(!handoff){openSignup("signup");return;}
+ const email=$("#suRegEmail"),password=$("#suRegPassword"),repeat=$("#suRegPasswordRepeat"),username=$("#suRegUsername");
+ if(!email||!password||!repeat||!username){handoff.password="";openSignup("signup");return;}
+ email.value=handoff.email;password.value=handoff.password;repeat.value=handoff.password;handoff.password="";
+ openSignup("signup");username.focus({preventScroll:true});
 }
 function closeSignup(){
  if(!dialog?.open||dialogClosing)return;
@@ -304,15 +322,16 @@ $("#suLoginForm")?.addEventListener("submit",submitLogin);
 (async()=>{
  try{
   const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
-  if(access?.restricted&&access.restriction?.type==="suspend")return;
+  if(access?.restricted&&access.restriction?.type==="suspend"){if(signupHandoff)signupHandoff.password="";return;}
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).catch(()=>({authenticated:false}));
   if(me.authenticated){
    $("#suSignedInName").textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";
    $("#suSignedIn").hidden=false;$("#suIntro").hidden=true;$("#headerSigninButton").hidden=true;
+   if(signupHandoff)signupHandoff.password="";
    return;
   }
-  openSignup("signup");
- }catch{openSignup("signup");}
+  openSignupWithHandoff(signupHandoff);
+ }catch{openSignupWithHandoff(signupHandoff);}
 })();
 
 /* Social icons (2026-12-02): plain spans (no <a>) so the glyph never changes
