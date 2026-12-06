@@ -589,3 +589,6 @@ Stylesheets load in this order (later = wins at equal specificity):
 *Map version: all 7 pages + all page JS/CSS (2026-12-03).*
 *182 SECTION banners total (59 pilot + 92 pages + 31 brought-in files).*
 *The 5 former live-only files are now in the repo, verified byte-identical to live before bannering.*
+
+
+- **File rename — site-customizer.js (2026-12-07; UI Customization v1.2 integration).** Renamed the former `color-hacker.js` entry point to `site-customizer.js` because its responsibilities now include the owner-facing site customization launcher and Design Studio host, in addition to appearance/theme editing. Updated the script references on `index.html` and `movies.html`, and updated the live theme-controller description in `site-shell.css`. The existing theme token/API behaviour and internal CSS/dialog selectors remain unchanged. Historical entries above retain the former filename where they describe earlier releases.
