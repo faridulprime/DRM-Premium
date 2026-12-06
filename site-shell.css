@@ -1770,10 +1770,10 @@ html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
 }
 
 /* ================= SECTION: Color Hacker — live theme tokens (2026-12-05, Maria) ================= */
-/* Owner-only live theme editor ("Color Hacker" button in the header, color-hacker.js ch-01).
+/* Owner-facing site customization controller (site-customizer.js; appearance/theme editor is one module).
    HOW IT WORKS: the site's colours are defined once here as --drm-* variables (defaults below
    MUST equal the current live colours), and the key selectors below read them with var().
-   color-hacker.js writes the owner's saved theme into a <style id="drmThemeVars"> element
+   site-customizer.js writes the owner's saved theme into a <style id="drmThemeVars"> element
    (same selectors, later in the document, so it wins) and into D1 (GET/POST /api/theme);
    the page paints from GET /api/theme on load. Changing one token repaints the whole site
    instantly — no deploy, no code push.
