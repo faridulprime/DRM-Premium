@@ -199,37 +199,51 @@
     chToastTimer = setTimeout(() => chToast.classList.remove("drm-show"), 2600);
   }
 
-  /* ---------- "Settings" header button (owner + edit mode only) ---------- */
+  /* ---------- Owner-only UI Customization launcher (v1.2) ---------- */
   let chBtn = null;
+  let uiCustomizationDialog = null;
   function isOwner(){
     if(window.DUFSOwner === true) return true;
     const pen = $("#visualEditorToggle");
     return !!pen && pen.dataset.owner === "true";
   }
-  function isEditMode(){
-    if(document.body.classList.contains("section-editing")) return true; /* homepage (app.js) */
-    if(document.body.classList.contains("dulm-editing")) return true;    /* /movies (DULM) */
-    if(window.DULM && window.DULM.editing) return true;
-    return false;
+  function openUiCustomization(){
+    if(!isOwner()) return;
+    if(!uiCustomizationDialog){
+      uiCustomizationDialog = document.createElement("dialog");
+      uiCustomizationDialog.id = "drmUiCustomizationDialog";
+      uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v1.2");
+      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v1.2" src="/ui-customization/" loading="eager"></iframe>';
+      document.body.appendChild(uiCustomizationDialog);
+      uiCustomizationDialog.addEventListener("click", event => {
+        if(event.target === uiCustomizationDialog) uiCustomizationDialog.close();
+      });
+    }
+    if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
   }
-  function headerSearchForm(){
-    return document.querySelector("header.topbar form.global-search");
-  }
+  window.addEventListener("message", event => {
+    if(event.origin !== window.location.origin) return;
+    if(event.data && event.data.type === "drm-ui-customization-close" && uiCustomizationDialog && uiCustomizationDialog.open){
+      uiCustomizationDialog.close();
+    }
+  });
   function syncButton(){
-    const show = isOwner() && isEditMode();
+    const show = isOwner();
     if(show){
       if(!chBtn){
         chBtn = document.createElement("button");
         chBtn.type = "button";
-        chBtn.id = "colorHackerBtn";
-        chBtn.textContent = "Settings";
-        chBtn.setAttribute("aria-label", "Settings — manage the website colours");
-        chBtn.addEventListener("click", openDialog);
+        chBtn.id = "uiCustomizationBtn";
+        chBtn.className = "ui-customization-btn";
+        chBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 1.2");
+        chBtn.setAttribute("aria-haspopup", "dialog");
+        chBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>UI Customization</span><span class="ui-customization-version">v1.2</span>';
+        chBtn.addEventListener("click", openUiCustomization);
       }
       if(!chBtn.isConnected){
-        const form = headerSearchForm();
-        if(form) form.insertAdjacentElement("afterend", chBtn);
-        else return; /* header not rendered yet — a later sync will place it */
+        const player = $("#drmAudioPlayer");
+        if(player) player.insertAdjacentElement("afterend", chBtn);
+        else return; /* Wait for the header audio player to exist. */
       }
       chBtn.hidden = false;
     }else if(chBtn){
