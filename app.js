@@ -455,7 +455,7 @@ function renderCategoryTabs(){
    parts.push('<button type="button" class="category-chip'+(active?" active":"")+hidden+'" data-category="'+esc(cat)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="filter" aria-pressed="'+(active?"true":"false")+'">'+icon+labelHtml+'</button>');
   }
  }
- parts.push('<a class="category-chip'+(activeValue==="__movies__"?" active":"")+'" href="/movies" data-category="__movies__"'+(activeValue==="__movies__"?' aria-current="page"':'')+'>'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></a>');
+ parts.push('<a class="category-chip'+(activeValue==="__movies__"?" active":"")+'" href="/#movies" data-category="__movies__"'+(activeValue==="__movies__"?' aria-current="page"':'')+'>'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></a>');
  host.innerHTML=parts.join("");
 }
 /* Add Tab (tab-01) helpers, exposed for tab-editor.js. */
