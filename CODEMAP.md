@@ -41,7 +41,7 @@
 | Movies | `movies.html` | 187 | `/movies` | Same layout as homepage, movies listing (shares `app.js` + styles with homepage) |
 | Signup | `signup.html` | 160 | `/signup` | Sliding login/register card in a popup dialog |
 | Admin | `admin.html` | 179 | `/admin` | Admin login + management panel (Overview, Videos, Categories, Site) |
-| Upload Studio | `upload-studio.html` | 122 | `/upload-studio.html` | Create/manage posts, Release Date picker |
+| Upload Studio | `DRM-Studio.html` | 122 | `/DRM-Studio.html` | Create/manage posts, Release Date picker |
 | Live Users | `live-users.html` | 110 | `/live-users.html` | Live users view (owner only) |
 | Profile | `profile.html` | 78 | `/profile.html` | User profile page |
 
@@ -236,7 +236,7 @@ Only the **owner** sees the Site tab and the Live Users links.
 
 ---
 
-## 7. Upload Studio — `upload-studio.html` (122 lines)
+## 7. Upload Studio — `DRM-Studio.html` (122 lines)
 
 The creator workspace (owner/admin only). 6 views under one set of page tabs:
 Create Post, Drafts, Manage Posts, Categories, Folders (DUFS), Media Library.
@@ -257,9 +257,9 @@ The Create Post form has 5 steps; step 05 is the Release Date picker.
 | View: Folders / DUFS | 101–107 | `#dumc-workspace` — DUFS folder tree + movie metadata |
 | View: Media Library | 108 | Empty state: "Media Library storage requires an approved Cloudflare storage binding. For now, use HTTPS image URLs." |
 | Footer | 110 | `.drm-name` + "UPLOAD STUDIO · Preview branch workspace" |
-| Scripts | 115–121 | motion-controller, folder-system.js, **`upload-studio.js`**, **`dufs-manager.js`**, site-shell.js |
+| Scripts | 115–121 | motion-controller, folder-system.js, **`DRM-Studio.js`**, **`dufs-manager.js`**, site-shell.js |
 
-**Upload Studio JS — `upload-studio.js` (215 lines, `?v=dufs-05`):**
+**Upload Studio JS — `DRM-Studio.js` (215 lines, `?v=dufs-05`):**
 | Area | Lines / function | What it does |
 |---|---|---|
 | Studio menu | 6 `setStudioMenu()` | Sidebar open/close |
@@ -276,7 +276,7 @@ The Create Post form has 5 steps; step 05 is the Release Date picker.
 | Refresh + save | 183 `refresh()`, 184 `savePost()`, 185 `renderDrafts()` | `refresh()` loads categories + videos + DUFS; `savePost()` POSTs to `/api/admin/videos` (only video posts can be saved; article/link are "being built in the next backend phase"; scheduled publishing is not enabled); drafts go to the Drafts view |
 | Init + listeners | 187 `init()` | Checks admin/owner access, loads everything, wires all event listeners (tabs, device switch, release-date picker, search, pagination, save/reset) |
 
-**Upload Studio CSS — `upload-studio.css` (302 lines, `?v=dumc-05`):**
+**Upload Studio CSS — `DRM-Studio.css` (302 lines, `?v=dumc-05`):**
 The file already has good section comments (lines ~9, ~24, ~56, ~65, ~122,
 ~129, ~153, ~198, ~238). Key blocks:
 | Block | Lines | What it is |
@@ -292,7 +292,7 @@ The file already has good section comments (lines ~9, ~24, ~56, ~65, ~122,
 
 **DUFS Manager JS — `dufs-manager.js` (85 lines, `?v=dufs-05`):**
 The folder-system manager used by the Upload Studio Folders view. Exposes
-`window.DUFSLinkFolder` (used by `upload-studio.js savePost()` to link a new
+`window.DUFSLinkFolder` (used by `DRM-Studio.js savePost()` to link a new
 post to a DUFS folder).
 | Area | Lines / function | What it does |
 |---|---|---|
@@ -405,7 +405,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 `app.js dufs-32`, `styles.css ducs-home-24`, `theme.css ducs-shell-38`,
 `site-shell.css site-shell-40`, `site-shell.js site-shell-08`,
 `audio-player.js dap-08`,
-`signup.css su-29`, `signup.js su-15`, `upload-studio.js dufs-07`, `upload-studio.css dumc-05`, `admin.css ducs-admin-03`, `admin.js owner-badge-purple-03`.
+`signup.css su-29`, `signup.js su-15`, `DRM-Studio.js dufs-07`, `DRM-Studio.css dumc-05`, `admin.css ducs-admin-03`, `admin.js owner-badge-purple-03`.
 
 ---
 
@@ -466,7 +466,7 @@ Stylesheets load in this order (later = wins at equal specificity):
 - **Homepage sections: Latest Released + Top Rated (2026-12-04, commit 56aaed4f, Maria's call + screenshot).**
 - **Education / Entertainment / Featured categories DELETED entirely (2026-12-04, commit c72cb8e8, app.js dufs-27; Maria's call: "আমি কোনো ক্যাটাগরি করব না").** Maria will not use these categories. Deleted from the production D1 (`drmdatabase`): all 3 rows from `categories` (cat-featured, cat-education, cat-entertainment) and all 3 videos in them from `videos` (demo1/demo2/demo3) — both tables now empty; the site's cards come from demo-movies.json (20 Movies). Code cleaned in app.js: the 3 seed demo videos removed (`demoVideos` is now `[]`), the `hiddenTabs` filter removed from `renderCategoryTabs()`, and the Featured/Education/Entertainment exclusion removed from `render()`'s `filteredAll`. No "Featured"/"Education"/"Entertainment" string remains in app.js. NOT deleted (different concept): the `featured` boolean flag on videos and the "Featured / Hero" checkbox in admin.html / "Featured" label in admin.js — those mark a video for hero promotion, they are not a category. The homepage `homePool` (all-categories pool) is unchanged in behaviour — it now simply sees only Movies videos until she adds other categories. **Refined (same day, Maria's call): the two sections draw from ALL categories, not only Movies.** The homepage branch now builds its pool (`homePool`) from all videos matching the search/active-category, WITHOUT the Featured/Education/Entertainment exclusion — so any category uploaded to the site can appear in Latest Released / Top Rated. The `filteredAll` exclusion stays in place for the /movies page grouping (which is unaffected). Videos with no release_date/rating sort last (empty date / rating 0). The red-boxed "Movies" `<h3>` is replaced by two fixed sections on the homepage only. `render()` now branches: when NOT on /movies it builds a "Latest Released" section (all videos sorted by `release_date` desc, first 30) and a "Top Rated" section (same videos sorted by `rating` desc, first 30 — cards may repeat across the two sections, by her choice). Each section is a `<section class="video-row home-row">` with a 15px `<h3>` (theme.css, slightly smaller than the 17px homepage h3). Load More is hidden on the homepage (sections are capped at 30). The /movies page keeps the old category-grouping behaviour. Data note: only 20 Movies videos exist right now (20 demo movies; the 3 API videos are the excluded Featured/Education/Entertainment seeds), so each section shows 20 cards until she uploads more — the 30-cap fills automatically as posts are added.
 - **Dialog footnote + fields + duplicate Movies (2026-12-04, Maria approved "সব ঠিক করো").** (1) The in-page register dialog footnote "Admin Role" is now a `<span class="su-footnote-link">` (not an `<a>`) in all 4 spots — index.html + movies.html markup and app.js:404 (register-otp flow) + app.js:413 (post-verify reset) — with a delegated click/Enter/Space handler opening https://t.me/TF_Faridul and a green hover rule in styles.css, exactly like /signup. On this site `<a>`/`<button>` footnote links fade pale on hover; only the span holds its colour. (2) The dialog now has a Password Repeat field + eye toggles on both password fields (same as /signup), with "Passwords do not match." validation in both register functions. (3) Duplicate "Movies" tab removed: `renderCategoryTabs` only appends the hardcoded "Movies" link chip when "Movies" is not already a category (it always is, via the API/demo movies), so the tab now appears once; the active state on /movies follows the category chip when the link chip is absent.
-- **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners in the pilot (homepage + signup) + 92 more for movies, admin, upload-studio, live-users, profile and their page JS/CSS + 31 more for the 5 brought-in live-only files — **182 total**. `signup.css` and `upload-studio.css` already had section comments. Search for a banner to find a section — it survives line-number drift. **Still live-only (not in the repo, cannot be bannered):** `theme-mode.*` and everything under `/assets/*`.
+- **Section banners added (2026-12-03).** 59 `SECTION:` / `----` banners in the pilot (homepage + signup) + 92 more for movies, admin, upload-studio, live-users, profile and their page JS/CSS + 31 more for the 5 brought-in live-only files — **182 total**. `signup.css` and `DRM-Studio.css` already had section comments. Search for a banner to find a section — it survives line-number drift. **Still live-only (not in the repo, cannot be bannered):** `theme-mode.*` and everything under `/assets/*`.
 - **Homepage sections are owner-editable data, not hardcoded (2026-12-04, Maria's call; app.js dufs-29, site-shell.css site-shell-24).** "Latest Released" and "Top Rated" are now rows in D1 `home_sections` (migration `0012_home_sections.sql`, seeded with those two), rendered by `render()` from `GET /api/home-sections` — title, sort_by/sort_dir (release_date/rating/title), categories (["all"] = all), card_limit (default 30 = 5 lines × 6), sort_order, visible. If the fetch fails, `render()` falls back to the two built-in sections so the homepage never goes blank; if the owner deletes all sections, the empty state shows. Colour: `.drm-section-title` (site-shell.css) copies the `.drm-name` gradients verbatim — `sectionTitleHTML()` puts all words except the last in silver (`.dst-main`) and the last word in rose-red (`.dst-accent`); one-word titles are entirely rose-red — so any future heading rendered through it gets the colours automatically. Editing: the floating owner pen (`#visualEditorToggle`) is inert on the homepage — the DULM folder editor only starts on /movies (it needs `#dumcHomeCategories`) — so app.js wires the toggle directly: clicking it toggles section-edit mode (`body.section-editing`), which inserts a small pen (✎) at the end of every section title plus a "+ New Section" button; clicking a pen or the button opens `#sectionEditorDialog` (Patel-style dark card, index.html only) with live title preview, Sort by select, category checkboxes (dynamic list + "All" that checks/unchecks all), card limit, Move up/down (swaps sort_order via PUT), Visible toggle, Save (POST/PUT) and Delete (confirm first). Edit mode exits via the toggle again, `#veClose`, or Escape (not while the dialog is open). All writes use `credentials:"same-origin"`; a 403 shows "শুধু Owner এই কাজটি করতে পারবেন।". The /movies page rendering is unchanged. Rating: `videos.rating REAL` (migration 0012) so Top Rated keeps working on new uploads — Rating input (0–10, step 0.1, optional) added to the Upload Studio create form (step 02) and the Admin video form (prefilled on edit); the API already accepts it (`ratingValue()`). **Live browser verification still owed** (code + `node --check` only at push time).
 - **Top Rated sort was inverted (2026-12-04, found by live browser check; app.js dufs-29).** `sortSectionItems` rating comparator used a descending base `(b.rating - a.rating)` multiplied by `dir` (-1 for desc), which double-inverted it to ascending (7.4 first, 9.0 last). Fixed to the ascending base `(a.rating - b.rating)` so `dir` flips it correctly (desc = highest first, asc = lowest first), matching the title comparator. The release_date comparator was already correct (explicit desc/asc branches). Lesson: when a comparator is multiplied by a direction sign, its base must be ASCENDING.
 - **Home-section glow divider — Design 05 Center Orb (2026-12-04, Maria picked "DESIGN 05" from the section-glow-line-gallery).** A thin full-width line under each home-section title (`.sec-glow-line` in site-shell.css, app.js dufs-30), glowing high-low forever (`secGlowPulse` 2.6s) with a pulsing red diamond at its exact centre (`secOrbPulse`, scale .8→1.3). The line is a red gradient fading to transparent at both ends; the diamond is #ff1742 with a red halo. Inserted between the `<h3>` and the cards in the homepage section loop, so every section (including future ones) gets it automatically. Gallery artifact: `section-glow-line-gallery` (10 designs; Maria chose 05).
