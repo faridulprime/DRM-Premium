@@ -23,7 +23,7 @@ PAGES = {
     "movies": ("/movies", "#menuToggle", "#ytSidebar", "#sidebarBackdrop", True),
     "admin": ("/admin.html", "#adminMenuToggle", "#adminSidebar", "#adminSidebarBackdrop", True),
     "live-users": ("/live-users.html", "#liveMenuToggle", "#liveSidebar", "#liveSidebarBackdrop", True),
-    "upload-studio": ("/upload-studio.html", "#studioMenuToggle", "#liveSidebar", "#liveSidebarBackdrop", True),
+    "upload-studio": ("/DRM-Studio.html", "#studioMenuToggle", "#liveSidebar", "#liveSidebarBackdrop", True),
     "profile": ("/profile.html", None, None, None, False),
 }
 VIEWPORTS = [
