@@ -120,7 +120,7 @@ def main() -> int:
         "live-users.css": read("live-users.css"),
         "profile.css": read("profile.css"),
         "admin.css": read("admin.css"),
-        "upload-studio.css": read("upload-studio.css"),
+        "DRM-Studio.css": read("DRM-Studio.css"),
     }
     consumers = {
         "--duss-icon-size-nav-menu": "theme.css",
@@ -243,7 +243,7 @@ def main() -> int:
         "index.html",
         "admin.html",
         "live-users.html",
-        "upload-studio.html",
+        "DRM-Studio.html",
         "profile.html",
     ]
     for path in pages:
