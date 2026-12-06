@@ -1,21 +1,11 @@
 # DRM-Premium songs (`/audio/`)
 
-This folder holds the site's songs as MP3 files. They are served by
-Cloudflare Pages at `https://drmpremium.bond/audio/<file>.mp3` — no R2 and no
-payment method needed (Maria has no Cloudflare payment method).
+This folder holds the site's MP3 files. Cloudflare Pages serves them at `https://drmpremium.bond/audio/<file>.mp3` from the GitHub repository; no R2 is used.
 
-How to add a song:
+## Add a song
 
-1. Put the MP3 file in this folder (e.g. `audio/my-song.mp3`) and push it
-   with the site (push-files is text-only, so MP3s are added to the repo
-   through GitHub directly, not through the push-files CLI).
-2. Add a row to the D1 `audio_tracks` table (or ask the Owner to use
-   `POST /api/audio-tracks`):
-   `id` (any unique text id), `title`, `artist`, `url`
-   (`https://drmpremium.bond/audio/my-song.mp3`), `sort_order`, `active=1`.
-3. The header mini player (`audio-player.js`) fetches the playlist from
-   `GET /api/audio-tracks` and plays the tracks in `sort_order`.
+Put a root-level `.mp3` file in this lowercase `audio/` folder and push it to the repository's `main` branch. The connected Cloudflare Pages project deploys `main`, and the public playlist discovers MP3 filenames from this folder automatically. Once the new asset has deployed, it appears in the playlist after the short edge-cache window (up to about one minute); opening the playlist refreshes its list. No D1 row is required just to make a new song appear.
 
-Current tracks: the D1 `audio_tracks` table is the source of truth. The first
-seeded row is a temporary placeholder (`track_placeholder`, SoundHelix Song 1)
-so the player can be tested — replace it with Maria's real songs.
+Existing D1 `audio_tracks` rows remain authoritative for songs they already represent: their title, artist, active state, order, and Owner ranking are preserved. A matching inactive row intentionally keeps that file out of the public playlist. Newly discovered songs are listed after existing D1 tracks in filename order. If the Owner ranks a newly discovered song, the API saves a D1 row for that song so the rank persists.
+
+Only `.mp3` files directly inside `audio/` are discovered. Keep filenames unique and avoid moving/renaming a song if it should retain the same playlist identity.

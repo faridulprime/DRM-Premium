@@ -36,6 +36,7 @@ const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
 function displayDufsFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";if(label.toUpperCase()==="DUMC")return "DUFS";return label}
 const displayDumcFolderName=displayDufsFolderName;
+import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../src/audio-catalog.js";
 
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -329,10 +330,48 @@ async function handle(req,env){
  // top 3). GET returns play order (rank 1, 2, 3 first, then unranked by
  // sort_order); POST /api/audio-tracks/rank is owner-only and keeps each rank
  // unique (assigning a rank clears it from any other song).
- // Tracks live in D1 audio_tracks (owner-managed); songs themselves are MP3 files
- // under /audio/ in the repo (Cloudflare Pages), NOT R2 (Maria has no payment method).
- if(p[0]==="audio-tracks"&&m==="GET"){const r=await env.DB.prepare("SELECT id,title,artist,url,rank FROM audio_tracks WHERE active=1 ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all();return json({tracks:r.results||[]})}
- if(p[0]==="audio-tracks"&&p.length===2&&p[1]==="rank"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner গানের র‍্যাঙ্ক বদলাতে পারবেন।",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);const rank=d.rank===null?null:(d.rank===1||d.rank===2||d.rank===3?d.rank:null);if(d.rank!==null&&rank===null)return fail("rank 1, 2, 3 অথবা null দিন।",400);const row=await env.DB.prepare("SELECT id FROM audio_tracks WHERE id=?").bind(d.id).first();if(!row)return fail("ট্র্যাক পাওয়া যায়নি।",404);if(rank!==null){await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank,d.id).run();}await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank,d.id).run();return json({ok:true})}
+ // Existing D1 rows retain owner-managed metadata, active state and ordering;
+ // root-level MP3s in the GitHub /audio/ folder are discovered and merged at read time.
+ // Ranked new discoveries are materialized in D1 so their Owner-assigned rank persists.
+ if(p[0]==="audio-tracks"&&m==="GET"){
+  const [rows,catalog]=await Promise.all([
+   env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all(),
+   githubAudioCatalog(u.origin)
+  ]);
+  return json({tracks:mergeAudioTracks(rows.results||[],catalog,u.origin)});
+ }
+ if(p[0]==="audio-tracks"&&p.length===2&&p[1]==="rank"&&m==="POST"){
+  const user=await getSession(req,env);
+  if(!user||user.role!=="owner")return fail("শুধু Owner গানের র‍্যাঙ্ক বদলাতে পারবেন।",403);
+  const d=await readBody(req);
+  if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);
+  const rank=d.rank===null?null:(d.rank===1||d.rank===2||d.rank===3?d.rank:null);
+  if(d.rank!==null&&rank===null)return fail("rank 1, 2, 3 অথবা null দিন।",400);
+  let targetId=d.id;
+  let row=await env.DB.prepare("SELECT id FROM audio_tracks WHERE id=?").bind(d.id).first();
+  if(!row){
+   const catalog=await githubAudioCatalog(u.origin);
+   const file=catalog.find(track=>track.id===d.id);
+   if(!file)return fail("ট্র্যাক পাওয়া যায়নি।",404);
+   const existingRows=await env.DB.prepare("SELECT id,url,active FROM audio_tracks").all();
+   const path=canonicalAudioPath(file.url,u.origin);
+   const matching=(existingRows.results||[]).find(track=>canonicalAudioPath(track.url,u.origin)===path);
+   if(matching){
+    if(Number(matching.active)!==1)return fail("ট্র্যাক পাওয়া যায়নি।",404);
+    targetId=matching.id;
+   }else{
+    const max=await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM audio_tracks").first();
+    const sortOrder=Math.floor(Number(max?.n)||0)+1;
+    await env.DB.prepare("INSERT OR IGNORE INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)").bind(file.id,file.title,file.artist,file.url,sortOrder).run();
+    row=await env.DB.prepare("SELECT id FROM audio_tracks WHERE id=?").bind(file.id).first();
+    if(!row)return fail("ট্র্যাকটি সংরক্ষণ করা যায়নি।",500);
+    targetId=file.id;
+   }
+  }
+  if(rank!==null){await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank,targetId).run();}
+  await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank,targetId).run();
+  return json({ok:true});
+ }
  if(p[0]==="audio-tracks"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক যোগ করতে পারবেন।",403);const d=await readBody(req);if(!textOK(d?.title,120)||typeof d?.url!=="string"||!d.url.trim()||d.url.length>2000)return fail("ট্র্যাকের টাইটেল এবং URL প্রয়োজন।",400);try{const u2=new URL(d.url.trim());if(!["http:","https:"].includes(u2.protocol))return fail("ট্র্যাক URL সঠিক নয়।",400)}catch{return fail("ট্র্যাক URL সঠিক নয়।",400)}const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)").bind(id,d.title.trim(),String(d.artist||"").trim().slice(0,120),d.url.trim(),Number.isInteger(d.sort_order)?d.sort_order:Math.floor(Date.now()/1000)).run();return json({ok:true,id},201)}
  if(p[0]==="audio-tracks"&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক এডিট করতে পারবেন।",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);const sets=[],vals=[];if(d.title!==undefined){if(!textOK(d.title,120))return fail("টাইটেল ১–১২০ অক্ষরের মধ্যে দিন।",400);sets.push("title=?");vals.push(d.title.trim());}if(d.artist!==undefined){if(typeof d.artist!=="string")return fail("Artist সঠিক নয়।",400);sets.push("artist=?");vals.push(d.artist.slice(0,120));}if(d.url!==undefined){if(typeof d.url!=="string"||!d.url.trim()||d.url.length>2000)return fail("ট্র্যাক URL সঠিক নয়।",400);try{const u2=new URL(d.url.trim());if(!["http:","https:"].includes(u2.protocol))return fail("ট্র্যাক URL সঠিক নয়।",400)}catch{return fail("ট্র্যাক URL সঠিক নয়।",400)}sets.push("url=?");vals.push(d.url.trim());}if(d.sort_order!==undefined){if(!Number.isInteger(d.sort_order))return fail("sort_order সঠিক নয়।",400);sets.push("sort_order=?");vals.push(d.sort_order);}if(d.active!==undefined){sets.push("active=?");vals.push(d.active?1:0);}if(!sets.length)return fail("পরিবর্তনের কিছু নেই।",400);const r=await env.DB.prepare("UPDATE audio_tracks SET "+sets.join(",")+" WHERE id=?").bind(...vals,d.id).run();return r.meta.changes?json({ok:true}):fail("ট্র্যাক পাওয়া যায়নি।",404)}
  if(p[0]==="audio-tracks"&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক ডিলিট করতে পারবেন।",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);const r=await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(d.id).run();return r.meta.changes?json({ok:true}):fail("ট্র্যাক পাওয়া যায়নি।",404)}

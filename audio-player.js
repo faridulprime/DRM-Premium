@@ -222,11 +222,31 @@ function updateRowDuration(id){
   }
  }
 }
+function refreshTracks(){
+ var curId=currentTrackId();
+ return fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
+  .then(function(r){return r.ok?r.json():null;})
+  .catch(function(){return null;})
+  .then(function(data){
+   if(!data||!Array.isArray(data.tracks))return false;
+   var list=data.tracks.filter(function(t){return t&&typeof t.id==="string"&&typeof t.url==="string"&&t.url;});
+   if(!list.length)return false;
+   var idx=-1;
+   for(var i=0;i<list.length;i++){if(list[i].id===curId){idx=i;break;}}
+   tracks=list;
+   if(idx>=0)currentIndex=idx;
+   else currentIndex=Math.min(currentIndex,tracks.length-1);
+   if(panelOpen)renderPlaylist();
+   markPlayingRow();
+   return true;
+  });
+}
 function openPlaylist(){
  if(!panel||panelOpen)return;
  panelOpen=true;
  if(playlistBtn)playlistBtn.setAttribute("aria-expanded","true");
  renderPlaylist();
+ refreshTracks();
  if(panel.getAnimations)panel.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});
  panel.hidden=false;
  // Force a reflow so the panel is laid out in its base state before the
@@ -299,19 +319,7 @@ function postRank(id,rank){
   .catch(function(){return {ok:false,status:0,data:null};});
 }
 function refreshTracksAfterRank(){
- var curId=currentTrackId();
- fetch("/api/audio-tracks",{credentials:"same-origin"})
-  .then(function(r){return r.ok?r.json():null;})
-  .catch(function(){return null;})
-  .then(function(data){
-   var list=(data&&Array.isArray(data.tracks))?data.tracks:[];
-   tracks=list.filter(function(t){return t&&typeof t.id==="string"&&typeof t.url==="string"&&t.url;});
-   var idx=0;
-   for(var i=0;i<tracks.length;i++){if(tracks[i].id===curId){idx=i;break;}}
-   currentIndex=idx;
-   if(panelOpen)renderPlaylist();
-   markPlayingRow();
-  });
+ refreshTracks();
 }
 
 playBtn.addEventListener("click",function(){togglePlay();});
@@ -493,7 +501,7 @@ function loadPref(){
   });
 }
 
-fetch("/api/audio-tracks",{credentials:"same-origin"})
+fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
  .then(function(r){return r.ok?r.json():null;})
  .catch(function(){return null;})
  .then(function(data){
