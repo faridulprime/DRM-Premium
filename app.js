@@ -200,11 +200,8 @@ function initVisualEditor(){
 }
 
 /* ================= SECTION: Homepage sections editor (owner) ================= */
-/* The floating owner pen (#visualEditorToggle) is inert on the homepage — the
-   DULM folder editor only starts on /movies (it needs #dumcHomeCategories) —
-   so this wires the toggle directly: clicking it toggles section-edit mode,
-   which puts a small pen at the end of every section title plus a
-   "+ New Section" button. On /movies the toggle is DULM's; this stays out. */
+/* The shared owner toggle manages folder renaming through DULM. Homepage section
+   editing remains available alongside the in-page Movie Library. */
 function isHomePage(){return true;}
 function applySectionEditUI(){
  document.querySelectorAll(".sec-edit-pen,.sec-add-btn").forEach(el=>el.remove());
