@@ -178,8 +178,8 @@ html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profil
 /* Quiet Halo dark theme shared by every route. Keep motion in the content area;
    the common header stays geometrically fixed while drawers expand. */
 html[data-theme="dark"] body{
-  background:#111216!important;color:#F3F0ED!important;
-  --paper:#111216;--surface:#18191d;--surface-hover:#202126;--ink:#F3F0ED;
+  background:var(--drm-page-background)!important;color:#F3F0ED!important;
+  --paper:var(--drm-page-background);--surface:#18191d;--surface-hover:#202126;--ink:#F3F0ED;
   --muted:#A6A4A6;--line:rgba(235,238,245,.10);--accent:#BCCDE3;
   --ducs-page-bg:#111216;--ducs-page-surface:#18191d;--ducs-page-text:#F3F0ED;
   --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
@@ -187,7 +187,7 @@ html[data-theme="dark"] body{
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
 /* One shared header treatment, including the standalone profile page header. */
 html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){
-  background:#111216!important;color:#F3F0ED!important;
+  background:transparent!important;color:#F3F0ED!important;box-shadow:none!important;
   border-bottom:1px solid rgba(235,238,245,.08)!important;
 }
 html[data-theme="dark"] body>header.profile-topbar{
@@ -410,7 +410,7 @@ html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.eyebrow,.side
 html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.subhead,.field-hint,.panel-title p,.preview-meta,.preview-foot,.empty-state,.autosave){
   color:#A6A4A6!important;
 }
-html[data-theme="dark"] body.upload-studio-page .studio-shell{background:#111216!important}
+html[data-theme="dark"] body.upload-studio-page .studio-shell{background:transparent!important}
 /* Quiet Halo's dark content surfaces across the administrative routes. */
 html[data-theme="dark"] body:is(.admin-gate-state,.admin-dashboard-state) .admin-main :is(.panel,.overview-card,.gate-panel,.metric-card,.admin-report){
   background:#17181d!important;color:#F3F0ED!important;
@@ -1891,10 +1891,10 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-timeline .dap-progr
 /* Body, header and sidebar follow the bg token; body text and dark headings follow ink.
    The light .video-card/.card-copy backgrounds are NOT reintroduced here — cards stay
    transparent (site-shell-57) and the title sits directly on the page bg. */
-html[data-theme="light"] body{background:var(--drm-bg)!important;color:var(--drm-ink)!important}
-html[data-theme="dark"] body{background:var(--drm-bg)!important;color:var(--drm-ink)!important}
-html[data-theme="light"] body>header.topbar{background:var(--drm-bg)!important}
-html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:var(--drm-bg)!important}
+html[data-theme="light"] body{background:var(--drm-page-background)!important;color:var(--drm-ink)!important}
+html[data-theme="dark"] body{background:var(--drm-page-background)!important;color:var(--drm-ink)!important}
+html[data-theme="light"] body>header.topbar{background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:transparent!important;box-shadow:none!important}
 html[data-theme="light"] body .yt-sidebar{background:var(--drm-bg)!important;background-image:none!important}
 html[data-theme="dark"] body .yt-sidebar{background:var(--drm-bg)!important;background-image:none!important}
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!important}
@@ -1905,7 +1905,7 @@ html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!importa
    Dark info #3b82f6 is a sensible standard (the action blue was previously undefined in dark
    mode); it only defines --ducs-action-primary/--ducs-focus-ring where they had no value. */
 html[data-theme="light"] body{
-  --paper:var(--drm-bg)!important;
+  --paper:var(--drm-page-background)!important;
   --ink:var(--drm-ink)!important;
   --line:var(--drm-border)!important;
   --ducs-border-subtle:var(--drm-border)!important;
@@ -1915,7 +1915,7 @@ html[data-theme="light"] body{
   --ducs-focus-ring:var(--drm-info)!important;
 }
 html[data-theme="dark"] body{
-  --paper:var(--drm-bg)!important;
+  --paper:var(--drm-page-background)!important;
   --ink:var(--drm-ink)!important;
   --line:var(--drm-border)!important;
   --ducs-border-subtle:var(--drm-border)!important;
@@ -2161,13 +2161,13 @@ html[data-theme="light"] body .live-restricted-copy small,
 html[data-theme="light"] body .live-restricted-copy .live-restricted-detail{color:#141414!important}
 
 
-/* Uniform light-mode page planes across the whole site (Maria, 2026-12-05).
-   Keep section backgrounds solid #E8E8E8; controls retain their own state colors. */
+/* Uniform light-mode page planes across the whole site.
+   Keep sections on the shared live-editable canvas; controls retain their own state colors. */
 html[data-theme="light"]{
-  background-color:#E8E8E8!important;
+  background-color:var(--drm-page-background)!important;
 }
 html[data-theme="light"] body{
-  background-color:#E8E8E8!important;
+  background-color:var(--drm-page-background)!important;
   background-image:none!important;
 }
 html[data-theme="light"] body :is(
@@ -2194,17 +2194,17 @@ html[data-theme="light"] body :is(
   .view[role="tabpanel"],
   .manage-toolbar
 ){
-  background-color:#E8E8E8!important;
+  background-color:var(--drm-page-background)!important;
   background-image:none!important;
 }
 
 /* The DUFS category rail has a separate high-specificity theme gradient; flatten it too. */
 html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs{
-  background-color:#E8E8E8!important;
+  background-color:var(--drm-page-background)!important;
   background-image:none!important;
 }
 
-/* --- Top area: ONE flat bg #E8E8E8, no shadow band (2026-12-05; Maria's screenshot; site-shell-75). --- */
+/* --- Top area: one shared flat page background, with no shadow band. --- */
 /* Maria's screenshot showed a different bg/shadow in the marked area (header brand + All/Movies
    strip): a soft grey gradient below the tabs, darkest ~#CFCFCF fading to #E8E8E8 over ~10px
    (measured by pixel sampling her screenshot). Root cause: theme-mode.css light rules give
@@ -2212,7 +2212,7 @@ html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.
    rule (line 87) kills the .category-bar shadow, but NO rule ever killed the .topbar shadow, and
    the active "All" chip's ::after underline carries a glow (0 0 9px + 0 0 19px). So the top area
    still showed a soft shadow band. Fix: kill every box-shadow in the top area in light mode and
-   force flat #E8E8E8 — header, strip, tabs container, chips. The 2px active underline itself
+   use the shared page background — header, strip, tabs container, chips. The 2px active underline itself
    stays (functional indicator); only its glow goes. Dark mode untouched. */
 html[data-theme="light"] body .topbar,
 html[data-theme="light"] body .live-topbar,
@@ -2220,8 +2220,8 @@ html[data-theme="light"] body .profile-topbar,
 html[data-theme="light"] body .category-bar.category-bar,
 html[data-theme="light"] body .category-bar .category-tabs,
 html[data-theme="light"] body #categoryTabs{
-  background:#E8E8E8!important;
-  background-color:#E8E8E8!important;
+  background:var(--drm-page-background)!important;
+  background-color:var(--drm-page-background)!important;
   background-image:none!important;
   box-shadow:none!important;
 }
@@ -2464,7 +2464,7 @@ html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-c
    (header, strip and content), with no visible shadow or line rendering — but the CSS still
    carries two 1px dividers that draw that separation: .topbar border-bottom (theme.css:35,
    #d5d5d5 in light mode) and .category-bar border-bottom (theme.css:121). Fix: in light mode,
-   remove BOTH borders outright (border:0 + border-bottom:0) and reinforce flat #E8E8E8 with
+   remove BOTH borders outright (border:0 + border-bottom:0) and reinforce the shared page color with
    no shadow, no gradient and no backdrop blur on the whole top area — header, strip, tabs
    container and chips — so the page reads as one continuous #E8E8E8 from the top edge through
    the header, the strip and the content. Dark mode untouched. */
@@ -2474,8 +2474,8 @@ html[data-theme="light"] body .profile-topbar,
 html[data-theme="light"] body .category-bar.category-bar{
   border:0!important;
   border-bottom:0!important;
-  background:#E8E8E8!important;
-  background-color:#E8E8E8!important;
+  background:var(--drm-page-background)!important;
+  background-color:var(--drm-page-background)!important;
   background-image:none!important;
   box-shadow:none!important;
   -webkit-backdrop-filter:none!important;
@@ -2485,8 +2485,8 @@ html[data-theme="light"] body .category-bar .category-tabs,
 html[data-theme="light"] body #categoryTabs{
   border:0!important;
   border-bottom:0!important;
-  background:#E8E8E8!important;
-  background-color:#E8E8E8!important;
+  background:var(--drm-page-background)!important;
+  background-color:var(--drm-page-background)!important;
   background-image:none!important;
   box-shadow:none!important;
 }
@@ -2879,7 +2879,7 @@ html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:ho
 html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline-color:#141414}
 @media(min-width:761px){
   html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
-  html body .topbar.is-audio-playing{
+  html body .topbar.has-audio-started{
     min-height:98px!important;padding-top:10px!important;padding-bottom:42px!important;align-items:flex-start!important;
   }
 }
@@ -2908,7 +2908,7 @@ html body .topbar .drm-audio-player .dap-playlist-panel{overflow-y:auto!importan
 html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 @media(max-width:760px){
   html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
-  html body .topbar.is-audio-playing{
+  html body .topbar.has-audio-started{
     min-height:var(--dap-transport-reserved-height,180px)!important;
   }
 }
@@ -2919,17 +2919,17 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
 @media (min-width:761px) and (max-width:1240px){
   html body.home-page .topbar{
     display:grid!important;
-    grid-template-columns:44px minmax(0,1fr) clamp(118px,18vw,220px) minmax(196px,220px)!important;
+    grid-template-columns:44px max-content minmax(150px,1fr) minmax(196px,220px)!important;
     grid-template-rows:44px auto!important;
-    column-gap:15px!important;row-gap:8px!important;
+    column-gap:20px!important;row-gap:8px!important;
     height:auto!important;min-height:64px!important;padding:10px 14px!important;
     align-items:center!important;box-sizing:border-box!important;
   }
   html body.home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1}
-  html body.home-page .topbar>.brand{grid-column:2;grid-row:1;min-width:0!important;max-width:100%!important}
+  html body.home-page .topbar>.brand{grid-column:2;grid-row:1;justify-self:start!important;width:max-content!important;min-width:0!important;max-width:100%!important;margin:0!important}
   html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{
-    grid-column:3;grid-row:1;justify-self:stretch!important;display:flex!important;
-    flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;
+    grid-column:3;grid-row:1;justify-self:start!important;display:flex!important;
+    flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:min(360px,36vw)!important;margin:0!important;
   }
   html body.home-page .topbar>.drm-audio-player{
     grid-column:4;grid-row:1;justify-self:stretch!important;flex:0 0 auto!important;
@@ -2946,10 +2946,23 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
     grid-column:2/-1!important;grid-row:2!important;justify-self:end!important;align-self:center!important;
     position:static!important;inset:auto!important;transform:none!important;margin:0!important;max-width:100%!important;
   }
-  html body.home-page .topbar.is-audio-playing{
+  html body.home-page .topbar.has-audio-started{
     grid-template-rows:44px 36px auto!important;min-height:64px!important;
     padding:10px 14px!important;align-items:start!important;
   }
-  html body.home-page .topbar.is-audio-playing>#headerLoginForm.yt-account-actions:not([hidden]),
-  html body.home-page .topbar.is-audio-playing>.account-controls{grid-row:3!important}
+  html body.home-page .topbar.has-audio-started>#headerLoginForm.yt-account-actions:not([hidden]),
+  html body.home-page .topbar.has-audio-started>.account-controls{grid-row:3!important}
+}
+
+/* Brand-adjacent search/player group on wide desktops; the player keeps its
+   measured 15px search-button offset, while the header's natural gap from the
+   brand to search is 20px. */
+@media (min-width:1241px){
+  html body.home-page .topbar{column-gap:20px!important}
+  html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{
+    flex:0 1 360px!important;width:100%!important;max-width:360px!important;margin:0!important
+  }
+  html body.home-page .topbar>.drm-audio-player{
+    flex:0 1 360px!important;min-width:196px!important;max-width:420px!important
+  }
 }

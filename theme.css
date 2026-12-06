@@ -5,7 +5,8 @@
 :root{
   color-scheme:dark;
   /* Shared shell palette aliases are owned by DUCS. */
-  --paper:var(--ducs-bg-canvas);
+  --drm-page-background:var(--drm-bg,#111216);
+  --paper:var(--drm-page-background);
   --surface:var(--ducs-surface-base);
   --surface-hover:var(--ducs-surface-hover);
   --ink:var(--ducs-text-primary);
@@ -16,10 +17,10 @@
   --red:#f00;
 }
 [hidden]{display:none!important}
-html{min-width:320px;background:var(--paper);scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
+html{min-width:320px;background:var(--drm-page-background);scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
 body{
   min-width:320px;min-height:100%;margin:0;padding:var(--duss-home-shell-offset-desktop, 116px) 0 0;
-  background:var(--paper)!important;color:var(--ink)!important;
+  background:var(--drm-page-background)!important;color:var(--ink)!important;
   font-family:Arial,Helvetica,sans-serif;overflow-x:hidden;
 }
 button,a,select{cursor:pointer}
@@ -33,7 +34,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
   gap:18px!important;width:100%;height:var(--duss-header-height-desktop, 64px);min-height:var(--duss-header-height-desktop, 64px);
   margin:0;padding:0 22px!important;
   border:0!important;border-bottom:1px solid var(--ducs-shell-header-border, #202020)!important;
-  background:var(--ducs-shell-header-bg, #0f0f0f)!important;box-shadow:none!important;
+  background:transparent!important;box-shadow:none!important;
 }
 .topbar>.yt-menu-trigger{
   appearance:none;-webkit-appearance:none;display:grid!important;place-items:center;
@@ -118,7 +119,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .category-bar{
   position:fixed;z-index:var(--dups-layer-category-bar, 90);top:var(--duss-header-height-desktop, 64px);left:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);height:var(--duss-category-bar-height-desktop, 52px);
   display:flex;align-items:center;margin:0;padding:0 16px;
-  border:0;border-bottom:1px solid var(--ducs-shell-category-border, #202020);background:var(--ducs-shell-category-bg, #0f0f0f);
+  border:0;border-bottom:1px solid var(--ducs-shell-category-border, #202020);background:transparent;
   transition:left .2s ease;
 }
 .category-tabs{
@@ -230,7 +231,7 @@ main#home{max-width:none;margin:0;padding:0 var(--duss-page-gutter-home-desktop,
 .admin-updated{margin-top:18px}
 footer{
   margin:0!important;padding:24px 22px!important;border-top:1px solid #303030!important;
-  background:#0f0f0f!important;color:#aaa!important;font-weight:700;
+  background:transparent!important;color:#aaa!important;font-weight:700;
 }
 footer span+span{margin-left:12px;font-size:13px;font-weight:400}
 .player-dialog{

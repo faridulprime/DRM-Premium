@@ -63,6 +63,25 @@
     createTabRipple(tab, event);
   }, { passive: true, capture: true });
 
+  const clickFeedbackSelector = 'button:not(#dapRepeat),input[type="button"],input[type="submit"],input[type="reset"],[role="button"]:not(#dapRepeat)';
+  const clickFeedbackAnimations = new WeakMap();
+  const reduceMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  document.addEventListener("click", event => {
+    if ((typeof event.button === "number" && event.button > 0) || reduceMotionQuery?.matches) return;
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const control = target?.closest(clickFeedbackSelector);
+    if (!control || control.matches(":disabled") || control.getAttribute("aria-disabled") === "true" || typeof control.animate !== "function") return;
+    clickFeedbackAnimations.get(control)?.cancel();
+    const animation = control.animate(
+      [{ filter: "brightness(1)" }, { filter: "brightness(1.28)" }, { filter: "brightness(1)" }],
+      { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }
+    );
+    clickFeedbackAnimations.set(control, animation);
+    animation.addEventListener("finish", () => {
+      if (clickFeedbackAnimations.get(control) === animation) clickFeedbackAnimations.delete(control);
+    }, { once: true });
+  }, { passive: true, capture: true });
+
   let sidebarWidthObserver = null;
   function syncSidebarWidth() {
     const sidebar = document.querySelector("#ytSidebar");

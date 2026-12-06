@@ -94,6 +94,7 @@ function setPlayingUI(playing){
  var active=!!playing;
  if(active){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
  else{player.classList.remove("is-playing");playBtn.setAttribute("aria-label","Play");}
+ if(active&&topbar)topbar.classList.add("has-audio-started");
  if(topbar)topbar.classList.toggle("is-audio-playing",active);
  if(transportTray){
   transportTray.classList.toggle("is-expanded",active);
