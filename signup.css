@@ -128,26 +128,48 @@ html body .su-tooltip.su-show{opacity:1!important;visibility:visible!important;d
 
 /* ---- Email OTP (adapted from the supplied Secure Vault Access concept) ---- */
 .su-otp-group{width:100%;margin-top:4px;text-align:center}
-.su-otp-stage{position:relative;width:100%;height:72px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.su-otp-stage{position:relative;width:100%;height:72px;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:visible}
 .su-otp-digits{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:opacity .24s ease,transform .24s ease,filter .24s ease}
 html body.home-page .su-container .su-otp-digit{flex:0 1 39px;width:39px!important;height:48px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid rgba(34,34,34,.1)!important;border-radius:10px!important;background:#eee!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important;color:#222!important;-webkit-text-fill-color:#222!important;font:600 20px/1 'Montserrat','Hind Siliguri',sans-serif!important;text-align:center!important;caret-color:#e50914!important;outline:none!important;transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease!important}
 html body.home-page .su-container .su-otp-digit:focus{border-color:#e50914!important;box-shadow:0 0 0 3px rgba(229,9,20,.12),0 4px 12px rgba(0,0,0,.05)!important;transform:translateY(-2px)}
 html body.home-page .su-container .su-otp-digit.is-filled{border-color:rgba(229,9,20,.4)!important;background:#fff!important}
 html body.home-page .su-container .su-otp-digit.is-error{border-color:#d21f1f!important;box-shadow:0 0 0 3px rgba(210,31,31,.1)!important}
-.su-otp-orbit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
-.su-otp-orbit-node{position:absolute;top:50%;left:50%;width:26px;height:32px;margin:-16px 0 0 -13px;display:flex;align-items:center;justify-content:center;border:1.5px solid #e50914;border-radius:9px;background:#fff;color:#222;font:600 15px/1 'Montserrat','Hind Siliguri',sans-serif;box-shadow:0 0 12px rgba(229,9,20,.16);transform:rotate(var(--otp-angle)) translateY(-31px) rotate(calc(var(--otp-angle)*-1));animation:su-otp-node-in .28s cubic-bezier(.34,1.56,.64,1) both}
-@keyframes su-otp-node-in{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.su-otp-orbit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;transform-origin:center}
+.su-otp-stage[data-state="orbit"] .su-otp-orbit{display:flex;animation:su-otp-ring-spin 1.6s cubic-bezier(.6,0,.4,1) forwards}
+.su-otp-orbit-node{position:absolute;top:50%;left:50%;width:26px;height:32px;margin:-16px 0 0 -13px;display:flex;align-items:center;justify-content:center;border:1.5px solid #e50914;border-radius:9px;background:#fff;color:#222;font:600 15px/1 'Montserrat','Hind Siliguri',sans-serif;box-shadow:0 0 12px rgba(229,9,20,.16);opacity:1;will-change:transform,opacity}
+.su-otp-orbit-node.is-flying{animation:su-otp-node-fly 1.6s cubic-bezier(.34,1.4,.64,1) forwards}
+@keyframes su-otp-ring-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes su-otp-node-fly{0%{transform:translate(0,0) scale(1);opacity:1}25%{transform:translate(var(--dx),var(--dy)) scale(1.05);opacity:1}75%{transform:translate(var(--dx),var(--dy)) scale(.95);opacity:1}100%{transform:translate(0,0) scale(.3);opacity:0}}
+.su-otp-stage[data-state="orbit"] .su-otp-digits,.su-otp-stage[data-state="loading"] .su-otp-digits{opacity:.08;transform:scale(.84);filter:blur(1.5px);pointer-events:none}
 .su-otp-loading,.su-otp-success{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3px;color:#555;font:500 10px/1.2 'Montserrat','Hind Siliguri',sans-serif;text-align:center;pointer-events:none}
-.su-otp-spinner{width:22px;height:22px;border:2px solid rgba(229,9,20,.16);border-top-color:#e50914;border-radius:50%;animation:su-otp-spin .75s linear infinite}
+.su-otp-stage[data-state="loading"] .su-otp-loading{display:flex;animation:su-otp-loading-in .28s ease-out both}
+@keyframes su-otp-loading-in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.su-otp-spinner{position:relative;width:26px;height:26px;border:2px solid rgba(229,9,20,.16);border-top-color:#e50914;border-radius:50%;animation:su-otp-spin .75s linear infinite}
+.su-otp-percent{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#444;font:600 8px/1 'Montserrat',sans-serif;animation:su-otp-counter-spin .75s linear infinite}
 @keyframes su-otp-spin{to{transform:rotate(360deg)}}
-.su-otp-stage[data-state="verifying"] .su-otp-digits{opacity:.12;transform:scale(.84);filter:blur(1px)}
-.su-otp-stage[data-state="verifying"] .su-otp-orbit{display:flex;animation:su-otp-spin 1.9s linear infinite}
-.su-otp-stage[data-state="verifying"] .su-otp-loading{display:flex}
+@keyframes su-otp-counter-spin{to{transform:rotate(-360deg)}}
 .su-otp-stage[data-state="error"] .su-otp-digits{opacity:1;transform:none;filter:none}
+.su-otp-stage.is-shaking{animation:su-otp-shake .5s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes su-otp-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 .su-otp-stage[data-state="success"] .su-otp-digits{opacity:0;transform:scale(.78);filter:blur(2px)}
-.su-otp-stage[data-state="success"] .su-otp-success{display:flex;animation:su-otp-success-in .42s cubic-bezier(.34,1.56,.64,1) both;color:#222;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-.su-otp-check{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e50914;color:#fff;font:700 20px/1 'Montserrat',sans-serif;box-shadow:0 0 0 5px rgba(229,9,20,.12),0 8px 20px rgba(229,9,20,.2)}
-@keyframes su-otp-success-in{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+.su-otp-stage[data-state="success"] .su-otp-success{display:flex;color:#222;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.su-otp-success-flash{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,.32) 0%,rgba(229,9,20,.1) 42%,transparent 72%);opacity:0;pointer-events:none}
+.su-otp-stage[data-state="success"] .su-otp-success-flash{animation:su-otp-flash .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes su-otp-flash{0%{transform:scale(.4);opacity:0}35%{transform:scale(1);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.su-otp-confetti-layer{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.su-otp-confetti-piece{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.4);will-change:transform,opacity}
+.su-otp-stage[data-state="success"] .su-otp-confetti-piece{animation:su-otp-confetti-flight 1.3s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes su-otp-confetti-flight{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}20%{transform:translate(calc(-50% + var(--cx20)),calc(-50% + var(--cy20))) scale(1.2);opacity:1}100%{transform:translate(calc(-50% + var(--cx)),calc(-50% + var(--cy))) scale(.6);opacity:0}}
+.su-otp-check{position:relative;z-index:2;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#e50914;box-shadow:0 0 0 5px rgba(229,9,20,.12),0 8px 20px rgba(229,9,20,.2);opacity:0;transform:scale(.25) rotate(-90deg)}
+.su-otp-check svg{width:23px;height:23px;overflow:visible}
+.su-otp-check path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36}
+.su-otp-stage[data-state="success"] .su-otp-check{animation:su-otp-pop .7s .05s cubic-bezier(.34,1.56,.64,1) forwards}
+.su-otp-stage[data-state="success"] .su-otp-check path{animation:su-otp-draw .55s .34s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes su-otp-pop{55%{opacity:1;transform:scale(1.14) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes su-otp-draw{to{stroke-dashoffset:0}}
+.su-otp-success-label{position:relative;z-index:2;animation:su-otp-label-in .5s .36s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes su-otp-label-in{from{opacity:0;transform:translateY(9px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+.su-container.su-otp-success-tint{box-shadow:0 0 0 1px rgba(229,9,20,.14),0 0 46px rgba(229,9,20,.16),0 25px 70px rgba(0,0,0,.5)}
 .su-otp-group .su-hint{margin:1px 0 0!important}
 html body.home-page .su-container button.su-resend{display:inline-block!important;margin:4px 0 0!important;padding:5px 12px!important;border:1px solid rgba(229,9,20,.16)!important;border-radius:999px!important;background:rgba(229,9,20,.045)!important;color:#d21f1f!important;font-size:11px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;transition:background .2s ease,transform .2s ease!important}
 html body.home-page .su-container button.su-resend:hover{background:rgba(229,9,20,.1)!important;transform:translateY(-1px)}
@@ -162,7 +184,13 @@ html body.home-page .su-container button.su-resend:focus-visible{outline:2px sol
  html body.home-page .su-container .su-otp-digit{flex-basis:35px;width:35px!important;height:44px!important;font-size:18px!important}
 }
 @media(prefers-reduced-motion:reduce){
- .su-otp-digits,.su-otp-digit,.su-otp-orbit-node,.su-otp-stage *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+ .su-otp-stage *{transition-duration:.12s!important}
+ .su-otp-orbit{animation-duration:.42s!important;animation-iteration-count:1!important}
+ .su-otp-orbit-node.is-flying{animation-duration:.42s!important;animation-delay:0ms!important;animation-iteration-count:1!important}
+ .su-otp-stage.is-shaking{animation-duration:.18s!important}
+ .su-otp-stage[data-state="success"] .su-otp-success-flash,.su-otp-stage[data-state="success"] .su-otp-check,.su-otp-stage[data-state="success"] .su-otp-check path,.su-otp-success-label{animation-duration:.42s!important;animation-delay:0ms!important}
+ .su-otp-confetti-piece{display:none!important}
+ .su-otp-spinner,.su-otp-percent{animation:none!important}
 }
 
 /* Keep the 6-digit challenge inside the original fixed-height signup card. */

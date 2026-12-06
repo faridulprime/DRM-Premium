@@ -1,22 +1,22 @@
 /* ================= SECTION: Mini audio player (header) ================= */
-/* Mini audio player (2026-12-04): playlist from GET /api/audio-tracks, autoplay
-   attempt with a first-interaction fallback (browsers block autoplay with sound
-   for new visitors — the song starts on the visitor's first click/tap), play/pause
-   + position + volume + current track remembered forever (logged-in: account via
-   /api/audio-pref; guest: localStorage primary + server IP fallback), resume
+/* Mini audio player (2026-12-04): playlist from GET /api/audio-tracks; starts
+   paused on every page load and plays only after an explicit player action.
+   Position + volume + current track remembered (logged-in: account via
+   /api/audio-pref; guest: localStorage primary + server IP fallback); saved
+   position is restored while paused, and saved playing state is never resumed.
    where stopped, auto-advance to the next track, one tab playing at a time via
    BroadcastChannel('drm-audio'). The player stays hidden until tracks load.
    Previous + Playlist buttons (2026-12-04); the playlist panel opens with the
    Patel animation (direct panel.animate() with the Patel keyframes — NOT
    window.DRMAnim, whose reduced-motion gate made the panel snap; see
    openPlaylist). Owner-only star ranking: the owner ranks
-   songs 1/2/3 (gold/silver/bronze) and ranked songs play first, in rank order —
-   the rank-1 song is what visitors hear on entry. Non-owners see no star boxes. */
+   songs 1/2/3 (gold/silver/bronze) and ranked songs are selected first, in rank
+   order. Visitors still have to press Play. Non-owners see no star boxes. */
 (function(){
 "use strict";
 var LS_KEY="drm_audio_pref";
 var BC_NAME="drm-audio";
-var DEFAULT_PREF={playing:true,position:0,volume:0.8,track_id:null};
+var DEFAULT_PREF={playing:false,position:0,volume:0.8,track_id:null};
 var tabId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"tab-"+Date.now()+"-"+Math.random().toString(36).slice(2);
 
 var player=document.getElementById("drmAudioPlayer");
@@ -37,9 +37,9 @@ var muteBtn=document.getElementById("dapMute");
 var volumeEl=document.getElementById("dapVolume");
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!nextBtn||!muteBtn||!volumeEl)return;
 
-var tracks=[],currentIndex=0,pref={playing:true,position:0,volume:0.8,track_id:null};
-var failedIds={},bc=null,firstInteractArmed=false,firstInteractHandler=null,silentPause=false;
-var shouldPlay=true,restorePosition=0,playAfterLoad=false;
+var tracks=[],currentIndex=0,pref={playing:false,position:0,volume:0.8,track_id:null};
+var failedIds={},bc=null,silentPause=false;
+var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 
@@ -157,40 +157,11 @@ function prevTrack(autoplay){
 }
 function attemptPlay(){
  var p;
- try{p=audio.play();}catch(e){setPlayingUI(false);return;}
+ try{p=audio.play();}catch(e){setPlayingUI(false);shouldPlay=false;return;}
  if(p&&typeof p.then==="function"){
   p.then(function(){setPlayingUI(true);broadcast("playing");})
-   .catch(function(err){
-    setPlayingUI(false);
-    // Autoplay was blocked by the browser (new visitor): start on the first
-    // click/tap/keypress anywhere on the page instead.
-    if(err&&err.name==="NotAllowedError")armFirstInteraction();
-   });
+   .catch(function(){setPlayingUI(false);shouldPlay=false;});
  }else{setPlayingUI(true);}
-}
-function disarmFirstInteraction(){
- if(!firstInteractArmed)return;
- firstInteractArmed=false;
- if(firstInteractHandler){
-  document.removeEventListener("pointerdown",firstInteractHandler,true);
-  document.removeEventListener("keydown",firstInteractHandler,true);
-  firstInteractHandler=null;
- }
-}
-function armFirstInteraction(){
- if(firstInteractArmed)return;
- firstInteractArmed=true;
- firstInteractHandler=function(ev){
-  // A click/tap/keypress on the player's own controls handles playback
-  // itself — do not auto-attempt here or it double-toggles with the
-  // button's own click handler (first click would cancel itself).
-  // Stay armed for the next interaction outside the player.
-  if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".drm-audio-player"))return;
-  disarmFirstInteraction();
-  if(shouldPlay&&audio.paused)attemptPlay();
- };
- document.addEventListener("pointerdown",firstInteractHandler,true);
- document.addEventListener("keydown",firstInteractHandler,true);
 }
 function togglePlay(){
  if(audio.paused){shouldPlay=true;attemptPlay();}
@@ -344,8 +315,8 @@ function refreshTracksAfterRank(){
 }
 
 playBtn.addEventListener("click",function(){togglePlay();});
-if(prevBtn)prevBtn.addEventListener("click",function(){prevTrack(true);});
-nextBtn.addEventListener("click",function(){nextTrack(true);});
+if(prevBtn)prevBtn.addEventListener("click",function(){prevTrack(!audio.paused);});
+nextBtn.addEventListener("click",function(){nextTrack(!audio.paused);});
 if(playlistBtn)playlistBtn.addEventListener("click",function(){togglePlaylist();});
 if(plList)plList.addEventListener("click",function(ev){
  var starBtn=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-star"):null;
@@ -359,7 +330,7 @@ if(plList)plList.addEventListener("click",function(ev){
  var row=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-row"):null;
  if(row){
   var idx=Number(row.getAttribute("data-index"));
-  if(Number.isFinite(idx))setTrack(idx,true);
+  if(Number.isFinite(idx))setTrack(idx,!audio.paused);
  }
 });
 if(rankMenu)rankMenu.addEventListener("click",function(ev){
@@ -429,7 +400,7 @@ progressEl.addEventListener("keydown",function(ev){
  savePref("position");
 });
 
-audio.addEventListener("play",function(){playAfterLoad=false;shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");disarmFirstInteraction();});
+audio.addEventListener("play",function(){playAfterLoad=false;shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");});
 audio.addEventListener("pause",function(){
  setPlayingUI(false);
  if(!silentPause)savePref("state");
@@ -452,7 +423,7 @@ audio.addEventListener("loadedmetadata",function(){
  }
  restorePosition=0;
  setProgressUI();
- if(playAfterLoad||shouldPlay){playAfterLoad=false;attemptPlay();}
+ if(playAfterLoad){playAfterLoad=false;attemptPlay();}
 });
 audio.addEventListener("error",function(){
  // A track URL failed (bad link, offline host): try the next track once each.
@@ -531,7 +502,8 @@ fetch("/api/audio-tracks",{credentials:"same-origin"})
   if(!tracks.length){player.classList.add("is-unavailable");return;}
   return loadPref().then(function(p){
    pref=p;
-   shouldPlay=pref.playing;
+   // Saved playback state is never permission to start audio on a fresh page.
+   shouldPlay=false;
    restorePosition=pref.position;
    var idx=0;
    if(pref.track_id){
@@ -547,14 +519,13 @@ fetch("/api/audio-tracks",{credentials:"same-origin"})
    audio.src=t.url;
    player.classList.add("is-ready");
    setPlayingUI(false);
-   // Position is restored in loadedmetadata; autoplay is attempted there too.
-   // If metadata is already cached, loadedmetadata may have fired already —
-   // cover that case here as well.
+   // Restore position only; playback waits for an explicit Play action.
+   // If metadata is already cached, restore it here because loadedmetadata may
+   // already have fired before this initialization path.
    if(audio.readyState>=1){
     var d=audio.duration;
     if(Number.isFinite(d)&&d>0&&restorePosition>0)audio.currentTime=Math.min(restorePosition,Math.max(0,d-0.5));
     restorePosition=0;
-    if(shouldPlay)attemptPlay();
    }
   });
  })

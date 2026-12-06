@@ -102,11 +102,20 @@ $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
    Step 2: the same button reads "VERIFY" and verifies the code, then goes home. */
 let suRegStep="signup"; // "signup" | "verify"
 const suOtpInputs=Array.from(document.querySelectorAll(".su-otp-digit")),suOtpStage=$("#suOtpStage"),suOtpOrbit=$("#suOtpOrbit");
-let suOtpVerifying=false;
+const suOtpReduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SU_OTP_ORBIT_DURATION=suOtpReduceMotion?420:1750,SU_OTP_MIN_LOADING_MS=suOtpReduceMotion?160:420,SU_OTP_SUCCESS_DURATION=suOtpReduceMotion?420:1350;
+let suOtpVerifying=false,suOtpErrorTimer=0,suOtpProgressFrame=0;
 function setOtpState(state){if(suOtpStage)suOtpStage.dataset.state=state;}
+function stopOtpProgress(){if(suOtpProgressFrame){cancelAnimationFrame(suOtpProgressFrame);suOtpProgressFrame=0;}}
+function resetOtpEffects(){
+ clearTimeout(suOtpErrorTimer);suOtpErrorTimer=0;stopOtpProgress();
+ suOtpStage?.classList.remove("is-shaking");container.classList.remove("su-otp-success-tint");
+ $("#suOtpConfetti")?.replaceChildren();const percent=$("#suOtpPercent");if(percent)percent.textContent="0";
+ suOtpOrbit?.querySelectorAll(".su-otp-orbit-node").forEach(node=>{node.classList.remove("is-flying");node.textContent="";node.style.removeProperty("--dx");node.style.removeProperty("--dy");});
+}
 function clearOtpError(){
  if(suOtpStage?.dataset.state!=="error")return;
- setOtpState("idle");suOtpInputs.forEach(field=>field.classList.remove("is-error"));
+ resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(field=>field.classList.remove("is-error"));
  const status=$("#suRegStatus");status?.classList.remove("su-error");if(status)status.textContent="";
 }
 function syncOtpCode(){
@@ -148,13 +157,44 @@ suOtpInputs.forEach((input,index)=>{
  });
 });
 if(suOtpOrbit){
- suOtpOrbit.replaceChildren(...Array.from({length:6},(_,index)=>{
-  const node=document.createElement("span");node.className="su-otp-orbit-node";node.style.setProperty("--otp-angle",`${index*60}deg`);return node;
+ suOtpOrbit.replaceChildren(...Array.from({length:6},()=>{
+  const node=document.createElement("span");node.className="su-otp-orbit-node";return node;
  }));
+}
+function startOtpOrbit(code){
+ resetOtpEffects();
+ const nodes=Array.from(suOtpOrbit?.querySelectorAll(".su-otp-orbit-node")||[]),radius=Math.min(54,Math.max(38,(suOtpStage?.clientHeight||72)/2+2));
+ nodes.forEach((node,index)=>{
+  const angle=(index/nodes.length)*Math.PI*2-Math.PI/2;
+  node.textContent=code[index]||"";node.style.setProperty("--dx",`${Math.cos(angle)*radius}px`);node.style.setProperty("--dy",`${Math.sin(angle)*radius}px`);node.style.animationDelay=`${index*30}ms`;
+ });
+ if(suOtpReduceMotion){setOtpState("loading");return;}
+ setOtpState("orbit");void suOtpOrbit.offsetWidth;nodes.forEach(node=>node.classList.add("is-flying"));
+}
+function startOtpProgress(){
+ const output=$("#suOtpPercent"),started=performance.now();
+ const update=now=>{
+  const progress=Math.min(1,(now-started)/2200),eased=1-Math.pow(1-progress,2.2);
+  if(output)output.textContent=String(Math.min(95,Math.round(eased*100)));
+  if(progress<1)suOtpProgressFrame=requestAnimationFrame(update);else suOtpProgressFrame=0;
+ };
+ suOtpProgressFrame=requestAnimationFrame(update);
+}
+function spawnOtpConfetti(){
+ if(suOtpReduceMotion)return;
+ const layer=$("#suOtpConfetti");if(!layer)return;layer.replaceChildren();
+ const colors=["#e50914","#fff","#d1d5db","#9ca3af","#7f1d1d"],count=20;
+ for(let i=0;i<count;i++){
+  const angle=(i/count)*Math.PI*2+(Math.random()-.5)*.22,distance=54+Math.random()*38,cx=Math.cos(angle)*distance,cy=Math.sin(angle)*distance;
+  const piece=document.createElement("span");piece.className="su-otp-confetti-piece";piece.style.background=colors[i%colors.length];piece.style.setProperty("--cx",`${cx}px`);piece.style.setProperty("--cy",`${cy}px`);piece.style.setProperty("--cx20",`${cx*.3}px`);piece.style.setProperty("--cy20",`${cy*.3}px`);piece.style.animationDelay=`${.08+Math.random()*.12}s`;
+  const size=5+Math.random()*6;piece.style.width=`${size}px`;piece.style.height=`${size}px`;if(i%4===0)piece.style.borderRadius="2px";else if(i%4===1)piece.style.borderRadius="50% 0 50% 0";
+  layer.appendChild(piece);
+ }
 }
 async function requestRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value;
+ resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
  status.classList.remove("su-error");status.textContent="";$("#suRegDeliveryHint").hidden=true;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="সঠিক ইমেইল ঠিকানা দিন।";status.classList.add("su-error");return;}
  if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("su-error");return;}
@@ -193,29 +233,37 @@ async function verifyRegCode(){
  status.classList.remove("su-error");status.textContent="";
  if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
- suOtpVerifying=true;setOtpState("verifying");
- $("#suRegResend").disabled=true;
- if(suOtpOrbit)suOtpOrbit.querySelectorAll(".su-otp-orbit-node").forEach((node,index)=>{node.textContent=code[index]||"";});
- button.disabled=true;button.textContent="Verifying…";
- try{
-  const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",
-   endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify",
-   res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),
-   data=await res.json().catch(()=>({}));
+ suOtpVerifying=true;$("#suRegResend").disabled=true;button.disabled=true;button.textContent="Verifying…";
+ const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify";
+ startOtpOrbit(code);
+ const verificationPromise=(async()=>{
+  const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
   if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");
-  setOtpState("success");status.textContent="ইমেইল যাচাই হয়েছে। Homepage-এ নেওয়া হচ্ছে…";
-  await new Promise(resolve=>setTimeout(resolve,650));
+  return data;
+ })().then(data=>({data}),error=>({error}));
+ try{
+  await new Promise(resolve=>setTimeout(resolve,SU_OTP_ORBIT_DURATION));
+  setOtpState("loading");const loadingStartedAt=performance.now();startOtpProgress();
+  const result=await verificationPromise,loadingRemaining=Math.max(0,SU_OTP_MIN_LOADING_MS-(performance.now()-loadingStartedAt));
+  if(loadingRemaining)await new Promise(resolve=>setTimeout(resolve,loadingRemaining));
+  stopOtpProgress();if(result.error)throw result.error;
+  const percent=$("#suOtpPercent");if(percent)percent.textContent="100";
+  setOtpState("success");container.classList.add("su-otp-success-tint");spawnOtpConfetti();status.textContent="ইমেইল যাচাই হয়েছে। Homepage-এ নেওয়া হচ্ছে…";
+  await new Promise(resolve=>setTimeout(resolve,SU_OTP_SUCCESS_DURATION));
   /* A verified code takes the user straight to the homepage (2026-12-02). */
   window.location.assign("/");
- }catch(error){setOtpState("error");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");}
- finally{suOtpVerifying=false;$("#suRegResend").disabled=false;button.disabled=false;button.textContent="VERIFY";}
+ }catch(error){
+  stopOtpProgress();setOtpState("error");suOtpStage?.classList.add("is-shaking");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");
+  suOtpErrorTimer=setTimeout(()=>{if(suOtpStage?.dataset.state!=="error")return;suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();resetOtpEffects();setOtpState("idle");},2000);
+ }finally{suOtpVerifying=false;$("#suRegResend").disabled=false;button.disabled=false;button.textContent="VERIFY";}
 }
 
 function suRegAction(){ if(suRegStep==="verify")verifyRegCode(); else requestRegCode(); }
 function editRegistrationDetails(){
  if(suOtpVerifying||$("#suRegSendCode")?.disabled)return;
+ resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
  suRegStep="signup";container.classList.remove("su-otp-mode");$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
  $("#suRegDeliveryHint").hidden=true;$("#suRegStatus").classList.remove("su-error");$("#suRegStatus").textContent="";
  $("#suRegFootnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";

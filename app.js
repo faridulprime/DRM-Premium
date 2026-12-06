@@ -77,7 +77,7 @@ function sortSectionItems(pool,sec){
 }
 let playerClosing=false;
 /* ================= SECTION: Video player ================= */
-function play(v){
+function play(v,autoPlay=true){
  const dialog=$("#playerDialog");
  if(playerClosing)return;
  $("#playerTitle").textContent=v.title;
@@ -85,7 +85,7 @@ function play(v){
  const rel=$("#playerReleased");
  if(rel){if(v.release_date){rel.hidden=false;rel.textContent="Released: "+releaseLabel(v.release_date);}else rel.hidden=true;}
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
- $("#playerFrame").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+ $("#playerFrame").innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?${autoPlay?"autoplay=1&":""}rel=0" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
  drmDialogOpen(dialog);
 }
 function closePlayer(){
@@ -911,7 +911,7 @@ restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.targe
   videos=[...demoMovieList.filter(m=>!seen.has(m.id)),...videos];
   if(!categories.some(c=>c.name==="Movies"))categories.push({name:"Movies"});
  }
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target);}}
+ applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target,false);}}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
