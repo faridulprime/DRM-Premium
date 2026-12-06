@@ -6,7 +6,7 @@
    position is restored while paused, and saved playing state is never resumed.
    where stopped, auto-advance to the next track, one tab playing at a time via
    BroadcastChannel('drm-audio'). The player stays hidden until tracks load.
-   Playlist control; the playback strip expands only while audio is active.
+   Playlist control; external Previous/Next controls expand only while audio is active.
    The playlist panel opens with the Patel animation (direct panel.animate()
    with the Patel keyframes — NOT window.DRMAnim, whose reduced-motion gate
    made the panel snap; see
@@ -34,6 +34,10 @@ var rankMenu=document.getElementById("dapRankMenu");
 var rankErr=document.getElementById("dapRankErr");
 var muteBtn=document.getElementById("dapMute");
 var volumeEl=document.getElementById("dapVolume");
+var transportTray=document.getElementById("dapTransportTray");
+var prevBtn=document.getElementById("dapPrev");
+var nextBtn=document.getElementById("dapNext");
+var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
 
 var tracks=[],currentIndex=0,pref={playing:false,position:0,volume:0.8,track_id:null};
@@ -49,9 +53,26 @@ function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DUFS
 function fmtDur(sec){if(!Number.isFinite(sec)||sec<=0)return "";sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
 function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";}
+function positionTransportTray(){
+ if(!player||!transportTray||!topbar)return;
+ var playerRect=player.getBoundingClientRect(),headerRect=topbar.getBoundingClientRect(),trayRect=transportTray.getBoundingClientRect();
+ if(!playerRect.width||!headerRect.width||!trayRect.width)return;
+ var minLeft=8,maxLeft=Math.max(minLeft,headerRect.width-trayRect.width-8);
+ var left=playerRect.left-headerRect.left+(playerRect.width-trayRect.width)/2;
+ transportTray.style.left=Math.min(maxLeft,Math.max(minLeft,left))+"px";
+ transportTray.style.top=(playerRect.bottom-headerRect.top+6)+"px";
+}
 function setPlayingUI(playing){
- if(playing){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
+ var active=!!playing;
+ if(active){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
  else{player.classList.remove("is-playing");playBtn.setAttribute("aria-label","Play");}
+ if(topbar)topbar.classList.toggle("is-audio-playing",active);
+ if(transportTray){
+  transportTray.classList.toggle("is-expanded",active);
+  transportTray.setAttribute("aria-hidden",active?"false":"true");
+  transportTray.inert=!active;
+  if(active)positionTransportTray();
+ }
 }
 function setProgressUI(){
  var d=audio.duration,pct=0;
@@ -149,6 +170,10 @@ function setTrackById(id,autoplay){
 function nextTrack(autoplay){
  if(!tracks.length)return;
  setTrack(currentIndex+1,autoplay);
+}
+function previousTrack(autoplay){
+ if(!tracks.length)return;
+ setTrack(currentIndex-1,autoplay);
 }
 function attemptPlay(){
  var p;
@@ -318,6 +343,8 @@ function refreshTracksAfterRank(){
 }
 
 playBtn.addEventListener("click",function(){togglePlay();});
+if(prevBtn)prevBtn.addEventListener("click",function(){previousTrack(!audio.paused);});
+if(nextBtn)nextBtn.addEventListener("click",function(){nextTrack(!audio.paused);});
 if(playlistBtn)playlistBtn.addEventListener("click",function(){togglePlaylist();});
 if(plList)plList.addEventListener("click",function(ev){
  var starBtn=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-star"):null;
@@ -437,6 +464,15 @@ audio.addEventListener("error",function(){
  else{setPlayingUI(false);}
 });
 window.addEventListener("beforeunload",saveBeforeUnload);
+if(transportTray&&topbar){
+ window.addEventListener("resize",positionTransportTray,{passive:true});
+ if(window.ResizeObserver){
+  var transportObserver=new ResizeObserver(positionTransportTray);
+  transportObserver.observe(topbar);
+  transportObserver.observe(player);
+  transportObserver.observe(transportTray);
+ }
+}
 
 if("BroadcastChannel" in window){
  try{

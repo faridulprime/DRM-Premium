@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/sizing/touch-targets.css?v=duss-08">
   <link rel="stylesheet" href="/theme-mode.css?v=drm-theme-25">
 <script src="/theme-mode.js?v=drm-theme-06" defer></script>
-<link rel="stylesheet" href="/site-shell.css?v=site-shell-93">
+<link rel="stylesheet" href="/site-shell.css?v=site-shell-94">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
@@ -43,7 +43,6 @@
     <div class="dap-meta"><span class="dap-title" id="dapTitle">Loading&hellip;</span></div>
     <div class="dap-timeline">
       <div class="dap-progress" id="dapProgress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="dap-progress-fill" id="dapProgressFill"></div></div>
-      <div class="dap-live-strip" aria-hidden="true"><span class="dap-live-dot"></span><div class="dap-live-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="dap-live-label">PLAYING</span></div>
     </div>
     <button class="dap-playlist" id="dapPlaylist" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="dapPlaylistPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h11M4 12h11M4 17.5h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg></button>
     <button class="dap-mute" id="dapMute" type="button" aria-label="Mute"><svg class="dap-ic-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9.2a4.4 4.4 0 0 1 0 5.6M18 6.8a8 8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="dap-ic-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -61,6 +60,10 @@
         <div class="dap-rank-err" id="dapRankErr" hidden></div>
       </div>
     </div>
+  </div>
+  <div class="dap-transport-tray" id="dapTransportTray" aria-hidden="true" inert>
+    <button class="dap-transport-button" id="dapPrev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6v12l-9-6z"/></svg><span>PREV</span></button>
+    <button class="dap-transport-button" id="dapNext" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6v12l9-6z"/></svg><span>NEXT</span></button>
   </div>
   <form id="headerLoginForm" class="top-actions yt-account-actions" aria-label="Login or join with email and password" hidden>
     <label class="header-field yt-auth-field"><span class="sr-only">Email</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3-5 7-5s6.3 1.6 7 5"/></svg><input id="headerEmail" name="email" type="email" placeholder="Email" autocomplete="username" required></label>
@@ -259,7 +262,7 @@
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>
 <script src="/assets/dulm/list-manager.js?v=dulm-04"></script>
 <script src="/site-shell.js?v=site-shell-08" defer></script>
-<script src="/audio-player.js?v=dap-12" defer></script>
+<script src="/audio-player.js?v=dap-13" defer></script>
 <script src="/color-hacker.js?v=ch-08" defer></script>
 <script src="/tab-editor.js?v=tab-01" defer></script>
 </body>

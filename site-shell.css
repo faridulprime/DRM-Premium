@@ -1085,8 +1085,7 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 /* ================= SECTION: Mini audio player (header) ================= */
 /* Mini audio player in the header (2026-12-04): compact horizontal player
    between the search box and the login form. Dark glass look, red accent.
-   Hidden until audio-player.js loads tracks and adds .is-ready. The waveform
-   strip expands below the seek bar only while .is-playing. */
+   Hidden until audio-player.js loads tracks and adds .is-ready. */
 html body .topbar .drm-audio-player{position:relative;display:flex!important;visibility:hidden!important;align-items:center;gap:6px;flex:1 1 440px;max-width:560px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
 html body .topbar .drm-audio-player.is-ready{visibility:visible!important}
 html body .topbar .drm-audio-player.is-unavailable{display:none!important}
@@ -1514,8 +1513,6 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
   box-shadow:none!important;
   color:var(--drm-hover,#141414)!important;
 }
-html[data-theme="light"] body .topbar .drm-audio-player .dap-live-wave i,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-live-dot{background:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:#141414!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing{background:rgba(20,20,20,.08)!important}
@@ -1755,8 +1752,6 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-mute{
 html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{
   color:var(--drm-accent)!important;
 }
-html[data-theme="light"] body .topbar .drm-audio-player .dap-live-wave i,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-live-dot{background:var(--drm-accent)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:linear-gradient(90deg,var(--drm-accent),var(--drm-accent2))!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:var(--drm-accent)!important}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:var(--drm-accent)!important}
@@ -1850,18 +1845,16 @@ html[data-theme="dark"] body .detail-related-card .rel-rating{
 }
 
 /* --- 4. Audio player, DARK mode only --- */
-/* Dark waveform bars, progress fill, volume thumbs and the expanded-playlist colour are #ff1742
+/* Dark progress fill, volume thumbs and the expanded-playlist colour are #ff1742
    (= accent2) today; they now follow the accent2 token. Light mode is wired in the converted
    site-shell-64 section (accent token). The play button background is NOT wired (dark #e50914
    / light transparent are Maria's deliberate rules). */
-html[data-theme="dark"] body .topbar .drm-audio-player .dap-live-wave i,
-html[data-theme="dark"] body .topbar .drm-audio-player .dap-live-dot{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-progress-fill{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{color:var(--drm-accent2)!important}
 
-/* ================= SECTION: Compact playback timeline + expanding waveform (2026-12-07) ================= */
+/* ================= SECTION: Compact playback timeline (2026-12-07) ================= */
 /* Keep the track title available to assistive technology but outside visual layout.
    The requested playback animation remains active in Windows reduced-motion mode too. */
 html body .topbar .drm-audio-player{flex:0 1 auto;width:max-content;max-width:560px;min-width:0}
@@ -1889,52 +1882,7 @@ html body .topbar .drm-audio-player .dap-timeline .dap-progress-fill{
 html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
   outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px;
 }
-html body .topbar .drm-audio-player .dap-live-strip{
-  display:flex;flex:0 0 auto;align-items:center;gap:6px;width:100%;height:0;max-height:0;
-  margin-top:0;padding:0 7px;overflow:hidden;box-sizing:border-box;border:0 solid transparent;
-  border-radius:999px;background:transparent;opacity:0;transform:translateY(-4px) scale(.97);
-  pointer-events:none;transition:height .34s cubic-bezier(.2,.8,.2,1),max-height .34s cubic-bezier(.2,.8,.2,1),
-  margin-top .34s cubic-bezier(.2,.8,.2,1),padding .34s ease,border-width .34s ease,border-color .34s ease,
-  background-color .34s ease,opacity .22s ease,transform .34s cubic-bezier(.2,.8,.2,1);
-}
-html body .topbar .drm-audio-player.is-playing .dap-live-strip{
-  height:20px;max-height:20px;margin-top:5px;padding:0 7px;border-width:1px;
-  border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.055);
-  box-shadow:inset 0 1px rgba(255,255,255,.06);opacity:1;transform:translateY(0) scale(1);
-}
-html body .topbar .drm-audio-player .dap-live-dot{
-  flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--drm-accent2,#ff1742);
-  opacity:.7;transform:scale(.82);
-}
-html body .topbar .drm-audio-player.is-playing .dap-live-dot{animation:dapLivePulse 1.2s ease-in-out infinite}
-html body .topbar .drm-audio-player .dap-live-wave{
-  display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:2px;min-width:0;height:13px;
-}
-html body .topbar .drm-audio-player .dap-live-wave i{
-  display:block;flex:0 0 2px;width:2px;height:5px;border-radius:999px;
-  background:var(--drm-accent2,#ff1742);opacity:.72;transform:scaleY(.42);transform-origin:center;
-}
-html body .topbar .drm-audio-player.is-playing .dap-live-wave i{opacity:1;animation:dapLiveWave .82s ease-in-out infinite alternate}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(2){height:9px;animation-delay:-.16s}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(3){height:6px;animation-delay:-.31s}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(4){height:11px;animation-delay:-.08s}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(5){height:7px;animation-delay:-.24s}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(6){height:10px;animation-delay:-.38s}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(7){height:6px;animation-delay:-.12s}
-html body .topbar .drm-audio-player .dap-live-wave i:nth-child(8){height:8px;animation-delay:-.28s}
-html body .topbar .drm-audio-player .dap-live-label{
-  flex:0 0 auto;color:var(--ink,#F3F0ED);font:800 7px/1 'Manrope','Hind Siliguri',sans-serif;
-  letter-spacing:.12em;white-space:nowrap;opacity:.68;
-}
-@keyframes dapLiveWave{from{transform:scaleY(.38)}to{transform:scaleY(1)}}
-@keyframes dapLivePulse{0%,100%{opacity:.7;transform:scale(.82)}50%{opacity:1;transform:scale(1)}}
 html[data-theme="light"] body .topbar .drm-audio-player .dap-timeline .dap-progress::before{background:rgba(0,0,0,.22)!important}
-html[data-theme="light"] body .topbar .drm-audio-player.is-playing .dap-live-strip{
-  border-color:rgba(0,0,0,.12)!important;background:rgba(0,0,0,.045)!important;
-  box-shadow:inset 0 1px rgba(255,255,255,.42)!important;
-}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-live-label{color:var(--drm-ink,#141414)!important}
-html[data-theme="dark"] body .topbar .drm-audio-player .dap-live-label{color:var(--drm-ink,#F3F0ED)!important}
 @media(max-width:760px){
   html body .topbar .drm-audio-player{flex:0 0 auto;width:max-content;max-width:calc(100vw - 24px);height:40px;padding:0 8px;justify-self:start}
   html body .topbar .drm-audio-player .dap-timeline{flex:0 1 96px;width:96px;min-width:82px;max-width:96px}
@@ -2892,4 +2840,46 @@ html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#hea
 }
 html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:disabled{
   opacity:.58!important;cursor:wait!important;filter:none!important;transform:none!important;
+}
+
+
+/* ================= SECTION: External Previous / Next tray (2026-12-07) ================= */
+html body .topbar #dapTransportTray{
+  position:absolute!important;left:8px;top:0;z-index:260;display:flex!important;align-items:center;justify-content:center;gap:4px;
+  width:max-content;max-width:calc(100vw - 16px);max-height:0;margin:0;padding:0 6px;overflow:hidden;box-sizing:border-box;
+  border:0 solid rgba(255,255,255,.14);border-radius:999px;background:rgba(20,20,24,.94);color:#F3F0ED;
+  box-shadow:0 9px 22px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.96);
+  transition:max-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,
+    opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s;
+}
+html body .topbar #dapTransportTray.is-expanded{
+  max-height:34px;padding:3px 6px;border-width:1px;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
+  transition:max-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,
+    opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s;
+}
+html body .topbar #dapTransportTray .dap-transport-button{
+  appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  flex:0 0 auto;min-width:49px;width:auto;height:26px;min-height:26px;margin:0;padding:0 7px;
+  border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(255,255,255,.055);color:inherit;
+  font:800 8px/1 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.09em;white-space:nowrap;cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+html body .topbar #dapTransportTray .dap-transport-button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.24)}
+html body .topbar #dapTransportTray .dap-transport-button:active{transform:scale(.96)}
+html body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px}
+html body .topbar #dapTransportTray .dap-transport-button svg{display:block;flex:0 0 11px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="light"] body .topbar #dapTransportTray{
+  border-color:rgba(0,0,0,.14);background:rgba(232,232,232,.97);color:#141414;
+  box-shadow:0 9px 22px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.72);
+}
+html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button{border-color:rgba(0,0,0,.13);background:rgba(0,0,0,.045);color:#141414}
+html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:hover{border-color:rgba(0,0,0,.24);background:rgba(0,0,0,.09)}
+html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline-color:#141414}
+@media(min-width:761px){
+  html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
+  html body .topbar.is-audio-playing{
+    min-height:98px!important;padding-top:10px!important;padding-bottom:42px!important;align-items:flex-start!important;
+  }
 }
