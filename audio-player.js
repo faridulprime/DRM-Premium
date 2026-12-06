@@ -59,8 +59,10 @@ function positionTransportTray(){
  if(!playerRect.width||!headerRect.width||!trayRect.width)return;
  var minLeft=8,maxLeft=Math.max(minLeft,headerRect.width-trayRect.width-8);
  var left=playerRect.left-headerRect.left+(playerRect.width-trayRect.width)/2;
+ var trayTop=playerRect.bottom-headerRect.top+6;
  transportTray.style.left=Math.min(maxLeft,Math.max(minLeft,left))+"px";
- transportTray.style.top=(playerRect.bottom-headerRect.top+6)+"px";
+ transportTray.style.top=trayTop+"px";
+ topbar.style.setProperty("--dap-transport-reserved-height",Math.ceil(trayTop+34+10)+"px");
 }
 function setPlayingUI(playing){
  var active=!!playing;

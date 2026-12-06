@@ -2883,3 +2883,9 @@ html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:fo
     min-height:98px!important;padding-top:10px!important;padding-bottom:42px!important;align-items:flex-start!important;
   }
 }
+@media(max-width:760px){
+  html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
+  html body .topbar.is-audio-playing{
+    min-height:var(--dap-transport-reserved-height,180px)!important;
+  }
+}
