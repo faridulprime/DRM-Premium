@@ -1086,7 +1086,7 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 /* Mini audio player in the header (2026-12-04): compact horizontal player
    between the search box and the login form. Dark glass look, red accent.
    Hidden until audio-player.js loads tracks and adds .is-ready. The equalizer
-   bars animate only while .is-playing; song titles remain visible in playlist rows. */
+   bars animate only while .is-playing; mobile collapses to play/pause + title. */
 html body .topbar .drm-audio-player{position:relative;display:flex!important;visibility:hidden!important;align-items:center;gap:6px;flex:1 1 440px;max-width:560px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
 html body .topbar .drm-audio-player.is-ready{visibility:visible!important}
 html body .topbar .drm-audio-player.is-unavailable{display:none!important}
@@ -1174,16 +1174,10 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-next:hover,html[dat
 /* Mid widths: drop the volume controls first so search + login still fit. */
 @media(max-width:1240px){html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
 }
-/* Mobile (<=760px): play/pause + playlist only; track names stay in the list. */
+/* Mobile (<=760px): play/pause + title only. */
 @media(max-width:760px){html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px;grid-column:1/-1!important;grid-row:3!important}
 html body .topbar .drm-audio-player .dap-eq,html body .topbar .drm-audio-player .dap-progress,html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next{display:none!important}
 }
-/* Keep the current song available to assistive technology, but remove its
-   text and reserved width from the visible compact header player. */
-html body .topbar .drm-audio-player{flex:0 1 auto;width:max-content;min-width:0;max-width:560px}
-html body .topbar .drm-audio-player .dap-meta{flex:0 0 auto;min-width:0;gap:0}
-html body .topbar .drm-audio-player .dap-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
-@media(max-width:760px){html body .topbar .drm-audio-player{flex:0 0 auto;width:max-content;max-width:100%;justify-self:start}}
 /* ================= SECTION: Header auth-slot stability (desktop) ================= */
 /* Player position must not move with the login state (2026-12-04, Maria's call):
    before login the player sits in the middle (login form visible to its right);
@@ -2483,28 +2477,31 @@ html[data-theme="light"] body #categoryTabs{
   box-shadow:none!important;
 }
 
-/* --- Precision Minimal Settings dialog (Option 09; 2026-12-05, ch-05). --- */
-/* The chosen design uses one compact Appearance view and a separate Advanced view
-   so all 11 advanced tokens fit without a scroll area. The red macOS traffic light
-   is the sole titlebar close action; yellow/green remain non-action chrome because
-   this dialog cannot minimize or maximize. Blur belongs to this translucent window,
-   not the page/backdrop behind it. */
+/* --- Settings dialog — Aristotle Taxonomy Sidebar (design 03, gallery settings-layout-designs; 2026-12-07, Maria's pick "3 number"; site-shell-92, ch-08). --- */
+/* Maria picked design 03 from the 10-layout gallery: a left sidebar taxonomy
+   (settings groups as navigation) with the editor content on the right — one class
+   per pane, so the 16 tokens, palettes, toggle and presets are no longer poured
+   into one scrolling column. All logic is UNCHANGED (16 tokens incl. hover,
+   presets CRUD, live preview, Save/Cancel/revert, both-modes POST, Patel
+   open/close). The 28px red #ff5f57 circle close (site-shell-87), the no-scrollbar
+   window, the NO-contrast rule (deleted forever) and the 1090px 16/9 window size
+   (her red-box size) are all kept. Window colours follow the gallery: solid
+   #F7F7F5 window, white header / sidebar / footer, #161616 active nav. Dark mode
+   is a mirror of the same layout. */
 .color-hacker-dialog{
   width:min(1090px,94vw,calc(92dvh * 16 / 9));aspect-ratio:16/9;min-height:470px;max-height:min(720px,92dvh);
-  padding:0;overflow:hidden;color:#17191c;background:rgba(250,250,248,.70);
-  border:1px solid rgba(255,255,255,.48);border-radius:13px;
-  box-shadow:0 24px 70px rgba(0,0,0,.40),inset 0 1px rgba(255,255,255,.46);
-  -webkit-backdrop-filter:blur(8px) saturate(1.12);backdrop-filter:blur(8px) saturate(1.12);
+  padding:0;overflow:hidden;color:#161616;background:#F7F7F5;
+  border:1px solid #E6E6E0;border-radius:13px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
   font-family:'Manrope','Hind Siliguri',sans-serif;
 }
 .color-hacker-dialog[open]{display:flex;flex-direction:column}
 .color-hacker-dialog::backdrop{background:rgba(0,0,0,.38)}
 .color-hacker-dialog .sw-titlebar{
-  height:50px;flex:0 0 50px;padding:0 20px;display:grid;
-  grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
-  border-bottom:1px solid rgba(30,32,36,.13);background:rgba(255,255,255,.12)
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 20px;border-bottom:1px solid #E6E6E0;background:#fff;
 }
-.color-hacker-dialog .sw-window-controls{display:flex;align-items:center;gap:8px;width:max-content;justify-self:end}
+.color-hacker-dialog .sw-window-controls{display:flex;align-items:center;gap:8px;width:max-content}
 /* Close button — FORCED circle (Maria: it stayed square in light mode because DUCS resets
    buttons to square corners; the circle must be enforced with high-specificity + !important
    + clip-path, the same fix as the profile toggle). Red circle + white ×, always. */
@@ -2525,37 +2522,68 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
   border-radius:50%!important;clip-path:circle(50%)!important;filter:brightness(.93);
 }
 .color-hacker-dialog .sw-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.color-hacker-dialog .sw-title{text-align:center;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
-.color-hacker-dialog .sw-titlebar-spacer{width:28px;height:1px}
-.color-hacker-dialog .sw-main{display:flex;flex:1;min-height:0}
-.color-hacker-dialog .sw-content{width:100%;min-width:0;min-height:0;padding:16px 22px 13px;overflow:hidden;scrollbar-width:none}
-.color-hacker-dialog .sw-content::-webkit-scrollbar{display:none}
-.color-hacker-dialog .sw-view{display:flex;height:100%;min-height:0;flex-direction:column;gap:10px}
-.color-hacker-dialog .sw-view[hidden]{display:none!important}
-.color-hacker-dialog .sw-content-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:39px}
-.color-hacker-dialog .sw-content h1{margin:0 0 3px;font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1.16}
-.color-hacker-dialog .sw-description{margin:0;color:#62666d;font-size:13px;font-weight:500;line-height:1.4}
+.color-hacker-dialog .sw-title{font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
 .color-hacker-dialog .sw-preview-label{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;color:#555a60;font-size:11px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
 .color-hacker-dialog .sw-preview-label i{width:6px;height:6px;border-radius:50%;background:#34a853;box-shadow:0 0 0 3px rgba(52,168,83,.14)}
-.color-hacker-dialog .sw-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.color-hacker-dialog .sw-advanced-fields{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
-.color-hacker-dialog .sw-field{display:flex;min-width:0;min-height:53px;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid rgba(27,29,33,.15);border-radius:8px;background:rgba(255,255,255,.38);box-shadow:inset 0 1px rgba(255,255,255,.22)}
-.color-hacker-dialog .sw-field label{display:block;min-width:0;color:#5e6269;font-size:12px;font-weight:700;line-height:1.3}
-.color-hacker-dialog .sw-field-control{display:flex;min-width:0;align-items:center;gap:7px}
-.color-hacker-dialog .sw-advanced-fields .sw-field{display:block}
-.color-hacker-dialog .sw-advanced-fields .sw-field label{margin-bottom:5px}
+.color-hacker-dialog .sw-main{display:flex;flex:1;min-height:0}
+/* Sidebar taxonomy — gallery design 03: 158px white column, groups as nav buttons. */
+.color-hacker-dialog .sw-nav{
+  width:158px;flex:0 0 158px;min-height:0;background:#fff;border-right:1px solid #E6E6E0;
+  padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden;
+}
+html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn,
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{
+  display:block;width:100%;min-height:40px;padding:10px 12px;border:0!important;border-radius:9px;
+  background:transparent!important;background-color:transparent!important;color:#5C5C56;
+  font:600 13.5px/1.35 'Manrope','Hind Siliguri',sans-serif;text-align:left;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+}
+.color-hacker-dialog .sw-nav-btn small{display:block;font-weight:500;color:#A3A39B;font-size:11px;margin-top:1px}
+html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn.act{
+  background:#161616!important;background-color:#161616!important;color:#fff;
+}
+.color-hacker-dialog .sw-nav-btn.act small{color:#BDBDB4}
+html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn:hover{
+  color:var(--drm-hover,#000000)!important;background:rgba(22,22,22,.05)!important;background-color:rgba(22,22,22,.05)!important;
+}
+html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn.act:hover{
+  background:#161616!important;background-color:#161616!important;color:#fff!important;
+}
+.color-hacker-dialog .sw-nav-btn:focus-visible{outline:2px solid #20242b;outline-offset:2px}
+.color-hacker-dialog .sw-nav-btn:disabled{opacity:.48;cursor:default}
+/* Right pane — gallery design 03: category headings (roman numerals) + white rows. */
+.color-hacker-dialog .sw-content{flex:1;min-width:0;min-height:0;padding:18px 20px 14px;overflow:hidden;scrollbar-width:none}
+.color-hacker-dialog .sw-content::-webkit-scrollbar{display:none}
+.color-hacker-dialog .sw-view{display:flex;height:100%;min-height:0;flex-direction:column}
+.color-hacker-dialog .sw-view[hidden]{display:none!important}
+.color-hacker-dialog .sw-cat{font-size:11px;font-weight:800;letter-spacing:.1em;color:#A3A39B;text-transform:uppercase;margin:14px 0 8px}
+.color-hacker-dialog .sw-cat:first-child{margin-top:0}
+.color-hacker-dialog .sw-cat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}
+.color-hacker-dialog .sw-cat-row:first-child{margin-top:0}
+.color-hacker-dialog .sw-cat-row .sw-cat{margin:0}
+.color-hacker-dialog .sw-fields{display:flex;flex-direction:column}
+.color-hacker-dialog .sw-advanced-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+.color-hacker-dialog .sw-field{display:flex;min-width:0;min-height:48px;align-items:center;justify-content:space-between;gap:11px;padding:11px 13px;margin-bottom:8px;border:1px solid #E8E8E2;border-radius:11px;background:#fff}
+.color-hacker-dialog .sw-field:last-child{margin-bottom:0}
+.color-hacker-dialog .sw-advanced-fields .sw-field{display:block;min-height:0;margin-bottom:0}
+.color-hacker-dialog .sw-advanced-fields .sw-field label{margin-bottom:6px}
 .color-hacker-dialog .sw-advanced-fields .sw-field-control{width:100%}
 .color-hacker-dialog .sw-advanced-fields .sw-value{width:auto;flex:1;text-align:right}
-.color-hacker-dialog .sw-field input[type="color"]{width:23px;height:23px;flex:0 0 23px;padding:0;border:1px solid rgba(24,26,29,.18);border-radius:5px;background:transparent;cursor:pointer}
-.color-hacker-dialog .sw-value{width:75px;min-width:0;padding:3px 2px;border:0;border-radius:3px;background:transparent;color:#17191c;font:600 13px ui-monospace,Menlo,Consolas,monospace;text-align:right}
+.color-hacker-dialog .sw-field label{display:block;min-width:0;color:#161616;font-size:13.5px;font-weight:600;line-height:1.3}
+.color-hacker-dialog .sw-field-control{display:flex;min-width:0;align-items:center;gap:7px}
+.color-hacker-dialog .sw-field input[type="color"]{width:22px;height:22px;flex:0 0 22px;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:6px;background:transparent;cursor:pointer}
+.color-hacker-dialog .sw-value{width:75px;min-width:0;padding:3px 2px;border:0;border-radius:3px;background:transparent;color:#161616;font:500 12.5px ui-monospace,Menlo,Consolas,monospace;text-align:right}
 .color-hacker-dialog .sw-value:focus-visible{outline:2px solid #20242b;outline-offset:2px}
-.color-hacker-dialog .sw-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:1px}
-.color-hacker-dialog .sw-section-heading strong{font-size:13px;font-weight:800}
 .color-hacker-dialog .sw-text-button{padding:3px 0;border:0;background:transparent;color:#32353a;font:700 12px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer}
 .color-hacker-dialog .sw-text-button:hover{text-decoration:underline;text-underline-offset:3px}
-.color-hacker-dialog .sw-text-button:focus-visible,.color-hacker-dialog .sw-advanced-trigger:focus-visible,.color-hacker-dialog .sw-back-button:focus-visible{outline:2px solid #20242b;outline-offset:2px;border-radius:4px}
-.color-hacker-dialog .sw-presets{display:flex;min-width:0;min-height:26px;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
-.color-hacker-dialog .sw-presets::-webkit-scrollbar{display:none}
+.color-hacker-dialog .sw-text-button:focus-visible{outline:2px solid #20242b;outline-offset:2px;border-radius:4px}
+/* Light-mode hover colour (Maria's call): the "Hover colour (light mode)" token (--drm-hover)
+   drives the hover TEXT colour for interactive text/buttons/icons in light mode. */
+html[data-theme="light"] body .color-hacker-dialog .sw-text-button:hover{
+  color:var(--drm-hover,#000000)!important;
+}
+.color-hacker-dialog .sw-presets{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.color-hacker-dialog .sw-presets:last-child{margin-bottom:0}
 .color-hacker-dialog .sw-presets-empty{color:#646971;font-size:13px;font-weight:500}
 .color-hacker-dialog .sw-preset-wrap{display:inline-flex;flex:0 0 auto;align-items:center;gap:2px}
 html[data-theme="light"] body .color-hacker-dialog .sw-preset,
@@ -2569,13 +2597,6 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset{
 html[data-theme="light"] body .color-hacker-dialog .sw-preset:hover,
 html[data-theme="light"] body .color-hacker-dialog .sw-preset.selected{
   border-color:#141414!important;background:#dcdcdc!important;background-color:#dcdcdc!important;color:var(--drm-hover,#000000)
-}
-/* Light-mode hover colour (Maria's call): the "Hover colour (light mode)" token (--drm-hover)
-   drives the hover TEXT colour for interactive text/buttons/icons in light mode. */
-html[data-theme="light"] body .color-hacker-dialog .sw-text-button:hover,
-html[data-theme="light"] body .color-hacker-dialog .sw-advanced-trigger:hover,
-html[data-theme="light"] body .color-hacker-dialog .sw-back-button:hover{
-  color:var(--drm-hover,#000000)!important;
 }
 .color-hacker-dialog .sw-preset:focus-visible,.color-hacker-dialog .sw-preset-del:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--dot,#888)}
@@ -2592,60 +2613,58 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{backgroun
 .color-hacker-dialog .sw-save-preset input{flex:1;min-width:0;padding:7px 9px;border:1px solid rgba(27,29,33,.18);border-radius:7px;background:rgba(255,255,255,.47);color:#202226;font-size:13px}
 .color-hacker-dialog .sw-save-preset input::placeholder{color:#686d74}
 .color-hacker-dialog .sw-save-preset input:focus-visible{outline:2px solid #20242b;outline-offset:2px}
-.color-hacker-dialog .sw-toggle-row{display:flex;min-height:34px;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid rgba(27,29,33,.14);border-radius:7px;background:rgba(255,255,255,.30);font-size:12px;font-weight:600;line-height:1.35}
-.color-hacker-dialog .sw-switch{position:relative;display:block;width:32px;height:18px;flex:0 0 32px}
+.color-hacker-dialog .sw-toggle-row{display:flex;min-height:48px;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;margin-bottom:8px;border:1px solid #E8E8E2;border-radius:11px;background:#fff;color:#161616;font-size:13.5px;font-weight:600;line-height:1.35}
+.color-hacker-dialog .sw-switch{position:relative;display:block;width:44px;height:25px;flex:0 0 44px}
 .color-hacker-dialog .sw-switch input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
-.color-hacker-dialog .sw-track{position:absolute;inset:0;border-radius:20px;background:#b9bdc3;cursor:pointer;transition:background .18s}
-.color-hacker-dialog .sw-track::after{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);content:"";transition:transform .18s}
-.color-hacker-dialog .sw-switch input:checked+.sw-track{background:#202226}
-.color-hacker-dialog .sw-switch input:checked+.sw-track::after{transform:translateX(14px)}
+.color-hacker-dialog .sw-track{position:absolute;inset:0;border-radius:999px;background:#D8D8D0;cursor:pointer;transition:background .18s}
+.color-hacker-dialog .sw-track::after{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);content:"";transition:left .22s ease}
+.color-hacker-dialog .sw-switch input:checked+.sw-track{background:#161616}
+.color-hacker-dialog .sw-switch input:checked+.sw-track::after{left:22px}
 .color-hacker-dialog .sw-switch input:focus-visible+.sw-track{outline:2px solid #20242b;outline-offset:2px}
-html[data-theme="light"] body .color-hacker-dialog .sw-advanced-trigger,
-html[data-theme="dark"] body .color-hacker-dialog .sw-advanced-trigger{
-  display:flex;width:100%;min-height:33px;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;
-  border:1px solid rgba(27,29,33,.16)!important;border-radius:7px;
-  background:rgba(255,255,255,.36)!important;background-color:rgba(255,255,255,.36)!important;color:#24262a;
-  font:700 12px 'Manrope','Hind Siliguri',sans-serif;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none
-}
-.color-hacker-dialog .sw-advanced-trigger span:last-child{color:#696e75;font-weight:600}
-.color-hacker-dialog .sw-advanced-trigger b{padding-left:4px;font-size:15px}
-.color-hacker-dialog .sw-back-button{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(27,29,33,.16);border-radius:7px;background:rgba(255,255,255,.36);color:#24262a;font:700 12px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer}
-.color-hacker-dialog .sw-back-button span{padding-right:4px;font-size:15px}
-.color-hacker-dialog .sw-advanced-view .sw-fields{flex:1;min-height:0}
-.color-hacker-dialog .sw-footer{display:flex;min-height:62px;flex:0 0 62px;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;border-top:1px solid rgba(30,32,36,.14);background:transparent!important;background-color:transparent!important;color:inherit}
-.color-hacker-dialog .sw-footer-note{color:#45494f;font-size:13px;font-weight:600;line-height:1.4}
+.color-hacker-dialog .sw-footer{display:flex;min-height:62px;flex:0 0 62px;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid #E6E6E0;background:#fff;color:inherit}
+.color-hacker-dialog .sw-footer-note{color:#8A8A82;font-size:12.5px;font-weight:600;line-height:1.4}
 .color-hacker-dialog .sw-actions{display:flex;flex:0 0 auto;gap:8px}
 html[data-theme="light"] body .color-hacker-dialog .sw-button,
 html[data-theme="dark"] body .color-hacker-dialog .sw-button{
-  padding:7px 14px;border:1px solid rgba(20,21,23,.74)!important;border-radius:999px;
-  background:rgba(20,21,23,.88)!important;background-color:rgba(20,21,23,.88)!important;color:#fff;
-  font:700 12px/1.2 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;transition:transform .15s,background .15s;
+  padding:9px 16px;border:0!important;border-radius:9px;
+  background:#EFEFEA!important;background-color:#EFEFEA!important;color:#161616;
+  font:700 13px/1.2 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;transition:filter .15s,transform .15s;
   appearance:none;-webkit-appearance:none
 }
 html[data-theme="light"] body .color-hacker-dialog .sw-button:hover,
-html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{background:#08090a!important;background-color:#08090a!important;transform:translateY(-1px)}
-.color-hacker-dialog .sw-button.sw-primary{font-weight:800}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{background:#E2E2DB!important;background-color:#E2E2DB!important;transform:translateY(-1px)}
+html[data-theme="light"] body .color-hacker-dialog .sw-button.sw-primary,
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{
+  background:#161616!important;background-color:#161616!important;color:#fff;font-weight:800
+}
+html[data-theme="light"] body .color-hacker-dialog .sw-button.sw-primary:hover,
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary:hover{background:#000000!important;background-color:#000000!important}
 .color-hacker-dialog .sw-button:disabled,.color-hacker-dialog .sw-text-button:disabled{opacity:.48;cursor:default;transform:none}
 .color-hacker-dialog .sw-button:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-toast{position:absolute;top:58px;right:18px;z-index:5;max-width:calc(100% - 36px);padding:9px 12px;border-radius:7px;background:#202226;color:#fff;font-size:13px;font-weight:600;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(-5px);transition:opacity .18s,transform .18s}
 .color-hacker-dialog .sw-toast.show{opacity:1;transform:translateY(0)}
 .color-hacker-dialog .sw-toast.is-error{background:#a51d24}
 /* Contrast calculation/readout was deleted on 2026-12-05; do not reintroduce it. */
-html[data-theme="dark"] body .color-hacker-dialog{border-color:rgba(255,255,255,.22);background:rgba(26,27,31,.72);color:#f3f0ed;box-shadow:0 24px 70px rgba(0,0,0,.54),inset 0 1px rgba(255,255,255,.12)}
-html[data-theme="dark"] body .color-hacker-dialog .sw-titlebar{border-bottom-color:rgba(255,255,255,.12);background:rgba(255,255,255,.035)}
-html[data-theme="dark"] body .color-hacker-dialog .sw-description,
+/* Dark mode — mirror of the same sidebar layout (solid dark surfaces, inverted nav). */
+html[data-theme="dark"] body .color-hacker-dialog{border-color:rgba(255,255,255,.14);background:#17181C;color:#f3f0ed;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-titlebar{border-bottom-color:rgba(255,255,255,.10);background:#1E1F24}
 html[data-theme="dark"] body .color-hacker-dialog .sw-preview-label{color:#c0c2c7}
-html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#e0e2e6}
-html[data-theme="dark"] body .color-hacker-dialog .sw-field{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.075);box-shadow:inset 0 1px rgba(255,255,255,.05)}
-html[data-theme="dark"] body .color-hacker-dialog .sw-field label{color:#c0c2c7}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav{background:#1E1F24;border-right-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{color:#B9B9B2}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn small{color:#7E7E78}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act{background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act small{color:#6E6E68}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn:hover{background:rgba(255,255,255,.06)!important;background-color:rgba(255,255,255,.06)!important;color:#F3F0ED!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act:hover{background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn:focus-visible{outline-color:#f5f5f5}
+html[data-theme="dark"] body .color-hacker-dialog .sw-cat{color:#8A8A82}
+html[data-theme="dark"] body .color-hacker-dialog .sw-field{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.05)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-field label{color:#F3F0ED}
 html[data-theme="dark"] body .color-hacker-dialog .sw-field input[type="color"]{border-color:rgba(255,255,255,.22)}
 html[data-theme="dark"] body .color-hacker-dialog .sw-value{color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-value:focus-visible,
 html[data-theme="dark"] body .color-hacker-dialog .sw-text-button:focus-visible,
-html[data-theme="dark"] body .color-hacker-dialog .sw-advanced-trigger:focus-visible,
-html[data-theme="dark"] body .color-hacker-dialog .sw-back-button:focus-visible,
 html[data-theme="dark"] body .color-hacker-dialog .sw-button:focus-visible{outline-color:#f5f5f5}
-html[data-theme="dark"] body .color-hacker-dialog .sw-section-heading strong{color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-text-button{color:#e4e5e8}
 html[data-theme="dark"] body .color-hacker-dialog .sw-presets-empty{color:#c0c2c7}
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset:focus-visible,
@@ -2658,53 +2677,58 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-col
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{background:rgba(255,255,255,.16)!important;background-color:rgba(255,255,255,.16)!important}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input{border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input::placeholder{color:#c0c2c7}
-html[data-theme="dark"] body .color-hacker-dialog .sw-toggle-row{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#f3f0ed}
+html[data-theme="dark"] body .color-hacker-dialog .sw-toggle-row{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-track{background:#555960}
-html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:checked+.sw-track{background:#f3f0ed}
-html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:checked+.sw-track::after{background:#17191c}
+html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:checked+.sw-track{background:#F3F0ED}
+html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:checked+.sw-track::after{background:#17191C}
 html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:focus-visible+.sw-track{outline-color:#f5f5f5}
-html[data-theme="dark"] body .color-hacker-dialog .sw-advanced-trigger,
-html[data-theme="dark"] body .color-hacker-dialog .sw-back-button{border-color:rgba(255,255,255,.17)!important;background:rgba(255,255,255,.08)!important;background-color:rgba(255,255,255,.08)!important;color:#f3f0ed}
-html[data-theme="dark"] body .color-hacker-dialog .sw-advanced-trigger span:last-child{color:#c0c2c7}
-html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14);background:#1E1F24}
+html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#c0c2c7}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button{
+  background:rgba(255,255,255,.08)!important;background-color:rgba(255,255,255,.08)!important;color:#F3F0ED
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{background:rgba(255,255,255,.14)!important;background-color:rgba(255,255,255,.14)!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{
+  background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary:hover{background:#FFFFFF!important;background-color:#FFFFFF!important}
 html[data-theme="dark"] body .color-hacker-dialog .sw-toast{background:#f3f0ed;color:#17191c}
 html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:#ff9898;color:#17191c}
 @media(max-width:680px){
   .color-hacker-dialog{width:min(600px,calc(100vw - 16px));max-width:calc(100vw - 16px);margin:auto;height:min(720px,92dvh);aspect-ratio:auto;min-height:min(540px,88dvh);max-height:92dvh;border-radius:12px}
-  .color-hacker-dialog .sw-titlebar{height:48px;flex-basis:48px;padding:0 13px}
+  .color-hacker-dialog .sw-titlebar{padding:13px}
+  .color-hacker-dialog .sw-nav{width:118px;flex-basis:118px;padding:10px 8px}
+  .color-hacker-dialog .sw-nav-btn{font-size:12.5px;padding:9px}
+  .color-hacker-dialog .sw-nav-btn small{font-size:10.5px}
   .color-hacker-dialog .sw-content{padding:14px 13px 11px}
-  .color-hacker-dialog .sw-view{gap:9px}
   .color-hacker-dialog .sw-advanced-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .color-hacker-dialog .sw-field{min-height:49px;padding:7px 8px}
-  .color-hacker-dialog .sw-footer{min-height:60px;flex-basis:60px;padding:0 13px}
+  .color-hacker-dialog .sw-field{min-height:46px;padding:9px 10px}
+  .color-hacker-dialog .sw-footer{min-height:60px;flex-basis:60px;padding:12px 13px}
   .color-hacker-dialog .sw-footer-note{display:none}
   .color-hacker-dialog .sw-actions{margin-left:auto;gap:5px}
-  .color-hacker-dialog .sw-button{padding:8px 10px}
+  .color-hacker-dialog .sw-button{padding:9px 12px}
   .color-hacker-dialog .sw-toast{top:auto;right:12px;bottom:66px}
 }
 @media(max-width:420px){
+  .color-hacker-dialog .sw-nav{width:100px;flex-basis:100px;padding:8px 6px}
+  .color-hacker-dialog .sw-nav-btn{font-size:12px;padding:8px 7px}
+  .color-hacker-dialog .sw-nav-btn small{font-size:10px}
   .color-hacker-dialog .sw-content{padding-inline:10px}
-  .color-hacker-dialog .sw-fields{gap:5px}
-  .color-hacker-dialog .sw-field{gap:6px;padding-inline:7px}
-  .color-hacker-dialog .sw-field label{font-size:11px}
+  .color-hacker-dialog .sw-field{gap:8px;padding-inline:10px}
+  .color-hacker-dialog .sw-field label{font-size:12.5px}
   .color-hacker-dialog .sw-field-control{gap:5px}
   .color-hacker-dialog .sw-field input[type="color"]{width:20px;height:20px;flex-basis:20px}
   .color-hacker-dialog .sw-value{width:63px;font-size:12px}
   .color-hacker-dialog .sw-preset{padding-inline:7px}
   .color-hacker-dialog .sw-footer{padding-inline:8px}
-  .color-hacker-dialog .sw-button{padding:8px 8px;font-size:11px}
+  .color-hacker-dialog .sw-button{padding:9px 10px;font-size:12px}
 }
 @media(max-width:680px) and (max-height:640px){
-  .color-hacker-dialog .sw-titlebar{height:44px;flex-basis:44px}
+  .color-hacker-dialog .sw-titlebar{padding:10px 13px}
   .color-hacker-dialog .sw-content{padding-block:8px}
-  .color-hacker-dialog .sw-view{gap:5px}
-  .color-hacker-dialog .sw-content-heading{min-height:32px}
-  .color-hacker-dialog .sw-advanced-fields{gap:3px}
-  .color-hacker-dialog .sw-advanced-fields .sw-field{min-height:37px;padding:3px 5px}
-  .color-hacker-dialog .sw-advanced-fields .sw-field label{margin-bottom:2px}
-  .color-hacker-dialog .sw-advanced-fields .sw-field-control{gap:3px}
-  .color-hacker-dialog .sw-advanced-fields .sw-field input[type="color"]{width:17px;height:17px;flex-basis:17px}
-  .color-hacker-dialog .sw-advanced-fields .sw-value{width:auto;flex:1;font-size:11px}
+  .color-hacker-dialog .sw-advanced-fields{gap:4px}
+  .color-hacker-dialog .sw-advanced-fields .sw-field{min-height:40px;padding:6px 8px}
+  .color-hacker-dialog .sw-advanced-fields .sw-field label{margin-bottom:3px}
   .color-hacker-dialog .sw-footer{min-height:52px;flex-basis:52px}
 }
 @media(max-height:620px) and (min-width:681px){
@@ -2713,7 +2737,6 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:
 @media(prefers-reduced-motion:reduce){
   .color-hacker-dialog,.color-hacker-dialog *,.color-hacker-dialog *::before,.color-hacker-dialog *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
-
 /* --- Hover colour — FINAL (2026-12-06; Maria's call; site-shell-88). --- */
 /* Maria: she saved the hover colour as black in Settings, but the main menu (sidebar) still
    turned white on hover — and she wants the Settings value to be FINAL: any other hover

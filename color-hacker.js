@@ -1,8 +1,11 @@
 /* Settings — owner-only live theme editor (2026-12-05, Maria's call).
-   Version: ch-05 — Option 09 Precision Minimal with macOS frosted glass, correct
-   left-side traffic lights, no-scroll Appearance/Advanced views, and focused
-   accessibility fixes; theme APIs and persistence behavior are preserved. Loaded
-   on index.html + movies.html only. See site-shell.css site-shell-85 and CODEMAP.md §13.
+   Version: ch-08 — Aristotle Taxonomy Sidebar (design 03 from the
+   settings-layout-designs gallery, picked by Maria 2026-12-07: "3 number").
+   Left sidebar taxonomy (Colour System / Palettes / Modes / Advanced / Presets),
+   editor content on the right. All theme logic is unchanged; only the dialog
+   presentation moved from the Precision Minimal single column to the sidebar
+   layout. Loaded on index.html + movies.html only. See site-shell.css
+   site-shell-92 and CODEMAP.md §13.
    HOW IT WORKS
    - On load it paints the saved theme: localStorage fast path, then GET /api/theme
      (public). The theme is written into a <style id="drmThemeVars"> element with
@@ -20,10 +23,10 @@
 
   /* ---------- Token definitions (must match site-shell.css + the API + D1) ---------- */
   const TOKEN_DEFS = [
-    {key:"accent", label:"Accent", group:"primary"},
-    {key:"accent2", label:"Gradient end", group:"primary"},
-    {key:"bg", label:"Background", group:"primary"},
-    {key:"ink", label:"Text", group:"primary"},
+    {key:"accent", label:"Accent", group:"primary", sub:"core"},
+    {key:"accent2", label:"Gradient end", group:"primary", sub:"core"},
+    {key:"bg", label:"Background", group:"primary", sub:"surface"},
+    {key:"ink", label:"Text", group:"primary", sub:"surface"},
     {key:"badge_bg", label:"Badge background", group:"advanced"},
     {key:"border", label:"Border", group:"advanced"},
     {key:"success", label:"Success (green)", group:"advanced"},
@@ -249,9 +252,9 @@
     setTimeout(syncButton, 3000);
   }
 
-  /* ---------- Dialog (Precision Minimal, macOS glass, ch-05) ---------- */
+  /* ---------- Dialog (Aristotle Taxonomy Sidebar, design 03, ch-08) ---------- */
   /* Display labels only; token keys and API payloads stay unchanged. */
-  const SWISS_LABELS = {accent:"Accent colour", accent2:"Gradient end", bg:"Background surface", ink:"Primary text"};
+  const FIELD_LABELS = {accent:"Accent colour", accent2:"Gradient end", bg:"Background surface", ink:"Primary text"};
   function buildDialog(){
     if(dialogBuilt) return;
     dialog = document.createElement("dialog");
@@ -260,26 +263,43 @@
     dialog.setAttribute("aria-label", "Settings");
     dialog.innerHTML =
       '<header class="sw-titlebar">' +
-        '<span class="sw-titlebar-spacer" aria-hidden="true"></span>' +
         '<div class="sw-title">Settings</div>' +
+        '<span class="sw-preview-label"><i aria-hidden="true"></i>LIVE PREVIEW</span>' +
         '<div class="sw-window-controls" role="group" aria-label="Window controls">' +
           '<button type="button" class="sw-close" aria-label="Close settings and discard unsaved changes" title="Close settings"></button>' +
         '</div>' +
       '</header>' +
       '<div class="sw-main">' +
+        '<nav class="sw-nav" aria-label="Settings sections">' +
+          '<button type="button" class="sw-nav-btn act" data-nav="colours" aria-current="true">Colour System<small>4 core tokens</small></button>' +
+          '<button type="button" class="sw-nav-btn" data-nav="palettes">Palettes<small>5 curated</small></button>' +
+          '<button type="button" class="sw-nav-btn" data-nav="modes">Modes<small>Light · Dark</small></button>' +
+          '<button type="button" class="sw-nav-btn" data-nav="advanced">Advanced<small>12 tokens</small></button>' +
+          '<button type="button" class="sw-nav-btn" data-nav="presets">Presets<small>Saved by you</small></button>' +
+        '</nav>' +
         '<main class="sw-content">' +
-          '<section class="sw-view sw-overview" data-view="appearance">' +
-            '<div class="sw-content-heading"><div><h1>Colour system</h1><p class="sw-description">Fine-tune the visual identity of your workspace.</p></div><span class="sw-preview-label"><i aria-hidden="true"></i>LIVE PREVIEW</span></div>' +
-            '<div class="sw-fields sw-primary-fields"></div>' +
-            '<div class="sw-section-heading"><strong>Curated palettes</strong><button type="button" class="sw-text-button" id="swShowSavePresetBtn" aria-expanded="false" aria-controls="swSavePresetRow">+ Save preset</button></div>' +
-            '<div class="sw-presets" aria-label="Available colour presets"></div>' +
-            '<div class="sw-save-preset" id="swSavePresetRow" hidden><input id="swPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="sw-button" id="swSavePresetBtn">Save preset</button></div>' +
-            '<div class="sw-toggle-row"><span>Apply accent to both light and dark modes</span><label class="sw-switch" aria-label="Apply accent to both modes"><input type="checkbox" id="swBothModes"><span class="sw-track"></span></label></div>' +
-            '<button type="button" class="sw-advanced-trigger" id="swViewAdvancedBtn" aria-controls="swAdvancedView" aria-expanded="false"><span>Advanced colours</span><span>12 tokens <b aria-hidden="true">→</b></span></button>' +
+          '<section class="sw-view" data-view="colours">' +
+            '<div class="sw-cat">I · Core Colours</div>' +
+            '<div class="sw-fields sw-core-fields"></div>' +
+            '<div class="sw-cat">II · Surfaces</div>' +
+            '<div class="sw-fields sw-surface-fields"></div>' +
           '</section>' +
-          '<section class="sw-view sw-advanced-view" data-view="advanced" id="swAdvancedView" hidden>' +
-            '<div class="sw-content-heading"><div><h1>Advanced colours</h1><p class="sw-description">Fine-tune badges, borders, status colours and stars.</p></div><button type="button" class="sw-back-button" id="swBackBtn"><span aria-hidden="true">←</span> Appearance</button></div>' +
+          '<section class="sw-view" data-view="palettes" hidden>' +
+            '<div class="sw-cat-row"><span class="sw-cat">Curated palettes</span><button type="button" class="sw-text-button" id="swShowSavePresetBtn" aria-expanded="false" aria-controls="swSavePresetRow">+ Save preset</button></div>' +
+            '<div class="sw-presets sw-presets-builtin" aria-label="Curated colour presets"></div>' +
+            '<div class="sw-save-preset" id="swSavePresetRow" hidden><input id="swPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="sw-button" id="swSavePresetBtn">Save preset</button></div>' +
+          '</section>' +
+          '<section class="sw-view" data-view="modes" hidden>' +
+            '<div class="sw-cat">Behaviour</div>' +
+            '<div class="sw-toggle-row"><span>Apply accent to both light and dark modes</span><label class="sw-switch" aria-label="Apply accent to both modes"><input type="checkbox" id="swBothModes"><span class="sw-track"></span></label></div>' +
+          '</section>' +
+          '<section class="sw-view" data-view="advanced" hidden>' +
+            '<div class="sw-cat">Advanced colours</div>' +
             '<div class="sw-fields sw-advanced-fields"></div>' +
+          '</section>' +
+          '<section class="sw-view" data-view="presets" hidden>' +
+            '<div class="sw-cat">Presets</div>' +
+            '<div class="sw-presets sw-presets-saved" aria-label="Saved colour presets"></div>' +
           '</section>' +
         '</main>' +
       '</div>' +
@@ -297,11 +317,12 @@
     presetNameEl = $("#swPresetName", dialog);
     bothModesEl = $("#swBothModes", dialog);
 
-    const primaryHost = $(".sw-primary-fields", dialog);
+    const coreHost = $(".sw-core-fields", dialog);
+    const surfaceHost = $(".sw-surface-fields", dialog);
     const advancedHost = $(".sw-advanced-fields", dialog);
     rowEls = {};
     for(const def of TOKEN_DEFS){
-      const labelText = SWISS_LABELS[def.key] || def.label;
+      const labelText = FIELD_LABELS[def.key] || def.label;
       const field = document.createElement("div");
       const colorId = "sw-" + def.key + "-color";
       field.className = "sw-field";
@@ -312,7 +333,8 @@
         '<input type="color" id="' + colorId + '" aria-label="' + labelText + ' colour picker">' +
         '<input class="sw-value" type="text" spellcheck="false" aria-label="' + labelText + ' hex value">' +
         '</div>';
-      (def.group === "primary" ? primaryHost : advancedHost).appendChild(field);
+      const host = def.group === "primary" ? (def.sub === "surface" ? surfaceHost : coreHost) : advancedHost;
+      if(host) host.appendChild(field);
       const els = {
         color: field.querySelector('input[type="color"]'),
         hex: field.querySelector(".sw-value"),
@@ -341,8 +363,9 @@
       if(row.hidden) presetNameEl.value = "";
       else presetNameEl.focus();
     });
-    $("#swViewAdvancedBtn", dialog).addEventListener("click", () => showView("advanced", true));
-    $("#swBackBtn", dialog).addEventListener("click", () => showView("appearance", true));
+    dialog.querySelectorAll(".sw-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => showView(btn.dataset.nav));
+    });
     dialog.addEventListener("click", e => { if(e.target === dialog) requestClose(false); });
     /* Escape: stop app.js from exiting section-edit mode behind the dialog, and
        treat Escape as Cancel (revert the preview). */
@@ -351,19 +374,22 @@
     dialog.addEventListener("close", () => { if(!closeKeepsTheme) revertPreview(); });
     dialogBuilt = true;
   }
-  function showView(view, moveFocus){
+  /* Sidebar taxonomy (design 03): one pane per nav item. The nav button and the
+     pane stay in sync; dialog.dataset.view holds the active pane name. */
+  const NAV_VIEWS = ["colours", "palettes", "modes", "advanced", "presets"];
+  function showView(view){
     if(!dialog) return;
-    const advanced = view === "advanced";
-    const appearanceView = $(".sw-overview", dialog);
-    const advancedView = $(".sw-advanced-view", dialog);
-    appearanceView.hidden = advanced;
-    advancedView.hidden = !advanced;
-    $("#swViewAdvancedBtn", dialog).setAttribute("aria-expanded", String(advanced));
-    dialog.dataset.view = advanced ? "advanced" : "appearance";
-    if(moveFocus){
-      const target = advanced ? $("#swBackBtn", dialog) : $("#swViewAdvancedBtn", dialog);
-      if(target) target.focus({preventScroll:true});
-    }
+    if(NAV_VIEWS.indexOf(view) === -1) view = "colours";
+    dialog.querySelectorAll(".sw-view").forEach(sec => {
+      sec.hidden = sec.dataset.view !== view;
+    });
+    dialog.querySelectorAll(".sw-nav-btn").forEach(btn => {
+      const on = btn.dataset.nav === view;
+      btn.classList.toggle("act", on);
+      if(on) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
+    dialog.dataset.view = view;
   }
   function setToken(key, value, source){
     if(!colorOK(value)) return;
@@ -415,10 +441,11 @@
   }
   function setBusy(busy){
     if(!dialog) return;
-    ["#swSaveBtn", "#swResetBtn", "#swCancelBtn", "#swSavePresetBtn", ".sw-close", "#swShowSavePresetBtn", "#swViewAdvancedBtn", "#swBackBtn"].forEach(s => {
+    ["#swSaveBtn", "#swResetBtn", "#swCancelBtn", "#swSavePresetBtn", ".sw-close", "#swShowSavePresetBtn"].forEach(s => {
       const b = $(s, dialog);
       if(b) b.disabled = busy;
     });
+    dialog.querySelectorAll(".sw-nav-btn").forEach(b => { b.disabled = busy; });
   }
   function revertPreview(){
     theme = clone(savedTheme);
@@ -429,7 +456,7 @@
   function openDialog(){
     buildDialog();
     setBusy(false); /* A successful save closes while busy; re-enable on next open. */
-    showView("appearance", false); /* always open on the main view */
+    showView("colours"); /* always open on the first taxonomy pane */
     savedTheme = clone(theme); /* snapshot BEFORE any preview change */
     appliedPresetId = null; /* resolve selection against the current saved mode */
     gradientTouched = false;
@@ -482,46 +509,50 @@
   }
   /* Presets remain independent, accessible buttons; custom-preset deletion is a
      sibling action, never an invalid nested button. */
+  /* Design 03 splits the preset list by the gallery taxonomy: the Palettes pane
+     shows the 5 built-in curated presets; the Presets pane shows only the
+     owner-saved ones (with their delete ×). Same buttons, same behaviour. */
   function renderPresets(){
     if(!dialog) return;
-    const hosts = dialog.querySelectorAll(".sw-presets");
-    if(!hosts.length) return;
     if(appliedPresetId === null) appliedPresetId = findMatchingPreset();
-    hosts.forEach(host => {
-      host.innerHTML = "";
-      if(!presets.length){
-        host.innerHTML = '<span class="sw-presets-empty">No presets yet.</span>';
-        return;
+    renderPresetHost(dialog.querySelector(".sw-presets-builtin"), presets.filter(p => BUILTIN_PRESET_IDS.has(p.id)));
+    renderPresetHost(dialog.querySelector(".sw-presets-saved"), presets.filter(p => !BUILTIN_PRESET_IDS.has(p.id)));
+  }
+  function renderPresetHost(host, list){
+    if(!host) return;
+    host.innerHTML = "";
+    if(!list.length){
+      host.innerHTML = '<span class="sw-presets-empty">No presets yet.</span>';
+      return;
+    }
+    for(const p of list){
+      const wrap = document.createElement("div");
+      wrap.className = "sw-preset-wrap";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sw-preset";
+      btn.classList.toggle("selected", p.id === appliedPresetId);
+      btn.setAttribute("aria-pressed", String(p.id === appliedPresetId));
+      const dot = document.createElement("span");
+      dot.className = "sw-dot";
+      dot.style.setProperty("--dot", (p.tokens && p.tokens.accent) || "#888");
+      btn.appendChild(dot);
+      const label = document.createElement("span");
+      label.textContent = p.name + (p.mode === currentMode() ? "" : " · " + (p.mode === "light" ? "Light" : "Dark"));
+      btn.appendChild(label);
+      btn.addEventListener("click", () => applyPreset(p));
+      wrap.appendChild(btn);
+      if(!BUILTIN_PRESET_IDS.has(p.id)){
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "sw-preset-del";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Delete preset " + p.name);
+        del.addEventListener("click", e => { e.stopPropagation(); deletePreset(p.id, p.name); });
+        wrap.appendChild(del);
       }
-      for(const p of presets){
-        const wrap = document.createElement("div");
-        wrap.className = "sw-preset-wrap";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sw-preset";
-        btn.classList.toggle("selected", p.id === appliedPresetId);
-        btn.setAttribute("aria-pressed", String(p.id === appliedPresetId));
-        const dot = document.createElement("span");
-        dot.className = "sw-dot";
-        dot.style.setProperty("--dot", (p.tokens && p.tokens.accent) || "#888");
-        btn.appendChild(dot);
-        const label = document.createElement("span");
-        label.textContent = p.name + (p.mode === currentMode() ? "" : " · " + (p.mode === "light" ? "Light" : "Dark"));
-        btn.appendChild(label);
-        btn.addEventListener("click", () => applyPreset(p));
-        wrap.appendChild(btn);
-        if(!BUILTIN_PRESET_IDS.has(p.id)){
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "sw-preset-del";
-          del.textContent = "×";
-          del.setAttribute("aria-label", "Delete preset " + p.name);
-          del.addEventListener("click", e => { e.stopPropagation(); deletePreset(p.id, p.name); });
-          wrap.appendChild(del);
-        }
-        host.appendChild(wrap);
-      }
-    });
+      host.appendChild(wrap);
+    }
   }
   function applyPreset(p){
     const mode = currentMode();
