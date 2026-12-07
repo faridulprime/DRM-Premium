@@ -96,7 +96,7 @@ html body #categoryTabs{
 }
 /* Light mode: hierarchy surfaces (redesigned 2026-12-05; sidebar updated 2026-12-05: it now matches the page #E8E8E8, like dark mode where the sidebar #111216 equals the dark page #111216. The sidebar is distinguished by its theme-mode box-shadow, NOT by a lighter background — so the box-shadow:none that used to flatten it is removed. Cards stay #fafafa (raised surfaces, distinguishable from the page). */
 html[data-theme="light"] body .yt-sidebar{
-  background:#E8E8E8!important;
+  background:var(--drm-page-background)!important;
   background-image:none!important;
 }
 html[data-theme="light"] body .video-card,
@@ -181,7 +181,7 @@ html[data-theme="dark"] body{
   background:var(--drm-page-background)!important;color:#F3F0ED!important;
   --paper:var(--drm-page-background);--surface:#18191d;--surface-hover:#202126;--ink:#F3F0ED;
   --muted:#A6A4A6;--line:rgba(235,238,245,.10);--accent:#BCCDE3;
-  --ducs-page-bg:#111216;--ducs-page-surface:#18191d;--ducs-page-text:#F3F0ED;
+  --ducs-page-bg:var(--drm-page-background);--ducs-page-surface:#18191d;--ducs-page-text:#F3F0ED;
   --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
 }
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
@@ -314,7 +314,7 @@ html[data-theme="light"] body .site-shell-profile-drawer__logout:hover{
 }
 /* The page drawers share the homepage's transparent, silver-glow navigation. */
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){
-  background:#111216!important;border:0!important;box-shadow:none!important;
+  background:var(--drm-page-background)!important;border:0!important;box-shadow:none!important;
 }
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{
   border:0!important;border-radius:0!important;background:transparent!important;
@@ -329,7 +329,7 @@ html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.act
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) :is(.side-icon,.sidebar-heading){color:#E2E5EB!important}
 html[data-theme="dark"] body .site-shell-profile-drawer{
   display:flex!important;flex-direction:column!important;
-  background:#111216!important;color:#F3F0ED!important;
+  background:var(--drm-page-background)!important;color:#F3F0ED!important;
   border-left:1px solid rgba(235,238,245,.08)!important;box-shadow:none!important;
 }
 html[data-theme="dark"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__head,.site-shell-profile-drawer__label){
@@ -378,7 +378,7 @@ html[data-theme="dark"] body .site-shell-profile-drawer__logout:hover{
 }
 /* Match Upload Studio's workspace surfaces to the site's neutral graphite palette. */
 html[data-theme="dark"] body.upload-studio-page{
-  --ducs-upload-sidebar-bg:#111216;--ducs-upload-panel-strong-bg:#18191d;
+  --ducs-upload-sidebar-bg:var(--drm-page-background);--ducs-upload-panel-strong-bg:#18191d;
   --ducs-upload-panel-secondary-bg:#141519;--ducs-upload-accent:#BCCDE3;
   --ducs-upload-preview-accent:#D2D8E2;--ducs-upload-pink-accent:#C6BFD1;
   --purple:#BCCDE3;--cyan:#D2D8E2;--pink:#C6BFD1;
@@ -1778,8 +1778,8 @@ html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
    the page paints from GET /api/theme on load. Changing one token repaints the whole site
    instantly — no deploy, no code push.
    DEFAULTS ARE BYTE-IDENTICAL to the pre-Color-Hacker site (verified against the live CSS):
-   light accent #FF2626/#FF5252, dark accent #FF1717/#FF1742, light bg #E8E8E8 / ink #141414,
-   dark bg #111216 / ink #F3F0ED. Deliberately NOT wired (Maria's earlier decisions stand):
+   light accent #FF2626/#FF5252, dark accent #FF1717/#FF1742, light canvas #F2F2F2 / ink #141414,
+   dark canvas #0D0D0D / ink #F3F0ED. Deliberately NOT wired (Maria's earlier decisions stand):
    - Login / Create account stay text-only (no pill, no background) — the token never touches them.
    - The upload SVG markup is untouched; only its stroke is recoloured in LIGHT mode (dark keeps green #00C878).
    - Cards keep NO background of their own (site-shell-57) — the title sits on the page bg.
@@ -1796,14 +1796,14 @@ html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
 
 /* --- 1. Token variables (defaults = current live colours) --- */
 html[data-theme="light"]{
-  --drm-accent:#FF2626;--drm-accent2:#FF5252;--drm-bg:#E8E8E8;--drm-ink:#141414;
+  --drm-accent:#FF2626;--drm-accent2:#FF5252;--drm-bg:#F2F2F2;--drm-ink:#141414;
   --drm-badge-bg:rgba(10,10,12,.88);--drm-border:#d5d5d5;--drm-success:#16a34a;
   --drm-danger:#991b1b;--drm-warning:#805500;--drm-info:#2563eb;
   --drm-heart-start:#FF4D8D;--drm-heart-end:#E01135;
   --drm-star-gold:#FFD700;--drm-star-silver:#C0C0C0;--drm-star-bronze:#CD7F32;
 }
 html[data-theme="dark"]{
-  --drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#111216;--drm-ink:#F3F0ED;
+  --drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#0D0D0D;--drm-ink:#F3F0ED;
   --drm-badge-bg:rgba(10,10,14,.78);--drm-border:rgba(235,238,245,.10);--drm-success:#16a34a;
   --drm-danger:#ef8383;--drm-warning:#dfbd8d;--drm-info:#3b82f6;
   --drm-heart-start:#FF4D8D;--drm-heart-end:#E01135;
@@ -2989,9 +2989,12 @@ html[data-theme="light"] body #uiCustomizationBtn{color:#000}
 html[data-theme="light"] body #uiCustomizationBtn .ui-customization-version{border-color:rgba(0,0,0,.22)}
 html[data-theme="light"] body #uiCustomizationBtn:hover{border-left-color:rgba(0,0,0,.48);background:rgba(0,0,0,.04)}
 html[data-theme="light"] body #uiCustomizationBtn:focus-visible{outline-color:rgba(0,0,0,.68)}
-#drmUiCustomizationDialog{position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent;overflow:hidden}
-#drmUiCustomizationDialog::backdrop{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important}
-#drmUiCustomizationDialog iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+#drmUiCustomizationDialog{position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent!important;background-color:transparent!important;background-image:none!important;overflow:hidden;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+#drmUiCustomizationDialog::backdrop{background:transparent!important;background-color:rgba(0,0,0,0)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;opacity:0!important}
+#drmUiCustomizationDialog iframe{display:block;width:100%;height:100%;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;opacity:1!important;filter:none!important}
+html[data-theme="light"] #drmUiCustomizationDialog,
+html[data-theme="light"] #drmUiCustomizationDialog iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
+html[data-theme="light"] #drmUiCustomizationDialog::backdrop{background:transparent!important;background-color:rgba(0,0,0,0)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:0!important}
 @media(max-width:760px){
   #uiCustomizationBtn{height:31px;padding:0 8px 0 7px;gap:5px;margin-left:6px;font-size:10px;border-radius:2px}
   #uiCustomizationBtn svg{width:12px;height:12px}

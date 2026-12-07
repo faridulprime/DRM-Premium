@@ -5,7 +5,7 @@
 :root{
   color-scheme:dark;
   /* Shared shell palette aliases are owned by DUCS. */
-  --drm-page-background:var(--drm-bg,#111216);
+  --drm-page-background:#0D0D0D;
   --paper:var(--drm-page-background);
   --surface:var(--ducs-surface-base);
   --surface-hover:var(--ducs-surface-hover);

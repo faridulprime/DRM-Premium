@@ -52,6 +52,33 @@
       y:Number.isFinite(parseFloat(getComputedStyle(root).getPropertyValue("--window-y")))?parseFloat(getComputedStyle(root).getPropertyValue("--window-y")):0
     };
   }
+  function fitWindowBounds() {
+    const scale = Math.max(0.5, Math.min(1, Number($("windowScale")?.value || defaults.scale) / 100));
+    if (window.matchMedia("(max-width:760px)").matches) {
+      for (const key of ["max-width", "max-height", "min-width", "min-height"]) root.style.removeProperty(key);
+      return;
+    }
+    const maxWidth = Math.max(1, Math.min(1580, (window.innerWidth - 24) / scale));
+    const maxHeight = Math.max(1, Math.min(1800, (window.innerHeight - 24) / scale));
+    root.style.maxWidth = `${maxWidth}px`;
+    root.style.maxHeight = `${maxHeight}px`;
+    root.style.minWidth = `${Math.min(340, maxWidth)}px`;
+    root.style.minHeight = `${Math.min(420, maxHeight)}px`;
+    requestAnimationFrame(() => {
+      const rect = root.getBoundingClientRect();
+      const x = parseFloat(getComputedStyle(root).getPropertyValue("--window-x")) || 0;
+      const y = parseFloat(getComputedStyle(root).getPropertyValue("--window-y")) || 0;
+      const minX = 12 + rect.width / 2 - window.innerWidth / 2;
+      const maxX = window.innerWidth - 12 - rect.width / 2 - window.innerWidth / 2;
+      const minY = 12 + rect.height / 2 - window.innerHeight / 2;
+      const maxY = window.innerHeight - 12 - rect.height / 2 - window.innerHeight / 2;
+      const nextX = Math.min(maxX, Math.max(minX, x));
+      const nextY = Math.min(maxY, Math.max(minY, y));
+      css.setProperty("--window-x", `${nextX}px`);
+      css.setProperty("--window-y", `${nextY}px`);
+      try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(), layoutVersion:3})); } catch (_) {}
+    });
+  }
   function safeConfig(raw) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
     const read = (id,key) => numberInRange(raw[key],defaults[key],$(id));
@@ -94,6 +121,7 @@
     const body = $("typeSampleBody"), heading = $("typeSampleHeading");
     if (body) body.style.fontSize = `${10*c.text/100}px`;
     if (heading) heading.style.fontSize = `${14*c.text*c.heading/10000}px`;
+    fitWindowBounds();
     if (!quiet) changed();
   }
   function captureTypography(element) {
@@ -144,13 +172,13 @@
     if (history.length>30) history.shift();
   }
   function setDock(value) {
-    const rect = root.getBoundingClientRect(), margin = 28;
+    const rect = root.getBoundingClientRect(), margin = 12;
     let x=0,y=0;
     if(value==="left") x=margin+rect.width/2-window.innerWidth/2;
     if(value==="right") x=window.innerWidth/2-rect.width/2-margin;
     if(value==="top") y=margin+rect.height/2-window.innerHeight/2;
     if(value==="bottom") y=window.innerHeight/2-rect.height/2-margin;
-    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);changed("Window position updated · Preview only");
+    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);fitWindowBounds();changed("Window position updated · Preview only");
   }
   function setMoveMode(on) {
     moving=on;root.classList.toggle("move-enabled",on);
@@ -170,6 +198,7 @@
       css.setProperty(key,unit==="scale"?String(value/100):`${value}${unit}`);
       if($(outputId))$(outputId).textContent=`${value}${unit==="scale"?"%":unit}`;
       if(id==="textScale"||id==="headingScale") applyConfig(readConfig(),true);
+      if(id==="windowScale"||id==="windowWidth"||id==="windowHeight") fitWindowBounds();
       changed();
     });
   }
@@ -179,7 +208,7 @@
     element.addEventListener("input",()=>applyConfig(readConfig(),false));
   }
   $("moveMode").addEventListener("click",()=>setMoveMode(!moving));
-  $("centerWindow").addEventListener("click",()=>{snapshot();css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";changed("Window centered · Preview only");});
+  $("centerWindow").addEventListener("click",()=>{snapshot();css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";fitWindowBounds();changed("Window centered · Preview only");});
   $("windowDock").addEventListener("change",event=>{snapshot();setDock(event.target.value);});
   $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
   $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:64,sidebar:236,spacing:30});toast("Balanced layout applied");});
@@ -197,8 +226,8 @@
   header.addEventListener("pointermove",event=>{
     if(!drag)return;
     const rect=root.getBoundingClientRect();
-    const limitX=Math.max(0,window.innerWidth/2-Math.min(rect.width,window.innerWidth)/2-44);
-    const limitY=Math.max(0,window.innerHeight/2-Math.min(rect.height,window.innerHeight)/2-32);
+    const limitX=Math.max(0,window.innerWidth/2-Math.min(rect.width,window.innerWidth)/2-12);
+    const limitY=Math.max(0,window.innerHeight/2-Math.min(rect.height,window.innerHeight)/2-12);
     const x=Math.max(-limitX,Math.min(limitX,drag.baseX+event.clientX-drag.x));
     const y=Math.max(-limitY,Math.min(limitY,drag.baseY+event.clientY-drag.y));
     css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);
@@ -206,6 +235,7 @@
   const stopDrag=()=>{if(drag){drag=null;changed("Window moved · Preview only");}};
   header.addEventListener("pointerup",stopDrag);header.addEventListener("pointercancel",stopDrag);
   window.addEventListener("blur",stopDrag);
+  window.addEventListener("resize",fitWindowBounds);
 
   function getTextTarget(target) {
     if(target==="workspace")return root.querySelector(".workspace-copy strong");

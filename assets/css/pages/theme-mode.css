@@ -1,9 +1,10 @@
 /* DRM Premium site-wide theme modes. Dark remains the default; light is opt-in and persistent. */
 :root[data-theme="light"]{
   color-scheme:light;
-  --drm-page-background:var(--drm-bg,#E8E8E8);
-  --ducs-neutral-0:#E8E8E8;
-  --ducs-neutral-50:#E8E8E8;
+  --drm-page-background:#F2F2F2!important;
+  --drm-bg:#F2F2F2!important;
+  --ducs-neutral-0:#F2F2F2;
+  --ducs-neutral-50:#F2F2F2;
   --ducs-neutral-75:#141414;
   --ducs-neutral-100:#3d3d3d;
   --ducs-neutral-200:#141414;
@@ -16,21 +17,21 @@
   --ducs-neutral-700:#c5c5c5;
   --ducs-neutral-800:#d6d6d6;
   --ducs-neutral-850:#e5e5e5;
-  --ducs-neutral-900:#E8E8E8;
-  --ducs-neutral-925:#E8E8E8;
-  --ducs-neutral-940:#E8E8E8;
+  --ducs-neutral-900:#F2F2F2;
+  --ducs-neutral-925:#F2F2F2;
+  --ducs-neutral-940:#F2F2F2;
   --ducs-neutral-950:#f0f0f0;
   --ducs-neutral-975:#f0f0f0;
   --ducs-bg-canvas:var(--drm-page-background);
-  --ducs-bg-subtle:#E8E8E8;
-  --ducs-surface-base:#E8E8E8;
-  --ducs-surface-raised:#E8E8E8;
+  --ducs-bg-subtle:#F2F2F2;
+  --ducs-surface-base:#F2F2F2;
+  --ducs-surface-raised:#F2F2F2;
   --ducs-surface-sunken:#e5e5e5;
   --ducs-surface-hover:#e5e5e5;
   --ducs-text-primary:#141414;
   --ducs-text-secondary:#141414;
   --ducs-text-muted:#141414;
-  --ducs-text-inverse:#E8E8E8;
+  --ducs-text-inverse:#F2F2F2;
   --ducs-border-subtle:#d5d5d5;
   --ducs-border-default:#bcbcbc;
   --ducs-border-strong:#989898;
@@ -42,7 +43,7 @@
   --ducs-focus-ring:#2563eb;
   --ducs-overlay-scrim:rgba(23,35,49,.42);
   --paper:var(--drm-page-background);
-  --surface:#E8E8E8;
+  --surface:#F2F2F2;
   --surface-hover:#e5e5e5;
   --ink:#141414;
   --muted:#141414;
@@ -251,7 +252,29 @@
   --ducs-profile-upload-border:#999999;
   --ducs-profile-upload-text:#24543a;
 }
-:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --drm-page-background:#0D0D0D!important;
+  --drm-bg:#0D0D0D!important;
+  --ducs-bg-canvas:var(--drm-page-background);
+  --ducs-bg-subtle:#0D0D0D;
+  --ducs-surface-base:#0D0D0D;
+  --ducs-surface-raised:#0D0D0D;
+  --ducs-page-bg:var(--drm-page-background);
+  --ducs-shell-header-bg:var(--drm-page-background);
+  --ducs-shell-category-bg:var(--drm-page-background);
+  --ducs-shell-sidebar-bg:var(--drm-page-background);
+  --ducs-home-page-bg:var(--drm-page-background);
+  --ducs-home-header-bg:var(--drm-page-background);
+  --ducs-home-card-bg:var(--drm-page-background);
+  --ducs-home-hero-bg:var(--drm-page-background);
+  --ducs-live-page-bg:var(--drm-page-background);
+  --ducs-live-surface:var(--drm-page-background);
+  --ducs-upload-page-bg:var(--drm-page-background);
+  --profile-bg:var(--drm-page-background);
+  --paper:var(--drm-page-background);
+  --surface:#0D0D0D;
+}
 html[data-theme="light"],html[data-theme="light"] body{
   background:var(--drm-page-background)!important;
   color:#141414!important;
@@ -269,7 +292,7 @@ html[data-theme="light"] body.profile-page{
   color:#141414!important;
 }
 /* Shared header, category rail, search and navigation surfaces. */
-/* Headers blend with the page in light mode, like dark mode (header bg = page bg #E8E8E8). The direct rule below is the winning .topbar background (it beats the theme.css:36 variable rule on specificity), so the variable change alone would not fix the header. Category rails stay #f5f5f5 here; .category-bar is forced transparent by the site-shell delete rule. */
+/* Headers blend with the page in light mode, like dark mode (header bg = page bg #F2F2F2). The direct rule below is the winning .topbar background (it beats the theme.css:36 variable rule on specificity), so the variable change alone would not fix the header. Category rails stay #f5f5f5 here; .category-bar is forced transparent by the site-shell delete rule. */
 html[data-theme="light"] .topbar,
 html[data-theme="light"] .live-topbar,
 html[data-theme="light"] .profile-topbar{

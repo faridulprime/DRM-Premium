@@ -29,7 +29,7 @@
       button.title = light ? "Switch to dark mode" : "Switch to light mode";
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", mode === "light" ? "#e6edf3" : "#0f0f0f");
+    if (meta) meta.setAttribute("content", mode === "light" ? "#F2F2F2" : "#0D0D0D");
     if (persist) {
       try { localStorage.setItem(KEY, mode); hasUserTheme = true; } catch (_) {}
     }
