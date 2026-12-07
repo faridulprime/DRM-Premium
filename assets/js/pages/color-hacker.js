@@ -1,5 +1,5 @@
-/* Settings — owner-only live theme editor (2026-12-05, Maria's call).
-   Version: ch-08 — Aristotle Taxonomy Sidebar (design 03 from the
+/* Settings + UI Customization — owner-only controls (2026-12-05, Maria's call).
+   Version: ch-09 — Aristotle Taxonomy Sidebar (design 03 from the
    settings-layout-designs gallery, picked by Maria 2026-12-07: "3 number").
    Left sidebar taxonomy (Colour System / Palettes / Modes / Advanced / Presets),
    editor content on the right. All theme logic is unchanged; only the dialog
@@ -12,8 +12,9 @@
      per-mode rules, so switching light/dark just works.
    - When the owner is logged in AND edit mode is on (pen clicked — body gets
      .section-editing on the homepage, .dulm-editing on /movies), a "Settings"
-     button appears in the header right after the search form. Clicking it opens
-     the macOS-style window; window.DRMAnim is used for its open/close animation
+     button appears in the header right after the search form. The separate
+     "UI Customization" launcher appears for the authenticated Owner without
+     requiring edit mode. window.DRMAnim is used for window animations
      when available.
    - Picking a colour repaints the LIVE page instantly (preview). Nothing is saved
      until Save changes (POST /api/theme). Cancel / red close / backdrop / Escape
@@ -202,9 +203,8 @@
   /* ---------- "Settings" header button (owner + edit mode only) ---------- */
   let chBtn = null;
   function isOwner(){
-    if(window.DUFSOwner === true) return true;
-    const pen = $("#visualEditorToggle");
-    return !!pen && pen.dataset.owner === "true";
+    /* app.js derives this flag only from the authoritative /api/auth/me response. */
+    return window.DUFSOwner === true;
   }
   function isEditMode(){
     if(document.body.classList.contains("section-editing")) return true; /* homepage (app.js) */
@@ -215,7 +215,55 @@
   function headerSearchForm(){
     return document.querySelector("header.topbar form.global-search");
   }
+
+  /* ---------- Owner-only UI Customization v1.2 launcher ---------- */
+  let uiCustomizationBtn = null;
+  let uiCustomizationDialog = null;
+  function openUiCustomization(){
+    if(!isOwner()) return;
+    if(!uiCustomizationDialog){
+      uiCustomizationDialog = document.createElement("dialog");
+      uiCustomizationDialog.id = "drmUiCustomizationDialog";
+      uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v1.2");
+      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v1.2" src="/ui-customization/" loading="eager"></iframe>';
+      document.body.appendChild(uiCustomizationDialog);
+    }
+    if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
+  }
+  window.addEventListener("message", event => {
+    if(event.origin !== window.location.origin || !uiCustomizationDialog) return;
+    const frame = uiCustomizationDialog.querySelector("iframe");
+    if(event.source !== frame?.contentWindow) return;
+    if(event.data && event.data.type === "drm-ui-customization-close" && uiCustomizationDialog.open){
+      uiCustomizationDialog.close();
+    }
+  });
+  function syncUiCustomizationButton(){
+    if(!isOwner()){
+      if(uiCustomizationBtn) uiCustomizationBtn.hidden = true;
+      if(uiCustomizationDialog && uiCustomizationDialog.open) uiCustomizationDialog.close();
+      return;
+    }
+    if(!uiCustomizationBtn){
+      uiCustomizationBtn = document.createElement("button");
+      uiCustomizationBtn.type = "button";
+      uiCustomizationBtn.id = "uiCustomizationBtn";
+      uiCustomizationBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 1.2");
+      uiCustomizationBtn.setAttribute("aria-haspopup", "dialog");
+      uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>UI Customization</span><span class="ui-customization-version">v1.2</span>';
+      uiCustomizationBtn.addEventListener("click", openUiCustomization);
+    }
+    const player = $("#drmAudioPlayer");
+    const anchor = player || headerSearchForm();
+    if(!anchor) return; /* Header is still rendering; auth/DOM observers retry. */
+    if(!uiCustomizationBtn.isConnected || (player && uiCustomizationBtn.previousElementSibling !== player)){
+      anchor.insertAdjacentElement("afterend", uiCustomizationBtn);
+    }
+    uiCustomizationBtn.hidden = false;
+  }
+
   function syncButton(){
+    syncUiCustomizationButton();
     const show = isOwner() && isEditMode();
     if(show){
       if(!chBtn){
