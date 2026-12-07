@@ -115,12 +115,12 @@ def main() -> int:
     source_files = {
         "assets/sizing/tokens.css": tokens,
         "assets/sizing/touch-targets.css": read("assets/sizing/touch-targets.css"),
-        "theme.css": read("theme.css"),
-        "styles.css": read("styles.css"),
-        "live-users.css": read("live-users.css"),
-        "profile.css": read("profile.css"),
-        "admin.css": read("admin.css"),
-        "DRM-Studio.css": read("DRM-Studio.css"),
+        "theme.css": read("assets/css/pages/theme.css"),
+        "styles.css": read("assets/css/pages/styles.css"),
+        "live-users.css": read("assets/css/pages/live-users.css"),
+        "profile.css": read("assets/css/pages/profile.css"),
+        "admin.css": read("assets/css/pages/admin.css"),
+        "DRM-Studio.css": read("assets/css/pages/DRM-Studio.css"),
     }
     consumers = {
         "--duss-icon-size-nav-menu": "theme.css",
