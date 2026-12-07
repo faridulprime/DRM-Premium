@@ -227,6 +227,7 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v1.2");
       uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v1.2" src="/ui-customization/" loading="eager"></iframe>';
       document.body.appendChild(uiCustomizationDialog);
+      uiCustomizationDialog.addEventListener("close", () => window.DRMRestoreUIPreferences?.());
     }
     if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
   }
@@ -234,6 +235,9 @@
     if(event.origin !== window.location.origin || !uiCustomizationDialog) return;
     const frame = uiCustomizationDialog.querySelector("iframe");
     if(event.source !== frame?.contentWindow) return;
+    if(event.data?.type === "drm-ui-customization-preview" && event.data.preferences) window.DRMApplyUIPreferences?.(event.data.preferences, {preview:true});
+    if(event.data?.type === "drm-ui-customization-commit" && event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
+    if(event.data?.type === "drm-ui-customization-revert") window.DRMRestoreUIPreferences?.();
     if(event.data && event.data.type === "drm-ui-customization-close" && uiCustomizationDialog.open){
       uiCustomizationDialog.close();
     }

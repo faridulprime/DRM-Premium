@@ -5,9 +5,11 @@
   const root = document.documentElement;
   const valid = value => value === "light" || value === "dark";
   let initial = "dark";
+  let hasUserTheme = false;
+  let previewOriginalTheme = null;
   try {
     const stored = localStorage.getItem(KEY);
-    if (valid(stored)) initial = stored;
+    if (valid(stored)) { initial = stored; hasUserTheme = true; }
   } catch (_) {}
   root.dataset.theme = initial;
   root.style.colorScheme = initial;
@@ -29,10 +31,19 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", mode === "light" ? "#e6edf3" : "#0f0f0f");
     if (persist) {
-      try { localStorage.setItem(KEY, mode); } catch (_) {}
+      try { localStorage.setItem(KEY, mode); hasUserTheme = true; } catch (_) {}
     }
     window.dispatchEvent(new CustomEvent("drm:themechange", { detail: { theme: mode } }));
   }
+  window.DRMSetTheme = setTheme;
+  window.DRMApplySiteTheme = mode => { if (!hasUserTheme && valid(mode)) setTheme(mode, false); };
+  window.DRMPreviewTheme = mode => { if (valid(mode)) { if (previewOriginalTheme === null) previewOriginalTheme = root.dataset.theme || initial; setTheme(mode, false); } };
+  window.DRMEndThemePreview = commit => {
+    if (previewOriginalTheme === null) return;
+    const original = previewOriginalTheme; previewOriginalTheme = null;
+    if (!commit) setTheme(original, false);
+    else if (hasUserTheme) { try { const stored = localStorage.getItem(KEY); if (valid(stored)) setTheme(stored, false); } catch (_) {} }
+  };
 
   const tabRippleSelector = ".category-tabs>.category-chip,.dufn-tabs .dufn-tab,.dufn-folder,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button";
   function createTabRipple(tab, event) {
@@ -121,6 +132,6 @@
     mount();
   }
   window.addEventListener("storage", event => {
-    if (event.key === KEY && valid(event.newValue)) setTheme(event.newValue, false);
+    if (event.key === KEY) { hasUserTheme = valid(event.newValue); if (hasUserTheme) setTheme(event.newValue, false); }
   });
 })();

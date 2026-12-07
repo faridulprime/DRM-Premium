@@ -151,3 +151,11 @@
 /* v1.2 same-origin embedded owner window */
 html,body.embedded-mode{background:transparent!important;overflow:hidden!important}
 .embedded-mode .site-backdrop,.embedded-mode .scrim{display:none!important}
+/* Live site-preference colour controls. */
+.settings-window .color-control{cursor:pointer}.settings-window .color-control input[type="color"]{width:28px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer}.settings-window .color-control input[type="color"]::-webkit-color-swatch-wrapper{padding:0}.settings-window .color-control input[type="color"]::-webkit-color-swatch{border:1px solid #ffffff55;border-radius:5px}.settings-window .color-control output{min-width:60px;font:10px/1.2 ui-monospace,monospace;color:#ddd}
+
+/* Keep settings panels naturally scrollable without showing scrollbar chrome. */
+.settings-window .page-scroll,
+.settings-window .settings-nav { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+.settings-window .page-scroll::-webkit-scrollbar,
+.settings-window .settings-nav::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }

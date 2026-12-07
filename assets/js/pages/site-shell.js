@@ -6,6 +6,80 @@
   const header = () => q("header");
   const menuIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg>';
 
+  const UI_DEFAULTS = {theme:"dark",accentColor:"#ff1717",density:"comfortable",sidebarTransparent:false,sidebarFeature:"hidden",siteName:"DRM– Premium. </>",logoPresentation:"full",brandAccent:"#ff1717",headerStyle:"fixed",showCategoryTabs:true,stickyNavigation:true,menuAlignment:"center",libraryView:"poster-grid",showReleaseYear:true,showQualityBadges:true,defaultSorting:"recent",posterShape:"rounded",hoverAnimation:true,showRatingBadge:true,cardInformation:"full",playerTheme:"cinematic",autohideControls:true,showTimeline:true,controlSize:"default",fontFamily:"system",textScale:"default",headingWeight:"semibold"};
+  const UI_ENUMS = {theme:["system","dark","light"],density:["comfortable","compact","spacious"],sidebarFeature:["recent-movies","quick-access","recently-viewed","hidden"],logoPresentation:["full","compact","plain"],headerStyle:["floating","fixed","minimal"],menuAlignment:["left","center","right"],libraryView:["poster-grid","wide-cards","list"],defaultSorting:["recent","release-year","title-asc","rating-desc"],posterShape:["square","rounded","pill"],cardInformation:["full","title-year","title-only"],playerTheme:["cinematic","minimal","high-contrast"],controlSize:["small","default","large"],fontFamily:["inter","system","roboto","manrope"],textScale:["small","default","large"],headingWeight:["semibold","medium","bold"]};
+  let committedUIPreferences = {...UI_DEFAULTS};
+  let playerHideTimer = 0;
+  function cleanUIPreferences(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) return {...UI_DEFAULTS};
+    const clean = {...UI_DEFAULTS};
+    for (const [key, values] of Object.entries(UI_ENUMS)) if (values.includes(input[key])) clean[key] = input[key];
+    for (const key of ["sidebarTransparent","showCategoryTabs","stickyNavigation","showReleaseYear","showQualityBadges","hoverAnimation","showRatingBadge","autohideControls","showTimeline"]) if (typeof input[key] === "boolean") clean[key] = input[key];
+    for (const key of ["accentColor","brandAccent"]) if (typeof input[key] === "string" && /^#[0-9a-f]{6}$/i.test(input[key])) clean[key] = input[key];
+    if (typeof input.siteName === "string" && input.siteName.trim() && input.siteName.length <= 80) clean.siteName = input.siteName.trim();
+    return clean;
+  }
+  function drawSidebarFeature(prefs) {
+    const host = q("[data-ui-sidebar-feature]");
+    if (!host) return;
+    const feature = prefs.sidebarFeature;
+    host.hidden = feature === "hidden";
+    if (host.hidden) return;
+    if (feature === "quick-access") {
+      host.innerHTML = '<div class="sidebar-heading">Quick access</div><a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a><a class="side-link" href="/movies"><span class="side-icon">▣</span><span>Movies</span></a><a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>';
+      return;
+    }
+    let recent = [];
+    try { recent = JSON.parse(localStorage.getItem("drm-ui-recent-movies") || "[]"); } catch (_) {}
+    recent = Array.isArray(recent) ? recent.filter(item => item && typeof item.id === "string" && typeof item.title === "string").slice(0, 5) : [];
+    const title = feature === "recently-viewed" ? "Recently viewed" : "Recent movies";
+    host.innerHTML = '<div class="sidebar-heading">'+title+'</div>' + (recent.length ? recent.map(item => '<button type="button" class="side-link ui-recent-link" data-recent-id="'+encodeURIComponent(item.id).replace(/'/g,"%27")+'"><span class="side-icon">▶</span><span>'+item.title.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))+'</span></button>').join("") : '<span class="ui-sidebar-empty">Movies you open will appear here</span>');
+    host.querySelectorAll("[data-recent-id]").forEach(button => button.addEventListener("click", () => {
+      let id = ""; try { id = decodeURIComponent(button.dataset.recentId); } catch (_) {}
+      const card = [...document.querySelectorAll(".video-card[data-id]")].find(node => node.dataset.id === id);
+      card?.scrollIntoView({behavior:"smooth",block:"center"}); card?.click();
+    }));
+  }
+  function applyUIPreferences(input, {preview=false}={}) {
+    const prefs = cleanUIPreferences(input);
+    if (!preview) committedUIPreferences = prefs;
+    window.DRMSiteUIPreferences = prefs;
+    const root = document.documentElement;
+    root.dataset.uiDensity = prefs.density; root.dataset.uiHeader = prefs.headerStyle; root.dataset.uiLibrary = prefs.libraryView; root.dataset.uiPosterShape = prefs.posterShape;
+    root.dataset.uiLibraryPage = String(location.pathname.replace(/\/+$/, "") === "/movies");
+    root.dataset.uiCardInfo = prefs.cardInformation; root.dataset.uiTextScale = prefs.textScale; root.dataset.uiFont = prefs.fontFamily; root.dataset.uiHeadingWeight = prefs.headingWeight;
+    root.dataset.uiSticky = String(prefs.stickyNavigation); root.dataset.uiSidebarTransparent = String(prefs.sidebarTransparent); root.dataset.uiPrefsHover = String(prefs.hoverAnimation);
+    root.style.setProperty("--drm-ui-accent", prefs.accentColor); root.style.setProperty("--drm-ui-brand-accent", prefs.brandAccent);
+    document.body?.setAttribute("data-ui-logo", prefs.logoPresentation);
+    const theme = prefs.theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : prefs.theme;
+    if (preview) { if (window.DRMPreviewTheme) window.DRMPreviewTheme(theme); else window.DRMSetTheme?.(theme, false); } else window.DRMApplySiteTheme?.(theme);
+    const categoryBar = q(".category-bar"); if (categoryBar) categoryBar.hidden = !prefs.showCategoryTabs;
+    const categories = q("#categoryTabs"); if (categories) categories.style.justifyContent = prefs.menuAlignment === "left" ? "flex-start" : prefs.menuAlignment === "right" ? "flex-end" : "center";
+    const brand = q("#brandName") || q("header a.brand .brand-word,header a.profile-brand .brand-word");
+    if (brand) {
+      const first = q(".brand-word-main", brand), second = q(".brand-word-accent", brand);
+      const split = prefs.siteName.trim().split(/\s+/); if (first) first.textContent = prefs.logoPresentation === "plain" ? prefs.siteName : split.shift() || prefs.siteName; if (second) second.textContent = split.join(" ");
+    }
+    let favicon = q("#drmPreferenceFavicon"); if (!favicon) { favicon = document.createElement("link"); favicon.id = "drmPreferenceFavicon"; favicon.rel = "icon"; document.head.append(favicon); }
+    const letter = prefs.siteName.match(/[a-z0-9]/i)?.[0]?.toUpperCase() || "D";
+    favicon.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="'+prefs.brandAccent+'"/><text x="32" y="44" text-anchor="middle" font-size="40" font-family="Arial" font-weight="700" fill="white">'+letter+'</text></svg>');
+    const player = q("#drmAudioPlayer");
+    if (player) { player.dataset.uiTheme = prefs.playerTheme; player.dataset.uiSize = prefs.controlSize; player.dataset.uiAutohide = String(prefs.autohideControls); player.dataset.uiTimeline = String(prefs.showTimeline); }
+    drawSidebarFeature(prefs);
+    if (prefs.autohideControls && player) {
+      const audio = q("#drmAudio");
+      const reveal = () => { player.classList.remove("ui-controls-idle"); clearTimeout(playerHideTimer); if (audio && !audio.paused) playerHideTimer = window.setTimeout(() => player.classList.add("ui-controls-idle"), 2200); };
+      if (!player.dataset.uiHideBound) { player.dataset.uiHideBound = "true"; ["pointermove","pointerdown","focusin"].forEach(type => player.addEventListener(type, reveal)); player.addEventListener("focusout", reveal); audio?.addEventListener("play", reveal); audio?.addEventListener("pause", () => { clearTimeout(playerHideTimer); player.classList.remove("ui-controls-idle"); }); }
+      reveal();
+    } else { clearTimeout(playerHideTimer); player?.classList.remove("ui-controls-idle"); }
+    window.dispatchEvent(new CustomEvent("drm:uipreferenceschange", {detail:{preferences:prefs,preview}}));
+  }
+  window.DRMApplyUIPreferences = applyUIPreferences;
+  window.DRMCommitUIPreferences = prefs => { applyUIPreferences(prefs, {preview:false}); window.DRMEndThemePreview?.(true); };
+  window.DRMRestoreUIPreferences = () => { applyUIPreferences(committedUIPreferences, {preview:false}); window.DRMEndThemePreview?.(false); };
+  window.DRMSiteUIPreferences = {...UI_DEFAULTS};
+  fetch("/api/site-ui-preferences", {credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}}).then(response => response.ok ? response.json() : null).then(data => { if (data?.preferences) applyUIPreferences(data.preferences); }).catch(() => {});
+
   /* ================= Shared Patel open/close motion (2026-12-04) ================= */
   /* One motion language for every menu/drawer/dialog on the site, copied from the
      /signup "Patel window" (signup.js openSignup/closeSignup): open = 700ms expo-out
@@ -104,7 +178,7 @@
         <div class="sidebar-heading">You</div>
         <a class="side-link" href="/admin"><span class="side-icon">◉</span><span>Admin dashboard</span></a>
         <a class="side-link" href="/#about"><span class="side-icon">ⓘ</span><span>About</span></a>
-      </div>`;
+      </div><div class="sidebar-section site-ui-sidebar-feature" data-ui-sidebar-feature hidden></div>`;
     document.body.append(backdrop, sidebar);
 
     let closeTimer = null;
@@ -125,6 +199,16 @@
     trigger.addEventListener("click", () => setOpen(!document.body.classList.contains("site-shell-menu-open")));
     backdrop.addEventListener("click", () => setOpen(false));
     sidebar.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setOpen(false)));
+    drawSidebarFeature(window.DRMSiteUIPreferences || UI_DEFAULTS);
+    document.addEventListener("click", event => {
+      const card = event.target instanceof Element ? event.target.closest(".video-card[data-id]") : null;
+      if (!card) return;
+      const item = {id:card.dataset.id,title:q(".card-copy h4",card)?.textContent?.slice(0,160)||"Movie"};
+      let recent=[]; try { recent=JSON.parse(localStorage.getItem("drm-ui-recent-movies")||"[]"); } catch (_) {}
+      recent=[item,...(Array.isArray(recent)?recent.filter(entry=>entry?.id!==item.id):[])].slice(0,5);
+      try { localStorage.setItem("drm-ui-recent-movies",JSON.stringify(recent)); } catch (_) {}
+      drawSidebarFeature(window.DRMSiteUIPreferences||UI_DEFAULTS);
+    }, true);
     document.addEventListener("keydown", event => { if (event.key === "Escape") setOpen(false); });
   }
 

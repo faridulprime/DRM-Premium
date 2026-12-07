@@ -2997,3 +2997,59 @@ html[data-theme="light"] body #uiCustomizationBtn:focus-visible{outline-color:rg
   #uiCustomizationBtn svg{width:12px;height:12px}
   #uiCustomizationBtn .ui-customization-version{font-size:7px;padding:2px 4px}
 }
+
+/* Owner UI Customization preferences (2026-12-07). Values are set only from the
+   strict public whitelist; defaults preserve the existing site presentation. */
+html body .brand-word-accent{color:var(--drm-ui-brand-accent,#ff1717)!important}
+html body[data-ui-logo="compact"] #brandName .brand-word-accent,html body[data-ui-logo="plain"] #brandName .brand-word-accent{display:none!important}
+html body[data-ui-logo="plain"] #brandName .brand-word-main{color:var(--drm-ui-brand-accent,#ff1717)!important}
+html body .category-chip.active,html body .global-search-submit{--ui-accent:var(--drm-ui-accent,#ff1717)}
+html body .category-chip.active{border-color:var(--drm-ui-accent,#ff1717)!important}
+html body .global-search-submit{color:var(--drm-ui-accent,#ff1717)!important}
+html[data-ui-density="compact"] body .video-row{margin-block:12px}
+html[data-ui-density="compact"] body .video-row .cards{gap:10px}
+html[data-ui-density="spacious"] body .video-row{margin-block:30px}
+html[data-ui-density="spacious"] body .video-row .cards{gap:24px}
+html[data-ui-sticky="true"] body .category-bar{position:sticky!important;top:0!important;z-index:30!important}
+html[data-ui-sticky="false"] body .category-bar{position:relative!important;top:auto!important}
+html[data-ui-header="fixed"] body>header.topbar{position:sticky!important;top:0!important;z-index:70!important}
+html[data-ui-header="floating"] body>header.topbar{margin:10px 16px!important;width:calc(100% - 32px)!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.16)!important}
+html[data-ui-header="minimal"] body>header.topbar{box-shadow:none!important;border-color:transparent!important;background:transparent!important}
+html[data-ui-sidebar-transparent="true"] body :is(.yt-sidebar,.site-shell-sidebar){background:color-mix(in srgb,var(--paper,#101116) 70%,transparent)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html body .site-ui-sidebar-feature .ui-recent-link{width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
+html body .site-ui-sidebar-feature .ui-recent-link span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .ui-sidebar-empty{display:block;padding:8px 12px;color:var(--muted,#999);font-size:12px}
+html[data-ui-font="system"] body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-ui-font="inter"] body{font-family:Inter,system-ui,sans-serif}
+html[data-ui-font="roboto"] body{font-family:Roboto,Arial,sans-serif}
+html[data-ui-font="manrope"] body{font-family:Manrope,system-ui,sans-serif}
+html[data-ui-text-scale="small"] body{font-size:14px}
+html[data-ui-text-scale="default"] body{font-size:16px}
+html[data-ui-text-scale="large"] body{font-size:18px}
+html[data-ui-heading-weight="medium"] body :is(h1,h2,h3,h4,.brand-word){font-weight:600!important}
+html[data-ui-heading-weight="semibold"] body :is(h1,h2,h3,h4,.brand-word){font-weight:650!important}
+html[data-ui-heading-weight="bold"] body :is(h1,h2,h3,h4,.brand-word){font-weight:800!important}
+html[data-ui-poster-shape="square"] body .video-card .card-media{border-radius:0!important}
+html[data-ui-poster-shape="rounded"] body .video-card .card-media{border-radius:12px!important}
+html[data-ui-poster-shape="pill"] body .video-card .card-media{border-radius:24px!important}
+html[data-ui-prefs-hover="false"] body .video-card:hover{transform:none!important;box-shadow:none!important}
+html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .video-card{display:grid!important;grid-template-columns:minmax(180px,34%) 1fr;align-items:center;gap:16px}
+html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .video-card .card-copy{padding:12px!important}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .cards{grid-template-columns:1fr!important}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card{display:grid!important;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card .card-media{aspect-ratio:16/9!important}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card .card-copy{padding:8px!important}
+@media(max-width:700px){html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .cards{grid-template-columns:1fr!important}html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .video-card{grid-template-columns:42% 1fr}html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card{grid-template-columns:96px 1fr}}
+html body #drmAudioPlayer[data-ui-theme="minimal"]{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html body #drmAudioPlayer[data-ui-theme="cinematic"]{background:#101116!important;color:#f4f4f5!important}
+html body #drmAudioPlayer[data-ui-theme="high-contrast"]{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+html body #drmAudioPlayer[data-ui-size="small"] .dap-play{transform:scale(.84)}
+html body #drmAudioPlayer[data-ui-size="large"] .dap-play{transform:scale(1.16)}
+html body #drmAudioPlayer[data-ui-timeline="false"] .dap-timeline{display:none!important}
+html body #drmAudioPlayer.ui-controls-idle :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important}
+html body #drmAudioPlayer.ui-controls-idle:hover :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume),html body #drmAudioPlayer.ui-controls-idle:focus-within :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:1!important;pointer-events:auto!important}
+html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:30px!important;height:30px!important}
+html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:44px!important;height:44px!important}
+html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
+html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}

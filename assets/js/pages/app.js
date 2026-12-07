@@ -387,15 +387,18 @@ function initSectionEditor(){
 
 /* ================= SECTION: Cards ================= */
 function videoCardHTML(v){
+ const prefs=window.DRMSiteUIPreferences||{},info=prefs.cardInformation||"full";
  const tags=[];
- if(v.quality)tags.push(`<span class="card-tag tag-quality">${esc(v.quality)}</span>`);
- if(v.rating)tags.push(`<span class="card-tag tag-rating">★ ${esc(String(v.rating))}</span>`);
+ if(v.quality&&prefs.showQualityBadges!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-quality">${esc(v.quality)}</span>`);
+ if(v.rating&&prefs.showRatingBadge!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-rating">★ ${esc(String(v.rating))}</span>`);
  const subs=[];
- if(v.language)subs.push(esc(v.language));
- if(v.subtitles)subs.push(esc(v.subtitles));
+ if(info==="full"&&v.language)subs.push(esc(v.language));
+ if(info==="full"&&v.subtitles)subs.push(esc(v.subtitles));
  if(subs.length)tags.push(`<span class="card-tag tag-lang">${subs.join(" · ")}</span>`);
- if(v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
- return `<article class="video-card" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":""}</h4><p>${esc(v.description||"ভিডিও দেখুন")}</p></div></article>`;
+ if(info==="full"&&v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
+ const year=prefs.showReleaseYear!==false&&info!=="title-only"&&v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":"";
+ const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
+ return `<article class="video-card" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${year}</h4>${description}</div></article>`;
 }
 /* Cards follow their poster's own aspect ratio: portrait posters make tall narrow cards, landscape posters make wide flat cards. --card-ar is set from the image's real dimensions once it loads (16/9 is the fallback before load); the CSS max-height caps the card so it never grows past the main size. */
 function fitCardMedia(img){
@@ -496,7 +499,11 @@ function render(append=false){
  }
  renderCategoryTabs();
  const activeCategory=$("#categoryFilter").value;
- const filteredAll=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
+ let filteredAll=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
+ if(location.pathname.replace(/\/+$/,"")==="/movies"){
+  const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
+  filteredAll=filteredAll.slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ }
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
  const featured=videos.find(v=>Number(v.featured))||videos[0];
@@ -544,6 +551,7 @@ function render(append=false){
  const more=$("#loadMoreVideos");if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
  fitAllCardMedia();
 }
+window.addEventListener("drm:uipreferenceschange",()=>{if(videos.length&&$("#videoRows")){renderLimit=RENDER_BATCH;render();}});
 
 /* ================= SECTION: Admin dashboard + analytics ================= */
 async function sendTabView(tab){try{await fetch("/api/analytics/event",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({tab})});}catch{}}
