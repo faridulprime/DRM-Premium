@@ -1839,7 +1839,7 @@ def inspect_resize_transition(browser, base_url, name, config):
 
 def inspect_live_overlay_lifecycle_source():
     """Guard shared overlay state against timer races and nested-dialog unlocks."""
-    source = Path("live-users.js").read_text(encoding="utf-8")
+    source = Path("assets/js/pages/live-users.js").read_text(encoding="utf-8")
     required = {
         "centralized backdrop and scroll-lock ownership": "function syncOverlayLifecycle()",
         "drawer close animation keeps overlay active": "overlayState.drawerClosing=true;syncOverlayLifecycle()",

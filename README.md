@@ -4,7 +4,9 @@ Static Cloudflare Pages site with a D1-backed content API and a protected manage
 
 ## Development branch
 
-All current work is on `feature/full-admin-panel`. Production `main` has not been changed by this work. Review and test the branch preview before merging.
+The repository-structure cleanup is staged on `chore/repository-structure`; production `main` remains unchanged. Review the branch preview and automated checks before merging.
+
+See [`docs/REPOSITORY-STRUCTURE.md`](docs/REPOSITORY-STRUCTURE.md) for the file layout and asset conventions.
 
 ## Current management features
 
