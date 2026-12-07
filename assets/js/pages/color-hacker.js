@@ -216,7 +216,7 @@
     return document.querySelector("header.topbar form.global-search");
   }
 
-  /* ---------- Owner-only UI Customization v1.2 launcher ---------- */
+  /* ---------- Owner-only UI Customization v2.0 launcher ---------- */
   let uiCustomizationBtn = null;
   let uiCustomizationDialog = null;
   function openUiCustomization(){
@@ -224,8 +224,8 @@
     if(!uiCustomizationDialog){
       uiCustomizationDialog = document.createElement("dialog");
       uiCustomizationDialog.id = "drmUiCustomizationDialog";
-      uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v1.2");
-      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v1.2" src="/ui-customization/" loading="eager"></iframe>';
+      uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
+      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v2.0" src="/ui-customization/?v=ui-controls-100-2" loading="eager"></iframe>';
       document.body.appendChild(uiCustomizationDialog);
       uiCustomizationDialog.addEventListener("close", () => window.DRMRestoreUIPreferences?.());
     }
@@ -252,9 +252,9 @@
       uiCustomizationBtn = document.createElement("button");
       uiCustomizationBtn.type = "button";
       uiCustomizationBtn.id = "uiCustomizationBtn";
-      uiCustomizationBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 1.2");
+      uiCustomizationBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 2.0");
       uiCustomizationBtn.setAttribute("aria-haspopup", "dialog");
-      uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>UI Customization</span><span class="ui-customization-version">v1.2</span>';
+      uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>UI Customization</span><span class="ui-customization-version">v2.0</span>';
       uiCustomizationBtn.addEventListener("click", openUiCustomization);
     }
     const player = $("#drmAudioPlayer");

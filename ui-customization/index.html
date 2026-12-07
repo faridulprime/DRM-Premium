@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111112">
-  <title>DRM Premium — UI Customization v1.2</title>
-  <link rel="stylesheet" href="styles.css?v=ui-prefs-2">
+  <title>DRM Premium — Cinematic Control Room</title>
+  <link rel="stylesheet" href="styles.css?v=ui-controls-100-2">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
@@ -44,25 +44,26 @@
         <div class="nav-group-label">CUSTOMIZATION</div>
         <button class="setting-link" data-section="studio"><span class="nav-icon">✣</span>Design Studio <span class="nav-badge">NEW</span></button>
         <button class="setting-link" data-section="advanced"><span class="nav-icon">⚙</span>Advanced</button>
+        <button class="setting-link" data-section="controls"><span class="nav-icon">✦</span>100 site controls <span class="nav-badge">100</span></button>
       </nav>
-      <div class="sidebar-bottom"><span class="status-dot"></span><span>Owner mode enabled</span><span class="version">v1.2 UI</span></div>
+	      <div class="sidebar-bottom"><span class="status-dot"></span><span>Owner mode enabled</span><span class="version">v2.0 UI</span></div>
     </aside>
 
     <section class="main-panel">
       <header class="main-header">
         <div class="breadcrumb"><span>Settings</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Appearance</strong></div>
-        <div class="header-right"><span class="preview-status"><i></i> LIVE PREVIEW</span><button class="studio-shortcut" id="studioShortcut" title="Open Design Studio">✣ Customize</button><button class="icon-action" title="Help">?</button><button class="close-button" id="closeSettings" aria-label="Close settings">×</button></div>
+        <div class="header-right"><span class="preview-status"><i></i> LIVE PREVIEW</span><button class="window-theme-toggle" id="windowThemeToggle" type="button" aria-label="Switch this window theme"><span aria-hidden="true">◐</span><span class="window-theme-label">Dark</span></button><button class="studio-shortcut" id="studioShortcut" title="Open Design Studio">✣ Studio</button><button class="close-button" id="closeSettings" aria-label="Close settings">×</button></div>
       </header>
 
       <div class="page-scroll" id="pageScroll">
         <section class="settings-page active" data-page="appearance">
-          <div class="page-heading"><div><div class="overline">PERSONALIZE YOUR EXPERIENCE</div><h1>Appearance settings</h1><p>Change how DRM Premium looks and feels across your website.</p></div><span class="page-chip">01 <b>/</b> 09</span></div>
+	          <div class="page-heading"><div><div class="overline">PERSONALIZE YOUR EXPERIENCE</div><h1>Appearance settings</h1><p>Change how DRM Premium looks and feels across your website.</p></div><span class="page-chip">01 <b>/</b> 11</span></div>
           <div class="setting-row theme-row">
-            <div class="setting-description"><h2>Interface theme</h2><p>Select or customize your UI theme.</p></div>
+            <div class="setting-description"><h2>Customizer window theme</h2><p>Only this settings window changes; the public website keeps its separate theme switch.</p></div>
             <div class="theme-options">
-              <button class="theme-card" data-theme="system"><div class="theme-thumb system-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>System preference <em>✓</em></span></button>
-              <button class="theme-card selected" data-theme="dark"><div class="theme-thumb dark-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>Dark</span></button>
-              <button class="theme-card" data-theme="light"><div class="theme-thumb light-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>Light</span></button>
+              <button class="theme-card window-theme-card" data-window-theme="system"><div class="theme-thumb system-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>System <em>✓</em></span></button>
+              <button class="theme-card window-theme-card selected" data-window-theme="dark"><div class="theme-thumb dark-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>Dark</span></button>
+              <button class="theme-card window-theme-card" data-window-theme="light"><div class="theme-thumb light-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>Light</span></button>
             </div>
           </div>
           <div class="setting-row">
@@ -101,6 +102,13 @@
 
         <section class="settings-page" data-page="typography"><div class="page-heading"><div><div class="overline">READABILITY & CHARACTER</div><h1>Typography</h1><p>Set type styles and text hierarchy across the website.</p></div></div><div class="form-card"><div class="form-line"><div><h2>Font family</h2><p>Primary interface typeface.</p></div><select class="select-control" data-pref="fontFamily"><option value="inter">Inter</option><option value="system" selected>System UI</option><option value="roboto">Roboto</option><option value="manrope">Manrope</option></select></div><div class="form-line"><div><h2>Text scale</h2><p>Overall size of interface text.</p></div><div class="choice-pills" data-pref="textScale"><button data-value="small">Small</button><button class="chosen" data-value="default">Default</button><button data-value="large">Large</button></div></div><div class="form-line"><div><h2>Heading weight</h2><p>Visual weight of page headings.</p></div><select class="select-control" data-pref="headingWeight"><option value="semibold" selected>Semibold</option><option value="medium">Medium</option><option value="bold">Bold</option></select></div><div class="type-sample"><span>Aa</span><div><strong>Typography preview</strong><p>Clear text hierarchy for a premium viewing experience.</p></div></div></div></section>
 
+        <section class="settings-page controls-page" data-page="controls">
+          <div class="page-heading"><div><div class="overline">CINEMATIC CONTROL ROOM · 100 NEW OPTIONS</div><h1>Sitewide control library</h1><p>Every control is allowlisted, previewable, saveable, and applied to public pages. Reset a value to inherit the existing site design.</p></div><span class="page-chip">100 <b>NEW</b></span></div>
+          <div class="controls-intro"><span class="controls-orb" aria-hidden="true">✦</span><div><strong>One coherent visual system</strong><p>Color grading · layout geometry · readable typography · browsing surfaces · motion & accessibility</p></div><span class="controls-count"><b>100</b><small>live controls</small></span></div>
+          <div id="featureControlGroups" class="feature-control-groups" aria-live="polite"></div>
+          <p id="featureSearchEmpty" class="feature-empty" hidden>No matching controls. Try another search term.</p>
+        </section>
+
         <section class="settings-page studio-page" data-page="studio">
           <div class="page-heading"><div><div class="overline">OWNER VISUAL WORKSPACE</div><h1>Design Studio</h1><p>Resize, reposition and customize this owner settings window. These controls affect this browser only; website preferences are saved with Save changes.</p></div><span class="page-chip studio-chip">INTERACTIVE EDITOR</span></div>
           <div class="studio-callout"><span class="studio-callout-icon">✣</span><div><strong>Live interface editor</strong><p>Adjust the window, tune the three-column layout, edit labels and create your own preview components — without leaving this window.</p></div><span class="live-pill"><i></i> LIVE</span></div>
@@ -108,7 +116,7 @@
             <article class="studio-card studio-wide">
               <div class="studio-card-head"><div><span class="studio-kicker">01 / WINDOW</span><h2>Window size & position</h2><p>Control the overall settings window and move it around your screen.</p></div><span class="studio-icon">▣</span></div>
               <div class="studio-control-grid">
-                <label class="studio-control"><span>Window scale <output id="scaleOutput">74%</output></span><input id="windowScale" type="range" min="55" max="100" value="74"></label>
+                <label class="studio-control"><span>Window scale <output id="scaleOutput">100%</output></span><input id="windowScale" type="range" min="75" max="100" value="100"></label>
                 <label class="studio-control"><span>Window width <output id="widthOutput">92vw</output></span><input id="windowWidth" type="range" min="65" max="100" value="92"></label>
                 <label class="studio-control"><span>Window height <output id="heightOutput">89vh</output></span><input id="windowHeight" type="range" min="60" max="100" value="89"></label>
                 <div class="studio-control position-control"><span>Window position</span><div class="studio-button-row"><button class="studio-btn" id="moveMode">↔ Move window</button><button class="studio-btn" id="centerWindow">Center</button><select id="windowDock" class="studio-select"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div><small>When Move window is enabled, drag the top header to reposition.</small></div>
@@ -116,8 +124,8 @@
             </article>
             <article class="studio-card">
               <div class="studio-card-head"><div><span class="studio-kicker">02 / LAYOUT</span><h2>Layout resizing</h2><p>Adjust column widths and interface spacing.</p></div><span class="studio-icon">▥</span></div>
-              <label class="studio-control"><span>Icon rail width <output id="railOutput">64px</output></span><input id="railWidth" type="range" min="48" max="88" value="64"></label>
-              <label class="studio-control"><span>Sidebar width <output id="sidebarOutput">236px</output></span><input id="sidebarWidth" type="range" min="170" max="330" value="236"></label>
+              <label class="studio-control"><span>Icon rail width <output id="railOutput">62px</output></span><input id="railWidth" type="range" min="48" max="88" value="62"></label>
+              <label class="studio-control"><span>Sidebar width <output id="sidebarOutput">238px</output></span><input id="sidebarWidth" type="range" min="170" max="330" value="238"></label>
               <label class="studio-control"><span>Content spacing <output id="spacingOutput">30px</output></span><input id="contentSpacing" type="range" min="12" max="48" value="30"></label>
               <div class="studio-button-row"><button class="studio-btn" id="layoutPresetCompact">Compact</button><button class="studio-btn" id="layoutPresetBalanced">Balanced</button><button class="studio-btn" id="layoutPresetWide">Wide</button></div>
             </article>
@@ -155,7 +163,8 @@
     </section>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=owner-settings-logic-2"></script>
-  <script src="studio.js"></script>
+  <script src="/assets/js/ui-preference-schema.js?v=ui-controls-100-2"></script>
+  <script src="app.js?v=ui-controls-100-2"></script>
+  <script src="studio.js?v=ui-controls-100-2"></script>
 </body>
 </html>

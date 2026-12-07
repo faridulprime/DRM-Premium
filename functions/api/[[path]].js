@@ -15,22 +15,37 @@ function safeBuilderValue(v,depth=0){
  if(!plainObject(v)||Object.keys(v).length>100)return false;
  return Object.entries(v).every(([k,x])=>k.length<=80&&!/^(?:__proto__|prototype|constructor|innerHTML|outerHTML|srcdoc)$/i.test(k)&&safeBuilderValue(x,depth+1));
 }
-const UI_CUSTOMIZATION_PAGES=new Set(["appearance","overview","branding","navigation","library","cards","player","typography","studio","advanced"]);
-const DEFAULT_UI_PREFERENCES={theme:"dark",accentColor:"#ff1717",density:"comfortable",sidebarTransparent:false,sidebarFeature:"hidden",siteName:"DRM– Premium. </>",logoPresentation:"full",brandAccent:"#ff1717",headerStyle:"fixed",showCategoryTabs:true,stickyNavigation:true,menuAlignment:"center",libraryView:"poster-grid",showReleaseYear:true,showQualityBadges:true,defaultSorting:"recent",posterShape:"rounded",hoverAnimation:true,showRatingBadge:true,cardInformation:"full",playerTheme:"cinematic",autohideControls:true,showTimeline:true,controlSize:"default",fontFamily:"system",textScale:"default",headingWeight:"semibold"};
+const UI_SCHEMA=globalThis.DRMUIPreferenceSchema;
+const UI_CUSTOMIZATION_PAGES=new Set(["appearance","overview","branding","navigation","library","cards","player","typography","studio","advanced","controls"]);
+const DEFAULT_UI_PREFERENCES=UI_SCHEMA.defaults;
 function validUiPreferences(p){
- if(!plainObject(p)||Object.keys(p).length!==Object.keys(DEFAULT_UI_PREFERENCES).length||Object.keys(DEFAULT_UI_PREFERENCES).some(k=>!Object.hasOwn(p,k)))return false;
- const enums={theme:["system","dark","light"],density:["comfortable","compact","spacious"],sidebarFeature:["recent-movies","quick-access","recently-viewed","hidden"],logoPresentation:["full","compact","plain"],headerStyle:["floating","fixed","minimal"],menuAlignment:["left","center","right"],libraryView:["poster-grid","wide-cards","list"],defaultSorting:["recent","release-year","title-asc","rating-desc"],posterShape:["square","rounded","pill"],cardInformation:["full","title-year","title-only"],playerTheme:["cinematic","minimal","high-contrast"],controlSize:["small","default","large"],fontFamily:["inter","system","roboto","manrope"],textScale:["small","default","large"],headingWeight:["semibold","medium","bold"]};
+ if(!plainObject(p))return false;
+ const keys=Object.keys(p),current=Object.keys(DEFAULT_UI_PREFERENCES),legacy=Object.keys(UI_SCHEMA.legacyDefaults);
+	const isCurrent=keys.length===current.length&&current.every(k=>Object.hasOwn(p,k));
+	const isLegacy=keys.length===legacy.length&&legacy.every(k=>Object.hasOwn(p,k));
+	if(!isCurrent&&!isLegacy)return false;
+	if(isLegacy&&!new Set(["system","dark","light"]).has(p.theme))return false;
+	const enums=UI_SCHEMA.baseEnums;
  for(const [k,values] of Object.entries(enums))if(!values.includes(p[k]))return false;
- for(const k of ["sidebarTransparent","showCategoryTabs","stickyNavigation","showReleaseYear","showQualityBadges","hoverAnimation","showRatingBadge","autohideControls","showTimeline"])if(typeof p[k]!=="boolean")return false;
- for(const k of ["accentColor","brandAccent"])if(typeof p[k]!=="string"||!/^#[0-9a-f]{6}$/i.test(p[k]))return false;
- return typeof p.siteName==="string"&&p.siteName.trim().length>0&&p.siteName.length<=80;
+ for(const k of UI_SCHEMA.baseBooleans)if(typeof p[k]!=="boolean")return false;
+ for(const k of UI_SCHEMA.baseColors)if(typeof p[k]!=="string"||!/^#[0-9a-f]{6}$/i.test(p[k]))return false;
+ if(typeof p.siteName!=="string"||!p.siteName.trim()||p.siteName.length>80)return false;
+ if(isCurrent&&!UI_SCHEMA.controls.every(control=>UI_SCHEMA.validateValue(control,p[control.key])))return false;
+ return true;
+}
+function normalizeUiPreferences(p){
+ const clean={...DEFAULT_UI_PREFERENCES};
+ if(!validUiPreferences(p))return clean;
+ for(const key of Object.keys(UI_SCHEMA.baseDefaults))clean[key]=p[key];
+ for(const control of UI_SCHEMA.controls)if(Object.hasOwn(p,control.key)&&UI_SCHEMA.validateValue(control,p[control.key]))clean[control.key]=p[control.key];
+ return clean;
 }
 function validUiCustomizationConfig(c){
- if(!plainObject(c)||c.version!==1||!new Set(["system","dark","light"]).has(c.theme)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>10||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
+ if(!plainObject(c)||![1,2].includes(c.version)||!new Set(["system","dark","light"]).has(c.theme)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
  for(const [page,state] of Object.entries(c.pages)){
   if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state)||Object.keys(state).length!==4||!Array.isArray(state.switches)||state.switches.length>20||!state.switches.every(v=>typeof v==="boolean")||!Array.isArray(state.selects)||state.selects.length>20||!state.selects.every(v=>typeof v==="string"&&v.length<=200)||!Array.isArray(state.choices)||state.choices.length>20||!state.choices.every(v=>Number.isInteger(v)&&v>=-1&&v<=20)||!Array.isArray(state.texts)||state.texts.length>10||!state.texts.every(v=>typeof v==="string"&&v.length<=500))return false;
  }
- try{return new TextEncoder().encode(JSON.stringify(c)).length<=16000}catch{return false}
+ try{return new TextEncoder().encode(JSON.stringify(c)).length<=19000}catch{return false}
 }
 function validateBuilderDocument(doc){
  if(!plainObject(doc)||doc.schemaVersion!==1||!Array.isArray(doc.pages)||doc.pages.length<1||doc.pages.length>30||!plainObject(doc.designTokens)||!safeBuilderValue(doc.designTokens))return false;
@@ -53,6 +68,7 @@ const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
 function displayDufsFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";if(label.toUpperCase()==="DUMC")return "DUFS";return label}
 const displayDumcFolderName=displayDufsFolderName;
+import "../../assets/js/ui-preference-schema.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../src/audio-catalog.js";
 
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -328,8 +344,8 @@ async function handle(req,env){
  if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories ORDER BY sort_order,name").all();return json(r.results||[])}
  if(p[0]==="settings"&&m==="GET")return json(await settings(env.DB));
  if(p[0]==="site-ui-preferences"&&p.length===1&&m==="GET"){
-  const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let preferences=DEFAULT_UI_PREFERENCES;
-  try{const config=JSON.parse(row?.value||"null");if(config?.site&&validUiPreferences(config.site))preferences={...DEFAULT_UI_PREFERENCES,...config.site}}catch{}
+  const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let preferences={...DEFAULT_UI_PREFERENCES};
+  try{const config=JSON.parse(row?.value||"null");if(config?.site&&validUiPreferences(config.site))preferences=normalizeUiPreferences(config.site)}catch{}
   return json({preferences});
  }
  if(p[0]==="home-sections"&&m==="GET"){const user=await getSession(req,env);const isOwner=Boolean(user&&user.role==="owner");const r=await env.DB.prepare(isOwner?"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections ORDER BY sort_order ASC":"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections WHERE visible=1 ORDER BY sort_order ASC").all();return json((r.results||[]).map(x=>({...x,categories:safeJSON(x.categories,["all"])})))}
@@ -687,7 +703,7 @@ async function handle(req,env){
    const d=await readBody(req),config=d?.config;if(!validUiCustomizationConfig(config))return fail("UI customization settings are invalid or too large.",400);
    const encoded=JSON.stringify(config);await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ui_customization_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
    const saved=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();if(saved?.value!==encoded)return fail("Settings save verification failed. Please retry.",500);
-   const publicPreferences=config.site&&validUiPreferences(config.site)?config.site:DEFAULT_UI_PREFERENCES;
+   const publicPreferences=config.site&&validUiPreferences(config.site)?normalizeUiPreferences(config.site):{...DEFAULT_UI_PREFERENCES};
    return json({ok:true,saved:true,preferences:publicPreferences});
   }
   return fail("UI customization method not allowed.",405);

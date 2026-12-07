@@ -6,8 +6,8 @@
   const pageScroll = $('pageScroll');
   const studioShortcut = $('studioShortcut');
   const history = [];
-  const storageKey = 'drm-premium-settings-studio-v1.2';
-  const defaults = {scale:74,width:92,height:89,rail:64,sidebar:236,spacing:30,text:100,heading:100,x:0,y:0};
+  const storageKey = 'drm-premium-settings-studio-v2.0';
+  const defaults = {scale:100,width:92,height:89,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0};
   let moving = false;
   let drag = null;
 
