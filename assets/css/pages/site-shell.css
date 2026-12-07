@@ -3056,3 +3056,6 @@ html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-p
 html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:44px!important;height:44px!important}
 html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
 html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
+/* The core canvas remains solid where a floating sidebar overlaps page content. */
+html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar){background:#F2F2F2!important;background-color:#F2F2F2!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#0D0D0D!important;background-color:#0D0D0D!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
