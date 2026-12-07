@@ -15,6 +15,14 @@ function safeBuilderValue(v,depth=0){
  if(!plainObject(v)||Object.keys(v).length>100)return false;
  return Object.entries(v).every(([k,x])=>k.length<=80&&!/^(?:__proto__|prototype|constructor|innerHTML|outerHTML|srcdoc)$/i.test(k)&&safeBuilderValue(x,depth+1));
 }
+const UI_CUSTOMIZATION_PAGES=new Set(["appearance","overview","branding","navigation","library","cards","player","typography","studio","advanced"]);
+function validUiCustomizationConfig(c){
+ if(!plainObject(c)||c.version!==1||!new Set(["system","dark","light"]).has(c.theme)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>10)return false;
+ for(const [page,state] of Object.entries(c.pages)){
+  if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state)||Object.keys(state).length!==4||!Array.isArray(state.switches)||state.switches.length>20||!state.switches.every(v=>typeof v==="boolean")||!Array.isArray(state.selects)||state.selects.length>20||!state.selects.every(v=>typeof v==="string"&&v.length<=200)||!Array.isArray(state.choices)||state.choices.length>20||!state.choices.every(v=>Number.isInteger(v)&&v>=-1&&v<=20)||!Array.isArray(state.texts)||state.texts.length>10||!state.texts.every(v=>typeof v==="string"&&v.length<=500))return false;
+ }
+ try{return new TextEncoder().encode(JSON.stringify(c)).length<=12000}catch{return false}
+}
 function validateBuilderDocument(doc){
  if(!plainObject(doc)||doc.schemaVersion!==1||!Array.isArray(doc.pages)||doc.pages.length<1||doc.pages.length>30||!plainObject(doc.designTokens)||!safeBuilderValue(doc.designTokens))return false;
  const pageIds=new Set(),slugs=new Set();let nodeCount=0;
@@ -107,7 +115,7 @@ async function getSession(req,env){const token=cookieToken(req);if(!token)return
 // reliable keys are the account (logged in) and localStorage (guest) on the client.
 async function audioPrefKey(req,env){const u=await getSession(req,env);if(u)return "user:"+u.id;const ip=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"unknown";return "ip:"+(await hexHash(ip))}
 async function newSession(id,env){const token=b64(crypto.getRandomValues(new Uint8Array(32))),now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await hash(token),id,now+SESSION_SECONDS,now).run();return token}
-async function settings(DB){const rows=await DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};for(const r of rows.results||[])if(!String(r.key||"").startsWith("dumc_folder_name_override:"))out[r.key]=r.value;return out}
+async function settings(DB){const rows=await DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};for(const r of rows.results||[]){const key=String(r.key||"");if(key!=="ui_customization_config"&&!key.startsWith("dumc_folder_name_override:"))out[key]=r.value}return out}
 function originOK(req){const origin=req.headers.get("Origin");return !!origin&&origin===new URL(req.url).origin}
 async function sendVerificationEmail(env,{to,code,type="user-registration",expiresInMinutes=10,expiresAt,reason}){
  const apiKey=env.RESEND_API_KEY;
@@ -646,11 +654,28 @@ async function handle(req,env){
    await env.DB.batch(stmts);return json({ok:true,id},201);
   }
   if(p.length===6&&p[2]==="movies"&&p[4]==="subtitles"&&m==="DELETE"){
-   const videoId=p[3];if(!await canAccessVideo(videoId))return fail("Movie not found or not accessible.",404);
-   const result=await env.DB.prepare("DELETE FROM dumc_subtitles WHERE id=? AND video_id=?").bind(p[5],videoId).run();
-   return result.meta.changes?json({ok:true}):fail("Subtitle not found.",404);
+  const videoId=p[3];if(!await canAccessVideo(videoId))return fail("Movie not found or not accessible.",404);
+  const result=await env.DB.prepare("DELETE FROM dumc_subtitles WHERE id=? AND video_id=?").bind(p[5],videoId).run();
+  return result.meta.changes?json({ok:true}):fail("Subtitle not found.",404);
+ }
+ return fail("DUFS route not found.",404);
+}
+
+ // Owner-only UI customization settings, stored separately from public site settings.
+ if(p[0]==="admin"&&p[1]==="ui-customization"&&p.length===2){
+  const owner=await getSession(req,env);if(!owner||owner.role!=="owner")return fail("শুধু Owner UI settings দেখতে বা সংরক্ষণ করতে পারবেন।",403);
+  if(m==="GET"){
+   const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let config=null;
+   try{const parsed=JSON.parse(row?.value||"null");if(validUiCustomizationConfig(parsed))config=parsed}catch{}
+   return json({config});
   }
-  return fail("DUFS route not found.",404);
+  if(m==="PUT"){
+   const d=await readBody(req),config=d?.config;if(!validUiCustomizationConfig(config))return fail("UI customization settings are invalid or too large.",400);
+   const encoded=JSON.stringify(config);await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ui_customization_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
+   const saved=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();if(saved?.value!==encoded)return fail("Settings save verification failed. Please retry.",500);
+   return json({ok:true,saved:true});
+  }
+  return fail("UI customization method not allowed.",405);
  }
 
  // Owner-only website builder APIs.
