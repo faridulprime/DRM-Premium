@@ -3,6 +3,7 @@ name: DUSS sizing token smoke test
 on:
   push:
     branches:
+      - chore/repository-structure
       - feature/full-admin-panel
     paths:
       - "assets/sizing/tokens.css"

@@ -3,6 +3,7 @@ name: Design system browser audit
 on:
   push:
     branches:
+      - chore/repository-structure
       - feature/full-admin-panel
     paths:
       - "index.html"
