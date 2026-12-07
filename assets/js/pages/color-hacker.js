@@ -225,7 +225,7 @@
       uiCustomizationDialog = document.createElement("dialog");
       uiCustomizationDialog.id = "drmUiCustomizationDialog";
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
-      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v2.0" src="/ui-customization/?v=ui-controls-100-2" loading="eager"></iframe>';
+      uiCustomizationDialog.innerHTML = '<iframe title="DRM Premium UI Customization v2.0" src="/ui-customization/?v=ui-controls-170-4" loading="eager"></iframe>';
       document.body.appendChild(uiCustomizationDialog);
       uiCustomizationDialog.addEventListener("close", () => window.DRMRestoreUIPreferences?.());
     }

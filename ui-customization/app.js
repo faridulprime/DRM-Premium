@@ -3,7 +3,7 @@
   const root = document.getElementById("drmSettings");
   if (!root) return;
   const schema = window.DRMUIPreferenceSchema;
-  if (!schema || schema.controls.length !== 100) {
+  if (!schema || schema.controls.length !== 170) {
     const toast = document.getElementById("toast");
     if (toast) { toast.textContent = "Customizer controls could not load. Refresh and retry."; toast.classList.add("show"); }
     return;
@@ -171,9 +171,10 @@
     card.append(heading, field);
     return card;
   }
-  function buildFeatureControls() {
-    const host = document.getElementById("featureControlGroups");
-    for (const group of schema.groups) {
+  function buildFeatureControls(hostId, groupIds) {
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    for (const group of schema.groups.filter(item => groupIds.includes(item.id))) {
       const section = document.createElement("section");
       section.className = "feature-group";
       section.dataset.featureGroup = group.id;
@@ -199,7 +200,8 @@
       host.append(section);
     }
   }
-  buildFeatureControls();
+  buildFeatureControls("featureControlGroups", schema.groups.filter(group => group.id !== "appearanceColors").map(group => group.id));
+  buildFeatureControls("appearanceColorGroups", ["appearanceColors"]);
 
   function captureConfig() {
     const pageStates = {};
@@ -220,7 +222,7 @@
       else if (element.matches("select, input")) site[key] = element.type === "range" ? Number(element.value) : element.value;
     }
     return {
-      version: 2,
+      version: 3,
       theme: windowThemeChoice,
       density: site.density,
       pages: pageStates,
@@ -228,7 +230,7 @@
     };
   }
   function validConfig(config) {
-    return !!config && [1, 2].includes(config.version) && ["system", "dark", "light"].includes(config.theme) &&
+    return !!config && [1, 2, 3].includes(config.version) && ["system", "dark", "light"].includes(config.theme) &&
       ["comfortable", "compact", "spacious"].includes(config.density) && config.pages && typeof config.pages === "object" && !Array.isArray(config.pages);
   }
   function updateFeatureOutputs() {
@@ -353,12 +355,19 @@
 
   document.getElementById("settingsSearch").addEventListener("input", event => {
     const query = event.target.value.toLowerCase().trim();
-    const matchedControls = [...root.querySelectorAll(".feature-control-card")].filter(card => !query || card.dataset.searchText.includes(query));
-    root.querySelectorAll(".feature-control-card").forEach(card => { card.hidden = !!query && !card.dataset.searchText.includes(query); });
+    const allCards = [...root.querySelectorAll(".feature-control-card")];
+    const matchedControls = allCards.filter(card => !query || card.dataset.searchText.includes(query));
+    const matchedAppearance = matchedControls.some(card => card.closest("[data-feature-group='appearanceColors']"));
+    const matchedCore = matchedControls.some(card => !card.closest("[data-feature-group='appearanceColors']"));
+    allCards.forEach(card => { card.hidden = !!query && !card.dataset.searchText.includes(query); });
     root.querySelectorAll(".feature-group").forEach(group => { group.hidden = !!query && !group.querySelector(".feature-control-card:not([hidden])"); });
     const empty = document.getElementById("featureSearchEmpty");
     empty.hidden = !query || matchedControls.length > 0;
-    navButtons.forEach(button => { button.hidden = !!query && !button.textContent.toLowerCase().includes(query) && !(button.dataset.section === "controls" && matchedControls.length); });
+    navButtons.forEach(button => {
+      const matchingControlsPage = button.dataset.section === "controls" && matchedCore;
+      const matchingAppearancePage = button.dataset.section === "appearance" && matchedAppearance;
+      button.hidden = !!query && !button.textContent.toLowerCase().includes(query) && !matchingControlsPage && !matchingAppearancePage;
+    });
     root.querySelectorAll(".nav-group-label").forEach(label => {
       let next = label.nextElementSibling, visible = false;
       while (next && !next.classList.contains("nav-group-label")) {
@@ -367,7 +376,7 @@
       }
       label.hidden = !!query && !visible;
     });
-    if (query && matchedControls.length) showPage("controls");
+    if (query && matchedControls.length) showPage(matchedCore ? "controls" : "appearance");
   });
 
   const defaultConfig = captureConfig();
@@ -385,7 +394,7 @@
       savedConfig = data.config ? JSON.parse(JSON.stringify(data.config)) : JSON.parse(JSON.stringify(defaultConfig));
       if (data.config) {
         if (!applyConfig(data.config)) throw new Error("Saved site controls contain an invalid value.");
-        setFooter("Saved profile loaded · 100 site controls ready");
+        setFooter("Saved profile loaded · 170 website controls ready");
       } else setFooter("Live preview ready · Save to publish changes");
       previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
     } catch (error) {
@@ -406,7 +415,7 @@
     saveButton.disabled = true;
     saveButton.setAttribute("aria-busy", "true");
     saveButton.textContent = "Saving…";
-    setFooter("Saving your 100-control profile to the Owner account…");
+    setFooter("Saving your 170-control profile to the Owner account…");
     try {
       const config = captureConfig();
       if (!config.site.siteName.trim()) throw new Error("Website name cannot be empty.");

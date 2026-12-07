@@ -1,164 +1,291 @@
 (() => {
-  const root = document.getElementById('drmSettings');
+  "use strict";
+  const root = document.getElementById("drmSettings");
   if (!root) return;
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
   const css = root.style;
-  const pageScroll = $('pageScroll');
-  const studioShortcut = $('studioShortcut');
+  const storageKey = "drm-premium-settings-studio-v2.0";
+  const defaults = {scale:75,width:53,height:57,rail:62,sidebar:238,spacing:30,text:130,heading:100,x:0,y:0};
+  const typeDefaults = {navigation:100,pageTitle:100,sectionTitle:100,description:100,field:100,button:100,helper:100,badge:100,lineHeight:100,letterSpacing:0};
+  const typeKeys = Object.keys(typeDefaults);
+  const cssVars = ["--ui-scale","--window-width","--window-height","--rail-width","--sidebar-width","--content-spacing","--text-scale","--heading-scale","--window-x","--window-y",...typeKeys.map(key => `--type-${key.replace(/[A-Z]/g,letter=>"-"+letter.toLowerCase())}-scale`),"--type-letter-spacing"];
   const history = [];
-  const storageKey = 'drm-premium-settings-studio-v2.0';
-  const defaults = {scale:100,width:92,height:89,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0};
   let moving = false;
   let drag = null;
 
   const original = {
-    workspace: root.querySelector('.workspace-copy strong')?.textContent || 'DRM Premium',
-    saveButton: $('saveButton')?.textContent || 'Save changes',
-    resetButton: $('resetButton')?.textContent || 'Reset',
-    cancelButton: $('cancelButton')?.textContent || 'Cancel',
-    footer: $('footerMessage')?.textContent || 'Changes preview live · Save to keep them'
+    workspace: root.querySelector(".workspace-copy strong")?.textContent || "DRM Premium",
+    saveButton: $("saveButton")?.textContent || "Save changes",
+    resetButton: $("resetButton")?.textContent || "Reset",
+    cancelButton: $("cancelButton")?.textContent || "Cancel",
+    footer: $("footerMessage")?.textContent || "Changes preview live · Save to keep them"
   };
 
   function toast(message) {
-    const el = $('toast');
+    const el = $("toast");
     if (!el) return;
     el.textContent = message;
-    el.classList.add('show');
+    el.classList.add("show");
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => el.classList.remove('show'), 2200);
+    toast.timer = setTimeout(() => el.classList.remove("show"), 2300);
   }
-  function snapshot() {
-    history.push({
-      vars: ['--ui-scale','--window-width','--window-height','--rail-width','--sidebar-width','--content-spacing','--text-scale','--heading-scale','--window-x','--window-y'].reduce((o,k)=>{o[k]=getComputedStyle(root).getPropertyValue(k).trim();return o;},{}),
-      labels: {workspace:root.querySelector('.workspace-copy strong')?.textContent,save:$('saveButton').textContent,reset:$('resetButton').textContent,cancel:$('cancelButton').textContent,footer:$('footerMessage').textContent},
-      title: root.querySelector('[data-page="'+(document.querySelector('.settings-page.active')?.dataset.page || 'appearance')+'"] h1')?.textContent
-    });
-    if(history.length>30) history.shift();
+  function changed(message = "Preview updated · Save to keep these settings") {
+    const footer = $("footerMessage");
+    if (footer) footer.textContent = message;
+    try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(),layoutVersion:3})); } catch (_) {}
   }
-  function changed(message='Preview updated · Save to keep them') {
-    const footer=$('footerMessage'); if(footer) footer.textContent=message;
-    try { localStorage.setItem(storageKey, JSON.stringify(readConfig())); } catch(e) {}
+  function numberInRange(value, fallback, input) {
+    const n = Number(value);
+    const min = Number(input?.min), max = Number(input?.max);
+    return Number.isFinite(n) && (!Number.isFinite(min) || n >= min) && (!Number.isFinite(max) || n <= max) ? n : fallback;
   }
   function readConfig() {
-    const val = id => $(id)?.value;
-    return {scale:+val('windowScale')||defaults.scale,width:+val('windowWidth')||defaults.width,height:+val('windowHeight')||defaults.height,rail:+val('railWidth')||defaults.rail,sidebar:+val('sidebarWidth')||defaults.sidebar,spacing:+val('contentSpacing')||defaults.spacing,text:+val('textScale')||defaults.text,heading:+val('headingScale')||defaults.heading,x:parseFloat(getComputedStyle(root).getPropertyValue('--window-x'))||0,y:parseFloat(getComputedStyle(root).getPropertyValue('--window-y'))||0};
+    const n = id => Number($(id)?.value);
+    const value = (id, fallback) => numberInRange(n(id),fallback,$(id));
+    const types = {};
+    for (const key of typeKeys) types[key] = value(`type${key[0].toUpperCase()+key.slice(1)}`,typeDefaults[key]);
+    return {
+      scale:value("windowScale",defaults.scale),width:value("windowWidth",defaults.width),height:value("windowHeight",defaults.height),
+      rail:value("railWidth",defaults.rail),sidebar:value("sidebarWidth",defaults.sidebar),spacing:value("contentSpacing",defaults.spacing),
+      text:value("textScale",defaults.text),heading:value("headingScale",defaults.heading),types,
+      x:Number.isFinite(parseFloat(getComputedStyle(root).getPropertyValue("--window-x")))?parseFloat(getComputedStyle(root).getPropertyValue("--window-x")):0,
+      y:Number.isFinite(parseFloat(getComputedStyle(root).getPropertyValue("--window-y")))?parseFloat(getComputedStyle(root).getPropertyValue("--window-y")):0
+    };
   }
-  function applyConfig(c, quiet=false) {
-    const set=(id,v)=>{if($(id))$(id).value=v;};
-    set('windowScale',c.scale??defaults.scale);set('windowWidth',c.width??defaults.width);set('windowHeight',c.height??defaults.height);
-    set('railWidth',c.rail??defaults.rail);set('sidebarWidth',c.sidebar??defaults.sidebar);set('contentSpacing',c.spacing??defaults.spacing);
-    set('textScale',c.text??defaults.text);set('headingScale',c.heading??defaults.heading);
-    css.setProperty('--ui-scale',((c.scale??defaults.scale)/100));css.setProperty('--window-width',(c.width??defaults.width)+'vw');css.setProperty('--window-height',(c.height??defaults.height)+'vh');
-    css.setProperty('--rail-width',(c.rail??defaults.rail)+'px');css.setProperty('--sidebar-width',(c.sidebar??defaults.sidebar)+'px');css.setProperty('--content-spacing',(c.spacing??defaults.spacing)+'px');
-    css.setProperty('--text-scale',((c.text??defaults.text)/100));css.setProperty('--heading-scale',((c.heading??defaults.heading)/100));
-    css.setProperty('--window-x',(c.x??0)+'px');css.setProperty('--window-y',(c.y??0)+'px');
-    const output=(id,v)=>{if($(id))$(id).textContent=v;};
-    output('scaleOutput',(c.scale??defaults.scale)+'%');output('widthOutput',(c.width??defaults.width)+'vw');output('heightOutput',(c.height??defaults.height)+'vh');
-    output('railOutput',(c.rail??defaults.rail)+'px');output('sidebarOutput',(c.sidebar??defaults.sidebar)+'px');output('spacingOutput',(c.spacing??defaults.spacing)+'px');
-    output('textScaleOutput',(c.text??defaults.text)+'%');output('headingScaleOutput',(c.heading??defaults.heading)+'%');
-    if(!quiet) changed();
+  function safeConfig(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const read = (id,key) => numberInRange(raw[key],defaults[key],$(id));
+    const c = {
+      scale:read("windowScale","scale"),width:read("windowWidth","width"),height:read("windowHeight","height"),
+      rail:read("railWidth","rail"),sidebar:read("sidebarWidth","sidebar"),spacing:read("contentSpacing","spacing"),
+      text:read("textScale","text"),heading:read("headingScale","heading"),
+      x:Number.isFinite(Number(raw.x))?Math.max(-2000,Math.min(2000,Number(raw.x))):0,
+      y:Number.isFinite(Number(raw.y))?Math.max(-2000,Math.min(2000,Number(raw.y))):0,
+      types:{...typeDefaults}
+    };
+    for (const key of typeKeys) {
+      const input = $(`type${key[0].toUpperCase()+key.slice(1)}`);
+      c.types[key] = numberInRange(raw.types?.[key],typeDefaults[key],input);
+    }
+    return c;
+  }
+  function typeCssKey(key) { return `--type-${key.replace(/[A-Z]/g,letter=>"-"+letter.toLowerCase())}-scale`; }
+  function applyConfig(raw, quiet = false) {
+    const c = safeConfig(raw) || {...defaults,types:{...typeDefaults}};
+    const set = (id,v) => { if ($(id)) $(id).value = String(v); };
+    set("windowScale",c.scale);set("windowWidth",c.width);set("windowHeight",c.height);
+    set("railWidth",c.rail);set("sidebarWidth",c.sidebar);set("contentSpacing",c.spacing);
+    set("textScale",c.text);set("headingScale",c.heading);
+    css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width}vw`);css.setProperty("--window-height",`${c.height}vh`);
+    css.setProperty("--rail-width",`${c.rail}px`);css.setProperty("--sidebar-width",`${c.sidebar}px`);css.setProperty("--content-spacing",`${c.spacing}px`);
+    css.setProperty("--text-scale",String(c.text/100));css.setProperty("--heading-scale",String(c.heading/100));
+    css.setProperty("--window-x",`${c.x}px`);css.setProperty("--window-y",`${c.y}px`);
+    for (const key of typeKeys) {
+      const id = `type${key[0].toUpperCase()+key.slice(1)}`;
+      set(id,c.types[key]);
+      if (key === "letterSpacing") css.setProperty("--type-letter-spacing",`${c.types[key]/100}em`);
+      else css.setProperty(typeCssKey(key),String(c.types[key]/100));
+    }
+    const output = (id,v) => { if ($(id)) $(id).textContent = v; };
+    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${c.width}vw`);output("heightOutput",`${c.height}vh`);
+    output("railOutput",`${c.rail}px`);output("sidebarOutput",`${c.sidebar}px`);output("spacingOutput",`${c.spacing}px`);
+    output("textScaleOutput",`${c.text}%`);output("headingScaleOutput",`${c.heading}%`);
+    for (const key of typeKeys) output(`type${key[0].toUpperCase()+key.slice(1)}Output`,`${key === "letterSpacing" ? (c.types[key] > 0 ? "+" : "")+c.types[key] : c.types[key]}%`);
+    const body = $("typeSampleBody"), heading = $("typeSampleHeading");
+    if (body) body.style.fontSize = `${10*c.text/100}px`;
+    if (heading) heading.style.fontSize = `${14*c.text*c.heading/10000}px`;
+    if (!quiet) changed();
+  }
+  function captureTypography(element) {
+    if (!(element instanceof Element) || !root.contains(element) || element.closest("svg") || element.matches("input[type=range],input[type=checkbox],input[type=color]")) return;
+    if (element.hasAttribute("data-studio-type")) return;
+    const hasDirectText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
+    const isFormText = element.matches("input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,select");
+    if (!hasDirectText && !isFormText) return;
+    const category = element.closest(".setting-link,.rail-button,.rail-logo,.breadcrumb,.nav-group-label,.sidebar-title") ? "navigation"
+      : element.matches("h1") ? "pageTitle"
+      : element.matches("h2,h3") ? "sectionTitle"
+      : element.matches("p") ? "description"
+      : isFormText ? "field"
+      : element.matches("button") ? "button"
+      : element.matches("small,output,.studio-kicker,.studio-footnote,.footer-note,.nav-badge,.page-chip,.feature-group-count,.feature-color-value,.feature-range-value") ? "helper"
+      : element.matches(".overline,.status-dot,.preview-status,.live-pill") ? "badge"
+      : element.closest(".studio-control") ? "helper" : "body";
+    const computed = getComputedStyle(element);
+    const size = parseFloat(computed.fontSize);
+    const line = parseFloat(computed.lineHeight);
+    const spacing = computed.letterSpacing === "normal" ? 0 : parseFloat(computed.letterSpacing);
+    element.dataset.studioType = category;
+    element.style.setProperty("--studio-base-font-size",`${Number.isFinite(size)&&size>0?size:12}px`);
+    element.style.setProperty("--studio-base-line-height",String(Number.isFinite(line)&&size>0?line/size:1.35));
+    element.style.setProperty("--studio-base-letter-spacing",`${Number.isFinite(spacing)&&size>0?spacing/size:0}em`);
+  }
+  function scanTypography(container = root) {
+    container.querySelectorAll("*").forEach(captureTypography);
+    if (container instanceof Element) captureTypography(container);
+  }
+  scanTypography();
+  const typeObserver = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === "characterData") captureTypography(record.target.parentElement);
+      for (const node of record.addedNodes || []) {
+        if (node.nodeType === Node.ELEMENT_NODE) scanTypography(node);
+        else if (node.nodeType === Node.TEXT_NODE) captureTypography(node.parentElement);
+      }
+    }
+  });
+  typeObserver.observe(root,{subtree:true,childList:true,characterData:true});
+
+  function snapshot() {
+    history.push({config:readConfig(),vars:cssVars.reduce((obj,key)=>{obj[key]=getComputedStyle(root).getPropertyValue(key).trim();return obj;},{}),
+      labels:{workspace:root.querySelector(".workspace-copy strong")?.textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent,footer:$("footerMessage").textContent},
+      title:root.querySelector(".settings-page.active h1")?.textContent,
+      customText:$("customTextCanvas")?.innerHTML,customButtons:$("customButtonCanvas")?.innerHTML});
+    if (history.length>30) history.shift();
   }
   function setDock(value) {
-    const w=root.getBoundingClientRect().width,h=root.getBoundingClientRect().height;
-    const margin=28;let x=0,y=0;
-    if(value==='left') x=-(window.innerWidth-w)/2+margin;
-    if(value==='right') x=(window.innerWidth-w)/2-margin;
-    if(value==='top') y=-(window.innerHeight-h)/2+margin;
-    if(value==='bottom') y=(window.innerHeight-h)/2-margin;
-    css.setProperty('--window-x',x+'px');css.setProperty('--window-y',y+'px');changed('Window position updated · Preview only');
+    const rect = root.getBoundingClientRect(), margin = 28;
+    let x=0,y=0;
+    if(value==="left") x=margin+rect.width/2-window.innerWidth/2;
+    if(value==="right") x=window.innerWidth/2-rect.width/2-margin;
+    if(value==="top") y=margin+rect.height/2-window.innerHeight/2;
+    if(value==="bottom") y=window.innerHeight/2-rect.height/2-margin;
+    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);changed("Window position updated · Preview only");
   }
   function setMoveMode(on) {
-    moving=on;root.classList.toggle('move-enabled',on);
-    $('moveMode').classList.toggle('studio-primary',on);
-    $('moveMode').textContent=on?'✓ Move mode on':'↔ Move window';
-    toast(on?'Move mode enabled — drag the top bar':'Move mode disabled');
+    moving=on;root.classList.toggle("move-enabled",on);
+    $("moveMode").classList.toggle("studio-primary",on);$("moveMode").textContent=on?"✓ Move mode on":"↔ Move window";
+    toast(on?"Move mode enabled — drag the top bar":"Move mode disabled");
   }
-  function applyRange(id,key,unit,outputId) {
-    const el=$(id);if(!el)return;
-    el.addEventListener('input',()=>{
-      const v=+el.value;css.setProperty(key,unit==='scale'?(v/100):v+unit);
-      if(outputId)$(outputId).textContent=v+(unit==='scale'?'%':unit);
-      if(id==='textScale')$('typeSampleBody').style.fontSize=`${10*v/100}px`;
-      if(id==='headingScale')$('typeSampleHeading').style.fontSize=`${14*v/100}px`;
+  const rangeBindings = [
+    ["windowScale","--ui-scale","scale","scaleOutput"],["windowWidth","--window-width","vw","widthOutput"],["windowHeight","--window-height","vh","heightOutput"],
+    ["railWidth","--rail-width","px","railOutput"],["sidebarWidth","--sidebar-width","px","sidebarOutput"],["contentSpacing","--content-spacing","px","spacingOutput"],
+    ["textScale","--text-scale","scale","textScaleOutput"],["headingScale","--heading-scale","scale","headingScaleOutput"]
+  ];
+  for (const [id,key,unit,outputId] of rangeBindings) {
+    const element=$(id);if(!element)continue;
+    element.addEventListener("pointerdown",snapshot);element.addEventListener("keydown",snapshot);
+    element.addEventListener("input",()=>{
+      const value=Number(element.value);
+      css.setProperty(key,unit==="scale"?String(value/100):`${value}${unit}`);
+      if($(outputId))$(outputId).textContent=`${value}${unit==="scale"?"%":unit}`;
+      if(id==="textScale"||id==="headingScale") applyConfig(readConfig(),true);
       changed();
     });
-    el.addEventListener('change',snapshot);
   }
-  applyRange('windowScale','--ui-scale','scale','scaleOutput');
-  applyRange('windowWidth','--window-width','vw','widthOutput');
-  applyRange('windowHeight','--window-height','vh','heightOutput');
-  applyRange('railWidth','--rail-width','px','railOutput');
-  applyRange('sidebarWidth','--sidebar-width','px','sidebarOutput');
-  applyRange('contentSpacing','--content-spacing','px','spacingOutput');
-  applyRange('textScale','--text-scale','scale','textScaleOutput');
-  applyRange('headingScale','--heading-scale','scale','headingScaleOutput');
+  for (const key of typeKeys) {
+    const id=`type${key[0].toUpperCase()+key.slice(1)}`,element=$(id);if(!element)continue;
+    element.addEventListener("pointerdown",snapshot);element.addEventListener("keydown",snapshot);
+    element.addEventListener("input",()=>applyConfig(readConfig(),false));
+  }
+  $("moveMode").addEventListener("click",()=>setMoveMode(!moving));
+  $("centerWindow").addEventListener("click",()=>{snapshot();css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";changed("Window centered · Preview only");});
+  $("windowDock").addEventListener("change",event=>{snapshot();setDock(event.target.value);});
+  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
+  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:64,sidebar:236,spacing:30});toast("Balanced layout applied");});
+  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:76,sidebar:285,spacing:40});toast("Wide layout applied");});
 
-  ['windowScale','windowWidth','windowHeight','railWidth','sidebarWidth','contentSpacing','textScale','headingScale'].forEach(id=>$(id)?.addEventListener('pointerdown',snapshot,{once:true}));
-  $('moveMode').addEventListener('click',()=>setMoveMode(!moving));
-  $('centerWindow').addEventListener('click',()=>{snapshot();css.setProperty('--window-x','0px');css.setProperty('--window-y','0px');$('windowDock').value='center';changed('Window centered · Preview only');});
-  $('windowDock').addEventListener('change',e=>{snapshot();setDock(e.target.value);});
-  $('layoutPresetCompact').addEventListener('click',()=>{snapshot();applyConfig({...readConfig(),rail:54,sidebar:205,spacing:20});toast('Compact layout applied');});
-  $('layoutPresetBalanced').addEventListener('click',()=>{snapshot();applyConfig({...readConfig(),rail:64,sidebar:236,spacing:30});toast('Balanced layout applied');});
-  $('layoutPresetWide').addEventListener('click',()=>{snapshot();applyConfig({...readConfig(),rail:76,sidebar:285,spacing:40});toast('Wide layout applied');});
-
-  // Drag the window from its top bar only while Move mode is active.
-  const header=root.querySelector('.main-header');
-  header.addEventListener('pointerdown',e=>{
-    if(!moving || e.target.closest('button')) return;
-    e.preventDefault();const rect=root.getBoundingClientRect();
-    drag={x:e.clientX,y:e.clientY,baseX:parseFloat(getComputedStyle(root).getPropertyValue('--window-x'))||0,baseY:parseFloat(getComputedStyle(root).getPropertyValue('--window-y'))||0};
-    header.setPointerCapture?.(e.pointerId);
+  const header=root.querySelector(".main-header");
+  header.addEventListener("pointerdown",event=>{
+    if(!moving||event.target.closest("button"))return;
+    event.preventDefault();
+    const x=parseFloat(getComputedStyle(root).getPropertyValue("--window-x"))||0;
+    const y=parseFloat(getComputedStyle(root).getPropertyValue("--window-y"))||0;
+    drag={x:event.clientX,y:event.clientY,baseX:x,baseY:y,pointerId:event.pointerId};
+    header.setPointerCapture?.(event.pointerId);
   });
-  header.addEventListener('pointermove',e=>{if(!drag)return;css.setProperty('--window-x',(drag.baseX+e.clientX-drag.x)+'px');css.setProperty('--window-y',(drag.baseY+e.clientY-drag.y)+'px');});
-  const stopDrag=()=>{if(drag){drag=null;changed('Window moved · Preview only');}};
-  header.addEventListener('pointerup',stopDrag);header.addEventListener('pointercancel',stopDrag);
+  header.addEventListener("pointermove",event=>{
+    if(!drag)return;
+    const rect=root.getBoundingClientRect();
+    const limitX=Math.max(0,window.innerWidth/2-Math.min(rect.width,window.innerWidth)/2-44);
+    const limitY=Math.max(0,window.innerHeight/2-Math.min(rect.height,window.innerHeight)/2-32);
+    const x=Math.max(-limitX,Math.min(limitX,drag.baseX+event.clientX-drag.x));
+    const y=Math.max(-limitY,Math.min(limitY,drag.baseY+event.clientY-drag.y));
+    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);
+  });
+  const stopDrag=()=>{if(drag){drag=null;changed("Window moved · Preview only");}};
+  header.addEventListener("pointerup",stopDrag);header.addEventListener("pointercancel",stopDrag);
+  window.addEventListener("blur",stopDrag);
 
   function getTextTarget(target) {
-    if(target==='workspace')return root.querySelector('.workspace-copy strong');
-    if(target==='pageTitle')return root.querySelector('.settings-page.active h1');
-    if(target==='breadcrumb')return $('breadcrumbCurrent');
-    if(target==='footer')return $('footerMessage');
+    if(target==="workspace")return root.querySelector(".workspace-copy strong");
+    if(target==="pageTitle")return root.querySelector(".settings-page.active h1");
+    if(target==="breadcrumb")return $("breadcrumbCurrent");
+    if(target==="footer")return $("footerMessage");
     return $(target);
   }
-  $('textTarget').addEventListener('change',e=>{const el=getTextTarget(e.target.value);$('textValue').value=el?.textContent.trim()||'';});
-  $('applyText').addEventListener('click',()=>{
-    const target=$('textTarget').value, value=$('textValue').value.trim();if(!value){toast('Enter some text first');return;}
-    const el=getTextTarget(target);if(!el){toast('Choose a text item that is currently available');return;}
-    snapshot();el.textContent=value;changed('Text updated in preview');toast('Text updated');
+  $("textTarget").addEventListener("change",event=>{const target=getTextTarget(event.target.value);$("textValue").value=target?.textContent.trim()||"";});
+  $("applyText").addEventListener("click",()=>{
+    const target=$("textTarget").value,value=$("textValue").value.trim();
+    if(!value){toast("Enter some text first");return;}
+    const element=getTextTarget(target);if(!element){toast("Choose a text item that is currently available");return;}
+    snapshot();element.textContent=value;changed("Text updated in preview");toast("Text updated");
   });
-  function addCustomItem(canvasId,text,kind){
-    const canvas=$(canvasId);canvas.querySelector('.canvas-empty')?.remove();
-    const item=document.createElement(kind==='text'?'span':'button');
-    item.className=kind==='text'?'custom-text-item':'custom-component-button';item.textContent=text;
-    const remove=document.createElement('button');remove.className='custom-item-remove';remove.type='button';remove.textContent='×';remove.title='Remove this preview item';remove.addEventListener('click',()=>{item.remove();remove.remove();if(!canvas.children.length){const empty=document.createElement('span');empty.className='canvas-empty';empty.textContent=kind==='text'?'New text blocks will appear here.':'New buttons will appear here.';canvas.append(empty);}changed('Custom preview item removed');});
-    const wrap=document.createElement('span');wrap.className='custom-item-wrap';wrap.append(item,remove);canvas.append(wrap);changed(kind==='text'?'New text block created':'New button created');
+  function addCustomItem(canvasId,text,kind) {
+    const canvas=$(canvasId);canvas.querySelector(".canvas-empty")?.remove();
+    const item=document.createElement(kind==="text"?"span":"button");
+    item.className=kind==="text"?"custom-text-item":"custom-component-button";item.textContent=text;
+    const remove=document.createElement("button");remove.className="custom-item-remove";remove.type="button";remove.textContent="×";remove.title="Remove this preview item";remove.setAttribute("aria-label","Remove preview item");
+    const wrap=document.createElement("span");wrap.className="custom-item-wrap";wrap.append(item,remove);canvas.append(wrap);scanTypography(wrap);
+    changed(kind==="text"?"New text block created":"New button created");
   }
-  $('createText').addEventListener('click',()=>{const value=$('textValue').value.trim();if(!value){toast('Type the text you want to create');return;}snapshot();addCustomItem('customTextCanvas',value,'text');toast('New text block added to preview');});
-  $('buttonTarget').addEventListener('change',e=>{$('buttonValue').value=$(e.target.value).textContent.trim();});
-  $('applyButtonText').addEventListener('click',()=>{const value=$('buttonValue').value.trim();if(!value){toast('Enter a button label first');return;}snapshot();$( $('buttonTarget').value ).textContent=value;changed('Button label updated in preview');toast('Button renamed');});
-  $('createButton').addEventListener('click',()=>{const value=$('buttonValue').value.trim();if(!value){toast('Enter a button label first');return;}snapshot();addCustomItem('customButtonCanvas',value,'button');toast('New button added to preview');});
+  root.addEventListener("click",event=>{
+    const remove=event.target.closest(".custom-item-remove");if(!remove)return;
+    const wrap=remove.closest(".custom-item-wrap"),canvas=remove.closest(".custom-canvas"),kind=canvas?.id==="customTextCanvas"?"text":"button";
+    wrap?.remove();
+    if(canvas&&!canvas.children.length){const empty=document.createElement("span");empty.className="canvas-empty";empty.textContent=kind==="text"?"New text blocks will appear here.":"New buttons will appear here.";canvas.append(empty);}
+    changed("Custom preview item removed");
+  });
+  $("createText").addEventListener("click",()=>{const value=$("textValue").value.trim();if(!value){toast("Type the text you want to create");return;}snapshot();addCustomItem("customTextCanvas",value,"text");toast("New text block added to preview");});
+  $("buttonTarget").addEventListener("change",event=>{$("buttonValue").value=$(event.target.value).textContent.trim();});
+  $("applyButtonText").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();$( $("buttonTarget").value ).textContent=value;changed("Button label updated in preview");toast("Button renamed");});
+  $("createButton").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();addCustomItem("customButtonCanvas",value,"button");toast("New button added to preview");});
 
-  $('undoStudio').addEventListener('click',()=>{
-    const last=history.pop();if(!last){toast('Nothing to undo yet');return;}
-    Object.entries(last.vars).forEach(([k,v])=>css.setProperty(k,v));
-    const labels=last.labels||{};if(labels.workspace)root.querySelector('.workspace-copy strong').textContent=labels.workspace;
-    if(labels.save)$('saveButton').textContent=labels.save;if(labels.reset)$('resetButton').textContent=labels.reset;if(labels.cancel)$('cancelButton').textContent=labels.cancel;if(labels.footer)$('footerMessage').textContent=labels.footer;
-    changed('Last recorded edit undone');toast('Undo applied');
+  $("undoStudio").addEventListener("click",()=>{
+    const last=history.pop();if(!last){toast("Nothing to undo yet");return;}
+    applyConfig(last.config,true);
+    const labels=last.labels||{};if(labels.workspace)root.querySelector(".workspace-copy strong").textContent=labels.workspace;
+    if(labels.save)$("saveButton").textContent=labels.save;if(labels.reset)$("resetButton").textContent=labels.reset;if(labels.cancel)$("cancelButton").textContent=labels.cancel;if(labels.footer)$("footerMessage").textContent=labels.footer;
+    const title=root.querySelector(".settings-page.active h1");if(title&&last.title)title.textContent=last.title;
+    if(last.customText!==undefined)$("customTextCanvas").innerHTML=last.customText;
+    if(last.customButtons!==undefined)$("customButtonCanvas").innerHTML=last.customButtons;
+    scanTypography();changed("Last recorded edit undone");toast("Undo applied");
   });
-  $('resetStudio').addEventListener('click',()=>{snapshot();applyConfig(defaults);setMoveMode(false);$('windowDock').value='center';toast('Design controls restored to defaults');});
-  $('exportStudio').addEventListener('click',()=>{
-    const config={version:'1.2',design:readConfig(),labels:{workspace:root.querySelector('.workspace-copy strong').textContent,save:$('saveButton').textContent,reset:$('resetButton').textContent,cancel:$('cancelButton').textContent}};
-    const blob=new Blob([JSON.stringify(config,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='drm-premium-ui-config-v1.2.json';a.click();URL.revokeObjectURL(url);toast('UI configuration exported');
+  $("resetStudio").addEventListener("click",()=>{snapshot();applyConfig({...defaults,types:{...typeDefaults}});setMoveMode(false);$("windowDock").value="center";toast("Design controls restored to defaults");});
+  $("exportStudio").addEventListener("click",()=>{
+    const config={version:"1.3",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent}};
+    const blob=new Blob([JSON.stringify(config,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="drm-premium-ui-config-v1.3.json";a.click();URL.revokeObjectURL(url);toast("UI configuration exported");
   });
-  $('importStudio').addEventListener('change',async e=>{
-    const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());snapshot();applyConfig(data.design||data);if(data.labels){if(data.labels.workspace)root.querySelector('.workspace-copy strong').textContent=data.labels.workspace;if(data.labels.save)$('saveButton').textContent=data.labels.save;if(data.labels.reset)$('resetButton').textContent=data.labels.reset;if(data.labels.cancel)$('cancelButton').textContent=data.labels.cancel;}toast('UI configuration imported');}catch(err){toast('Could not read that configuration file');}e.target.value='';
+  $("importStudio").addEventListener("change",async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    try{
+      if(file.size>20000)throw new Error("Configuration exceeds 20 KB");
+      const data=JSON.parse(await file.text()),raw=data?.design||data,c=safeConfig(raw);
+      if(!c)throw new Error("Invalid configuration");
+      snapshot();applyConfig(c);
+      if(data.labels&&typeof data.labels==="object"){
+        const workspace=root.querySelector(".workspace-copy strong");
+        if(workspace&&typeof data.labels.workspace==="string")workspace.textContent=data.labels.workspace.slice(0,80);
+        for(const key of ["save","reset","cancel"])if(typeof data.labels[key]==="string")$(`${key}Button`).textContent=data.labels[key].slice(0,40);
+      }
+      toast("UI configuration imported");
+    }catch(_){toast("Could not read that configuration file");}
+    event.target.value="";
   });
 
-  studioShortcut?.addEventListener('click',()=>{
-    const link=root.querySelector('.setting-link[data-section="studio"]');link?.click();
-  });
-  // Persist and restore this browser's demo configuration only.
-  try {const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved)applyConfig(saved,true);else applyConfig(defaults,true);}catch(e){applyConfig(defaults,true);}
-  $('textTarget').dispatchEvent(new Event('change'));
-  $('buttonTarget').dispatchEvent(new Event('change'));
+  $("studioShortcut")?.addEventListener("click",()=>root.querySelector('.setting-link[data-section="studio"]')?.click());
+  try {
+    const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
+    if(stored&&typeof stored==="object"){
+      if(!stored.layoutVersion){
+        if(stored.scale===100&&stored.width===92&&stored.height===89)Object.assign(stored,{scale:defaults.scale,width:defaults.width,height:defaults.height});
+        if(stored.text===100)stored.text=defaults.text;
+        stored.layoutVersion=3;
+      }
+      applyConfig(stored,true);
+    } else applyConfig({...defaults,types:{...typeDefaults}},true);
+  }catch(_){applyConfig({...defaults,types:{...typeDefaults}},true);}
+  $("textTarget").dispatchEvent(new Event("change"));
+  $("buttonTarget").dispatchEvent(new Event("change"));
 })();

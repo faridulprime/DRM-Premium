@@ -12,9 +12,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
   --bg:#090a0c;--panel:#111318;--panel2:#171a20;--panel3:#1e222a;--line:rgba(235,231,222,.105);
   --text:#f5f3ef;--muted:#a2a4aa;--quiet:#737780;--accent:#e8a866;--accent-bright:#ffd29a;
   --accent-wash:rgba(232,168,102,.12);--green:#76d5a1;--danger:#ed827d;
-  position:fixed;z-index:1;left:50%;top:50%;width:var(--window-width,92vw);height:var(--window-height,89vh);
+  position:fixed;z-index:1;left:calc(50% + var(--window-x,0px));top:calc(50% + var(--window-y,0px));width:var(--window-width,53vw);height:var(--window-height,57vh);
   max-width:min(1580px,calc(100vw - 28px));max-height:calc(100vh - 28px);min-width:min(340px,calc(100vw - 12px));min-height:min(420px,calc(100vh - 12px));
-  transform:translate(-50%,-50%) scale(var(--ui-scale,1));transform-origin:center;
+  transform:translate(-50%,-50%) scale(var(--ui-scale,.75));transform-origin:center;
   display:grid;grid-template-columns:var(--rail-width,62px) var(--sidebar-width,238px) minmax(0,1fr);
   overflow:hidden;border:1px solid rgba(255,231,197,.17);border-radius:21px;color:var(--text);
   background:radial-gradient(ellipse at 94% 0%,rgba(198,126,66,.12),transparent 33%),linear-gradient(145deg,#101116 0%,#0b0c0f 48%,#111217 100%);
@@ -80,3 +80,29 @@ body[data-window-theme="light"]{color:#202127}body[data-window-theme="dark"]{col
 /* The embedded child stays transparent; no backdrop filter is applied to the parent page. */
 html,body.embedded-mode{background:transparent!important;overflow:hidden!important}
 .settings-window .page-scroll,.settings-window .settings-nav{scrollbar-width:none!important;-ms-overflow-style:none!important}.settings-window .page-scroll::-webkit-scrollbar,.settings-window .settings-nav::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Compact screenshot-matched Studio defaults; text remains independently legible after window scaling. */
+#drmSettings [data-studio-type]{font-size:calc(var(--studio-base-font-size,12px)*var(--text-scale,1)*var(--studio-type-scale,1))!important;line-height:calc(var(--studio-base-line-height,1.35)*var(--type-line-height-scale,1));letter-spacing:calc(var(--studio-base-letter-spacing,0em) + var(--type-letter-spacing,0em))}
+#drmSettings [data-studio-type="navigation"]{--studio-type-scale:var(--type-navigation-scale,1)}
+#drmSettings [data-studio-type="pageTitle"]{--studio-type-scale:calc(var(--heading-scale,1)*var(--type-page-title-scale,1))}
+#drmSettings [data-studio-type="sectionTitle"]{--studio-type-scale:calc(var(--heading-scale,1)*var(--type-section-title-scale,1))}
+#drmSettings [data-studio-type="description"]{--studio-type-scale:var(--type-description-scale,1)}
+#drmSettings [data-studio-type="field"]{--studio-type-scale:var(--type-field-scale,1)}
+#drmSettings [data-studio-type="button"]{--studio-type-scale:var(--type-button-scale,1)}
+#drmSettings [data-studio-type="helper"]{--studio-type-scale:var(--type-helper-scale,1)}
+#drmSettings [data-studio-type="badge"]{--studio-type-scale:var(--type-badge-scale,1)}
+.typography-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:8px;padding-top:5px;border-top:1px solid var(--line)}
+.typography-control-grid .studio-control{margin:9px 0}
+.studio-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.settings-page[data-page="typography"] .studio-type-controls{margin-top:16px}
+.settings-page[data-page="typography"] .type-window-scale-grid{margin-top:0;padding-top:0;border-top:0}
+.appearance-color-panel{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.appearance-color-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.appearance-color-heading h2{margin:0 0 5px;color:var(--text);font:800 18px/1.2 Manrope,sans-serif;letter-spacing:-.025em}
+.appearance-color-heading p{max-width:720px;margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+#appearanceColorGroups .feature-group{margin-top:0}
+#appearanceColorGroups .feature-group-heading h2{font-size:15px}
+#appearanceColorGroups .feature-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1360px){#appearanceColorGroups .feature-control-grid{grid-template-columns:1fr}}
+@media(max-width:1120px){#appearanceColorGroups .feature-control-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.typography-control-grid,.settings-page[data-page="typography"] .type-window-scale-grid{grid-template-columns:1fr}.appearance-color-heading{align-items:flex-start}}

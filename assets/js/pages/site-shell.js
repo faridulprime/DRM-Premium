@@ -7,10 +7,41 @@
   const menuIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg>';
 
   const UI_SCHEMA = globalThis.DRMUIPreferenceSchema;
-  if (!UI_SCHEMA || UI_SCHEMA.controls.length !== 100) return;
+  if (!UI_SCHEMA || UI_SCHEMA.controls.length !== 170) return;
   const UI_DEFAULTS = UI_SCHEMA.defaults;
   let committedUIPreferences = {...UI_DEFAULTS};
   let playerHideTimer = 0;
+  let uiTextScaleObserver = null;
+  let uiTextScaleTargetsReady = false;
+  function preparePublicTextTargets() {
+    if (!document.body) return;
+    const mark = element => {
+      if (!(element instanceof Element) || element.closest("svg,script,style,noscript") || element.hasAttribute("data-drm-ui-scale-target") || element.matches('input[type="range"],input[type="checkbox"],input[type="radio"],input[type="color"]')) return;
+      const directText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
+      const formText = element.matches('input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),textarea,select');
+      if (!directText && !formText) return;
+      const computed = getComputedStyle(element), size = parseFloat(computed.fontSize), line = parseFloat(computed.lineHeight);
+      const parentTarget = element.parentElement?.closest("[data-drm-ui-scale-target]");
+      const parentSize = parentTarget ? parseFloat(getComputedStyle(parentTarget).fontSize) : NaN;
+      const factor = Number(document.documentElement.style.getPropertyValue("--drm-ui-text-scale-factor")) || 1;
+      const parentScale = parentTarget && Number.isFinite(size) && Math.abs(size-parentSize)<0.02 ? factor : 1;
+      element.dataset.drmUiScaleTarget = "true";
+      element.style.setProperty("--drm-ui-base-font-size", `${Number.isFinite(size) && size > 0 ? size / parentScale : 16}px`);
+      element.style.setProperty("--drm-ui-base-line-height", String(Number.isFinite(line) && size > 0 ? line / size : 1.4));
+      element.style.setProperty("font-size", "calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1))", "important");
+      element.style.setProperty("line-height", "calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-text-scale-factor,1))", "important");
+    };
+    const scan = node => {
+      if (node instanceof Element) { mark(node); node.querySelectorAll("*").forEach(mark); }
+      else if (node instanceof Text) mark(node.parentElement);
+    };
+    scan(document.body);
+    if (!uiTextScaleTargetsReady && window.MutationObserver) {
+      uiTextScaleObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(scan)));
+      uiTextScaleObserver.observe(document.body, {childList:true,subtree:true});
+      uiTextScaleTargetsReady = true;
+    }
+  }
   function cleanUIPreferences(input) {
     if (!input || typeof input !== "object" || Array.isArray(input)) return {...UI_DEFAULTS};
     const clean = {...UI_DEFAULTS};
@@ -69,6 +100,8 @@
     if (!preview) committedUIPreferences = prefs;
     window.DRMSiteUIPreferences = prefs;
     const root = document.documentElement;
+    if (!root.id) root.id = "drmUIPreferenceRoot";
+    preparePublicTextTargets();
     for (const control of UI_SCHEMA.controls) {
       const changed = !Object.is(prefs[control.key], control.defaultValue);
       const attribute = "data-ui-pref-" + control.key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase());
@@ -83,6 +116,7 @@
     root.dataset.uiDensity = prefs.density; root.dataset.uiHeader = prefs.headerStyle; root.dataset.uiLibrary = prefs.libraryView; root.dataset.uiPosterShape = prefs.posterShape;
     root.dataset.uiLibraryPage = String(location.pathname.replace(/\/+$/, "") === "/movies");
     root.dataset.uiCardInfo = prefs.cardInformation; root.dataset.uiTextScale = prefs.textScale; root.dataset.uiFont = prefs.fontFamily; root.dataset.uiHeadingWeight = prefs.headingWeight;
+    root.style.setProperty("--drm-ui-text-scale-factor", ({small:"0.9",default:"1",large:"1.125"})[prefs.textScale] || "1");
     root.dataset.uiSticky = String(prefs.stickyNavigation); root.dataset.uiSidebarTransparent = String(prefs.sidebarTransparent); root.dataset.uiPrefsHover = String(prefs.hoverAnimation);
     root.style.setProperty("--drm-ui-accent", prefs.accentColor); root.style.setProperty("--drm-ui-brand-accent", prefs.brandAccent);
     document.body?.setAttribute("data-ui-logo", prefs.logoPresentation);

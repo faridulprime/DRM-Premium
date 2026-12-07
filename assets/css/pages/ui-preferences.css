@@ -1,4 +1,4 @@
-/* Public website consumers for the 100 allowlisted UI controls. A preference
+/* Public website consumers for the 170 allowlisted UI controls. A preference
    attribute exists only while that value differs from its inherited default. */
 /* 01 · COLOR GRADING */
 html[data-ui-pref-site-canvas]{background-color:var(--drm-ui-site-canvas)!important}
@@ -81,7 +81,6 @@ html[data-ui-pref-nav-hover-style="surface"] body :is(header a,.yt-sidebar .side
 html[data-ui-pref-nav-hover-style="lift"] body :is(header a,.yt-sidebar .side-link,.site-shell-sidebar .side-link):hover{transform:translateY(-2px)}
 html[data-ui-pref-nav-hover-style="none"] body :is(header a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){transition:none!important}
 html[data-ui-pref-category-height] body :is(.category-chip,.dufn-tab){min-height:var(--drm-ui-category-height)!important}
-html[data-ui-pref-mobile-menu-width] body :is(.yt-sidebar,.site-shell-sidebar){--drm-ui-mobile-menu-width:var(--drm-ui-mobile-menu-width)}
 html[data-ui-pref-search-max-width] body :is(.global-search,.yt-search){width:min(100%,var(--drm-ui-search-max-width))!important;max-width:var(--drm-ui-search-max-width)!important}
 html[data-ui-pref-search-radius] body :is(.global-search,.yt-search){border-radius:var(--drm-ui-search-radius)!important}
 html[data-ui-pref-header-shadow] body>header{box-shadow:0 12px 34px rgba(0,0,0,var(--drm-ui-header-shadow))!important}
@@ -136,3 +135,86 @@ html[data-ui-pref-show-back-to-top="true"] body #drmUiBackToTop{position:fixed;r
 html[data-ui-pref-show-back-to-top="true"] body #drmUiBackToTop[hidden]{display:none!important}
 @media(max-width:760px){html[data-ui-pref-mobile-menu-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-mobile-menu-width),88vw)!important}}
 @media(prefers-reduced-motion:reduce){html[data-ui-pref-reduced-site-motion="true"] body *{animation:none!important;transition:none!important}}
+
+/* Additional 20 layout/spacing controls. Each rule targets only the named public component. */
+html[data-ui-pref-header-vertical-padding] body>header{padding-block:var(--drm-ui-header-vertical-padding)!important}
+html[data-ui-pref-nav-item-padding-inline] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){padding-inline:var(--drm-ui-nav-item-padding-inline)!important}
+html[data-ui-pref-nav-item-padding-block] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){padding-block:var(--drm-ui-nav-item-padding-block)!important}
+html[data-ui-pref-nav-item-gap] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){gap:var(--drm-ui-nav-item-gap)!important}
+html[data-ui-pref-nav-item-min-height] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){min-height:var(--drm-ui-nav-item-min-height)!important}
+html[data-ui-pref-category-bar-padding-inline] body :is(.category-bar,.category-bar .category-tabs){padding-inline:var(--drm-ui-category-bar-padding-inline)!important}
+html[data-ui-pref-category-bar-padding-block] body :is(.category-bar,.category-bar .category-tabs){padding-block:var(--drm-ui-category-bar-padding-block)!important}
+html[data-ui-pref-category-row-gap] body :is(.category-bar .category-tabs,#categoryTabs){row-gap:var(--drm-ui-category-row-gap)!important}
+html[data-ui-pref-category-bar-margin-top] body>.category-bar{margin-top:var(--drm-ui-category-bar-margin-top)!important}
+html[data-ui-pref-category-bar-margin-bottom] body>.category-bar{margin-bottom:var(--drm-ui-category-bar-margin-bottom)!important}
+html[data-ui-pref-section-padding-inline] body :is(.video-row,.resource-section){padding-inline:var(--drm-ui-section-padding-inline)!important}
+html[data-ui-pref-section-padding-top] body :is(.video-row,.resource-section){padding-top:var(--drm-ui-section-padding-top)!important}
+html[data-ui-pref-section-padding-bottom] body :is(.video-row,.resource-section){padding-bottom:var(--drm-ui-section-padding-bottom)!important}
+html[data-ui-pref-section-title-margin-top] body .video-row :is(.section-head,.row-head){margin-top:var(--drm-ui-section-title-margin-top)!important}
+html[data-ui-pref-section-title-margin-bottom] body .video-row :is(.section-head,.row-head){margin-bottom:var(--drm-ui-section-title-margin-bottom)!important}
+html[data-ui-pref-section-content-gap] body .video-row .cards{row-gap:var(--drm-ui-section-content-gap)!important}
+html[data-ui-pref-page-title-margin-bottom] body :is(.page-heading,.profile-shell .profile-heading,.admin-main .page-title){margin-bottom:var(--drm-ui-page-title-margin-bottom)!important}
+html[data-ui-pref-field-column-gap] body :is(.register-form,.su-container form,.account-controls,.profile-form,.form-grid){column-gap:var(--drm-ui-field-column-gap)!important}
+html[data-ui-pref-field-input-padding-inline] body :is(.register-form input,.su-container input:not([type=checkbox]),.global-search input,.profile-field input,.profile-field textarea,.profile-field select){padding-inline:var(--drm-ui-field-input-padding-inline)!important}
+html[data-ui-pref-field-input-padding-block] body :is(.register-form input,.su-container input:not([type=checkbox]),.global-search input,.profile-field input,.profile-field textarea,.profile-field select){padding-block:var(--drm-ui-field-input-padding-block)!important}
+/* 50 Appearance color controls. Theme-specific customizations are deliberately more specific than legacy light/dark palette rules. */
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-border-color] body>header{border-bottom:1px solid var(--drm-ui-header-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-brand-wordmark-color] body :is(.brand-word-main,.profile-brand){color:var(--drm-ui-brand-wordmark-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-brand-highlight-color] body :is(.brand-word-accent,.profile-brand b){color:var(--drm-ui-brand-highlight-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-footer-link-color] body :is(footer,.site-footer,.page-footer) a{color:var(--drm-ui-footer-link-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-menu-hover-surface-color] body :is(.yt-menu-trigger,.site-shell-menu-toggle):hover{background:var(--drm-ui-menu-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-border-color] body :is(.yt-sidebar,.site-shell-sidebar){border-color:var(--drm-ui-sidebar-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-link-text-color] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{color:var(--drm-ui-sidebar-link-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-hover-surface-color] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover{background:var(--drm-ui-sidebar-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-hover-text-color] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover{color:var(--drm-ui-sidebar-hover-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-active-surface-color] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{background:var(--drm-ui-sidebar-active-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-active-text-color] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{color:var(--drm-ui-sidebar-active-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-sidebar-icon-color] body :is(.yt-sidebar,.site-shell-sidebar) .side-icon{color:var(--drm-ui-sidebar-icon-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-category-border-color] body .category-bar{border-color:var(--drm-ui-category-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-category-hover-surface-color] body .category-chip:not(.active):hover{background:var(--drm-ui-category-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-category-hover-text-color] body .category-chip:not(.active):hover{color:var(--drm-ui-category-hover-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-category-active-border-color] body .category-chip.active{border-color:var(--drm-ui-category-active-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-category-active-marker-color] body .category-chip.active::after{background:linear-gradient(90deg,transparent,var(--drm-ui-category-active-marker-color),transparent)!important;box-shadow:0 0 9px color-mix(in srgb,var(--drm-ui-category-active-marker-color) 60%,transparent)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-player-surface-color] body #drmAudioPlayer{background-color:var(--drm-ui-player-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-text-color] body :is(.global-search,.yt-search) input{color:var(--drm-ui-search-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-placeholder-color] body :is(.global-search,.yt-search) input::placeholder{color:var(--drm-ui-search-placeholder-color)!important;opacity:1!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-border-color] body :is(.global-search,.yt-search){border-color:var(--drm-ui-search-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-focus-color] body :is(.global-search,.yt-search):focus-within{border-color:var(--drm-ui-search-focus-color)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--drm-ui-search-focus-color) 24%,transparent)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-icon-color] body :is(.global-search,.yt-search) :is(svg,.search-icon){color:var(--drm-ui-search-icon-color)!important;stroke:currentColor!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-submit-surface-color] body .global-search-submit{background:var(--drm-ui-search-submit-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-submit-text-color] body .global-search-submit{color:var(--drm-ui-search-submit-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-submit-hover-surface-color] body .global-search-submit:hover{background:var(--drm-ui-search-submit-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-search-submit-hover-text-color] body .global-search-submit:hover{color:var(--drm-ui-search-submit-hover-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-login-button-surface-color] body :is(#headerLoginButton,.yt-login-action,.login-join,.login-join-button,#loginJoinBtn,#loginJoinButton,.account-controls button.primary){background:var(--drm-ui-login-button-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-login-button-text-color] body :is(#headerLoginButton,.yt-login-action,.login-join,.login-join-button,#loginJoinBtn,#loginJoinButton,.account-controls button.primary){color:var(--drm-ui-login-button-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-login-button-hover-surface-color] body :is(#headerLoginButton,.yt-login-action,.login-join,.login-join-button,#loginJoinBtn,#loginJoinButton,.account-controls button.primary):hover{background:var(--drm-ui-login-button-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-surface-color] body header :is(#headerEmail,#headerPassword,.yt-auth-field input,.account-controls input){background:var(--drm-ui-header-auth-field-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-text-color] body header :is(#headerEmail,#headerPassword,.yt-auth-field input,.account-controls input){color:var(--drm-ui-header-auth-field-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-border-color] body header :is(#headerEmail,#headerPassword,.yt-auth-field input,.account-controls input){border-color:var(--drm-ui-header-auth-field-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-focus-color] body header :is(#headerEmail,#headerPassword,.yt-auth-field input,.account-controls input):focus{border-color:var(--drm-ui-header-auth-field-focus-color)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--drm-ui-header-auth-field-focus-color) 28%,transparent)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-section-title-text-color] body :is(.video-row .section-head h2,.video-row .row-head h2,.resource-section h2){color:var(--drm-ui-section-title-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-section-accent-text-color] body :is(.video-row .section-head h2 span,.video-row .row-head h2 span,.resource-section h2 span){color:var(--drm-ui-section-accent-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-section-description-text-color] body :is(.section-description,.video-row .section-head p,.video-row .row-head p){color:var(--drm-ui-section-description-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-section-divider-color] body .video-row{border-color:var(--drm-ui-section-divider-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-card-title-text-color] body .video-card .card-copy h4{color:var(--drm-ui-card-title-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-card-metadata-text-color] body .video-card :is(.metadata,.card-meta,.card-tag,.year,.rating){color:var(--drm-ui-card-metadata-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-card-hover-border-color] body .video-card:hover{border-color:var(--drm-ui-card-hover-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-card-hover-surface-color] body .video-card:hover{background-color:var(--drm-ui-card-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-card-overlay-color] body .video-card .card-media::after{background:linear-gradient(0deg,var(--drm-ui-card-overlay-color),transparent 92%)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-signup-field-surface-color] body :is(.register-form input,.su-container input:not([type=checkbox]),.su-container textarea,.su-container select){background-color:var(--drm-ui-signup-field-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-signup-field-text-color] body :is(.register-form input,.su-container input:not([type=checkbox]),.su-container textarea,.su-container select){color:var(--drm-ui-signup-field-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-signup-field-border-color] body :is(.register-form input,.su-container input:not([type=checkbox]),.su-container textarea,.su-container select){border-color:var(--drm-ui-signup-field-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-signup-focus-color] body :is(.register-form input,.su-container input:not([type=checkbox]),.su-container textarea,.su-container select):focus{border-color:var(--drm-ui-signup-focus-color)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--drm-ui-signup-focus-color) 28%,transparent)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-signup-button-surface-color] body :is(.register-form button,.su-container button[type=submit],.su-container .su-submit){background:var(--drm-ui-signup-button-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-footer-text-color] body :is(footer,.site-footer,.page-footer){color:var(--drm-ui-footer-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-player-progress-color] body #drmAudioPlayer .dap-progress-fill{background:var(--drm-ui-player-progress-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-login-button-surface-color] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton{background:var(--drm-ui-login-button-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-login-button-text-color] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton{color:var(--drm-ui-login-button-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-login-button-hover-surface-color] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover{background:var(--drm-ui-login-button-hover-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-surface-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-surface-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{background:var(--drm-ui-header-auth-field-surface-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-text-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-text-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{color:var(--drm-ui-header-auth-field-text-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-border-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-border-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{border-color:var(--drm-ui-header-auth-field-border-color)!important}
+html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-focus-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail:focus,html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-focus-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword:focus{border-color:var(--drm-ui-header-auth-field-focus-color)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--drm-ui-header-auth-field-focus-color) 28%,transparent)!important}
+
+/* The public text-scale selector now scales measured font sizes on every text-bearing descendant, not just body inheritance. */
+html#drmUIPreferenceRoot[data-ui-text-scale] body [data-drm-ui-scale-target]{font-size:calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1))!important;line-height:calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-text-scale-factor,1))!important}

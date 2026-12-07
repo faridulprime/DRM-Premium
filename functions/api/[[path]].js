@@ -20,17 +20,20 @@ const UI_CUSTOMIZATION_PAGES=new Set(["appearance","overview","branding","naviga
 const DEFAULT_UI_PREFERENCES=UI_SCHEMA.defaults;
 function validUiPreferences(p){
  if(!plainObject(p))return false;
- const keys=Object.keys(p),current=Object.keys(DEFAULT_UI_PREFERENCES),legacy=Object.keys(UI_SCHEMA.legacyDefaults);
+	const keys=Object.keys(p),current=Object.keys(DEFAULT_UI_PREFERENCES),legacy=Object.keys(UI_SCHEMA.legacyDefaults);
 	const isCurrent=keys.length===current.length&&current.every(k=>Object.hasOwn(p,k));
+	const previous=Object.keys(UI_SCHEMA.previousDefaults);
+	const isPrevious=keys.length===previous.length&&previous.every(k=>Object.hasOwn(p,k));
 	const isLegacy=keys.length===legacy.length&&legacy.every(k=>Object.hasOwn(p,k));
-	if(!isCurrent&&!isLegacy)return false;
+	if(!isCurrent&&!isPrevious&&!isLegacy)return false;
 	if(isLegacy&&!new Set(["system","dark","light"]).has(p.theme))return false;
 	const enums=UI_SCHEMA.baseEnums;
  for(const [k,values] of Object.entries(enums))if(!values.includes(p[k]))return false;
  for(const k of UI_SCHEMA.baseBooleans)if(typeof p[k]!=="boolean")return false;
  for(const k of UI_SCHEMA.baseColors)if(typeof p[k]!=="string"||!/^#[0-9a-f]{6}$/i.test(p[k]))return false;
  if(typeof p.siteName!=="string"||!p.siteName.trim()||p.siteName.length>80)return false;
- if(isCurrent&&!UI_SCHEMA.controls.every(control=>UI_SCHEMA.validateValue(control,p[control.key])))return false;
+	if(isCurrent&&!UI_SCHEMA.controls.every(control=>UI_SCHEMA.validateValue(control,p[control.key])))return false;
+	if(isPrevious&&!UI_SCHEMA.previousControls.every(control=>UI_SCHEMA.validateValue(control,p[control.key])))return false;
  return true;
 }
 function normalizeUiPreferences(p){
@@ -41,7 +44,7 @@ function normalizeUiPreferences(p){
  return clean;
 }
 function validUiCustomizationConfig(c){
- if(!plainObject(c)||![1,2].includes(c.version)||!new Set(["system","dark","light"]).has(c.theme)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
+	 if(!plainObject(c)||![1,2,3].includes(c.version)||!new Set(["system","dark","light"]).has(c.theme)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
  for(const [page,state] of Object.entries(c.pages)){
   if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state)||Object.keys(state).length!==4||!Array.isArray(state.switches)||state.switches.length>20||!state.switches.every(v=>typeof v==="boolean")||!Array.isArray(state.selects)||state.selects.length>20||!state.selects.every(v=>typeof v==="string"&&v.length<=200)||!Array.isArray(state.choices)||state.choices.length>20||!state.choices.every(v=>Number.isInteger(v)&&v>=-1&&v<=20)||!Array.isArray(state.texts)||state.texts.length>10||!state.texts.every(v=>typeof v==="string"&&v.length<=500))return false;
  }
