@@ -145,3 +145,17 @@ html,body.embedded-mode{background:transparent!important;overflow:hidden!importa
   .feature-field-color{padding-inline:4px}
   .feature-color-value,.feature-range-value{min-width:38px}
 }
+
+
+/* Desktop viewport-fit correction: keep the full customizer canvas inside its modal. */
+@media (min-width: 761px) {
+  .settings-window {
+    width: min(92vw, 1580px);
+    height: min(88vh, 1000px);
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    min-width: min(360px, calc(100vw - 16px));
+    min-height: min(420px, calc(100vh - 16px));
+    transform: translate(-50%, -50%);
+  }
+}
