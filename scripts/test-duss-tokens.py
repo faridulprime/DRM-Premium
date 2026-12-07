@@ -175,7 +175,7 @@ def main() -> int:
         )
     ):
         fail("Homepage Profile Drawer opener/close controls do not consume the 44px DUSS target")
-    live_users_js = read("live-users.js")
+    live_users_js = read("assets/js/pages/live-users.js")
     if 'class="live-error-link"' not in live_users_js:
         fail("Live Users fallback dashboard link is missing its DUSS touch-target class")
 
