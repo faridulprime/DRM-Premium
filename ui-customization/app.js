@@ -751,13 +751,13 @@
     if (!loadOk) { notify("Saved profile did not load — close and reopen to retry before saving."); return; }
     if (saving) return;
     saving = true;
-    const label = saveButton.textContent;
+    const label = saveButton.innerHTML;
     /* Freeze the whole window during the PUT: editing, cancelling, resetting
        or closing mid-save desynchronised iframe, parent and server. */
     setBusy(true);
     saveButton.disabled = resetButton.disabled = cancelButton.disabled = closeButton.disabled = true;
     saveButton.setAttribute("aria-busy", "true");
-    saveButton.textContent = "Saving…";
+    saveButton.classList.add("is-saving");
     setFooter("Saving your profile to the Owner account…");
     try {
       const config = captureConfig();
@@ -787,7 +787,7 @@
     } finally {
       saving = false;
       setBusy(false);
-      saveButton.textContent = label;
+      saveButton.innerHTML = label; saveButton.classList.remove("is-saving");
       saveButton.removeAttribute("aria-busy");
       cancelButton.disabled = closeButton.disabled = false;
       saveButton.disabled = resetButton.disabled = !loadOk;

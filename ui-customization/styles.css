@@ -742,3 +742,22 @@ input[type=range]{height:6px}
 .settings-toast{position:fixed}
 .back-to-top{position:fixed}
 .settings-window.maximized{overflow:visible}
+
+/* Apple Glass icon buttons in top bar (Maria picked #02, 2026-12-09, ui-dark-only-34) */
+.top-actions{display:flex;gap:8px;align-items:center;margin-right:4px}
+.top-actions .icon-btn{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#ececee;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .16s ease,background .18s ease,box-shadow .18s ease}
+.top-actions .icon-btn svg{width:17px;height:17px;display:block;transition:transform .45s cubic-bezier(.34,1.4,.4,1)}
+.top-actions .icon-btn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.top-actions .icon-btn:active{transform:scale(.9)}
+.top-actions .icon-btn.reset:hover svg{transform:rotate(-165deg)}
+.top-actions .icon-btn.save{background:rgba(255,255,255,.95);border-color:rgba(255,255,255,.9);color:#101012;
+  box-shadow:0 6px 18px rgba(255,255,255,.16),inset 0 1px 0 #fff}
+.top-actions .icon-btn.save:hover{background:#fff}
+.top-actions .icon-btn:disabled{opacity:.45;cursor:default;transform:none}
+.top-actions .icon-btn.is-saving svg{animation:iconSpin .8s linear infinite}
+@keyframes iconSpin{to{transform:rotate(360deg)}}
