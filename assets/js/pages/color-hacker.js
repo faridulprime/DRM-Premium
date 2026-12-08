@@ -1,7 +1,7 @@
 /* Settings + UI Customization — owner-only controls (2026-12-05, Maria's call).
    Version: ch-09 — Aristotle Taxonomy Sidebar (design 03 from the
    settings-layout-designs gallery, picked by Maria 2026-12-07: "3 number").
-   Left sidebar taxonomy (Colour System / Palettes / Modes / Advanced / Presets),
+   Left sidebar taxonomy (Colour System / Palettes / Advanced / Presets),
    editor content on the right. All theme logic is unchanged; only the dialog
    presentation moved from the Precision Minimal single column to the sidebar
    layout. Loaded on index.html + movies.html only. See site-shell.css
@@ -9,7 +9,7 @@
    HOW IT WORKS
    - On load it paints the saved theme: localStorage fast path, then GET /api/theme
      (public). The theme is written into a <style id="drmThemeVars"> element with
-     per-mode rules, so switching light/dark just works.
+     a single dark-mode rule.
    - When the owner is logged in AND edit mode is on (pen clicked — body gets
      .section-editing on the homepage, .dulm-editing on /movies), a "Settings"
      button appears in the header right after the search form. The separate
@@ -39,32 +39,37 @@
     {key:"star_gold", label:"Star — gold (rank 1)", group:"advanced"},
     {key:"star_silver", label:"Star — silver (rank 2)", group:"advanced"},
     {key:"star_bronze", label:"Star — bronze (rank 3)", group:"advanced"},
-    {key:"hover", label:"Hover colour (light mode)", group:"advanced"},
+    {key:"hover", label:"Hover colour", group:"advanced"},
   ];
   const TOKEN_KEYS = TOKEN_DEFS.map(d => d.key);
   /* Built-in defaults — MUST equal the live CSS (site-shell.css site-shell-65),
      the API THEME_DEFAULTS and the D1 seed rows. Used for Reset and as the
      fallback when the API has no row. */
   const DEFAULTS = {
-    light:{accent:"#FF2626",accent2:"#FF5252",bg:"#F2F2F2",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#000000"},
     dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#0D0D0D",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#F3F0ED"}
   };
   /* The five built-in presets (seeded in D1). Only owner-saved presets get a delete ×. */
   const BUILTIN_PRESET_IDS = new Set(["preset-original-red","preset-sapphire-blue","preset-ff2626","preset-emerald-teal","preset-sunset-orange"]);
+  const BUILTIN_PRESETS = [
+    ["preset-original-red","Original Red","#FF1717","#FF1742"],
+    ["preset-sapphire-blue","Sapphire Blue","#3B82F6","#60A5FA"],
+    ["preset-ff2626","#FF2626","#FF2626","#FF5252"],
+    ["preset-emerald-teal","Emerald Teal","#0D9488","#2DD4BF"],
+    ["preset-sunset-orange","Sunset Orange","#EA580C","#FB923C"]
+  ].map(([id,name,accent,accent2]) => ({id,name,mode:"dark",tokens:{...DEFAULTS.dark,accent,accent2}}));
   const LS_KEY = "drm-theme";
   const VAR_PREFIX = "--drm-";
 
   /* ---------- State ---------- */
-  let theme = {light:{...DEFAULTS.light}, dark:{...DEFAULTS.dark}};
+  let theme = {dark:{...DEFAULTS.dark}};
   let savedTheme = JSON.parse(JSON.stringify(theme)); /* last saved theme (Cancel reverts to this) */
   let presets = [];
   let dialog = null, dialogBuilt = false, closeKeepsTheme = false, appliedPresetId = null;
   let gradientTouched = false; /* true once Maria edits Gradient end by hand this session */
   let rowEls = {}; /* token key -> {color, hex} */
-  let toastEl = null, toastTimer = null, presetNameEl = null, bothModesEl = null;
+  let toastEl = null, toastTimer = null, presetNameEl = null;
 
   const $ = (s, r) => (r || document).querySelector(s);
-  const currentMode = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
   const clone = o => JSON.parse(JSON.stringify(o));
 
   /* ---------- Colour helpers ---------- */
@@ -124,12 +129,9 @@
 
   /* ---------- Apply the theme (live repaint) ---------- */
   function themeVarsCSS(t){
-    const rule = mode => {
-      const tk = t[mode] || DEFAULTS[mode];
-      const parts = TOKEN_KEYS.map(k => VAR_PREFIX + k.replace(/_/g, "-") + ":" + (tk[k] || DEFAULTS[mode][k])).join(";");
-      return 'html[data-theme="' + mode + '"]{' + parts + "}";
-    };
-    return rule("light") + "\n" + rule("dark");
+    const tk = t.dark || DEFAULTS.dark;
+    const parts = TOKEN_KEYS.map(k => VAR_PREFIX + k.replace(/_/g, "-") + ":" + (tk[k] || DEFAULTS.dark[k])).join(";");
+    return 'html[data-theme="dark"]{' + parts + "}";
   }
   function applyTheme(){
     let style = $("#drmThemeVars");
@@ -141,23 +143,22 @@
     style.textContent = themeVarsCSS(theme);
   }
   function sanitizeTheme(t){
-    const out = {light:{...DEFAULTS.light}, dark:{...DEFAULTS.dark}};
-    for(const mode of ["light", "dark"]){
-      const src = t && t[mode];
-      if(!src || typeof src !== "object") continue;
-      for(const k of TOKEN_KEYS) if(colorOK(src[k])) out[mode][k] = String(src[k]).trim();
+    const out = {dark:{...DEFAULTS.dark}};
+    const src = t && t.dark;
+    if(src && typeof src === "object"){
+      for(const k of TOKEN_KEYS) if(colorOK(src[k])) out.dark[k] = String(src[k]).trim();
     }
     return out;
   }
   async function loadTheme(){
     try{
       const raw = localStorage.getItem(LS_KEY);
-      if(raw){theme = sanitizeTheme(JSON.parse(raw)); savedTheme = clone(theme); applyTheme();}
+        if(raw){theme = sanitizeTheme(JSON.parse(raw)); savedTheme = clone(theme); applyTheme();try{localStorage.setItem(LS_KEY,JSON.stringify(theme));}catch(e){}}
     }catch(e){/* localStorage unavailable or corrupt — CSS defaults still apply */}
     try{
       const r = await fetch("/api/theme", {credentials:"same-origin", cache:"no-store"});
       const d = await r.json().catch(() => ({}));
-      if(r.ok && (d.light || d.dark)){
+      if(r.ok && d.dark){
         theme = sanitizeTheme(d);
         savedTheme = clone(theme);
         applyTheme();
@@ -227,7 +228,7 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-controls-170-5";
+      frame.src = "/ui-customization/?v=ui-dark-only-1";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.addEventListener("load", () => {
@@ -342,7 +343,6 @@
         '<nav class="sw-nav" aria-label="Settings sections">' +
           '<button type="button" class="sw-nav-btn act" data-nav="colours" aria-current="true">Colour System<small>4 core tokens</small></button>' +
           '<button type="button" class="sw-nav-btn" data-nav="palettes">Palettes<small>5 curated</small></button>' +
-          '<button type="button" class="sw-nav-btn" data-nav="modes">Modes<small>Light · Dark</small></button>' +
           '<button type="button" class="sw-nav-btn" data-nav="advanced">Advanced<small>12 tokens</small></button>' +
           '<button type="button" class="sw-nav-btn" data-nav="presets">Presets<small>Saved by you</small></button>' +
         '</nav>' +
@@ -357,10 +357,6 @@
             '<div class="sw-cat-row"><span class="sw-cat">Curated palettes</span><button type="button" class="sw-text-button" id="swShowSavePresetBtn" aria-expanded="false" aria-controls="swSavePresetRow">+ Save preset</button></div>' +
             '<div class="sw-presets sw-presets-builtin" aria-label="Curated colour presets"></div>' +
             '<div class="sw-save-preset" id="swSavePresetRow" hidden><input id="swPresetName" type="text" placeholder="Preset name" maxlength="60" aria-label="Preset name"><button type="button" class="sw-button" id="swSavePresetBtn">Save preset</button></div>' +
-          '</section>' +
-          '<section class="sw-view" data-view="modes" hidden>' +
-            '<div class="sw-cat">Behaviour</div>' +
-            '<div class="sw-toggle-row"><span>Apply accent to both light and dark modes</span><label class="sw-switch" aria-label="Apply accent to both modes"><input type="checkbox" id="swBothModes"><span class="sw-track"></span></label></div>' +
           '</section>' +
           '<section class="sw-view" data-view="advanced" hidden>' +
             '<div class="sw-cat">Advanced colours</div>' +
@@ -384,7 +380,6 @@
     document.body.appendChild(dialog);
     toastEl = $(".sw-toast", dialog);
     presetNameEl = $("#swPresetName", dialog);
-    bothModesEl = $("#swBothModes", dialog);
 
     const coreHost = $(".sw-core-fields", dialog);
     const surfaceHost = $(".sw-surface-fields", dialog);
@@ -445,7 +440,7 @@
   }
   /* Sidebar taxonomy (design 03): one pane per nav item. The nav button and the
      pane stay in sync; dialog.dataset.view holds the active pane name. */
-  const NAV_VIEWS = ["colours", "palettes", "modes", "advanced", "presets"];
+  const NAV_VIEWS = ["colours", "palettes", "advanced", "presets"];
   function showView(view){
     if(!dialog) return;
     if(NAV_VIEWS.indexOf(view) === -1) view = "colours";
@@ -470,11 +465,10 @@
         b.setAttribute("aria-pressed", "false");
       });
     }
-    const mode = currentMode();
-    theme[mode][key] = String(value).trim();
+    theme.dark[key] = String(value).trim();
     if(key === "accent" && !gradientTouched){
-      const suggested = lightenHex(theme[mode].accent, 8);
-      if(suggested){ theme[mode].accent2 = suggested; syncRow("accent2"); }
+      const suggested = lightenHex(theme.dark.accent, 8);
+      if(suggested){ theme.dark.accent2 = suggested; syncRow("accent2"); }
     }
     if(key === "accent2" && source === "hex") gradientTouched = true;
     if(key === "accent2" && source === "picker") gradientTouched = true;
@@ -484,7 +478,7 @@
   function syncRow(key){
     const els = rowEls[key];
     if(!els) return;
-    const v = theme[currentMode()][key];
+    const v = theme.dark[key];
     els.color.value = toHex(v);
     if(document.activeElement !== els.hex) els.hex.value = v;
     els.hex.style.borderColor = "";
@@ -533,7 +527,6 @@
     presetNameEl.value = "";
     $("#swSavePresetRow", dialog).hidden = true;
     $("#swShowSavePresetBtn", dialog).setAttribute("aria-expanded", "false");
-    if(bothModesEl) bothModesEl.checked = false;
     populateRows();
     setStatus("");
     loadPresets();
@@ -552,23 +545,24 @@
 
   /* ---------- Presets ---------- */
   async function loadPresets(){
+    let saved = [];
     try{
       const r = await fetch("/api/theme/presets", {credentials:"same-origin", cache:"no-store"});
       const d = await r.json().catch(() => ({}));
-      if(r.ok && Array.isArray(d.presets)) presets = d.presets;
-    }catch(e){/* presets stay as-is; the dialog still works */}
+      if(r.ok && Array.isArray(d.presets)) saved = d.presets.filter(p => p.mode === "dark" && !BUILTIN_PRESET_IDS.has(p.id));
+    }catch(e){/* curated palettes stay available if the API is unavailable */}
+    presets = [...BUILTIN_PRESETS, ...saved];
     renderPresets();
   }
   /* Which saved preset (if any) matches the current theme? Compares the 4 primary
      tokens in the current mode — accent, gradient end, background, text. Used so the
      active preset can be highlighted (filled) like the reference design. */
   function findMatchingPreset(){
-    const mode = currentMode();
-    const t = theme[mode];
+    const t = theme.dark;
     if(!t || !Array.isArray(presets)) return null;
     const norm = v => String(v || "").trim().toLowerCase();
     for(const p of presets){
-      if(p.mode !== mode || !p.tokens) continue;
+      if(!p.tokens) continue;
       if(norm(p.tokens.accent) === norm(t.accent) &&
          norm(p.tokens.accent2) === norm(t.accent2) &&
          norm(p.tokens.bg) === norm(t.bg) &&
@@ -607,7 +601,7 @@
       dot.style.setProperty("--dot", (p.tokens && p.tokens.accent) || "#888");
       btn.appendChild(dot);
       const label = document.createElement("span");
-      label.textContent = p.name + (p.mode === currentMode() ? "" : " · " + (p.mode === "light" ? "Light" : "Dark"));
+      label.textContent = p.name;
       btn.appendChild(label);
       btn.addEventListener("click", () => applyPreset(p));
       wrap.appendChild(btn);
@@ -624,32 +618,20 @@
     }
   }
   function applyPreset(p){
-    const mode = currentMode();
     if(!p.tokens) return;
-    if(p.mode === mode){
-      theme[mode] = {...theme[mode], ...sanitizeTheme({[mode]: p.tokens})[mode]};
-    }else{
-      /* A preset from the other mode applies its accent only — its bg/ink belong
-         to that mode and would look wrong here. */
-      if(colorOK(p.tokens.accent)) theme[mode].accent = String(p.tokens.accent).trim();
-      if(colorOK(p.tokens.accent2)) theme[mode].accent2 = String(p.tokens.accent2).trim();
-      gradientTouched = true;
-    }
+    theme.dark = {...theme.dark, ...sanitizeTheme({dark:p.tokens}).dark};
     populateRows();
     applyTheme();
-    /* Same-mode preset = full apply, so it is the active preset. A cross-mode preset
-       only lends its accent, so it is not the active preset. */
-    appliedPresetId = (p.mode === mode) ? p.id : null;
+    appliedPresetId = p.id;
     renderPresets();
     setStatus("Preset “" + p.name + "” applied as a preview — Save to keep it.");
   }
   async function savePreset(){
     const name = (presetNameEl.value || "").trim();
     if(!name){ setStatus("Give the preset a name first.", true); return; }
-    const mode = currentMode();
     setBusy(true); setStatus("Saving preset…");
     try{
-      const r = await fetch("/api/theme/presets", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({name, mode, tokens:theme[mode]})});
+      const r = await fetch("/api/theme/presets", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({name, mode:"dark", tokens:theme.dark})});
       const d = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(d.error || "Preset could not be saved.");
       presets.push({id:d.id, name:d.name, mode:d.mode, tokens:d.tokens});
@@ -674,50 +656,41 @@
   }
 
   /* ---------- Save / Reset ---------- */
-  async function postTheme(mode, tokens){
-    const r = await fetch("/api/theme", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({mode, tokens})});
+  async function postTheme(tokens){
+    const r = await fetch("/api/theme", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify({mode:"dark", tokens})});
     const d = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(d.error || "Theme could not be saved.");
     return d.tokens || tokens;
   }
   async function saveTheme(){
-    const mode = currentMode();
     const saveBtn = $("#swSaveBtn", dialog);
     setBusy(true); setStatus("Saving…");
     try{
-      const saved = await postTheme(mode, theme[mode]);
-      theme[mode] = saved;
-      if(bothModesEl && bothModesEl.checked){
-        const other = mode === "light" ? "dark" : "light";
-        const otherTokens = {...theme[other], accent:theme[mode].accent, accent2:theme[mode].accent2};
-        theme[other] = await postTheme(other, otherTokens);
-      }
+      theme.dark = await postTheme(theme.dark);
       savedTheme = clone(theme);
       try{localStorage.setItem(LS_KEY, JSON.stringify(theme));}catch(e){}
       requestClose(true);
-      chShowToast("Theme saved", "Accent " + theme[mode].accent + " · " + (mode === "light" ? "Light" : "Dark") + " mode", saveBtn);
+      chShowToast("Theme saved", "Accent " + theme.dark.accent + " · Dark mode", saveBtn);
     }catch(e){
       setStatus(e.message || "Theme could not be saved.", true);
       setBusy(false);
     }
   }
   async function resetTheme(){
-    const mode = currentMode();
-    if(!confirm("Reset this mode's theme to the built-in defaults? Your saved colours for this mode will be replaced.")) return;
+    if(!confirm("Reset the dark theme to its built-in defaults? Your saved dark colours will be replaced.")) return;
     const resetBtn = $("#swResetBtn", dialog);
     setBusy(true); setStatus("Resetting…");
     try{
-      theme[mode] = {...DEFAULTS[mode]};
+      theme.dark = {...DEFAULTS.dark};
       appliedPresetId = null;
       populateRows();
       renderPresets();
       applyTheme();
-      const saved = await postTheme(mode, theme[mode]);
-      theme[mode] = saved;
+      theme.dark = await postTheme(theme.dark);
       savedTheme = clone(theme);
       try{localStorage.setItem(LS_KEY, JSON.stringify(theme));}catch(e){}
       setStatus("Built-in defaults restored and saved.");
-      chShowToast("Theme reset", "Built-in defaults · " + (mode === "light" ? "Light" : "Dark") + " mode", resetBtn);
+      chShowToast("Theme reset", "Built-in dark defaults", resetBtn);
     }catch(e){
       setStatus(e.message || "Reset could not be saved.", true);
     }
@@ -733,9 +706,6 @@
       syncButton();
       watchEditMode();
     }
-    /* If the theme pill switches light/dark while the dialog is open, refresh the rows. */
-    new MutationObserver(() => { if(dialog && dialog.open) populateRows(); })
-      .observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
   }
   boot();
 })();

@@ -2,6 +2,10 @@
   "use strict";
   const root = document.getElementById("drmSettings");
   if (!root) return;
+  root.dataset.windowTheme = "dark";
+  document.body.dataset.windowTheme = "dark";
+  root.style.colorScheme = "dark";
+  try { localStorage.removeItem("drm-premium-customizer-window-theme-v2"); } catch (_) {}
   const schema = window.DRMUIPreferenceSchema;
   if (!schema || schema.controls.length !== 170) {
     const toast = document.getElementById("toast");
@@ -19,45 +23,16 @@
   const resetButton = document.getElementById("resetButton");
   const cancelButton = document.getElementById("cancelButton");
   const closeButton = document.getElementById("closeSettings");
-  const windowThemeToggle = document.getElementById("windowThemeToggle");
   const settingsEndpoint = "/api/admin/ui-customization";
-  const windowThemeKey = "drm-premium-customizer-window-theme-v2";
   let activePage = "appearance";
   let toastTimer;
   let savedConfig = null;
   let loadPromise;
-  let windowThemeChoice = "dark";
-
-  try {
-    const storedTheme = localStorage.getItem(windowThemeKey);
-    if (["system", "dark", "light"].includes(storedTheme)) windowThemeChoice = storedTheme;
-  } catch (_) {}
-
   function notify(message) {
     toast.textContent = message;
     toast.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-  }
-  function effectiveWindowTheme(choice = windowThemeChoice) {
-    return choice === "system" ? (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark") : choice;
-  }
-  function setWindowTheme(choice, persist = true) {
-    if (!["system", "dark", "light"].includes(choice)) return;
-    windowThemeChoice = choice;
-    const effective = effectiveWindowTheme(choice);
-    root.dataset.windowTheme = effective;
-    document.body.dataset.windowTheme = effective;
-    root.style.colorScheme = effective;
-    root.querySelectorAll(".window-theme-card").forEach(card => {
-      const selected = card.dataset.windowTheme === choice;
-      card.classList.toggle("selected", selected);
-      card.setAttribute("aria-pressed", String(selected));
-    });
-    const label = windowThemeToggle?.querySelector(".window-theme-label");
-    if (label) label.textContent = choice === "system" ? `System · ${effective}` : choice[0].toUpperCase() + choice.slice(1);
-    if (windowThemeToggle) windowThemeToggle.setAttribute("aria-label", `Customizer window theme: ${choice}. Activate to switch between dark and light.`);
-    if (persist) { try { localStorage.setItem(windowThemeKey, choice); } catch (_) {} }
   }
   function showPage(id) {
     const page = pages.find(item => item.dataset.page === id);
@@ -222,15 +197,14 @@
       else if (element.matches("select, input")) site[key] = element.type === "range" ? Number(element.value) : element.value;
     }
     return {
-      version: 3,
-      theme: windowThemeChoice,
+      version: 4,
       density: site.density,
       pages: pageStates,
       site
     };
   }
   function validConfig(config) {
-    return !!config && [1, 2, 3].includes(config.version) && ["system", "dark", "light"].includes(config.theme) &&
+    return !!config && [1, 2, 3, 4].includes(config.version) &&
       ["comfortable", "compact", "spacious"].includes(config.density) && config.pages && typeof config.pages === "object" && !Array.isArray(config.pages);
   }
   function updateFeatureOutputs() {
@@ -245,8 +219,6 @@
   }
   function applyConfig(config) {
     if (!validConfig(config)) return false;
-    setWindowTheme(config.theme || "dark");
-
     // Restore old positional editor fields first. Stable preference keys below are canonical.
     for (const page of pages) {
       const state = config.pages?.[page.dataset.page];
@@ -304,7 +276,7 @@
     const prefs = captureConfig().site;
     root.querySelectorAll("[data-token-swatch]").forEach(node => {
       const key = node.dataset.tokenSwatch;
-      const colors = { surface: root.dataset.windowTheme === "light" ? "#ffffff" : "#20232b", border: root.dataset.windowTheme === "light" ? "#d8dce4" : "#343741", accent: prefs.accentColor, gradient: prefs.brandAccent, text: root.dataset.windowTheme === "light" ? "#4b5060" : "#a5a7b0", warning: "#e7b44c" };
+      const colors = { surface: "#20232b", border: "#343741", accent: prefs.accentColor, gradient: prefs.brandAccent, text: "#a5a7b0", warning: "#e7b44c" };
       node.style.backgroundColor = colors[key] || "transparent";
       const value = root.querySelector(`[data-token-value="${key}"]`);
       if (value) value.textContent = (colors[key] || "").toUpperCase();
@@ -318,17 +290,6 @@
   navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.section)));
   root.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.jump)));
   root.querySelectorAll('.rail-button[data-section]').forEach(button => button.addEventListener("click", () => showPage(button.dataset.section)));
-  root.querySelectorAll(".window-theme-card").forEach(card => card.addEventListener("click", () => {
-    setWindowTheme(card.dataset.windowTheme);
-    updatePreferenceDisplays();
-  }));
-  windowThemeToggle?.addEventListener("click", () => setWindowTheme(root.dataset.windowTheme === "light" ? "dark" : "light"));
-  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener?.("change", () => {
-    if (windowThemeChoice === "system") setWindowTheme("system", false);
-  });
-  root.querySelectorAll(".theme-card").forEach(card => card.addEventListener("click", () => {
-    if (!card.matches(".window-theme-card")) return;
-  }));
   root.querySelectorAll(".density-card").forEach(card => card.addEventListener("click", () => {
     selectOne(".density-card", "data-density", card.dataset.density);
     markChanged();
@@ -459,7 +420,6 @@
   });
 
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));
-  setWindowTheme(windowThemeChoice, false);
   updatePreferenceDisplays();
   showPage(activePage);
 })();

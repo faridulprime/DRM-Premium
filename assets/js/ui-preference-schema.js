@@ -235,7 +235,7 @@
   const defaults = Object.freeze({ ...baseDefaults, ...extraDefaults });
   const previousControls = Object.freeze(controls.filter(control => control.introducedIn < 3));
   const previousDefaults = Object.freeze({ ...baseDefaults, ...Object.fromEntries(previousControls.map(control => [control.key, control.defaultValue])) });
-  const legacyDefaults = Object.freeze({ theme: "dark", ...baseDefaults });
+  const legacyDefaults = Object.freeze({ ...baseDefaults });
   const schema = Object.freeze({
     version: 3,
     baseDefaults: Object.freeze(baseDefaults),

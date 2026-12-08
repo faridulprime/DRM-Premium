@@ -20,14 +20,14 @@ const UI_CUSTOMIZATION_PAGES=new Set(["appearance","overview","branding","naviga
 const DEFAULT_UI_PREFERENCES=UI_SCHEMA.defaults;
 function validUiPreferences(p){
  if(!plainObject(p))return false;
-	const keys=Object.keys(p),current=Object.keys(DEFAULT_UI_PREFERENCES),legacy=Object.keys(UI_SCHEMA.legacyDefaults);
-	const isCurrent=keys.length===current.length&&current.every(k=>Object.hasOwn(p,k));
-	const previous=Object.keys(UI_SCHEMA.previousDefaults);
-	const isPrevious=keys.length===previous.length&&previous.every(k=>Object.hasOwn(p,k));
-	const isLegacy=keys.length===legacy.length&&legacy.every(k=>Object.hasOwn(p,k));
-	if(!isCurrent&&!isPrevious&&!isLegacy)return false;
-	if(isLegacy&&!new Set(["system","dark","light"]).has(p.theme))return false;
-	const enums=UI_SCHEMA.baseEnums;
+		const keys=Object.keys(p),current=Object.keys(DEFAULT_UI_PREFERENCES),legacy=Object.keys(UI_SCHEMA.legacyDefaults);
+		const isCurrent=keys.length===current.length&&current.every(k=>Object.hasOwn(p,k));
+		const previous=Object.keys(UI_SCHEMA.previousDefaults);
+		const isPrevious=keys.length===previous.length&&previous.every(k=>Object.hasOwn(p,k));
+		const isLegacy=keys.length===legacy.length&&legacy.every(k=>Object.hasOwn(p,k));
+		const isLegacyWithOldTheme=keys.length===legacy.length+1&&legacy.every(k=>Object.hasOwn(p,k))&&Object.keys(p).every(k=>k==="theme"||legacy.includes(k));
+		if(!isCurrent&&!isPrevious&&!isLegacy&&!isLegacyWithOldTheme)return false;
+		const enums=UI_SCHEMA.baseEnums;
  for(const [k,values] of Object.entries(enums))if(!values.includes(p[k]))return false;
  for(const k of UI_SCHEMA.baseBooleans)if(typeof p[k]!=="boolean")return false;
  for(const k of UI_SCHEMA.baseColors)if(typeof p[k]!=="string"||!/^#[0-9a-f]{6}$/i.test(p[k]))return false;
@@ -44,7 +44,7 @@ function normalizeUiPreferences(p){
  return clean;
 }
 function validUiCustomizationConfig(c){
-	 if(!plainObject(c)||![1,2,3].includes(c.version)||!new Set(["system","dark","light"]).has(c.theme)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
+		 if(!plainObject(c)||![1,2,3,4].includes(c.version)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
  for(const [page,state] of Object.entries(c.pages)){
   if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state)||Object.keys(state).length!==4||!Array.isArray(state.switches)||state.switches.length>20||!state.switches.every(v=>typeof v==="boolean")||!Array.isArray(state.selects)||state.selects.length>20||!state.selects.every(v=>typeof v==="string"&&v.length<=200)||!Array.isArray(state.choices)||state.choices.length>20||!state.choices.every(v=>Number.isInteger(v)&&v>=-1&&v<=20)||!Array.isArray(state.texts)||state.texts.length>10||!state.texts.every(v=>typeof v==="string"&&v.length<=500))return false;
  }
@@ -425,7 +425,6 @@ async function handle(req,env){
  // D1 seed rows; GET falls back to them when a mode has no row.
  const THEME_TOKENS=["accent","accent2","bg","ink","badge_bg","border","success","danger","warning","info","heart_start","heart_end","star_gold","star_silver","star_bronze","hover"];
  const THEME_DEFAULTS={
-  light:{accent:"#FF2626",accent2:"#FF5252",bg:"#F2F2F2",ink:"#141414",badge_bg:"rgba(10,10,12,.88)",border:"#d5d5d5",success:"#16a34a",danger:"#991b1b",warning:"#805500",info:"#2563eb",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#000000"},
   dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#0D0D0D",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#F3F0ED"}
  };
  function themeColorOK(v){
@@ -449,38 +448,36 @@ async function handle(req,env){
   try{const x=JSON.parse(v);if(!x||typeof x!=="object"||Array.isArray(x))return {...fb};const clean=themeTokensOK(x);return clean?{...fb,...clean}:{...fb}}catch{return {...fb}}
  }
  if(p[0]==="theme"&&p.length===1&&m==="GET"){
-  const rows=await env.DB.prepare("SELECT mode,tokens FROM site_theme WHERE mode IN ('light','dark')").all();
-  const out={light:{...THEME_DEFAULTS.light},dark:{...THEME_DEFAULTS.dark}};
-  for(const r of rows.results||[])if(r.mode==="light"||r.mode==="dark")out[r.mode]=themeParseTokens(r.tokens,THEME_DEFAULTS[r.mode]);
-  return json(out);
+  const row=await env.DB.prepare("SELECT tokens FROM site_theme WHERE mode='dark'").first();
+  return json({dark:themeParseTokens(row?.tokens,THEME_DEFAULTS.dark)});
  }
  if(p[0]==="theme"&&p.length===1&&m==="POST"){
   const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম পরিবর্তন করতে পারবেন।",403);
   const d=await readBody(req);
-  if(d?.mode!=="light"&&d?.mode!=="dark")return fail("mode 'light' অথবা 'dark' দিন।",400);
+  if(d?.mode!=="dark")return fail("mode 'dark' is required.",400);
   const clean=themeTokensOK(d?.tokens);
   if(!clean||!Object.keys(clean).length)return fail("কমপক্ষে একটি সঠিক রং দিন।",400);
-  const mode=d.mode,row=await env.DB.prepare("SELECT tokens FROM site_theme WHERE mode=?").bind(mode).first();
-  const merged={...THEME_DEFAULTS[mode],...themeParseTokens(row?.tokens,THEME_DEFAULTS[mode]),...clean};
+  const row=await env.DB.prepare("SELECT tokens FROM site_theme WHERE mode='dark'").first();
+  const merged={...THEME_DEFAULTS.dark,...themeParseTokens(row?.tokens,THEME_DEFAULTS.dark),...clean};
   const now=new Date().toISOString();
-  await env.DB.prepare("INSERT INTO site_theme(mode,tokens,updated_at) VALUES(?,?,?) ON CONFLICT(mode) DO UPDATE SET tokens=excluded.tokens,updated_at=excluded.updated_at").bind(mode,JSON.stringify(merged),now).run();
-  return json({ok:true,mode,tokens:merged});
+  await env.DB.prepare("INSERT INTO site_theme(mode,tokens,updated_at) VALUES('dark',?,?) ON CONFLICT(mode) DO UPDATE SET tokens=excluded.tokens,updated_at=excluded.updated_at").bind(JSON.stringify(merged),now).run();
+  return json({ok:true,mode:"dark",tokens:merged});
  }
  if(p[0]==="theme"&&p[1]==="presets"&&p.length===2&&m==="GET"){
   const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট দেখতে পারবেন।",403);
-  const rows=await env.DB.prepare("SELECT id,name,mode,tokens,created_at FROM theme_presets ORDER BY name").all();
-  return json({presets:(rows.results||[]).map(r=>({id:r.id,name:r.name,mode:r.mode,tokens:themeParseTokens(r.tokens,THEME_DEFAULTS[r.mode==="dark"?"dark":"light"]),created_at:r.created_at}))});
+  const rows=await env.DB.prepare("SELECT id,name,mode,tokens,created_at FROM theme_presets WHERE mode='dark' ORDER BY name").all();
+  return json({presets:(rows.results||[]).map(r=>({id:r.id,name:r.name,mode:"dark",tokens:themeParseTokens(r.tokens,THEME_DEFAULTS.dark),created_at:r.created_at}))});
  }
  if(p[0]==="theme"&&p[1]==="presets"&&p.length===2&&m==="POST"){
   const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট সেভ করতে পারবেন।",403);
   const d=await readBody(req);
   if(!textOK(d?.name,60))return fail("প্রিসেটের নাম ১–৬০ অক্ষরের মধ্যে দিন।",400);
-  if(d?.mode!=="light"&&d?.mode!=="dark")return fail("mode 'light' অথবা 'dark' দিন।",400);
+  if(d?.mode!=="dark")return fail("mode 'dark' is required.",400);
   const clean=themeTokensOK(d?.tokens);
   if(!clean||!Object.keys(clean).length)return fail("কমপক্ষে একটি সঠিক রং দিন।",400);
-  const mode=d.mode,merged={...THEME_DEFAULTS[mode],...clean},id="preset-"+crypto.randomUUID(),now=new Date().toISOString();
-  await env.DB.prepare("INSERT INTO theme_presets(id,name,mode,tokens,created_at) VALUES(?,?,?,?,?)").bind(id,d.name.trim(),mode,JSON.stringify(merged),now).run();
-  return json({ok:true,id,name:d.name.trim(),mode,tokens:merged},201);
+  const merged={...THEME_DEFAULTS.dark,...clean},id="preset-"+crypto.randomUUID(),now=new Date().toISOString();
+  await env.DB.prepare("INSERT INTO theme_presets(id,name,mode,tokens,created_at) VALUES(?,?,'dark',?,?)").bind(id,d.name.trim(),JSON.stringify(merged),now).run();
+  return json({ok:true,id,name:d.name.trim(),mode:"dark",tokens:merged},201);
  }
  if(p[0]==="theme"&&p[1]==="presets"&&p.length===3&&m==="DELETE"){
   const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট ডিলিট করতে পারবেন।",403);
@@ -699,7 +696,7 @@ async function handle(req,env){
   const owner=await getSession(req,env);if(!owner||owner.role!=="owner")return fail("শুধু Owner UI settings দেখতে বা সংরক্ষণ করতে পারবেন।",403);
   if(m==="GET"){
    const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let config=null;
-   try{const parsed=JSON.parse(row?.value||"null");if(validUiCustomizationConfig(parsed))config=parsed}catch{}
+   try{const parsed=JSON.parse(row?.value||"null");if(validUiCustomizationConfig(parsed)){config={...parsed,version:4};delete config.theme;if(config.site&&validUiPreferences(config.site))config.site=normalizeUiPreferences(config.site)}}catch{}
    return json({config});
   }
   if(m==="PUT"){

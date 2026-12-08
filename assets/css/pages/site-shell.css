@@ -69,11 +69,7 @@ body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
 }
 /* Keep the page header in the same flow and isolate drawer motion to content. */
 :root{--duss-profile-drawer-width:240px}
-html body>header.topbar.topbar,
-html body>header.admin-topbar.admin-topbar,
-html body>header.live-topbar.live-topbar,
-html body>header.studio-global-topbar.studio-global-topbar,
-html body>header.profile-topbar.profile-topbar{
+html body>header.topbar.topbar,html body>header.admin-topbar.admin-topbar,html body>header.live-topbar.live-topbar,html body>header.studio-global-topbar.studio-global-topbar,html body>header.profile-topbar.profile-topbar{
  position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
  width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
  transform:none!important;translate:none!important;animation:none!important;transition:none!important;
@@ -83,27 +79,18 @@ html body>.category-bar.category-bar{
  width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
  transform:none!important;transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
-/* Category strip: NO separate background in either mode (2026-12-05; Maria's call). The All/Movies strip blends with the page background in dark and light — no band, no shadow. (Beats the theme-mode.css light rule background:#E8E8E8!important; specificity (0,2,2) > (0,2,1).) */
+
 html body .category-bar.category-bar{background:transparent!important;box-shadow:none!important;}
 /* All/Movies strip: DELETE the extra background for BOTH modes (2026-12-05 02:27; Maria's call: "All / Movies যেখানে লেখা আছে সেখানে একটি ব্যাকগ্রাউন্ড দেখা যাচ্ছে এক্সট্রা। দুই মোড-এর জন্যই এটা ডিলিট করে দাও।"). The strip still showed a pale gradient band with a shadow even after the transparent rule and the #E8E8E8 force — so delete it outright, both modes, max specificity: the nav (doubled class), the tabs container (class + its #categoryTabs ID, which beats any class rule), background + background-color + background-image all transparent/none, box-shadow none. The 1px border-bottom divider is kept (she asked about the background only). */
-html body .category-bar.category-bar,
-html body .category-bar .category-tabs,
-html body #categoryTabs{
+html body .category-bar.category-bar,html body .category-bar .category-tabs,html body #categoryTabs{
   background:transparent!important;
   background-color:transparent!important;
   background-image:none!important;
   box-shadow:none!important;
 }
-/* Light mode: hierarchy surfaces (redesigned 2026-12-05; sidebar updated 2026-12-05: it now matches the page #E8E8E8, like dark mode where the sidebar #111216 equals the dark page #111216. The sidebar is distinguished by its theme-mode box-shadow, NOT by a lighter background — so the box-shadow:none that used to flatten it is removed. Cards stay #fafafa (raised surfaces, distinguishable from the page). */
-html[data-theme="light"] body .yt-sidebar{
-  background:var(--drm-page-background)!important;
-  background-image:none!important;
-}
-html[data-theme="light"] body .video-card,
-html[data-theme="light"] body .card-copy{
-  background:#E8E8E8!important;
-  background-image:none!important;
-}
+
+
+
 html body main{
  transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
@@ -129,12 +116,10 @@ html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
     page transitions at 700ms (open). Margins only — main width is auto in
     every state (see the Drawer System block at the end of this file), so
     width/max-width never change and need no transition. */
-html body.sidebar-open.sidebar-open main,
- html body.profile-drawer-open.profile-drawer-open main{
+html body.sidebar-open.sidebar-open main,html body.profile-drawer-open.profile-drawer-open main{
   transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
  }
-html body.sidebar-open.sidebar-open>.category-bar.category-bar,
- html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
+html body.sidebar-open.sidebar-open>.category-bar.category-bar,html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
   transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
  }
 html body.sidebar-open.sidebar-open.profile-drawer-open main{
@@ -230,88 +215,32 @@ html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-
 html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
   border-radius:50%!important;object-fit:cover!important;
 }
-/* Light-mode profile toggle: SAME CIRCLE as dark (2026-12-05; Maria: profile icon is a circle in dark but square in light). Root cause: the circle (border-radius:50% + clip-path:circle + overflow:hidden) was enforced only by dark-mode rules, while DUCS resets buttons to square corners — so in light mode the square reset won. This is a 1:1 mirror of the dark profile rules above: identical shape/size (44px, border-radius:50%, clip-path:circle, aspect-ratio:1/1, img absolute cover) — only the COLORS are light-adapted (dark border/text on light, instead of light border/text on dark). */
-html[data-theme="light"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle){
-  appearance:none!important;-webkit-appearance:none!important;
-  box-sizing:border-box!important;display:grid!important;place-items:center!important;
-  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  flex:0 0 44px!important;padding:0!important;overflow:hidden!important;
-  border:1px solid rgba(0,0,0,.14)!important;border-radius:50%!important;
-  background:transparent!important;color:#141414!important;
-  box-shadow:none!important;text-shadow:0 0 7px rgba(0,0,0,.12)!important;
-  transition:color .22s ease,border-color .22s ease,box-shadow .22s ease!important;
-}
-html[data-theme="light"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle):hover{
-  background:transparent!important;color:var(--drm-hover,#141414)!important;border-color:rgba(0,0,0,.28)!important;
-  box-shadow:0 0 14px rgba(0,0,0,.12),0 0 24px rgba(0,0,0,.08)!important;
-  text-shadow:0 0 7px rgba(0,0,0,.25),0 0 18px rgba(0,0,0,.15)!important;
-}
-html[data-theme="light"] body :is(.profile-menu-toggle,.site-shell-profile-toggle){
-  position:relative!important;aspect-ratio:1/1!important;
-}
-html[data-theme="light"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
-  position:absolute!important;inset:0!important;display:block!important;
-  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-  border:0!important;border-radius:inherit!important;object-fit:cover!important;
-}
-html[data-theme="light"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img[hidden]{display:none!important}
-html[data-theme="light"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>span{position:relative;z-index:1}
-html[data-theme="light"] body :is(.yt-menu-trigger,.site-shell-menu-toggle) svg{
-  width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;
-}
-/* DUCS resets controls to square corners. Keep profile photo controls circular (light mirror). */
-html[data-theme="light"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle){
-  border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;
-}
-html[data-theme="light"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
-  border-radius:50%!important;object-fit:cover!important;
-}
-/* Light-mode shape/layout mirrors (audit 2026-12-05). The dark rules below set SHAPE/LAYOUT (not color), so light mode must match them — otherwise the element renders a different shape in light mode (the profile-icon bug: circle in dark, square in light). Each mirror copies the dark shape/layout values exactly; only colors are light-adapted. Dark rules untouched. */
-/* (A) Profile topbar: dark sets a fixed 64px height + side padding; the base rule sets neither, so light mode fell back to an un-sized bar. */
-html[data-theme="light"] body>header.profile-topbar{
-  min-height:64px!important;height:64px!important;padding:0 clamp(18px,4vw,56px)!important;
-}
-/* (B) Sidebar links: dark forces square corners (border-radius:0); the base is rounded (10px), so light links were pills while dark links were square. Shape only — the hover background stays the theme-mode #e5e5e5 (not transparent like dark). */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{
-  border:0!important;border-radius:0!important;
-  text-shadow:0 1px 12px rgba(0,0,0,.12)!important;
-  transition:color .22s ease,text-shadow .22s ease!important;
-}
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
-  border:0!important;border-radius:0!important;
-  text-shadow:0 0 7px rgba(0,0,0,.12),0 0 18px rgba(0,0,0,.12)!important;
-}
-/* (C) Profile drawer: dark makes it a flex column (so the footer sticks to the bottom via margin-top:auto), a 68px circle avatar with clipped image, padded detail rows, and a styled footer/logout. The base is a plain block with a 56px avatar and no footer styling, so light mode showed a broken drawer. Colors light-adapted (drawer #f5f5f5 like the sidebar chrome, text #353535, danger text #991b1b). */
-html[data-theme="light"] body .site-shell-profile-drawer{
-  display:flex!important;flex-direction:column!important;
-  background:#E8E8E8!important;color:#141414!important;
-  border-left:1px solid rgba(0,0,0,.14)!important;box-shadow:none!important;
-}
-html[data-theme="light"] body .site-shell-profile-drawer__avatar{
-  box-sizing:border-box!important;width:68px!important;height:68px!important;
-  overflow:hidden!important;border:1px solid rgba(0,0,0,.14)!important;border-radius:50%!important;
-  background:#E8E8E8!important;color:#141414!important;
-}
-html[data-theme="light"] body .site-shell-profile-drawer__avatar img{
-  width:100%!important;height:100%!important;border-radius:inherit!important;object-fit:cover!important;
-}
-html[data-theme="light"] body .site-shell-profile-drawer__detail{
-  padding:12px 0;border-bottom:1px solid rgba(0,0,0,.08);
-}
-html[data-theme="light"] body .site-shell-profile-drawer__footer{
-  display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:auto;padding-top:24px;
-}
-html[data-theme="light"] body .site-shell-profile-drawer__footer p{margin:0;color:#991b1b;font-size:12px;line-height:1.4}
-html[data-theme="light"] body .site-shell-profile-drawer__logout{
-  min-height:44px;display:inline-flex;align-items:center;gap:10px;padding:0;
-  border:0!important;background:transparent!important;color:#991b1b!important;
-  text-shadow:0 1px 12px rgba(0,0,0,.08)!important;cursor:pointer;
-}
-html[data-theme="light"] body .site-shell-profile-drawer__logout:hover{
-  background:transparent!important;color:#b91c1c!important;
-  text-shadow:0 0 7px rgba(0,0,0,.12),0 0 16px rgba(0,0,0,.12)!important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* The page drawers share the homepage's transparent, silver-glow navigation. */
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){
   background:var(--drm-page-background)!important;border:0!important;box-shadow:none!important;
@@ -321,8 +250,7 @@ html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{
   color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
   transition:color .22s ease,text-shadow .22s ease!important;
 }
-html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
-html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
   border:0!important;border-radius:0!important;background:transparent!important;
   color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
 }
@@ -335,11 +263,11 @@ html[data-theme="dark"] body .site-shell-profile-drawer{
 html[data-theme="dark"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__head,.site-shell-profile-drawer__label){
   color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
-html[data-theme="light"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__head,.site-shell-profile-drawer__label){text-shadow:0 1px 12px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__name,.site-shell-profile-drawer__value){
   color:#F3F0ED!important;text-shadow:0 1px 12px rgba(235,238,255,.16)!important;
 }
-html[data-theme="light"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__name,.site-shell-profile-drawer__value){text-shadow:0 1px 12px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body .site-shell-profile-drawer__avatar{
   box-sizing:border-box!important;width:68px!important;height:68px!important;
   overflow:hidden!important;border:1px solid rgba(220,226,242,.14)!important;border-radius:50%!important;
@@ -352,14 +280,12 @@ html[data-theme="dark"] body .site-shell-profile-drawer__profile{
   border:0!important;background:transparent!important;color:#F3F0ED!important;
   text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
-html[data-theme="light"] body .site-shell-profile-drawer__profile{text-shadow:0 1px 12px rgba(0,0,0,.12)!important}
-html[data-theme="dark"] body .site-shell-profile-drawer__profile:hover,
-html[data-theme="dark"] body .site-shell-profile-drawer__close:hover{
+
+html[data-theme="dark"] body .site-shell-profile-drawer__profile:hover,html[data-theme="dark"] body .site-shell-profile-drawer__close:hover{
   background:transparent!important;color:#F4F2F0!important;
   text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
 }
-html[data-theme="light"] body .site-shell-profile-drawer__profile:hover,
-html[data-theme="light"] body .site-shell-profile-drawer__close:hover{text-shadow:0 0 7px rgba(0,0,0,.12), 0 0 18px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body .site-shell-profile-drawer__detail{
   padding:12px 0;border-bottom:1px solid rgba(235,238,245,.07);
 }
@@ -395,12 +321,12 @@ html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.side-nav a,.s
   background:transparent!important;border-color:transparent!important;color:#A6A4A6!important;
   text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
-html[data-theme="light"] body.upload-studio-page .studio-shell :is(.side-nav a,.sidebar-bottom a){text-shadow:0 1px 12px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body.upload-studio-page .studio-shell .side-nav a:is(:hover,.active){
   background:transparent!important;border-color:transparent!important;color:#F3F0ED!important;
   text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
 }
-html[data-theme="light"] body.upload-studio-page .studio-shell .side-nav a:is(:hover,.active){text-shadow:0 0 7px rgba(0,0,0,.12), 0 0 18px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.brand-mark,.step,.side-nav a b,.dumc-mark){
   background:#202126!important;border-color:rgba(220,226,242,.12)!important;color:#D2D8E2!important;box-shadow:none!important;
 }
@@ -421,7 +347,7 @@ html[data-theme="dark"] body.profile-page .profile-card{
   background:#17181d!important;border-color:rgba(235,238,245,.10)!important;
   box-shadow:8px 8px 22px rgba(0,0,0,.25),-2px -2px 12px rgba(255,255,255,.018)!important;
 }
-html[data-theme="light"] body.profile-page .profile-card{box-shadow:8px 8px 22px rgba(45,62,82,.08),-2px -2px 12px rgba(232,232,232,.85)!important;}
+
 html[data-theme="dark"] body.profile-page :is(.profile-field input,.profile-field textarea,.profile-field select){
   background:#0f1014!important;color:#F3F0ED!important;border-color:rgba(220,226,242,.14)!important;
 }
@@ -429,47 +355,43 @@ html[data-theme="dark"] body.live-users-page .live-panel{
   background:#141519!important;border-color:rgba(235,238,245,.10)!important;
   box-shadow:8px 8px 20px rgba(0,0,0,.24),-2px -2px 12px rgba(255,255,255,.018)!important;
 }
-html[data-theme="light"] body.live-users-page .live-panel{box-shadow:8px 8px 20px rgba(45,62,82,.08),-2px -2px 12px rgba(232,232,232,.85)!important;}
+
 /* Keep all route tabs text-only with a glowing underline and no hover backplate. */
 html[data-theme="dark"] body :is(.category-tabs,.dufn-tabs,.live-restrictions-tabs,.page-tabs,.type-switch,.device-switch){
   border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
 }
-html[data-theme="light"] body :is(.category-tabs,.dufn-tabs,.live-restrictions-tabs,.page-tabs,.type-switch,.device-switch){border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+
 html[data-theme="dark"] body :is(.category-tabs>.category-chip,.dufn-tabs>.dufn-tab,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button,[role="tab"]){
   background:transparent!important;background-image:none!important;box-shadow:none!important;
   color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
-html[data-theme="light"] body :is(.category-tabs>.category-chip,.dufn-tabs>.dufn-tab,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button,[role="tab"]){background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:0 1px 12px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body :is(.category-tabs>.category-chip:hover,.dufn-tabs>.dufn-tab:hover,.live-restrictions-tabs>.live-restriction-tab:hover,.page-tabs>.tab:hover,.type-switch>.type:hover,.device-switch>button:hover,[role="tab"]:hover){
   background:transparent!important;background-image:none!important;box-shadow:none!important;
   color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
 }
-html[data-theme="light"] body :is(.category-tabs>.category-chip:hover,.dufn-tabs>.dufn-tab:hover,.live-restrictions-tabs>.live-restriction-tab:hover,.page-tabs>.tab:hover,.type-switch>.type:hover,.device-switch>button:hover,[role="tab"]:hover){background:transparent!important;background-image:none!important;box-shadow:none!important;text-shadow:0 0 7px rgba(0,0,0,.12), 0 0 18px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"],.dufn-tabs>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"]){
   color:#F3F0ED!important;font-weight:600!important;text-shadow:0 0 7px rgba(238,242,255,.36),0 1px 12px rgba(235,238,255,.18)!important;
 }
-html[data-theme="light"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"],.dufn-tabs>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"]){font-weight:600!important;text-shadow:0 0 7px rgba(0,0,0,.12), 0 1px 12px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"],.dufn-tabs>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"])::after{
   content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:3px!important;
   width:44px!important;height:2px!important;transform:translateX(-50%)!important;border:0!important;border-radius:3px!important;
   background:linear-gradient(90deg,transparent,#F0F1F5,transparent)!important;
   box-shadow:0 0 9px rgba(226,230,245,.42)!important;pointer-events:none!important;
 }
-html[data-theme="light"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"],.dufn-tabs>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"])::after{content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:3px!important;width:44px!important;height:2px!important;transform:translateX(-50%)!important;border:0!important;border-radius:3px!important;box-shadow:0 0 9px rgba(0,0,0,.15)!important;pointer-events:none!important}
+
 /* Ice Glow category rail selected for the public library tabs. */
-html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active,
-html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
+html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active,html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
   color:#fff!important;text-shadow:0 0 12px rgba(255,255,255,.53),0 1px 2px rgba(255,255,255,.35)!important;
 }
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{text-shadow:0 0 12px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.12)!important}
-html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active::after,
-html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]::after{
+
+html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active::after,html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]::after{
   background:linear-gradient(90deg,#d6e6ff,#fff,#a8caff)!important;
   box-shadow:0 0 9px rgba(212,229,255,.8),0 0 19px rgba(123,169,255,.47)!important;
 }
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active::after,
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]::after{box-shadow:0 0 9px rgba(0,0,0,.15), 0 0 19px rgba(0,0,0,.15)!important}
+
 /* Obsidian Command header search and credential fields. */
 html[data-theme="dark"] body .topbar .yt-search.yt-search{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
@@ -479,24 +401,22 @@ html[data-theme="dark"] body .topbar .yt-search.yt-search{
   background-image:none!important;box-shadow:inset 0 1px 8px rgba(0,0,0,.2)!important;
   transition:border-color .2s ease,box-shadow .2s ease!important;
 }
-html[data-theme="light"] body .topbar .yt-search.yt-search{box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;flex:0 1 312px!important;width:min(312px,100%)!important;min-width:180px!important;max-width:312px!important;height:44px!important;margin:0 auto!important;padding:3px 4px 3px 15px!important;overflow:hidden!important;border-width:1px!important;border-style:solid!important;border-radius:999px!important;background-image:none!important;box-shadow:inset 0 1px 8px rgba(0,0,0,.15)!important;transition:border-color .2s ease,box-shadow .2s ease!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search:focus-within{
   border-color:#d6b779!important;box-shadow:0 0 0 3px rgba(214,183,121,.11),0 0 22px rgba(214,183,121,.12),inset 0 1px 8px rgba(0,0,0,.2)!important;
 }
-html[data-theme="light"] body .topbar .yt-search.yt-search:focus-within{box-shadow:0 0 0 3px rgba(0,0,0,.15), 0 0 22px rgba(0,0,0,.15), inset 0 1px 8px rgba(0,0,0,.15)!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search>input{
   box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;width:100%!important;height:100%!important;
   padding:0 2px!important;border:0!important;border-radius:0!important;outline:0!important;
   background:transparent!important;color:#f1f2f4!important;font:400 14px Arial,Helvetica,sans-serif!important;
   box-shadow:none!important;transition:none!important;
 }
-html[data-theme="light"] body .topbar .yt-search.yt-search>input{box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;width:100%!important;height:100%!important;padding:0 2px!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;font:400 14px Arial,Helvetica,sans-serif!important;box-shadow:none!important;transition:none!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search>input::placeholder{color:#a7abb4!important;opacity:1!important}
-html[data-theme="light"] body .topbar .yt-search.yt-search>input::placeholder{opacity:1!important}
-html[data-theme="dark"] body .topbar .yt-search.yt-search>input:hover,
-html[data-theme="dark"] body .topbar .yt-search.yt-search>input:focus{border:0!important;box-shadow:none!important}
-html[data-theme="light"] body .topbar .yt-search.yt-search>input:hover,
-html[data-theme="light"] body .topbar .yt-search.yt-search>input:focus{border:0!important;box-shadow:none!important}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>input:hover,html[data-theme="dark"] body .topbar .yt-search.yt-search>input:focus{border:0!important;box-shadow:none!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search>button{
   box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
@@ -507,48 +427,46 @@ html[data-theme="dark"] body .topbar .yt-search.yt-search>button{
   font:600 12px/1 Arial,Helvetica,sans-serif!important;text-shadow:none!important;
   transition:filter .18s ease,box-shadow .18s ease,transform .18s ease!important;
 }
-html[data-theme="light"] body .topbar .yt-search.yt-search>button{box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;box-shadow:0 2px 8px rgba(0,0,0,.15), inset 0 1px 0 rgba(0,0,0,.15)!important;font:600 12px/1 Arial,Helvetica,sans-serif!important;text-shadow:none!important;transition:filter .18s ease,box-shadow .18s ease,transform .18s ease!important}
-html[data-theme="dark"] body .topbar .yt-search.yt-search>button:hover,
-html[data-theme="dark"] body .topbar .yt-search.yt-search>button:focus-visible{
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button:hover,html[data-theme="dark"] body .topbar .yt-search.yt-search>button:focus-visible{
   background:linear-gradient(145deg,#e8d5a7,#ddc384)!important;color:#17140e!important;
   border:0!important;box-shadow:0 0 0 2px rgba(214,183,121,.2),0 4px 13px rgba(0,0,0,.3)!important;
 }
-html[data-theme="light"] body .topbar .yt-search.yt-search>button:hover,
-html[data-theme="light"] body .topbar .yt-search.yt-search>button:focus-visible{border:0!important;box-shadow:0 0 0 2px rgba(0,0,0,.15), 0 4px 13px rgba(0,0,0,.15)!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search>button:active{transform:scale(.97)!important}
-html[data-theme="light"] body .topbar .yt-search.yt-search>button:active{transform:scale(.97)!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search>button svg{
   display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;
   fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;filter:none!important;
 }
-html[data-theme="light"] body .topbar .yt-search.yt-search>button svg{display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;stroke-width:1.9!important;filter:none!important}
+
 html[data-theme="dark"] body .topbar .yt-search.yt-search>button span{display:inline!important;white-space:nowrap!important}
-html[data-theme="light"] body .topbar .yt-search.yt-search>button span{display:inline!important;white-space:nowrap!important}
+
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
   box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
   flex:0 1 136px!important;width:clamp(104px,8vw,136px)!important;min-width:92px!important;height:40px!important;min-height:40px!important;
   padding:0 12px!important;border:1px solid #383a40!important;border-radius:999px!important;background:#17191d!important;
   box-shadow:inset 0 1px 6px rgba(0,0,0,.16)!important;transition:border-color .18s ease,box-shadow .18s ease!important;
 }
-html[data-theme="light"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;flex:0 1 136px!important;width:clamp(104px,8vw,136px)!important;min-width:92px!important;height:40px!important;min-height:40px!important;padding:0 12px!important;border-width:1px!important;border-style:solid!important;border-radius:999px!important;box-shadow:inset 0 1px 6px rgba(0,0,0,.15)!important;transition:border-color .18s ease,box-shadow .18s ease!important}
+
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
   border-color:#d6b779!important;background:#17191d!important;box-shadow:0 0 0 3px rgba(214,183,121,.1),0 0 16px rgba(214,183,121,.1)!important;
 }
-html[data-theme="light"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{box-shadow:0 0 0 3px rgba(0,0,0,.15), 0 0 16px rgba(0,0,0,.15)!important}
+
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{
   flex:0 0 15px!important;width:15px!important;height:15px!important;stroke:#a7abb4!important;
   transition:stroke .18s ease!important;
 }
-html[data-theme="light"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{flex:0 0 15px!important;width:15px!important;height:15px!important;transition:stroke .18s ease!important}
+
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{stroke:#d6b779!important}
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input{
   min-width:0!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;
   outline:0!important;background:transparent!important;color:#f1f2f4!important;font:400 12px Arial,Helvetica,sans-serif!important;
   box-shadow:none!important;
 }
-html[data-theme="light"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input{min-width:0!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;font:400 12px Arial,Helvetica,sans-serif!important;box-shadow:none!important}
+
 html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{color:#a7abb4!important;opacity:1!important}
-html[data-theme="light"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{opacity:1!important}
+
 @media(max-width:760px){html[data-theme="dark"] body .topbar .yt-search.yt-search{
     flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;height:40px!important;
     margin:0!important;padding:2px 3px 2px 9px!important;gap:5px!important;
@@ -562,10 +480,10 @@ html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-aut
   }
 }
 @media(max-width:760px){
-html[data-theme="light"] body .topbar .yt-search.yt-search{flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;height:40px!important;margin:0!important;padding:2px 3px 2px 9px!important;gap:5px!important}
-html[data-theme="light"] body .topbar .yt-search.yt-search>button{flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important}
-html[data-theme="light"] body .topbar .yt-search.yt-search>button span{display:none!important}
-html[data-theme="light"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{flex:1 1 0!important;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;border-radius:12px!important}
+
+
+
+
 }
 /* Prevent header padding from widening the fixed-width homepage header past the viewport. */
 html[data-theme="dark"] body.home-page>header.topbar{
@@ -589,8 +507,7 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search{
 html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search::placeholder{
   color:#A6A4A6!important;opacity:1!important;
 }
-html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search:hover,
-html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search:focus{
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search:hover,html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search:focus{
   border-bottom-color:rgba(235,239,248,.86)!important;
   box-shadow:0 9px 17px -13px rgba(228,235,250,.9)!important;
 }
@@ -605,8 +522,7 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
   text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
   transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
 }
-html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
-html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
   background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
   box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
@@ -635,8 +551,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
   background:transparent!important;box-shadow:none!important;
   transition:border-color .18s ease,box-shadow .18s ease!important;
 }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:hover,
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:hover,html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
   border-bottom-color:rgba(235,239,248,.86)!important;
   box-shadow:0 8px 16px -13px rgba(228,235,250,.88)!important;background:transparent!important;
 }
@@ -651,8 +566,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
   position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
   overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
 }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{
   box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
   width:100%!important;height:100%!important;block-size:100%!important;min-height:0!important;min-block-size:0!important;
   padding:0!important;border:0!important;border-radius:0!important;outline:0!important;
@@ -664,8 +578,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 /* Compact account controls so the fixed profile toggle stays fully in view. */
 html[data-theme="dark"] body.home-page .topbar .account-controls{gap:20px!important}
 /* Text-only account actions use the same restrained silver glow as the tabs. */
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
   box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   flex:0 0 auto!important;min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
@@ -676,8 +589,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
   text-shadow:0 1px 12px rgba(235,238,255,.22)!important;cursor:pointer!important;
   transition:color .18s ease,text-shadow .18s ease!important;
 }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover:not(:disabled),
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton:hover:not(:disabled){
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover:not(:disabled),html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton:hover:not(:disabled){
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   color:#F3F5FA!important;text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
@@ -699,8 +611,7 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
     flex-basis:82px!important;width:82px!important;min-width:72px!important;padding-inline:3px!important;gap:5px!important;
   }
-html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
-  html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
     padding-inline:4px!important;font-size:12px!important;
   }
 }
@@ -714,153 +625,46 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
     min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
   }
 }
-/* Light-mode Quiet Halo (2026-12-05; Maria: copy ALL header positions from Dark Mode). Full mirror of the dark Quiet Halo above: identical selectors, dimensions, spacing, gaps, heights, widths, flex and responsive rules — only the COLORS are light-adapted. The search submit button keeps its dark graphite circle + light glyph in both modes (deliberate design element, already dark in light mode from the base theme). Login/Create use dark text #353535 (not the dark silver #C6D8EA, invisible on light). */
+
 /* Prevent header padding from widening the fixed-width homepage header past the viewport. */
-html[data-theme="light"] body.home-page>header.topbar{
-  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
-}
+
 /* Final Quiet Halo homepage controls, adjusted to the selected reference. */
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
-  flex:0 1 312px!important;width:min(312px,100%)!important;min-width:180px!important;max-width:312px!important;
-  height:44px!important;min-height:44px!important;margin:0 auto!important;padding:0!important;overflow:visible!important;
-  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search{
-  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
-  width:100%!important;height:38px!important;min-height:0!important;min-block-size:0!important;
-  padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(0,0,0,.27)!important;border-radius:0!important;
-  outline:0!important;background:transparent!important;color:#141414!important;
-  font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
-  transition:border-color .18s ease,box-shadow .18s ease!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search::placeholder{
-  color:#141414!important;opacity:1!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search:hover,
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#search:focus{
-  border-bottom-color:rgba(0,0,0,.55)!important;
-  box-shadow:0 9px 17px -13px rgba(0,0,0,.18)!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
-  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
-  display:grid!important;place-items:center!important;
-  flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;
-  block-size:44px!important;height:44px!important;min-block-size:44px!important;min-height:44px!important;
-  margin:0!important;padding:0!important;border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;
-  background:#1b1d22!important;color:#E9EDF5!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
-  transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
-  background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
-  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
-  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:active{
-  transform:scale(.97)!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{
-  display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
-  fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;
-  filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
-}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit span{
-  display:none!important;
-}
+
+
+
+
+
+
+
+
+
 /* Quiet Halo keeps the two credentials on one horizontal row. */
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{
-  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
-  flex:0 1 auto!important;gap:8px!important;margin:0!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
-  flex:0 1 120px!important;width:clamp(98px,6.5vw,120px)!important;min-width:92px!important;
-  height:44px!important;min-height:44px!important;padding:0 3px!important;
-  border:0!important;border-bottom:1px solid rgba(0,0,0,.27)!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  transition:border-color .18s ease,box-shadow .18s ease!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:hover,
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
-  border-bottom-color:rgba(0,0,0,.55)!important;
-  box-shadow:0 8px 16px -13px rgba(0,0,0,.18)!important;background:transparent!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{
-  width:15px!important;height:15px!important;flex:0 0 15px!important;fill:none!important;stroke:#141414!important;
-  transition:stroke .18s ease,filter .18s ease!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{
-  stroke:#141414!important;filter:drop-shadow(0 0 5px rgba(0,0,0,.20))!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field>.sr-only{
-  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
-  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{
-  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
-  width:100%!important;height:100%!important;block-size:100%!important;min-height:0!important;min-block-size:0!important;
-  padding:0!important;border:0!important;border-radius:0!important;outline:0!important;
-  background:transparent!important;color:#141414!important;font:400 14px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
-}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{
-  color:#141414!important;opacity:1!important;
-}
+
+
+
+
+
+
+
+
 /* Compact account controls so the fixed profile toggle stays fully in view. */
-html[data-theme="light"] body.home-page .topbar .account-controls{gap:20px!important}
+
 /* Text-only account actions use the same restrained silver glow as the tabs. */
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
-  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  flex:0 0 auto!important;min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
-  margin:0!important;padding:0 5px!important;border:0!important;border-radius:0!important;
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  color:#141414!important;box-shadow:none!important;
-  font:600 14px/1 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
-  text-shadow:0 1px 12px rgba(0,0,0,.12)!important;cursor:pointer!important;
-  transition:color .18s ease,text-shadow .18s ease!important;
+
+
+
+@media(min-width:901px) and (max-width:1100px){
+
+
 }
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover:not(:disabled),
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton:hover:not(:disabled){
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  color:var(--drm-hover,#141414)!important;text-shadow:0 0 7px rgba(0,0,0,.25),0 0 18px rgba(0,0,0,.15)!important;
+@media(min-width:761px) and (max-width:900px){
+
+
+
 }
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:disabled{
-  opacity:.55!important;cursor:wait!important;
-}
-@media(min-width:901px) and (max-width:1100px){html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
-    flex-basis:260px!important;width:260px!important;max-width:260px!important;min-width:150px!important;
-  }
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:8px!important}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
-    flex-basis:104px!important;width:104px!important;min-width:86px!important;
-  }
-}
-@media(min-width:761px) and (max-width:900px){html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
-    flex-basis:150px!important;width:150px!important;max-width:190px!important;min-width:118px!important;
-  }
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:5px!important}
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
-    flex-basis:82px!important;width:82px!important;min-width:72px!important;padding-inline:3px!important;gap:5px!important;
-  }
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton,
-  html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions>#createAccountButton{
-    padding-inline:4px!important;font-size:12px!important;
-  }
-}
-@media(max-width:760px){html[data-theme="light"] body.home-page .topbar .yt-search.yt-search{
-    flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;
-    height:44px!important;min-height:44px!important;margin:0!important;gap:7px!important;
-  }
-html[data-theme="light"] body.home-page .topbar #headerLoginForm.yt-account-actions{display:none!important}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
-    flex:0 0 44px!important;inline-size:44px!important;width:44px!important;
-    min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
-  }
+@media(max-width:760px){
+
+
 }
 /* DRM GLOBAL SEARCH — canonical Quiet Halo component.
    Keep every site search on .global-search with .global-search-submit.
@@ -874,7 +678,7 @@ html[data-theme="dark"] body .global-search.global-search.global-search{
   min-height:44px!important;padding:0!important;overflow:visible!important;
   border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search{box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;min-height:44px!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+
 html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]{
   box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;width:100%!important;
   height:38px!important;min-height:38px!important;padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;
@@ -882,15 +686,13 @@ html[data-theme="dark"] body .global-search.global-search.global-search>input[ty
   font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
   transition:border-color .18s ease,box-shadow .18s ease!important;appearance:none!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>input[type="search"]{box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;width:100%!important;height:38px!important;min-height:38px!important;padding:0 4px!important;border:0!important;border-bottom-width:1px!important;border-bottom-style:solid!important;border-radius:0!important;outline:0!important;background:transparent!important;font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;transition:border-color .18s ease,box-shadow .18s ease!important;appearance:none!important}
+
 html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]::placeholder{color:#A6A4A6!important;opacity:1!important}
-html[data-theme="light"] body .global-search.global-search.global-search>input[type="search"]::placeholder{opacity:1!important}
-html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:hover,
-html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:focus{
+
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:hover,html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:focus{
   border-bottom-color:rgba(235,239,248,.86)!important;box-shadow:0 9px 17px -13px rgba(228,235,250,.9)!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>input[type="search"]:hover,
-html[data-theme="light"] body .global-search.global-search.global-search>input[type="search"]:focus{box-shadow:0 9px 17px -13px rgba(0,0,0,.15)!important}
+
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit{
   box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;
   flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;
@@ -899,21 +701,19 @@ html[data-theme="dark"] body .global-search.global-search.global-search>.global-
   box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
   cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit{box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;block-size:44px!important;height:44px!important;min-block-size:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-width:1px!important;border-style:solid!important;border-radius:50%!important;box-shadow:0 0 0 1px rgba(0,0,0,.15), 0 4px 14px rgba(0,0,0,.15)!important;cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important}
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:hover,
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:hover,html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{
   background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
   box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:hover,
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{box-shadow:0 0 14px rgba(0,0,0,.15), 0 0 25px rgba(0,0,0,.15)!important}
+
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:active{transform:scale(.97)!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:active{transform:scale(.97)!important}
+
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit svg{
   display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
   fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit svg{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;stroke-width:1.8!important;filter:none!important}
+
 html body .global-search.global-search.global-search>.global-search-submit span{display:none!important}
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear{
   box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 26px!important;
@@ -921,50 +721,42 @@ html[data-theme="dark"] body .global-search.global-search.global-search>.global-
   border:0!important;border-radius:50%!important;background:transparent!important;color:#A6A4A6!important;
   font:500 20px/1 Arial,Helvetica,sans-serif!important;cursor:pointer!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-clear{box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;font:500 20px/1 Arial,Helvetica,sans-serif!important;cursor:pointer!important}
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:hover,
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:focus-visible{
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:hover,html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:focus-visible{
   color:#F3F5FA!important;text-shadow:0 0 8px rgba(230,237,250,.65)!important;
 }
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-clear:hover,
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-clear:focus-visible{text-shadow:0 0 8px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body .live-search.global-search{height:44px!important;margin:15px 16px 13px!important}
-html[data-theme="light"] body .live-search.global-search{height:44px!important;margin:15px 16px 13px!important}
+
 html[data-theme="dark"] body .dumc-home-search.global-search{width:100%!important;height:44px!important}
-html[data-theme="light"] body .dumc-home-search.global-search{width:100%!important;height:44px!important}
+
 html[data-theme="dark"] body .dumc-toolbar>.global-search{flex:1 1 280px!important;min-width:220px!important;width:auto!important}
-html[data-theme="light"] body .dumc-toolbar>.global-search{flex:1 1 280px!important;min-width:220px!important;width:auto!important}
+
 @media(max-width:760px){html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
 html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
 }
 @media(max-width:760px){
-html[data-theme="light"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
-html[data-theme="light"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
+
+
 }
 /* Brand title glow follows the same restrained silver text glow as the navigation. */
 html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
   transition:text-shadow .18s ease,color .18s ease;
 }
-html[data-theme="light"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){transition:text-shadow .18s ease,color .18s ease}
+
 html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand):is(:hover,:focus-visible) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
-html[data-theme="light"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand):is(:hover,:focus-visible) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){text-shadow:0 0 7px rgba(0,0,0,.12), 0 0 18px rgba(0,0,0,.12)!important}
+
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
+
 html[data-theme="dark"] body header.profile-topbar a.profile-brand>span{transition:text-shadow .18s ease,color .18s ease}
-html[data-theme="light"] body header.profile-topbar a.profile-brand>span{transition:text-shadow .18s ease,color .18s ease}
-html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span,
-html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{
+
+html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span,html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
-html[data-theme="light"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span,
-html[data-theme="light"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{text-shadow:0 0 7px rgba(0,0,0,.12), 0 0 18px rgba(0,0,0,.12)!important}
-/* A hidden header login form must stay hidden after sign-in. The Quiet Halo
-   layout forces display:flex on this form, which otherwise overrides [hidden]
-   (author display rules beat the browser's built-in [hidden] hiding). The
-   first rule outranks the dark-theme flex rule above; the second covers the
-   light theme and every other page that loads this shell. */
+
+
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
 /* ================= SECTION: Hidden-form fix ================= */
 #headerLoginForm[hidden]{display:none!important}
@@ -972,17 +764,17 @@ html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actio
    Placed last in the shell with higher specificity than the dark-mode brand color rules (158-159) and the hover-glow rule (~641). */
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;-webkit-background-clip:text!important;background-clip:text!important;text-shadow:none!important}
-/* Light mode: "DRM-" must be a DARK slate-silver so it reads on the pale header (white/silver is invisible there). "Premium. </>" keeps the rose-red gradient. */
-html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#787878,#444444 45%,#1c1c1c 78%,#585858)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+
+
+
+
 /* Reusable styled site name (text-only, no icon) — same design as the header title: silver DRM- + rose-red Premium. </>. Size inherits from context. */
 /* ================= SECTION: Shared site title (.drm-name) ================= */
 .drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-/* Light mode: dark slate DRM- so it reads on pale backgrounds. */
-html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(180deg,#787878,#444444 45%,#1c1c1c 78%,#585858)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+
+
 /* On the red promo panels the name must be solid white (gradient is unreadable on red). */
 #signupDialog .su-toggle-panel .drm-name{filter:none!important}
 #signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
@@ -996,8 +788,8 @@ html[data-theme="light"] .drm-name .drm-main{background-image:linear-gradient(18
 .drm-section-title{font-family:"Manrope",sans-serif!important;font-weight:800!important;font-size:15px!important;line-height:1.35;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-section-title .dst-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-section-title .dst-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-/* Light mode: dark slate leading words so they read on pale backgrounds. */
-html[data-theme="light"] .drm-section-title .dst-main{background-image:linear-gradient(180deg,#787878,#444444 45%,#1c1c1c 78%,#585858)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+
+
 /* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
 body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
 /* ================= SECTION: Home-section divider (Design 05 — Traveling Dot) ================= */
@@ -1020,7 +812,7 @@ to{left:calc(100% - 5px)}
    backdrop, red pill buttons) but a dark card to match the site theme. */
 .sec-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
 .sec-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
-.sec-dialog-card{position:relative;background:#181818;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:'Montserrat','Hind Siliguri',sans-serif}
+.sec-dialog-card{position:relative;background:#181818;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:"Montserrat","Hind Siliguri",sans-serif}
 .sec-dialog-card h2{font-size:22px;margin:0 0 4px;color:#fff}
 .sec-dialog-card .sec-sub{font-size:13px;color:#9aa7b8;margin:0 0 16px}
 .sec-close{position:absolute;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#aaa;font-size:22px;line-height:1;cursor:pointer}
@@ -1069,7 +861,7 @@ footer#about{padding-bottom:64px!important}
 .drm-social-icons .drm-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:0;background:none;color:#333;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
 .drm-social-icons .drm-social-icon i{font-size:22px;line-height:1}
 .drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
-/* Dark mode: glyphs stay light on the dark sidebar; hover glow is light too. */
+
 html[data-theme="dark"] .drm-social-icons .drm-social-icon{color:#E8EDF5!important}
 html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
 /* Copy toast (2026-12-03): a small premium minimal popup shown when the email
@@ -1080,8 +872,8 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 .drm-copy-toast.drm-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .drm-copy-toast .drm-copy-check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1}
 .drm-copy-toast .drm-copy-text{display:flex;flex-direction:column;line-height:1.25;text-align:left}
-.drm-copy-toast .drm-copy-title{color:#fff;font:700 13px 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.01em}
-.drm-copy-toast .drm-copy-addr{color:rgba(255,255,255,.65);font:500 11.5px 'Manrope','Hind Siliguri',sans-serif}
+.drm-copy-toast .drm-copy-title{color:#fff;font:700 13px "Manrope","Hind Siliguri",sans-serif;letter-spacing:.01em}
+.drm-copy-toast .drm-copy-addr{color:rgba(255,255,255,.65);font:500 11.5px "Manrope","Hind Siliguri",sans-serif}
 /* ================= SECTION: Mini audio player (header) ================= */
 /* Mini audio player in the header (2026-12-04): compact horizontal player
    between the search box and the login form. Dark glass look, red accent.
@@ -1096,7 +888,7 @@ html body .topbar .drm-audio-player .dap-play .dap-ic-pause{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
 html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden}
-html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 'Manrope','Hind Siliguri',sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 "Manrope","Hind Siliguri",sans-serif;color:var(--ink,#F3F0ED)}
 html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
 html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
 html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
@@ -1116,7 +908,7 @@ html body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{width:10px;hei
    The panel opens below the pill with the Patel animation (window.DRMAnim);
    the rank menu floats next to the clicked star box inside the panel. */
 html body .topbar .drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 8px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:320px;overflow-y:auto;overflow-x:hidden;padding:6px;border:1px solid rgba(235,238,245,.16);border-radius:14px;background:rgba(18,18,22,.97);box-shadow:0 18px 44px rgba(0,0,0,.55);color:#F3F0ED;z-index:60;text-align:left;box-sizing:border-box}
-html body .topbar .drm-audio-player .dap-pl-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font:700 12px/1.2 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ff8fa0}
+html body .topbar .drm-audio-player .dap-pl-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ff8fa0}
 html body .topbar .drm-audio-player .dap-pl-count{font-weight:600;color:rgba(243,240,237,.6);text-transform:none;letter-spacing:0}
 html body .topbar .drm-audio-player .dap-pl-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer}
 html body .topbar .drm-audio-player .dap-pl-row:hover{background:rgba(255,255,255,.07)}
@@ -1130,14 +922,14 @@ html body .topbar .drm-audio-player .dap-pl-star.rank-1 svg{fill:#FFD700;stroke:
 html body .topbar .drm-audio-player .dap-pl-star.rank-2 svg{fill:#C0C0C0;stroke:#C0C0C0}
 html body .topbar .drm-audio-player .dap-pl-star.rank-3 svg{fill:#CD7F32;stroke:#CD7F32}
 html body .topbar .drm-audio-player .dap-pl-star.rank-1,html body .topbar .drm-audio-player .dap-pl-star.rank-2,html body .topbar .drm-audio-player .dap-pl-star.rank-3{position:relative;border-color:transparent}
-html body .topbar .drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{display:block;position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 'Manrope',sans-serif;color:#1a1a1a}
+html body .topbar .drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{display:block;position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 "Manrope",sans-serif;color:#1a1a1a}
 html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{color:#fff}
 html body .topbar .drm-audio-player .dap-pl-meta{flex:1 1 auto;min-width:0;overflow:hidden}
-html body .topbar .drm-audio-player .dap-pl-title{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12px/1.3 'Manrope','Hind Siliguri',sans-serif}
-html body .topbar .drm-audio-player .dap-pl-artist{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 11px/1.3 'Manrope','Hind Siliguri',sans-serif;color:rgba(243,240,237,.55)}
-html body .topbar .drm-audio-player .dap-pl-dur{flex:0 0 auto;font:600 11px/1 'Manrope',sans-serif;color:rgba(243,240,237,.55)}
+html body .topbar .drm-audio-player .dap-pl-title{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12px/1.3 "Manrope","Hind Siliguri",sans-serif}
+html body .topbar .drm-audio-player .dap-pl-artist{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 11px/1.3 "Manrope","Hind Siliguri",sans-serif;color:rgba(243,240,237,.55)}
+html body .topbar .drm-audio-player .dap-pl-dur{flex:0 0 auto;font:600 11px/1 "Manrope",sans-serif;color:rgba(243,240,237,.55)}
 html body .topbar .drm-audio-player .dap-rank-menu{position:absolute;left:40px;width:176px;padding:10px 10px 8px;border:1px solid rgba(235,238,245,.18);border-radius:12px;background:#1e1e24;box-shadow:0 14px 34px rgba(0,0,0,.6);z-index:70;box-sizing:border-box}
-html body .topbar .drm-audio-player .dap-rank-title{margin-bottom:8px;text-align:center;font:700 11px/1.2 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.03em;color:rgba(243,240,237,.75)}
+html body .topbar .drm-audio-player .dap-rank-title{margin-bottom:8px;text-align:center;font:700 11px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.03em;color:rgba(243,240,237,.75)}
 html body .topbar .drm-audio-player .dap-rank-stars{display:flex;gap:8px;justify-content:center}
 html body .topbar .drm-audio-player .dap-rank-star{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.06);cursor:pointer}
 html body .topbar .drm-audio-player .dap-rank-star:hover{transform:scale(1.06)}
@@ -1145,22 +937,22 @@ html body .topbar .drm-audio-player .dap-rank-star svg{width:30px;height:30px;di
 html body .topbar .drm-audio-player .dap-rank-star[data-rank="1"] svg{fill:#FFD700}
 html body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg{fill:#C0C0C0}
 html body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:#CD7F32}
-html body .topbar .drm-audio-player .dap-rank-star span{position:absolute;inset:0;display:grid;place-items:center;font:800 13px/1 'Manrope',sans-serif;color:#1a1a1a;pointer-events:none}
+html body .topbar .drm-audio-player .dap-rank-star span{position:absolute;inset:0;display:grid;place-items:center;font:800 13px/1 "Manrope",sans-serif;color:#1a1a1a;pointer-events:none}
 html body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] span{color:#fff}
 html body .topbar .drm-audio-player .dap-rank-star.is-current{border-color:#fff;box-shadow:0 0 0 2px rgba(255,23,66,.55)}
-html body .topbar .drm-audio-player .dap-rank-err{margin-top:8px;text-align:center;font:600 11px/1.4 'Manrope','Hind Siliguri',sans-serif;color:#ff8fa0}
-/* Light theme: panel + volume track stay readable. */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-runnable-track{background:rgba(0,0,0,.35)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-track{background:rgba(0,0,0,.35)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist-panel{background:rgba(232,232,232,.98)!important;border-color:rgba(0,0,0,.14)!important;color:#141414!important;box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row:hover{background:rgba(0,0,0,.05)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-artist,html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-dur,html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-count{color:rgba(0,0,0,.55)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star{border-color:rgba(0,0,0,.3)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star svg{stroke:rgba(0,0,0,.6)!important}
-/* Light theme: darker glass + darker progress track so the player stays visible. */
-html[data-theme="light"] body .topbar .drm-audio-player{background:rgba(0,0,0,.05)!important;border-color:rgba(0,0,0,.14)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-progress{background:rgba(0,0,0,.18)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-mute:hover{background:rgba(0,0,0,.08)!important}
+html body .topbar .drm-audio-player .dap-rank-err{margin-top:8px;text-align:center;font:600 11px/1.4 "Manrope","Hind Siliguri",sans-serif;color:#ff8fa0}
+
+
+
+
+
+
+
+
+
+
+
+
 /* Mid widths: drop the volume controls first so search + login still fit. */
 @media(max-width:1240px){html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
 }
@@ -1184,8 +976,7 @@ html[data-theme="light"] body .topbar .drm-audio-player .dap-mute:hover{backgrou
        at the far right in both states; its children are still [hidden]-toggled
        by app.js. Scoped to >1100px so the wrapped (<=1100px) and mobile
        (<=760px) layouts are untouched. */
-@media(min-width:1101px){html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden],
-  #headerLoginForm[hidden]{
+@media(min-width:1101px){html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden],#headerLoginForm[hidden]{
     display:flex!important;
     visibility:hidden!important;
   }
@@ -1227,8 +1018,7 @@ html body .topbar .account-controls>#quickUploadButton::after{
   z-index:50!important;
   box-shadow:0 2px 8px rgba(0,0,0,.25)!important;
 }
-html body .topbar .account-controls>#quickUploadButton:hover::after,
-html body .topbar .account-controls>#quickUploadButton:focus-visible::after{
+html body .topbar .account-controls>#quickUploadButton:hover::after,html body .topbar .account-controls>#quickUploadButton:focus-visible::after{
   opacity:1!important;
 }
 /* Profile drawer squeeze — via main/category-bar margins, like the sidebar
@@ -1319,489 +1109,269 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
 }
 
-/* ================= SECTION: Light mode — movie cards have NO background (2026-12-05, Maria) ================= */
-/* Card background REMOVED in light mode: the title sits directly on the page #E8E8E8.
-   This overrides styles.css .video-card{background:var(--ducs-home-card-bg,#fffdfa)} (white fallback)
-   and any live-only card rule, so the card can never show a separate background. #E8E8E8 is final. */
-html[data-theme="light"] body .video-card,
-html[data-theme="light"] body .video-card .card-copy,
-html[data-theme="light"] body .video-card .card-media{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
-}
 
-/* ================= SECTION: Light mode — card badge texts #141414 on #E8E8E8 (2026-12-05, Maria) ================= */
-/* Card badges (quality, rating, language, type) were white/gold text on a dark pill.
-   In light mode they are now #141414 text on a solid #E8E8E8 pill — no more white text on black.
-   Covers .card-tag (all four badges) and .rel-rating (related-card rating badge, same pattern). */
-html[data-theme="light"] body .card-tag,
-html[data-theme="light"] body .detail-related-card .rel-rating{
-  background:#E8E8E8!important;
-  background-color:#E8E8E8!important;
-  color:#141414!important;
-}
 
-/* ================= SECTION: Light mode — ALL buttons #141414 (2026-12-05, Maria) ================= */
-/* Maria: "লাইট মোডে সমস্ত বাটননের কালার হবে #141414" — every filled button's background is #141414,
-   its text/icon #E8E8E8 (readable on the dark button). Bare/text-only buttons get #141414 text/icon
-   and NO background. Hover #232323, active/pressed #000000. Dark mode untouched (all rules scoped
-   to html[data-theme="light"]; site-shell.css loads last so these win over base/dark rules).
-   Deliberately NOT changed: Login/Create account (text-only by design), upload SVG (sacred #00C878),
-   theme-switch pill (a toggle), .badge-rating (a badge, not a button), tabs/toggles/links
-   (category-chip, .tab, .type, .device-switch — transparent in light mode), .su-hidden (white text
-   on the red signup panel), .dap-pl-row (playlist rows), playback waveform / progress fill (indicators),
-   .preview-thumb (its bg sits behind an image), .sb-layer (layer rows). */
+
+
+
+
+
+
+
+
 
 /* --- Search submit buttons: dark graphite circle -> #141414, glyph -> #E8E8E8 --- */
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:active{background:#000000!important}
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{stroke:#E8E8E8!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:hover,
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit:active{background:#000000!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-submit svg{stroke:#E8E8E8!important}
-html[data-theme="light"] body:not(.home-page) .yt-search button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body:not(.home-page) .yt-search button:hover,
-html[data-theme="light"] body:not(.home-page) .yt-search button:focus-visible{background:#232323!important;color:#E8E8E8!important}
-html[data-theme="light"] body .global-search.global-search.global-search>.global-search-clear{color:#141414!important}
+
+
+
+
+
+
+
+
+
+
+
 
 /* --- Audio player: red play -> #141414; expanded playlist, volume thumbs, rank stars --- */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play{background:#141414!important;color:#E8E8E8!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:hover{background:#232323!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:active{background:#000000!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(20,20,20,.14)!important;color:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star{background:#141414!important;border-color:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star[data-rank="1"] svg,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:#E8E8E8!important}
+
+
+
+
+
+
+
+
 
 /* --- Movie detail + player dialogs: red play / download / close -> #141414 --- */
-html[data-theme="light"] body .movie-detail-dialog .detail-play{background:#141414!important;color:#E8E8E8!important}
-html[data-theme="light"] body .movie-detail-dialog .dl-btn{background:#141414!important;border-color:#141414!important;color:#E8E8E8!important}
-html[data-theme="light"] body .movie-detail-dialog .dl-btn:hover{background:#232323!important;border-color:#232323!important;color:#E8E8E8!important}
-html[data-theme="light"] body .movie-detail-dialog .dl-btn:active{background:#000000!important}
-html[data-theme="light"] body .movie-detail-dialog .close{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .player-dialog .close{background:#141414!important;color:#E8E8E8!important}
+
+
+
+
+
+
 
 /* --- Signup / sign-in: red primary -> #141414; ghost/text buttons -> #141414 text --- */
-html[data-theme="light"] body.home-page .su-container button.su-primary{background-color:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.home-page .su-container button.su-primary:hover{background-color:#232323!important}
-html[data-theme="light"] body.home-page .su-container button.su-primary:active{background-color:#000000!important}
-html[data-theme="light"] body.home-page .su-intro-primary{background-color:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.home-page .su-intro-secondary{color:#141414!important;border-color:#141414!important}
-html[data-theme="light"] body.home-page .su-container button.su-password-toggle{color:#141414!important}
-html[data-theme="light"] body.home-page .su-resend{color:#141414!important}
-html[data-theme="light"] body.home-page .su-switch{color:#141414!important}
-html[data-theme="light"] body.home-page .su-close{color:#141414!important;-webkit-text-fill-color:#141414!important}
-html[data-theme="light"] body.home-page .su-close:hover,
-html[data-theme="light"] body.home-page .su-close:focus-visible{color:var(--drm-hover,#141414)!important;-webkit-text-fill-color:#141414!important}
+
+
+
+
+
+
+
+
+
+
 
 /* --- Section editor + visual editor toggle --- */
-html[data-theme="light"] body .sec-primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .sec-primary:hover{background:#232323!important}
-html[data-theme="light"] body .sec-primary:active{background:#000000!important}
-html[data-theme="light"] body .sec-delete{color:#141414!important;border-color:#141414!important}
-html[data-theme="light"] body .sec-delete:hover{background:rgba(20,20,20,.08)!important;border-color:#141414!important;color:var(--drm-hover,#141414)!important}
-html[data-theme="light"] body .sec-ghost{color:#141414!important;border-color:#141414!important}
-html[data-theme="light"] body .sec-ghost:hover{border-color:#141414!important;color:var(--drm-hover,#141414)!important}
-html[data-theme="light"] body .sec-close{color:#141414!important}
-html[data-theme="light"] body .sec-close:hover{color:var(--drm-hover,#141414)!important}
-html[data-theme="light"] body .sec-edit-pen{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .sec-edit-pen:hover{background:#232323!important;border-color:#232323!important;color:#E8E8E8!important}
-html[data-theme="light"] body .sec-add-btn{color:#141414!important;border-color:#141414!important}
-html[data-theme="light"] body .sec-add-btn:hover{background:rgba(20,20,20,.08)!important;color:var(--drm-hover,#141414)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Pen icon colours: rebuilt fresh at the end of this file (site-shell-69). */
 
 /* --- Site Builder --- */
-html[data-theme="light"] body .sb-top button,
-html[data-theme="light"] body .sb-add-row button,
-html[data-theme="light"] body .sb-side-foot button,
-html[data-theme="light"] body .sb-inspector button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .sb-top button:hover,
-html[data-theme="light"] body .sb-add-row button:hover,
-html[data-theme="light"] body .sb-side-foot button:hover,
-html[data-theme="light"] body .sb-inspector button:hover{background:#232323!important;color:#E8E8E8!important}
-html[data-theme="light"] body .sb-top button.sb-primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .sb-inspector-actions .danger{color:#E8E8E8!important}
-html[data-theme="light"] body .sb-dialog-close{color:#141414!important}
+
+
+
+
+
 
 /* --- Generic primary / secondary / login buttons (hero + Load More) --- */
-html[data-theme="light"] body .primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .primary:hover{background:#232323!important}
-html[data-theme="light"] body .secondary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .secondary:hover{background:#232323!important}
-html[data-theme="light"] body .load-more-videos:hover{background:#232323!important}
-html[data-theme="light"] body .login-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .register-primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .register-primary:hover:not(:disabled){background:#232323!important;border-color:#232323!important}
-html[data-theme="light"] body .register-close{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
+
+
+
+
+
+
+
+
+
 
 /* --- Admin --- */
-html[data-theme="light"] body .admin-main .primary{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .admin-main .primary:hover{background:#232323!important;border-color:#232323!important}
-html[data-theme="light"] body .admin-main .row-actions button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .admin-main .row-actions button:hover{background:#232323!important}
-html[data-theme="light"] body .overview-actions button,
-html[data-theme="light"] body .overview-text-action{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .overview-actions button:hover,
-html[data-theme="light"] body .overview-text-action:hover{background:#232323!important;border-color:#232323!important}
+
+
+
+
+
+
 
 /* --- Upload Studio --- */
-html[data-theme="light"] body.upload-studio-page .url-row button,
-html[data-theme="light"] body.upload-studio-page .use-button,
-html[data-theme="light"] body.upload-studio-page .manage-inline button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.upload-studio-page .url-row button:hover,
-html[data-theme="light"] body.upload-studio-page .use-button:hover,
-html[data-theme="light"] body.upload-studio-page .manage-inline button:hover{background:#232323!important}
-html[data-theme="light"] body.upload-studio-page .secondary-button,
-html[data-theme="light"] body.upload-studio-page .list-row button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.upload-studio-page .secondary-button:hover,
-html[data-theme="light"] body.upload-studio-page .list-row button:hover{background:#232323!important}
-html[data-theme="light"] body.upload-studio-page .publish-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;box-shadow:none!important}
-html[data-theme="light"] body.upload-studio-page .publish-button:hover{background:#232323!important}
-html[data-theme="light"] body.upload-studio-page .release-date-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.upload-studio-page .release-date-button::after{color:#E8E8E8!important}
+
+
+
+
+
+
+
+
 
 /* --- Profile --- */
-html[data-theme="light"] body .upload-button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .save-profile{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .save-profile:hover{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
-html[data-theme="light"] body .profile-drawer-close{color:#141414!important}
-html[data-theme="light"] body .profile-bar-close{color:#141414!important}
-html[data-theme="light"] body .profile-bar-close:hover{background:rgba(0,0,0,.08)!important;color:var(--drm-hover,#141414)!important}
+
+
+
+
+
+
 
 /* --- Live Users --- */
-html[data-theme="light"] body .live-search button{color:#141414!important}
-html[data-theme="light"] body .live-drawer-close,
-html[data-theme="light"] body .live-dialog-body~button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .live-user-dialog>header button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .live-banned-trigger{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .live-banned-trigger:hover{background:#232323!important;color:#E8E8E8!important;border-color:#232323!important}
+
+
+
+
+
 
 /* --- Sidebar / profile-drawer logout (text buttons, no background added) --- */
-html[data-theme="light"] body .sidebar-logout-button{color:#141414!important}
-html[data-theme="light"] body .site-shell-profile-drawer__logout{color:#141414!important}
-html[data-theme="light"] body .site-shell-profile-drawer__logout:hover{color:var(--drm-hover,#141414)!important}
+
+
+
 
 /* --- Visual Editor panel actions + Upload Studio toolbar (missed in first pass, added 2026-12-05) --- */
-html[data-theme="light"] body .ve-actions button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body .ve-actions button:hover{background:#232323!important}
-html[data-theme="light"] body .ve-actions #veSave{background:#141414!important;color:#E8E8E8!important}
-html[data-theme="light"] body .ve-head button{color:#141414!important}
-html[data-theme="light"] body.upload-studio-page .dumc-toolbar button{background:#141414!important;color:#E8E8E8!important;border-color:#141414!important}
-html[data-theme="light"] body.upload-studio-page .dumc-toolbar button:hover{background:#232323!important}
 
-/* ================= SECTION: Light mode — audio player red → #141414, play button NO background (2026-12-05, Maria) ================= */
-/* Every red thing in the audio player becomes #141414 in light mode. The play button is #141414
-   with NO background at all (overrides the all-buttons dark circle) — just the dark play/pause icon.
-   The icon uses fill="currentColor", so color:#141414 colours it. */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:hover,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:active,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  box-shadow:none!important;
-  color:var(--drm-hover,#141414)!important;
-}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing{background:rgba(20,20,20,.08)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:#141414!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-star:hover{border-color:#141414!important}
 
-/* ================= SECTION: Light mode — five fixes (2026-12-05, Maria) ================= */
-/* Maria (2026-12-05 04:33): five light-mode-only changes, in order:
-   1. Upload icon gets a light black shadow (drop-shadow on the SVG only — no square bg).
-   2. ALL glows site-wide become #141414.
-   3. Hover states become #141414 (not white / another colour).
-   4. Delete the thin line between the header and the content section.
-   5. Card badge backgrounds become frosted (blurred) for a premium look.
-   All rules below are scoped to html[data-theme="light"] (dark mode untouched);
-   site-shell.css loads last so these win. Only glow/hover/border colours change —
-   geometry, positions, and the final layout are unchanged. */
 
-/* --- TASK 1: Upload icon — light black shadow, no square background --- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* filter:drop-shadow follows the cloud SVG's alpha shape (the stroked cloud + arrow),
    so the shadow is the shape of the icon — there is NO square background, NO box-shadow,
    NO border, NO background on the button. Always-on (not hover-only). The "Upload Now"
    tooltip (::after on the button) is untouched — the filter is on the SVG child only,
    so the tooltip bubble gets no shadow from this rule. Maria's SVG (stroke #00C878,
    stroke-width 3) is untouched. */
-html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
-  filter:drop-shadow(0 2px 5px rgba(20,20,20,.28))!important;
-}
 
-/* --- TASK 2: ALL glows site-wide -> #141414 (light mode only) --- */
-/* Method: every glow below keeps its ORIGINAL geometry (offsets, blur, spread, alpha)
-   — only the COLOUR changes to rgba(20,20,20,<same alpha>). Dark shadows
-   (rgba(0,0,0,…), rgba(20,20,20,…)) are already #141414-family and are NOT touched.
-   Brand rose-red GRADIENTS, semantic colours, and Maria's green upload SVG are NOT touched.
-   Dark-scoped rules are NOT edited; unscoped rules get a light override here. */
 
-/* (2a) Quiet Halo search submit — the light mirror kept the dark white glows
-   (the all-buttons change fixed bg/color/stroke but not these shadows). */
+
+
+
+
 /* Base: white ring + white text-shadow -> dark. (The text-shadow has no visible text
    to glow — the span is hidden and the icon is SVG — but it is recoloured anyway.) */
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
-  box-shadow:0 0 0 1px rgba(20,20,20,.015),0 4px 14px rgba(0,0,0,.22)!important;
-  text-shadow:0 0 7px rgba(20,20,20,.66),0 0 18px rgba(20,20,20,.35)!important;
-}
+
 /* Hover/focus: pale white-blue halo + white text-shadow -> dark. */
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
-  box-shadow:0 0 14px rgba(20,20,20,.2),0 0 25px rgba(20,20,20,.14)!important;
-  text-shadow:0 0 7px rgba(20,20,20,.72),0 0 18px rgba(20,20,20,.4)!important;
-}
-/* Search icon: white drop-shadow -> dark (dark on the dark #141414 button = invisible,
-   i.e. the glow is gone and the icon is flat light-on-dark). */
-html[data-theme="light"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{
-  filter:drop-shadow(0 0 5px rgba(20,20,20,.58))!important;
-}
+
+
+
 
 /* (2b) Section-editor dialog card — red glow -> dark. The card stays dark #181818. */
-html[data-theme="light"] body .sec-dialog-card{
-  box-shadow:0 0 50px rgba(20,20,20,.28),0 25px 70px rgba(0,0,0,.5)!important;
-}
+
 
 /* (2c) Signup card (Design 3 Red Glow) — red glow -> dark. The card stays white;
    the red toggle panel inside stays red (only the glow changes). */
-html[data-theme="light"] body .su-container{
-  box-shadow:0 0 50px rgba(20,20,20,.28),0 25px 70px rgba(0,0,0,.5)!important;
-}
+
 
 /* (2d) Card title + related-card title, white glow on hover -> dark. */
-html[data-theme="light"] body .video-card .card-copy h4:hover,
-html[data-theme="light"] body .detail-related-card .rel-title:hover{
-  text-shadow:0 0 12px rgba(20,20,20,.9),0 0 26px rgba(20,20,20,.45)!important;
-}
+
 
 /* (2e) Download button hover glows -> dark.
    Base .dl-btn:hover (outside the dialog): pale white-blue glow -> dark. */
-html[data-theme="light"] body .dl-btn:hover{
-  box-shadow:0 0 14px rgba(20,20,20,.18)!important;
-}
+
 /* Inside the movie-detail dialog: red glow -> dark (bg/border already #232323). */
-html[data-theme="light"] body .movie-detail-dialog .dl-btn:hover{
-  box-shadow:0 0 16px rgba(20,20,20,.35)!important;
-}
+
 
 /* (2f) Audio rank star, current rank ring — red ring -> dark.
    (border-color:#fff is left as-is — a border, not a glow.) */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-rank-star.is-current{
-  box-shadow:0 0 0 2px rgba(20,20,20,.55)!important;
-}
 
-/* (2g) The actual HTML Profile Drawer is .profile-drawer, not the fallback
-   .site-shell-profile-drawer. Its surface is light in light mode; pale text and
-   dark-on-dark assumptions were therefore wrong. Keep only the semantic danger hue. */
-html[data-theme="light"] body .profile-drawer{
-  background:#E8E8E8!important;color:#141414!important;
-}
-html[data-theme="light"] body .profile-drawer :is(.profile-drawer-kicker,.profile-drawer-name strong,.profile-drawer-name span,.profile-drawer-detail>span,.profile-drawer-detail p,.profile-drawer-footer,.profile-drawer-view,.profile-drawer-close){
-  color:#141414!important;text-shadow:none!important;
-}
-html[data-theme="light"] body .profile-drawer :is(.profile-drawer-close,.profile-drawer-view):hover{
-  background:#e5e5e5!important;color:var(--drm-hover,#141414)!important;box-shadow:none!important;text-shadow:none!important;
-}
-html[data-theme="light"] body .profile-drawer .profile-drawer-logout-button{
-  color:#991b1b!important;text-shadow:none!important;
-}
-html[data-theme="light"] body .profile-drawer .profile-drawer-logout-button:hover{
-  background:#e5e5e5!important;color:#7f1d1d!important;box-shadow:none!important;text-shadow:none!important;
-}
 
-/* (2h) Brand heart icon — red cast shadow -> dark. The icon itself stays the red
-   gradient (brand, kept); the white inset top highlight (glossy 3D look) is KEPT. */
-html[data-theme="light"] body .topbar .brand .icon{
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.22),0 22px 28px rgba(20,20,20,.35),0 8px 14px rgba(0,0,0,.45)!important;
-}
+
+
+
+
+
+
+
+
+
 
 /* (2i) Suspension screen kicker dot — gold glow -> dark. The dot stays gold #c8a36d
    (indicator colour); only the glow changes. (Suspension screen is rarely shown.) */
-html[data-theme="light"] body .suspension-kicker i{
-  box-shadow:0 0 14px rgba(20,20,20,.6)!important;
-}
 
-/* (2j) Theme-switch knob — white halo -> dark. NOTE: alpha .95 is preserved, so this
-   is a STRONG dark halo around the light knob on the grey track. If Maria finds it
-   too heavy, the glow can be removed (box-shadow none) instead. */
-html[data-theme="light"] body .drm-theme-switch .drm-theme-knob{
-  box-shadow:0 0 8px rgba(20,20,20,.95),0 0 2px rgba(45,62,82,.18)!important;
-}
+
+
+
 
 /* (2k) /movies folder-browser movie card (live-only home.css) — gold hover glow -> dark.
    The gold border-color on hover (folder-browser accent) is KEPT; only the glow changes.
    (No movie cards exist yet — "79 folders · 0 movies" — so this is not visible today.) */
-html[data-theme="light"] body .dumc-movie-card:hover{
-  box-shadow:0 16px 34px rgba(0,0,0,.32),0 0 20px rgba(20,20,20,.07),inset 0 1px 0 rgba(255,255,255,.075)!important;
-}
 
-/* --- TASK 3: Hover states -> #141414 (light mode only) --- */
-/* The remaining Playlist button uses a dark hover wash in light mode. */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist:hover{
-  background:rgba(0,0,0,.08)!important;
-}
-/* Everything else that hovers white/saturated in light mode was already fixed by the
-   all-buttons change (all filled-button hovers #232323; .dl-btn, .sec-*, .su-primary,
-   .sb-inspector, .primary/.secondary, admin, upload-studio, profile hovers) or by the
-   audio fix (.dap-play transparent; .dap-pl-row rgba(0,0,0,.05); .dap-mute
-   rgba(0,0,0,.08); .dap-pl-star border #141414). The subtle light-grey hover steps
-   (#e5e5e5/#f0f0f0 on sidebar links, tabs, folder rows, live rows, menu trigger) are
-   deliberately LEFT — they are hover feedback, not a colour change. See the delivery
-   report for the two hovers deliberately left/flagged (.sec-order-row button,
-   .sec-cat-list label — both on the dark section-editor dialog). */
 
-/* --- TASK 4: Delete the thin line between the header and the content (light only) --- */
-/* TWO 1px #d5d5d5 dividers sit in the header area in light mode:
-   - .topbar border-bottom (theme.css:35) — the header's own bottom edge;
-   - .category-bar border-bottom (theme.css:121) — the All/Movies strip's bottom edge,
-     directly above the content (the "1px divider under the strip" kept by site-shell-51).
-   Both are deleted in light mode only (the header area and the content are all #E8E8E8
-   now, so the dividers serve no purpose). Dark mode untouched. No other border/divider
-   is touched. */
-html[data-theme="light"] body .topbar{
-  border-bottom:0!important;
-}
-html[data-theme="light"] body .category-bar{
-  border-bottom:0!important;
-}
 
-/* --- TASK 5: Card badge backgrounds — frosted glass (light mode only) --- */
+
+
+
+
+
+
+
+
+
+
 /* .card-tag (quality/rating/language/type) and .rel-rating sat on a SOLID #E8E8E8 pill
    (site-shell-58). Now the pill is translucent + backdrop-blurred, so the poster shows
    through softly behind the text — frosted glass, premium look. Text stays #141414
    (the site-shell-58 colour rule still applies). The badge must sit over the poster
    (it does — position:absolute, z-index:2) for the blur to have something to blur.
    .card-copy (title area) has no background — nothing to blur there; left alone. */
-html[data-theme="light"] body .card-tag,
-html[data-theme="light"] body .detail-related-card .rel-rating{
-  background:rgba(232,232,232,.55)!important;
-  background-color:rgba(232,232,232,.55)!important;
-  backdrop-filter:blur(10px)!important;
-  -webkit-backdrop-filter:blur(10px)!important;
-}
 
-/* ================= SECTION: Light mode — #FF2626 red (2026-12-05, Maria) ================= */
-/* Maria replaced Sapphire Blue with #FF2626 (her call: "সুন্দর লাগছে না"). Colour-only update
-   for light mode — no logic, layout, size, or behaviour change. Accent #FF2626; title gradient
-   linear-gradient(92deg,#FF2626,#FF5252). Play button keeps NO background (Maria's rule);
-   only its icon becomes #FF2626. Playback waveform bars use the accent #FF2626 (Sapphire gallery did not define
-   them separately). NOTE: the #signupDialog red-panel white-title exception (line 988, ID
-   specificity) is untouched and still wins over the .drm-accent override below.
-   CONVERTED 2026-12-05 (Color Hacker, site-shell-65): the hardcoded #FF2626/#FF5252 values
-   below now use var(--drm-accent)/var(--drm-accent2) — same selectors, same specificity,
-   same defaults. The header brand (.w2) was NEVER in this section (it still used the old
-   rose-red #FF1717→#FF1742 in light mode); the site-shell-65 override block wires it too. */
+
+
+
 
 /* --- 1. Main title gradient → #FF2626 red (header brand + section titles) --- */
 /* background shorthand first, then re-assert background-clip/text (shorthand resets clip). */
-html[data-theme="light"] .drm-name .drm-accent{
-  background:linear-gradient(92deg,var(--drm-accent),var(--drm-accent2))!important;
-  -webkit-background-clip:text!important;
-  background-clip:text!important;
-  color:transparent!important;
-  text-shadow:none!important;
-}
-html[data-theme="light"] .drm-section-title .dst-accent{
-  background:linear-gradient(92deg,var(--drm-accent),var(--drm-accent2))!important;
-  -webkit-background-clip:text!important;
-  background-clip:text!important;
-  color:transparent!important;
-  text-shadow:none!important;
-}
+
+
 
 /* --- 2. Card badges → #FF2626 red text on near-black bg --- */
 /* Blur stays blur(10px) — the live value, NOT the gallery's 6px (colour-only update). */
-html[data-theme="light"] body .card-tag,
-html[data-theme="light"] body .detail-related-card .rel-rating{
-  background:rgba(10,10,12,.88)!important;
-  background-color:rgba(10,10,12,.88)!important;
-  color:var(--drm-accent)!important;
-  backdrop-filter:blur(10px)!important;
-  -webkit-backdrop-filter:blur(10px)!important;
-}
+
 
 /* --- 3. Audio player → #FF2626 red, bg unchanged --- */
 /* Play/Pause: NO background in ANY state (Maria's rule); icon #FF2626 only. */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:hover,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:active,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-play:focus-visible{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  box-shadow:none!important;
-  color:var(--drm-accent)!important;
-}
+
 /* Playlist / Mute icons #FF2626 (backgrounds untouched). */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist,
-html[data-theme="light"] body .topbar .drm-audio-player .dap-mute{
-  color:var(--drm-accent)!important;
-}
+
 /* Playlist expanded state: icon #FF2626 (background rgba(20,20,20,.14) untouched). */
-html[data-theme="light"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{
-  color:var(--drm-accent)!important;
-}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-progress-fill{background:linear-gradient(90deg,var(--drm-accent),var(--drm-accent2))!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-head{color:var(--drm-accent)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:var(--drm-accent)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:var(--drm-accent)!important}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:var(--drm-accent)!important}
+
+
+
+
+
+
 
 /* --- 4. Upload icon → #FF2626 red + black glow --- */
-/* Stroke only — Maria's exact SVG (paths, stroke-width 3, 24x24) is untouched in the HTML;
-   this CSS recolour overrides the stroke="#00C878" presentation attribute in light mode only.
-   Dark mode keeps green #00C878. */
-html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg g{
-  stroke:var(--drm-accent)!important;
-}
-html[data-theme="light"] body .topbar .account-controls>#quickUploadButton svg{
-  filter:drop-shadow(0 3px 7px rgba(0,0,0,.55))!important;
-}
+
+
+
 
 /* ================= SECTION: Color Hacker — live theme tokens (2026-12-05, Maria) ================= */
-/* Owner-only live theme editor ("Color Hacker" button in the header, color-hacker.js ch-01).
-   HOW IT WORKS: the site's colours are defined once here as --drm-* variables (defaults below
-   MUST equal the current live colours), and the key selectors below read them with var().
-   color-hacker.js writes the owner's saved theme into a <style id="drmThemeVars"> element
-   (same selectors, later in the document, so it wins) and into D1 (GET/POST /api/theme);
-   the page paints from GET /api/theme on load. Changing one token repaints the whole site
-   instantly — no deploy, no code push.
-   DEFAULTS ARE BYTE-IDENTICAL to the pre-Color-Hacker site (verified against the live CSS):
-   light accent #FF2626/#FF5252, dark accent #FF1717/#FF1742, light canvas #F2F2F2 / ink #141414,
-   dark canvas #0D0D0D / ink #F3F0ED. Deliberately NOT wired (Maria's earlier decisions stand):
-   - Login / Create account stay text-only (no pill, no background) — the token never touches them.
-   - The upload SVG markup is untouched; only its stroke is recoloured in LIGHT mode (dark keeps green #00C878).
-   - Cards keep NO background of their own (site-shell-57) — the title sits on the page bg.
-   - Light-mode rank stars stay #E8E8E8 on #141414 buttons (all-buttons change); the star tokens
-     only drive the DARK-mode gold/silver/bronze fills until Maria decides otherwise.
-   - Dark playlist header (#ff8fa0) and playing-track title (#ff5c73) are fixed pink tones, not the accent.
-   - The signup red-panel white-title exception (#signupDialog .su-toggle-panel, ID specificity)
-     still wins over the .drm-accent override below.
-   KNOWN BUG FIXED BY THIS SECTION: the header brand (.brand-word-accent.w2) in LIGHT mode was
-   still the old rose-red #FF1717→#FF1742 — the Sapphire/#FF2626 sections only ever touched
-   .drm-name .drm-accent and .drm-section-title .dst-accent, never .w2. The .w2 rules below
-   wire the header brand to the accent token in both modes, so the header finally matches
-   the section titles. */
+
 
 /* --- 1. Token variables (defaults = current live colours) --- */
-html[data-theme="light"]{
-  --drm-accent:#FF2626;--drm-accent2:#FF5252;--drm-bg:#F2F2F2;--drm-ink:#141414;
-  --drm-badge-bg:rgba(10,10,12,.88);--drm-border:#d5d5d5;--drm-success:#16a34a;
-  --drm-danger:#991b1b;--drm-warning:#805500;--drm-info:#2563eb;
-  --drm-heart-start:#FF4D8D;--drm-heart-end:#E01135;
-  --drm-star-gold:#FFD700;--drm-star-silver:#C0C0C0;--drm-star-bronze:#CD7F32;
-}
+
 html[data-theme="dark"]{
   --drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#0D0D0D;--drm-ink:#F3F0ED;
   --drm-badge-bg:rgba(10,10,14,.78);--drm-border:rgba(235,238,245,.10);--drm-success:#16a34a;
@@ -1817,12 +1387,8 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
   background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
 }
-html[data-theme="light"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{
-  background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
-}
-/* Reusable title (.drm-name) + section titles (.dst-accent), DARK mode only — light mode
-   is already wired in the converted site-shell-64 section above (92deg). Dark keeps 94deg. */
+
+
 html[data-theme="dark"] .drm-name .drm-accent{
   background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
@@ -1833,22 +1399,14 @@ html[data-theme="dark"] .drm-section-title .dst-accent{
 }
 
 /* --- 3. Card badges, DARK mode only --- */
-/* Light mode badges are already wired in the converted site-shell-64 section (bg + accent
-   text). Dark badges take the badge-bg token; their TEXT is left alone (dark .card-tag text
-   stays #F3F0ED and .rel-rating text stays #FFD166 — dark badges are not accent-coloured).
-   NOTE: dark .rel-rating bg was rgba(10,10,14,.8); the shared token is rgba(10,10,14,.78)
-   (the .card-tag value) — a 0.02 alpha difference, invisible on the poster. */
-html[data-theme="dark"] body .card-tag,
-html[data-theme="dark"] body .detail-related-card .rel-rating{
+
+html[data-theme="dark"] body .card-tag,html[data-theme="dark"] body .detail-related-card .rel-rating{
   background:var(--drm-badge-bg)!important;
   background-color:var(--drm-badge-bg)!important;
 }
 
 /* --- 4. Audio player, DARK mode only --- */
-/* Dark progress fill, volume thumbs and the expanded-playlist colour are #ff1742
-   (= accent2) today; they now follow the accent2 token. Light mode is wired in the converted
-   site-shell-64 section (accent token). The play button background is NOT wired (dark #e50914
-   / light transparent are Maria's deliberate rules). */
+
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-progress-fill{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:var(--drm-accent2)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:var(--drm-accent2)!important}
@@ -1882,20 +1440,18 @@ html body .topbar .drm-audio-player .dap-timeline .dap-progress-fill{
 html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
   outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px;
 }
-html[data-theme="light"] body .topbar .drm-audio-player .dap-timeline .dap-progress::before{background:rgba(0,0,0,.22)!important}
+
 @media(max-width:760px){
   html body .topbar .drm-audio-player{flex:0 0 auto;width:max-content;max-width:calc(100vw - 24px);height:40px;padding:0 8px;justify-self:start}
   html body .topbar .drm-audio-player .dap-timeline{flex:0 1 96px;width:96px;min-width:82px;max-width:96px}
 }
 /* --- 5. Page background + text (bg / ink tokens) --- */
-/* Body, header and sidebar follow the bg token; body text and dark headings follow ink.
-   The light .video-card/.card-copy backgrounds are NOT reintroduced here — cards stay
-   transparent (site-shell-57) and the title sits directly on the page bg. */
-html[data-theme="light"] body{background:var(--drm-page-background)!important;color:var(--drm-ink)!important}
+
+
 html[data-theme="dark"] body{background:var(--drm-page-background)!important;color:var(--drm-ink)!important}
-html[data-theme="light"] body>header.topbar{background:transparent!important;box-shadow:none!important}
+
 html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:transparent!important;box-shadow:none!important}
-html[data-theme="light"] body .yt-sidebar{background:var(--drm-bg)!important;background-image:none!important}
+
 html[data-theme="dark"] body .yt-sidebar{background:var(--drm-bg)!important;background-image:none!important}
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!important}
 
@@ -1904,16 +1460,7 @@ html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!importa
    the theme. Defaults equal the current live values, so nothing changes until Maria edits.
    Dark info #3b82f6 is a sensible standard (the action blue was previously undefined in dark
    mode); it only defines --ducs-action-primary/--ducs-focus-ring where they had no value. */
-html[data-theme="light"] body{
-  --paper:var(--drm-page-background)!important;
-  --ink:var(--drm-ink)!important;
-  --line:var(--drm-border)!important;
-  --ducs-border-subtle:var(--drm-border)!important;
-  --ducs-live-status-danger:var(--drm-danger)!important;
-  --ducs-live-warning-text:var(--drm-warning)!important;
-  --ducs-action-primary:var(--drm-info)!important;
-  --ducs-focus-ring:var(--drm-info)!important;
-}
+
 html[data-theme="dark"] body{
   --paper:var(--drm-page-background)!important;
   --ink:var(--drm-ink)!important;
@@ -1935,9 +1482,7 @@ html body .topbar .brand .icon{
 }
 
 /* --- 9. Rank stars, DARK mode only --- */
-/* Gold/silver/bronze fills follow the star tokens. Light mode is deliberately left alone:
-   the all-buttons change made the rank stars #E8E8E8 on #141414 buttons there (see §13 —
-   Maria has not yet decided whether to restore the gold/silver/bronze fills in light mode). */
+
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-pl-star.rank-1 svg{fill:var(--drm-star-gold)!important;stroke:var(--drm-star-gold)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-pl-star.rank-2 svg{fill:var(--drm-star-silver)!important;stroke:var(--drm-star-silver)!important}
 html[data-theme="dark"] body .topbar .drm-audio-player .dap-pl-star.rank-3 svg{fill:var(--drm-star-bronze)!important;stroke:var(--drm-star-bronze)!important}
@@ -1952,7 +1497,7 @@ html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank=
   flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
   height:36px;padding:0 14px;margin-left:4px;border-radius:999px;
   border:1px solid var(--drm-accent);background:transparent;color:var(--drm-accent);
-  font:700 12.5px/1 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.02em;
+  font:700 12.5px/1 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.02em;
   cursor:pointer;white-space:nowrap;
 }
 #colorHackerBtn:hover{background:var(--drm-accent);color:#fff}
@@ -1963,317 +1508,109 @@ html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank=
 
 
 /* ================= SECTION: Pen icon — rebuilt fresh (2026-12-05, Maria; site-shell-69) ================= */
-/* Maria: keep only the logic, delete ALL the colours, rebuild fresh. The site-shell-67/68
-   rules made the glyph white but the black circle never painted in her Chrome (zoomed
-   screenshot: white ✎ on page bg, no circle; even an inset box-shadow fill did not show).
-   So EVERY pen colour was deleted — theme.css base (bg #272727, glyph #f1f1f1, border #444),
-   styles.css legacy (bg/color/border vars + .active colours), and the site-shell-67/68 rules —
-   and the pen is rebuilt here as the SINGLE source of its colours. The black circle is drawn
-   TWO independent ways so it cannot fail silently: (1) the button's own background-color,
-   (2) a ::before disc behind the glyph (position:absolute, inset:0, z-index:-1, so it sits
-   behind the white glyph and shows through; pointer-events:none so it never blocks clicks).
-   The ::before is the guarantee — it paints even if the button's own background does not.
-   Light: circle #141414 (active #000000). Dark: circle #272727 (active #000000) so it reads
-   on the dark page. Glyph #FFFFFF in both modes. */
-/* Light mode — white glyph on black circle. */
-html[data-theme="light"] body .visual-editor-toggle{background-color:#141414!important;background-image:none!important;color:#FFFFFF!important;border-color:#141414!important;box-shadow:none!important}
-html[data-theme="light"] body .visual-editor-toggle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#141414;z-index:-1;pointer-events:none}
-html[data-theme="light"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
-html[data-theme="light"] body .visual-editor-toggle.active::before{background:#000000}
+
+
+
+
+
+
 /* Dark mode — white glyph on dark circle. */
 html[data-theme="dark"] body .visual-editor-toggle{background-color:#272727!important;background-image:none!important;color:#FFFFFF!important;border-color:#272727!important;box-shadow:none!important}
 html[data-theme="dark"] body .visual-editor-toggle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#272727;z-index:-1;pointer-events:none}
 html[data-theme="dark"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
 html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#000000}
 
-/* --- LIGHT MODE RENDERED-STATE REPAIRS (2026-12-05) --- */
+
 /* Replace the stale dark DULM dialog/list palette; retain the page surface and neutral ink. */
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"]{
-  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
-  border-color:#bcbcbc!important;box-shadow:none!important;text-shadow:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"]>.dufn-panel-head{
-  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
-  border-bottom:1px solid #bcbcbc!important;box-shadow:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"] .dufn-panel-count{
-  color:#5f5f5f!important;font-size:12px!important;text-shadow:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"] .dufn-future-year{
-  color:#5f5f5f!important;opacity:1!important;text-shadow:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tab-wrap .dufn-panel.dufn-panel[data-dulm-list="true"] .dufn-future-year.active{
-  color:#141414!important;opacity:1!important;
-}
-html[data-theme="light"] body dialog.dulm-rename-dialog{
-  background:#E8E8E8!important;color:#141414!important;border-color:#9c9c9c!important;
-}
-html[data-theme="light"] body .dulm-rename-dialog :is(.dulm-rename-kicker,.dulm-rename-head h2,.dulm-rename-field){color:#141414!important;text-shadow:none!important}
-html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-field input{
-  background:#E8E8E8!important;color:#141414!important;border-color:#9c9c9c!important;
-}
-html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-field input::placeholder{color:#666666!important;opacity:1!important}
-html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-field input:focus-visible{
-  border-color:#141414!important;outline:2px solid #141414!important;outline-offset:2px!important;box-shadow:none!important;
-}
-html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-status{color:#b42318!important}
-html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-actions button{
-  background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;
-}
-html[data-theme="light"] body .dulm-rename-dialog .dulm-rename-actions button:hover:not(:disabled){
-  background:#232323!important;color:#E8E8E8!important;border-color:#232323!important;
-}
 
-/* DULM tabs/folders: meaningful light hover, legible labels/icons, and clear selection. */
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab,
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder{
-  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
-  border-color:#bcbcbc!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab:hover,
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder:hover{
-  background:#e5e5e5!important;background-image:none!important;color:var(--drm-hover,#141414)!important;
-  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab.is-open,
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder.active{
-  background:#d7e3ef!important;background-image:none!important;color:#141414!important;
-  border-color:#9c9c9c!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab.is-open::after,
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder.active::after{
-  background:#141414!important;box-shadow:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .tab-icon,
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dumc-folder-icon{
-  color:#141414!important;opacity:1!important;filter:none!important;
-}
-html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:hover,
-html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:focus-visible{
-  background:transparent!important;background-image:none!important;color:var(--drm-hover,#141414)!important;
-  border-color:transparent!important;box-shadow:none!important;text-shadow:0 1px 2px rgba(0,0,0,.18),0 3px 9px rgba(0,0,0,.22)!important;
-}
-html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip.active{
-  background:transparent!important;background-image:none!important;color:#141414!important;
-  border-color:transparent!important;box-shadow:none!important;text-shadow:0 1px 2px rgba(0,0,0,.18),0 3px 9px rgba(0,0,0,.22)!important;
-}
-html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip{
-  background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#141414!important;text-shadow:0 1px 2px rgba(0,0,0,.14),0 3px 8px rgba(0,0,0,.16)!important;
-}
 
-/* Visible 2px keyboard focus in light mode; do not rely on pale shadow-only rings. */
-html[data-theme="light"] body :is(button,a,[role="button"],[role="tab"],input,select,textarea,summary,[tabindex]):focus-visible{
-  outline:2px solid #141414!important;outline-offset:2px!important;
-}
-html[data-theme="light"] body .category-tabs.category-tabs>.category-chip.category-chip:focus-visible{
-  outline:2px solid #141414!important;outline-offset:2px!important;
-}
-html[data-theme="light"] body .topbar .yt-search:focus-within{
-  outline:2px solid #141414!important;outline-offset:3px!important;box-shadow:none!important;
-}
-html[data-theme="light"] body .topbar .yt-search input:focus-visible,
-html[data-theme="light"] body .global-search.global-search.global-search>input[type="search"]:focus-visible,
-html[data-theme="light"] body .live-search input:focus-visible{
-  outline:2px solid #141414!important;outline-offset:2px!important;box-shadow:none!important;
-}
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-folder.dufn-folder:focus-visible,
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs .dufn-tab.dufn-tab:focus-visible{
-  outline:2px solid #141414!important;outline-offset:2px!important;box-shadow:none!important;
-}
-html[data-theme="light"] body .global-search input:is(:hover,:focus){border-bottom-color:#141414!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Disabled rows must not show the enabled-row hover background or navigation arrow. */
-html[data-theme="light"] body .live-user-row[disabled]:hover{
-  background:transparent!important;box-shadow:none!important;color:inherit!important;cursor:default!important;
-}
-html[data-theme="light"] body .live-user-row[disabled]:hover .live-row-arrow{opacity:0!important}
 
-/* Small Website Builder helper labels were too pale against its light surfaces. */
-html[data-theme="light"] body .site-builder :is(.sb-top small,.sb-muted,.sb-layer small,.sb-side-foot p,.sb-stage-label,.sb-empty,.sb-inspector-head span,.sb-footer,.sb-live-preview-head span,.sb-draft-area-head span,.sb-image-placeholder,.sb-field){
-  color:#5f5f5f!important;
-}
+
+
+
+
 
 /* --- Hover: NO glow, only darker (2026-12-05, Maria; site-shell-70). --- */
-/* No existing .visual-editor-toggle:hover rule was found anywhere (checked site-shell.css,
-   theme.css, styles.css and the live /assets files), so there was nothing to delete. The
-   pen keeps box-shadow:none, so it never glows on hover. Hover only darkens the circle:
-   light #141414 → #000000, dark #272727 → #000000. Both the button's background-color AND
-   the ::before disc darken, so the circle reads darker either way. Glyph stays #FFFFFF.
-   box-shadow / text-shadow / filter are forced to none on hover so no glow can appear. */
-html[data-theme="light"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
-html[data-theme="light"] body .visual-editor-toggle:hover::before{background:#000000}
+
+
+
 html[data-theme="dark"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 html[data-theme="dark"] body .visual-editor-toggle:hover::before{background:#000000}
 
-/* Light-mode Live Users surfaces: replace the dark-only gradients and keep action
-   buttons consistent with Maria's #141414 fill / readable semantic foreground spec. */
-html[data-theme="light"] body .live-user-drawer,
-html[data-theme="light"] body .live-restrictions-modal{
-  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
-  border-color:#bcbcbc!important;box-shadow:0 28px 90px rgba(20,20,20,.18),inset 0 1px rgba(20,20,20,.06)!important;
-}
-html[data-theme="light"] body .live-drawer-head,
-html[data-theme="light"] body .live-restrictions-head,
-html[data-theme="light"] body .live-drawer-profile{
-  background:#E8E8E8!important;background-image:none!important;color:#141414!important;
-  border-color:#bcbcbc!important;box-shadow:none!important;
-}
-html[data-theme="light"] body .live-restrictions-head h2{color:#141414!important}
-html[data-theme="light"] body .live-user-drawer .live-drawer-body{scrollbar-color:#9c9c9c #E8E8E8}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action{
-  background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;transition:none!important;
-}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action:hover:not(:disabled){
-  background:#232323!important;color:#E8E8E8!important;border-color:#232323!important;
-}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action .action-symbol{
-  background:#141414!important;color:#E8E8E8!important;border-color:#9c9c9c!important;
-}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning,
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning:hover:not(:disabled),
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning .action-symbol{
-  color:#fef3c7!important;
-}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.warning .action-symbol{border-color:#fef3c7!important}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger,
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger:hover:not(:disabled),
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger .action-symbol{
-  color:#fecaca!important;
-}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action.danger .action-symbol{border-color:#fecaca!important}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action:disabled{
-  background:#bcbcbc!important;color:#454545!important;border-color:#9c9c9c!important;opacity:1!important;cursor:not-allowed!important;
-}
-html[data-theme="light"] body .live-user-drawer .live-drawer-action:disabled .action-symbol{
-  background:#bcbcbc!important;color:#454545!important;border-color:#454545!important;
-}
-html[data-theme="light"] body .live-restrictions-head .live-drawer-kicker{color:#5f5f5f!important}
-html[data-theme="light"] body .live-restrictions-list{scrollbar-color:#9c9c9c #E8E8E8}
-html[data-theme="light"] body #liveRestrictionsModal#liveRestrictionsModal .live-restricted-user-row{
-  background:#E8E8E8!important;color:#141414!important;border-color:#bcbcbc!important;
-}
-html[data-theme="light"] body #liveRestrictionsModal#liveRestrictionsModal .live-restricted-user-row:hover{
-  background:#e5e5e5!important;color:var(--drm-hover,#141414)!important;border-color:#b42318!important;
-}
-html[data-theme="light"] body .live-restricted-copy strong,
-html[data-theme="light"] body .live-restricted-copy small,
-html[data-theme="light"] body .live-restricted-copy .live-restricted-detail{color:#141414!important}
 
 
-/* Uniform light-mode page planes across the whole site.
-   Keep sections on the shared live-editable canvas; controls retain their own state colors. */
-html[data-theme="light"]{
-  background-color:var(--drm-page-background)!important;
-}
-html[data-theme="light"] body{
-  background-color:var(--drm-page-background)!important;
-  background-image:none!important;
-}
-html[data-theme="light"] body :is(
-  .topbar,
-  .profile-topbar,
-  .category-bar,
-  .category-tabs,
-  #categoryTabs,
-  .dufn-tabs,
-  [role="tablist"],
-  main,
-  #home,
-  .hero,
-  .content,
-  .resource-section,
-  .video-row,
-  .section-head,
-  .signup-main,
-  .profile-shell,
-  .admin-main,
-  .admin-section,
-  .live-layout,
-  .main-area,
-  .view[role="tabpanel"],
-  .manage-toolbar
-){
-  background-color:var(--drm-page-background)!important;
-  background-image:none!important;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* The DUFS category rail has a separate high-specificity theme gradient; flatten it too. */
-html[data-theme="light"] body #dumcHomeCategories#dumcHomeCategories .dufn-tabs.dufn-tabs{
-  background-color:var(--drm-page-background)!important;
-  background-image:none!important;
-}
+
 
 /* --- Top area: one shared flat page background, with no shadow band. --- */
-/* Maria's screenshot showed a different bg/shadow in the marked area (header brand + All/Movies
-   strip): a soft grey gradient below the tabs, darkest ~#CFCFCF fading to #E8E8E8 over ~10px
-   (measured by pixel sampling her screenshot). Root cause: theme-mode.css light rules give
-   .topbar AND .category-bar `box-shadow:0 3px 14px rgba(39,55,74,.06)`. The site-shell delete
-   rule (line 87) kills the .category-bar shadow, but NO rule ever killed the .topbar shadow, and
-   the active "All" chip's ::after underline carries a glow (0 0 9px + 0 0 19px). So the top area
-   still showed a soft shadow band. Fix: kill every box-shadow in the top area in light mode and
-   use the shared page background — header, strip, tabs container, chips. The 2px active underline itself
-   stays (functional indicator); only its glow goes. Dark mode untouched. */
-html[data-theme="light"] body .topbar,
-html[data-theme="light"] body .live-topbar,
-html[data-theme="light"] body .profile-topbar,
-html[data-theme="light"] body .category-bar.category-bar,
-html[data-theme="light"] body .category-bar .category-tabs,
-html[data-theme="light"] body #categoryTabs{
-  background:var(--drm-page-background)!important;
-  background-color:var(--drm-page-background)!important;
-  background-image:none!important;
-  box-shadow:none!important;
-}
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip,
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  box-shadow:none!important;
-}
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]::after{
-  box-shadow:none!important;
-}
+
+
+
+
 
 /* --- Add Tab: owner-only strip tab editor (2026-12-05; Maria's call; site-shell-76). --- */
-/* The "Add Tab" button and the small pen on each custom tab (rendered by
-   tab-editor.js, tab-01) appear only in edit mode (owner + floating pen
-   clicked). Tabs are DATA (D1 `tabs`); "All" and "Movies" stay hardcoded.
-   The Add Tab button follows the floating pen's exact pattern — light bg
-   #141414 / text-icon #E8E8E8, dark bg #272727 / text-icon #FFFFFF, hover
-   BOTH modes bg #000000 (darker), NO glow. The #categoryTabs ID in the
-   selectors below beats the site-shell-74 transparent-chip rules (0,3,2 /
-   0,4,2), the later (0,7,2) light chip rules, and the site-shell-75 strip
-   rules (0,5,2). The dialog reuses .sec-dialog / .sec-dialog-card, so it
-   matches the section editor; only the tab-specific parts are styled here.
-   The dialog card is dark in BOTH modes, so these need no light-mode mirror. */
+
 /* The strip chips are the positioning context for the small tab pens (and the
    active underline ::after, which already assumes it). */
 #categoryTabs .category-chip{position:relative!important;}
-/* "Add Tab" button — light mode. */
-html[data-theme="light"] body #categoryTabs .category-chip.tab-add-btn{
-  background:#141414!important;
-  background-color:#141414!important;
-  background-image:none!important;
-  color:#E8E8E8!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
-}
-html[data-theme="light"] body #categoryTabs .category-chip.tab-add-btn:hover,
-html[data-theme="light"] body #categoryTabs .category-chip.tab-add-btn:focus-visible,
-html[data-theme="light"] body #categoryTabs .category-chip.tab-add-btn:active{
-  background:#000000!important;
-  background-color:#000000!important;
-  background-image:none!important;
-  color:#E8E8E8!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
-  filter:none!important;
-}
+
+
+
 /* "Add Tab" button — dark mode. */
 html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn{
   background:#272727!important;
@@ -2284,9 +1621,7 @@ html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn{
   box-shadow:none!important;
   text-shadow:none!important;
 }
-html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:hover,
-html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:focus-visible,
-html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:active{
+html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:hover,html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:focus-visible,html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:active{
   background:#000000!important;
   background-color:#000000!important;
   background-image:none!important;
@@ -2312,22 +1647,15 @@ html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:active{
   background:#272727;color:#FFFFFF;border:1px solid #444;
   box-shadow:0 2px 8px rgba(0,0,0,.45);
 }
-html[data-theme="light"] body #categoryTabs .category-chip .tab-pen{
-  background:#141414!important;color:#E8E8E8!important;border-color:#141414!important;
-}
-body.section-editing #categoryTabs .category-chip .tab-pen,
-body.dulm-editing #categoryTabs .category-chip .tab-pen{
+
+body.section-editing #categoryTabs .category-chip .tab-pen,body.dulm-editing #categoryTabs .category-chip .tab-pen{
   display:inline-flex;
 }
-#categoryTabs .category-chip .tab-pen:hover,
-#categoryTabs .category-chip .tab-pen:focus-visible{
+#categoryTabs .category-chip .tab-pen:hover,#categoryTabs .category-chip .tab-pen:focus-visible{
   background:#000000!important;color:#FFFFFF!important;border-color:#000000!important;
   box-shadow:none!important;text-shadow:none!important;filter:none!important;
 }
-html[data-theme="light"] body #categoryTabs .category-chip .tab-pen:hover,
-html[data-theme="light"] body #categoryTabs .category-chip .tab-pen:focus-visible{
-  color:#E8E8E8!important;
-}
+
 /* Hidden tabs (owner only — the API returns them only for the owner) render
    dimmed in the strip so the owner can tell they are hidden, and edit/unhide
    them via their pen. */
@@ -2364,12 +1692,7 @@ html[data-theme="light"] body #categoryTabs .category-chip .tab-pen:focus-visibl
 .tab-icon-opt .tab-icon svg{width:16px;height:16px;}
 
 /* --- Profile drawer X size = sidebar X size (2026-12-05; Maria's call; site-shell-77). --- */
-/* Maria: in light AND dark mode, the profile menu's X (width) must equal the main menu's X
-   (the sidebar, 240px) — Y is untouched. Scrollbar: a 2px tolerance is allowed; the width is
-   set to exactly 240px and the scrollbar sits inside it (overflow-y:auto), so the drawer's
-   outer width matches the sidebar exactly. Desktop only (min-width:761px): on mobile both
-   drawers are already min(280px,82vw) and already match. The page push margin follows
-   automatically — it reads --duss-profile-drawer-width, now 240px (see :root above). */
+
 /* The live drawer is .profile-drawer (theme.css:616, width min(390px,100vw)); this overrides
    it. The fallback .site-shell-profile-drawer widths were changed above (240px desktop,
    280px mobile) for consistency. */
@@ -2404,92 +1727,25 @@ html[data-theme="light"] body #categoryTabs .category-chip .tab-pen:focus-visibl
   }
 }
 
-/* --- Sidebar bg flat #E8E8E8: links transparent in light mode (2026-12-05; Maria's screenshot; site-shell-78). --- */
-/* Maria's screenshot showed the sidebar bg is not right — the active/hover side-links carry a
-   #e5e5e5 background (theme-mode.css:310), a visible darker patch inside the #E8E8E8 sidebar
-   (measured by pixel sampling her screenshot: the "Home" active link is #e5e5e5, the flat
-   sidebar bg is already #E8E8E8). The sidebar's own bg is already #E8E8E8 via var(--drm-bg)
-   (site-shell:1884), so the fix is the LINKS: make them transparent in light mode (normal,
-   hover, AND active), exactly like dark mode already does (transparent links, text-based
-   distinction). The active link stays distinguishable by font-weight:700 (theme.css:156) +
-   the stronger text-shadow. This keeps Color Hacker working (the sidebar bg still follows
-   --drm-bg). The earlier comment (site-shell-75 block, section B) said the hover bg "stays
-   the theme-mode #e5e5e5" — that choice is now reversed by Maria's call. */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
-  background:transparent!important;
-  background-image:none!important;
-}
 
-/* --- Sidebar shadow band removed + hover text darker black in light mode (2026-12-05; Maria's call; site-shell-79). --- */
-/* (1) Maria: "হয়নি" — the sidebar fix was not enough. Pixel sampling her new screenshot proved
-   why: the link backgrounds ARE fixed now (the Home row is #E8E8E8 except for text
-   anti-aliasing), but the sidebar's box-shadow (theme-mode.css light: 8px 0 24px
-   rgba(39,55,74,.06)) still casts a visible grey gradient band at the sidebar's right edge
-   (measured: #e2e3e3 at x=220 → #e5e6e6 → #e7e7e7 → #E8E8E8 by x=250). That band is what her
-   red box marks. Fix: box-shadow:none on the sidebar in light mode — the edge is now flat
-   #E8E8E8. This reverses the earlier deliberate choice (commit 838c74bf) that kept the sidebar
-   shadow "to distinguish it". Dark mode already has no sidebar shadow, so nothing changes there. */
-/* (2) Maria: in light mode, hovering over ANY text must NOT make it white — it must become a
-   darker black. So hover (and active) text on the sidebar links and the strip tabs/chips is now
-   #000000 in light mode, overriding any rule that would whiten it. Buttons and dark dialogs
-   are NOT touched — white text on a dark/coloured button background stays correct there. */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar,.sidebar,.admin-sidebar){
-  box-shadow:none!important;
-}
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
-  color:var(--drm-hover,#000000)!important;
-}
+
+
+
+
+
+
+
+
 /* The icon inside a menu link has its own colour rule (theme.css:157 color:var(--ink)),
    so it does NOT inherit the link's hover colour — force it (and any child span) to the
    same Settings hover colour, or the icon stays the old colour while the text changes. */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover span,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active span{
-  color:var(--drm-hover,#000000)!important;
-}
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip:hover,
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip.active,
-html[data-theme="light"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
-  color:var(--drm-hover,#000000)!important;
-}
+
+
 
 /* --- Top area: ONE flat bg #E8E8E8, no divider at all (2026-12-05; Maria's call; site-shell-80). --- */
-/* Maria: looking at the marked brand/header area, the header looks separate from the
-   content/category section — she wants NO difference in bg colour anywhere; ONE bg #E8E8E8
-   in light mode. Pixel sampling her screenshot showed the flat areas already ARE #E8E8E8
-   (header, strip and content), with no visible shadow or line rendering — but the CSS still
-   carries two 1px dividers that draw that separation: .topbar border-bottom (theme.css:35,
-   #d5d5d5 in light mode) and .category-bar border-bottom (theme.css:121). Fix: in light mode,
-   remove BOTH borders outright (border:0 + border-bottom:0) and reinforce the shared page color with
-   no shadow, no gradient and no backdrop blur on the whole top area — header, strip, tabs
-   container and chips — so the page reads as one continuous #E8E8E8 from the top edge through
-   the header, the strip and the content. Dark mode untouched. */
-html[data-theme="light"] body .topbar,
-html[data-theme="light"] body .live-topbar,
-html[data-theme="light"] body .profile-topbar,
-html[data-theme="light"] body .category-bar.category-bar{
-  border:0!important;
-  border-bottom:0!important;
-  background:var(--drm-page-background)!important;
-  background-color:var(--drm-page-background)!important;
-  background-image:none!important;
-  box-shadow:none!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-html[data-theme="light"] body .category-bar .category-tabs,
-html[data-theme="light"] body #categoryTabs{
-  border:0!important;
-  border-bottom:0!important;
-  background:var(--drm-page-background)!important;
-  background-color:var(--drm-page-background)!important;
-  background-image:none!important;
-  box-shadow:none!important;
-}
+
+
+
 
 /* --- Settings dialog — Aristotle Taxonomy Sidebar (design 03, gallery settings-layout-designs; 2026-12-07, Maria's pick "3 number"; site-shell-92, ch-08). --- */
 /* Maria picked design 03 from the 10-layout gallery: a left sidebar taxonomy
@@ -2507,7 +1763,7 @@ html[data-theme="light"] body #categoryTabs{
   padding:0;overflow:hidden;color:#161616;background:#F7F7F5;
   border:1px solid #E6E6E0;border-radius:13px;
   box-shadow:0 24px 60px rgba(0,0,0,.45);
-  font-family:'Manrope','Hind Siliguri',sans-serif;
+  font-family:"Manrope","Hind Siliguri",sans-serif;
 }
 .color-hacker-dialog[open]{display:flex;flex-direction:column}
 .color-hacker-dialog::backdrop{background:rgba(0,0,0,.38)}
@@ -2516,21 +1772,17 @@ html[data-theme="light"] body #categoryTabs{
   padding:16px 20px;border-bottom:1px solid #E6E6E0;background:#fff;
 }
 .color-hacker-dialog .sw-window-controls{display:flex;align-items:center;gap:8px;width:max-content}
-/* Close button — FORCED circle (Maria: it stayed square in light mode because DUCS resets
-   buttons to square corners; the circle must be enforced with high-specificity + !important
-   + clip-path, the same fix as the profile toggle). Red circle + white ×, always. */
-html[data-theme="light"] body .color-hacker-dialog .sw-close,
+
 html[data-theme="dark"] body .color-hacker-dialog .sw-close{
   display:grid!important;place-items:center;padding:0!important;border:0!important;
   width:28px!important;height:28px!important;flex:0 0 28px!important;
   border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important;
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);
   background:#ff5f57!important;background-color:#ff5f57!important;
-  color:#fff!important;font:800 16px/1 -apple-system,BlinkMacSystemFont,'Manrope',sans-serif;
+  color:#fff!important;font:800 16px/1 -apple-system,BlinkMacSystemFont,"Manrope",sans-serif;
   cursor:pointer;appearance:none;-webkit-appearance:none;transition:filter .15s ease
 }
-.color-hacker-dialog .sw-close::before{content:'×';opacity:1;transform:scale(1);transition:opacity .12s,transform .12s}
-html[data-theme="light"] body .color-hacker-dialog .sw-close:hover,
+.color-hacker-dialog .sw-close::before{content:"×";opacity:1;transform:scale(1);transition:opacity .12s,transform .12s}
 html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
   background:#ff5f57!important;background-color:#ff5f57!important;color:#fff!important;
   border-radius:50%!important;clip-path:circle(50%)!important;filter:brightness(.93);
@@ -2545,24 +1797,17 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
   width:158px;flex:0 0 158px;min-height:0;background:#fff;border-right:1px solid #E6E6E0;
   padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden;
 }
-html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn,
 html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{
   display:block;width:100%;min-height:40px;padding:10px 12px;border:0!important;border-radius:9px;
   background:transparent!important;background-color:transparent!important;color:#5C5C56;
-  font:600 13.5px/1.35 'Manrope','Hind Siliguri',sans-serif;text-align:left;cursor:pointer;
+  font:600 13.5px/1.35 "Manrope","Hind Siliguri",sans-serif;text-align:left;cursor:pointer;
   appearance:none;-webkit-appearance:none;
 }
 .color-hacker-dialog .sw-nav-btn small{display:block;font-weight:500;color:#A3A39B;font-size:11px;margin-top:1px}
-html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn.act{
-  background:#161616!important;background-color:#161616!important;color:#fff;
-}
+
 .color-hacker-dialog .sw-nav-btn.act small{color:#BDBDB4}
-html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn:hover{
-  color:var(--drm-hover,#000000)!important;background:rgba(22,22,22,.05)!important;background-color:rgba(22,22,22,.05)!important;
-}
-html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn.act:hover{
-  background:#161616!important;background-color:#161616!important;color:#fff!important;
-}
+
+
 .color-hacker-dialog .sw-nav-btn:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-nav-btn:disabled{opacity:.48;cursor:default}
 /* Right pane — gallery design 03: category headings (roman numerals) + white rows. */
@@ -2588,70 +1833,57 @@ html[data-theme="light"] body .color-hacker-dialog .sw-nav-btn.act:hover{
 .color-hacker-dialog .sw-field input[type="color"]{width:22px;height:22px;flex:0 0 22px;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:6px;background:transparent;cursor:pointer}
 .color-hacker-dialog .sw-value{width:75px;min-width:0;padding:3px 2px;border:0;border-radius:3px;background:transparent;color:#161616;font:500 12.5px ui-monospace,Menlo,Consolas,monospace;text-align:right}
 .color-hacker-dialog .sw-value:focus-visible{outline:2px solid #20242b;outline-offset:2px}
-.color-hacker-dialog .sw-text-button{padding:3px 0;border:0;background:transparent;color:#32353a;font:700 12px 'Manrope','Hind Siliguri',sans-serif;cursor:pointer}
+.color-hacker-dialog .sw-text-button{padding:3px 0;border:0;background:transparent;color:#32353a;font:700 12px "Manrope","Hind Siliguri",sans-serif;cursor:pointer}
 .color-hacker-dialog .sw-text-button:hover{text-decoration:underline;text-underline-offset:3px}
 .color-hacker-dialog .sw-text-button:focus-visible{outline:2px solid #20242b;outline-offset:2px;border-radius:4px}
-/* Light-mode hover colour (Maria's call): the "Hover colour (light mode)" token (--drm-hover)
-   drives the hover TEXT colour for interactive text/buttons/icons in light mode. */
-html[data-theme="light"] body .color-hacker-dialog .sw-text-button:hover{
-  color:var(--drm-hover,#000000)!important;
-}
+
+
 .color-hacker-dialog .sw-presets{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
 .color-hacker-dialog .sw-presets:last-child{margin-bottom:0}
 .color-hacker-dialog .sw-presets-empty{color:#646971;font-size:13px;font-weight:500}
 .color-hacker-dialog .sw-preset-wrap{display:inline-flex;flex:0 0 auto;align-items:center;gap:2px}
-html[data-theme="light"] body .color-hacker-dialog .sw-preset,
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset{
   display:inline-flex;min-height:27px;align-items:center;gap:6px;padding:5px 9px;
   border:1px solid rgba(29,31,35,.16)!important;border-radius:7px;
   background:rgba(255,255,255,.43)!important;background-color:rgba(255,255,255,.43)!important;color:#202226;
-  font:700 12px/1.2 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;
+  font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;
   appearance:none;-webkit-appearance:none;transition:background .15s,border-color .15s,transform .15s
 }
-html[data-theme="light"] body .color-hacker-dialog .sw-preset:hover,
-html[data-theme="light"] body .color-hacker-dialog .sw-preset.selected{
-  border-color:#141414!important;background:#dcdcdc!important;background-color:#dcdcdc!important;color:var(--drm-hover,#000000)
-}
+
 .color-hacker-dialog .sw-preset:focus-visible,.color-hacker-dialog .sw-preset-del:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--dot,#888)}
-html[data-theme="light"] body .color-hacker-dialog .sw-preset-del,
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del{
   display:grid;width:20px;height:20px;place-items:center;padding:0;border:0;border-radius:50%;
   background:transparent!important;background-color:transparent!important;color:inherit;
-  font:500 16px/1 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;opacity:.62;appearance:none;-webkit-appearance:none
+  font:500 16px/1 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;opacity:.62;appearance:none;-webkit-appearance:none
 }
-html[data-theme="light"] body .color-hacker-dialog .sw-preset-del:hover,
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{background:rgba(20,20,22,.12)!important;background-color:rgba(20,20,22,.12)!important;opacity:1}
 .color-hacker-dialog .sw-save-preset{display:flex;gap:7px}
 .color-hacker-dialog .sw-save-preset[hidden]{display:none!important}
 .color-hacker-dialog .sw-save-preset input{flex:1;min-width:0;padding:7px 9px;border:1px solid rgba(27,29,33,.18);border-radius:7px;background:rgba(255,255,255,.47);color:#202226;font-size:13px}
 .color-hacker-dialog .sw-save-preset input::placeholder{color:#686d74}
 .color-hacker-dialog .sw-save-preset input:focus-visible{outline:2px solid #20242b;outline-offset:2px}
-.color-hacker-dialog .sw-toggle-row{display:flex;min-height:48px;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;margin-bottom:8px;border:1px solid #E8E8E2;border-radius:11px;background:#fff;color:#161616;font-size:13.5px;font-weight:600;line-height:1.35}
-.color-hacker-dialog .sw-switch{position:relative;display:block;width:44px;height:25px;flex:0 0 44px}
-.color-hacker-dialog .sw-switch input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
-.color-hacker-dialog .sw-track{position:absolute;inset:0;border-radius:999px;background:#D8D8D0;cursor:pointer;transition:background .18s}
-.color-hacker-dialog .sw-track::after{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);content:"";transition:left .22s ease}
-.color-hacker-dialog .sw-switch input:checked+.sw-track{background:#161616}
-.color-hacker-dialog .sw-switch input:checked+.sw-track::after{left:22px}
-.color-hacker-dialog .sw-switch input:focus-visible+.sw-track{outline:2px solid #20242b;outline-offset:2px}
+
+
+
+
+
+
+
+
 .color-hacker-dialog .sw-footer{display:flex;min-height:62px;flex:0 0 62px;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid #E6E6E0;background:#fff;color:inherit}
 .color-hacker-dialog .sw-footer-note{color:#8A8A82;font-size:12.5px;font-weight:600;line-height:1.4}
 .color-hacker-dialog .sw-actions{display:flex;flex:0 0 auto;gap:8px}
-html[data-theme="light"] body .color-hacker-dialog .sw-button,
 html[data-theme="dark"] body .color-hacker-dialog .sw-button{
   padding:9px 16px;border:0!important;border-radius:9px;
   background:#EFEFEA!important;background-color:#EFEFEA!important;color:#161616;
-  font:700 13px/1.2 'Manrope','Hind Siliguri',sans-serif;cursor:pointer;transition:filter .15s,transform .15s;
+  font:700 13px/1.2 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;transition:filter .15s,transform .15s;
   appearance:none;-webkit-appearance:none
 }
-html[data-theme="light"] body .color-hacker-dialog .sw-button:hover,
 html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{background:#E2E2DB!important;background-color:#E2E2DB!important;transform:translateY(-1px)}
-html[data-theme="light"] body .color-hacker-dialog .sw-button.sw-primary,
 html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{
   background:#161616!important;background-color:#161616!important;color:#fff;font-weight:800
 }
-html[data-theme="light"] body .color-hacker-dialog .sw-button.sw-primary:hover,
 html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary:hover{background:#000000!important;background-color:#000000!important}
 .color-hacker-dialog .sw-button:disabled,.color-hacker-dialog .sw-text-button:disabled{opacity:.48;cursor:default;transform:none}
 .color-hacker-dialog .sw-button:focus-visible{outline:2px solid #20242b;outline-offset:2px}
@@ -2676,26 +1908,20 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-field{border-color:rgba(25
 html[data-theme="dark"] body .color-hacker-dialog .sw-field label{color:#F3F0ED}
 html[data-theme="dark"] body .color-hacker-dialog .sw-field input[type="color"]{border-color:rgba(255,255,255,.22)}
 html[data-theme="dark"] body .color-hacker-dialog .sw-value{color:#f3f0ed}
-html[data-theme="dark"] body .color-hacker-dialog .sw-value:focus-visible,
-html[data-theme="dark"] body .color-hacker-dialog .sw-text-button:focus-visible,
-html[data-theme="dark"] body .color-hacker-dialog .sw-button:focus-visible{outline-color:#f5f5f5}
+html[data-theme="dark"] body .color-hacker-dialog .sw-value:focus-visible,html[data-theme="dark"] body .color-hacker-dialog .sw-text-button:focus-visible,html[data-theme="dark"] body .color-hacker-dialog .sw-button:focus-visible{outline-color:#f5f5f5}
 html[data-theme="dark"] body .color-hacker-dialog .sw-text-button{color:#e4e5e8}
 html[data-theme="dark"] body .color-hacker-dialog .sw-presets-empty{color:#c0c2c7}
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset:focus-visible,
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:focus-visible{outline-color:#f5f5f5}
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset,
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.09)!important;background-color:rgba(255,255,255,.09)!important;color:#f3f0ed}
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-color:#f3f0ed!important;background:#f3f0ed!important;background-color:#f3f0ed!important;color:#17191c}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset:focus-visible,html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:focus-visible{outline-color:#f5f5f5}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset,html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.09)!important;background-color:rgba(255,255,255,.09)!important;color:#f3f0ed}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-color:#f3f0ed!important;background:#f3f0ed!important;background-color:#f3f0ed!important;color:#17191c}
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{background:rgba(255,255,255,.16)!important;background-color:rgba(255,255,255,.16)!important}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input{border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input::placeholder{color:#c0c2c7}
-html[data-theme="dark"] body .color-hacker-dialog .sw-toggle-row{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:#f3f0ed}
-html[data-theme="dark"] body .color-hacker-dialog .sw-track{background:#555960}
-html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:checked+.sw-track{background:#F3F0ED}
-html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:checked+.sw-track::after{background:#17191C}
-html[data-theme="dark"] body .color-hacker-dialog .sw-switch input:focus-visible+.sw-track{outline-color:#f5f5f5}
+
+
+
+
+
 html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14);background:#1E1F24}
 html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#c0c2c7}
 html[data-theme="dark"] body .color-hacker-dialog .sw-button{
@@ -2762,60 +1988,18 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:
    (var(--drm-hover), default black) on hover/active, with a transparent background so no
    hover background can whiten or darken it. The Settings value is now the single source of
    truth for the main-menu hover colour. */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover span,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active span{
-  color:var(--drm-hover,#000000)!important;
-  background:transparent!important;background-image:none!important;
-  text-shadow:none!important;
-}
+
 
 /* --- Main menu colours — REBUILT FRESH (2026-12-06; Maria's call; site-shell-90). --- */
-/* Maria: the homepage main menu STILL turned white on hover in light mode, even after
-   three fixes — the old colour rules had piled up and conflicted (DUCS var(--ink) with a
-   near-white #f5f5f5 fallback, a white-wash hover background, a dark hover background,
-   competing text-shadows, and the icon's own colour rule). She asked to BREAK the
-   previous colour and rebuild it fresh. So this block is now the SINGLE source of truth
-   for the main menu (.yt-sidebar) colours in light mode. It explicitly resets every
-   colour property for the link, its icon and its text spans in every state (base /
-   hover / active / focus), then sets the new colours — nothing else in the file
-   (and nothing in theme.css / DUCS) can change the menu colour any more:
-   - Base: text + icon = #141414 (the light-mode ink).
-   - Hover / Active / Focus: text + icon = the Settings hover colour var(--drm-hover)
-     (default black). The black menu NEVER turns white on hover.
-   - Background: transparent in every state — the menu never gains a hover background.
-   - Text-shadow / box-shadow / border: none in every state — no glow, no ring.
-   Dark mode is NOT touched (its light-text hover is the established dark design). */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link span{
-  color:#141414!important;
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  text-shadow:none!important;box-shadow:none!important;border:0!important;border-color:transparent!important;
-}
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover span,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active span,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:focus-visible,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:focus-visible .side-icon,
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:focus-visible span{
-  color:var(--drm-hover,#000000)!important;
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-  text-shadow:none!important;box-shadow:none!important;border:0!important;border-color:transparent!important;
-}
+
+
+
 
 /* The themed profile button has display:grid!important; preserve its native hidden state. */
 html[data-theme] body.home-page .topbar #profileMenuToggle[hidden]{display:none!important}
 
 /* Keep both credential fields at the 44px minimum touch target. */
-html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions .yt-auth-field>#headerEmail,
-html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions .yt-auth-field>#headerPassword{
+html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions .yt-auth-field>#headerEmail,html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions .yt-auth-field>#headerPassword{
   box-sizing:border-box!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
 }
 
@@ -2863,20 +2047,17 @@ html body .topbar #dapTransportTray .dap-transport-button{
   appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
   flex:0 0 auto;min-width:49px;width:auto;height:26px;min-height:26px;margin:0;padding:0 7px;
   border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(255,255,255,.055);color:inherit;
-  font:800 8px/1 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.09em;white-space:nowrap;cursor:pointer;
+  font:800 8px/1 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.09em;white-space:nowrap;cursor:pointer;
   transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
 }
 html body .topbar #dapTransportTray .dap-transport-button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.24)}
 html body .topbar #dapTransportTray .dap-transport-button:active{transform:scale(.96)}
 html body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px}
 html body .topbar #dapTransportTray .dap-transport-button svg{display:block;flex:0 0 11px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-html[data-theme="light"] body .topbar #dapTransportTray{
-  border-color:rgba(0,0,0,.14);background:rgba(232,232,232,.97);color:#141414;
-  box-shadow:0 9px 22px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.72);
-}
-html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button{border-color:rgba(0,0,0,.13);background:rgba(0,0,0,.045);color:#141414}
-html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:hover{border-color:rgba(0,0,0,.24);background:rgba(0,0,0,.09)}
-html[data-theme="light"] body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline-color:#141414}
+
+
+
+
 @media(min-width:761px){
   html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
   html body .topbar.has-audio-started{
@@ -2894,13 +2075,10 @@ html body .topbar .drm-audio-player .dap-repeat{
 }
 html body .topbar .drm-audio-player .dap-repeat:hover{background:rgba(255,255,255,.1)!important;opacity:1}
 html body .topbar .drm-audio-player .dap-repeat:focus-visible{outline:2px solid var(--drm-accent2,#ff1742)!important;outline-offset:3px}
-html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"],
-html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"]{color:#ff1742!important;opacity:1}
-html[data-theme="light"] body .topbar .drm-audio-player .dap-repeat:hover{background:rgba(0,0,0,.08)!important}
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"],html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"]{color:#ff1742!important;opacity:1}
+
 html body .topbar .drm-audio-player .dap-repeat .dap-repeat-icon{display:none!important;width:17px;height:17px;overflow:visible}
-html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="off"] .dap-repeat-off,
-html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"] .dap-repeat-one,
-html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"] .dap-repeat-all{display:block!important}
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="off"] .dap-repeat-off,html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"] .dap-repeat-one,html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"] .dap-repeat-all{display:block!important}
 html body .topbar .drm-audio-player .dap-repeat.is-rotating{animation:dapRepeatRotate .38s cubic-bezier(.2,.8,.2,1)}
 @keyframes dapRepeatRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 /* Hide only the playlist scrollbar chrome; keep the panel's native touch, wheel and keyboard scrolling. */
@@ -2950,8 +2128,7 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
     grid-template-rows:44px 36px auto!important;min-height:64px!important;
     padding:10px 14px!important;align-items:start!important;
   }
-  html body.home-page .topbar.has-audio-started>#headerLoginForm.yt-account-actions:not([hidden]),
-  html body.home-page .topbar.has-audio-started>.account-controls{grid-row:3!important}
+  html body.home-page .topbar.has-audio-started>#headerLoginForm.yt-account-actions:not([hidden]),html body.home-page .topbar.has-audio-started>.account-controls{grid-row:3!important}
 }
 
 /* Brand-adjacent search/player group on wide desktops; the player keeps its
@@ -2973,7 +2150,7 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
   height:34px;padding:0 11px 0 10px;margin-left:9px;border:0;border-left:1px solid rgba(255,255,255,.48);
   border-radius:2px;background:transparent;color:#fff;
-  font:700 11.5px/1 'Manrope','Hind Siliguri',sans-serif;letter-spacing:.01em;
+  font:700 11.5px/1 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.01em;
   cursor:pointer;white-space:nowrap;
   box-shadow:none;
   transition:background .18s ease,border-left-width .18s ease,border-left-color .18s ease,transform .18s ease,padding .18s ease;
@@ -2985,16 +2162,15 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
 #uiCustomizationBtn:focus-visible{outline:2px solid rgba(255,255,255,.62);outline-offset:3px}
 #uiCustomizationBtn .ui-customization-version{padding:3px 5px;border:1px solid rgba(255,255,255,.22);border-radius:5px;background:transparent;color:inherit;font-size:8px;font-weight:800;letter-spacing:.04em}
 html[data-theme="dark"] body #uiCustomizationBtn{color:#fff}
-html[data-theme="light"] body #uiCustomizationBtn{color:#000}
-html[data-theme="light"] body #uiCustomizationBtn .ui-customization-version{border-color:rgba(0,0,0,.22)}
-html[data-theme="light"] body #uiCustomizationBtn:hover{border-left-color:rgba(0,0,0,.48);background:rgba(0,0,0,.04)}
-html[data-theme="light"] body #uiCustomizationBtn:focus-visible{outline-color:rgba(0,0,0,.68)}
+
+
+
+
 #drmUiCustomizationDialog{position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent!important;background-color:transparent!important;background-image:none!important;overflow:hidden;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
 #drmUiCustomizationDialog::backdrop{background:transparent!important;background-color:rgba(0,0,0,0)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;opacity:0!important}
 #drmUiCustomizationDialog iframe{display:block;width:100%;height:100%;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;opacity:1!important;filter:none!important}
-html[data-theme="light"] #drmUiCustomizationDialog,
-html[data-theme="light"] #drmUiCustomizationDialog iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
-html[data-theme="light"] #drmUiCustomizationDialog::backdrop{background:transparent!important;background-color:rgba(0,0,0,0)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:0!important}
+
+
 @media(max-width:760px){
   #uiCustomizationBtn{height:31px;padding:0 8px 0 7px;gap:5px;margin-left:6px;font-size:10px;border-radius:2px}
   #uiCustomizationBtn svg{width:12px;height:12px}
@@ -3057,5 +2233,5 @@ html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-p
 html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
 html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
 /* The core canvas remains solid where a floating sidebar overlaps page content. */
-html[data-theme="light"] body :is(.yt-sidebar,.site-shell-sidebar){background:#F2F2F2!important;background-color:#F2F2F2!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#0D0D0D!important;background-color:#0D0D0D!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

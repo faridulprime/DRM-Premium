@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <link rel="stylesheet" href="styles.css?v=ui-controls-170-5">
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-1">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
@@ -52,20 +52,12 @@
     <section class="main-panel">
       <header class="main-header">
         <div class="breadcrumb"><span>Settings</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Appearance</strong></div>
-        <div class="header-right"><span class="preview-status"><i></i> LIVE PREVIEW</span><button class="window-theme-toggle" id="windowThemeToggle" type="button" aria-label="Switch this window theme"><span aria-hidden="true">◐</span><span class="window-theme-label">Dark</span></button><button class="studio-shortcut" id="studioShortcut" title="Open Design Studio">✣ Studio</button><button class="close-button" id="closeSettings" aria-label="Close settings">×</button></div>
+        <div class="header-right"><span class="preview-status"><i></i> LIVE PREVIEW</span><span class="window-theme-indicator" aria-label="Customizer is locked to dark mode"><span aria-hidden="true">◐</span><span class="window-theme-label">Dark</span></span><button class="studio-shortcut" id="studioShortcut" title="Open Design Studio">✣ Studio</button><button class="close-button" id="closeSettings" aria-label="Close settings">×</button></div>
       </header>
 
       <div class="page-scroll" id="pageScroll">
         <section class="settings-page active" data-page="appearance">
 	          <div class="page-heading"><div><div class="overline">PERSONALIZE YOUR EXPERIENCE</div><h1>Appearance settings</h1><p>Change how DRM Premium looks and feels across your website.</p></div><span class="page-chip">01 <b>/</b> 11</span></div>
-          <div class="setting-row theme-row">
-            <div class="setting-description"><h2>Customizer window theme</h2><p>Only this settings window changes; the public website keeps its separate theme switch.</p></div>
-            <div class="theme-options">
-              <button class="theme-card window-theme-card" data-window-theme="system"><div class="theme-thumb system-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>System <em>✓</em></span></button>
-              <button class="theme-card window-theme-card selected" data-window-theme="dark"><div class="theme-thumb dark-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>Dark</span></button>
-              <button class="theme-card window-theme-card" data-window-theme="light"><div class="theme-thumb light-thumb"><div class="mini-side"></div><div class="mini-main"><i></i><i></i><b></b></div></div><span>Light</span></button>
-            </div>
-          </div>
           <div class="setting-row">
             <div class="setting-description"><h2>Transparent sidebar</h2><p>Make the settings sidebar subtly transparent.</p></div>
             <label class="switch"><input type="checkbox" data-pref="sidebarTransparent"><span></span></label>
@@ -87,12 +79,12 @@
             <label class="color-control"><span class="color-dot"></span><input type="color" value="#FF1717" data-pref="accentColor" aria-label="Choose site accent colour"><output>#FF1717</output></label>
           </div>
           <section class="appearance-color-panel" aria-labelledby="appearanceColorHeading">
-            <div class="appearance-color-heading"><div><span class="feature-eyebrow">WEBSITE COLORS · LIVE STATES</span><h2 id="appearanceColorHeading">Appearance color controls</h2><p>Change real website colors here. The active light or dark site theme stays in control everywhere else.</p></div><span class="feature-group-count">50 controls</span></div>
+            <div class="appearance-color-heading"><div><span class="feature-eyebrow">WEBSITE COLORS · LIVE STATES</span><h2 id="appearanceColorHeading">Appearance color controls</h2><p>Change real website colors here. The website and this window remain in dark mode.</p></div><span class="feature-group-count">50 controls</span></div>
             <div id="appearanceColorGroups" class="feature-control-groups" aria-live="polite"></div>
           </section>
         </section>
 
-        <section class="settings-page" data-page="overview"><div class="page-heading"><div><div class="overline">OWNER WORKSPACE</div><h1>Settings overview</h1><p>Your website's visual controls, organized in one place.</p></div></div><div class="overview-grid"><article class="overview-card"><span>✧</span><h2>Appearance</h2><p>Theme, colour, surfaces and interface density.</p><button data-jump="appearance">Open settings ↗</button></article><article class="overview-card"><span>◈</span><h2>Brand & identity</h2><p>Logo, site name, brand colours and favicon.</p><button data-jump="branding">Open settings ↗</button></article><article class="overview-card"><span>☷</span><h2>Navigation</h2><p>Header, sidebar, tabs and menu presentation.</p><button data-jump="navigation">Open settings ↗</button></article><article class="overview-card"><span>▣</span><h2>Movie library</h2><p>Library layout, sections, filters and sorting UI.</p><button data-jump="library">Open settings ↗</button></article></div></section>
+        <section class="settings-page" data-page="overview"><div class="page-heading"><div><div class="overline">OWNER WORKSPACE</div><h1>Settings overview</h1><p>Your website's visual controls, organized in one place.</p></div></div><div class="overview-grid"><article class="overview-card"><span>✧</span><h2>Appearance</h2><p>Colour, surfaces and interface density.</p><button data-jump="appearance">Open settings ↗</button></article><article class="overview-card"><span>◈</span><h2>Brand & identity</h2><p>Logo, site name, brand colours and favicon.</p><button data-jump="branding">Open settings ↗</button></article><article class="overview-card"><span>☷</span><h2>Navigation</h2><p>Header, sidebar, tabs and menu presentation.</p><button data-jump="navigation">Open settings ↗</button></article><article class="overview-card"><span>▣</span><h2>Movie library</h2><p>Library layout, sections, filters and sorting UI.</p><button data-jump="library">Open settings ↗</button></article></div></section>
 
         <section class="settings-page" data-page="branding"><div class="page-heading"><div><div class="overline">MAKE IT RECOGNIZABLE</div><h1>Brand & identity</h1><p>Shape the visual identity of DRM Premium.</p></div></div><div class="form-card"><div class="form-line"><div><h2>Website name</h2><p>Name displayed across the interface.</p></div><input value="DRM– Premium. &lt;/&gt;" class="text-control" data-pref="siteName" maxlength="80"></div><div class="form-line"><div><h2>Logo presentation</h2><p>Choose a typographic wordmark style; no extra logo icon is added.</p></div><div class="choice-pills" data-pref="logoPresentation"><button class="chosen" data-value="full">Full wordmark</button><button data-value="compact">Compact mark</button><button data-value="plain">Plain name</button></div></div><div class="form-line"><div><h2>Brand accent</h2><p>Primary brand colour.</p></div><label class="color-control"><span class="color-dot"></span><input type="color" value="#FF1717" data-pref="brandAccent" aria-label="Choose brand accent colour"><output>#FF1717</output></label></div><div class="form-line"><div><h2>Favicon preview</h2><p>Small icon shown in browser tabs.</p></div><div class="favicon-preview" data-favicon-preview aria-label="Favicon preview">D</div></div></div></section>
 
@@ -162,8 +154,8 @@
     </section>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/assets/js/ui-preference-schema.js?v=ui-controls-170-5"></script>
-  <script src="app.js?v=ui-controls-170-5"></script>
-  <script src="studio.js?v=ui-controls-170-5"></script>
+  <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-1"></script>
+  <script src="app.js?v=ui-dark-only-1"></script>
+  <script src="studio.js?v=ui-dark-only-1"></script>
 </body>
 </html>
