@@ -228,7 +228,7 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-17";
+      frame.src = "/ui-customization/?v=ui-dark-only-18";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");

@@ -944,27 +944,21 @@
     });
   }
 
-  /* Full screen toggle (2026-12-09) */
+  /* Full screen toggle (2026-12-09): fills the website viewport only,
+     never the browser chrome (address/bookmark bars stay visible). */
   const fullscreenButton = document.getElementById("fullscreenToggle");
   function syncFullscreenIcon() {
-    const active = Boolean(document.fullscreenElement) || root.classList.contains("maximized");
+    const active = root.classList.contains("maximized");
     fullscreenButton.querySelector(".fs-expand").style.display = active ? "none" : "";
     fullscreenButton.querySelector(".fs-shrink").style.display = active ? "" : "none";
     fullscreenButton.title = active ? "Exit full screen" : "Full screen";
     fullscreenButton.setAttribute("aria-label", fullscreenButton.title);
   }
-  fullscreenButton.addEventListener("click", async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (root.classList.contains("maximized")) root.classList.remove("maximized");
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      root.classList.toggle("maximized");
-    }
+  fullscreenButton.addEventListener("click", () => {
+    root.classList.toggle("maximized");
     syncFullscreenIcon();
     window.dispatchEvent(new Event("resize"));
   });
-  document.addEventListener("fullscreenchange", () => { syncFullscreenIcon(); window.dispatchEvent(new Event("resize")); });
   refreshModifiedChip();
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));
   updatePreferenceDisplays();
