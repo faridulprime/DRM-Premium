@@ -41,6 +41,10 @@ function normalizeUiPreferences(p){
  if(!validUiPreferences(p))return clean;
  for(const key of Object.keys(UI_SCHEMA.baseDefaults))clean[key]=p[key];
  for(const control of UI_SCHEMA.controls)if(Object.hasOwn(p,control.key)&&UI_SCHEMA.validateValue(control,p[control.key]))clean[control.key]=p[control.key];
+ // Dark-only site (2026-12-08, Maria's call): the page canvas can never be
+ // light. A saved light canvas (the old #F2F2F2 default) is forced dark.
+ const _canvas=/^#([0-9a-f]{6})$/i.exec(clean.siteCanvas||"");
+ if(_canvas){const _n=parseInt(_canvas[1],16),_lum=0.2126*(_n>>16)+0.7152*((_n>>8)&255)+0.0722*(_n&255);if(_lum>90)clean.siteCanvas="#0D0D0D";}
  return clean;
 }
 function validUiCustomizationConfig(c){
@@ -701,6 +705,7 @@ async function handle(req,env){
   }
   if(m==="PUT"){
    const d=await readBody(req),config=d?.config;if(!validUiCustomizationConfig(config))return fail("UI customization settings are invalid or too large.",400);
+   if(config.site&&validUiPreferences(config.site))config.site=normalizeUiPreferences(config.site);
    const encoded=JSON.stringify(config);await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ui_customization_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
    const saved=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();if(saved?.value!==encoded)return fail("Settings save verification failed. Please retry.",500);
    const publicPreferences=config.site&&validUiPreferences(config.site)?normalizeUiPreferences(config.site):{...DEFAULT_UI_PREFERENCES};

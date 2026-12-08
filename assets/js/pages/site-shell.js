@@ -50,6 +50,10 @@
     for (const key of UI_SCHEMA.baseColors) if (typeof input[key] === "string" && /^#[0-9a-f]{6}$/i.test(input[key])) clean[key] = input[key];
     if (typeof input.siteName === "string" && input.siteName.trim() && input.siteName.length <= 80) clean.siteName = input.siteName.trim();
     for (const control of UI_SCHEMA.controls) if (UI_SCHEMA.validateValue(control, input[control.key])) clean[control.key] = input[control.key];
+    // Dark-only site (2026-12-08, Maria's call): the page canvas can never be
+    // light. A saved/previewed light canvas is forced dark before painting.
+    const canvasMatch = /^#([0-9a-f]{6})$/i.exec(clean.siteCanvas || "");
+    if (canvasMatch) { const n = parseInt(canvasMatch[1], 16), lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); if (lum > 90) clean.siteCanvas = "#0D0D0D"; }
     return clean;
   }
   function drawSidebarFeature(prefs) {
