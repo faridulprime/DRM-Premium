@@ -1,6 +1,6 @@
 /* UI Customization window app — renders the 170 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
-   Revision ui-dark-only-6 (2026-12-08): every slider value and colour hex
+   Revision ui-dark-only-7 (2026-12-09): size-audit fixes; every slider value and colour hex
    directly typeable; layout fixes (header search when the
    sidebar collapses, search hides empty shells) plus UI-error fixes (toast error state, visible
    load/save busy veil, modified-card state, clean breadcrumb, click-outside-to-close)
@@ -145,7 +145,7 @@
       output.className = "hex-edit";
       output.dataset.featureOutput = control.key;
       output.value = control.defaultValue.toUpperCase();
-      output.maxLength = 7;
+      output.title = "Type a hex colour, e.g. #FF1717";
       output.spellcheck = false;
       output.setAttribute("aria-label", `${control.label} hex value`);
       field.append(input, output);
@@ -168,6 +168,8 @@
       output.step = String(control.step);
       output.value = String(control.defaultValue);
       output.setAttribute("aria-label", `${control.label} value`);
+      output.inputMode = "decimal";
+      output.title = `Type a value · step ${control.step} ${control.unit || ""} · range ${control.min}–${control.max}`;
       const unit = document.createElement("span");
       unit.className = "value-unit";
       unit.textContent = control.unit === "milli-em" ? "" : control.unit || "";
@@ -389,7 +391,16 @@
   })));
   root.querySelectorAll('[data-pref]:not(.choice-pills)').forEach(input => {
     const eventName = input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input";
-    input.addEventListener(eventName, () => { updatePreferenceDisplays(); markChanged(); });
+    input.addEventListener(eventName, () => {
+      /* Dark-only site: a light canvas is corrected here, visibly, instead
+         of being silently overridden at save time. */
+      if (input.dataset.pref === "siteCanvas") {
+        const m = /^#([0-9a-f]{6})$/i.exec(input.value || "");
+        if (m) { const n = parseInt(m[1], 16), lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+          if (lum > 90) { input.value = "#0D0D0D"; notify("Website canvas stays dark on this site", "error"); } }
+      }
+      updatePreferenceDisplays(); markChanged();
+    });
   });
   root.querySelectorAll("[data-reset-pref]").forEach(button => button.addEventListener("click", () => {
     const control = schema.controls.find(item => item.key === button.dataset.resetPref);
@@ -511,9 +522,9 @@
     const target = event.target;
     if (!(target instanceof HTMLInputElement)) return;
     if (target.classList.contains("number-edit") && target.dataset.featureOutput) {
-      applyTypedRange(root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`), Number(target.value), false);
+      if (target.value.trim() !== "") applyTypedRange(root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`), Number(target.value), false);
     } else if (target.classList.contains("hex-edit")) {
-      const match = target.value.trim().match(/^#?([0-9a-f]{6})$/i);
+      const match = target.value.trim().match(/^#?([0-9a-f]{6})(?:[0-9a-f]{2})?$/i) || (() => { const short = target.value.trim().match(/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i); return short ? [null, short[1]+short[1]+short[2]+short[2]+short[3]+short[3]] : null; })();
       const color = hexTarget(target);
       if (match && color && color.value.toLowerCase() !== `#${match[1].toLowerCase()}`) {
         color.value = `#${match[1].toLowerCase()}`;
@@ -527,10 +538,13 @@
     if (!(target instanceof HTMLInputElement)) return;
     if (target.classList.contains("number-edit") && target.dataset.featureOutput) {
       const slider = root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`);
-      if (!applyTypedRange(slider, Number(target.value), true) && slider) target.value = slider.value;
+      if (target.value.trim() === "" || target.validity.badInput) { if (slider) target.value = slider.value; }
+      else if (!applyTypedRange(slider, Number(target.value), true) && slider) target.value = slider.value;
       else if (slider) target.value = slider.value;
     } else if (target.classList.contains("hex-edit")) {
       const color = hexTarget(target);
+      const valid = /^#?[0-9a-f]{3}$/i.test(target.value.trim()) || /^#?[0-9a-f]{6}([0-9a-f]{2})?$/i.test(target.value.trim());
+      if (!valid && target.value.trim() !== "") notify("That is not a valid hex colour", "error");
       if (color) target.value = color.value.toUpperCase();
     }
   });

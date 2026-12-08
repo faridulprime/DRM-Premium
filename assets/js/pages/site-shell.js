@@ -126,7 +126,11 @@
     root.dataset.uiDensity = prefs.density; root.dataset.uiHeader = prefs.headerStyle; root.dataset.uiLibrary = prefs.libraryView; root.dataset.uiPosterShape = prefs.posterShape;
     root.dataset.uiLibraryPage = String(location.pathname.replace(/\/+$/, "") === "/movies");
     root.dataset.uiCardInfo = prefs.cardInformation; root.dataset.uiTextScale = prefs.textScale; root.dataset.uiFont = prefs.fontFamily; root.dataset.uiHeadingWeight = prefs.headingWeight;
-    root.style.setProperty("--drm-ui-text-scale-factor", ({small:"0.9",default:"1",large:"1.125"})[prefs.textScale] || "1");
+    /* Body font size / line height fold into the text factors so they move
+       measured text too, not just inheritance (2026-12-09 size audit). */
+    const textFactor = (({small:0.9,default:1,large:1.125})[prefs.textScale] || 1) * (prefs.bodyFontSize / 16);
+    root.style.setProperty("--drm-ui-text-scale-factor", String(textFactor));
+    root.style.setProperty("--drm-ui-line-height-factor", String(prefs.bodyLineHeight / 155));
     root.dataset.uiSticky = String(prefs.stickyNavigation); root.dataset.uiSidebarTransparent = String(prefs.sidebarTransparent); root.dataset.uiPrefsHover = String(prefs.hoverAnimation);
     root.style.setProperty("--drm-ui-accent", prefs.accentColor); root.style.setProperty("--drm-ui-brand-accent", prefs.brandAccent);
     document.body?.setAttribute("data-ui-logo", prefs.logoPresentation);

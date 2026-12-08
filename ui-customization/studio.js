@@ -1,5 +1,5 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-9 (2026-12-08): every slider value directly
+   Revision ui-dark-only-10 (2026-12-09): size-audit fixes; every slider value directly
    typeable; layout fixes (synchronous position
    clamp, persisted/recomputed dock, honest effective outputs, narrow/short
    window modes); window is 60% wide x exactly 648px
@@ -18,7 +18,7 @@
   const $ = id => document.getElementById(id);
   const css = root.style;
   const storageKey = "drm-premium-settings-studio-v2.0";
-  const defaults = {scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0}; /* 60% wide x exactly 648px tall: 1152x648 on a 1920x1080 screen (2026-12-08) */
+  const defaults = {scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0,dock:"center"}; /* 60% wide x exactly 648px tall: 1152x648 on a 1920x1080 screen (2026-12-08) */
   const legacyDefaults = {scale:75,width:53,height:57,text:130}; /* pre-2026-12-08 defaults: 765x393px window, 130% text */
   const typeDefaults = {navigation:100,pageTitle:100,sectionTitle:100,description:100,field:100,button:100,helper:100,badge:100,lineHeight:100,letterSpacing:0};
   const typeKeys = Object.keys(typeDefaults);
@@ -78,7 +78,7 @@
     if (footer) footer.textContent = message;
     try {
       localStorage.setItem(storageKey, JSON.stringify({
-        ...readConfig(), layoutVersion: 6,
+        ...readConfig(), layoutVersion: 7,
         labels: {
           workspace: root.querySelector(".workspace-copy strong")?.textContent,
           save: $("saveButton")?.textContent,
@@ -95,6 +95,7 @@
     }
   }
   function numberInRange(value, fallback, input) {
+    if (typeof value !== "number") return fallback;
     const n = Number(value);
     if (!Number.isFinite(n)) return fallback;
     const min = Number(input?.min), max = Number(input?.max), step = Number(input?.step);
@@ -119,15 +120,17 @@
     };
   }
   function effectiveWindowSize(c) {
-    const maxWidth = Math.max(1, Math.min(1580, window.innerWidth - 24));
+    const maxWidth = Math.max(1, Math.min(1900, window.innerWidth - 24));
     const maxHeight = Math.max(1, Math.min(1800, window.innerHeight - 24));
     const width = Math.min(maxWidth, Math.max(Math.min(680, maxWidth), c.width * c.scale / 100 * window.innerWidth / 100));
     const height = Math.min(maxHeight, Math.max(Math.min(420, maxHeight), c.height * c.scale / 100));
     return { width, height, maxWidth, maxHeight };
   }
   function syncWindowMode(width, height) {
-    root.classList.toggle("window-narrow", width <= 900);
-    root.classList.toggle("window-short", height < 500);
+    const c = readConfig();
+    root.classList.toggle("window-narrow", width < c.rail + c.sidebar + 380);
+    root.classList.toggle("window-short", height < 560);
+    root.classList.toggle("window-tiny", height < 470);
   }
   function fitWindowBounds() {
     /* Synchronous clamp from the computed size: the window never paints
@@ -199,15 +202,24 @@
     for (const key of typeKeys) {
       const id = `type${key[0].toUpperCase()+key.slice(1)}`;
       set(id,c.types[key]);
-      if (key === "letterSpacing") css.setProperty("--type-letter-spacing",`${c.types[key]/100}em`);
+      if (key === "letterSpacing") css.setProperty("--type-letter-spacing",`${c.types[key]/1000}em`); /* milli-em, same unit as the site */
       else css.setProperty(typeCssKey(key),String(c.types[key]/100));
     }
     syncValueInputs(c);
+    const widthBox = valueInputs.get("windowWidth"), heightBox = valueInputs.get("windowHeight"), sidebarBox = valueInputs.get("sidebarWidth");
+    if (widthBox) widthBox.title = `Rendered width ${Math.round(size.width)}px · type % of screen`;
+    if (heightBox) heightBox.title = `Rendered height ${Math.round(size.height)}px`;
+    if (sidebarBox) sidebarBox.title = `Rendered sidebar ${Math.round(sidebarEff)}px`;
     const body = $("typeSampleBody"), heading = $("typeSampleHeading");
-    if (body) body.style.fontSize = `${10*c.text/100}px`;
+    if (body) {
+      body.style.fontSize = `${12 * c.text / 100 * c.types.description / 100}px`;
+      body.style.lineHeight = String(1.65 * c.types.lineHeight / 100);
+      body.style.letterSpacing = `${c.types.letterSpacing / 1000}em`;
+    }
     if (heading) {
-      heading.style.fontSize = `${14 * c.text / 100 * Math.min(c.heading / 100 * c.types.pageTitle / 100, 1.5)}px`;
-      heading.style.lineHeight = String(1.35 * c.types.lineHeight / 100);
+      heading.style.fontSize = `${31 * c.text / 100 * Math.min(c.heading / 100 * c.types.pageTitle / 100, 1.5)}px`;
+      heading.style.lineHeight = String(Math.min(1.1 * c.types.lineHeight / 100, 2));
+      heading.style.letterSpacing = `${-0.045 + c.types.letterSpacing / 1000}em`;
     }
     fitWindowBounds();
     if (!quiet) changed();
@@ -216,14 +228,16 @@
     if (!(element instanceof Element) || !root.contains(element) || element.closest("svg") || element.matches("input[type=range],input[type=checkbox],input[type=color]")) return;
     if (element.hasAttribute("data-studio-type")) return;
     if (element.closest(".type-live-sample")) return; /* samples follow their sliders directly */
-    if (element.matches(".nav-icon,.rail-logo,.rail-text,.feature-reset,.workspace-mark,.controls-orb,.studio-icon,.studio-callout-icon,.overview-card>span,.density-card em,.favicon-preview,.type-sample>span")) return; /* pure glyphs keep their designed size */
+    if (element.matches(".nav-icon,.rail-logo,.rail-text,.rail-user,.feature-reset,.workspace-mark,.controls-orb,.studio-icon,.studio-callout-icon,.overview-card>span,.density-card em,.favicon-preview,.type-sample>span,.close-button,.custom-item-remove")) return; /* pure glyphs keep their designed size */
     const hasDirectText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
     const isFormText = element.matches("input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,select");
     if (!hasDirectText && !isFormText) return;
     /* Badge/helper identity wins over the navigation ancestor test, so the
        nav badge and page chip follow the Badges slider, not Navigation. */
-    const category = element.matches(".nav-badge,.page-chip,.live-pill,.status-dot,.preview-status,.overline") ? "badge"
-      : element.matches("small,output,.studio-kicker,.studio-footnote,.footer-note,.feature-group-count,.feature-color-value,.feature-range-value") ? "helper"
+    const category = element.matches(".nav-badge,.page-chip,.page-chip b,.live-pill,.status-dot,.preview-status,.overline,.feature-eyebrow") ? "badge"
+      : element.matches("small,output,.studio-kicker,.studio-footnote,.footer-note,.footer-note>span,.feature-group-count,.density-card>span,.sidebar-bottom span,.toast,.value-unit") ? "helper"
+      : element.matches(".workspace-copy strong") ? "navigation"
+      : element.matches(".token strong,.studio-callout strong") ? "sectionTitle"
       : element.closest(".setting-link,.rail-button,.rail-logo,.breadcrumb,.nav-group-label,.sidebar-title") ? "navigation"
       : element.matches("h1") ? "pageTitle"
       : element.matches("h2,h3") ? "sectionTitle"
@@ -241,8 +255,15 @@
     element.style.setProperty("--studio-base-letter-spacing",`${Number.isFinite(spacing)&&size>0?spacing/size:0}em`);
   }
   function scanTypography(container = root) {
-    container.querySelectorAll("*").forEach(captureTypography);
-    if (container instanceof Element) captureTypography(container);
+    /* Measure with the type rule disabled so a scaled parent never inflates
+       an inheriting child's captured base size. */
+    const shield = document.createElement("style");
+    shield.textContent = "#drmSettings [data-studio-type]{font-size:revert!important;line-height:revert!important;letter-spacing:revert!important}";
+    document.head.appendChild(shield);
+    try {
+      container.querySelectorAll("*").forEach(captureTypography);
+      if (container instanceof Element) captureTypography(container);
+    } finally { shield.remove(); }
   }
   scanTypography();
   const typeObserver = new MutationObserver(records => {
@@ -273,7 +294,7 @@
   window.addEventListener("resize", () => {
     clearTimeout(recaptureTimer);
     recaptureTimer = setTimeout(() => {
-      const crossed = [760, 1120].some(bp => (lastCaptureWidth <= bp) !== (window.innerWidth <= bp));
+      const crossed = [430, 760, 1120].some(bp => (lastCaptureWidth <= bp) !== (window.innerWidth <= bp));
       lastCaptureWidth = window.innerWidth;
       recaptureTypography(crossed);
     }, 250);
@@ -315,7 +336,7 @@
     element.addEventListener("blur", end);
   }
   function setDock(value) {
-    if (value === "custom") { currentDock = "custom"; return; }
+    if (value === "custom") { currentDock = "custom"; changed("Window position updated · saved in this browser"); return; }
     currentDock = value; /* fitWindowBounds derives the docked axis, other axis preserved */
     fitWindowBounds();
     changed("Window position updated · saved in this browser");
@@ -364,6 +385,7 @@
     const output = label?.querySelector("output");
     if (!label || !output) return;
     const unit = slider.id === "windowWidth" ? "vw"
+      : slider.id === "typeLetterSpacing" ? "milli-em"
       : ["windowHeight", "railWidth", "sidebarWidth", "contentSpacing"].includes(slider.id) ? "px" : "%";
     const wrap = document.createElement("span");
     wrap.className = "value-edit";
@@ -375,6 +397,8 @@
     input.step = slider.step || "1";
     input.value = slider.value;
     input.setAttribute("aria-label", `${slider.id} value`);
+    input.inputMode = "decimal";
+    input.title = `Type a value · step ${slider.step || 1} ${unit} · range ${slider.min}–${slider.max}`;
     const unitEl = document.createElement("span");
     unitEl.className = "value-unit";
     unitEl.textContent = unit;
@@ -383,12 +407,13 @@
     valueInputs.set(slider.id, input);
     let session = false;
     input.addEventListener("focus", () => { if (!session) { snapshot(); session = true; } input.select(); });
-    input.addEventListener("input", () => applyTypedRange(slider, Number(input.value), false));
+    input.addEventListener("input", () => { if (input.value.trim() !== "") applyTypedRange(slider, Number(input.value), false); });
     input.addEventListener("change", () => {
-      applyTypedRange(slider, Number(input.value), true);
+      if (input.value.trim() !== "" && !input.validity.badInput) applyTypedRange(slider, Number(input.value), true);
       input.value = slider.value;
       session = false;
     });
+    input.addEventListener("blur", () => { session = false; });
     input.addEventListener("keydown", event => {
       if (event.key === "Enter") input.blur();
       if (event.key === "Escape") { input.value = slider.value; input.blur(); }
@@ -404,10 +429,11 @@
     bindRangeHistory(element);
     element.addEventListener("input",()=>{
       const value=Number(element.value);
-      if(id==="windowScale"||id==="windowWidth"||id==="windowHeight"){
+      if(id==="windowScale"||id==="windowWidth"||id==="windowHeight"||id==="railWidth"||id==="sidebarWidth"){
         /* Window dimensions are scale-aware: re-apply the whole config so the
-           effective width/height (base x scale) and their outputs update. */
+           effective size, sidebar cap and outputs update together. */
         applyConfig(readConfig(),true);
+        if(id!=="windowHeight"){clearTimeout(recaptureTimer);recaptureTimer=setTimeout(()=>recaptureTypography(false),250);}
       }else{
         css.setProperty(key,unit==="scale"?String(value/100):`${value}${unit}`);
         const valueInput = valueInputs.get(id);
@@ -433,7 +459,7 @@
   }
   $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:540,rail:54,sidebar:205,spacing:20});presetToast("Compact");});
   $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30});presetToast("Balanced");});
-  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:760,rail:76,sidebar:285,spacing:40});presetToast("Wide");});
+  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:760,rail:62,sidebar:238,spacing:40});presetToast("Wide");});
 
   const header=root.querySelector(".main-header");
   header.addEventListener("pointerdown",event=>{
@@ -534,8 +560,9 @@
     root.querySelectorAll(".settings-page").forEach(page=>{const h=page.querySelector("h1");if(h&&originalHeadings[page.dataset.page])h.textContent=originalHeadings[page.dataset.page];});
     $("customTextCanvas").innerHTML='<span class="canvas-empty">New text blocks will appear here.</span>';
     $("customButtonCanvas").innerHTML='<span class="canvas-empty">New buttons will appear here.</span>';
+    setMoveMode(false);currentDock="center";$("windowDock").value="center";
     applyConfig({...defaults,types:{...typeDefaults}});
-    setMoveMode(false);currentDock="center";$("windowDock").value="center";toast("Design controls restored to defaults");
+    toast("Design controls restored to defaults");
   });
   $("exportStudio").addEventListener("click",()=>{
     const config={version:"1.3",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent},headings:headingOverrides,customText:$("customTextCanvas").innerHTML,customButtons:$("customButtonCanvas").innerHTML};
@@ -583,35 +610,42 @@
     if (!readout) return;
     const rect = root.getBoundingClientRect();
     syncWindowMode(rect.width, rect.height);
-    readout.innerHTML = `Window size: <b>${Math.round(rect.width)} × ${Math.round(rect.height)}px</b> · screen ${window.innerWidth} × ${window.innerHeight}px`;
+    readout.innerHTML = `Window size: <b>${Math.round(rect.width)} × ${Math.round(rect.height)}px</b> · viewport ${window.innerWidth} × ${window.innerHeight}px`;
   }
   window.addEventListener("resize", () => requestAnimationFrame(updateSizeReadout));
   try {
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored&&typeof stored==="object"){
-      if(!stored.layoutVersion){
+      const storedVersion = typeof stored.layoutVersion === "number" ? stored.layoutVersion : 0;
+      if(storedVersion<3){
         if(stored.scale===100&&stored.width===92&&stored.height===89)Object.assign(stored,{scale:defaults.scale,width:defaults.width,height:defaults.height});
         if(stored.text===100)stored.text=defaults.text;
         stored.layoutVersion=3;
       }
-      if(stored.layoutVersion!==4){
+      if(storedVersion<4){
         /* The old defaults made the window 765x393px with 130% text. Any stored value that
            still equals an old default is replaced by the new default; values the owner
            deliberately changed (different from the old defaults) are kept untouched. */
         for(const key of ["scale","width","height","text"])if(stored[key]===legacyDefaults[key])stored[key]=defaults[key];
         stored.layoutVersion=4;
       }
-      if(stored.layoutVersion!==5){
+      if(storedVersion<5){
         /* Owner spec (2026-12-08): the window is 60% of the screen wide.
            Stored scale/width/height are replaced; everything else is kept. */
         stored.scale=defaults.scale;stored.width=defaults.width;stored.height=defaults.height;
         stored.layoutVersion=5;
       }
-      if(stored.layoutVersion!==6){
+      if(storedVersion<6){
         /* Owner chose exact pixel height (2026-12-08): 648px, so the window
            is 1152x648 on her 1920x1080 screen. Height was vh before. */
         stored.height=defaults.height;
         stored.layoutVersion=6;
+      }
+      if(storedVersion<7){
+        /* Letter spacing is milli-em now (was centi-em): same visual size. */
+        if(stored.types&&typeof stored.types.letterSpacing==="number")
+          stored.types.letterSpacing=Math.max(-40,Math.min(80,Math.round(stored.types.letterSpacing*10)));
+        stored.layoutVersion=7;
       }
       applyConfig(stored,true);
       /* Labels, heading renames and custom items persist with the layout. */
@@ -635,9 +669,11 @@
   const mobileQuery = window.matchMedia("(max-width:760px)");
   function syncMobileStudio() {
     const off = mobileQuery.matches;
-    for (const id of ["windowScale","windowWidth","windowHeight","railWidth","sidebarWidth","moveMode","centerWindow","windowDock","layoutPresetCompact","layoutPresetBalanced","layoutPresetWide"]) {
+    for (const id of ["windowScale","windowWidth","windowHeight","railWidth","sidebarWidth","contentSpacing","moveMode","centerWindow","windowDock","layoutPresetCompact","layoutPresetBalanced","layoutPresetWide"]) {
       const element = $(id);
       if (element) element.disabled = off;
+      const box = valueInputs.get(id);
+      if (box) box.disabled = off;
     }
     if (off && moving) setMoveMode(false);
   }

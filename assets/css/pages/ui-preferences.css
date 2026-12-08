@@ -27,7 +27,7 @@ html[data-ui-pref-search-surface] body :is(.global-search input[type="search"],.
 html[data-ui-pref-footer-surface] body :is(footer,.site-footer,.page-footer){background-color:var(--drm-ui-footer-surface)!important}
 /* 02 · LAYOUT & GEOMETRY */
 html[data-ui-pref-content-width] body :is(main#home,.video-row,.resource-section){width:min(100%,var(--drm-ui-content-width))!important;max-width:var(--drm-ui-content-width)!important;margin-inline:auto!important}
-html[data-ui-pref-page-gutter] body :is(main#home,.video-row,.resource-section,.profile-shell){padding-inline:var(--drm-ui-page-gutter)!important}
+html[data-ui-pref-page-gutter] body :is(main#home,.profile-shell){padding-inline:var(--drm-ui-page-gutter)!important}
 html[data-ui-pref-header-height] body>header{min-height:var(--drm-ui-header-height)!important;height:auto!important}
 html[data-ui-pref-header-padding] body>header{padding-inline:var(--drm-ui-header-padding)!important}
 html[data-ui-pref-section-gap] body .video-row{margin-block:var(--drm-ui-section-gap)!important}
@@ -42,13 +42,13 @@ html[data-ui-pref-input-height] body :is(input:not([type="checkbox"]):not([type=
 html[data-ui-pref-input-radius] body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea){border-radius:var(--drm-ui-input-radius)!important}
 html[data-ui-pref-category-gap] body :is(.category-tabs,.dufn-tabs){gap:var(--drm-ui-category-gap)!important}
 html[data-ui-pref-category-pill-padding] body :is(.category-chip,.dufn-tab){padding-inline:var(--drm-ui-category-pill-padding)!important}
-html[data-ui-pref-sidebar-width] body :is(.yt-sidebar,.site-shell-sidebar){width:var(--drm-ui-sidebar-width)!important}
+html[data-ui-pref-sidebar-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-sidebar-width),88vw)!important}
 html[data-ui-pref-dialog-radius] body dialog:not(#drmUiCustomizationDialog),html[data-ui-pref-dialog-radius] body [role="dialog"]{border-radius:var(--drm-ui-dialog-radius)!important}
 html[data-ui-pref-poster-ratio] body .video-card .card-media{aspect-ratio:var(--drm-ui-poster-ratio)!important}
 html[data-ui-pref-content-padding-top] body main#home{padding-top:var(--drm-ui-content-padding-top)!important}
 /* 03 · TYPOGRAPHY & READABILITY */
 html[data-ui-pref-body-font-size] body{font-size:var(--drm-ui-body-font-size)!important}
-html[data-ui-pref-heading-scale] body :is(h1,h2,h3){font-size:calc(1em * var(--drm-ui-heading-scale))!important}
+html[data-ui-pref-heading-scale] body :is(h1,h2,h3){font-size:calc(var(--drm-ui-base-font-size,1em) * var(--drm-ui-heading-scale))!important}
 html[data-ui-pref-section-title-size] body .video-row :is(.section-head h2,.row-head h2){font-size:var(--drm-ui-section-title-size)!important}
 html[data-ui-pref-card-title-size] body .card-copy h4{font-size:var(--drm-ui-card-title-size)!important}
 html[data-ui-pref-metadata-size] body :is(.card-tag,.metadata,.card-meta){font-size:var(--drm-ui-metadata-size)!important}
@@ -71,7 +71,7 @@ html[data-ui-pref-tabular-numbers="true"] body :is(.rating,.year,.card-tag,.dap-
 html[data-ui-pref-tabular-numbers="false"] body :is(.rating,.year,.card-tag,.dap-timeline){font-variant-numeric:normal!important}
 /* 04 · NAVIGATION & MOVIE CARDS */
 html[data-ui-pref-nav-gap] body>header{column-gap:var(--drm-ui-nav-gap)!important}
-html[data-ui-pref-logo-scale] body :is(header .brand-word,header .brand){transform:scale(var(--drm-ui-logo-scale));transform-origin:left center}
+html[data-ui-pref-logo-scale] body header .brand-word{transform:scale(var(--drm-ui-logo-scale));transform-origin:left center}
 html[data-ui-pref-nav-active-indicator="underline"] body :is(.yt-sidebar .side-link.active,.site-shell-sidebar .side-link.active){box-shadow:inset 0 -2px currentColor!important}
 html[data-ui-pref-nav-active-indicator="pill"] body :is(.yt-sidebar .side-link.active,.site-shell-sidebar .side-link.active){background:color-mix(in srgb,currentColor 14%,transparent)!important;border-radius:999px!important}
 html[data-ui-pref-nav-active-indicator="edge"] body :is(.yt-sidebar .side-link.active,.site-shell-sidebar .side-link.active){border-inline-start:3px solid currentColor!important}
@@ -85,7 +85,7 @@ html[data-ui-pref-search-max-width] body :is(.global-search,.yt-search){width:mi
 html[data-ui-pref-search-radius] body :is(.global-search,.yt-search){border-radius:var(--drm-ui-search-radius)!important}
 html[data-ui-pref-header-shadow] body>header{box-shadow:0 12px 34px rgba(0,0,0,var(--drm-ui-header-shadow))!important}
 html[data-ui-pref-card-image-fit] body .video-card .card-media img{object-fit:var(--drm-ui-card-image-fit)!important}
-html[data-ui-pref-card-hover-lift] body .video-card:hover{transform:translateY(calc(var(--drm-ui-card-hover-lift) * -1))!important}
+html[data-ui-pref-card-hover-lift] body .video-card:hover{transform:translateY(calc(var(--drm-ui-card-hover-lift) * var(--drm-ui-motion-intensity,1) * -1))!important}
 html[data-ui-pref-card-hover-scale] body .video-card:hover{scale:var(--drm-ui-card-hover-scale)!important}
 html[data-ui-pref-card-shadow-strength] body .video-card{box-shadow:0 12px 28px rgba(0,0,0,var(--drm-ui-card-shadow-strength))!important}
 html[data-ui-pref-card-overlay-strength] body .video-card .card-media{position:relative}
@@ -112,12 +112,11 @@ html[data-ui-pref-footer-link-style="underline"] body :is(footer,.site-footer,.p
 html[data-ui-pref-footer-link-style="accent"] body :is(footer,.site-footer,.page-footer) a{color:var(--drm-ui-accent,#ff1717)!important}
 html[data-ui-pref-footer-link-style="quiet"] body :is(footer,.site-footer,.page-footer) a{text-decoration:none;color:inherit}
 html[data-ui-pref-footer-padding] body :is(footer,.site-footer,.page-footer){padding-block:var(--drm-ui-footer-padding)!important}
-html[data-ui-pref-motion-intensity] body .video-card:hover{translate:0 calc(var(--drm-ui-motion-intensity) * -3px)}
 html[data-ui-pref-motion-duration] body :is(button,a,.video-card,.category-chip,.side-link){transition-duration:var(--drm-ui-motion-duration)!important}
 html[data-ui-pref-hover-duration] body :is(button:hover,a:hover,.video-card:hover,.category-chip:hover,.side-link:hover){transition-duration:var(--drm-ui-hover-duration)!important}
 html[data-ui-pref-focus-ring-width] body :focus-visible{outline-width:var(--drm-ui-focus-ring-width)!important}
 html[data-ui-pref-focus-ring-offset] body :focus-visible{outline-offset:var(--drm-ui-focus-ring-offset)!important}
-html[data-ui-pref-reduced-site-motion="true"] body *,html[data-ui-pref-reduced-site-motion="true"] body *::before,html[data-ui-pref-reduced-site-motion="true"] body *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scrollbar-behavior:auto!important}
+html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *,html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *::before,html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scrollbar-behavior:auto!important}
 html[data-ui-pref-high-contrast-controls="true"] body :is(button,a,input,select,textarea,[role="button"],[tabindex]):not([tabindex="-1"]){outline-color:currentColor;border-color:currentColor!important}
 html[data-ui-pref-tap-target-size] body :is(button,a,.category-chip,.side-link,.dap-play,.dap-repeat,.dap-playlist,.dap-mute){min-height:var(--drm-ui-tap-target-size)!important}
 html[data-ui-pref-site-scrollbar="thin"]{scrollbar-width:thin}
@@ -142,8 +141,8 @@ html[data-ui-pref-nav-item-padding-inline] body :is(header nav a,.yt-sidebar .si
 html[data-ui-pref-nav-item-padding-block] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){padding-block:var(--drm-ui-nav-item-padding-block)!important}
 html[data-ui-pref-nav-item-gap] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){gap:var(--drm-ui-nav-item-gap)!important}
 html[data-ui-pref-nav-item-min-height] body :is(header nav a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){min-height:var(--drm-ui-nav-item-min-height)!important}
-html[data-ui-pref-category-bar-padding-inline] body :is(.category-bar,.category-bar .category-tabs){padding-inline:var(--drm-ui-category-bar-padding-inline)!important}
-html[data-ui-pref-category-bar-padding-block] body :is(.category-bar,.category-bar .category-tabs){padding-block:var(--drm-ui-category-bar-padding-block)!important}
+html[data-ui-pref-category-bar-padding-inline] body .category-bar{padding-inline:var(--drm-ui-category-bar-padding-inline)!important}
+html[data-ui-pref-category-bar-padding-block] body .category-bar{padding-block:var(--drm-ui-category-bar-padding-block)!important}
 html[data-ui-pref-category-row-gap] body :is(.category-bar .category-tabs,#categoryTabs){row-gap:var(--drm-ui-category-row-gap)!important}
 html[data-ui-pref-category-bar-margin-top] body>.category-bar{margin-top:var(--drm-ui-category-bar-margin-top)!important}
 html[data-ui-pref-category-bar-margin-bottom] body>.category-bar{margin-bottom:var(--drm-ui-category-bar-margin-bottom)!important}
@@ -151,7 +150,7 @@ html[data-ui-pref-section-padding-inline] body :is(.video-row,.resource-section)
 html[data-ui-pref-section-padding-top] body :is(.video-row,.resource-section){padding-top:var(--drm-ui-section-padding-top)!important}
 html[data-ui-pref-section-padding-bottom] body :is(.video-row,.resource-section){padding-bottom:var(--drm-ui-section-padding-bottom)!important}
 html[data-ui-pref-section-title-margin-top] body .video-row :is(.section-head,.row-head){margin-top:var(--drm-ui-section-title-margin-top)!important}
-html[data-ui-pref-section-title-margin-bottom] body .video-row :is(.section-head,.row-head){margin-bottom:var(--drm-ui-section-title-margin-bottom)!important}
+html[data-ui-pref-section-title-margin-bottom] body .video-row :is(.section-head,.row-head){margin-bottom:calc(var(--drm-ui-section-title-space,12px) + var(--drm-ui-section-title-margin-bottom) - 12px)!important}
 html[data-ui-pref-section-content-gap] body .video-row .cards{row-gap:var(--drm-ui-section-content-gap)!important}
 html[data-ui-pref-page-title-margin-bottom] body :is(.page-heading,.profile-shell .profile-heading,.admin-main .page-title){margin-bottom:var(--drm-ui-page-title-margin-bottom)!important}
 html[data-ui-pref-field-column-gap] body :is(.register-form,.su-container form,.account-controls,.profile-form,.form-grid){column-gap:var(--drm-ui-field-column-gap)!important}
@@ -221,4 +220,4 @@ html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-focus-color]
    (2026-12-08 fix): no !important and :where() zero specificity for the target,
    so card-title/section-title/nav/button/etc. size controls and responsive
    stylesheet sizes always win over this global factor. */
-html[data-ui-text-scale] body :where([data-drm-ui-scale-target]){font-size:calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1));line-height:calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-text-scale-factor,1))}
+html[data-ui-text-scale] body :where([data-drm-ui-scale-target]){font-size:max(9px,calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1)));line-height:calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-line-height-factor,1))}
