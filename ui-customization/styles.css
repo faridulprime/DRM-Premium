@@ -365,3 +365,30 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .switch input:checked+span{background:var(--grad)}
 :focus-visible{outline:2px solid rgba(255,140,90,.85);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.settings-page.active,.preview-status i{animation:none}.overview-card,.button{transition:none}}
+
+/* Live-check fixes (2026-12-09, ui-dark-only-12): footer crush at narrow
+   main panel, document scroll shift on page switch, rail fit, card badges. */
+html,body{position:fixed;inset:0;overflow:hidden}
+.icon-rail,.settings-sidebar,.main-header,.action-footer{backdrop-filter:none}
+.action-footer{height:auto;min-height:66px;flex-wrap:nowrap}
+.footer-note{flex:1 1 auto;min-width:0;max-width:none}
+.footer-note>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.footer-actions{flex:none;width:auto}
+.action-footer .button{flex:none;min-width:84px;white-space:nowrap;overflow-wrap:normal}
+.action-footer .button.save{min-width:132px}
+.icon-rail{gap:4px;padding:12px 0 10px}
+.rail-button{width:36px;height:36px}
+.rail-button.active:before{left:-8px}
+.rail-divider{margin:4px 0}
+.settings-nav{min-height:0;mask-image:linear-gradient(180deg,#000 92%,transparent)}
+.overview-card{display:flex;flex-direction:column;gap:8px}
+.overview-card>span{width:40px;height:40px;flex:none;display:grid;place-items:center;font-size:17px}
+.overview-card h2{margin:0}
+.overview-card p{margin:0;flex:1}
+.overview-count{display:block}
+.overview-card button{align-self:flex-start;margin-top:2px}
+.setting-row{padding-inline:18px}
+.density-preview{display:flex;flex-direction:column;gap:4px;justify-content:center;padding:8px}
+.density-preview i{display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,rgba(255,122,61,.75),rgba(255,255,255,.22))}
+.hex-edit{width:11ch}
+.feature-control-card{min-height:0}

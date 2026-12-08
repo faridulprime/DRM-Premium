@@ -94,6 +94,10 @@
     });
     breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.dataset.label || "Settings";
     pageScroll.scrollTop = 0;
+    /* The iframe document itself must never scroll: focus/click on a
+       below-fold nav item otherwise shifts the whole window. */
+    document.documentElement.scrollTop = 0; document.documentElement.scrollLeft = 0;
+    document.body.scrollTop = 0; document.body.scrollLeft = 0;
     const heading = page.querySelector("h1");
     if (options.focusHeading && heading) heading.focus({ preventScroll: true });
     requestAnimationFrame(() => { pageScroll.scrollTop = 0; });
