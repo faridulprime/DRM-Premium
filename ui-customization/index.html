@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <!-- UI Customization window revision ui-dark-only-8 (2026-12-08): 20 layout fixes + 60% x 648px window + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
-  <link rel="stylesheet" href="styles.css?v=ui-dark-only-8">
+  <!-- UI Customization window revision ui-dark-only-9 (2026-12-08): typeable values + 20 layout fixes + 60% x 648px window + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-9">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
@@ -81,7 +81,7 @@
           </div>
           <div class="setting-row">
             <div class="setting-description"><h2>Accent colour</h2><p>Set the highlight colour for buttons and active states.</p></div>
-            <label class="color-control"><span class="color-dot"></span><input type="color" value="#FF1717" data-pref="accentColor" aria-label="Choose site accent colour"><output>#FF1717</output></label>
+            <label class="color-control"><span class="color-dot"></span><input type="color" value="#FF1717" data-pref="accentColor" aria-label="Choose site accent colour"><input class="hex-edit" value="#FF1717" maxlength="7" spellcheck="false" aria-label="Hex colour value"></label>
           </div>
           <section class="appearance-color-panel" aria-labelledby="appearanceColorHeading">
             <div class="appearance-color-heading"><div><span class="feature-eyebrow">WEBSITE COLORS · LIVE STATES</span><h2 id="appearanceColorHeading">Appearance color controls</h2><p>Change real website colors here. The website and this window remain in dark mode.</p></div><span class="feature-group-count">50 controls</span></div>
@@ -91,7 +91,7 @@
 
         <section class="settings-page" data-page="overview"><div class="page-heading"><div><div class="overline">OWNER WORKSPACE</div><h1>Settings overview</h1><p>Your website's visual controls, organized in one place.</p></div></div><div class="overview-grid"><article class="overview-card"><span>✧</span><h2>Appearance</h2><p>Colour, surfaces and interface density.</p><button data-jump="appearance">Open settings ↗</button></article><article class="overview-card"><span>◈</span><h2>Brand & identity</h2><p>Logo, site name, brand colours and favicon.</p><button data-jump="branding">Open settings ↗</button></article><article class="overview-card"><span>☷</span><h2>Navigation</h2><p>Header, sidebar, tabs and menu presentation.</p><button data-jump="navigation">Open settings ↗</button></article><article class="overview-card"><span>▣</span><h2>Movie library</h2><p>Library layout, sections, filters and sorting UI.</p><button data-jump="library">Open settings ↗</button></article></div></section>
 
-        <section class="settings-page" data-page="branding"><div class="page-heading"><div><div class="overline">MAKE IT RECOGNIZABLE</div><h1>Brand & identity</h1><p>Shape the visual identity of DRM Premium.</p></div></div><div class="form-card"><div class="form-line"><div><h2>Website name</h2><p>Name displayed across the interface.</p></div><input value="DRM– Premium. &lt;/&gt;" class="text-control" data-pref="siteName" maxlength="80"></div><div class="form-line"><div><h2>Logo presentation</h2><p>Choose a typographic wordmark style; no extra logo icon is added.</p></div><div class="choice-pills" data-pref="logoPresentation"><button class="chosen" data-value="full">Full wordmark</button><button data-value="compact">Compact mark</button><button data-value="plain">Plain name</button></div></div><div class="form-line"><div><h2>Brand accent</h2><p>Primary brand colour.</p></div><label class="color-control"><span class="color-dot"></span><input type="color" value="#FF1717" data-pref="brandAccent" aria-label="Choose brand accent colour"><output>#FF1717</output></label></div><div class="form-line"><div><h2>Favicon preview</h2><p>Small icon shown in browser tabs.</p></div><div class="favicon-preview" data-favicon-preview aria-label="Favicon preview">D</div></div></div></section>
+        <section class="settings-page" data-page="branding"><div class="page-heading"><div><div class="overline">MAKE IT RECOGNIZABLE</div><h1>Brand & identity</h1><p>Shape the visual identity of DRM Premium.</p></div></div><div class="form-card"><div class="form-line"><div><h2>Website name</h2><p>Name displayed across the interface.</p></div><input value="DRM– Premium. &lt;/&gt;" class="text-control" data-pref="siteName" maxlength="80"></div><div class="form-line"><div><h2>Logo presentation</h2><p>Choose a typographic wordmark style; no extra logo icon is added.</p></div><div class="choice-pills" data-pref="logoPresentation"><button class="chosen" data-value="full">Full wordmark</button><button data-value="compact">Compact mark</button><button data-value="plain">Plain name</button></div></div><div class="form-line"><div><h2>Brand accent</h2><p>Primary brand colour.</p></div><label class="color-control"><span class="color-dot"></span><input type="color" value="#FF1717" data-pref="brandAccent" aria-label="Choose brand accent colour"><input class="hex-edit" value="#FF1717" maxlength="7" spellcheck="false" aria-label="Hex colour value"></label></div><div class="form-line"><div><h2>Favicon preview</h2><p>Small icon shown in browser tabs.</p></div><div class="favicon-preview" data-favicon-preview aria-label="Favicon preview">D</div></div></div></section>
 
         <section class="settings-page" data-page="navigation"><div class="page-heading"><div><div class="overline">STRUCTURE & WAYFINDING</div><h1>Navigation</h1><p>Configure the visual arrangement of menus and navigation elements.</p></div></div><div class="form-card"><div class="form-line"><div><h2>Header style</h2><p>Choose the main navigation appearance.</p></div><select class="select-control" data-pref="headerStyle"><option value="floating">Floating header</option><option value="fixed" selected>Fixed header</option><option value="minimal">Minimal header</option></select></div><div class="form-line"><div><h2>Show category tabs</h2><p>Display category navigation below the header.</p></div><label class="switch"><input type="checkbox" checked data-pref="showCategoryTabs"><span></span></label></div><div class="form-line"><div><h2>Sticky navigation</h2><p>Keep navigation visible while scrolling.</p></div><label class="switch"><input type="checkbox" checked data-pref="stickyNavigation"><span></span></label></div><div class="form-line"><div><h2>Menu alignment</h2><p>Position the primary navigation.</p></div><div class="choice-pills" data-pref="menuAlignment"><button data-value="left">Left</button><button class="chosen" data-value="center">Center</button><button data-value="right">Right</button></div></div></div></section>
 
@@ -162,7 +162,7 @@
     </section>
   </section>
   <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-2"></script>
-  <script src="app.js?v=ui-dark-only-5"></script>
-  <script src="studio.js?v=ui-dark-only-8"></script>
+  <script src="app.js?v=ui-dark-only-6"></script>
+  <script src="studio.js?v=ui-dark-only-9"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /* UI Customization window app — renders the 170 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
-   Revision ui-dark-only-5 (2026-12-08): layout fixes (header search when the
+   Revision ui-dark-only-6 (2026-12-08): every slider value and colour hex
+   directly typeable; layout fixes (header search when the
    sidebar collapses, search hides empty shells) plus UI-error fixes (toast error state, visible
    load/save busy veil, modified-card state, clean breadcrumb, click-outside-to-close)
    plus the earlier logical-error fixes — close works even if the
@@ -139,10 +140,14 @@
       input.type = "color";
       input.className = "feature-color-input";
       input.value = control.defaultValue;
-      const output = document.createElement("output");
-      output.className = "feature-color-value";
+      const output = document.createElement("input");
+      output.type = "text";
+      output.className = "hex-edit";
       output.dataset.featureOutput = control.key;
-      output.textContent = control.defaultValue.toUpperCase();
+      output.value = control.defaultValue.toUpperCase();
+      output.maxLength = 7;
+      output.spellcheck = false;
+      output.setAttribute("aria-label", `${control.label} hex value`);
       field.append(input, output);
     } else if (control.type === "range") {
       input = document.createElement("input");
@@ -152,11 +157,22 @@
       input.step = String(control.step);
       input.value = String(control.defaultValue);
       input.className = "feature-range-input";
-      const output = document.createElement("output");
-      output.className = "feature-range-value";
+      const wrap = document.createElement("span");
+      wrap.className = "value-edit";
+      const output = document.createElement("input");
+      output.type = "number";
+      output.className = "number-edit";
       output.dataset.featureOutput = control.key;
-      output.textContent = `${control.defaultValue}${control.unit === "milli-em" ? "" : control.unit || ""}`;
-      field.append(input, output);
+      output.min = String(control.min);
+      output.max = String(control.max);
+      output.step = String(control.step);
+      output.value = String(control.defaultValue);
+      output.setAttribute("aria-label", `${control.label} value`);
+      const unit = document.createElement("span");
+      unit.className = "value-unit";
+      unit.textContent = control.unit === "milli-em" ? "" : control.unit || "";
+      wrap.append(output, unit);
+      field.append(input, wrap);
     } else if (control.type === "select") {
       input = document.createElement("select");
       input.className = "feature-select-input";
@@ -260,8 +276,8 @@
       const output = root.querySelector(`[data-feature-output="${control.key}"]`);
       if (!input || !output) continue;
       const value = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
-      if (control.type === "color") output.textContent = String(value).toUpperCase();
-      else if (control.type === "range") output.textContent = `${value}${control.unit === "milli-em" ? "" : control.unit || ""}`;
+      if (document.activeElement === output) continue;
+      output.value = control.type === "color" ? String(value).toUpperCase() : String(value);
     }
   }
   function applyConfig(config) {
@@ -337,9 +353,9 @@
   function updatePreferenceDisplays() {
     root.querySelectorAll('input[type="color"][data-pref]').forEach(input => {
       const line = input.closest(".color-control");
-      const output = line?.querySelector("output");
+      const output = line?.querySelector(".hex-edit");
       const dot = line?.querySelector(".color-dot");
-      if (output) output.textContent = input.value.toUpperCase();
+      if (output && document.activeElement !== output) output.value = input.value.toUpperCase();
       if (dot) dot.style.backgroundColor = input.value;
     });
     const prefs = captureConfig().site;
@@ -465,6 +481,75 @@
     }
   });
 
+  /* Direct typing for every slider value and colour hex. Live-applies while
+     typing when in range; commits clamped + step-snapped on Enter/blur;
+     invalid text reverts. The slider stays the single source of truth, so
+     preview, dirty state and modified markers behave exactly as dragging. */
+  function snapRangeValue(slider, raw) {
+    const min = Number(slider.min), max = Number(slider.max), step = Number(slider.step) || 1;
+    let value = Math.min(max, Math.max(min, raw));
+    value = min + Math.round((value - min) / step) * step;
+    const decimals = (String(step).split(".")[1] || "").length;
+    return Number(value.toFixed(decimals));
+  }
+  function applyTypedRange(slider, raw, commit) {
+    if (!slider || !Number.isFinite(raw)) return false;
+    if (!commit && (raw < Number(slider.min) || raw > Number(slider.max))) return false;
+    const value = snapRangeValue(slider, raw);
+    if (Number(slider.value) !== value) {
+      slider.value = String(value);
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      if (commit) slider.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return true;
+  }
+  function hexTarget(edit) {
+    if (edit.dataset.featureOutput) return root.querySelector(`[data-pref="${edit.dataset.featureOutput}"]`);
+    return edit.closest(".color-control")?.querySelector('input[type="color"]');
+  }
+  root.addEventListener("input", event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.classList.contains("number-edit") && target.dataset.featureOutput) {
+      applyTypedRange(root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`), Number(target.value), false);
+    } else if (target.classList.contains("hex-edit")) {
+      const match = target.value.trim().match(/^#?([0-9a-f]{6})$/i);
+      const color = hexTarget(target);
+      if (match && color && color.value.toLowerCase() !== `#${match[1].toLowerCase()}`) {
+        color.value = `#${match[1].toLowerCase()}`;
+        color.dispatchEvent(new Event("input", { bubbles: true }));
+        color.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  });
+  root.addEventListener("change", event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.classList.contains("number-edit") && target.dataset.featureOutput) {
+      const slider = root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`);
+      if (!applyTypedRange(slider, Number(target.value), true) && slider) target.value = slider.value;
+      else if (slider) target.value = slider.value;
+    } else if (target.classList.contains("hex-edit")) {
+      const color = hexTarget(target);
+      if (color) target.value = color.value.toUpperCase();
+    }
+  });
+  root.addEventListener("keydown", event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (!target.classList.contains("number-edit") && !target.classList.contains("hex-edit")) return;
+    if (event.key === "Enter") target.blur();
+    if (event.key === "Escape") {
+      if (target.classList.contains("number-edit") && target.dataset.featureOutput) {
+        const slider = root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`);
+        if (slider) target.value = slider.value;
+      } else {
+        const color = hexTarget(target);
+        if (color) target.value = color.value.toUpperCase();
+      }
+      target.blur();
+    }
+  });
   const headerSearch = document.getElementById("settingsSearchHeader");
   const sidebarSearch = document.getElementById("settingsSearch");
   headerSearch?.addEventListener("input", () => {

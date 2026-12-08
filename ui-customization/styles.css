@@ -1,5 +1,5 @@
-/* DRM Premium UI Customization window styles — revision ui-dark-only-8 (2026-12-08):
-   20 layout logical-error fixes (grid row pinned to window height so the
+/* DRM Premium UI Customization window styles — revision ui-dark-only-9 (2026-12-08):
+   every slider value and colour hex is directly typeable; 20 layout fixes (grid row pinned to window height so the
    footer can never be pushed out, narrow/short window modes, honest outputs);
    window defaults to 60% wide x exactly 648px tall (1152x648 on 1920x1080)
    with a usable minimum size; earlier 20 UI-error fixes (toast, contrast, header/field clipping, narrow-panel
@@ -255,3 +255,15 @@ button:active{filter:brightness(1.1)}
 @container customizer-main (max-width:400px){
   .page-scroll{padding:min(var(--content-spacing,30px),17px) min(calc(var(--content-spacing,30px) + 4px),14px) 28px}
 }
+
+/* Direct value typing (2026-12-08): every slider and colour hex editable. */
+.value-edit{display:inline-flex;align-items:center;gap:3px;flex:none}
+.value-edit input{width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--accent-bright);font:700 10px/1.2 ui-monospace,monospace;text-align:right;outline:0}
+.value-edit input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.value-edit input::-webkit-outer-spin-button,.value-edit input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.value-edit input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.value-edit .value-unit{color:var(--quiet);font-size:9px;font-weight:700}
+.feature-field-range .value-edit{grid-column:2;grid-row:1;justify-self:end}
+.hex-edit{width:76px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:10px/1.2 ui-monospace,monospace;text-transform:uppercase;outline:0}
+.hex-edit:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.color-control .hex-edit{width:70px;padding:2px 0;border:0;background:transparent}

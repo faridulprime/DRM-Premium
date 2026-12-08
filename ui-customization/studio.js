@@ -1,5 +1,6 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-8 (2026-12-08): layout fixes (synchronous position
+   Revision ui-dark-only-9 (2026-12-08): every slider value directly
+   typeable; layout fixes (synchronous position
    clamp, persisted/recomputed dock, honest effective outputs, narrow/short
    window modes); window is 60% wide x exactly 648px
    tall at 100% scale (1152x648 on a 1920x1080 screen; layoutVersion 6
@@ -201,13 +202,7 @@
       if (key === "letterSpacing") css.setProperty("--type-letter-spacing",`${c.types[key]/100}em`);
       else css.setProperty(typeCssKey(key),String(c.types[key]/100));
     }
-    const output = (id,v) => { if ($(id)) $(id).textContent = v; };
-    const mainApprox = size.width - c.rail - sidebarEff;
-    const spacingCap = window.innerWidth <= 760 ? 20 : mainApprox <= 400 ? 17 : mainApprox <= 600 ? 20 : mainApprox <= 820 ? 25 : 48;
-    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${Math.round(size.width)}px`);output("heightOutput",`${Math.round(size.height)}px`);
-    output("railOutput",`${c.rail}px`);output("sidebarOutput",`${Math.round(sidebarEff)}px`);output("spacingOutput",`${Math.min(c.spacing, spacingCap)}px`);
-    output("textScaleOutput",`${c.text}%`);output("headingScaleOutput",`${c.heading}%`);
-    for (const key of typeKeys) output(`type${key[0].toUpperCase()+key.slice(1)}Output`,`${key === "letterSpacing" ? (c.types[key] > 0 ? "+" : "")+c.types[key] : c.types[key]}%`);
+    syncValueInputs(c);
     const body = $("typeSampleBody"), heading = $("typeSampleHeading");
     if (body) body.style.fontSize = `${10*c.text/100}px`;
     if (heading) {
@@ -330,6 +325,75 @@
     $("moveMode").classList.toggle("studio-primary",on);$("moveMode").textContent=on?"✓ Move mode on":"↔ Move window";
     toast(on?"Move mode enabled — drag the top bar":"Move mode disabled");
   }
+  /* Direct typing for every Studio/Typography slider. The number box edits
+     the slider's own value in its own unit; the slider stays the source of
+     truth, so preview, autosave and undo behave exactly as dragging. One
+     undo snapshot per typing session, taken on focus. */
+  const valueInputs = new Map();
+  function snapRangeValue(slider, raw) {
+    const min = Number(slider.min), max = Number(slider.max), step = Number(slider.step) || 1;
+    let value = Math.min(max, Math.max(min, raw));
+    value = min + Math.round((value - min) / step) * step;
+    const decimals = (String(step).split(".")[1] || "").length;
+    return Number(value.toFixed(decimals));
+  }
+  function applyTypedRange(slider, raw, commit) {
+    if (!slider || !Number.isFinite(raw)) return false;
+    if (!commit && (raw < Number(slider.min) || raw > Number(slider.max))) return false;
+    const value = snapRangeValue(slider, raw);
+    if (Number(slider.value) !== value) {
+      slider.value = String(value);
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      if (commit) slider.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return true;
+  }
+  function syncValueInputs(c) {
+    const values = {
+      windowScale: c.scale, windowWidth: c.width, windowHeight: c.height,
+      railWidth: c.rail, sidebarWidth: c.sidebar, contentSpacing: c.spacing,
+      textScale: c.text, headingScale: c.heading
+    };
+    for (const key of typeKeys) values[`type${key[0].toUpperCase()+key.slice(1)}`] = c.types[key];
+    for (const [id, input] of valueInputs) {
+      if (document.activeElement !== input && values[id] !== undefined) input.value = String(values[id]);
+    }
+  }
+  root.querySelectorAll(".studio-control input[type=range]").forEach(slider => {
+    const label = slider.closest(".studio-control");
+    const output = label?.querySelector("output");
+    if (!label || !output) return;
+    const unit = slider.id === "windowWidth" ? "vw"
+      : ["windowHeight", "railWidth", "sidebarWidth", "contentSpacing"].includes(slider.id) ? "px" : "%";
+    const wrap = document.createElement("span");
+    wrap.className = "value-edit";
+    const input = document.createElement("input");
+    input.type = "number";
+    input.className = "number-edit";
+    input.min = slider.min;
+    input.max = slider.max;
+    input.step = slider.step || "1";
+    input.value = slider.value;
+    input.setAttribute("aria-label", `${slider.id} value`);
+    const unitEl = document.createElement("span");
+    unitEl.className = "value-unit";
+    unitEl.textContent = unit;
+    wrap.append(input, unitEl);
+    output.replaceWith(wrap);
+    valueInputs.set(slider.id, input);
+    let session = false;
+    input.addEventListener("focus", () => { if (!session) { snapshot(); session = true; } input.select(); });
+    input.addEventListener("input", () => applyTypedRange(slider, Number(input.value), false));
+    input.addEventListener("change", () => {
+      applyTypedRange(slider, Number(input.value), true);
+      input.value = slider.value;
+      session = false;
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") input.blur();
+      if (event.key === "Escape") { input.value = slider.value; input.blur(); }
+    });
+  });
   const rangeBindings = [
     ["windowScale","--ui-scale","scale","scaleOutput"],["windowWidth","--window-width","vw","widthOutput"],["windowHeight","--window-height","px","heightOutput"],
     ["railWidth","--rail-width","px","railOutput"],["sidebarWidth","--sidebar-width","px","sidebarOutput"],["contentSpacing","--content-spacing","px","spacingOutput"],
@@ -346,7 +410,8 @@
         applyConfig(readConfig(),true);
       }else{
         css.setProperty(key,unit==="scale"?String(value/100):`${value}${unit}`);
-        if($(outputId))$(outputId).textContent=`${value}${unit==="scale"?"%":unit}`;
+        const valueInput = valueInputs.get(id);
+        if (valueInput && document.activeElement !== valueInput) valueInput.value = String(value);
         if(id==="textScale"||id==="headingScale") applyConfig(readConfig(),true);
       }
       changed();
