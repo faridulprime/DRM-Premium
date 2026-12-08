@@ -401,3 +401,5 @@ html,body{position:fixed;inset:0;overflow:hidden}
 .density-options{grid-template-columns:repeat(3,minmax(0,1fr))}
 .density-card{min-width:0;overflow:hidden}
 .footer-note>span:last-child{min-width:0}
+.density-preview{overflow:hidden}
+.density-preview i{flex:none}
