@@ -565,11 +565,8 @@
     chip.textContent = query ? `${totalMatches} match${totalMatches === 1 ? "" : "es"}` : "";
     if (query) {
       if (preSearchPage === null) { preSearchPage = activePage; preSearchScroll = pageScroll.scrollTop; }
-      if (pageMatch) showPage(pageMatch.dataset.section);
-      else if (matchedCore) showPage("controls");
-      else if (matchedAppearance) showPage("appearance");
-      else if (matchedBase.length) showPage(matchedBase[0].page);
-      else showPage("controls");
+      /* Search filters in place; nav badges show where matches live.
+         No auto-jump: the user chooses the page. */
     } else if (preSearchPage !== null) {
       showPage(preSearchPage);
       const restoreScroll = preSearchScroll;
@@ -995,7 +992,12 @@
     setTimeout(postFullscreen, 1200);
     window.dispatchEvent(new Event("resize"));
   }
-  fullscreenButton.addEventListener("click", () => setMaximized(!root.classList.contains("maximized")));
+  fullscreenButton.addEventListener("click", () => {
+    sessionStorage.setItem("drm-ui-active-page", activePage);
+    setMaximized(!root.classList.contains("maximized"));
+  });
+  const restoredPage = sessionStorage.getItem("drm-ui-active-page");
+  if (restoredPage && restoredPage !== activePage) showPage(restoredPage);
   root.addEventListener("click", event => {
     if (!root.classList.contains("maximized")) return;
     if (event.target.closest("[data-page-link],.rail-button,.overview-card button,.back-to-top")) {

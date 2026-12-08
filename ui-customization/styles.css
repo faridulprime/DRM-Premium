@@ -635,3 +635,40 @@ input[type=range]::-moz-range-thumb{background:#0c0c0d;border:3px solid #ffffff}
   .settings-sidebar{padding:12px 10px 10px}
   .page-scroll{padding:14px 10px 32px}
 }
+
+/* UI-error fixes after live inspection (2026-12-09, ui-dark-only-25) */
+.settings-window{grid-template-rows:auto minmax(0,1fr)}
+.settings-sidebar{padding:14px 16px 10px}
+.settings-sidebar .sidebar-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(600px,100%);max-height:none}
+.settings-sidebar .setting-link{border-bottom:1px solid #2e2e30;border-right:1px solid #2e2e30;
+  padding:7px 10px;min-height:34px;font-size:12.5px;color:#c9c9cc;white-space:nowrap;overflow:hidden}
+.settings-sidebar .setting-link:nth-child(3n){border-right:0}
+.settings-sidebar .setting-link:after{font-size:9.5px}
+.main-panel{min-height:0}
+.page-scroll{min-height:0}
+.button.save{background:#ffffff!important;color:#0c0c0d!important;background-image:none!important;box-shadow:none!important}
+.form-line,.setting-row{box-shadow:none!important;background:#131314}
+.feature-control-card.is-modified,.form-line.is-modified{border-left:1px solid #ffffff!important}
+.page-chip{display:none}
+.scroll-progress{display:none}
+.back-to-top{bottom:84px;right:22px;z-index:30}
+.page-scroll{scrollbar-width:thin;scrollbar-color:#3a3a3d transparent}
+.page-scroll::-webkit-scrollbar{width:8px}
+.page-scroll::-webkit-scrollbar-thumb{background:#3a3a3d;border-radius:8px}
+.select-control{appearance:none;background-color:#1a1a1b;
+  background-image:linear-gradient(45deg,transparent 50%,#f4f4f4 50%),linear-gradient(135deg,#f4f4f4 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;
+  padding-right:32px}
+.pin-button{color:#c9c9cc;opacity:.85}
+.feature-reset,.reset-button{color:#c9c9cc!important;opacity:.9}
+input[type=range]{height:6px}
+.studio-control input[type=range]{background:linear-gradient(90deg,#ffffff var(--fill,50%),#1a1a1b var(--fill,50%))!important}
+.number-edit{color:#f4f4f4!important}
+.feature-field-color{justify-content:flex-end}
+.settings-page p,.feature-control-heading p,.form-line p{color:#b8b8ba}
+@media (max-width:760px){
+  .settings-sidebar .sidebar-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-sidebar .setting-link:nth-child(3n){border-right:1px solid #2e2e30}
+  .settings-sidebar .setting-link:nth-child(2n){border-right:0}
+}
