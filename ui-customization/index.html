@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <!-- UI Customization window revision ui-dark-only-7 (2026-12-08): 60% x 648px window + 20 UI-error fixes + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
-  <link rel="stylesheet" href="styles.css?v=ui-dark-only-7">
+  <!-- UI Customization window revision ui-dark-only-8 (2026-12-08): 20 layout fixes + 60% x 648px window + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-8">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
+    <div class="busy-bar" aria-hidden="true"></div>
     <aside class="icon-rail" aria-label="Primary navigation">
       <button class="rail-logo" title="DRM Premium · Overview" data-jump="overview">♥</button>
       <div class="rail-divider"></div>
@@ -17,9 +18,11 @@
       <button class="rail-button" title="Library" data-section="library"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg></button>
       <button class="rail-button" title="Appearance" data-section="appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><path d="M7.5 10h.01M10 6.8h.01M15 7.5h.01"/></svg></button>
       <button class="rail-button" title="Layout · Design Studio" data-section="studio"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/></svg></button>
+      <button class="rail-button" title="Movie cards" data-section="cards"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg></button>
       <button class="rail-button" title="Media" data-section="player"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></button>
       <button class="rail-button rail-text" title="Typography" data-section="typography">Aa</button>
       <div class="rail-spacer"></div>
+      <button class="rail-button" title="120 site controls" data-section="controls"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
       <button class="rail-button" title="Advanced settings" data-section="advanced"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.4.8l-.2 1.5h-3l-.3-1.5a8 8 0 0 1-1.4-.8l-1.4.6-1.5-2.6 1.2-1a8 8 0 0 1 0-1.6l-1.2-1 1.5-2.6 1.4.6a8 8 0 0 1 1.4-.8l.3-1.5h3l.2 1.5a8 8 0 0 1 1.4.8l1.4-.6 1.5 2.6-1.1 1a8 8 0 0 1 0 1.6Z"/></svg></button>
       <div class="rail-user">F</div>
     </aside>
@@ -33,27 +36,27 @@
       <label class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="settingsSearch" type="search" placeholder="Search settings..." autocomplete="off"></label>
       <nav class="settings-nav" id="settingsNav">
         <div class="nav-group-label">GENERAL</div>
-        <button class="setting-link" data-section="overview" data-label="Overview"><span class="nav-icon">⌂</span>Overview</button>
-        <button class="setting-link" data-section="appearance" data-label="Appearance"><span class="nav-icon">✧</span>Appearance</button>
-        <button class="setting-link" data-section="branding" data-label="Brand & identity"><span class="nav-icon">◈</span>Brand & identity</button>
-        <button class="setting-link" data-section="navigation" data-label="Navigation"><span class="nav-icon">☷</span>Navigation</button>
+        <button class="setting-link" data-section="overview" data-label="Overview"><span class="nav-icon">⌂</span><span class="nav-label">Overview</span></button>
+        <button class="setting-link" data-section="appearance" data-label="Appearance"><span class="nav-icon">✧</span><span class="nav-label">Appearance</span></button>
+        <button class="setting-link" data-section="branding" data-label="Brand & identity"><span class="nav-icon">◈</span><span class="nav-label">Brand & identity</span></button>
+        <button class="setting-link" data-section="navigation" data-label="Navigation"><span class="nav-icon">☷</span><span class="nav-label">Navigation</span></button>
         <div class="nav-group-label">LIBRARY EXPERIENCE</div>
-        <button class="setting-link" data-section="library" data-label="Movie library"><span class="nav-icon">▣</span>Movie library</button>
-        <button class="setting-link" data-section="cards" data-label="Movie cards"><span class="nav-icon">▤</span>Movie cards</button>
-        <button class="setting-link" data-section="player" data-label="Player & media"><span class="nav-icon">▷</span>Player & media</button>
-        <button class="setting-link" data-section="typography" data-label="Typography"><span class="nav-icon">Aa</span>Typography</button>
+        <button class="setting-link" data-section="library" data-label="Movie library"><span class="nav-icon">▣</span><span class="nav-label">Movie library</span></button>
+        <button class="setting-link" data-section="cards" data-label="Movie cards"><span class="nav-icon">▤</span><span class="nav-label">Movie cards</span></button>
+        <button class="setting-link" data-section="player" data-label="Player & media"><span class="nav-icon">▷</span><span class="nav-label">Player & media</span></button>
+        <button class="setting-link" data-section="typography" data-label="Typography"><span class="nav-icon">Aa</span><span class="nav-label">Typography</span></button>
         <div class="nav-group-label">CUSTOMIZATION</div>
-        <button class="setting-link" data-section="studio" data-label="Design Studio"><span class="nav-icon">✣</span>Design Studio <span class="nav-badge">NEW</span></button>
-        <button class="setting-link" data-section="advanced" data-label="Advanced"><span class="nav-icon">⚙</span>Advanced</button>
-        <button class="setting-link" data-section="controls" data-label="120 site controls"><span class="nav-icon">✦</span>120 site controls <span class="nav-badge">120</span></button>
+        <button class="setting-link" data-section="studio" data-label="Design Studio"><span class="nav-icon">✣</span><span class="nav-label">Design Studio</span> <span class="nav-badge">NEW</span></button>
+        <button class="setting-link" data-section="advanced" data-label="Advanced"><span class="nav-icon">⚙</span><span class="nav-label">Advanced</span></button>
+        <button class="setting-link" data-section="controls" data-label="120 site controls"><span class="nav-icon">✦</span><span class="nav-label">120 site controls</span> <span class="nav-badge">120</span></button>
       </nav>
 	      <div class="sidebar-bottom"><span class="status-dot"></span><span>Owner mode enabled</span><span class="version">v2.0 UI</span></div>
     </aside>
 
     <section class="main-panel">
-      <div class="busy-bar" aria-hidden="true"></div>
       <header class="main-header">
         <div class="breadcrumb"><span>Settings</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Appearance</strong></div>
+        <label class="header-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="settingsSearchHeader" type="search" placeholder="Search settings..." autocomplete="off"></label>
         <div class="header-right"><span class="preview-status"><i></i> LIVE PREVIEW</span><span class="window-theme-indicator" aria-label="Customizer is locked to dark mode"><span aria-hidden="true">◐</span><span class="window-theme-label">Dark</span></span><button class="studio-shortcut" id="studioShortcut" title="Open Design Studio">✣ Studio</button><button class="close-button" id="closeSettings" aria-label="Close settings">×</button></div>
       </header>
 
@@ -159,7 +162,7 @@
     </section>
   </section>
   <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-2"></script>
-  <script src="app.js?v=ui-dark-only-4"></script>
-  <script src="studio.js?v=ui-dark-only-7"></script>
+  <script src="app.js?v=ui-dark-only-5"></script>
+  <script src="studio.js?v=ui-dark-only-8"></script>
 </body>
 </html>

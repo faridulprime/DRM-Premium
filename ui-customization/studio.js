@@ -1,5 +1,7 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-7 (2026-12-08): window is 60% wide x exactly 648px
+   Revision ui-dark-only-8 (2026-12-08): layout fixes (synchronous position
+   clamp, persisted/recomputed dock, honest effective outputs, narrow/short
+   window modes); window is 60% wide x exactly 648px
    tall at 100% scale (1152x648 on a 1920x1080 screen; layoutVersion 6
    migration), usable minimum size, live pixel readout; earlier UI-error fixes (mobile-inert controls
    disabled, typography re-capture on resize, glyph exclusion, error toasts)
@@ -26,6 +28,7 @@
   /* Saved window position, kept apart from the rendered (clamped) --window-x/y
      so opening/resizing in a small viewport never overwrites it. */
   let position = {x:0, y:0};
+  let currentDock = "center";
   let headingOverrides = {};
   let storageWarnedAt = 0;
 
@@ -111,39 +114,48 @@
       scale:value("windowScale",defaults.scale),width:value("windowWidth",defaults.width),height:value("windowHeight",defaults.height),
       rail:value("railWidth",defaults.rail),sidebar:value("sidebarWidth",defaults.sidebar),spacing:value("contentSpacing",defaults.spacing),
       text:value("textScale",defaults.text),heading:value("headingScale",defaults.heading),types,
-      x:position.x, y:position.y
+      x:position.x, y:position.y, dock:currentDock
     };
   }
+  function effectiveWindowSize(c) {
+    const maxWidth = Math.max(1, Math.min(1580, window.innerWidth - 24));
+    const maxHeight = Math.max(1, Math.min(1800, window.innerHeight - 24));
+    const width = Math.min(maxWidth, Math.max(Math.min(680, maxWidth), c.width * c.scale / 100 * window.innerWidth / 100));
+    const height = Math.min(maxHeight, Math.max(Math.min(420, maxHeight), c.height * c.scale / 100));
+    return { width, height, maxWidth, maxHeight };
+  }
+  function syncWindowMode(width, height) {
+    root.classList.toggle("window-narrow", width <= 900);
+    root.classList.toggle("window-short", height < 500);
+  }
   function fitWindowBounds() {
-    /* No transform scale any more (ui-dark-only-3): the rendered window IS the CSS
-       box, so the bounds are plain viewport limits — never divided by scale. */
+    /* Synchronous clamp from the computed size: the window never paints
+       offscreen for a frame, and a docked window re-docks on resize/preset. */
     if (window.matchMedia("(max-width:760px)").matches) {
       for (const key of ["max-width", "max-height", "min-width", "min-height"]) root.style.removeProperty(key);
       requestAnimationFrame(updateSizeReadout);
       return;
     }
-    const maxWidth = Math.max(1, Math.min(1580, window.innerWidth - 24));
-    const maxHeight = Math.max(1, Math.min(1800, window.innerHeight - 24));
-    root.style.maxWidth = `${maxWidth}px`;
-    root.style.maxHeight = `${maxHeight}px`;
-    root.style.minWidth = `${Math.min(680, maxWidth)}px`; /* usable floor: rail + sidebar + a real main panel */
-    root.style.minHeight = `${Math.min(420, maxHeight)}px`;
-    requestAnimationFrame(() => {
-      const rect = root.getBoundingClientRect();
-      const x = position.x;
-      const y = position.y;
-      const minX = 12 + rect.width / 2 - window.innerWidth / 2;
-      const maxX = window.innerWidth - 12 - rect.width / 2 - window.innerWidth / 2;
-      const minY = 12 + rect.height / 2 - window.innerHeight / 2;
-      const maxY = window.innerHeight - 12 - rect.height / 2 - window.innerHeight / 2;
-      const nextX = Math.min(maxX, Math.max(minX, x));
-      const nextY = Math.min(maxY, Math.max(minY, y));
-      /* Clamp only the rendered position. The saved position is untouched, so
-         returning to a larger viewport restores it (2026-12-08). */
-      css.setProperty("--window-x", `${nextX}px`);
-      css.setProperty("--window-y", `${nextY}px`);
-      updateSizeReadout();
-    });
+    const size = effectiveWindowSize(readConfig());
+    root.style.maxWidth = `${size.maxWidth}px`;
+    root.style.maxHeight = `${size.maxHeight}px`;
+    root.style.minWidth = `${Math.min(680, size.maxWidth)}px`; /* usable floor: rail + sidebar + a real main panel */
+    root.style.minHeight = `${Math.min(420, size.maxHeight)}px`;
+    if (currentDock === "left") position.x = 12 + size.width / 2 - window.innerWidth / 2;
+    if (currentDock === "right") position.x = window.innerWidth / 2 - size.width / 2 - 12;
+    if (currentDock === "top") position.y = 12 + size.height / 2 - window.innerHeight / 2;
+    if (currentDock === "bottom") position.y = window.innerHeight / 2 - size.height / 2 - 12;
+    if (currentDock === "center") position = { x: 0, y: 0 };
+    const minX = 12 + size.width / 2 - window.innerWidth / 2;
+    const maxX = window.innerWidth - 12 - size.width / 2 - window.innerWidth / 2;
+    const minY = 12 + size.height / 2 - window.innerHeight / 2;
+    const maxY = window.innerHeight - 12 - size.height / 2 - window.innerHeight / 2;
+    /* Clamp only the rendered position. The saved position is untouched, so
+       returning to a larger viewport restores it (2026-12-08). */
+    css.setProperty("--window-x", `${Math.min(maxX, Math.max(minX, position.x))}px`);
+    css.setProperty("--window-y", `${Math.min(maxY, Math.max(minY, position.y))}px`);
+    syncWindowMode(size.width, size.height);
+    requestAnimationFrame(updateSizeReadout);
   }
   function safeConfig(raw) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -152,8 +164,9 @@
       scale:read("windowScale","scale"),width:read("windowWidth","width"),height:read("windowHeight","height"),
       rail:read("railWidth","rail"),sidebar:read("sidebarWidth","sidebar"),spacing:read("contentSpacing","spacing"),
       text:read("textScale","text"),heading:read("headingScale","heading"),
-      x:Number.isFinite(Number(raw.x))?Math.max(-2000,Math.min(2000,Number(raw.x))):0,
-      y:Number.isFinite(Number(raw.y))?Math.max(-2000,Math.min(2000,Number(raw.y))):0,
+      x:Number.isFinite(Number(raw.x))?Math.max(-1600,Math.min(1600,Number(raw.x))):0,
+      y:Number.isFinite(Number(raw.y))?Math.max(-1600,Math.min(1600,Number(raw.y))):0,
+      dock:["center","custom","left","right","top","bottom"].includes(raw.dock)?raw.dock:"custom",
       types:{...typeDefaults}
     };
     for (const key of typeKeys) {
@@ -174,7 +187,11 @@
        at full size so navigation never shrinks. Content inside is never
        transformed, so it always renders at its designed (readable) size. */
     css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width*c.scale/100}vw`);css.setProperty("--window-height",`${c.height*c.scale/100}px`); /* height is exact pixels, width is % of screen */
-    css.setProperty("--rail-width",`${c.rail}px`);css.setProperty("--sidebar-width",`${c.sidebar}px`);css.setProperty("--content-spacing",`${c.spacing}px`);
+    const size = effectiveWindowSize(c);
+    const sidebarEff = Math.max(170, Math.min(c.sidebar, Math.max(170, size.width - c.rail - 280)));
+    css.setProperty("--rail-width",`${c.rail}px`);css.setProperty("--sidebar-width",`${sidebarEff}px`);css.setProperty("--content-spacing",`${c.spacing}px`);
+    currentDock = c.dock;
+    if ($("windowDock")) $("windowDock").value = c.dock;
     css.setProperty("--text-scale",String(c.text/100));css.setProperty("--heading-scale",String(c.heading/100));
     position = {x:c.x, y:c.y};
     css.setProperty("--window-x",`${c.x}px`);css.setProperty("--window-y",`${c.y}px`);
@@ -185,13 +202,18 @@
       else css.setProperty(typeCssKey(key),String(c.types[key]/100));
     }
     const output = (id,v) => { if ($(id)) $(id).textContent = v; };
-    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${Math.round(c.width*c.scale/100)}vw`);output("heightOutput",`${Math.round(c.height*c.scale/100)}px`);
-    output("railOutput",`${c.rail}px`);output("sidebarOutput",`${c.sidebar}px`);output("spacingOutput",`${c.spacing}px`);
+    const mainApprox = size.width - c.rail - sidebarEff;
+    const spacingCap = window.innerWidth <= 760 ? 20 : mainApprox <= 400 ? 17 : mainApprox <= 600 ? 20 : mainApprox <= 820 ? 25 : 48;
+    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${Math.round(size.width)}px`);output("heightOutput",`${Math.round(size.height)}px`);
+    output("railOutput",`${c.rail}px`);output("sidebarOutput",`${Math.round(sidebarEff)}px`);output("spacingOutput",`${Math.min(c.spacing, spacingCap)}px`);
     output("textScaleOutput",`${c.text}%`);output("headingScaleOutput",`${c.heading}%`);
     for (const key of typeKeys) output(`type${key[0].toUpperCase()+key.slice(1)}Output`,`${key === "letterSpacing" ? (c.types[key] > 0 ? "+" : "")+c.types[key] : c.types[key]}%`);
     const body = $("typeSampleBody"), heading = $("typeSampleHeading");
     if (body) body.style.fontSize = `${10*c.text/100}px`;
-    if (heading) heading.style.fontSize = `${14*c.text*c.heading/10000}px`;
+    if (heading) {
+      heading.style.fontSize = `${14 * c.text / 100 * Math.min(c.heading / 100 * c.types.pageTitle / 100, 1.5)}px`;
+      heading.style.lineHeight = String(1.35 * c.types.lineHeight / 100);
+    }
     fitWindowBounds();
     if (!quiet) changed();
   }
@@ -298,15 +320,10 @@
     element.addEventListener("blur", end);
   }
   function setDock(value) {
-    if (value === "custom") return; /* neutral state after manual dragging */
-    const rect = root.getBoundingClientRect(), margin = 12;
-    let x=0,y=0;
-    if(value==="left") x=margin+rect.width/2-window.innerWidth/2;
-    if(value==="right") x=window.innerWidth/2-rect.width/2-margin;
-    if(value==="top") y=margin+rect.height/2-window.innerHeight/2;
-    if(value==="bottom") y=window.innerHeight/2-rect.height/2-margin;
-    position = {x, y};
-    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);fitWindowBounds();changed("Window position updated · saved in this browser");
+    if (value === "custom") { currentDock = "custom"; return; }
+    currentDock = value; /* fitWindowBounds derives the docked axis, other axis preserved */
+    fitWindowBounds();
+    changed("Window position updated · saved in this browser");
   }
   function setMoveMode(on) {
     moving=on;root.classList.toggle("move-enabled",on);
@@ -341,11 +358,17 @@
     element.addEventListener("input",()=>applyConfig(readConfig(),false));
   }
   $("moveMode").addEventListener("click",()=>setMoveMode(!moving));
-  $("centerWindow").addEventListener("click",()=>{snapshot();position={x:0,y:0};css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";fitWindowBounds();changed("Window centered · saved in this browser");});
+  $("centerWindow").addEventListener("click",()=>{snapshot();position={x:0,y:0};css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");currentDock="center";$("windowDock").value="center";fitWindowBounds();changed("Window centered · saved in this browser");});
   $("windowDock").addEventListener("change",event=>{snapshot();setDock(event.target.value);});
-  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:540,rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
-  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30});toast("Balanced layout applied — window is 60% wide × 648px tall");});
-  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:760,rail:76,sidebar:285,spacing:40});toast("Wide layout applied");});
+  function presetToast(name) {
+    requestAnimationFrame(() => {
+      const rect = root.getBoundingClientRect();
+      toast(`${name} layout applied — window ${Math.round(rect.width)} × ${Math.round(rect.height)}px`);
+    });
+  }
+  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:540,rail:54,sidebar:205,spacing:20});presetToast("Compact");});
+  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30});presetToast("Balanced");});
+  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:760,rail:76,sidebar:285,spacing:40});presetToast("Wide");});
 
   const header=root.querySelector(".main-header");
   header.addEventListener("pointerdown",event=>{
@@ -375,7 +398,7 @@
       x:parseFloat(getComputedStyle(root).getPropertyValue("--window-x"))||0,
       y:parseFloat(getComputedStyle(root).getPropertyValue("--window-y"))||0
     };
-    if($("windowDock"))$("windowDock").value="custom";
+    currentDock="custom";if($("windowDock"))$("windowDock").value="custom";
     changed("Window moved · saved in this browser");
   };
   header.addEventListener("pointerup",stopDrag);header.addEventListener("pointercancel",stopDrag);
@@ -431,7 +454,7 @@
     /* Restore the heading on the page it belonged to, not the current page. */
     const titlePage=last.pageId?root.querySelector(`.settings-page[data-page="${last.pageId}"]`):root.querySelector(".settings-page.active");
     const title=titlePage?.querySelector("h1");if(title&&last.title)title.textContent=last.title;
-    if(last.dock&&$("windowDock"))$("windowDock").value=last.dock;
+    if(last.dock){currentDock=last.dock;if($("windowDock"))$("windowDock").value=last.dock;}
     if(typeof last.moving==="boolean"&&last.moving!==moving)setMoveMode(last.moving);
     if(last.customText!==undefined)$("customTextCanvas").innerHTML=last.customText;
     if(last.customButtons!==undefined)$("customButtonCanvas").innerHTML=last.customButtons;
@@ -447,7 +470,7 @@
     $("customTextCanvas").innerHTML='<span class="canvas-empty">New text blocks will appear here.</span>';
     $("customButtonCanvas").innerHTML='<span class="canvas-empty">New buttons will appear here.</span>';
     applyConfig({...defaults,types:{...typeDefaults}});
-    setMoveMode(false);$("windowDock").value="center";toast("Design controls restored to defaults");
+    setMoveMode(false);currentDock="center";$("windowDock").value="center";toast("Design controls restored to defaults");
   });
   $("exportStudio").addEventListener("click",()=>{
     const config={version:"1.3",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent},headings:headingOverrides,customText:$("customTextCanvas").innerHTML,customButtons:$("customButtonCanvas").innerHTML};
@@ -494,6 +517,7 @@
     const readout = $("windowSizeReadout");
     if (!readout) return;
     const rect = root.getBoundingClientRect();
+    syncWindowMode(rect.width, rect.height);
     readout.innerHTML = `Window size: <b>${Math.round(rect.width)} × ${Math.round(rect.height)}px</b> · screen ${window.innerWidth} × ${window.innerHeight}px`;
   }
   window.addEventListener("resize", () => requestAnimationFrame(updateSizeReadout));

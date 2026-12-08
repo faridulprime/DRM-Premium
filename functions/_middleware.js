@@ -2,7 +2,7 @@
  * Global DRM page shell and shared UI preference assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/assets/css/pages/site-shell.css?v=site-shell-ui-prefs-11">';
+const SHELL_CSS = '<link rel="stylesheet" href="/assets/css/pages/site-shell.css?v=site-shell-ui-prefs-12">';
 const PREF_CSS = '<link rel="stylesheet" href="/assets/css/pages/ui-preferences.css?v=ui-controls-170-7">';
 const PREF_SCHEMA = '<script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-2"></script>';
 const SHELL_SCRIPT = '<script src="/assets/js/pages/site-shell.js?v=site-shell-ui-prefs-9" defer></script>';
@@ -14,7 +14,7 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-11");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-12");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-9");
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-2");
   html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-170-7");

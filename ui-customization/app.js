@@ -1,6 +1,7 @@
 /* UI Customization window app — renders the 170 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
-   Revision ui-dark-only-4 (2026-12-08): UI-error fixes (toast error state, visible
+   Revision ui-dark-only-5 (2026-12-08): layout fixes (header search when the
+   sidebar collapses, search hides empty shells) plus UI-error fixes (toast error state, visible
    load/save busy veil, modified-card state, clean breadcrumb, click-outside-to-close)
    plus the earlier logical-error fixes — close works even if the
    schema fails to load; a failed profile load can no longer overwrite the saved profile;
@@ -410,8 +411,30 @@
     });
     const appearancePanel = root.querySelector(".appearance-color-panel");
     if (appearancePanel) appearancePanel.hidden = !!query && !matchedAppearance;
+    /* No empty shells: overview cards, Studio cards, tokens and the type
+       sample follow the same filter as everything else. */
+    let matchedShell = false;
+    root.querySelectorAll(".overview-card").forEach(card => {
+      const hit = matches(normalizeSearch(card.textContent));
+      card.hidden = !!query && !hit;
+      if (query && hit) matchedShell = true;
+    });
+    root.querySelectorAll(".studio-card").forEach(card => {
+      const controls = card.querySelectorAll(".studio-control");
+      if (controls.length) card.hidden = !!query && ![...controls].some(control => !control.hidden);
+    });
+    root.querySelectorAll(".token").forEach(token => {
+      const hit = matches(normalizeSearch(token.textContent));
+      token.hidden = !!query && !hit;
+      if (query && hit) matchedShell = true;
+    });
+    root.querySelectorAll(".token-grid").forEach(grid => {
+      grid.hidden = !!query && !grid.querySelector(".token:not([hidden])");
+    });
+    const typeSample = root.querySelector(".type-sample");
+    if (typeSample) typeSample.hidden = !!query;
     const empty = document.getElementById("featureSearchEmpty");
-    empty.hidden = !query || matchedControls.length > 0 || matchedBase.length > 0;
+    empty.hidden = !query || matchedControls.length > 0 || matchedBase.length > 0 || matchedShell;
     const pageMatch = query ? navButtons.find(button => normalizeSearch(button.dataset.label || button.textContent).includes(query)) : null;
     navButtons.forEach(button => {
       const matchingControlsPage = button.dataset.section === "controls" && matchedCore;
@@ -442,6 +465,13 @@
     }
   });
 
+  const headerSearch = document.getElementById("settingsSearchHeader");
+  const sidebarSearch = document.getElementById("settingsSearch");
+  headerSearch?.addEventListener("input", () => {
+    sidebarSearch.value = headerSearch.value;
+    sidebarSearch.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  sidebarSearch?.addEventListener("input", () => { if (headerSearch) headerSearch.value = sidebarSearch.value; });
   document.getElementById("featureSearchClear")?.addEventListener("click", () => {
     const search = document.getElementById("settingsSearch");
     search.value = "";
