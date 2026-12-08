@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <!-- UI Customization window revision ui-dark-only-4 (2026-12-08): 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
-  <link rel="stylesheet" href="styles.css?v=ui-dark-only-4">
+  <!-- UI Customization window revision ui-dark-only-5 (2026-12-08): 20 UI-error fixes + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-5">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
@@ -27,31 +27,31 @@
     <aside class="settings-sidebar">
       <div class="workspace">
         <div class="workspace-mark">♥</div>
-        <div class="workspace-copy"><strong>DRM Premium</strong><small>drmpremium.bond <span>↗</span></small></div>
-        <span class="chevron" aria-hidden="true">⌄</span>
+        <div class="workspace-copy"><strong>DRM Premium</strong><small>drmpremium.bond</small></div>
       </div>
       <div class="sidebar-title">OWNER SETTINGS</div>
       <label class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="settingsSearch" type="search" placeholder="Search settings..." autocomplete="off"></label>
       <nav class="settings-nav" id="settingsNav">
         <div class="nav-group-label">GENERAL</div>
-        <button class="setting-link" data-section="overview"><span class="nav-icon">⌂</span>Overview</button>
-        <button class="setting-link" data-section="appearance"><span class="nav-icon">✧</span>Appearance</button>
-        <button class="setting-link" data-section="branding"><span class="nav-icon">◈</span>Brand & identity</button>
-        <button class="setting-link" data-section="navigation"><span class="nav-icon">☷</span>Navigation</button>
+        <button class="setting-link" data-section="overview" data-label="Overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="setting-link" data-section="appearance" data-label="Appearance"><span class="nav-icon">✧</span>Appearance</button>
+        <button class="setting-link" data-section="branding" data-label="Brand & identity"><span class="nav-icon">◈</span>Brand & identity</button>
+        <button class="setting-link" data-section="navigation" data-label="Navigation"><span class="nav-icon">☷</span>Navigation</button>
         <div class="nav-group-label">LIBRARY EXPERIENCE</div>
-        <button class="setting-link" data-section="library"><span class="nav-icon">▣</span>Movie library</button>
-        <button class="setting-link" data-section="cards"><span class="nav-icon">▤</span>Movie cards</button>
-        <button class="setting-link" data-section="player"><span class="nav-icon">▷</span>Player & media</button>
-        <button class="setting-link" data-section="typography"><span class="nav-icon">Aa</span>Typography</button>
+        <button class="setting-link" data-section="library" data-label="Movie library"><span class="nav-icon">▣</span>Movie library</button>
+        <button class="setting-link" data-section="cards" data-label="Movie cards"><span class="nav-icon">▤</span>Movie cards</button>
+        <button class="setting-link" data-section="player" data-label="Player & media"><span class="nav-icon">▷</span>Player & media</button>
+        <button class="setting-link" data-section="typography" data-label="Typography"><span class="nav-icon">Aa</span>Typography</button>
         <div class="nav-group-label">CUSTOMIZATION</div>
-        <button class="setting-link" data-section="studio"><span class="nav-icon">✣</span>Design Studio <span class="nav-badge">NEW</span></button>
-        <button class="setting-link" data-section="advanced"><span class="nav-icon">⚙</span>Advanced</button>
-        <button class="setting-link" data-section="controls"><span class="nav-icon">✦</span>120 site controls <span class="nav-badge">120</span></button>
+        <button class="setting-link" data-section="studio" data-label="Design Studio"><span class="nav-icon">✣</span>Design Studio <span class="nav-badge">NEW</span></button>
+        <button class="setting-link" data-section="advanced" data-label="Advanced"><span class="nav-icon">⚙</span>Advanced</button>
+        <button class="setting-link" data-section="controls" data-label="120 site controls"><span class="nav-icon">✦</span>120 site controls <span class="nav-badge">120</span></button>
       </nav>
 	      <div class="sidebar-bottom"><span class="status-dot"></span><span>Owner mode enabled</span><span class="version">v2.0 UI</span></div>
     </aside>
 
     <section class="main-panel">
+      <div class="busy-bar" aria-hidden="true"></div>
       <header class="main-header">
         <div class="breadcrumb"><span>Settings</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Appearance</strong></div>
         <div class="header-right"><span class="preview-status"><i></i> LIVE PREVIEW</span><span class="window-theme-indicator" aria-label="Customizer is locked to dark mode"><span aria-hidden="true">◐</span><span class="window-theme-label">Dark</span></span><button class="studio-shortcut" id="studioShortcut" title="Open Design Studio">✣ Studio</button><button class="close-button" id="closeSettings" aria-label="Close settings">×</button></div>
@@ -104,7 +104,7 @@
           <div class="page-heading"><div><div class="overline">CINEMATIC CONTROL ROOM · 120 WEBSITE OPTIONS</div><h1>Sitewide control library</h1><p>Every control is allowlisted, previewable, saveable, and applied to public pages. Reset a value to inherit the existing site design.</p></div><span class="page-chip">120 <b>LIVE</b></span></div>
           <div class="controls-intro"><span class="controls-orb" aria-hidden="true">✦</span><div><strong>One coherent visual system</strong><p>Layout geometry · readable typography · browsing surfaces · motion & accessibility. The 50 color states are in Appearance.</p></div><span class="controls-count"><b>120</b><small>live controls</small></span></div>
           <div id="featureControlGroups" class="feature-control-groups" aria-live="polite"></div>
-          <p id="featureSearchEmpty" class="feature-empty" hidden>No matching controls. Try another search term.</p>
+          <p id="featureSearchEmpty" class="feature-empty" hidden>No matching controls. Try another search term.<button type="button" id="featureSearchClear" class="feature-empty-clear">Clear search</button></p>
         </section>
 
         <section class="settings-page studio-page" data-page="studio">
@@ -119,6 +119,7 @@
                 <label class="studio-control"><span>Window height <output id="heightOutput">88vh</output></span><input id="windowHeight" type="range" min="40" max="100" value="88"></label>
                 <div class="studio-control position-control"><span>Window position</span><div class="studio-button-row"><button class="studio-btn" id="moveMode">↔ Move window</button><button class="studio-btn" id="centerWindow">Center</button><select id="windowDock" class="studio-select"><option value="center">Center</option><option value="custom">Custom</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div><small>When Move window is enabled, drag the top header to reposition.</small></div>
               </div>
+              <p class="studio-mobile-note">The window is full-screen on small screens, so size, position and layout controls are disabled here. They work again on a larger screen.</p>
             </article>
             <article class="studio-card">
               <div class="studio-card-head"><div><span class="studio-kicker">02 / LAYOUT</span><h2>Layout resizing</h2><p>Adjust column widths and interface spacing.</p></div><span class="studio-icon">▥</span></div>
@@ -153,11 +154,11 @@
       </div>
 
       <footer class="action-footer"><div class="footer-note"><span class="unsaved-dot"></span><span id="footerMessage">Changes preview live · Save to keep them</span></div><div class="footer-actions"><button class="button subtle" id="resetButton">Reset</button><button class="button cancel" id="cancelButton">Cancel</button><button class="button save" id="saveButton">Save changes</button></div></footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </section>
   </section>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-2"></script>
-  <script src="app.js?v=ui-dark-only-3"></script>
-  <script src="studio.js?v=ui-dark-only-4"></script>
+  <script src="app.js?v=ui-dark-only-4"></script>
+  <script src="studio.js?v=ui-dark-only-5"></script>
 </body>
 </html>

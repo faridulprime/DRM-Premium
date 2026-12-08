@@ -1,6 +1,8 @@
 /* UI Customization window app — renders the 170 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
-   Revision ui-dark-only-3 (2026-12-08): logical-error fixes — close works even if the
+   Revision ui-dark-only-4 (2026-12-08): UI-error fixes (toast error state, visible
+   load/save busy veil, modified-card state, clean breadcrumb, click-outside-to-close)
+   plus the earlier logical-error fixes — close works even if the
    schema fails to load; a failed profile load can no longer overwrite the saved profile;
    reopening resynchronises with the saved profile; the window freezes during Save;
    Cancel always reverts the preview; stale/invalid saved values fall back to defaults
@@ -37,6 +39,11 @@
     window.parent.postMessage({ type: "drm-ui-customization-close" }, window.location.origin);
   }
   closeButton?.addEventListener("click", requestClose);
+  /* Clicking the dimmed area outside the window closes it, like a backdrop. */
+  document.addEventListener("pointerdown", event => {
+    if (saving) return;
+    if (event.target instanceof Element && !event.target.closest(".settings-window")) requestClose();
+  });
   const schema = window.DRMUIPreferenceSchema;
   if (!schema || schema.controls.length !== 170) {
     if (toast) { toast.textContent = "Customizer controls could not load. Close and reopen to retry."; toast.classList.add("show"); }
@@ -53,8 +60,9 @@
   let activePage = "appearance";
   let toastTimer;
   let loadPromise;
-  function notify(message) {
+  function notify(message, kind) {
     toast.textContent = message;
+    toast.classList.toggle("error", kind === "error");
     toast.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
@@ -71,7 +79,7 @@
       if (selected) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
     });
     root.querySelectorAll(".rail-button[data-section]").forEach(button => button.classList.toggle("active", button.dataset.section === id));
-    breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.textContent.trim() || "Settings";
+    breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.dataset.label || "Settings";
     pageScroll.scrollTop = 0;
     const heading = page.querySelector("h1");
     if (options.focusHeading && heading) heading.focus({ preventScroll: true });
@@ -96,6 +104,7 @@
     });
   }
 
+  const featureRefs = new Map();
   function createFeatureControl(control) {
     const card = document.createElement("article");
     card.className = "feature-control-card";
@@ -174,6 +183,7 @@
     input.setAttribute("aria-labelledby", title.id);
     input.setAttribute("aria-describedby", help.id);
     card.append(heading, field);
+    featureRefs.set(control.key, { card, input, reset, control });
     return card;
   }
   function buildFeatureControls(hostId, groupIds) {
@@ -313,6 +323,16 @@
   function previewSitePreferences(preferences, type) {
     try { window.parent.postMessage({ type, preferences }, window.location.origin); } catch (_) {}
   }
+  function updateModifiedStates() {
+    for (const { card, input, reset, control } of featureRefs.values()) {
+      const value = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
+      const modified = control.type === "color"
+        ? String(value).toLowerCase() !== String(control.defaultValue).toLowerCase()
+        : !Object.is(value, control.defaultValue);
+      card.classList.toggle("is-modified", modified);
+      reset.disabled = !modified;
+    }
+  }
   function updatePreferenceDisplays() {
     root.querySelectorAll('input[type="color"][data-pref]').forEach(input => {
       const line = input.closest(".color-control");
@@ -332,6 +352,7 @@
     const favicon = root.querySelector("[data-favicon-preview]");
     if (favicon) { favicon.textContent = (prefs.siteName || "D").trim().charAt(0).toUpperCase(); favicon.style.backgroundColor = prefs.brandAccent; }
     updateFeatureOutputs();
+    updateModifiedStates();
   }
   function parseResponse(response) { return response.json().catch(() => ({})); }
 
@@ -370,6 +391,7 @@
     text: normalizeSearch(row.textContent)
   }));
   let preSearchPage = null;
+  let preSearchScroll = 0;
   document.getElementById("settingsSearch").addEventListener("input", event => {
     const query = normalizeSearch(event.target.value.trim());
     const tokens = query.split(/\s+/).filter(Boolean);
@@ -390,12 +412,12 @@
     if (appearancePanel) appearancePanel.hidden = !!query && !matchedAppearance;
     const empty = document.getElementById("featureSearchEmpty");
     empty.hidden = !query || matchedControls.length > 0 || matchedBase.length > 0;
-    const pageMatch = query ? navButtons.find(button => normalizeSearch(button.textContent).includes(query)) : null;
+    const pageMatch = query ? navButtons.find(button => normalizeSearch(button.dataset.label || button.textContent).includes(query)) : null;
     navButtons.forEach(button => {
       const matchingControlsPage = button.dataset.section === "controls" && matchedCore;
       const matchingAppearancePage = button.dataset.section === "appearance" && matchedAppearance;
       const matchingBasePage = matchedBase.some(item => item.page === button.dataset.section);
-      button.hidden = !!query && !normalizeSearch(button.textContent).includes(query) && !matchingControlsPage && !matchingAppearancePage && !matchingBasePage;
+      button.hidden = !!query && !normalizeSearch(button.dataset.label || button.textContent).includes(query) && !matchingControlsPage && !matchingAppearancePage && !matchingBasePage;
     });
     root.querySelectorAll(".nav-group-label").forEach(label => {
       let next = label.nextElementSibling, visible = false;
@@ -406,7 +428,7 @@
       label.hidden = !!query && !visible;
     });
     if (query) {
-      if (preSearchPage === null) preSearchPage = activePage;
+      if (preSearchPage === null) { preSearchPage = activePage; preSearchScroll = pageScroll.scrollTop; }
       if (pageMatch) showPage(pageMatch.dataset.section);
       else if (matchedCore) showPage("controls");
       else if (matchedAppearance) showPage("appearance");
@@ -414,13 +436,44 @@
       else showPage("controls");
     } else if (preSearchPage !== null) {
       showPage(preSearchPage);
+      const restoreScroll = preSearchScroll;
+      requestAnimationFrame(() => { pageScroll.scrollTop = restoreScroll; });
       preSearchPage = null;
     }
   });
 
+  document.getElementById("featureSearchClear")?.addEventListener("click", () => {
+    const search = document.getElementById("settingsSearch");
+    search.value = "";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    search.focus();
+  });
+  root.querySelectorAll(".overview-card").forEach(card => card.addEventListener("click", event => {
+    if (event.target.closest("button")) return;
+    card.querySelector("[data-jump]")?.click();
+  }));
+  root.addEventListener("click", event => {
+    const row = event.target instanceof Element ? event.target.closest(".setting-row, .form-line") : null;
+    if (!row) return;
+    const description = row.querySelector(".setting-description") || row.querySelector(":scope > div:first-child");
+    if (!description || !description.contains(event.target)) return;
+    const toggle = row.querySelector('.switch input[type="checkbox"]');
+    if (toggle && !toggle.disabled) {
+      toggle.checked = !toggle.checked;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
   const defaultConfig = captureConfig();
+  function setBusy(busy) {
+    root.classList.toggle("window-busy", busy);
+    pageScroll.inert = busy;
+    const sidebar = root.querySelector(".settings-sidebar");
+    const rail = root.querySelector(".icon-rail");
+    if (sidebar) sidebar.inert = busy;
+    if (rail) rail.inert = busy;
+  }
   async function loadSavedConfig() {
-    pageScroll.inert = true;
+    setBusy(true);
     saveButton.disabled = resetButton.disabled = cancelButton.disabled = closeButton.disabled = true;
     setFooter("Loading your saved control profile…");
     const controller = new AbortController();
@@ -441,9 +494,10 @@
       savedConfig = null; /* nothing loaded: Cancel/Close must not "restore" defaults over committed prefs */
       loadOk = false; /* and Save/Reset stay disabled so defaults cannot overwrite the real profile */
       setFooter(`Could not load saved profile · ${String(error.message || "Please retry").slice(0, 90)} · Close and reopen to retry`);
+      notify("Could not load your saved profile. Close and reopen to retry.", "error");
     } finally {
       clearTimeout(timeout);
-      pageScroll.inert = false;
+      setBusy(false);
       cancelButton.disabled = closeButton.disabled = false;
       saveButton.disabled = resetButton.disabled = !loadOk;
     }
@@ -467,7 +521,7 @@
     const label = saveButton.textContent;
     /* Freeze the whole window during the PUT: editing, cancelling, resetting
        or closing mid-save desynchronised iframe, parent and server. */
-    pageScroll.inert = true;
+    setBusy(true);
     saveButton.disabled = resetButton.disabled = cancelButton.disabled = closeButton.disabled = true;
     saveButton.setAttribute("aria-busy", "true");
     saveButton.textContent = "Saving…";
@@ -490,10 +544,10 @@
     } catch (error) {
       const message = String(error.message || "Please try again").slice(0, 140);
       setFooter(`Save failed · ${message}`);
-      notify(`Could not save settings: ${message}`);
+      notify(`Could not save settings: ${message}`, "error");
     } finally {
       saving = false;
-      pageScroll.inert = false;
+      setBusy(false);
       saveButton.textContent = label;
       saveButton.removeAttribute("aria-busy");
       cancelButton.disabled = closeButton.disabled = false;

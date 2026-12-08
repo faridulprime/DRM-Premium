@@ -1,5 +1,7 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-4 (2026-12-08): logical-error fixes — Studio layout honestly
+   Revision ui-dark-only-5 (2026-12-08): UI-error fixes (mobile-inert controls
+   disabled, typography re-capture on resize, glyph exclusion, error toasts)
+   plus the earlier logical-error fixes — Studio layout honestly
    autosaves in this browser (labels, custom items and heading renames now persist too);
    window position is no longer permanently clamped by load/resize; undo snapshots cover
    dragging and custom-item removal, restore the right page heading and dock state, and
@@ -42,10 +44,11 @@
     }
   }
 
-  function toast(message) {
+  function toast(message, kind) {
     const el = $("toast");
     if (!el) return;
     el.textContent = message;
+    el.classList.toggle("error", kind === "error");
     el.classList.add("show");
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("show"), 2300);
@@ -82,7 +85,7 @@
       }));
     } catch (_) {
       const now = Date.now();
-      if (now - storageWarnedAt > 10000) { storageWarnedAt = now; toast("Could not save the Studio layout in this browser"); }
+      if (now - storageWarnedAt > 10000) { storageWarnedAt = now; toast("Could not save the Studio layout in this browser", "error"); }
     }
   }
   function numberInRange(value, fallback, input) {
@@ -192,6 +195,7 @@
     if (!(element instanceof Element) || !root.contains(element) || element.closest("svg") || element.matches("input[type=range],input[type=checkbox],input[type=color]")) return;
     if (element.hasAttribute("data-studio-type")) return;
     if (element.closest(".type-live-sample")) return; /* samples follow their sliders directly */
+    if (element.matches(".nav-icon,.rail-logo,.rail-text,.feature-reset,.workspace-mark,.controls-orb,.studio-icon,.studio-callout-icon,.overview-card>span,.density-card em,.favicon-preview,.type-sample>span")) return; /* pure glyphs keep their designed size */
     const hasDirectText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
     const isFormText = element.matches("input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,select");
     if (!hasDirectText && !isFormText) return;
@@ -230,6 +234,29 @@
     }
   });
   typeObserver.observe(root,{subtree:true,childList:true,characterData:true});
+  /* Captured base sizes must follow responsive/clamp() sizing: re-capture the
+     H1s on any resize and everything when a breakpoint is crossed. */
+  let lastCaptureWidth = window.innerWidth;
+  let recaptureTimer = 0;
+  function recaptureTypography(full) {
+    const targets = full ? root.querySelectorAll("[data-studio-type]") : root.querySelectorAll("h1[data-studio-type]");
+    targets.forEach(element => {
+      element.removeAttribute("data-studio-type");
+      element.style.removeProperty("--studio-base-font-size");
+      element.style.removeProperty("--studio-base-line-height");
+      element.style.removeProperty("--studio-base-letter-spacing");
+    });
+    if (full) scanTypography();
+    else targets.forEach(element => captureTypography(element));
+  }
+  window.addEventListener("resize", () => {
+    clearTimeout(recaptureTimer);
+    recaptureTimer = setTimeout(() => {
+      const crossed = [760, 1120].some(bp => (lastCaptureWidth <= bp) !== (window.innerWidth <= bp));
+      lastCaptureWidth = window.innerWidth;
+      recaptureTypography(crossed);
+    }, 250);
+  });
 
   function makeSnapshot() {
     const activePageEl = root.querySelector(".settings-page.active");
@@ -450,11 +477,15 @@
       scanTypography();
       applyConfig(c); /* changed() inside persists layout + labels + custom items together */
       toast("UI configuration imported");
-    }catch(_){toast("Could not read that configuration file");}
+    }catch(_){toast("Could not read that configuration file", "error");}
     event.target.value="";
   });
 
   $("studioShortcut")?.addEventListener("click",()=>root.querySelector('.setting-link[data-section="studio"]')?.click());
+  window.addEventListener("message",event=>{
+    if(event.origin!==window.location.origin||event.source!==window.parent)return;
+    if(event.data?.type==="drm-ui-customization-opened"&&moving)setMoveMode(false);
+  });
   try {
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored&&typeof stored==="object"){
@@ -487,6 +518,19 @@
       scanTypography();
     } else applyConfig({...defaults,types:{...typeDefaults}},true);
   }catch(_){applyConfig({...defaults,types:{...typeDefaults}},true);}
+  /* On small screens the window is fixed full-screen, so size/position/layout
+     controls would be visually inert — disable them honestly. */
+  const mobileQuery = window.matchMedia("(max-width:760px)");
+  function syncMobileStudio() {
+    const off = mobileQuery.matches;
+    for (const id of ["windowScale","windowWidth","windowHeight","railWidth","sidebarWidth","moveMode","centerWindow","windowDock","layoutPresetCompact","layoutPresetBalanced","layoutPresetWide"]) {
+      const element = $(id);
+      if (element) element.disabled = off;
+    }
+    if (off && moving) setMoveMode(false);
+  }
+  mobileQuery.addEventListener?.("change", syncMobileStudio);
+  syncMobileStudio();
   $("textTarget").dispatchEvent(new Event("change"));
   $("buttonTarget").dispatchEvent(new Event("change"));
 })();
