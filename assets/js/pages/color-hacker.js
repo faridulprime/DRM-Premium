@@ -228,9 +228,11 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-16";
+      frame.src = "/ui-customization/?v=ui-dark-only-17";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("allow", "fullscreen");
       /* Loading veil + close button: a slow/failed iframe must never leave
          the owner staring at a blank dimmed page with no way out. */
       const veil = document.createElement("div");
