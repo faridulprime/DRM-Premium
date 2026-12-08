@@ -392,3 +392,12 @@ html,body{position:fixed;inset:0;overflow:hidden}
 .density-preview i{display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,rgba(255,122,61,.75),rgba(255,255,255,.22))}
 .hex-edit{width:11ch}
 .feature-control-card{min-height:0}
+
+/* Live-check fix 2 (2026-12-09, ui-dark-only-13): overflow:clip stops focus
+   from scrolling the window itself when a below-fold nav item is clicked. */
+.settings-window{overflow:clip}
+.main-panel{overflow:clip}
+.settings-sidebar{overflow:clip}
+.density-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.density-card{min-width:0;overflow:hidden}
+.footer-note>span:last-child{min-width:0}

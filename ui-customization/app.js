@@ -98,6 +98,7 @@
        below-fold nav item otherwise shifts the whole window. */
     document.documentElement.scrollTop = 0; document.documentElement.scrollLeft = 0;
     document.body.scrollTop = 0; document.body.scrollLeft = 0;
+    root.scrollTop = 0; root.scrollLeft = 0;
     const heading = page.querySelector("h1");
     if (options.focusHeading && heading) heading.focus({ preventScroll: true });
     requestAnimationFrame(() => { pageScroll.scrollTop = 0; });
