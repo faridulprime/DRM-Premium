@@ -950,7 +950,13 @@
   const fullscreenButton = document.getElementById("fullscreenToggle");
   function postFullscreen() {
     const on = root.classList.contains("maximized");
-    const height = on ? Math.ceil(Math.max(document.documentElement.scrollHeight, root.getBoundingClientRect().height)) : 0;
+    const height = on ? Math.ceil(Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight,
+      root.getBoundingClientRect().height,
+      root.offsetHeight,
+      (pageScroll?.scrollHeight || 0) + 220
+    )) + 60 : 0;
     window.parent?.postMessage({ type: "drm-ui-fullscreen", on, height }, window.location.origin);
   }
   function syncFullscreenIcon() {
@@ -966,6 +972,7 @@
     syncFullscreenIcon();
     requestAnimationFrame(postFullscreen);
     setTimeout(postFullscreen, 420);
+    setTimeout(postFullscreen, 1200);
     window.dispatchEvent(new Event("resize"));
   }
   fullscreenButton.addEventListener("click", () => setMaximized(!root.classList.contains("maximized")));
@@ -975,7 +982,10 @@
       setMaximized(false);
     }
   }, true);
-  new ResizeObserver(() => { if (root.classList.contains("maximized")) postFullscreen(); }).observe(document.documentElement);
+  const fullscreenObserver = new ResizeObserver(() => { if (root.classList.contains("maximized")) postFullscreen(); });
+  fullscreenObserver.observe(document.documentElement);
+  fullscreenObserver.observe(root);
+  if (pageScroll) fullscreenObserver.observe(pageScroll);
   if (localStorage.getItem("drm-ui-fullscreen") === "1") setMaximized(true);
   refreshModifiedChip();
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));

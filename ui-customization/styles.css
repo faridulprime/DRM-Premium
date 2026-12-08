@@ -493,3 +493,7 @@ html:has(.settings-window.maximized),html:has(.settings-window.maximized) body{p
 .settings-window.maximized .main-panel{height:auto;min-height:0}
 .settings-window.maximized .sidebar-nav{flex:none;overflow:visible}
 .settings-window.maximized .icon-rail{justify-content:flex-start}
+
+/* No scroll chaining to the website behind (2026-12-09, ui-dark-only-21) */
+html,body{overscroll-behavior:none}
+.page-scroll,.sidebar-nav,.icon-rail{overscroll-behavior:contain}

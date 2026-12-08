@@ -233,7 +233,7 @@
       const frame = document.createElement("iframe");
       uiCustomizationFrame = frame;
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-20";
+      frame.src = "/ui-customization/?v=ui-dark-only-21";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");
@@ -273,10 +273,20 @@
       uiCustomizationDialog.appendChild(frame);
       uiCustomizationDialog.appendChild(veil);
       document.body.appendChild(uiCustomizationDialog);
-      uiCustomizationDialog.addEventListener("close", () => { if(!uiFullscreenHost) window.DRMRestoreUIPreferences?.(); });
+      uiCustomizationDialog.addEventListener("close", () => {
+        if(!uiFullscreenHost){
+          document.documentElement.style.overflow = "";
+          document.body.style.overflow = "";
+          window.DRMRestoreUIPreferences?.();
+        }
+      });
     }
     const wasOpen = uiCustomizationDialog.open;
-    if(!wasOpen) uiCustomizationDialog.showModal();
+    if(!wasOpen && !uiFullscreenHost){
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      uiCustomizationDialog.showModal();
+    }
     /* The dialog/iframe are reused across opens, so tell the iframe to
        resynchronise with the saved profile on every open — otherwise
        discarded edits resurrect and other-tab saves stay stale (2026-12-08).
