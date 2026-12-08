@@ -228,13 +228,15 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-10";
+      frame.src = "/ui-customization/?v=ui-dark-only-11";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       /* Loading veil + close button: a slow/failed iframe must never leave
          the owner staring at a blank dimmed page with no way out. */
       const veil = document.createElement("div");
       veil.className = "drm-ui-customization-veil";
+      veil.setAttribute("role", "status");
+      veil.setAttribute("aria-live", "polite");
       veil.innerHTML = '<div class="drm-ui-customization-spinner" aria-hidden="true"></div><p>Loading UI Customization…</p>';
       const veilClose = document.createElement("button");
       veilClose.type = "button";
@@ -243,7 +245,12 @@
       veilClose.textContent = "×";
       veilClose.addEventListener("click", () => { if (uiCustomizationDialog.open) uiCustomizationDialog.close(); });
       veil.appendChild(veilClose);
+      const veilTimer = setTimeout(() => {
+        const note = veil.querySelector("p");
+        if (note) note.textContent = "Still loading… check your connection, or close and reopen.";
+      }, 10000);
       frame.addEventListener("load", () => {
+        clearTimeout(veilTimer);
         veil.remove();
         try {
           const child = frame.contentDocument;
@@ -531,8 +538,12 @@
     toastEl.classList.add("show");
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
+  let swBusy = false;
   function setBusy(busy){
+    swBusy = busy;
     if(!dialog) return;
+    const main = dialog.querySelector(".sw-main");
+    if(main) main.inert = busy;
     ["#swSaveBtn", "#swResetBtn", "#swCancelBtn", "#swSavePresetBtn", ".sw-close", "#swShowSavePresetBtn"].forEach(s => {
       const b = $(s, dialog);
       if(b) b.disabled = busy;
@@ -564,7 +575,7 @@
     else if(!dialog.open) dialog.showModal();
   }
   function requestClose(keep){
-    if(!dialog) return;
+    if(!dialog || swBusy) return;
     closeKeepsTheme = !!keep;
     if(!keep) revertPreview();
     if(window.DRMAnim) window.DRMAnim.dialogClose(dialog);
@@ -574,14 +585,18 @@
 
   /* ---------- Presets ---------- */
   async function loadPresets(){
-    let saved = [];
+    presets = [...BUILTIN_PRESETS];
+    renderPresets();
+    let saved = [], failed = false;
     try{
       const r = await fetch("/api/theme/presets", {credentials:"same-origin", cache:"no-store"});
       const d = await r.json().catch(() => ({}));
       if(r.ok && Array.isArray(d.presets)) saved = d.presets.filter(p => p.mode === "dark" && !BUILTIN_PRESET_IDS.has(p.id));
-    }catch(e){/* curated palettes stay available if the API is unavailable */}
+      else failed = true;
+    }catch(e){ failed = true; }
     presets = [...BUILTIN_PRESETS, ...saved];
     renderPresets();
+    if(failed) setStatus("Saved presets could not load — built-in palettes are available.");
   }
   /* Which saved preset (if any) matches the current theme? Compares the 4 primary
      tokens in the current mode — accent, gradient end, background, text. Used so the

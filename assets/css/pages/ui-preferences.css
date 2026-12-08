@@ -85,8 +85,8 @@ html[data-ui-pref-search-max-width] body :is(.global-search,.yt-search){width:mi
 html[data-ui-pref-search-radius] body :is(.global-search,.yt-search){border-radius:var(--drm-ui-search-radius)!important}
 html[data-ui-pref-header-shadow] body>header{box-shadow:0 12px 34px rgba(0,0,0,var(--drm-ui-header-shadow))!important}
 html[data-ui-pref-card-image-fit] body .video-card .card-media img{object-fit:var(--drm-ui-card-image-fit)!important}
-html[data-ui-pref-card-hover-lift] body .video-card:hover{transform:translateY(calc(var(--drm-ui-card-hover-lift) * var(--drm-ui-motion-intensity,1) * -1))!important}
-html[data-ui-pref-card-hover-scale] body .video-card:hover{scale:var(--drm-ui-card-hover-scale)!important}
+html:not([data-ui-hover="false"])[data-ui-pref-card-hover-lift] body .video-card:hover{transform:translateY(calc(var(--drm-ui-card-hover-lift) * var(--drm-ui-motion-intensity,1) * -1))!important}
+html:not([data-ui-hover="false"])[data-ui-pref-card-hover-scale] body .video-card:hover{scale:var(--drm-ui-card-hover-scale)!important}
 html[data-ui-pref-card-shadow-strength] body .video-card{box-shadow:0 12px 28px rgba(0,0,0,var(--drm-ui-card-shadow-strength))!important}
 html[data-ui-pref-card-overlay-strength] body .video-card .card-media{position:relative}
 html[data-ui-pref-card-overlay-strength] body .video-card .card-media::after{content:"";position:absolute;inset:45% 0 0;pointer-events:none;background:linear-gradient(0deg,rgba(0,0,0,var(--drm-ui-card-overlay-strength)),transparent 92%)!important}
@@ -94,15 +94,15 @@ html[data-ui-pref-card-title-lines] body .card-copy h4{display:-webkit-box;-webk
 html[data-ui-pref-card-metadata-layout="stacked"] body .card-copy{display:flex!important;flex-direction:column;align-items:flex-start}
 html[data-ui-pref-card-metadata-layout="inline"] body .card-copy{display:flex!important;flex-flow:row wrap;align-items:baseline;gap:4px 10px}
 html[data-ui-pref-card-metadata-layout="compact"] body .card-copy{display:grid!important;grid-template-columns:1fr auto;gap:2px 8px}
-html[data-ui-pref-badge-corner="top-left"] body .video-card .card-tag{top:8px!important;left:8px!important;right:auto!important;bottom:auto!important}
-html[data-ui-pref-badge-corner="top-right"] body .video-card .card-tag{top:8px!important;right:8px!important;left:auto!important;bottom:auto!important}
-html[data-ui-pref-badge-corner="bottom-left"] body .video-card .card-tag{bottom:8px!important;left:8px!important;top:auto!important;right:auto!important}
-html[data-ui-pref-badge-corner="bottom-right"] body .video-card .card-tag{bottom:8px!important;right:8px!important;top:auto!important;left:auto!important}
+html[data-ui-pref-badge-corner="top-left"] body .video-card .tag-quality{top:8px!important;left:8px!important;right:auto!important;bottom:auto!important}
+html[data-ui-pref-badge-corner="top-right"] body .video-card .tag-quality{top:8px!important;right:8px!important;left:auto!important;bottom:auto!important}
+html[data-ui-pref-badge-corner="bottom-left"] body .video-card .tag-quality{bottom:8px!important;left:8px!important;top:auto!important;right:auto!important}
+html[data-ui-pref-badge-corner="bottom-right"] body .video-card .tag-quality{bottom:8px!important;right:8px!important;top:auto!important;left:auto!important}
 html[data-ui-pref-badge-size] body :is(.card-tag,.badge-rating,.quality-badge,.rating-badge){font-size:var(--drm-ui-badge-size)!important}
 html[data-ui-pref-card-border-style="none"] body .video-card{border-color:transparent!important}
-html[data-ui-pref-card-border-style="subtle"] body .video-card{border:1px solid var(--drm-ui-subtle-border,#343741)!important}
-html[data-ui-pref-card-border-style="accent"] body .video-card{border:1px solid var(--drm-ui-accent,#ff1717)!important}
-html[data-ui-pref-card-border-style="glow"] body .video-card{border:1px solid var(--drm-ui-accent,#ff1717)!important;box-shadow:0 0 18px color-mix(in srgb,var(--drm-ui-accent,#ff1717) 35%,transparent)!important}
+html[data-ui-pref-card-border-style="subtle"] body .video-card{border:var(--drm-ui-card-border-width,1px) solid var(--drm-ui-subtle-border,#343741)!important}
+html[data-ui-pref-card-border-style="accent"] body .video-card{border:var(--drm-ui-card-border-width,1px) solid var(--drm-ui-accent,#ff1717)!important}
+html[data-ui-pref-card-border-style="glow"] body .video-card{border:var(--drm-ui-card-border-width,1px) solid var(--drm-ui-accent,#ff1717)!important;box-shadow:0 0 18px color-mix(in srgb,var(--drm-ui-accent,#ff1717) 35%,transparent),0 12px 28px rgba(0,0,0,var(--drm-ui-card-shadow-strength,.28))!important}
 html[data-ui-pref-show-card-focus-ring="false"] body .video-card:focus-visible{outline:none!important;box-shadow:none!important}
 /* 05 · PLAYER, MOTION & ACCESSIBILITY */
 html[data-ui-pref-show-section-dividers="false"] body .video-row{border-bottom:0!important}
@@ -118,7 +118,7 @@ html[data-ui-pref-focus-ring-width] body :focus-visible{outline-width:var(--drm-
 html[data-ui-pref-focus-ring-offset] body :focus-visible{outline-offset:var(--drm-ui-focus-ring-offset)!important}
 html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *,html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *::before,html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scrollbar-behavior:auto!important}
 html[data-ui-pref-high-contrast-controls="true"] body :is(button,a,input,select,textarea,[role="button"],[tabindex]):not([tabindex="-1"]){outline-color:currentColor;border-color:currentColor!important}
-html[data-ui-pref-tap-target-size] body :is(button,a,.category-chip,.side-link,.dap-play,.dap-repeat,.dap-playlist,.dap-mute){min-height:var(--drm-ui-tap-target-size)!important}
+html[data-ui-pref-tap-target-size] body :is(button:not(.category-chip),a:not(.side-link):not(.category-chip),.dap-play,.dap-repeat,.dap-playlist,.dap-mute){min-height:max(var(--drm-ui-tap-target-size),var(--drm-ui-button-height,0px))!important}
 html[data-ui-pref-site-scrollbar="thin"]{scrollbar-width:thin}
 html[data-ui-pref-site-scrollbar="thin"] body *{scrollbar-width:thin}
 html[data-ui-pref-site-scrollbar="hidden"]{scrollbar-width:none}

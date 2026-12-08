@@ -1,5 +1,5 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-10 (2026-12-09): size-audit fixes; every slider value directly
+   Revision ui-dark-only-11 (2026-12-09): modern UI/layout update + 50 layout/UI fixes; every slider value directly
    typeable; layout fixes (synchronous position
    clamp, persisted/recomputed dock, honest effective outputs, narrow/short
    window modes); window is 60% wide x exactly 648px
@@ -75,7 +75,7 @@
      and labels/custom items/heading renames persist with it (2026-12-08). */
   function changed(message = "Studio layout saved in this browser") {
     const footer = $("footerMessage");
-    if (footer) footer.textContent = message;
+    if (footer && !window.__drmSiteDirty) footer.textContent = message;
     try {
       localStorage.setItem(storageKey, JSON.stringify({
         ...readConfig(), layoutVersion: 7,
@@ -319,6 +319,8 @@
       && last.customButtons === snap.customButtons) return; /* no-op snapshot */
     history.push(snap);
     if (history.length > 30) history.shift();
+    const undoButton = $("undoStudio");
+    if (undoButton) { undoButton.disabled = false; undoButton.textContent = `↶ Undo last edit (${history.length})`; }
   }
   function snapshot() { pushSnapshot(makeSnapshot()); }
   /* One undo snapshot per slider edit session, captured before the first
@@ -344,8 +346,20 @@
   function setMoveMode(on) {
     moving=on;root.classList.toggle("move-enabled",on);
     $("moveMode").classList.toggle("studio-primary",on);$("moveMode").textContent=on?"✓ Move mode on":"↔ Move window";
+    $("moveMode").setAttribute("aria-pressed", String(on));
+    let chip=$("moveChip");
+    if(!chip){
+      chip=document.createElement("button");chip.id="moveChip";chip.className="move-chip";chip.hidden=true;
+      chip.textContent="↔ Moving · drag top bar · click to stop";
+      chip.addEventListener("click",()=>setMoveMode(false));
+      root.querySelector(".header-right")?.prepend(chip);
+    }
+    chip.hidden=!on;
     toast(on?"Move mode enabled — drag the top bar":"Move mode disabled");
   }
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&moving&&!event.target.closest("input,select,textarea"))setMoveMode(false);
+  });
   /* Direct typing for every Studio/Typography slider. The number box edits
      the slider's own value in its own unit; the slider stays the source of
      truth, so preview, autosave and undo behave exactly as dragging. One
@@ -369,7 +383,12 @@
     }
     return true;
   }
+  function paintSliderFill(slider) {
+    if (!slider) return;
+    slider.style.setProperty("--fill", `${((Number(slider.value) - Number(slider.min)) / Math.max(1, Number(slider.max) - Number(slider.min))) * 100}%`);
+  }
   function syncValueInputs(c) {
+    root.querySelectorAll('input[type="range"]').forEach(paintSliderFill);
     const values = {
       windowScale: c.scale, windowWidth: c.width, windowHeight: c.height,
       railWidth: c.rail, sidebarWidth: c.sidebar, contentSpacing: c.spacing,
@@ -396,7 +415,8 @@
     input.max = slider.max;
     input.step = slider.step || "1";
     input.value = slider.value;
-    input.setAttribute("aria-label", `${slider.id} value`);
+    const labelText = slider.closest(".studio-control")?.querySelector("span")?.firstChild?.textContent?.trim() || slider.id;
+    input.setAttribute("aria-label", `${labelText} value`);
     input.inputMode = "decimal";
     input.title = `Type a value · step ${slider.step || 1} ${unit} · range ${slider.min}–${slider.max}`;
     const unitEl = document.createElement("span");
@@ -463,7 +483,7 @@
 
   const header=root.querySelector(".main-header");
   header.addEventListener("pointerdown",event=>{
-    if(!moving||event.target.closest("button"))return;
+    if(!moving||event.target.closest("button,input,label,a,select"))return;
     event.preventDefault();
     const x=parseFloat(getComputedStyle(root).getPropertyValue("--window-x"))||0;
     const y=parseFloat(getComputedStyle(root).getPropertyValue("--window-y"))||0;
@@ -519,7 +539,8 @@
     const canvas=$(canvasId);canvas.querySelector(".canvas-empty")?.remove();
     const item=document.createElement(kind==="text"?"span":"button");
     item.className=kind==="text"?"custom-text-item":"custom-component-button";item.textContent=text;
-    const remove=document.createElement("button");remove.className="custom-item-remove";remove.type="button";remove.textContent="×";remove.title="Remove this item";remove.setAttribute("aria-label","Remove item");
+    if(kind==="button"){item.type="button";item.title="Preview only — this button does not run anything";item.addEventListener("click",()=>toast("Preview only — custom buttons do not run actions"));}
+    const remove=document.createElement("button");remove.className="custom-item-remove";remove.type="button";remove.textContent="×";remove.title=`Remove "${text}"`;remove.setAttribute("aria-label",`Remove "${text}"`);
     const wrap=document.createElement("span");wrap.className="custom-item-wrap";wrap.append(item,remove);canvas.append(wrap);scanTypography(wrap);
     changed(kind==="text"?"New text block created · saved in this browser":"New button created · saved in this browser");
   }
@@ -530,6 +551,8 @@
     wrap?.remove();
     if(canvas&&!canvas.children.length){const empty=document.createElement("span");empty.className="canvas-empty";empty.textContent=kind==="text"?"New text blocks will appear here.":"New buttons will appear here.";canvas.append(empty);}
     changed("Custom item removed · saved in this browser");
+    toast("Custom item removed · Undo can restore it");
+    canvas?.closest(".studio-card")?.querySelector("input,button")?.focus();
   });
   $("createText").addEventListener("click",()=>{const value=$("textValue").value.trim();if(!value){toast("Type the text you want to create");return;}snapshot();addCustomItem("customTextCanvas",value,"text");toast("New text block added");});
   $("buttonTarget").addEventListener("change",event=>{$("buttonValue").value=$(event.target.value).textContent.trim();});
@@ -538,6 +561,8 @@
 
   $("undoStudio").addEventListener("click",()=>{
     const last=history.pop();if(!last){toast("Nothing to undo yet");return;}
+    const undoButton=$("undoStudio");
+    if(undoButton){undoButton.disabled=!history.length;undoButton.textContent=history.length?`↶ Undo last edit (${history.length})`:"↶ Undo last edit";}
     applyConfig(last.config,true);
     const labels=last.labels||{};if(labels.workspace)root.querySelector(".workspace-copy strong").textContent=labels.workspace;
     if(labels.save)$("saveButton").textContent=labels.save;if(labels.reset)$("resetButton").textContent=labels.reset;if(labels.cancel)$("cancelButton").textContent=labels.cancel;if(labels.footer)$("footerMessage").textContent=labels.footer;
@@ -565,9 +590,9 @@
     toast("Design controls restored to defaults");
   });
   $("exportStudio").addEventListener("click",()=>{
-    const config={version:"1.3",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent},headings:headingOverrides,customText:$("customTextCanvas").innerHTML,customButtons:$("customButtonCanvas").innerHTML};
+    const config={version:"2.0",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent},headings:headingOverrides,customText:$("customTextCanvas").innerHTML,customButtons:$("customButtonCanvas").innerHTML};
     const blob=new Blob([JSON.stringify(config,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-    a.href=url;a.download="drm-premium-ui-config-v1.3.json";a.click();URL.revokeObjectURL(url);toast("UI configuration exported");
+    a.href=url;a.download="drm-premium-ui-config-v2.0.json";a.click();URL.revokeObjectURL(url);toast("UI configuration exported");
   });
   $("importStudio").addEventListener("change",async event=>{
     const file=event.target.files?.[0];if(!file)return;
@@ -595,7 +620,8 @@
       if(typeof data.customButtons==="string")$("customButtonCanvas").innerHTML=safeCanvasHTML(data.customButtons);
       scanTypography();
       applyConfig(c); /* changed() inside persists layout + labels + custom items together */
-      toast("UI configuration imported");
+      const sections = ["labels","headings","customText","customButtons"].filter(key => data[key] !== undefined);
+      toast(sections.length ? `Imported layout + ${sections.join(", ")}` : "Imported layout only · labels and custom items kept");
     }catch(_){toast("Could not read that configuration file", "error");}
     event.target.value="";
   });

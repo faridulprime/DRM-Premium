@@ -2251,3 +2251,9 @@ html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-p
 /* The core canvas remains solid where a floating sidebar overlaps page content. */
 
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#0D0D0D!important;background-color:#0D0D0D!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Modern update (2026-12-09): old Settings dialog polish */
+.color-hacker-dialog .sw-content{overflow-y:auto;scrollbar-width:thin}
+.color-hacker-dialog .sw-nav-sub{color:#9a9a94}
+.drm-ui-customization-veil-close:focus-visible{outline:2px solid #ffb199;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.drm-ui-customization-spinner{animation:none}}

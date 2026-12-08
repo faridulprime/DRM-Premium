@@ -1,6 +1,6 @@
 /* UI Customization window app — renders the 170 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
-   Revision ui-dark-only-7 (2026-12-09): size-audit fixes; every slider value and colour hex
+   Revision ui-dark-only-8 (2026-12-09): modern UI/layout update + 50 layout/UI fixes; every slider value and colour hex
    directly typeable; layout fixes (header search when the
    sidebar collapses, search hides empty shells) plus UI-error fixes (toast error state, visible
    load/save busy veil, modified-card state, clean breadcrumb, click-outside-to-close)
@@ -27,11 +27,15 @@
   let savedConfig = null;
   let loadOk = false;
   let saving = false;
+  let busy = false;
+  let closed = false;
   /* Close must work even if the schema script failed to load, so it is bound
      before the schema check below. applyConfig/previewSitePreferences are
      function declarations further down (hoisted); they only run when a saved
      profile exists, which implies the schema loaded fine. */
   function requestClose() {
+    if (saving || busy) return;
+    closed = true;
     if (savedConfig) {
       applyConfig(savedConfig);
       previewSitePreferences(savedConfig.site, "drm-ui-customization-revert");
@@ -43,13 +47,15 @@
   closeButton?.addEventListener("click", requestClose);
   /* Clicking the dimmed area outside the window closes it, like a backdrop. */
   document.addEventListener("pointerdown", event => {
-    if (saving) return;
+    if (saving || busy) return;
     if (event.target instanceof Element && !event.target.closest(".settings-window")) requestClose();
   });
   const schema = window.DRMUIPreferenceSchema;
   if (!schema || schema.controls.length !== 170) {
-    if (toast) { toast.textContent = "Customizer controls could not load. Close and reopen to retry."; toast.classList.add("show"); }
+    if (toast) { toast.textContent = "Customizer controls could not load. Close and reopen to retry."; toast.classList.add("show", "error"); }
     if (pageScroll) pageScroll.inert = true;
+    root.querySelectorAll(".settings-sidebar,.icon-rail,.main-header,.action-footer").forEach(el => { el.inert = true; });
+    if (footerMessage) footerMessage.textContent = "Controls failed to load · Close and reopen to retry";
     [saveButton, resetButton, cancelButton].forEach(button => { if (button) button.disabled = true; });
     return;
   }
@@ -59,15 +65,16 @@
   const pages = [...root.querySelectorAll(".settings-page")];
   const breadcrumb = document.getElementById("breadcrumbCurrent");
   const settingsEndpoint = "/api/admin/ui-customization";
-  let activePage = "appearance";
+  let activePage = "overview";
   let toastTimer;
   let loadPromise;
   function notify(message, kind) {
     toast.textContent = message;
     toast.classList.toggle("error", kind === "error");
     toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    clearTimeout(toastTimer); clearTimeout(window.__drmToastTimer);
+    toast.setAttribute("role", kind === "error" ? "alert" : "status");
+    toastTimer = window.__drmToastTimer = setTimeout(() => toast.classList.remove("show"), kind === "error" ? 5200 : 2600);
   }
   function normalizeSearch(text) { return String(text || "").toLowerCase().replace(/colour/g, "color"); }
   function showPage(id, options = {}) {
@@ -80,7 +87,11 @@
       button.classList.toggle("active", selected);
       if (selected) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
     });
-    root.querySelectorAll(".rail-button[data-section]").forEach(button => button.classList.toggle("active", button.dataset.section === id));
+    root.querySelectorAll(".rail-button[data-section]").forEach(button => {
+      const selected = button.dataset.section === id;
+      button.classList.toggle("active", selected);
+      if (selected) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+    });
     breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.dataset.label || "Settings";
     pageScroll.scrollTop = 0;
     const heading = page.querySelector("h1");
@@ -231,7 +242,7 @@
       grid.className = "feature-control-grid";
       for (const control of schema.controls.filter(item => item.groupId === group.id)) {
         const card = createFeatureControl(control);
-        card.dataset.searchText = normalizeSearch(`${control.label} ${control.description} ${control.groupId} ${group.title}`);
+        card.dataset.searchText = normalizeSearch(`${control.label} ${control.description} ${control.groupId} ${group.title} ${control.unit || ""} ${(control.options || []).map(option => option[1]).join(" ")} ${control.key.replace(/([A-Z])/g, " $1")}`);
         grid.append(card);
       }
       section.append(head, grid);
@@ -278,6 +289,7 @@
       const output = root.querySelector(`[data-feature-output="${control.key}"]`);
       if (!input || !output) continue;
       const value = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
+      if (input.type === "range") input.style.setProperty("--fill", `${((Number(input.value) - Number(input.min)) / Math.max(1, Number(input.max) - Number(input.min))) * 100}%`);
       if (document.activeElement === output) continue;
       output.value = control.type === "color" ? String(value).toUpperCase() : String(value);
     }
@@ -334,6 +346,7 @@
   function markChanged(message = "Live preview updated · Save to keep it") {
     const site = captureConfig().site;
     const dirty = !savedConfig || Object.keys(schema.defaults).some(key => !Object.is(site[key], savedConfig.site?.[key]));
+    window.__drmSiteDirty = dirty;
     setFooter(dirty ? message : "No unsaved changes");
     const dot = root.querySelector(".unsaved-dot");
     if (dot) dot.style.opacity = dirty ? "1" : "0.25";
@@ -351,6 +364,22 @@
       card.classList.toggle("is-modified", modified);
       reset.disabled = !modified;
     }
+    /* Base rows get the same modified marker as feature cards. */
+    root.querySelectorAll("[data-pref]").forEach(element => {
+      if (element.closest(".feature-control-card")) return;
+      const key = element.dataset.pref;
+      if (!(key in schema.defaults)) return;
+      let value;
+      if (element.classList.contains("choice-pills")) value = element.querySelector("button.chosen")?.dataset.value;
+      else if (element.type === "checkbox") value = element.checked;
+      else value = element.value;
+      const modified = typeof schema.defaults[key] === "string" && schema.defaults[key].startsWith("#")
+        ? String(value).toLowerCase() !== schema.defaults[key].toLowerCase()
+        : !Object.is(value, schema.defaults[key]);
+      element.closest(".setting-row,.form-line")?.classList.toggle("is-modified", modified);
+    });
+    const densityRow = root.querySelector(".density-options")?.closest(".setting-row");
+    if (densityRow) densityRow.classList.toggle("is-modified", root.querySelector(".density-card.selected")?.dataset.density !== schema.defaults.density);
   }
   function updatePreferenceDisplays() {
     root.querySelectorAll('input[type="color"][data-pref]').forEach(input => {
@@ -364,10 +393,20 @@
     root.querySelectorAll("[data-token-swatch]").forEach(node => {
       const key = node.dataset.tokenSwatch;
       const colors = { surface: prefs.raisedSurface || "#20232b", border: prefs.subtleBorder || "#343741", accent: prefs.accentColor, gradient: prefs.brandAccent, text: prefs.secondaryText || "#a5a7b0", warning: "#e7b44c" }; /* warning has no palette control; it stays fixed */
-      node.style.backgroundColor = colors[key] || "transparent";
+      if (key === "gradient") node.style.backgroundImage = `linear-gradient(135deg, ${prefs.accentColor}, ${prefs.brandAccent})`;
+      else node.style.backgroundColor = colors[key] || "transparent";
       const value = root.querySelector(`[data-token-value="${key}"]`);
-      if (value) value.textContent = (colors[key] || "").toUpperCase();
+      if (value) value.textContent = key === "gradient" ? `${prefs.accentColor} → ${prefs.brandAccent}`.toUpperCase() : (colors[key] || "").toUpperCase();
     });
+    const typeSample = root.querySelector(".type-sample");
+    if (typeSample) {
+      const families = { inter: "Inter, sans-serif", system: "system-ui, sans-serif", roboto: "Roboto, sans-serif", manrope: "Manrope, sans-serif" };
+      const scale = { small: 0.9, default: 1, large: 1.125 }[prefs.textScale] || 1;
+      const weight = { semibold: 650, medium: 500, bold: 800 }[prefs.headingWeight] || 650;
+      const strong = typeSample.querySelector("strong"), para = typeSample.querySelector("p");
+      if (strong) { strong.style.fontFamily = families[prefs.fontFamily] || ""; strong.style.fontSize = `${20 * scale}px`; strong.style.fontWeight = String(weight); }
+      if (para) { para.style.fontFamily = families[prefs.fontFamily] || ""; para.style.fontSize = `${13 * scale}px`; }
+    }
     const favicon = root.querySelector("[data-favicon-preview]");
     if (favicon) { favicon.textContent = (prefs.siteName || "D").trim().charAt(0).toUpperCase(); favicon.style.backgroundColor = prefs.brandAccent; }
     updateFeatureOutputs();
@@ -380,9 +419,10 @@
   root.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.jump, { focusHeading: true })));
   root.querySelectorAll('.rail-button[data-section]').forEach(button => button.addEventListener("click", () => showPage(button.dataset.section, { focusHeading: true })));
   root.querySelectorAll(".density-card").forEach(card => card.addEventListener("click", () => {
+    if (card.classList.contains("selected")) return;
     selectOne(".density-card", "data-density", card.dataset.density);
     markChanged();
-    notify(`${card.dataset.density[0].toUpperCase() + card.dataset.density.slice(1)} layout selected`);
+    notify(`${card.dataset.density[0].toUpperCase() + card.dataset.density.slice(1)} density selected`);
   }));
   root.querySelectorAll(".choice-pills").forEach(group => group.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
     group.querySelectorAll("button").forEach(item => { item.classList.toggle("chosen", item === button); item.setAttribute("aria-pressed", String(item === button)); });
@@ -399,9 +439,26 @@
         if (m) { const n = parseInt(m[1], 16), lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
           if (lum > 90) { input.value = "#0D0D0D"; notify("Website canvas stays dark on this site", "error"); } }
       }
+      if (input.dataset.pref === "titleLineClamp" || input.dataset.pref === "cardTitleLines") {
+        const other = root.querySelector(`[data-pref="${input.dataset.pref === "titleLineClamp" ? "cardTitleLines" : "titleLineClamp"}"]`);
+        if (other && other.value !== input.value) other.value = input.value;
+      }
+      if (input.dataset.pref === "cardRadius") {
+        const shape = { "0": "square", "12": "rounded", "24": "pill" }[input.value];
+        root.querySelectorAll('[data-pref="posterShape"] button').forEach(button => {
+          const selected = button.dataset.value === shape;
+          button.classList.toggle("chosen", selected);
+          button.setAttribute("aria-pressed", String(selected));
+        });
+      }
       updatePreferenceDisplays(); markChanged();
     });
   });
+  root.querySelectorAll('[data-pref="posterShape"] button').forEach(button => button.addEventListener("click", () => {
+    const radius = root.querySelector('[data-pref="cardRadius"]');
+    const target = { square: "0", rounded: "12", pill: "24" }[button.dataset.value];
+    if (radius && target && radius.value !== target) { radius.value = target; radius.dispatchEvent(new Event("input", { bubbles: true })); }
+  }));
   root.querySelectorAll("[data-reset-pref]").forEach(button => button.addEventListener("click", () => {
     const control = schema.controls.find(item => item.key === button.dataset.resetPref);
     const input = root.querySelector(`[data-pref="${button.dataset.resetPref}"]`);
@@ -410,6 +467,7 @@
     else input.value = String(control.defaultValue);
     updatePreferenceDisplays();
     markChanged(`${control.label} reset to inherited site design`);
+    input.focus();
   }));
 
   /* Base (non-schema) control rows are searchable too, not just the 170 cards. */
@@ -425,10 +483,12 @@
     const tokens = query.split(/\s+/).filter(Boolean);
     const matches = text => !tokens.length || tokens.every(token => text.includes(token));
     const allCards = [...root.querySelectorAll(".feature-control-card")];
-    const matchedControls = allCards.filter(card => matches(card.dataset.searchText));
+    const matchedControls = query === "modified"
+      ? allCards.filter(card => card.classList.contains("is-modified"))
+      : allCards.filter(card => matches(card.dataset.searchText));
     const matchedAppearance = matchedControls.some(card => card.closest("[data-feature-group='appearanceColors']"));
     const matchedCore = matchedControls.some(card => !card.closest("[data-feature-group='appearanceColors']"));
-    allCards.forEach(card => { card.hidden = !!query && !matches(card.dataset.searchText); });
+    allCards.forEach(card => { card.hidden = !!query && !matchedControls.includes(card); });
     root.querySelectorAll(".feature-group").forEach(group => { group.hidden = !!query && !group.querySelector(".feature-control-card:not([hidden])"); });
     const matchedBase = baseRows.filter(item => matches(item.text));
     baseRows.forEach(item => { item.row.hidden = !!query && !matches(item.text); });
@@ -477,6 +537,25 @@
       }
       label.hidden = !!query && !visible;
     });
+    navButtons.forEach(button => {
+      const badge = button.querySelector(".nav-badge");
+      if (!badge) return;
+      if (badge.dataset.original === undefined) badge.dataset.original = badge.textContent;
+      if (!query) { badge.textContent = badge.dataset.original; return; }
+      const count = button.dataset.section === "controls" ? matchedControls.filter(card => !card.closest("[data-feature-group='appearanceColors']")).length
+        : button.dataset.section === "appearance" ? matchedControls.filter(card => card.closest("[data-feature-group='appearanceColors']")).length
+        : matchedBase.filter(item => item.page === button.dataset.section).length;
+      badge.textContent = count ? String(count) : badge.dataset.original;
+    });
+    let chip = document.getElementById("searchCount");
+    if (!chip) {
+      chip = document.createElement("span");
+      chip.id = "searchCount"; chip.className = "search-count"; chip.hidden = true;
+      root.querySelector(".header-right")?.prepend(chip);
+    }
+    const totalMatches = matchedControls.length + matchedBase.length;
+    chip.hidden = !query;
+    chip.textContent = query ? `${totalMatches} match${totalMatches === 1 ? "" : "es"}` : "";
     if (query) {
       if (preSearchPage === null) { preSearchPage = activePage; preSearchScroll = pageScroll.scrollTop; }
       if (pageMatch) showPage(pageMatch.dataset.section);
@@ -548,12 +627,22 @@
       if (color) target.value = color.value.toUpperCase();
     }
   });
+  root.addEventListener("focusin", event => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && (target.classList.contains("number-edit") || target.classList.contains("hex-edit")))
+      target.dataset.beforeEdit = target.value;
+  });
   root.addEventListener("keydown", event => {
     const target = event.target;
     if (!(target instanceof HTMLInputElement)) return;
     if (!target.classList.contains("number-edit") && !target.classList.contains("hex-edit")) return;
     if (event.key === "Enter") target.blur();
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && target.dataset.beforeEdit !== undefined) {
+      target.value = target.dataset.beforeEdit;
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+      target.dispatchEvent(new Event("change", { bubbles: true }));
+      target.blur();
+    } else if (event.key === "Escape") {
       if (target.classList.contains("number-edit") && target.dataset.featureOutput) {
         const slider = root.querySelector(`[data-pref="${target.dataset.featureOutput}"]`);
         if (slider) target.value = slider.value;
@@ -592,14 +681,16 @@
       toggle.dispatchEvent(new Event("change", { bubbles: true }));
     }
   });
+  root.querySelectorAll(".token").forEach(token => token.addEventListener("click", () => {
+    const value = token.querySelector("[data-token-value]")?.textContent;
+    if (value && navigator.clipboard) navigator.clipboard.writeText(value).then(() => notify(`Copied ${value}`)).catch(() => {});
+  }));
   const defaultConfig = captureConfig();
-  function setBusy(busy) {
-    root.classList.toggle("window-busy", busy);
-    pageScroll.inert = busy;
-    const sidebar = root.querySelector(".settings-sidebar");
-    const rail = root.querySelector(".icon-rail");
-    if (sidebar) sidebar.inert = busy;
-    if (rail) rail.inert = busy;
+  function setBusy(value) {
+    busy = value;
+    root.classList.toggle("window-busy", value);
+    pageScroll.inert = value;
+    root.querySelectorAll(".settings-sidebar,.icon-rail,.main-header,.action-footer").forEach(el => { el.inert = value; });
   }
   async function loadSavedConfig() {
     setBusy(true);
@@ -618,7 +709,7 @@
         setFooter("Saved profile loaded · 196 preferences ready");
       } else setFooter("Live preview ready · Save to publish changes");
       loadOk = true;
-      previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
+      if (!closed) previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
     } catch (error) {
       savedConfig = null; /* nothing loaded: Cancel/Close must not "restore" defaults over committed prefs */
       loadOk = false; /* and Save/Reset stay disabled so defaults cannot overwrite the real profile */
@@ -637,6 +728,7 @@
   window.addEventListener("message", event => {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
     if (event.data?.type !== "drm-ui-customization-opened" || saving) return;
+    closed = false;
     const search = document.getElementById("settingsSearch");
     if (search.value) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); }
     loadPromise = loadSavedConfig();
