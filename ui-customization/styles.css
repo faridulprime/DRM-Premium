@@ -717,3 +717,19 @@ input[type=range]{height:6px}
 .page-scroll{order:3;min-height:0}
 .action-footer{order:4}
 .settings-window.maximized{grid-template-rows:auto auto auto auto}
+
+/* Layout 06 Tabbed Sections (Maria picked, 2026-12-09, ui-dark-only-31) */
+.settings-sidebar{align-items:stretch;padding:14px 22px 0;gap:12px}
+.settings-sidebar .search-wrap{width:min(440px,100%);margin:0}
+.settings-sidebar .settings-nav{display:flex;flex-wrap:wrap;gap:2px 6px;width:100%;
+  border:none;border-bottom:1px solid #2e2e30;border-radius:0;padding:0;background:transparent}
+.settings-sidebar .settings-nav button{width:auto;min-height:42px;padding:11px 13px;
+  border:none;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;
+  background:transparent;color:#9c9c9e;justify-content:flex-start}
+.settings-sidebar .settings-nav button:hover{background:transparent;color:#f4f4f4}
+.settings-sidebar .settings-nav button.active{background:transparent;color:#f4f4f4;border-bottom-color:#f4f4f4}
+.settings-sidebar .settings-nav button .nav-count{margin-left:5px;color:#6f6f72}
+.settings-page{max-width:none;margin:0;padding:24px 22px 30px}
+.main-header,.action-footer{padding-inline:22px}
+.feature-grid,.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.feature-grid,.overview-grid{grid-template-columns:1fr}}
