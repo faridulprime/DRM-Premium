@@ -497,3 +497,15 @@ html:has(.settings-window.maximized),html:has(.settings-window.maximized) body{p
 /* No scroll chaining to the website behind (2026-12-09, ui-dark-only-21) */
 html,body{overscroll-behavior:none}
 .page-scroll,.sidebar-nav,.icon-rail{overscroll-behavior:contain}
+
+/* Logical-error fixes (2026-12-09, ui-dark-only-22) */
+.settings-window.maximized{min-height:0}
+.settings-window.maximized .scroll-progress{display:none}
+.feature-group-heading{cursor:pointer}
+.settings-window.maximized .studio-control input[type="range"],
+.settings-window.maximized #layoutPresetCompact,
+.settings-window.maximized #layoutPresetBalanced,
+.settings-window.maximized #layoutPresetWide,
+.settings-window.maximized #centerWindow,
+.settings-window.maximized #windowDock,
+.settings-window.maximized #fitWindow{pointer-events:none;opacity:.45}

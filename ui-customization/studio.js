@@ -66,7 +66,7 @@
     template.content.querySelectorAll("script,iframe,object,embed,link,meta,form").forEach(node => node.remove());
     template.content.querySelectorAll("*").forEach(node => {
       [...node.attributes].forEach(attr => {
-        if (/^on/i.test(attr.name) || (/^(href|src|xlink:href)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) node.removeAttribute(attr.name);
+        if (/^(id|style)$/i.test(attr.name) || /^on/i.test(attr.name) || (/^(href|src|xlink:href)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) node.removeAttribute(attr.name);
       });
     });
     return template.innerHTML;
@@ -133,6 +133,7 @@
     root.classList.toggle("window-tiny", height < 470);
   }
   function fitWindowBounds() {
+    if (root.classList.contains("maximized")) return;
     /* Synchronous clamp from the computed size: the window never paints
        offscreen for a frame, and a docked window re-docks on resize/preset. */
     if (window.matchMedia("(max-width:760px)").matches) {
@@ -477,7 +478,7 @@
       toast(`${name} layout applied — window ${Math.round(rect.width)} × ${Math.round(rect.height)}px`);
     });
   }
-  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:540,rail:54,sidebar:205,spacing:20});presetToast("Compact");});
+  $("layoutPresetCompact").addEventListener("click",()=>{if(root.classList.contains("maximized")){toast("Exit full screen to change window size");return;}snapshot();applyConfig({...readConfig(),scale:100,width:50,height:540,rail:54,sidebar:205,spacing:20});presetToast("Compact");});
   $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30});presetToast("Balanced");});
   $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:760,rail:62,sidebar:238,spacing:40});presetToast("Wide");});
 
@@ -545,6 +546,7 @@
     changed(kind==="text"?"New text block created · saved in this browser":"New button created · saved in this browser");
   }
   root.addEventListener("click",event=>{
+    if(event.target.closest(".custom-component-button")){toast("Preview only — custom buttons do not run actions");return;}
     const remove=event.target.closest(".custom-item-remove");if(!remove)return;
     const wrap=remove.closest(".custom-item-wrap"),canvas=remove.closest(".custom-canvas"),kind=canvas?.id==="customTextCanvas"?"text":"button";
     snapshot();
@@ -586,6 +588,10 @@
     $("customTextCanvas").innerHTML='<span class="canvas-empty">New text blocks will appear here.</span>';
     $("customButtonCanvas").innerHTML='<span class="canvas-empty">New buttons will appear here.</span>';
     setMoveMode(false);currentDock="center";$("windowDock").value="center";
+    localStorage.removeItem("drm-ui-window-accent");localStorage.removeItem("drm-ui-pinned-controls");
+    root.classList.remove("compact-cards");
+    root.querySelectorAll(".pin-button.pinned").forEach(pin=>pin.classList.remove("pinned"));
+    if(root.classList.contains("maximized"))document.getElementById("fullscreenToggle")?.click();
     applyConfig({...defaults,types:{...typeDefaults}});
     toast("Design controls restored to defaults");
   });
@@ -724,6 +730,7 @@
   const toolsCard = root.querySelector(".studio-tool-list")?.closest(".studio-card");
   if (toolsCard) {
     const block = document.createElement("div");
+    block.className = "search-extra";
     block.innerHTML = '<p class="studio-footnote" style="margin:14px 0 8px">Window accent theme</p><div class="window-accent-row"></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
       '<button class="studio-btn" id="compactCards">▦ Compact control cards</button>' +

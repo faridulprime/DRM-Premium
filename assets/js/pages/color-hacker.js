@@ -233,7 +233,7 @@
       const frame = document.createElement("iframe");
       uiCustomizationFrame = frame;
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-21";
+      frame.src = "/ui-customization/?v=ui-dark-only-22";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");
@@ -273,6 +273,10 @@
       uiCustomizationDialog.appendChild(frame);
       uiCustomizationDialog.appendChild(veil);
       document.body.appendChild(uiCustomizationDialog);
+      uiCustomizationDialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        try { uiCustomizationFrame?.contentWindow?.postMessage({type:"drm-ui-customization-request-close"}, window.location.origin); } catch (_) {}
+      });
       uiCustomizationDialog.addEventListener("close", () => {
         if(!uiFullscreenHost){
           document.documentElement.style.overflow = "";
@@ -301,6 +305,7 @@
     if(event.origin !== window.location.origin || !uiCustomizationDialog) return;
     const frame = uiCustomizationFrame;
     if(event.source !== frame?.contentWindow) return;
+    if(event.data?.type === "drm-ui-fullscreen-scroll-top"){ window.scrollTo({top:0,behavior:"smooth"}); return; }
     if(event.data?.type === "drm-ui-fullscreen"){
       if(event.data.on && !uiFullscreenHost){
         uiFullscreenScrollY = window.scrollY;
@@ -308,8 +313,9 @@
         uiFullscreenHost.id = "drmUiFullscreenHost";
         uiFullscreenHost.style.cssText = "position:relative;width:100%;background:#0b0c10;transition:opacity .35s ease;opacity:0";
         document.body.appendChild(uiFullscreenHost);
-        uiFullscreenHidden = [...document.body.children].filter(el => el !== uiFullscreenHost && el.tagName !== "SCRIPT");
-        for(const el of uiFullscreenHidden) el.style.display = "none";
+        uiFullscreenHidden = [...document.body.children].filter(el => el !== uiFullscreenHost && el.tagName !== "SCRIPT")
+          .map(el => [el, el.style.display]);
+        for(const [el] of uiFullscreenHidden) el.style.display = "none";
         frame.style.cssText = "display:block;width:100%;border:0;transition:height .35s ease";
         frame.style.height = Math.max(window.innerHeight, Number(event.data.height) || 0) + "px";
         uiFullscreenHost.appendChild(frame);
@@ -323,7 +329,7 @@
       } else if(!event.data.on && uiFullscreenHost){
         frame.removeAttribute("style");
         uiCustomizationDialog.appendChild(frame);
-        for(const el of uiFullscreenHidden) el.style.display = "";
+        for(const [el, display] of uiFullscreenHidden) el.style.display = display;
         uiFullscreenHidden = [];
         uiFullscreenHost.remove(); uiFullscreenHost = null;
         document.documentElement.style.overflow = "";
@@ -345,7 +351,7 @@
       if(uiFullscreenHost){
         frame.removeAttribute("style");
         uiCustomizationDialog.appendChild(frame);
-        for(const el of uiFullscreenHidden) el.style.display = "";
+        for(const [el, display] of uiFullscreenHidden) el.style.display = display;
         uiFullscreenHidden = [];
         uiFullscreenHost.remove(); uiFullscreenHost = null;
         window.scrollTo(0, uiFullscreenScrollY);

@@ -361,6 +361,7 @@
     try { window.parent.postMessage({ type, preferences }, window.location.origin); } catch (_) {}
   }
   function updateModifiedStates() {
+    queueMicrotask(() => window.__drmRefreshModifiedChip?.());
     for (const { card, input, reset, control } of featureRefs.values()) {
       const value = input.type === "checkbox" ? input.checked : input.type === "range" ? Number(input.value) : input.value;
       const modified = control.type === "color"
@@ -494,7 +495,8 @@
     const matchedAppearance = matchedControls.some(card => card.closest("[data-feature-group='appearanceColors']"));
     const matchedCore = matchedControls.some(card => !card.closest("[data-feature-group='appearanceColors']"));
     allCards.forEach(card => { card.hidden = !!query && !matchedControls.includes(card); });
-    root.querySelectorAll(".feature-group").forEach(group => { group.hidden = !!query && !group.querySelector(".feature-control-card:not([hidden])"); });
+    root.querySelectorAll(".feature-group").forEach(group => { group.hidden = !!query && !group.querySelector(".feature-control-card:not([hidden])"); if (query && !group.hidden) group.classList.remove("collapsed"); });
+    root.querySelectorAll(".search-extra").forEach(el => { el.hidden = !!query; });
     const matchedBase = baseRows.filter(item => matches(item.text));
     baseRows.forEach(item => { item.row.hidden = !!query && !matches(item.text); });
     root.querySelectorAll(".form-card").forEach(card => {
@@ -697,7 +699,9 @@
     pageScroll.inert = value;
     root.querySelectorAll(".settings-sidebar,.icon-rail,.main-header,.action-footer").forEach(el => { el.inert = value; });
   }
+  let loadToken = 0;
   async function loadSavedConfig() {
+    const token = ++loadToken;
     setBusy(true);
     saveButton.disabled = resetButton.disabled = cancelButton.disabled = closeButton.disabled = true;
     setFooter("Loading your saved control profile…");
@@ -706,6 +710,7 @@
     try {
       const response = await fetch(settingsEndpoint, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal });
       const data = await parseResponse(response);
+      if (token !== loadToken) return;
       if (!response.ok) throw new Error(data.error || `Could not load settings (${response.status})`);
       if (data.config && !validConfig(data.config)) throw new Error("Saved settings are not in a supported format.");
       savedConfig = data.config ? JSON.parse(JSON.stringify(data.config)) : JSON.parse(JSON.stringify(defaultConfig));
@@ -716,12 +721,14 @@
       loadOk = true;
       if (!closed) previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
     } catch (error) {
+      if (token !== loadToken) return;
       savedConfig = null; /* nothing loaded: Cancel/Close must not "restore" defaults over committed prefs */
       loadOk = false; /* and Save/Reset stay disabled so defaults cannot overwrite the real profile */
       setFooter(`Could not load saved profile · ${String(error.message || "Please retry").slice(0, 90)} · Close and reopen to retry`);
       notify("Could not load your saved profile. Close and reopen to retry.", "error");
     } finally {
       clearTimeout(timeout);
+      if (token !== loadToken) return;
       setBusy(false);
       cancelButton.disabled = closeButton.disabled = false;
       saveButton.disabled = resetButton.disabled = !loadOk;
@@ -732,7 +739,9 @@
      profile on every reopen so discarded edits never resurrect. */
   window.addEventListener("message", event => {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
+    if (event.data?.type === "drm-ui-customization-request-close") { requestClose(); return; }
     if (event.data?.type !== "drm-ui-customization-opened" || saving) return;
+    if (root.classList.contains("maximized")) requestAnimationFrame(() => window.__drmPostFullscreen?.());
     closed = false;
     const search = document.getElementById("settingsSearch");
     if (search.value) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); }
@@ -755,12 +764,18 @@
     try {
       const config = captureConfig();
       if (!config.site.siteName.trim()) throw new Error("Website name cannot be empty.");
-      const response = await fetch(settingsEndpoint, {
+      const saveController = new AbortController();
+      const saveTimeout = setTimeout(() => saveController.abort(), 15000);
+      let response;
+      try {
+        response = await fetch(settingsEndpoint, {
         method: "PUT",
+        signal: saveController.signal,
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ config })
-      });
+        });
+      } finally { clearTimeout(saveTimeout); }
       const data = await parseResponse(response);
       if (!response.ok || data.ok !== true) throw new Error(data.error || `Could not save settings (${response.status})`);
       savedConfig = JSON.parse(JSON.stringify(config));
@@ -813,12 +828,16 @@
     const typing = event.target.closest("input,select,textarea");
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventDefault(); saveButton.click(); return; }
     if (typing) return;
-    if (event.key === "/") { event.preventDefault(); document.getElementById("settingsSearch")?.focus(); }
+    if (event.key === "/") { event.preventDefault(); const side = document.getElementById("settingsSearch"); const visible = side && side.offsetParent !== null; (visible ? side : document.getElementById("settingsSearchHeader"))?.focus(); }
     if (event.altKey && /^[0-9]$/.test(event.key)) {
-      const page = pageOrder[event.key === "0" ? 9 : Number(event.key) - 1];
+      const page = pageOrder[event.key === "0" ? 10 : Number(event.key) - 1];
       if (page) { event.preventDefault(); showPage(page, { focusHeading: true }); }
     }
-    if (event.key === "Escape") requestClose();
+    if (event.key === "Escape") {
+      const search = document.getElementById("settingsSearch");
+      if (search.value) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); }
+      else requestClose();
+    }
   });
   const modifiedChip = document.createElement("button");
   modifiedChip.className = "modified-chip"; modifiedChip.hidden = true;
@@ -836,7 +855,7 @@
       badge.textContent = n ? `${badge.dataset.base} · ${n} modified` : badge.dataset.base;
     });
   }
-  new MutationObserver(refreshModifiedChip).observe(root, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  window.__drmRefreshModifiedChip = refreshModifiedChip;
   modifiedChip.addEventListener("click", () => {
     const search = document.getElementById("settingsSearch");
     search.value = "modified"; search.dispatchEvent(new Event("input", { bubbles: true }));
@@ -877,11 +896,11 @@
     progress.style.width = max > 0 ? `${(pageScroll.scrollTop / max) * 100}%` : "0";
     backTop.classList.toggle("visible", pageScroll.scrollTop > 420);
   }, { passive: true });
-  root.querySelectorAll(".feature-group-head").forEach(head => {
+  root.querySelectorAll(".feature-group-heading").forEach(head => {
     head.title = "Click to collapse or expand";
     head.addEventListener("click", () => head.closest(".feature-group")?.classList.toggle("collapsed"));
   });
-  const pinned = new Set(JSON.parse(localStorage.getItem("drm-ui-pinned-controls") || "[]"));
+  let pinned; try { const parsed = JSON.parse(localStorage.getItem("drm-ui-pinned-controls") || "[]"); pinned = new Set(Array.isArray(parsed) ? parsed : []); } catch { pinned = new Set(); }
   for (const { card, control } of featureRefs.values()) {
     const pin = document.createElement("button");
     pin.className = "pin-button" + (pinned.has(control.key) ? " pinned" : "");
@@ -891,6 +910,7 @@
       event.stopPropagation();
       if (pinned.has(control.key)) pinned.delete(control.key); else pinned.add(control.key);
       pin.classList.toggle("pinned", pinned.has(control.key));
+      card.dataset.searchText = card.dataset.searchText.replace(/ pinned\b/g, "") + (pinned.has(control.key) ? " pinned" : "");
       localStorage.setItem("drm-ui-pinned-controls", JSON.stringify([...pinned]));
       notify(pinned.has(control.key) ? `${control.label} pinned · search "pinned"` : `${control.label} unpinned`);
     });
@@ -900,6 +920,7 @@
   const recent = [];
   const overviewGrid = root.querySelector(".overview-grid");
   const recentBox = document.createElement("div");
+  recentBox.className = "search-extra";
   recentBox.innerHTML = '<h2 style="margin:18px 0 8px">Recently changed</h2><div class="recent-list"><span class="recent-chip">Nothing yet this session</span></div>';
   overviewGrid?.after(recentBox);
   root.addEventListener("input", event => {
@@ -918,6 +939,7 @@
   const advancedCard = root.querySelector('[data-page="advanced"] .form-card');
   if (advancedCard) {
     const tools = document.createElement("div");
+    tools.className = "search-extra";
     tools.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:14px";
     tools.innerHTML = '<button class="studio-btn" id="exportPrefs">⇩ Export site preferences</button><button class="studio-btn" id="copySummary">⧉ Copy config summary</button><button class="studio-btn" id="randomAccent">✦ Surprise accent palette</button>';
     advancedCard.after(tools);
@@ -931,7 +953,7 @@
       const site = captureConfig().site;
       const changed = Object.keys(schema.defaults).filter(key => !Object.is(site[key], schema.defaults[key]));
       const text = `DRM Premium UI: ${changed.length} of 196 preferences differ from defaults${changed.length ? ": " + changed.slice(0, 20).join(", ") : ""}`;
-      navigator.clipboard?.writeText(text).then(() => notify("Config summary copied")).catch(() => notify(text));
+      if (!navigator.clipboard) notify(text); else navigator.clipboard.writeText(text).then(() => notify("Config summary copied")).catch(() => notify(text));
     });
     tools.querySelector("#randomAccent").addEventListener("click", () => {
       const palettes = [["#FF2E4D","#FF7A3D"],["#7C3AED","#EC4899"],["#0EA5E9","#22D3EE"],["#F59E0B","#EF4444"],["#10B981","#84CC16"],["#E11D48","#F59E0B"]];
@@ -948,17 +970,15 @@
      part of the website page and the main scrollbar scrolls everything
      together. Remembered across opens; Esc or the icon exits. */
   const fullscreenButton = document.getElementById("fullscreenToggle");
+  let lastPostedHeight = 0;
   function postFullscreen() {
     const on = root.classList.contains("maximized");
-    const height = on ? Math.ceil(Math.max(
-      document.documentElement.scrollHeight,
-      document.body.scrollHeight,
-      root.getBoundingClientRect().height,
-      root.offsetHeight,
-      (pageScroll?.scrollHeight || 0) + 220
-    )) + 60 : 0;
+    const height = on ? Math.ceil(Math.max(root.offsetHeight, root.getBoundingClientRect().height)) : 0;
+    if (on && Math.abs(height - lastPostedHeight) <= 1) return;
+    lastPostedHeight = on ? height : 0;
     window.parent?.postMessage({ type: "drm-ui-fullscreen", on, height }, window.location.origin);
   }
+  window.__drmPostFullscreen = postFullscreen;
   function syncFullscreenIcon() {
     const active = root.classList.contains("maximized");
     fullscreenButton.querySelector(".fs-expand").style.display = active ? "none" : "";
@@ -976,6 +996,12 @@
     window.dispatchEvent(new Event("resize"));
   }
   fullscreenButton.addEventListener("click", () => setMaximized(!root.classList.contains("maximized")));
+  root.addEventListener("click", event => {
+    if (!root.classList.contains("maximized")) return;
+    if (event.target.closest("[data-page-link],.rail-button,.overview-card button,.back-to-top")) {
+      window.parent?.postMessage({ type: "drm-ui-fullscreen-scroll-top" }, window.location.origin);
+    }
+  });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && root.classList.contains("maximized") && !event.target.closest("input,select,textarea")) {
       event.stopPropagation();
