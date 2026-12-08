@@ -592,3 +592,46 @@ input[type=range]::-moz-range-thumb{background:#0c0c0d;border:3px solid #ffffff}
 .back-to-top{background:#131314;border-color:#2e2e30}
 .token-swatch{box-shadow:0 0 0 2px rgba(255,255,255,.14)}
 ::selection{background:rgba(255,255,255,.25)}
+
+/* ============================================================
+   Layout 07 Command Palette (Maria's pick, 2026-12-09,
+   ui-dark-only-24): search-first centred 600px column,
+   bordered nav list with Alt hints, 1-column cards.
+   Search + nav stay pinned; controls scroll below.
+   ============================================================ */
+.settings-window{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.icon-rail{display:none}
+.settings-sidebar{border-right:0;border-bottom:1px solid #2e2e30;background:#0c0c0d;
+  padding:18px 16px 12px;display:flex;flex-direction:column;align-items:center;overflow:visible}
+.settings-sidebar .workspace,.settings-sidebar .sidebar-title,.settings-sidebar .nav-group-label,
+.settings-sidebar .sidebar-bottom{display:none}
+.settings-sidebar .search-wrap{width:100%;max-width:600px;min-height:48px;padding:0 14px;
+  background:#131314;border:1px solid #3a3a3d;border-radius:6px;position:relative}
+.settings-sidebar .search-wrap input{font-size:15px;min-height:46px}
+.settings-sidebar .search-wrap:after{content:"ESC";margin-left:auto;font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;color:#9c9c9e;border:1px solid #2e2e30;border-bottom-width:2px;border-radius:4px;
+  padding:2px 6px;background:#1a1a1b}
+.settings-sidebar .sidebar-nav{width:100%;max-width:600px;margin-top:12px;flex:none;overflow:visible;
+  border:1px solid #2e2e30;border-radius:6px;background:#101011;padding:0;mask-image:none}
+.settings-sidebar .setting-link{width:100%;border:0;border-bottom:1px solid #2e2e30;border-radius:0;
+  padding:9px 14px;min-height:38px;font-size:13px;background:transparent}
+.settings-sidebar .setting-link:last-child{border-bottom:0}
+.settings-sidebar .setting-link:hover{background:#1a1a1b;color:#f4f4f4}
+.settings-sidebar .setting-link.active{background:#ffffff;color:#0c0c0d;font-weight:700;border-color:#2e2e30}
+.settings-sidebar .setting-link .nav-badge{display:none}
+.settings-sidebar .setting-link:after{content:attr(data-hint);margin-left:auto;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#878b93}
+.settings-sidebar .setting-link.active:after{color:#444444}
+.main-header{padding:10px 14px}
+.main-header .header-search,.main-header .preview-status,.main-header .window-theme-indicator,
+.main-header .studio-shortcut{display:none}
+.page-scroll{padding:18px 16px 40px}
+.settings-page{width:100%;max-width:600px;margin:0 auto}
+.feature-control-grid,.overview-grid,.studio-grid,.token-grid{grid-template-columns:1fr}
+.action-footer{padding:11px 14px}
+.settings-window.maximized{grid-template-rows:auto auto}
+.settings-window.maximized .settings-sidebar{position:static}
+@media (max-width:760px){
+  .settings-sidebar{padding:12px 10px 10px}
+  .page-scroll{padding:14px 10px 32px}
+}

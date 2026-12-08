@@ -1013,6 +1013,17 @@
   fullscreenObserver.observe(root);
   if (pageScroll) fullscreenObserver.observe(pageScroll);
   if (localStorage.getItem("drm-ui-fullscreen") === "1") setMaximized(true);
+
+  /* Command Palette layout: Alt hints on nav rows + search placeholder */
+  const hintOrder = ["overview","appearance","branding","navigation","library","cards","player","typography","studio","advanced","controls"];
+  root.querySelectorAll(".setting-link").forEach(link => {
+    const index = hintOrder.indexOf(link.dataset.pageLink);
+    if (index >= 0 && index < 9) link.dataset.hint = `Alt+${index + 1}`;
+    else if (link.dataset.pageLink === "controls") link.dataset.hint = "Alt+0";
+    else link.dataset.hint = "";
+  });
+  const paletteSearch = document.getElementById("settingsSearch");
+  if (paletteSearch) paletteSearch.placeholder = "Type a page or control name…";
   refreshModifiedChip();
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));
   updatePreferenceDisplays();
