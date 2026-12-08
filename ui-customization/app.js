@@ -1,3 +1,9 @@
+/* UI Customization window app — renders the 170 schema controls, live-previews them
+   to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
+   Revision ui-dark-only-2 (2026-12-08): section scroll resets on navigation (immediate +
+   rAF), density is actually captured/saved, invalid saved values are skipped not fatal,
+   Advanced token swatches follow the palette, and a failed profile load no longer
+   previews defaults over the parent's committed preferences. */
 (() => {
   "use strict";
   const root = document.getElementById("drmSettings");
@@ -34,7 +40,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
-  function showPage(id) {
+  function showPage(id, options = {}) {
     const page = pages.find(item => item.dataset.page === id);
     if (!page) return;
     activePage = id;
@@ -46,6 +52,9 @@
     });
     breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.textContent.trim() || "Settings";
     pageScroll.scrollTop = 0;
+    const heading = page.querySelector("h1");
+    if (options.focusHeading && heading) heading.focus({ preventScroll: true });
+    requestAnimationFrame(() => { pageScroll.scrollTop = 0; });
   }
   function selectOne(selector, attr, value) {
     root.querySelectorAll(selector).forEach(element => {
@@ -189,6 +198,8 @@
       };
     }
     const site = { ...schema.defaults };
+    const selectedDensity = root.querySelector(".density-card.selected")?.dataset.density;
+    if (["comfortable", "compact", "spacious"].includes(selectedDensity)) site.density = selectedDensity;
     for (const element of root.querySelectorAll("[data-pref]")) {
       const key = element.dataset.pref;
       if (!Object.hasOwn(schema.defaults, key)) continue;
@@ -234,7 +245,7 @@
     }
 
     const site = { ...schema.defaults, ...(config.site && typeof config.site === "object" ? config.site : {}) };
-    selectOne(".density-card", "data-density", site.density || config.density || "comfortable");
+    selectOne(".density-card", "data-density", config.density || site.density || "comfortable");
     for (const element of root.querySelectorAll("[data-pref]")) {
       const key = element.dataset.pref;
       if (!Object.hasOwn(schema.defaults, key)) continue;
@@ -248,7 +259,7 @@
       else if (element.matches('input[type="checkbox"]')) element.checked = Boolean(value);
       else if (element.matches("select, input")) {
         const safe = schema.controls.find(control => control.key === key);
-        if (safe && !schema.validateValue(safe, value)) return false;
+        if (safe && !schema.validateValue(safe, value)) continue; /* skip one stale value; the rest of the profile still applies */
         if (element.type === "range") element.value = String(value);
         else element.value = value;
       }
@@ -276,7 +287,7 @@
     const prefs = captureConfig().site;
     root.querySelectorAll("[data-token-swatch]").forEach(node => {
       const key = node.dataset.tokenSwatch;
-      const colors = { surface: "#20232b", border: "#343741", accent: prefs.accentColor, gradient: prefs.brandAccent, text: "#a5a7b0", warning: "#e7b44c" };
+      const colors = { surface: prefs.raisedSurface || "#20232b", border: prefs.subtleBorder || "#343741", accent: prefs.accentColor, gradient: prefs.brandAccent, text: prefs.secondaryText || "#a5a7b0", warning: "#e7b44c" }; /* warning has no palette control; it stays fixed */
       node.style.backgroundColor = colors[key] || "transparent";
       const value = root.querySelector(`[data-token-value="${key}"]`);
       if (value) value.textContent = (colors[key] || "").toUpperCase();
@@ -287,9 +298,10 @@
   }
   function parseResponse(response) { return response.json().catch(() => ({})); }
 
-  navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.section)));
-  root.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.jump)));
-  root.querySelectorAll('.rail-button[data-section]').forEach(button => button.addEventListener("click", () => showPage(button.dataset.section)));
+  pages.forEach(page => { const heading = page.querySelector("h1"); if (heading) heading.setAttribute("tabindex", "-1"); });
+  navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.section, { focusHeading: true })));
+  root.querySelectorAll("[data-jump]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.jump, { focusHeading: true })));
+  root.querySelectorAll('.rail-button[data-section]').forEach(button => button.addEventListener("click", () => showPage(button.dataset.section, { focusHeading: true })));
   root.querySelectorAll(".density-card").forEach(card => card.addEventListener("click", () => {
     selectOne(".density-card", "data-density", card.dataset.density);
     markChanged();
@@ -338,6 +350,7 @@
       label.hidden = !!query && !visible;
     });
     if (query && matchedControls.length) showPage(matchedCore ? "controls" : "appearance");
+    else if (query) showPage("controls");
   });
 
   const defaultConfig = captureConfig();
@@ -355,12 +368,11 @@
       savedConfig = data.config ? JSON.parse(JSON.stringify(data.config)) : JSON.parse(JSON.stringify(defaultConfig));
       if (data.config) {
         if (!applyConfig(data.config)) throw new Error("Saved site controls contain an invalid value.");
-        setFooter("Saved profile loaded · 170 website controls ready");
+        setFooter("Saved profile loaded · 170 controls ready");
       } else setFooter("Live preview ready · Save to publish changes");
       previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
     } catch (error) {
-      savedConfig = JSON.parse(JSON.stringify(defaultConfig));
-      previewSitePreferences(defaultConfig.site, "drm-ui-customization-preview");
+      savedConfig = null; /* nothing loaded: Cancel/Close must not "restore" defaults over committed prefs */
       setFooter(`Could not load saved profile · ${String(error.message || "Please retry").slice(0, 90)}`);
     } finally {
       clearTimeout(timeout);
@@ -408,14 +420,21 @@
     notify("All controls reset to inherited defaults in preview");
   });
   cancelButton.addEventListener("click", () => {
-    applyConfig(savedConfig || defaultConfig);
-    previewSitePreferences((savedConfig || defaultConfig).site || defaultConfig.site, "drm-ui-customization-revert");
-    setFooter(savedConfig ? "Unsaved changes discarded" : "Live preview ready · Save to publish changes");
-    notify("Unsaved changes discarded");
+    if (savedConfig) {
+      applyConfig(savedConfig);
+      previewSitePreferences(savedConfig.site, "drm-ui-customization-revert");
+      setFooter("Unsaved changes discarded");
+      notify("Unsaved changes discarded");
+    } else {
+      setFooter("No saved profile loaded · parent preview unchanged");
+      notify("No saved profile to restore to yet");
+    }
   });
   closeButton.addEventListener("click", () => {
-    applyConfig(savedConfig || defaultConfig);
-    previewSitePreferences((savedConfig || defaultConfig).site || defaultConfig.site, "drm-ui-customization-revert");
+    if (savedConfig) {
+      applyConfig(savedConfig);
+      previewSitePreferences(savedConfig.site, "drm-ui-customization-revert");
+    }
     window.parent.postMessage({ type: "drm-ui-customization-close" }, window.location.origin);
   });
 

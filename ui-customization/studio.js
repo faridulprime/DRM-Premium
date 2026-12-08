@@ -1,3 +1,7 @@
+/* Design Studio — browser-local window/layout editor for the UI Customization window.
+   Revision ui-dark-only-2 (2026-12-08): taller window defaults (scale 100, 62vw x 88vh,
+   text 100%); stored configs migrate to layoutVersion 4 so the old small-window
+   defaults (75 / 53vw / 57vh / text 130%) no longer override the fix. */
 (() => {
   "use strict";
   const root = document.getElementById("drmSettings");
@@ -5,7 +9,8 @@
   const $ = id => document.getElementById(id);
   const css = root.style;
   const storageKey = "drm-premium-settings-studio-v2.0";
-  const defaults = {scale:75,width:53,height:57,rail:62,sidebar:238,spacing:30,text:130,heading:100,x:0,y:0};
+  const defaults = {scale:100,width:62,height:88,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0};
+  const legacyDefaults = {scale:75,width:53,height:57,text:130}; /* pre-2026-12-08 defaults: 765x393px window, 130% text */
   const typeDefaults = {navigation:100,pageTitle:100,sectionTitle:100,description:100,field:100,button:100,helper:100,badge:100,lineHeight:100,letterSpacing:0};
   const typeKeys = Object.keys(typeDefaults);
   const cssVars = ["--ui-scale","--window-width","--window-height","--rail-width","--sidebar-width","--content-spacing","--text-scale","--heading-scale","--window-x","--window-y",...typeKeys.map(key => `--type-${key.replace(/[A-Z]/g,letter=>"-"+letter.toLowerCase())}-scale`),"--type-letter-spacing"];
@@ -312,6 +317,13 @@
         if(stored.scale===100&&stored.width===92&&stored.height===89)Object.assign(stored,{scale:defaults.scale,width:defaults.width,height:defaults.height});
         if(stored.text===100)stored.text=defaults.text;
         stored.layoutVersion=3;
+      }
+      if(stored.layoutVersion!==4){
+        /* The old defaults made the window 765x393px with 130% text. Any stored value that
+           still equals an old default is replaced by the new default; values the owner
+           deliberately changed (different from the old defaults) are kept untouched. */
+        for(const key of ["scale","width","height","text"])if(stored[key]===legacyDefaults[key])stored[key]=defaults[key];
+        stored.layoutVersion=4;
       }
       applyConfig(stored,true);
     } else applyConfig({...defaults,types:{...typeDefaults}},true);
