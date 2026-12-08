@@ -486,3 +486,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);box-shadow:0
 .settings-window.maximized .settings-sidebar,.settings-window.maximized .icon-rail{height:auto;overflow:visible}
 .settings-window.maximized .sidebar-nav{overflow:visible}
 html:has(.settings-window.maximized),html:has(.settings-window.maximized) body{position:static;overflow:visible;height:auto}
+
+/* Full screen scroll fix (2026-12-09, ui-dark-only-20): content must
+   contribute its full height so the main scrollbar can scroll it. */
+.settings-window.maximized .page-scroll{flex:none;min-height:auto;overflow:visible}
+.settings-window.maximized .main-panel{height:auto;min-height:0}
+.settings-window.maximized .sidebar-nav{flex:none;overflow:visible}
+.settings-window.maximized .icon-rail{justify-content:flex-start}

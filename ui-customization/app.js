@@ -950,7 +950,7 @@
   const fullscreenButton = document.getElementById("fullscreenToggle");
   function postFullscreen() {
     const on = root.classList.contains("maximized");
-    const height = on ? Math.ceil(document.documentElement.scrollHeight) : 0;
+    const height = on ? Math.ceil(Math.max(document.documentElement.scrollHeight, root.getBoundingClientRect().height)) : 0;
     window.parent?.postMessage({ type: "drm-ui-fullscreen", on, height }, window.location.origin);
   }
   function syncFullscreenIcon() {
@@ -965,6 +965,7 @@
     localStorage.setItem("drm-ui-fullscreen", on ? "1" : "0");
     syncFullscreenIcon();
     requestAnimationFrame(postFullscreen);
+    setTimeout(postFullscreen, 420);
     window.dispatchEvent(new Event("resize"));
   }
   fullscreenButton.addEventListener("click", () => setMaximized(!root.classList.contains("maximized")));

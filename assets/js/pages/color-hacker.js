@@ -233,7 +233,7 @@
       const frame = document.createElement("iframe");
       uiCustomizationFrame = frame;
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-19";
+      frame.src = "/ui-customization/?v=ui-dark-only-20";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");
@@ -304,6 +304,8 @@
         frame.style.height = Math.max(window.innerHeight, Number(event.data.height) || 0) + "px";
         uiFullscreenHost.appendChild(frame);
         if(uiCustomizationDialog.open) uiCustomizationDialog.close();
+        document.documentElement.style.overflow = "auto";
+        document.body.style.overflow = "auto";
         window.scrollTo(0, 0);
         requestAnimationFrame(() => { uiFullscreenHost.style.opacity = "1"; });
       } else if(event.data.on && uiFullscreenHost){
@@ -314,6 +316,8 @@
         for(const el of uiFullscreenHidden) el.style.display = "";
         uiFullscreenHidden = [];
         uiFullscreenHost.remove(); uiFullscreenHost = null;
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
         if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
         window.scrollTo(0, uiFullscreenScrollY);
       }
