@@ -1,7 +1,7 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-6 (2026-12-08): window defaults to 60% x 60% of the
-   screen at 100% scale (layoutVersion 5 migration), usable minimum size,
-   live pixel readout; earlier UI-error fixes (mobile-inert controls
+   Revision ui-dark-only-7 (2026-12-08): window is 60% wide x exactly 648px
+   tall at 100% scale (1152x648 on a 1920x1080 screen; layoutVersion 6
+   migration), usable minimum size, live pixel readout; earlier UI-error fixes (mobile-inert controls
    disabled, typography re-capture on resize, glyph exclusion, error toasts)
    plus the earlier logical-error fixes — Studio layout honestly
    autosaves in this browser (labels, custom items and heading renames now persist too);
@@ -15,7 +15,7 @@
   const $ = id => document.getElementById(id);
   const css = root.style;
   const storageKey = "drm-premium-settings-studio-v2.0";
-  const defaults = {scale:100,width:60,height:60,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0}; /* 60% x 60% of the screen: 1152px wide on a 1920 screen (2026-12-08) */
+  const defaults = {scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0}; /* 60% wide x exactly 648px tall: 1152x648 on a 1920x1080 screen (2026-12-08) */
   const legacyDefaults = {scale:75,width:53,height:57,text:130}; /* pre-2026-12-08 defaults: 765x393px window, 130% text */
   const typeDefaults = {navigation:100,pageTitle:100,sectionTitle:100,description:100,field:100,button:100,helper:100,badge:100,lineHeight:100,letterSpacing:0};
   const typeKeys = Object.keys(typeDefaults);
@@ -74,7 +74,7 @@
     if (footer) footer.textContent = message;
     try {
       localStorage.setItem(storageKey, JSON.stringify({
-        ...readConfig(), layoutVersion: 5,
+        ...readConfig(), layoutVersion: 6,
         labels: {
           workspace: root.querySelector(".workspace-copy strong")?.textContent,
           save: $("saveButton")?.textContent,
@@ -173,7 +173,7 @@
        width/height are the base sliders x scale, while the rail and sidebar stay
        at full size so navigation never shrinks. Content inside is never
        transformed, so it always renders at its designed (readable) size. */
-    css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width*c.scale/100}vw`);css.setProperty("--window-height",`${c.height*c.scale/100}vh`);
+    css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width*c.scale/100}vw`);css.setProperty("--window-height",`${c.height*c.scale/100}px`); /* height is exact pixels, width is % of screen */
     css.setProperty("--rail-width",`${c.rail}px`);css.setProperty("--sidebar-width",`${c.sidebar}px`);css.setProperty("--content-spacing",`${c.spacing}px`);
     css.setProperty("--text-scale",String(c.text/100));css.setProperty("--heading-scale",String(c.heading/100));
     position = {x:c.x, y:c.y};
@@ -185,7 +185,7 @@
       else css.setProperty(typeCssKey(key),String(c.types[key]/100));
     }
     const output = (id,v) => { if ($(id)) $(id).textContent = v; };
-    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${Math.round(c.width*c.scale/100)}vw`);output("heightOutput",`${Math.round(c.height*c.scale/100)}vh`);
+    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${Math.round(c.width*c.scale/100)}vw`);output("heightOutput",`${Math.round(c.height*c.scale/100)}px`);
     output("railOutput",`${c.rail}px`);output("sidebarOutput",`${c.sidebar}px`);output("spacingOutput",`${c.spacing}px`);
     output("textScaleOutput",`${c.text}%`);output("headingScaleOutput",`${c.heading}%`);
     for (const key of typeKeys) output(`type${key[0].toUpperCase()+key.slice(1)}Output`,`${key === "letterSpacing" ? (c.types[key] > 0 ? "+" : "")+c.types[key] : c.types[key]}%`);
@@ -314,7 +314,7 @@
     toast(on?"Move mode enabled — drag the top bar":"Move mode disabled");
   }
   const rangeBindings = [
-    ["windowScale","--ui-scale","scale","scaleOutput"],["windowWidth","--window-width","vw","widthOutput"],["windowHeight","--window-height","vh","heightOutput"],
+    ["windowScale","--ui-scale","scale","scaleOutput"],["windowWidth","--window-width","vw","widthOutput"],["windowHeight","--window-height","px","heightOutput"],
     ["railWidth","--rail-width","px","railOutput"],["sidebarWidth","--sidebar-width","px","sidebarOutput"],["contentSpacing","--content-spacing","px","spacingOutput"],
     ["textScale","--text-scale","scale","textScaleOutput"],["headingScale","--heading-scale","scale","headingScaleOutput"]
   ];
@@ -343,9 +343,9 @@
   $("moveMode").addEventListener("click",()=>setMoveMode(!moving));
   $("centerWindow").addEventListener("click",()=>{snapshot();position={x:0,y:0};css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";fitWindowBounds();changed("Window centered · saved in this browser");});
   $("windowDock").addEventListener("change",event=>{snapshot();setDock(event.target.value);});
-  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:55,rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
-  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:60,rail:62,sidebar:238,spacing:30});toast("Balanced layout applied — window is 60% × 60% of the screen");});
-  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:84,rail:76,sidebar:285,spacing:40});toast("Wide layout applied");});
+  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:540,rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
+  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:648,rail:62,sidebar:238,spacing:30});toast("Balanced layout applied — window is 60% wide × 648px tall");});
+  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:760,rail:76,sidebar:285,spacing:40});toast("Wide layout applied");});
 
   const header=root.querySelector(".main-header");
   header.addEventListener("pointerdown",event=>{
@@ -513,10 +513,16 @@
         stored.layoutVersion=4;
       }
       if(stored.layoutVersion!==5){
-        /* Owner spec (2026-12-08): the window is 60% x 60% of the screen.
+        /* Owner spec (2026-12-08): the window is 60% of the screen wide.
            Stored scale/width/height are replaced; everything else is kept. */
         stored.scale=defaults.scale;stored.width=defaults.width;stored.height=defaults.height;
         stored.layoutVersion=5;
+      }
+      if(stored.layoutVersion!==6){
+        /* Owner chose exact pixel height (2026-12-08): 648px, so the window
+           is 1152x648 on her 1920x1080 screen. Height was vh before. */
+        stored.height=defaults.height;
+        stored.layoutVersion=6;
       }
       applyConfig(stored,true);
       /* Labels, heading renames and custom items persist with the layout. */
