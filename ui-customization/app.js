@@ -20,6 +20,7 @@
   const toast = document.getElementById("toast");
   const footerMessage = document.getElementById("footerMessage");
   const pageScroll = document.getElementById("pageScroll");
+  const scrollBox = document.querySelector(".settings-window") || pageScroll;
   const saveButton = document.getElementById("saveButton");
   const resetButton = document.getElementById("resetButton");
   const cancelButton = document.getElementById("cancelButton");
@@ -93,7 +94,7 @@
       if (selected) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
     });
     breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.dataset.label || "Settings";
-    pageScroll.scrollTop = 0;
+    scrollBox.scrollTop = 0;
     /* The iframe document itself must never scroll: focus/click on a
        below-fold nav item otherwise shifts the whole window. */
     document.documentElement.scrollTop = 0; document.documentElement.scrollLeft = 0;
@@ -101,7 +102,7 @@
     root.scrollTop = 0; root.scrollLeft = 0;
     const heading = page.querySelector("h1");
     if (options.focusHeading && heading) heading.focus({ preventScroll: true });
-    requestAnimationFrame(() => { pageScroll.scrollTop = 0; });
+    requestAnimationFrame(() => { scrollBox.scrollTop = 0; });
   }
   function selectOne(selector, attr, value) {
     root.querySelectorAll(selector).forEach(element => {
@@ -564,13 +565,13 @@
     chip.hidden = !query;
     chip.textContent = query ? `${totalMatches} match${totalMatches === 1 ? "" : "es"}` : "";
     if (query) {
-      if (preSearchPage === null) { preSearchPage = activePage; preSearchScroll = pageScroll.scrollTop; }
-      pageScroll.scrollTop = 0;
+      if (preSearchPage === null) { preSearchPage = activePage; preSearchScroll = scrollBox.scrollTop; }
+      scrollBox.scrollTop = 0;
       /* Search filters in place; nav badges show where matches live.
          No auto-jump: the user chooses the page. */
     } else if (preSearchPage !== null) {
       showPage(preSearchPage);
-      requestAnimationFrame(() => { pageScroll.scrollTop = 0; });
+      requestAnimationFrame(() => { scrollBox.scrollTop = 0; });
       preSearchPage = null;
     }
   });
@@ -886,12 +887,12 @@
   root.querySelector(".main-panel")?.appendChild(progress);
   const backTop = document.createElement("button");
   backTop.className = "back-to-top"; backTop.textContent = "↑"; backTop.title = "Back to top";
-  backTop.addEventListener("click", () => pageScroll.scrollTo({ top: 0, behavior: "smooth" }));
+  backTop.addEventListener("click", () => scrollBox.scrollTo({ top: 0, behavior: "smooth" }));
   root.querySelector(".main-panel")?.appendChild(backTop);
-  pageScroll.addEventListener("scroll", () => {
-    const max = pageScroll.scrollHeight - pageScroll.clientHeight;
-    progress.style.width = max > 0 ? `${(pageScroll.scrollTop / max) * 100}%` : "0";
-    backTop.classList.toggle("visible", pageScroll.scrollTop > 420);
+  scrollBox.addEventListener("scroll", () => {
+    const max = scrollBox.scrollHeight - scrollBox.clientHeight;
+    progress.style.width = max > 0 ? `${(scrollBox.scrollTop / max) * 100}%` : "0";
+    backTop.classList.toggle("visible", scrollBox.scrollTop > 420);
   }, { passive: true });
   root.querySelectorAll(".feature-group-heading").forEach(head => {
     head.title = "Click to collapse or expand";
