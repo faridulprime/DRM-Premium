@@ -733,3 +733,12 @@ input[type=range]{height:6px}
 .main-header,.action-footer{padding-inline:22px}
 .feature-grid,.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){.feature-grid,.overview-grid{grid-template-columns:1fr}}
+
+/* Small window scrolls as one page (Maria, 2026-12-09, ui-dark-only-32):
+   header + search + tabs + content scroll together, footer stays pinned. */
+.settings-window{overflow-y:auto;overflow-x:hidden;grid-template-rows:auto auto auto auto}
+.page-scroll{overflow:visible;min-height:0}
+.action-footer{position:sticky;bottom:0;z-index:20;background:#101011}
+.settings-toast{position:fixed}
+.back-to-top{position:fixed}
+.settings-window.maximized{overflow:visible}
