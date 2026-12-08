@@ -699,3 +699,12 @@ input[type=range]{height:6px}
 .settings-sidebar .setting-link:after{display:none}
 .settings-sidebar .setting-link{font-size:11.5px;gap:6px}
 .settings-sidebar .setting-link .nav-label{overflow:visible;text-overflow:clip}
+
+/* Screenshot fixes (2026-12-09, ui-dark-only-29): no leftover orange,
+   column + header + footer share one centred width. */
+.settings-sidebar .search-wrap,.settings-sidebar .settings-nav{width:min(720px,100%)}
+.settings-page{max-width:720px}
+.main-header,.action-footer{padding-inline:max(14px,calc((100% - 720px)/2))}
+.overview-card button,.overview-card a,.overview-count,.feature-group-count,
+.studio-callout strong,.controls-intro strong{color:#f4f4f4!important}
+.overview-card small,.overview-card .overview-meta{color:#9c9c9e!important}
