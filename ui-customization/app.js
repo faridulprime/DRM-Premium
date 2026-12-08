@@ -570,8 +570,7 @@
          No auto-jump: the user chooses the page. */
     } else if (preSearchPage !== null) {
       showPage(preSearchPage);
-      const restoreScroll = preSearchScroll;
-      requestAnimationFrame(() => { pageScroll.scrollTop = restoreScroll; });
+      requestAnimationFrame(() => { pageScroll.scrollTop = 0; });
       preSearchPage = null;
     }
   });

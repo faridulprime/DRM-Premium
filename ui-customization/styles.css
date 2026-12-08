@@ -694,3 +694,8 @@ input[type=range]{height:6px}
 @media (max-width:760px){
   .settings-sidebar .settings-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Final UI fixes (2026-12-09, ui-dark-only-28) */
+.settings-sidebar .setting-link:after{display:none}
+.settings-sidebar .setting-link{font-size:11.5px;gap:6px}
+.settings-sidebar .setting-link .nav-label{overflow:visible;text-overflow:clip}
