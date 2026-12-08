@@ -403,3 +403,8 @@ html,body{position:fixed;inset:0;overflow:hidden}
 .footer-note>span:last-child{min-width:0}
 .density-preview{overflow:hidden}
 .density-preview i{flex:none}
+/* Live-check polish (2026-12-09, ui-dark-only-15) */
+.form-line{padding-inline:18px}
+.setting-link{min-height:34px}
+.nav-group-label{padding:7px 9px 4px}
+.workspace{padding-bottom:8px}
