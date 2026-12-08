@@ -233,7 +233,7 @@
       const frame = document.createElement("iframe");
       uiCustomizationFrame = frame;
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-26";
+      frame.src = "/ui-customization/?v=ui-dark-only-27";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");
@@ -306,6 +306,7 @@
     const frame = uiCustomizationFrame;
     if(event.source !== frame?.contentWindow) return;
     if(event.data?.type === "drm-ui-fullscreen-scroll-top"){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+    if(event.data?.type === "drm-ui-fullscreen-wheel"){ window.scrollBy(0, Number(event.data.deltaY) || 0); return; }
     if(event.data?.type === "drm-ui-fullscreen"){
       if(event.data.on && !uiFullscreenHost){
         uiFullscreenScrollY = window.scrollY;

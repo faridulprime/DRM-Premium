@@ -674,3 +674,23 @@ input[type=range]{height:6px}
 }
 .feature-control-card{position:relative}
 .settings-sidebar .settings-nav{width:min(600px,100%)}
+
+/* Remaining UI fixes (2026-12-09, ui-dark-only-27) */
+.settings-sidebar{width:100%;padding:10px 16px 8px}
+.settings-sidebar .search-wrap{min-height:42px;margin:0 auto}
+.settings-sidebar .search-wrap input{min-height:40px}
+.settings-sidebar .settings-nav{grid-template-columns:repeat(4,minmax(0,1fr));margin:8px auto 0}
+.settings-sidebar .setting-link{min-height:30px;padding:5px 8px;font-size:12px}
+.settings-sidebar .setting-link:nth-child(3n){border-right:1px solid #2e2e30}
+.settings-sidebar .setting-link:nth-child(4n){border-right:0}
+.main-header{padding:7px 14px}
+.page-scroll{padding:12px 16px 32px}
+.page-heading{margin-bottom:12px;padding-bottom:8px}
+.page-heading:after{display:none}
+.page-heading h1{font-size:20px}
+.overview-card{padding:14px}
+.pin-button{top:10px;right:12px}
+.feature-control-card{padding-right:44px}
+@media (max-width:760px){
+  .settings-sidebar .settings-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

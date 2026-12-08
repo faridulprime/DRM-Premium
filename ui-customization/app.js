@@ -565,6 +565,7 @@
     chip.textContent = query ? `${totalMatches} match${totalMatches === 1 ? "" : "es"}` : "";
     if (query) {
       if (preSearchPage === null) { preSearchPage = activePage; preSearchScroll = pageScroll.scrollTop; }
+      pageScroll.scrollTop = 0;
       /* Search filters in place; nav badges show where matches live.
          No auto-jump: the user chooses the page. */
     } else if (preSearchPage !== null) {
@@ -996,6 +997,10 @@
     sessionStorage.setItem("drm-ui-active-page", activePage);
     setMaximized(!root.classList.contains("maximized"));
   });
+  document.addEventListener("wheel", event => {
+    if (!root.classList.contains("maximized")) return;
+    window.parent?.postMessage({ type: "drm-ui-fullscreen-wheel", deltaY: event.deltaY }, window.location.origin);
+  }, { passive: true });
   const restoredPage = sessionStorage.getItem("drm-ui-active-page");
   if (restoredPage && restoredPage !== activePage) showPage(restoredPage);
   root.addEventListener("click", event => {
