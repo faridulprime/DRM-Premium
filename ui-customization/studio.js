@@ -1,5 +1,7 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-5 (2026-12-08): UI-error fixes (mobile-inert controls
+   Revision ui-dark-only-6 (2026-12-08): window defaults to 60% x 60% of the
+   screen at 100% scale (layoutVersion 5 migration), usable minimum size,
+   live pixel readout; earlier UI-error fixes (mobile-inert controls
    disabled, typography re-capture on resize, glyph exclusion, error toasts)
    plus the earlier logical-error fixes — Studio layout honestly
    autosaves in this browser (labels, custom items and heading renames now persist too);
@@ -13,7 +15,7 @@
   const $ = id => document.getElementById(id);
   const css = root.style;
   const storageKey = "drm-premium-settings-studio-v2.0";
-  const defaults = {scale:100,width:62,height:88,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0};
+  const defaults = {scale:100,width:60,height:60,rail:62,sidebar:238,spacing:30,text:100,heading:100,x:0,y:0}; /* 60% x 60% of the screen: 1152px wide on a 1920 screen (2026-12-08) */
   const legacyDefaults = {scale:75,width:53,height:57,text:130}; /* pre-2026-12-08 defaults: 765x393px window, 130% text */
   const typeDefaults = {navigation:100,pageTitle:100,sectionTitle:100,description:100,field:100,button:100,helper:100,badge:100,lineHeight:100,letterSpacing:0};
   const typeKeys = Object.keys(typeDefaults);
@@ -72,7 +74,7 @@
     if (footer) footer.textContent = message;
     try {
       localStorage.setItem(storageKey, JSON.stringify({
-        ...readConfig(), layoutVersion: 4,
+        ...readConfig(), layoutVersion: 5,
         labels: {
           workspace: root.querySelector(".workspace-copy strong")?.textContent,
           save: $("saveButton")?.textContent,
@@ -117,13 +119,14 @@
        box, so the bounds are plain viewport limits — never divided by scale. */
     if (window.matchMedia("(max-width:760px)").matches) {
       for (const key of ["max-width", "max-height", "min-width", "min-height"]) root.style.removeProperty(key);
+      requestAnimationFrame(updateSizeReadout);
       return;
     }
     const maxWidth = Math.max(1, Math.min(1580, window.innerWidth - 24));
     const maxHeight = Math.max(1, Math.min(1800, window.innerHeight - 24));
     root.style.maxWidth = `${maxWidth}px`;
     root.style.maxHeight = `${maxHeight}px`;
-    root.style.minWidth = `${Math.min(340, maxWidth)}px`;
+    root.style.minWidth = `${Math.min(680, maxWidth)}px`; /* usable floor: rail + sidebar + a real main panel */
     root.style.minHeight = `${Math.min(420, maxHeight)}px`;
     requestAnimationFrame(() => {
       const rect = root.getBoundingClientRect();
@@ -139,6 +142,7 @@
          returning to a larger viewport restores it (2026-12-08). */
       css.setProperty("--window-x", `${nextX}px`);
       css.setProperty("--window-y", `${nextY}px`);
+      updateSizeReadout();
     });
   }
   function safeConfig(raw) {
@@ -339,9 +343,9 @@
   $("moveMode").addEventListener("click",()=>setMoveMode(!moving));
   $("centerWindow").addEventListener("click",()=>{snapshot();position={x:0,y:0};css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";fitWindowBounds();changed("Window centered · saved in this browser");});
   $("windowDock").addEventListener("change",event=>{snapshot();setDock(event.target.value);});
-  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
-  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:64,sidebar:236,spacing:30});toast("Balanced layout applied");});
-  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:76,sidebar:285,spacing:40});toast("Wide layout applied");});
+  $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:50,height:55,rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
+  $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:60,height:60,rail:62,sidebar:238,spacing:30});toast("Balanced layout applied — window is 60% × 60% of the screen");});
+  $("layoutPresetWide").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),scale:100,width:78,height:84,rail:76,sidebar:285,spacing:40});toast("Wide layout applied");});
 
   const header=root.querySelector(".main-header");
   header.addEventListener("pointerdown",event=>{
@@ -486,6 +490,13 @@
     if(event.origin!==window.location.origin||event.source!==window.parent)return;
     if(event.data?.type==="drm-ui-customization-opened"&&moving)setMoveMode(false);
   });
+  function updateSizeReadout() {
+    const readout = $("windowSizeReadout");
+    if (!readout) return;
+    const rect = root.getBoundingClientRect();
+    readout.innerHTML = `Window size: <b>${Math.round(rect.width)} × ${Math.round(rect.height)}px</b> · screen ${window.innerWidth} × ${window.innerHeight}px`;
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(updateSizeReadout));
   try {
     const stored=JSON.parse(localStorage.getItem(storageKey)||"null");
     if(stored&&typeof stored==="object"){
@@ -500,6 +511,12 @@
            deliberately changed (different from the old defaults) are kept untouched. */
         for(const key of ["scale","width","height","text"])if(stored[key]===legacyDefaults[key])stored[key]=defaults[key];
         stored.layoutVersion=4;
+      }
+      if(stored.layoutVersion!==5){
+        /* Owner spec (2026-12-08): the window is 60% x 60% of the screen.
+           Stored scale/width/height are replaced; everything else is kept. */
+        stored.scale=defaults.scale;stored.width=defaults.width;stored.height=defaults.height;
+        stored.layoutVersion=5;
       }
       applyConfig(stored,true);
       /* Labels, heading renames and custom items persist with the layout. */

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <!-- UI Customization window revision ui-dark-only-5 (2026-12-08): 20 UI-error fixes + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
-  <link rel="stylesheet" href="styles.css?v=ui-dark-only-5">
+  <!-- UI Customization window revision ui-dark-only-6 (2026-12-08): 60% x 60% window + 20 UI-error fixes + 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-6">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
@@ -115,10 +115,11 @@
               <div class="studio-card-head"><div><span class="studio-kicker">01 / WINDOW</span><h2>Window size & position</h2><p>Window scale resizes the whole window; width and height show the on-screen size. Text, buttons and navigation inside always stay full-size and readable.</p></div><span class="studio-icon">▣</span></div>
               <div class="studio-control-grid">
                 <label class="studio-control"><span>Window scale <output id="scaleOutput">100%</output></span><input id="windowScale" type="range" min="65" max="100" value="100"></label>
-                <label class="studio-control"><span>Window width <output id="widthOutput">62vw</output></span><input id="windowWidth" type="range" min="40" max="100" value="62"></label>
-                <label class="studio-control"><span>Window height <output id="heightOutput">88vh</output></span><input id="windowHeight" type="range" min="40" max="100" value="88"></label>
+                <label class="studio-control"><span>Window width <output id="widthOutput">60vw</output></span><input id="windowWidth" type="range" min="40" max="100" value="60"></label>
+                <label class="studio-control"><span>Window height <output id="heightOutput">60vh</output></span><input id="windowHeight" type="range" min="40" max="100" value="60"></label>
                 <div class="studio-control position-control"><span>Window position</span><div class="studio-button-row"><button class="studio-btn" id="moveMode">↔ Move window</button><button class="studio-btn" id="centerWindow">Center</button><select id="windowDock" class="studio-select"><option value="center">Center</option><option value="custom">Custom</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div><small>When Move window is enabled, drag the top header to reposition.</small></div>
               </div>
+              <p class="window-size-readout" id="windowSizeReadout">Window size: <b>—</b></p>
               <p class="studio-mobile-note">The window is full-screen on small screens, so size, position and layout controls are disabled here. They work again on a larger screen.</p>
             </article>
             <article class="studio-card">
@@ -159,6 +160,6 @@
   </section>
   <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-2"></script>
   <script src="app.js?v=ui-dark-only-4"></script>
-  <script src="studio.js?v=ui-dark-only-5"></script>
+  <script src="studio.js?v=ui-dark-only-6"></script>
 </body>
 </html>

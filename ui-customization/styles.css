@@ -1,5 +1,6 @@
-/* DRM Premium UI Customization window styles — revision ui-dark-only-5 (2026-12-08):
-   20 UI-error fixes (toast, contrast, header/field clipping, narrow-panel
+/* DRM Premium UI Customization window styles — revision ui-dark-only-6 (2026-12-08):
+   window defaults to 60% x 60% of the screen (1152px wide on a 1920 screen)
+   with a usable minimum size; earlier 20 UI-error fixes (toast, contrast, header/field clipping, narrow-panel
    stacking, density honesty, modified-state cards, move affordance) plus the
    earlier logical-error fixes — rail/sidebar tracks shrink instead of crushing the main
    panel to zero, Content spacing actually drives page padding, breakpoint no longer
@@ -19,8 +20,8 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
   --bg:#090a0c;--panel:#111318;--panel2:#171a20;--panel3:#1e222a;--line:rgba(235,231,222,.105);
   --text:#f5f3ef;--muted:#a2a4aa;--quiet:#878b93;--accent:#e8a866;--accent-bright:#ffd29a;
   --accent-wash:rgba(232,168,102,.12);--green:#76d5a1;--danger:#ed827d;
-  position:fixed;z-index:1;left:calc(50% + var(--window-x,0px));top:calc(50% + var(--window-y,0px));width:var(--window-width,62vw);height:var(--window-height,88vh);
-  max-width:min(1580px,calc(100vw - 28px));max-height:calc(100vh - 28px);min-width:min(340px,calc(100vw - 12px));min-height:min(420px,calc(100vh - 12px));
+  position:fixed;z-index:1;left:calc(50% + var(--window-x,0px));top:calc(50% + var(--window-y,0px));width:var(--window-width,60vw);height:var(--window-height,60vh);
+  max-width:min(1580px,calc(100vw - 28px));max-height:calc(100vh - 28px);min-width:min(680px,calc(100vw - 12px));min-height:min(420px,calc(100vh - 12px));
   transform:translate(-50%,-50%);transform-origin:center;
   display:grid;grid-template-columns:minmax(0,var(--rail-width,62px)) minmax(0,var(--sidebar-width,238px)) minmax(280px,1fr);
   overflow:hidden;border:1px solid rgba(255,231,197,.17);border-radius:21px;color:var(--text);
@@ -214,3 +215,5 @@ button:active{filter:brightness(1.1)}
   .settings-window{height:100dvh}
   .main-header{height:auto;min-height:52px}
 }
+
+.window-size-readout{margin:12px 0 0;color:var(--quiet);font-size:10px}.window-size-readout b{color:var(--accent-bright);font-weight:800}
