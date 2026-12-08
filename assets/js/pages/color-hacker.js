@@ -220,6 +220,10 @@
   /* ---------- Owner-only UI Customization v2.0 launcher ---------- */
   let uiCustomizationBtn = null;
   let uiCustomizationDialog = null;
+  let uiCustomizationFrame = null;
+  let uiFullscreenHost = null;
+  let uiFullscreenHidden = [];
+  let uiFullscreenScrollY = 0;
   function openUiCustomization(){
     if(!isOwner()) return;
     if(!uiCustomizationDialog){
@@ -227,8 +231,9 @@
       uiCustomizationDialog.id = "drmUiCustomizationDialog";
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
+      uiCustomizationFrame = frame;
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-18";
+      frame.src = "/ui-customization/?v=ui-dark-only-19";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");
@@ -268,7 +273,7 @@
       uiCustomizationDialog.appendChild(frame);
       uiCustomizationDialog.appendChild(veil);
       document.body.appendChild(uiCustomizationDialog);
-      uiCustomizationDialog.addEventListener("close", () => window.DRMRestoreUIPreferences?.());
+      uiCustomizationDialog.addEventListener("close", () => { if(!uiFullscreenHost) window.DRMRestoreUIPreferences?.(); });
     }
     const wasOpen = uiCustomizationDialog.open;
     if(!wasOpen) uiCustomizationDialog.showModal();
@@ -284,8 +289,36 @@
   }
   window.addEventListener("message", event => {
     if(event.origin !== window.location.origin || !uiCustomizationDialog) return;
-    const frame = uiCustomizationDialog.querySelector("iframe");
+    const frame = uiCustomizationFrame;
     if(event.source !== frame?.contentWindow) return;
+    if(event.data?.type === "drm-ui-fullscreen"){
+      if(event.data.on && !uiFullscreenHost){
+        uiFullscreenScrollY = window.scrollY;
+        uiFullscreenHost = document.createElement("div");
+        uiFullscreenHost.id = "drmUiFullscreenHost";
+        uiFullscreenHost.style.cssText = "position:relative;width:100%;background:#0b0c10;transition:opacity .35s ease;opacity:0";
+        document.body.appendChild(uiFullscreenHost);
+        uiFullscreenHidden = [...document.body.children].filter(el => el !== uiFullscreenHost && el.tagName !== "SCRIPT");
+        for(const el of uiFullscreenHidden) el.style.display = "none";
+        frame.style.cssText = "display:block;width:100%;border:0;transition:height .35s ease";
+        frame.style.height = Math.max(window.innerHeight, Number(event.data.height) || 0) + "px";
+        uiFullscreenHost.appendChild(frame);
+        if(uiCustomizationDialog.open) uiCustomizationDialog.close();
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => { uiFullscreenHost.style.opacity = "1"; });
+      } else if(event.data.on && uiFullscreenHost){
+        frame.style.height = Math.max(window.innerHeight, Number(event.data.height) || 0) + "px";
+      } else if(!event.data.on && uiFullscreenHost){
+        frame.removeAttribute("style");
+        uiCustomizationDialog.appendChild(frame);
+        for(const el of uiFullscreenHidden) el.style.display = "";
+        uiFullscreenHidden = [];
+        uiFullscreenHost.remove(); uiFullscreenHost = null;
+        if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
+        window.scrollTo(0, uiFullscreenScrollY);
+      }
+      return;
+    }
     if(event.data?.type === "drm-ui-customization-preview" && event.data.preferences) window.DRMApplyUIPreferences?.(event.data.preferences, {preview:true});
     if(event.data?.type === "drm-ui-customization-commit" && event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
     if(event.data?.type === "drm-ui-customization-revert"){
@@ -294,8 +327,15 @@
       if(event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
       else window.DRMRestoreUIPreferences?.();
     }
-    if(event.data && event.data.type === "drm-ui-customization-close" && uiCustomizationDialog.open){
-      uiCustomizationDialog.close();
+    if(event.data && event.data.type === "drm-ui-customization-close"){
+      if(uiFullscreenHost){
+        frame.removeAttribute("style");
+        uiCustomizationDialog.appendChild(frame);
+        for(const el of uiFullscreenHidden) el.style.display = "";
+        uiFullscreenHidden = [];
+        uiFullscreenHost.remove(); uiFullscreenHost = null;
+        window.scrollTo(0, uiFullscreenScrollY);
+      } else if(uiCustomizationDialog.open) uiCustomizationDialog.close();
     }
   });
   function syncUiCustomizationButton(){

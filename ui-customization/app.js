@@ -944,9 +944,15 @@
     });
   }
 
-  /* Full screen toggle (2026-12-09): fills the website viewport only,
-     never the browser chrome (address/bookmark bars stay visible). */
+  /* Full screen toggle (2026-12-09, Maria's spec): the window becomes
+     part of the website page and the main scrollbar scrolls everything
+     together. Remembered across opens; Esc or the icon exits. */
   const fullscreenButton = document.getElementById("fullscreenToggle");
+  function postFullscreen() {
+    const on = root.classList.contains("maximized");
+    const height = on ? Math.ceil(document.documentElement.scrollHeight) : 0;
+    window.parent?.postMessage({ type: "drm-ui-fullscreen", on, height }, window.location.origin);
+  }
   function syncFullscreenIcon() {
     const active = root.classList.contains("maximized");
     fullscreenButton.querySelector(".fs-expand").style.display = active ? "none" : "";
@@ -954,11 +960,22 @@
     fullscreenButton.title = active ? "Exit full screen" : "Full screen";
     fullscreenButton.setAttribute("aria-label", fullscreenButton.title);
   }
-  fullscreenButton.addEventListener("click", () => {
-    root.classList.toggle("maximized");
+  function setMaximized(on) {
+    root.classList.toggle("maximized", on);
+    localStorage.setItem("drm-ui-fullscreen", on ? "1" : "0");
     syncFullscreenIcon();
+    requestAnimationFrame(postFullscreen);
     window.dispatchEvent(new Event("resize"));
-  });
+  }
+  fullscreenButton.addEventListener("click", () => setMaximized(!root.classList.contains("maximized")));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && root.classList.contains("maximized") && !event.target.closest("input,select,textarea")) {
+      event.stopPropagation();
+      setMaximized(false);
+    }
+  }, true);
+  new ResizeObserver(() => { if (root.classList.contains("maximized")) postFullscreen(); }).observe(document.documentElement);
+  if (localStorage.getItem("drm-ui-fullscreen") === "1") setMaximized(true);
   refreshModifiedChip();
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));
   updatePreferenceDisplays();
