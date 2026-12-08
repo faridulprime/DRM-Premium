@@ -233,7 +233,7 @@
       const frame = document.createElement("iframe");
       uiCustomizationFrame = frame;
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-25";
+      frame.src = "/ui-customization/?v=ui-dark-only-26";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.setAttribute("allowfullscreen", "");

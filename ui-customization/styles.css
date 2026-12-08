@@ -484,14 +484,14 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);box-shadow:0
 .settings-window.maximized .main-panel{overflow:visible}
 .settings-window.maximized .page-scroll{overflow:visible;height:auto}
 .settings-window.maximized .settings-sidebar,.settings-window.maximized .icon-rail{height:auto;overflow:visible}
-.settings-window.maximized .sidebar-nav{overflow:visible}
+.settings-window.maximized .settings-nav{overflow:visible}
 html:has(.settings-window.maximized),html:has(.settings-window.maximized) body{position:static;overflow:visible;height:auto}
 
 /* Full screen scroll fix (2026-12-09, ui-dark-only-20): content must
    contribute its full height so the main scrollbar can scroll it. */
 .settings-window.maximized .page-scroll{flex:none;min-height:auto;overflow:visible}
 .settings-window.maximized .main-panel{height:auto;min-height:0}
-.settings-window.maximized .sidebar-nav{flex:none;overflow:visible}
+.settings-window.maximized .settings-nav{flex:none;overflow:visible}
 .settings-window.maximized .icon-rail{justify-content:flex-start}
 
 /* No scroll chaining to the website behind (2026-12-09, ui-dark-only-21) */
@@ -611,7 +611,7 @@ input[type=range]::-moz-range-thumb{background:#0c0c0d;border:3px solid #ffffff}
 .settings-sidebar .search-wrap:after{content:"ESC";margin-left:auto;font-family:'JetBrains Mono',monospace;
   font-size:10.5px;color:#9c9c9e;border:1px solid #2e2e30;border-bottom-width:2px;border-radius:4px;
   padding:2px 6px;background:#1a1a1b}
-.settings-sidebar .sidebar-nav{width:100%;max-width:600px;margin-top:12px;flex:none;overflow:visible;
+.settings-sidebar .settings-nav{width:100%;max-width:600px;margin-top:12px;flex:none;overflow:visible;
   border:1px solid #2e2e30;border-radius:6px;background:#101011;padding:0;mask-image:none}
 .settings-sidebar .setting-link{width:100%;border:0;border-bottom:1px solid #2e2e30;border-radius:0;
   padding:9px 14px;min-height:38px;font-size:13px;background:transparent}
@@ -639,7 +639,7 @@ input[type=range]::-moz-range-thumb{background:#0c0c0d;border:3px solid #ffffff}
 /* UI-error fixes after live inspection (2026-12-09, ui-dark-only-25) */
 .settings-window{grid-template-rows:auto minmax(0,1fr)}
 .settings-sidebar{padding:14px 16px 10px}
-.settings-sidebar .sidebar-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+.settings-sidebar .settings-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   width:min(600px,100%);max-height:none}
 .settings-sidebar .setting-link{border-bottom:1px solid #2e2e30;border-right:1px solid #2e2e30;
   padding:7px 10px;min-height:34px;font-size:12.5px;color:#c9c9cc;white-space:nowrap;overflow:hidden}
@@ -668,7 +668,9 @@ input[type=range]{height:6px}
 .feature-field-color{justify-content:flex-end}
 .settings-page p,.feature-control-heading p,.form-line p{color:#b8b8ba}
 @media (max-width:760px){
-  .settings-sidebar .sidebar-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-sidebar .settings-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
   .settings-sidebar .setting-link:nth-child(3n){border-right:1px solid #2e2e30}
   .settings-sidebar .setting-link:nth-child(2n){border-right:0}
 }
+.feature-control-card{position:relative}
+.settings-sidebar .settings-nav{width:min(600px,100%)}
