@@ -1,7 +1,11 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-2 (2026-12-08): taller window defaults (scale 100, 62vw x 88vh,
-   text 100%); stored configs migrate to layoutVersion 4 so the old small-window
-   defaults (75 / 53vw / 57vh / text 130%) no longer override the fix. */
+   Revision ui-dark-only-3 (2026-12-08): window scale now RESIZES the window
+   (effective width/height = base x scale) instead of CSS-transform-scaling the
+   whole window, so text, buttons, navigation and fields always render at their
+   designed full size and stay readable at any scale (65-100%). The stored scale
+   itself is untouched (Maria's 65% stays 65%). Taller window defaults (scale 100,
+   62vw x 88vh, text 100%); stored configs migrate to layoutVersion 4 so the old
+   small-window defaults (75 / 53vw / 57vh / text 130%) no longer override the fix. */
 (() => {
   "use strict";
   const root = document.getElementById("drmSettings");
@@ -37,7 +41,7 @@
   function changed(message = "Preview updated · Save to keep these settings") {
     const footer = $("footerMessage");
     if (footer) footer.textContent = message;
-    try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(),layoutVersion:3})); } catch (_) {}
+    try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(),layoutVersion:4})); } catch (_) {}
   }
   function numberInRange(value, fallback, input) {
     const n = Number(value);
@@ -58,13 +62,14 @@
     };
   }
   function fitWindowBounds() {
-    const scale = Math.max(0.5, Math.min(1, Number($("windowScale")?.value || defaults.scale) / 100));
+    /* No transform scale any more (ui-dark-only-3): the rendered window IS the CSS
+       box, so the bounds are plain viewport limits — never divided by scale. */
     if (window.matchMedia("(max-width:760px)").matches) {
       for (const key of ["max-width", "max-height", "min-width", "min-height"]) root.style.removeProperty(key);
       return;
     }
-    const maxWidth = Math.max(1, Math.min(1580, (window.innerWidth - 24) / scale));
-    const maxHeight = Math.max(1, Math.min(1800, (window.innerHeight - 24) / scale));
+    const maxWidth = Math.max(1, Math.min(1580, window.innerWidth - 24));
+    const maxHeight = Math.max(1, Math.min(1800, window.innerHeight - 24));
     root.style.maxWidth = `${maxWidth}px`;
     root.style.maxHeight = `${maxHeight}px`;
     root.style.minWidth = `${Math.min(340, maxWidth)}px`;
@@ -81,7 +86,7 @@
       const nextY = Math.min(maxY, Math.max(minY, y));
       css.setProperty("--window-x", `${nextX}px`);
       css.setProperty("--window-y", `${nextY}px`);
-      try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(), layoutVersion:3})); } catch (_) {}
+      try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(), layoutVersion:4})); } catch (_) {}
     });
   }
   function safeConfig(raw) {
@@ -108,7 +113,11 @@
     set("windowScale",c.scale);set("windowWidth",c.width);set("windowHeight",c.height);
     set("railWidth",c.rail);set("sidebarWidth",c.sidebar);set("contentSpacing",c.spacing);
     set("textScale",c.text);set("headingScale",c.heading);
-    css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width}vw`);css.setProperty("--window-height",`${c.height}vh`);
+    /* Window scale (ui-dark-only-3) resizes the window itself: the effective
+       width/height are the base sliders x scale, while the rail and sidebar stay
+       at full size so navigation never shrinks. Content inside is never
+       transformed, so it always renders at its designed (readable) size. */
+    css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width*c.scale/100}vw`);css.setProperty("--window-height",`${c.height*c.scale/100}vh`);
     css.setProperty("--rail-width",`${c.rail}px`);css.setProperty("--sidebar-width",`${c.sidebar}px`);css.setProperty("--content-spacing",`${c.spacing}px`);
     css.setProperty("--text-scale",String(c.text/100));css.setProperty("--heading-scale",String(c.heading/100));
     css.setProperty("--window-x",`${c.x}px`);css.setProperty("--window-y",`${c.y}px`);
@@ -119,7 +128,7 @@
       else css.setProperty(typeCssKey(key),String(c.types[key]/100));
     }
     const output = (id,v) => { if ($(id)) $(id).textContent = v; };
-    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${c.width}vw`);output("heightOutput",`${c.height}vh`);
+    output("scaleOutput",`${c.scale}%`);output("widthOutput",`${Math.round(c.width*c.scale/100)}vw`);output("heightOutput",`${Math.round(c.height*c.scale/100)}vh`);
     output("railOutput",`${c.rail}px`);output("sidebarOutput",`${c.sidebar}px`);output("spacingOutput",`${c.spacing}px`);
     output("textScaleOutput",`${c.text}%`);output("headingScaleOutput",`${c.heading}%`);
     for (const key of typeKeys) output(`type${key[0].toUpperCase()+key.slice(1)}Output`,`${key === "letterSpacing" ? (c.types[key] > 0 ? "+" : "")+c.types[key] : c.types[key]}%`);
@@ -200,10 +209,15 @@
     element.addEventListener("pointerdown",snapshot);element.addEventListener("keydown",snapshot);
     element.addEventListener("input",()=>{
       const value=Number(element.value);
-      css.setProperty(key,unit==="scale"?String(value/100):`${value}${unit}`);
-      if($(outputId))$(outputId).textContent=`${value}${unit==="scale"?"%":unit}`;
-      if(id==="textScale"||id==="headingScale") applyConfig(readConfig(),true);
-      if(id==="windowScale"||id==="windowWidth"||id==="windowHeight") fitWindowBounds();
+      if(id==="windowScale"||id==="windowWidth"||id==="windowHeight"){
+        /* Window dimensions are scale-aware: re-apply the whole config so the
+           effective width/height (base x scale) and their outputs update. */
+        applyConfig(readConfig(),true);
+      }else{
+        css.setProperty(key,unit==="scale"?String(value/100):`${value}${unit}`);
+        if($(outputId))$(outputId).textContent=`${value}${unit==="scale"?"%":unit}`;
+        if(id==="textScale"||id==="headingScale") applyConfig(readConfig(),true);
+      }
       changed();
     });
   }

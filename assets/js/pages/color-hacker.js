@@ -1,5 +1,5 @@
 /* Settings + UI Customization — owner-only controls (2026-12-05, Maria's call).
-   Version: ch-dark-only-2 — Aristotle Taxonomy Sidebar (design 03 from the
+   Version: ch-dark-only-3 — Aristotle Taxonomy Sidebar (design 03 from the
    settings-layout-designs gallery, picked by Maria 2026-12-07: "3 number").
    Left sidebar taxonomy (Colour System / Palettes / Advanced / Presets),
    editor content on the right. All theme logic is unchanged; only the dialog
@@ -228,7 +228,7 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-2";
+      frame.src = "/ui-customization/?v=ui-dark-only-3";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.addEventListener("load", () => {

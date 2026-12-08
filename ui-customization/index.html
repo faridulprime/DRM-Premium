@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <!-- UI Customization window revision ui-dark-only-2 (2026-12-08): taller window defaults (scale 100, 62vw x 88vh, text 100%), Studio cards renumbered 01-05. -->
-  <link rel="stylesheet" href="styles.css?v=ui-dark-only-2">
+  <!-- UI Customization window revision ui-dark-only-3 (2026-12-08): window scale now resizes the window (width/height = base x scale) instead of transform-scaling content, so everything inside stays full-size and readable at 65%. Studio cards renumbered 01-05. -->
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-3">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
@@ -111,7 +111,7 @@
           <div class="studio-callout"><span class="studio-callout-icon">✣</span><div><strong>Live interface editor</strong><p>Adjust the window, tune the three-column layout, edit labels and create your own preview components — without leaving this window.</p></div><span class="live-pill"><i></i> LIVE</span></div>
           <div class="studio-grid">
             <article class="studio-card studio-wide">
-              <div class="studio-card-head"><div><span class="studio-kicker">01 / WINDOW</span><h2>Window size & position</h2><p>Control the overall settings window and move it around your screen.</p></div><span class="studio-icon">▣</span></div>
+              <div class="studio-card-head"><div><span class="studio-kicker">01 / WINDOW</span><h2>Window size & position</h2><p>Window scale resizes the whole window; width and height show the on-screen size. Text, buttons and navigation inside always stay full-size and readable.</p></div><span class="studio-icon">▣</span></div>
               <div class="studio-control-grid">
                 <label class="studio-control"><span>Window scale <output id="scaleOutput">100%</output></span><input id="windowScale" type="range" min="65" max="100" value="100"></label>
                 <label class="studio-control"><span>Window width <output id="widthOutput">62vw</output></span><input id="windowWidth" type="range" min="40" max="100" value="62"></label>
@@ -157,6 +157,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-1"></script>
   <script src="app.js?v=ui-dark-only-2"></script>
-  <script src="studio.js?v=ui-dark-only-2"></script>
+  <script src="studio.js?v=ui-dark-only-3"></script>
 </body>
 </html>

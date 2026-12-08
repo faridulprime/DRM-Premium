@@ -1,5 +1,8 @@
-/* DRM Premium UI Customization window styles — revision ui-dark-only-2 (2026-12-08):
-   taller window defaults (scale 100, 62vw x 88vh, text 100%), footer never truncates,
+/* DRM Premium UI Customization window styles — revision ui-dark-only-3 (2026-12-08):
+   window scale now RESIZES the window (width/height = base x scale) instead of
+   CSS-transform-scaling its content, so text, buttons, navigation and fields always
+   render at their designed full size and stay readable at any scale (65-100%).
+   Taller window defaults (scale 100, 62vw x 88vh, text 100%), footer never truncates,
    section scroll resets on navigation, dim dialog backdrop, 28px red close. */
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 
@@ -17,7 +20,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
   --accent-wash:rgba(232,168,102,.12);--green:#76d5a1;--danger:#ed827d;
   position:fixed;z-index:1;left:calc(50% + var(--window-x,0px));top:calc(50% + var(--window-y,0px));width:var(--window-width,62vw);height:var(--window-height,88vh);
   max-width:min(1580px,calc(100vw - 28px));max-height:calc(100vh - 28px);min-width:min(340px,calc(100vw - 12px));min-height:min(420px,calc(100vh - 12px));
-  transform:translate(-50%,-50%) scale(var(--ui-scale,1));transform-origin:center;
+  transform:translate(-50%,-50%);transform-origin:center;
   display:grid;grid-template-columns:var(--rail-width,62px) var(--sidebar-width,238px) minmax(0,1fr);
   overflow:hidden;border:1px solid rgba(255,231,197,.17);border-radius:21px;color:var(--text);
   background:radial-gradient(ellipse at 94% 0%,rgba(198,126,66,.12),transparent 33%),linear-gradient(145deg,#101116 0%,#0b0c0f 48%,#111217 100%);
@@ -88,7 +91,10 @@ body[data-window-theme="dark"]{color:#f5f3ef}
 html,body.embedded-mode{background:transparent!important;overflow:hidden!important}
 .settings-window .page-scroll,.settings-window .settings-nav{scrollbar-width:thin!important;scrollbar-color:transparent transparent!important;-ms-overflow-style:none!important}.settings-window .page-scroll::-webkit-scrollbar,.settings-window .settings-nav::-webkit-scrollbar{width:0!important;height:0!important}.settings-window .page-scroll:hover,.settings-window .settings-nav:hover{scrollbar-color:rgba(235,231,222,.28) transparent!important}.settings-window .page-scroll:hover::-webkit-scrollbar,.settings-window .settings-nav:hover::-webkit-scrollbar{width:6px!important;height:6px!important}.settings-window .page-scroll:hover::-webkit-scrollbar-thumb,.settings-window .settings-nav:hover::-webkit-scrollbar-thumb{background:rgba(235,231,222,.28)!important;border-radius:3px!important}
 
-/* Window text scales from the Studio defaults (text 100%); text remains independently legible after window scaling. */
+/* Window text scales from the Studio defaults (text 100%). The window itself is
+   never CSS-transform-scaled any more (ui-dark-only-3): scale only resizes the
+   window's width/height, so this formula is also the on-screen size — text stays
+   independently legible at any window scale. */
 #drmSettings [data-studio-type]{font-size:calc(var(--studio-base-font-size,12px)*var(--text-scale,1)*var(--studio-type-scale,1))!important;line-height:calc(var(--studio-base-line-height,1.35)*var(--type-line-height-scale,1));letter-spacing:calc(var(--studio-base-letter-spacing,0em) + var(--type-letter-spacing,0em))}
 #drmSettings [data-studio-type="navigation"]{--studio-type-scale:var(--type-navigation-scale,1)}
 #drmSettings [data-studio-type="pageTitle"]{--studio-type-scale:calc(var(--heading-scale,1)*var(--type-page-title-scale,1))}

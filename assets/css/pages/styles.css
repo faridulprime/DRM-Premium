@@ -1,4 +1,4 @@
-:root{--paper:var(--ducs-home-page-bg, #f5f0e9);--ink:var(--ducs-home-brand-text, #111);--muted:var(--ducs-home-muted-text, #66615b);--red:var(--ducs-home-primary-bg, #e51b13);--line:var(--ducs-home-page-border, #d9d1c7)}
+:root{--paper:var(--ducs-home-page-bg, #0D0D0D);--ink:var(--ducs-home-brand-text, #111);--muted:var(--ducs-home-muted-text, #66615b);--red:var(--ducs-home-primary-bg, #e51b13);--line:var(--ducs-home-page-border, #d9d1c7)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"Hind Siliguri",sans-serif}
 /* ================= SECTION: Header (.topbar) ================= */
 .topbar{min-height:100px;display:flex;align-items:center;gap:clamp(22px,4vw,64px);padding:18px clamp(24px,5vw,84px);border-bottom:1px solid var(--line);background:var(--ducs-home-header-bg, rgba(249,245,239,.97));position:relative;z-index:5}

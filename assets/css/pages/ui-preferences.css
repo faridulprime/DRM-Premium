@@ -157,7 +157,7 @@ html[data-ui-pref-page-title-margin-bottom] body :is(.page-heading,.profile-shel
 html[data-ui-pref-field-column-gap] body :is(.register-form,.su-container form,.account-controls,.profile-form,.form-grid){column-gap:var(--drm-ui-field-column-gap)!important}
 html[data-ui-pref-field-input-padding-inline] body :is(.register-form input,.su-container input:not([type=checkbox]),.global-search input,.profile-field input,.profile-field textarea,.profile-field select){padding-inline:var(--drm-ui-field-input-padding-inline)!important}
 html[data-ui-pref-field-input-padding-block] body :is(.register-form input,.su-container input:not([type=checkbox]),.global-search input,.profile-field input,.profile-field textarea,.profile-field select){padding-block:var(--drm-ui-field-input-padding-block)!important}
-/* 50 Appearance color controls. Theme-specific customizations are deliberately more specific than legacy light/dark palette rules. */
+/* 50 Appearance color controls. Theme-specific customizations are deliberately more specific than legacy palette rules. */
 html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-border-color] body>header{border-bottom:1px solid var(--drm-ui-header-border-color)!important}
 html#drmUIPreferenceRoot[data-theme][data-ui-pref-brand-wordmark-color] body :is(.brand-word-main,.profile-brand){color:var(--drm-ui-brand-wordmark-color)!important}
 html#drmUIPreferenceRoot[data-theme][data-ui-pref-brand-highlight-color] body :is(.brand-word-accent,.profile-brand b){color:var(--drm-ui-brand-highlight-color)!important}

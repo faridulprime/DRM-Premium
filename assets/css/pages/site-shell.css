@@ -848,8 +848,6 @@ to{left:calc(100% - 5px)}
 /* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
 /* ================= SECTION: Footer + theme pill position ================= */
 footer#about{padding-bottom:64px!important}
-/* Theme pill: bottom-left (2026-12-05; Maria's call: move it from the right side to the left side). NOTE: it was bottom-right because at bottom-left it covered the footer brand ("DRM–") on pages that still have a footer (movies.html); the homepage footer is deleted, so it is clear there. The live-only theme-mode.css base is already left:12px/bottom:9px — this rule only makes the left position explicit. */
-.drm-theme-switch{left:12px!important;right:auto!important}
 /* ================= SECTION: Sidebar social icons ================= */
 /* Shared social icons (2026-12-03): the same Patel-style icons as the signup
    dialog, now in the homepage/movies sidebar ("Follow Us"). Plain spans (no

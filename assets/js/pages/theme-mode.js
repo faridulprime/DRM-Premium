@@ -1,13 +1,13 @@
-/* DRM Premium is permanently dark. The visible switch is intentionally inert. */
+/* DRM Premium is permanently dark (drm-dark-only-2, 2026-12-08): the sun/moon theme
+   switch was deleted with the rest of the light-mode code. This file now only
+   enforces dark, clears the obsolete theme-mode key, and keeps the tab ripple,
+   click feedback and sidebar-width helpers. */
 (() => {
   "use strict";
   const root = document.documentElement;
   root.dataset.theme = "dark";
   root.style.colorScheme = "dark";
   try { localStorage.removeItem("drm-theme-mode"); } catch (_) {}
-
-  const sun = '<span class="drm-theme-icon drm-theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span>';
-  const moon = '<span class="drm-theme-icon drm-theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.2 15.2A8.6 8.6 0 0 1 8.8 3.8 8.8 8.8 0 1 0 20.2 15.2Z"/></svg></span>';
 
   const tabRippleSelector = ".category-tabs>.category-chip,.dufn-tabs .dufn-tab,.dufn-folder,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button";
   function createTabRipple(tab, event) {
@@ -75,24 +75,9 @@
     }
   }
 
-  function mount() {
-    syncSidebarWidth();
-    if (!document.body || document.querySelector(".drm-theme-switch")) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "drm-theme-switch";
-    button.setAttribute("role", "switch");
-    button.setAttribute("aria-checked", "true");
-    button.setAttribute("aria-label", "Dark mode is permanently enabled");
-    button.setAttribute("aria-disabled", "true");
-    button.title = "Dark mode is permanently enabled";
-    button.innerHTML = sun + moon + '<span class="drm-theme-knob" aria-hidden="true"></span>';
-    document.body.append(button);
-  }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount, { once: true });
+    document.addEventListener("DOMContentLoaded", syncSidebarWidth, { once: true });
   } else {
-    mount();
+    syncSidebarWidth();
   }
 })();
