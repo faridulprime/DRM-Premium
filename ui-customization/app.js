@@ -803,6 +803,147 @@
     }
   });
 
+
+  /* ---- 50 feature updates (2026-12-09): logical layer ---- */
+  const sheen = document.createElement("div"); sheen.className = "sheen"; root.appendChild(sheen);
+  setTimeout(() => sheen.remove(), 1600);
+  root.querySelectorAll(".rail-button").forEach(button => { button.dataset.tip = button.title || ""; });
+  const pageOrder = ["overview","appearance","branding","navigation","library","cards","player","typography","studio","advanced","controls"];
+  document.addEventListener("keydown", event => {
+    const typing = event.target.closest("input,select,textarea");
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") { event.preventDefault(); saveButton.click(); return; }
+    if (typing) return;
+    if (event.key === "/") { event.preventDefault(); document.getElementById("settingsSearch")?.focus(); }
+    if (event.altKey && /^[0-9]$/.test(event.key)) {
+      const page = pageOrder[event.key === "0" ? 9 : Number(event.key) - 1];
+      if (page) { event.preventDefault(); showPage(page, { focusHeading: true }); }
+    }
+    if (event.key === "Escape") requestClose();
+  });
+  const modifiedChip = document.createElement("button");
+  modifiedChip.className = "modified-chip"; modifiedChip.hidden = true;
+  modifiedChip.title = "Show only modified controls";
+  root.querySelector(".footer-actions")?.prepend(modifiedChip);
+  function refreshModifiedChip() {
+    const count = root.querySelectorAll(".feature-control-card.is-modified").length;
+    modifiedChip.hidden = !count;
+    modifiedChip.textContent = `${count} modified`;
+    root.querySelectorAll(".feature-group").forEach(group => {
+      const badge = group.querySelector(".feature-group-count");
+      if (!badge) return;
+      if (badge.dataset.base === undefined) badge.dataset.base = badge.textContent;
+      const n = group.querySelectorAll(".feature-control-card.is-modified").length;
+      badge.textContent = n ? `${badge.dataset.base} · ${n} modified` : badge.dataset.base;
+    });
+  }
+  new MutationObserver(refreshModifiedChip).observe(root, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  modifiedChip.addEventListener("click", () => {
+    const search = document.getElementById("settingsSearch");
+    search.value = "modified"; search.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  root.addEventListener("dblclick", event => {
+    const slider = event.target.closest('input[type="range"][data-pref]');
+    if (!slider) return;
+    const control = controlByKey.get(slider.dataset.pref);
+    if (!control) return;
+    slider.value = String(control.defaultValue);
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+    notify(`${control.label} reset to default`);
+  });
+  root.addEventListener("wheel", event => {
+    const box = event.target.closest(".number-edit");
+    if (!box || document.activeElement !== box) return;
+    event.preventDefault();
+    const slider = box.dataset.featureOutput ? root.querySelector(`[data-pref="${box.dataset.featureOutput}"]`) : null;
+    if (!slider) return;
+    const step = Number(slider.step || 1) * (event.deltaY < 0 ? 1 : -1);
+    slider.value = String(Number(slider.value) + step);
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    box.value = slider.value;
+  }, { passive: false });
+  root.addEventListener("click", event => {
+    const hex = event.target.closest(".hex-edit");
+    if (hex) hex.select();
+  });
+  const progress = document.createElement("div"); progress.className = "scroll-progress";
+  root.querySelector(".main-panel")?.appendChild(progress);
+  const backTop = document.createElement("button");
+  backTop.className = "back-to-top"; backTop.textContent = "↑"; backTop.title = "Back to top";
+  backTop.addEventListener("click", () => pageScroll.scrollTo({ top: 0, behavior: "smooth" }));
+  root.querySelector(".main-panel")?.appendChild(backTop);
+  pageScroll.addEventListener("scroll", () => {
+    const max = pageScroll.scrollHeight - pageScroll.clientHeight;
+    progress.style.width = max > 0 ? `${(pageScroll.scrollTop / max) * 100}%` : "0";
+    backTop.classList.toggle("visible", pageScroll.scrollTop > 420);
+  }, { passive: true });
+  root.querySelectorAll(".feature-group-head").forEach(head => {
+    head.title = "Click to collapse or expand";
+    head.addEventListener("click", () => head.closest(".feature-group")?.classList.toggle("collapsed"));
+  });
+  const pinned = new Set(JSON.parse(localStorage.getItem("drm-ui-pinned-controls") || "[]"));
+  for (const { card, control } of featureRefs.values()) {
+    const pin = document.createElement("button");
+    pin.className = "pin-button" + (pinned.has(control.key) ? " pinned" : "");
+    pin.textContent = "★"; pin.title = "Pin this control";
+    pin.setAttribute("aria-label", `Pin ${control.label}`);
+    pin.addEventListener("click", event => {
+      event.stopPropagation();
+      if (pinned.has(control.key)) pinned.delete(control.key); else pinned.add(control.key);
+      pin.classList.toggle("pinned", pinned.has(control.key));
+      localStorage.setItem("drm-ui-pinned-controls", JSON.stringify([...pinned]));
+      notify(pinned.has(control.key) ? `${control.label} pinned · search "pinned"` : `${control.label} unpinned`);
+    });
+    card.appendChild(pin);
+    if (pinned.has(control.key)) card.dataset.searchText += " pinned";
+  }
+  const recent = [];
+  const overviewGrid = root.querySelector(".overview-grid");
+  const recentBox = document.createElement("div");
+  recentBox.innerHTML = '<h2 style="margin:18px 0 8px">Recently changed</h2><div class="recent-list"><span class="recent-chip">Nothing yet this session</span></div>';
+  overviewGrid?.after(recentBox);
+  root.addEventListener("input", event => {
+    const key = event.target.dataset?.pref;
+    if (!key) return;
+    const label = controlByKey.get(key)?.label || key;
+    const existing = recent.indexOf(label);
+    if (existing >= 0) recent.splice(existing, 1);
+    recent.unshift(label);
+    recentBox.querySelector(".recent-list").innerHTML = recent.slice(0, 8).map(item => `<button class="recent-chip">${item}</button>`).join("");
+    recentBox.querySelectorAll(".recent-chip").forEach(chip => chip.addEventListener("click", () => {
+      const search = document.getElementById("settingsSearch");
+      search.value = chip.textContent; search.dispatchEvent(new Event("input", { bubbles: true }));
+    }));
+  });
+  const advancedCard = root.querySelector('[data-page="advanced"] .form-card');
+  if (advancedCard) {
+    const tools = document.createElement("div");
+    tools.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:14px";
+    tools.innerHTML = '<button class="studio-btn" id="exportPrefs">⇩ Export site preferences</button><button class="studio-btn" id="copySummary">⧉ Copy config summary</button><button class="studio-btn" id="randomAccent">✦ Surprise accent palette</button>';
+    advancedCard.after(tools);
+    tools.querySelector("#exportPrefs").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(captureConfig().site, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "drm-premium-site-preferences.json"; a.click(); URL.revokeObjectURL(url);
+      notify("Site preferences exported");
+    });
+    tools.querySelector("#copySummary").addEventListener("click", () => {
+      const site = captureConfig().site;
+      const changed = Object.keys(schema.defaults).filter(key => !Object.is(site[key], schema.defaults[key]));
+      const text = `DRM Premium UI: ${changed.length} of 196 preferences differ from defaults${changed.length ? ": " + changed.slice(0, 20).join(", ") : ""}`;
+      navigator.clipboard?.writeText(text).then(() => notify("Config summary copied")).catch(() => notify(text));
+    });
+    tools.querySelector("#randomAccent").addEventListener("click", () => {
+      const palettes = [["#FF2E4D","#FF7A3D"],["#7C3AED","#EC4899"],["#0EA5E9","#22D3EE"],["#F59E0B","#EF4444"],["#10B981","#84CC16"],["#E11D48","#F59E0B"]];
+      const pick = palettes[Math.floor(Math.random() * palettes.length)];
+      for (const [key, value] of [["accentColor", pick[0]], ["brandAccent", pick[1]]]) {
+        const input = root.querySelector(`[data-pref="${key}"]`);
+        if (input) { input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); }
+      }
+      notify(`Accent palette ${pick[0]} → ${pick[1]} · Save to keep it`);
+    });
+  }
+  refreshModifiedChip();
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));
   updatePreferenceDisplays();
   showPage(activePage);

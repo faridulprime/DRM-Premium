@@ -703,6 +703,82 @@
     }
     if (off && moving) setMoveMode(false);
   }
+
+  /* ---- 50 feature updates (2026-12-09): Studio layer ---- */
+  const accentPresets = [
+    ["Crimson amber", "#ff2e4d", "#ff7a3d", "#ffb03d"],
+    ["Violet rose", "#7c3aed", "#c026d3", "#ec4899"],
+    ["Ocean", "#0284c7", "#06b6d4", "#22d3ee"],
+    ["Emerald", "#059669", "#10b981", "#84cc16"],
+    ["Royal gold", "#b45309", "#f59e0b", "#fde68a"],
+    ["Mono silver", "#64748b", "#94a3b8", "#e2e8f0"]
+  ];
+  function applyWindowAccent(preset) {
+    css.setProperty("--win-accent-1", preset[1]);
+    css.setProperty("--win-accent-2", preset[2]);
+    css.setProperty("--win-accent-3", preset[3]);
+    css.setProperty("--grad", `linear-gradient(120deg,${preset[1]},${preset[2]} 58%,${preset[3]})`);
+    localStorage.setItem("drm-ui-window-accent", preset[0]);
+    root.querySelectorAll(".window-accent-swatch").forEach(sw => sw.classList.toggle("chosen", sw.title === preset[0]));
+  }
+  const toolsCard = root.querySelector(".studio-tool-list")?.closest(".studio-card");
+  if (toolsCard) {
+    const block = document.createElement("div");
+    block.innerHTML = '<p class="studio-footnote" style="margin:14px 0 8px">Window accent theme</p><div class="window-accent-row"></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
+      '<button class="studio-btn" id="compactCards">▦ Compact control cards</button>' +
+      '<button class="studio-btn" id="resetWindowText">Aa Reset window text</button>' +
+      '<button class="studio-btn" id="fitWindow">⛶ Fit window to screen</button></div>';
+    toolsCard.appendChild(block);
+    const row = block.querySelector(".window-accent-row");
+    for (const preset of accentPresets) {
+      const sw = document.createElement("button");
+      sw.className = "window-accent-swatch"; sw.title = preset[0];
+      sw.style.background = `linear-gradient(135deg,${preset[1]},${preset[2]},${preset[3]})`;
+      sw.setAttribute("aria-label", `Window accent ${preset[0]}`);
+      sw.addEventListener("click", () => { applyWindowAccent(preset); toast(`Window accent: ${preset[0]}`); });
+      row.appendChild(sw);
+    }
+    const savedAccent = accentPresets.find(preset => preset[0] === localStorage.getItem("drm-ui-window-accent"));
+    if (savedAccent) applyWindowAccent(savedAccent);
+    block.querySelector("#compactCards").addEventListener("click", event => {
+      const on = root.classList.toggle("compact-cards");
+      event.currentTarget.classList.toggle("studio-primary", on);
+      toast(on ? "Compact control cards on" : "Comfortable control cards");
+    });
+    block.querySelector("#resetWindowText").addEventListener("click", () => {
+      snapshot();
+      applyConfig({ ...readConfig(), text: 100, heading: 100, types: { ...typeDefaults } });
+      toast("Window text reset to defaults");
+    });
+    block.querySelector("#fitWindow").addEventListener("click", () => {
+      snapshot();
+      const width = Math.min(92, Math.max(50, Math.round(1500 / window.innerWidth * 100)));
+      applyConfig({ ...readConfig(), scale: 100, width, height: Math.min(860, window.innerHeight - 90) });
+      toast("Window fitted to your screen");
+    });
+  }
+  root.addEventListener("dblclick", event => {
+    const slider = event.target.closest('.studio-control input[type="range"]');
+    if (!slider) return;
+    const defaultsById = { windowScale:100, windowWidth:60, windowHeight:648, railWidth:62, sidebarWidth:238, contentSpacing:30, textScale:100, headingScale:100 };
+    const value = slider.dataset.typeControl ? (slider.dataset.typeControl === "letterSpacing" ? 0 : 100) : defaultsById[slider.id];
+    if (value === undefined) return;
+    slider.value = String(value);
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+    toast("Slider reset to default");
+  });
+  function syncPresetState() {
+    const c = readConfig();
+    const presets = { layoutPresetCompact:[50,540], layoutPresetBalanced:[60,648], layoutPresetWide:[78,760] };
+    for (const [id, [w, h]] of Object.entries(presets)) {
+      const button = $(id);
+      if (button) button.setAttribute("aria-pressed", String(c.width === w && c.height === h && c.scale === 100));
+    }
+  }
+  root.addEventListener("input", syncPresetState);
+  syncPresetState();
   mobileQuery.addEventListener?.("change", syncMobileStudio);
   syncMobileStudio();
   $("textTarget").dispatchEvent(new Event("change"));
