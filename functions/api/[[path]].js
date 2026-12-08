@@ -37,10 +37,17 @@ function validUiPreferences(p){
  return true;
 }
 function normalizeUiPreferences(p){
+ /* Per-key salvage (2026-12-08): one stale, extra or invalid value must never
+    discard the whole saved profile. Valid values are kept; the rest fall back
+    to schema defaults, mirroring the parent's cleanUIPreferences. */
  const clean={...DEFAULT_UI_PREFERENCES};
- if(!validUiPreferences(p))return clean;
- for(const key of Object.keys(UI_SCHEMA.baseDefaults))clean[key]=p[key];
- for(const control of UI_SCHEMA.controls)if(Object.hasOwn(p,control.key)&&UI_SCHEMA.validateValue(control,p[control.key]))clean[control.key]=p[control.key];
+ if(plainObject(p)){
+  for(const [key,values] of Object.entries(UI_SCHEMA.baseEnums))if(values.includes(p[key]))clean[key]=p[key];
+  for(const key of UI_SCHEMA.baseBooleans)if(typeof p[key]==="boolean")clean[key]=p[key];
+  for(const key of UI_SCHEMA.baseColors)if(typeof p[key]==="string"&&/^#[0-9a-f]{6}$/i.test(p[key]))clean[key]=p[key];
+  if(typeof p.siteName==="string"&&p.siteName.trim()&&p.siteName.length<=80)clean.siteName=p.siteName.trim();
+  for(const control of UI_SCHEMA.controls)if(Object.hasOwn(p,control.key)&&UI_SCHEMA.validateValue(control,p[control.key]))clean[control.key]=p[control.key];
+ }
  // Dark-only site (2026-12-08, Maria's call): the page canvas can never be
  // light. A saved light canvas (the old #F2F2F2 default) is forced dark.
  const _canvas=/^#([0-9a-f]{6})$/i.exec(clean.siteCanvas||"");
@@ -48,7 +55,7 @@ function normalizeUiPreferences(p){
  return clean;
 }
 function validUiCustomizationConfig(c){
-		 if(!plainObject(c)||![1,2,3,4].includes(c.version)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||(c.site!==undefined&&!validUiPreferences(c.site)))return false;
+		 if(!plainObject(c)||![1,2,3,4].includes(c.version)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||!plainObject(c.site))return false;
  for(const [page,state] of Object.entries(c.pages)){
   if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state)||Object.keys(state).length!==4||!Array.isArray(state.switches)||state.switches.length>20||!state.switches.every(v=>typeof v==="boolean")||!Array.isArray(state.selects)||state.selects.length>20||!state.selects.every(v=>typeof v==="string"&&v.length<=200)||!Array.isArray(state.choices)||state.choices.length>20||!state.choices.every(v=>Number.isInteger(v)&&v>=-1&&v<=20)||!Array.isArray(state.texts)||state.texts.length>10||!state.texts.every(v=>typeof v==="string"&&v.length<=500))return false;
  }
@@ -352,7 +359,7 @@ async function handle(req,env){
  if(p[0]==="settings"&&m==="GET")return json(await settings(env.DB));
  if(p[0]==="site-ui-preferences"&&p.length===1&&m==="GET"){
   const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let preferences={...DEFAULT_UI_PREFERENCES};
-  try{const config=JSON.parse(row?.value||"null");if(config?.site&&validUiPreferences(config.site))preferences=normalizeUiPreferences(config.site)}catch{}
+  try{const config=JSON.parse(row?.value||"null");if(config?.site&&plainObject(config.site))preferences=normalizeUiPreferences(config.site)}catch{}
   return json({preferences});
  }
  if(p[0]==="home-sections"&&m==="GET"){const user=await getSession(req,env);const isOwner=Boolean(user&&user.role==="owner");const r=await env.DB.prepare(isOwner?"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections ORDER BY sort_order ASC":"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections WHERE visible=1 ORDER BY sort_order ASC").all();return json((r.results||[]).map(x=>({...x,categories:safeJSON(x.categories,["all"])})))}
@@ -700,16 +707,35 @@ async function handle(req,env){
   const owner=await getSession(req,env);if(!owner||owner.role!=="owner")return fail("শুধু Owner UI settings দেখতে বা সংরক্ষণ করতে পারবেন।",403);
   if(m==="GET"){
    const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let config=null;
-   try{const parsed=JSON.parse(row?.value||"null");if(validUiCustomizationConfig(parsed)){config={...parsed,version:4};delete config.theme;if(config.site&&validUiPreferences(config.site))config.site=normalizeUiPreferences(config.site)}}catch{}
+   try{const parsed=JSON.parse(row?.value||"null");
+    if(plainObject(parsed)){
+     /* Salvage whatever is recognisable instead of returning null, which made
+        the window treat the profile as absent and risk overwriting it. */
+     const pages={};
+     if(plainObject(parsed.pages))for(const [page,state] of Object.entries(parsed.pages)){
+      if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state))continue;
+      pages[page]={
+       switches:Array.isArray(state.switches)?state.switches.filter(v=>typeof v==="boolean").slice(0,20):[],
+       selects:Array.isArray(state.selects)?state.selects.filter(v=>typeof v==="string"&&v.length<=200).slice(0,20):[],
+       choices:Array.isArray(state.choices)?state.choices.filter(v=>Number.isInteger(v)&&v>=-1&&v<=20).slice(0,20):[],
+       texts:Array.isArray(state.texts)?state.texts.filter(v=>typeof v==="string"&&v.length<=500).slice(0,20):[]
+      };
+     }
+     const site=normalizeUiPreferences(parsed.site);
+     config={version:4,density:site.density,pages,site};
+    }
+   }catch{}
    return json({config});
   }
   if(m==="PUT"){
-   const d=await readBody(req),config=d?.config;if(!validUiCustomizationConfig(config))return fail("UI customization settings are invalid or too large.",400);
-   if(config.site&&validUiPreferences(config.site))config.site=normalizeUiPreferences(config.site);
-   const encoded=JSON.stringify(config);await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ui_customization_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
+   const d=await readBody(req),raw=d?.config;if(!validUiCustomizationConfig(raw))return fail("UI customization settings are invalid or too large.",400);
+   const site=normalizeUiPreferences(raw.site);
+   const config={version:4,density:site.density,pages:raw.pages,site};
+   const encoded=JSON.stringify(config);
+   if(new TextEncoder().encode(encoded).length>19000)return fail("UI customization settings are invalid or too large.",400);
+   await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ui_customization_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
    const saved=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();if(saved?.value!==encoded)return fail("Settings save verification failed. Please retry.",500);
-   const publicPreferences=config.site&&validUiPreferences(config.site)?normalizeUiPreferences(config.site):{...DEFAULT_UI_PREFERENCES};
-   return json({ok:true,saved:true,preferences:publicPreferences});
+   return json({ok:true,saved:true,preferences:site});
   }
   return fail("UI customization method not allowed.",405);
  }

@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0D0D0D">
   <title>DRM Premium — Cinematic Control Room</title>
-  <!-- UI Customization window revision ui-dark-only-3 (2026-12-08): window scale now resizes the window (width/height = base x scale) instead of transform-scaling content, so everything inside stays full-size and readable at 65%. Studio cards renumbered 01-05. -->
-  <link rel="stylesheet" href="styles.css?v=ui-dark-only-3">
+  <!-- UI Customization window revision ui-dark-only-4 (2026-12-08): 20 logical-error fixes — rail Layout/gear/logo wired, Typography reachable from the rail (incl. mobile), dead text-editor targets removed, honest Studio autosave, search/save/load/revert hardening. -->
+  <link rel="stylesheet" href="styles.css?v=ui-dark-only-4">
   <script>try{if(window.top===window.self||window.parent.location.origin!==location.origin)location.replace("/");}catch(e){location.replace("/");}</script>
 </head>
 <body class="embedded-mode"><section class="settings-window" id="drmSettings" aria-label="DRM Premium owner settings">
     <aside class="icon-rail" aria-label="Primary navigation">
-      <button class="rail-logo" title="DRM Premium">♥</button>
+      <button class="rail-logo" title="DRM Premium · Overview" data-jump="overview">♥</button>
       <div class="rail-divider"></div>
       <button class="rail-button" title="Dashboard" data-section="overview"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></button>
       <button class="rail-button" title="Library" data-section="library"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg></button>
       <button class="rail-button" title="Appearance" data-section="appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><path d="M7.5 10h.01M10 6.8h.01M15 7.5h.01"/></svg></button>
-      <button class="rail-button" title="Layout" data-section="layout"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/></svg></button>
+      <button class="rail-button" title="Layout · Design Studio" data-section="studio"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/></svg></button>
       <button class="rail-button" title="Media" data-section="player"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></button>
+      <button class="rail-button rail-text" title="Typography" data-section="typography">Aa</button>
       <div class="rail-spacer"></div>
-      <button class="rail-button active" title="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.4.8l-.2 1.5h-3l-.3-1.5a8 8 0 0 1-1.4-.8l-1.4.6-1.5-2.6 1.2-1a8 8 0 0 1 0-1.6l-1.2-1 1.5-2.6 1.4.6a8 8 0 0 1 1.4-.8l.3-1.5h3l.2 1.5a8 8 0 0 1 1.4.8l1.4-.6 1.5 2.6-1.1 1a8 8 0 0 1 0 1.6Z"/></svg></button>
+      <button class="rail-button" title="Advanced settings" data-section="advanced"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.4-.6a8 8 0 0 1-1.4.8l-.2 1.5h-3l-.3-1.5a8 8 0 0 1-1.4-.8l-1.4.6-1.5-2.6 1.2-1a8 8 0 0 1 0-1.6l-1.2-1 1.5-2.6 1.4.6a8 8 0 0 1 1.4-.8l.3-1.5h3l.2 1.5a8 8 0 0 1 1.4.8l1.4-.6 1.5 2.6-1.1 1a8 8 0 0 1 0 1.6Z"/></svg></button>
       <div class="rail-user">F</div>
     </aside>
 
@@ -27,7 +28,7 @@
       <div class="workspace">
         <div class="workspace-mark">♥</div>
         <div class="workspace-copy"><strong>DRM Premium</strong><small>drmpremium.bond <span>↗</span></small></div>
-        <button class="chevron" aria-label="Workspace options">⌄</button>
+        <span class="chevron" aria-hidden="true">⌄</span>
       </div>
       <div class="sidebar-title">OWNER SETTINGS</div>
       <label class="search-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="settingsSearch" type="search" placeholder="Search settings..." autocomplete="off"></label>
@@ -116,7 +117,7 @@
                 <label class="studio-control"><span>Window scale <output id="scaleOutput">100%</output></span><input id="windowScale" type="range" min="65" max="100" value="100"></label>
                 <label class="studio-control"><span>Window width <output id="widthOutput">62vw</output></span><input id="windowWidth" type="range" min="40" max="100" value="62"></label>
                 <label class="studio-control"><span>Window height <output id="heightOutput">88vh</output></span><input id="windowHeight" type="range" min="40" max="100" value="88"></label>
-                <div class="studio-control position-control"><span>Window position</span><div class="studio-button-row"><button class="studio-btn" id="moveMode">↔ Move window</button><button class="studio-btn" id="centerWindow">Center</button><select id="windowDock" class="studio-select"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div><small>When Move window is enabled, drag the top header to reposition.</small></div>
+                <div class="studio-control position-control"><span>Window position</span><div class="studio-button-row"><button class="studio-btn" id="moveMode">↔ Move window</button><button class="studio-btn" id="centerWindow">Center</button><select id="windowDock" class="studio-select"><option value="center">Center</option><option value="custom">Custom</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div><small>When Move window is enabled, drag the top header to reposition.</small></div>
               </div>
             </article>
             <article class="studio-card">
@@ -129,7 +130,7 @@
 
             <article class="studio-card">
               <div class="studio-card-head"><div><span class="studio-kicker">03 / CONTENT</span><h2>Text & name editor</h2><p>Rename existing labels or create new text blocks.</p></div><span class="studio-icon">✎</span></div>
-              <label class="studio-control"><span>Choose text to edit</span><select id="textTarget" class="studio-select"><option value="workspace">Workspace name</option><option value="pageTitle">Current page heading</option><option value="breadcrumb">Breadcrumb label</option><option value="footer">Footer message</option><option value="saveButton">Save button</option><option value="resetButton">Reset button</option><option value="cancelButton">Cancel button</option></select></label>
+              <label class="studio-control"><span>Choose text to edit</span><select id="textTarget" class="studio-select"><option value="workspace">Workspace name</option><option value="pageTitle">Current page heading</option><option value="saveButton">Save button</option><option value="resetButton">Reset button</option><option value="cancelButton">Cancel button</option></select></label>
               <label class="studio-control"><span>New text / replacement</span><input id="textValue" class="studio-input" type="text" value="DRM Premium" maxlength="80" placeholder="Enter text..."></label>
               <div class="studio-button-row"><button class="studio-btn studio-primary" id="applyText">Apply text change</button><button class="studio-btn" id="createText">＋ Create text</button></div>
               <div class="custom-canvas" id="customTextCanvas"><span class="canvas-empty">New text blocks will appear here.</span></div>
@@ -156,7 +157,7 @@
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-2"></script>
-  <script src="app.js?v=ui-dark-only-2"></script>
-  <script src="studio.js?v=ui-dark-only-3"></script>
+  <script src="app.js?v=ui-dark-only-3"></script>
+  <script src="studio.js?v=ui-dark-only-4"></script>
 </body>
 </html>

@@ -228,7 +228,7 @@
       uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
       const frame = document.createElement("iframe");
       frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-3";
+      frame.src = "/ui-customization/?v=ui-dark-only-4";
       frame.loading = "eager";
       frame.setAttribute("allowtransparency", "true");
       frame.addEventListener("load", () => {
@@ -247,7 +247,17 @@
       document.body.appendChild(uiCustomizationDialog);
       uiCustomizationDialog.addEventListener("close", () => window.DRMRestoreUIPreferences?.());
     }
-    if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
+    const wasOpen = uiCustomizationDialog.open;
+    if(!wasOpen) uiCustomizationDialog.showModal();
+    /* The dialog/iframe are reused across opens, so tell the iframe to
+       resynchronise with the saved profile on every open — otherwise
+       discarded edits resurrect and other-tab saves stay stale (2026-12-08).
+       On the very first open the iframe may not be listening yet; its own
+       initial load covers that case. */
+    if(!wasOpen){
+      const frame = uiCustomizationDialog.querySelector("iframe");
+      try { frame?.contentWindow?.postMessage({type:"drm-ui-customization-opened"}, window.location.origin); } catch (_) {}
+    }
   }
   window.addEventListener("message", event => {
     if(event.origin !== window.location.origin || !uiCustomizationDialog) return;
@@ -255,7 +265,12 @@
     if(event.source !== frame?.contentWindow) return;
     if(event.data?.type === "drm-ui-customization-preview" && event.data.preferences) window.DRMApplyUIPreferences?.(event.data.preferences, {preview:true});
     if(event.data?.type === "drm-ui-customization-commit" && event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
-    if(event.data?.type === "drm-ui-customization-revert") window.DRMRestoreUIPreferences?.();
+    if(event.data?.type === "drm-ui-customization-revert"){
+      /* The iframe sends the authoritative saved preferences; commit them as
+         the baseline instead of trusting the parent's possibly stale copy. */
+      if(event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
+      else window.DRMRestoreUIPreferences?.();
+    }
     if(event.data && event.data.type === "drm-ui-customization-close" && uiCustomizationDialog.open){
       uiCustomizationDialog.close();
     }

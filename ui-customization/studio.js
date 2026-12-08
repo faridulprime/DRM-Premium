@@ -1,11 +1,9 @@
 /* Design Studio — browser-local window/layout editor for the UI Customization window.
-   Revision ui-dark-only-3 (2026-12-08): window scale now RESIZES the window
-   (effective width/height = base x scale) instead of CSS-transform-scaling the
-   whole window, so text, buttons, navigation and fields always render at their
-   designed full size and stay readable at any scale (65-100%). The stored scale
-   itself is untouched (Maria's 65% stays 65%). Taller window defaults (scale 100,
-   62vw x 88vh, text 100%); stored configs migrate to layoutVersion 4 so the old
-   small-window defaults (75 / 53vw / 57vh / text 130%) no longer override the fix. */
+   Revision ui-dark-only-4 (2026-12-08): logical-error fixes — Studio layout honestly
+   autosaves in this browser (labels, custom items and heading renames now persist too);
+   window position is no longer permanently clamped by load/resize; undo snapshots cover
+   dragging and custom-item removal, restore the right page heading and dock state, and
+   no longer flood history on every keydown; import validates its payload. */
 (() => {
   "use strict";
   const root = document.getElementById("drmSettings");
@@ -21,6 +19,11 @@
   const history = [];
   let moving = false;
   let drag = null;
+  /* Saved window position, kept apart from the rendered (clamped) --window-x/y
+     so opening/resizing in a small viewport never overwrites it. */
+  let position = {x:0, y:0};
+  let headingOverrides = {};
+  let storageWarnedAt = 0;
 
   const original = {
     workspace: root.querySelector(".workspace-copy strong")?.textContent || "DRM Premium",
@@ -29,6 +32,15 @@
     cancelButton: $("cancelButton")?.textContent || "Cancel",
     footer: $("footerMessage")?.textContent || "Changes preview live · Save to keep them"
   };
+  const originalHeadings = {};
+  root.querySelectorAll(".settings-page").forEach(page => { originalHeadings[page.dataset.page] = page.querySelector("h1")?.textContent; });
+  function applyHeadingOverrides() {
+    for (const [pageId, text] of Object.entries(headingOverrides)) {
+      if (!Object.hasOwn(originalHeadings, pageId)) continue;
+      const heading = root.querySelector(`.settings-page[data-page="${pageId}"] h1`);
+      if (heading && typeof text === "string" && text.trim()) heading.textContent = text;
+    }
+  }
 
   function toast(message) {
     const el = $("toast");
@@ -38,15 +50,52 @@
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => el.classList.remove("show"), 2300);
   }
-  function changed(message = "Preview updated · Save to keep these settings") {
+  /* Custom-item canvases persist as HTML; strip active content on the way back in. */
+  function safeCanvasHTML(html) {
+    const template = document.createElement("template");
+    template.innerHTML = String(html || "").slice(0, 4000);
+    template.content.querySelectorAll("script,iframe,object,embed,link,meta,form").forEach(node => node.remove());
+    template.content.querySelectorAll("*").forEach(node => {
+      [...node.attributes].forEach(attr => {
+        if (/^on/i.test(attr.name) || (/^(href|src|xlink:href)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) node.removeAttribute(attr.name);
+      });
+    });
+    return template.innerHTML;
+  }
+  /* Studio layout autosaves in this browser immediately — the wording says so,
+     and labels/custom items/heading renames persist with it (2026-12-08). */
+  function changed(message = "Studio layout saved in this browser") {
     const footer = $("footerMessage");
     if (footer) footer.textContent = message;
-    try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(),layoutVersion:4})); } catch (_) {}
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        ...readConfig(), layoutVersion: 4,
+        labels: {
+          workspace: root.querySelector(".workspace-copy strong")?.textContent,
+          save: $("saveButton")?.textContent,
+          reset: $("resetButton")?.textContent,
+          cancel: $("cancelButton")?.textContent
+        },
+        headings: headingOverrides,
+        customText: $("customTextCanvas")?.innerHTML,
+        customButtons: $("customButtonCanvas")?.innerHTML
+      }));
+    } catch (_) {
+      const now = Date.now();
+      if (now - storageWarnedAt > 10000) { storageWarnedAt = now; toast("Could not save the Studio layout in this browser"); }
+    }
   }
   function numberInRange(value, fallback, input) {
     const n = Number(value);
-    const min = Number(input?.min), max = Number(input?.max);
-    return Number.isFinite(n) && (!Number.isFinite(min) || n >= min) && (!Number.isFinite(max) || n <= max) ? n : fallback;
+    if (!Number.isFinite(n)) return fallback;
+    const min = Number(input?.min), max = Number(input?.max), step = Number(input?.step);
+    let result = n;
+    if (Number.isFinite(min)) result = Math.max(min, result);
+    if (Number.isFinite(max)) result = Math.min(max, result);
+    if (Number.isFinite(step) && step > 0 && Number.isFinite(min)) result = min + Math.round((result - min) / step) * step;
+    if (Number.isFinite(min)) result = Math.max(min, result);
+    if (Number.isFinite(max)) result = Math.min(max, result);
+    return result;
   }
   function readConfig() {
     const n = id => Number($(id)?.value);
@@ -57,8 +106,7 @@
       scale:value("windowScale",defaults.scale),width:value("windowWidth",defaults.width),height:value("windowHeight",defaults.height),
       rail:value("railWidth",defaults.rail),sidebar:value("sidebarWidth",defaults.sidebar),spacing:value("contentSpacing",defaults.spacing),
       text:value("textScale",defaults.text),heading:value("headingScale",defaults.heading),types,
-      x:Number.isFinite(parseFloat(getComputedStyle(root).getPropertyValue("--window-x")))?parseFloat(getComputedStyle(root).getPropertyValue("--window-x")):0,
-      y:Number.isFinite(parseFloat(getComputedStyle(root).getPropertyValue("--window-y")))?parseFloat(getComputedStyle(root).getPropertyValue("--window-y")):0
+      x:position.x, y:position.y
     };
   }
   function fitWindowBounds() {
@@ -76,17 +124,18 @@
     root.style.minHeight = `${Math.min(420, maxHeight)}px`;
     requestAnimationFrame(() => {
       const rect = root.getBoundingClientRect();
-      const x = parseFloat(getComputedStyle(root).getPropertyValue("--window-x")) || 0;
-      const y = parseFloat(getComputedStyle(root).getPropertyValue("--window-y")) || 0;
+      const x = position.x;
+      const y = position.y;
       const minX = 12 + rect.width / 2 - window.innerWidth / 2;
       const maxX = window.innerWidth - 12 - rect.width / 2 - window.innerWidth / 2;
       const minY = 12 + rect.height / 2 - window.innerHeight / 2;
       const maxY = window.innerHeight - 12 - rect.height / 2 - window.innerHeight / 2;
       const nextX = Math.min(maxX, Math.max(minX, x));
       const nextY = Math.min(maxY, Math.max(minY, y));
+      /* Clamp only the rendered position. The saved position is untouched, so
+         returning to a larger viewport restores it (2026-12-08). */
       css.setProperty("--window-x", `${nextX}px`);
       css.setProperty("--window-y", `${nextY}px`);
-      try { localStorage.setItem(storageKey, JSON.stringify({...readConfig(), layoutVersion:4})); } catch (_) {}
     });
   }
   function safeConfig(raw) {
@@ -120,6 +169,7 @@
     css.setProperty("--ui-scale",String(c.scale/100));css.setProperty("--window-width",`${c.width*c.scale/100}vw`);css.setProperty("--window-height",`${c.height*c.scale/100}vh`);
     css.setProperty("--rail-width",`${c.rail}px`);css.setProperty("--sidebar-width",`${c.sidebar}px`);css.setProperty("--content-spacing",`${c.spacing}px`);
     css.setProperty("--text-scale",String(c.text/100));css.setProperty("--heading-scale",String(c.heading/100));
+    position = {x:c.x, y:c.y};
     css.setProperty("--window-x",`${c.x}px`);css.setProperty("--window-y",`${c.y}px`);
     for (const key of typeKeys) {
       const id = `type${key[0].toUpperCase()+key.slice(1)}`;
@@ -141,17 +191,20 @@
   function captureTypography(element) {
     if (!(element instanceof Element) || !root.contains(element) || element.closest("svg") || element.matches("input[type=range],input[type=checkbox],input[type=color]")) return;
     if (element.hasAttribute("data-studio-type")) return;
+    if (element.closest(".type-live-sample")) return; /* samples follow their sliders directly */
     const hasDirectText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
     const isFormText = element.matches("input:not([type=range]):not([type=checkbox]):not([type=color]),textarea,select");
     if (!hasDirectText && !isFormText) return;
-    const category = element.closest(".setting-link,.rail-button,.rail-logo,.breadcrumb,.nav-group-label,.sidebar-title") ? "navigation"
+    /* Badge/helper identity wins over the navigation ancestor test, so the
+       nav badge and page chip follow the Badges slider, not Navigation. */
+    const category = element.matches(".nav-badge,.page-chip,.live-pill,.status-dot,.preview-status,.overline") ? "badge"
+      : element.matches("small,output,.studio-kicker,.studio-footnote,.footer-note,.feature-group-count,.feature-color-value,.feature-range-value") ? "helper"
+      : element.closest(".setting-link,.rail-button,.rail-logo,.breadcrumb,.nav-group-label,.sidebar-title") ? "navigation"
       : element.matches("h1") ? "pageTitle"
       : element.matches("h2,h3") ? "sectionTitle"
       : element.matches("p") ? "description"
       : isFormText ? "field"
       : element.matches("button") ? "button"
-      : element.matches("small,output,.studio-kicker,.studio-footnote,.footer-note,.nav-badge,.page-chip,.feature-group-count,.feature-color-value,.feature-range-value") ? "helper"
-      : element.matches(".overline,.status-dot,.preview-status,.live-pill") ? "badge"
       : element.closest(".studio-control") ? "helper" : "body";
     const computed = getComputedStyle(element);
     const size = parseFloat(computed.fontSize);
@@ -178,21 +231,51 @@
   });
   typeObserver.observe(root,{subtree:true,childList:true,characterData:true});
 
-  function snapshot() {
-    history.push({config:readConfig(),vars:cssVars.reduce((obj,key)=>{obj[key]=getComputedStyle(root).getPropertyValue(key).trim();return obj;},{}),
+  function makeSnapshot() {
+    const activePageEl = root.querySelector(".settings-page.active");
+    return {config:readConfig(),vars:cssVars.reduce((obj,key)=>{obj[key]=getComputedStyle(root).getPropertyValue(key).trim();return obj;},{}),
       labels:{workspace:root.querySelector(".workspace-copy strong")?.textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent,footer:$("footerMessage").textContent},
-      title:root.querySelector(".settings-page.active h1")?.textContent,
-      customText:$("customTextCanvas")?.innerHTML,customButtons:$("customButtonCanvas")?.innerHTML});
-    if (history.length>30) history.shift();
+      pageId:activePageEl?.dataset.page,
+      title:activePageEl?.querySelector("h1")?.textContent,
+      dock:$("windowDock")?.value,
+      moving,
+      headings:{...headingOverrides},
+      customText:$("customTextCanvas")?.innerHTML,customButtons:$("customButtonCanvas")?.innerHTML};
+  }
+  function pushSnapshot(snap) {
+    const last = history[history.length - 1];
+    if (last && JSON.stringify(last.config) === JSON.stringify(snap.config)
+      && JSON.stringify(last.labels) === JSON.stringify(snap.labels)
+      && last.title === snap.title && last.customText === snap.customText
+      && last.customButtons === snap.customButtons) return; /* no-op snapshot */
+    history.push(snap);
+    if (history.length > 30) history.shift();
+  }
+  function snapshot() { pushSnapshot(makeSnapshot()); }
+  /* One undo snapshot per slider edit session, captured before the first
+     change — not one per keydown/pointerdown (2026-12-08). */
+  function bindRangeHistory(element) {
+    let pending = null, session = false;
+    const arm = () => { if (!session && !pending) pending = makeSnapshot(); };
+    const end = () => { session = false; pending = null; };
+    element.addEventListener("pointerdown", arm);
+    element.addEventListener("keydown", arm);
+    element.addEventListener("input", () => { if (pending) { pushSnapshot(pending); pending = null; session = true; } });
+    element.addEventListener("change", end);
+    element.addEventListener("pointerup", end);
+    element.addEventListener("keyup", end);
+    element.addEventListener("blur", end);
   }
   function setDock(value) {
+    if (value === "custom") return; /* neutral state after manual dragging */
     const rect = root.getBoundingClientRect(), margin = 12;
     let x=0,y=0;
     if(value==="left") x=margin+rect.width/2-window.innerWidth/2;
     if(value==="right") x=window.innerWidth/2-rect.width/2-margin;
     if(value==="top") y=margin+rect.height/2-window.innerHeight/2;
     if(value==="bottom") y=window.innerHeight/2-rect.height/2-margin;
-    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);fitWindowBounds();changed("Window position updated · Preview only");
+    position = {x, y};
+    css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);fitWindowBounds();changed("Window position updated · saved in this browser");
   }
   function setMoveMode(on) {
     moving=on;root.classList.toggle("move-enabled",on);
@@ -206,7 +289,7 @@
   ];
   for (const [id,key,unit,outputId] of rangeBindings) {
     const element=$(id);if(!element)continue;
-    element.addEventListener("pointerdown",snapshot);element.addEventListener("keydown",snapshot);
+    bindRangeHistory(element);
     element.addEventListener("input",()=>{
       const value=Number(element.value);
       if(id==="windowScale"||id==="windowWidth"||id==="windowHeight"){
@@ -223,11 +306,11 @@
   }
   for (const key of typeKeys) {
     const id=`type${key[0].toUpperCase()+key.slice(1)}`,element=$(id);if(!element)continue;
-    element.addEventListener("pointerdown",snapshot);element.addEventListener("keydown",snapshot);
+    bindRangeHistory(element);
     element.addEventListener("input",()=>applyConfig(readConfig(),false));
   }
   $("moveMode").addEventListener("click",()=>setMoveMode(!moving));
-  $("centerWindow").addEventListener("click",()=>{snapshot();css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";fitWindowBounds();changed("Window centered · Preview only");});
+  $("centerWindow").addEventListener("click",()=>{snapshot();position={x:0,y:0};css.setProperty("--window-x","0px");css.setProperty("--window-y","0px");$("windowDock").value="center";fitWindowBounds();changed("Window centered · saved in this browser");});
   $("windowDock").addEventListener("change",event=>{snapshot();setDock(event.target.value);});
   $("layoutPresetCompact").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:54,sidebar:205,spacing:20});toast("Compact layout applied");});
   $("layoutPresetBalanced").addEventListener("click",()=>{snapshot();applyConfig({...readConfig(),rail:64,sidebar:236,spacing:30});toast("Balanced layout applied");});
@@ -244,6 +327,7 @@
   });
   header.addEventListener("pointermove",event=>{
     if(!drag)return;
+    if(!drag.snapshotTaken && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>2){snapshot();drag.snapshotTaken=true;}
     const rect=root.getBoundingClientRect();
     const limitX=Math.max(0,window.innerWidth/2-Math.min(rect.width,window.innerWidth)/2-12);
     const limitY=Math.max(0,window.innerHeight/2-Math.min(rect.height,window.innerHeight)/2-12);
@@ -251,7 +335,18 @@
     const y=Math.max(-limitY,Math.min(limitY,drag.baseY+event.clientY-drag.y));
     css.setProperty("--window-x",`${x}px`);css.setProperty("--window-y",`${y}px`);
   });
-  const stopDrag=()=>{if(drag){drag=null;changed("Window moved · Preview only");}};
+  const stopDrag=()=>{
+    if(!drag)return;
+    const moved = drag.snapshotTaken;
+    drag=null;
+    if(!moved)return;
+    position={
+      x:parseFloat(getComputedStyle(root).getPropertyValue("--window-x"))||0,
+      y:parseFloat(getComputedStyle(root).getPropertyValue("--window-y"))||0
+    };
+    if($("windowDock"))$("windowDock").value="custom";
+    changed("Window moved · saved in this browser");
+  };
   header.addEventListener("pointerup",stopDrag);header.addEventListener("pointercancel",stopDrag);
   window.addEventListener("blur",stopDrag);
   window.addEventListener("resize",fitWindowBounds);
@@ -268,41 +363,63 @@
     const target=$("textTarget").value,value=$("textValue").value.trim();
     if(!value){toast("Enter some text first");return;}
     const element=getTextTarget(target);if(!element){toast("Choose a text item that is currently available");return;}
-    snapshot();element.textContent=value;changed("Text updated in preview");toast("Text updated");
+    snapshot();element.textContent=value;
+    if(target==="pageTitle"){
+      const pageId=root.querySelector(".settings-page.active")?.dataset.page;
+      if(pageId)headingOverrides[pageId]=value;
+    }
+    changed("Text updated · saved in this browser");toast("Text updated");
   });
   function addCustomItem(canvasId,text,kind) {
     const canvas=$(canvasId);canvas.querySelector(".canvas-empty")?.remove();
     const item=document.createElement(kind==="text"?"span":"button");
     item.className=kind==="text"?"custom-text-item":"custom-component-button";item.textContent=text;
-    const remove=document.createElement("button");remove.className="custom-item-remove";remove.type="button";remove.textContent="×";remove.title="Remove this preview item";remove.setAttribute("aria-label","Remove preview item");
+    const remove=document.createElement("button");remove.className="custom-item-remove";remove.type="button";remove.textContent="×";remove.title="Remove this item";remove.setAttribute("aria-label","Remove item");
     const wrap=document.createElement("span");wrap.className="custom-item-wrap";wrap.append(item,remove);canvas.append(wrap);scanTypography(wrap);
-    changed(kind==="text"?"New text block created":"New button created");
+    changed(kind==="text"?"New text block created · saved in this browser":"New button created · saved in this browser");
   }
   root.addEventListener("click",event=>{
     const remove=event.target.closest(".custom-item-remove");if(!remove)return;
     const wrap=remove.closest(".custom-item-wrap"),canvas=remove.closest(".custom-canvas"),kind=canvas?.id==="customTextCanvas"?"text":"button";
+    snapshot();
     wrap?.remove();
     if(canvas&&!canvas.children.length){const empty=document.createElement("span");empty.className="canvas-empty";empty.textContent=kind==="text"?"New text blocks will appear here.":"New buttons will appear here.";canvas.append(empty);}
-    changed("Custom preview item removed");
+    changed("Custom item removed · saved in this browser");
   });
-  $("createText").addEventListener("click",()=>{const value=$("textValue").value.trim();if(!value){toast("Type the text you want to create");return;}snapshot();addCustomItem("customTextCanvas",value,"text");toast("New text block added to preview");});
+  $("createText").addEventListener("click",()=>{const value=$("textValue").value.trim();if(!value){toast("Type the text you want to create");return;}snapshot();addCustomItem("customTextCanvas",value,"text");toast("New text block added");});
   $("buttonTarget").addEventListener("change",event=>{$("buttonValue").value=$(event.target.value).textContent.trim();});
-  $("applyButtonText").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();$( $("buttonTarget").value ).textContent=value;changed("Button label updated in preview");toast("Button renamed");});
-  $("createButton").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();addCustomItem("customButtonCanvas",value,"button");toast("New button added to preview");});
+  $("applyButtonText").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();$( $("buttonTarget").value ).textContent=value;changed("Button label updated · saved in this browser");toast("Button renamed");});
+  $("createButton").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();addCustomItem("customButtonCanvas",value,"button");toast("New button added");});
 
   $("undoStudio").addEventListener("click",()=>{
     const last=history.pop();if(!last){toast("Nothing to undo yet");return;}
     applyConfig(last.config,true);
     const labels=last.labels||{};if(labels.workspace)root.querySelector(".workspace-copy strong").textContent=labels.workspace;
     if(labels.save)$("saveButton").textContent=labels.save;if(labels.reset)$("resetButton").textContent=labels.reset;if(labels.cancel)$("cancelButton").textContent=labels.cancel;if(labels.footer)$("footerMessage").textContent=labels.footer;
-    const title=root.querySelector(".settings-page.active h1");if(title&&last.title)title.textContent=last.title;
+    if(last.headings){headingOverrides={...last.headings};applyHeadingOverrides();}
+    /* Restore the heading on the page it belonged to, not the current page. */
+    const titlePage=last.pageId?root.querySelector(`.settings-page[data-page="${last.pageId}"]`):root.querySelector(".settings-page.active");
+    const title=titlePage?.querySelector("h1");if(title&&last.title)title.textContent=last.title;
+    if(last.dock&&$("windowDock"))$("windowDock").value=last.dock;
+    if(typeof last.moving==="boolean"&&last.moving!==moving)setMoveMode(last.moving);
     if(last.customText!==undefined)$("customTextCanvas").innerHTML=last.customText;
     if(last.customButtons!==undefined)$("customButtonCanvas").innerHTML=last.customButtons;
     scanTypography();changed("Last recorded edit undone");toast("Undo applied");
   });
-  $("resetStudio").addEventListener("click",()=>{snapshot();applyConfig({...defaults,types:{...typeDefaults}});setMoveMode(false);$("windowDock").value="center";toast("Design controls restored to defaults");});
+  $("resetStudio").addEventListener("click",()=>{
+    snapshot();
+    /* Reset means everything: labels, custom items and heading renames too. */
+    root.querySelector(".workspace-copy strong").textContent=original.workspace;
+    $("saveButton").textContent=original.saveButton;$("resetButton").textContent=original.resetButton;$("cancelButton").textContent=original.cancelButton;
+    headingOverrides={};
+    root.querySelectorAll(".settings-page").forEach(page=>{const h=page.querySelector("h1");if(h&&originalHeadings[page.dataset.page])h.textContent=originalHeadings[page.dataset.page];});
+    $("customTextCanvas").innerHTML='<span class="canvas-empty">New text blocks will appear here.</span>';
+    $("customButtonCanvas").innerHTML='<span class="canvas-empty">New buttons will appear here.</span>';
+    applyConfig({...defaults,types:{...typeDefaults}});
+    setMoveMode(false);$("windowDock").value="center";toast("Design controls restored to defaults");
+  });
   $("exportStudio").addEventListener("click",()=>{
-    const config={version:"1.3",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent}};
+    const config={version:"1.3",design:readConfig(),labels:{workspace:root.querySelector(".workspace-copy strong").textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent},headings:headingOverrides,customText:$("customTextCanvas").innerHTML,customButtons:$("customButtonCanvas").innerHTML};
     const blob=new Blob([JSON.stringify(config,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="drm-premium-ui-config-v1.3.json";a.click();URL.revokeObjectURL(url);toast("UI configuration exported");
   });
@@ -310,14 +427,28 @@
     const file=event.target.files?.[0];if(!file)return;
     try{
       if(file.size>20000)throw new Error("Configuration exceeds 20 KB");
-      const data=JSON.parse(await file.text()),raw=data?.design||data,c=safeConfig(raw);
+      const data=JSON.parse(await file.text()),raw=data?.design||data;
+      /* Require a recognisable design object — importing unrelated JSON must
+         not silently reset the Studio and claim success. */
+      const knownKeys=["scale","width","height","rail","sidebar","spacing","text","heading","types","x","y"];
+      if(!raw||typeof raw!=="object"||Array.isArray(raw)||!knownKeys.some(key=>Object.hasOwn(raw,key)))throw new Error("Invalid configuration");
+      const c=safeConfig(raw);
       if(!c)throw new Error("Invalid configuration");
-      snapshot();applyConfig(c);
+      snapshot();
       if(data.labels&&typeof data.labels==="object"){
         const workspace=root.querySelector(".workspace-copy strong");
-        if(workspace&&typeof data.labels.workspace==="string")workspace.textContent=data.labels.workspace.slice(0,80);
-        for(const key of ["save","reset","cancel"])if(typeof data.labels[key]==="string")$(`${key}Button`).textContent=data.labels[key].slice(0,40);
+        if(workspace&&typeof data.labels.workspace==="string"&&data.labels.workspace.trim())workspace.textContent=data.labels.workspace.trim().slice(0,80);
+        for(const key of ["save","reset","cancel"])if(typeof data.labels[key]==="string"&&data.labels[key].trim())$(`${key}Button`).textContent=data.labels[key].trim().slice(0,40);
       }
+      if(data.headings&&typeof data.headings==="object"&&!Array.isArray(data.headings)){
+        headingOverrides={};
+        for(const [pageId,text] of Object.entries(data.headings))if(Object.hasOwn(originalHeadings,pageId)&&typeof text==="string"&&text.trim())headingOverrides[pageId]=text.trim().slice(0,80);
+        applyHeadingOverrides();
+      }
+      if(typeof data.customText==="string")$("customTextCanvas").innerHTML=safeCanvasHTML(data.customText);
+      if(typeof data.customButtons==="string")$("customButtonCanvas").innerHTML=safeCanvasHTML(data.customButtons);
+      scanTypography();
+      applyConfig(c); /* changed() inside persists layout + labels + custom items together */
       toast("UI configuration imported");
     }catch(_){toast("Could not read that configuration file");}
     event.target.value="";
@@ -340,6 +471,20 @@
         stored.layoutVersion=4;
       }
       applyConfig(stored,true);
+      /* Labels, heading renames and custom items persist with the layout. */
+      if(stored.labels&&typeof stored.labels==="object"){
+        const workspace=root.querySelector(".workspace-copy strong");
+        if(workspace&&typeof stored.labels.workspace==="string"&&stored.labels.workspace.trim())workspace.textContent=stored.labels.workspace.trim().slice(0,80);
+        for(const key of ["save","reset","cancel"])if(typeof stored.labels[key]==="string"&&stored.labels[key].trim())$(`${key}Button`).textContent=stored.labels[key].trim().slice(0,40);
+      }
+      if(stored.headings&&typeof stored.headings==="object"&&!Array.isArray(stored.headings)){
+        headingOverrides={};
+        for(const [pageId,text] of Object.entries(stored.headings))if(Object.hasOwn(originalHeadings,pageId)&&typeof text==="string"&&text.trim())headingOverrides[pageId]=text.trim().slice(0,80);
+        applyHeadingOverrides();
+      }
+      if(typeof stored.customText==="string"&&stored.customText)$("customTextCanvas").innerHTML=safeCanvasHTML(stored.customText);
+      if(typeof stored.customButtons==="string"&&stored.customButtons)$("customButtonCanvas").innerHTML=safeCanvasHTML(stored.customButtons);
+      scanTypography();
     } else applyConfig({...defaults,types:{...typeDefaults}},true);
   }catch(_){applyConfig({...defaults,types:{...typeDefaults}},true);}
   $("textTarget").dispatchEvent(new Event("change"));

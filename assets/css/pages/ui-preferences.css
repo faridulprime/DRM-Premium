@@ -216,5 +216,9 @@ html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-text-color] 
 html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-border-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-border-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{border-color:var(--drm-ui-header-auth-field-border-color)!important}
 html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-focus-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail:focus,html#drmUIPreferenceRoot[data-theme][data-ui-pref-header-auth-field-focus-color] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword:focus{border-color:var(--drm-ui-header-auth-field-focus-color)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--drm-ui-header-auth-field-focus-color) 28%,transparent)!important}
 
-/* The public text-scale selector now scales measured font sizes on every text-bearing descendant, not just body inheritance. */
-html#drmUIPreferenceRoot[data-ui-text-scale] body [data-drm-ui-scale-target]{font-size:calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1))!important;line-height:calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-text-scale-factor,1))!important}
+/* The public text-scale selector scales measured font sizes on text-bearing
+   descendants that no specific typography rule governs. Deliberately demoted
+   (2026-12-08 fix): no !important and :where() zero specificity for the target,
+   so card-title/section-title/nav/button/etc. size controls and responsive
+   stylesheet sizes always win over this global factor. */
+html[data-ui-text-scale] body :where([data-drm-ui-scale-target]){font-size:calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1));line-height:calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-text-scale-factor,1))}

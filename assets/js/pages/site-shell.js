@@ -10,6 +10,9 @@
   if (!UI_SCHEMA || UI_SCHEMA.controls.length !== 170) return;
   const UI_DEFAULTS = UI_SCHEMA.defaults;
   let committedUIPreferences = {...UI_DEFAULTS};
+  /* Once the owner previews/commits/restores via the Customizer, the slow
+     initial profile fetch must not overwrite that newer state (2026-12-08). */
+  let uiCustomizerInteracted = false;
   let playerHideTimer = 0;
   let uiTextScaleObserver = null;
   let uiTextScaleTargetsReady = false;
@@ -28,8 +31,11 @@
       element.dataset.drmUiScaleTarget = "true";
       element.style.setProperty("--drm-ui-base-font-size", `${Number.isFinite(size) && size > 0 ? size / parentScale : 16}px`);
       element.style.setProperty("--drm-ui-base-line-height", String(Number.isFinite(line) && size > 0 ? line / size : 1.4));
-      element.style.setProperty("font-size", "calc(var(--drm-ui-base-font-size,16px)*var(--drm-ui-text-scale-factor,1))", "important");
-      element.style.setProperty("line-height", "calc(var(--drm-ui-base-line-height,1.4)*var(--drm-ui-text-scale-factor,1))", "important");
+      /* No inline font-size/line-height pin (2026-12-08 fix): an inline
+         !important froze every marked element at its first-measured size,
+         which silently killed the typography size controls and responsive
+         font sizes. The demoted stylesheet rule in ui-preferences.css now
+         applies the text-scale factor only where no specific rule governs. */
     };
     const scan = node => {
       if (node instanceof Element) { mark(node); node.querySelectorAll("*").forEach(mark); }
@@ -147,11 +153,11 @@
     } else { clearTimeout(playerHideTimer); player?.classList.remove("ui-controls-idle"); }
     window.dispatchEvent(new CustomEvent("drm:uipreferenceschange", {detail:{preferences:prefs,preview}}));
   }
-  window.DRMApplyUIPreferences = applyUIPreferences;
-  window.DRMCommitUIPreferences = prefs => applyUIPreferences(prefs, {preview:false});
-  window.DRMRestoreUIPreferences = () => applyUIPreferences(committedUIPreferences, {preview:false});
+  window.DRMApplyUIPreferences = (prefs, options) => { if (options?.preview) uiCustomizerInteracted = true; applyUIPreferences(prefs, options); };
+  window.DRMCommitUIPreferences = prefs => { uiCustomizerInteracted = true; applyUIPreferences(prefs, {preview:false}); };
+  window.DRMRestoreUIPreferences = () => { uiCustomizerInteracted = true; applyUIPreferences(committedUIPreferences, {preview:false}); };
   window.DRMSiteUIPreferences = {...UI_DEFAULTS};
-  fetch("/api/site-ui-preferences", {credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}}).then(response => response.ok ? response.json() : null).then(data => { if (data?.preferences) applyUIPreferences(data.preferences); }).catch(() => {});
+  fetch("/api/site-ui-preferences", {credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}}).then(response => response.ok ? response.json() : null).then(data => { if (data?.preferences && !uiCustomizerInteracted) applyUIPreferences(data.preferences); }).catch(() => {});
 
   /* ================= Shared Patel open/close motion (2026-12-04) ================= */
   /* One motion language for every menu/drawer/dialog on the site, copied from the

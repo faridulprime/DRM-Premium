@@ -1,9 +1,10 @@
 /* UI Customization window app — renders the 170 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
-   Revision ui-dark-only-2 (2026-12-08): section scroll resets on navigation (immediate +
-   rAF), density is actually captured/saved, invalid saved values are skipped not fatal,
-   Advanced token swatches follow the palette, and a failed profile load no longer
-   previews defaults over the parent's committed preferences. */
+   Revision ui-dark-only-3 (2026-12-08): logical-error fixes — close works even if the
+   schema fails to load; a failed profile load can no longer overwrite the saved profile;
+   reopening resynchronises with the saved profile; the window freezes during Save;
+   Cancel always reverts the preview; stale/invalid saved values fall back to defaults
+   instead of sticking; search indexes base controls, page names and colour/color. */
 (() => {
   "use strict";
   const root = document.getElementById("drmSettings");
@@ -12,16 +13,6 @@
   document.body.dataset.windowTheme = "dark";
   root.style.colorScheme = "dark";
   try { localStorage.removeItem("drm-premium-customizer-window-theme-v2"); } catch (_) {}
-  const schema = window.DRMUIPreferenceSchema;
-  if (!schema || schema.controls.length !== 170) {
-    const toast = document.getElementById("toast");
-    if (toast) { toast.textContent = "Customizer controls could not load. Refresh and retry."; toast.classList.add("show"); }
-    return;
-  }
-
-  const navButtons = [...root.querySelectorAll(".setting-link")];
-  const pages = [...root.querySelectorAll(".settings-page")];
-  const breadcrumb = document.getElementById("breadcrumbCurrent");
   const toast = document.getElementById("toast");
   const footerMessage = document.getElementById("footerMessage");
   const pageScroll = document.getElementById("pageScroll");
@@ -29,10 +20,38 @@
   const resetButton = document.getElementById("resetButton");
   const cancelButton = document.getElementById("cancelButton");
   const closeButton = document.getElementById("closeSettings");
+  let savedConfig = null;
+  let loadOk = false;
+  let saving = false;
+  /* Close must work even if the schema script failed to load, so it is bound
+     before the schema check below. applyConfig/previewSitePreferences are
+     function declarations further down (hoisted); they only run when a saved
+     profile exists, which implies the schema loaded fine. */
+  function requestClose() {
+    if (savedConfig) {
+      applyConfig(savedConfig);
+      previewSitePreferences(savedConfig.site, "drm-ui-customization-revert");
+    } else {
+      previewSitePreferences(null, "drm-ui-customization-revert");
+    }
+    window.parent.postMessage({ type: "drm-ui-customization-close" }, window.location.origin);
+  }
+  closeButton?.addEventListener("click", requestClose);
+  const schema = window.DRMUIPreferenceSchema;
+  if (!schema || schema.controls.length !== 170) {
+    if (toast) { toast.textContent = "Customizer controls could not load. Close and reopen to retry."; toast.classList.add("show"); }
+    if (pageScroll) pageScroll.inert = true;
+    [saveButton, resetButton, cancelButton].forEach(button => { if (button) button.disabled = true; });
+    return;
+  }
+  const controlByKey = new Map(schema.controls.map(control => [control.key, control]));
+
+  const navButtons = [...root.querySelectorAll(".setting-link")];
+  const pages = [...root.querySelectorAll(".settings-page")];
+  const breadcrumb = document.getElementById("breadcrumbCurrent");
   const settingsEndpoint = "/api/admin/ui-customization";
   let activePage = "appearance";
   let toastTimer;
-  let savedConfig = null;
   let loadPromise;
   function notify(message) {
     toast.textContent = message;
@@ -40,6 +59,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
+  function normalizeSearch(text) { return String(text || "").toLowerCase().replace(/colour/g, "color"); }
   function showPage(id, options = {}) {
     const page = pages.find(item => item.dataset.page === id);
     if (!page) return;
@@ -50,6 +70,7 @@
       button.classList.toggle("active", selected);
       if (selected) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
     });
+    root.querySelectorAll(".rail-button[data-section]").forEach(button => button.classList.toggle("active", button.dataset.section === id));
     breadcrumb.textContent = navButtons.find(button => button.dataset.section === id)?.textContent.trim() || "Settings";
     pageScroll.scrollTop = 0;
     const heading = page.querySelector("h1");
@@ -179,7 +200,11 @@
       head.append(text, count);
       const grid = document.createElement("div");
       grid.className = "feature-control-grid";
-      for (const control of schema.controls.filter(item => item.groupId === group.id)) grid.append(createFeatureControl(control));
+      for (const control of schema.controls.filter(item => item.groupId === group.id)) {
+        const card = createFeatureControl(control);
+        card.dataset.searchText = normalizeSearch(`${control.label} ${control.description} ${control.groupId} ${group.title}`);
+        grid.append(card);
+      }
       section.append(head, grid);
       host.append(section);
     }
@@ -245,12 +270,22 @@
     }
 
     const site = { ...schema.defaults, ...(config.site && typeof config.site === "object" ? config.site : {}) };
-    selectOne(".density-card", "data-density", config.density || site.density || "comfortable");
+    const density = ["comfortable", "compact", "spacious"].includes(config.density) ? config.density
+      : ["comfortable", "compact", "spacious"].includes(site.density) ? site.density : "comfortable";
+    selectOne(".density-card", "data-density", density);
     for (const element of root.querySelectorAll("[data-pref]")) {
       const key = element.dataset.pref;
       if (!Object.hasOwn(schema.defaults, key)) continue;
-      const value = site[key];
-      if (value === undefined) continue;
+      /* Validate every value, base controls included. An invalid or stale
+         value falls back to the schema default — it must never leave the
+         current (possibly unsaved) edit in place or poison later saves. */
+      let value = site[key];
+      const control = controlByKey.get(key);
+      if (control) { if (!schema.validateValue(control, value)) value = control.defaultValue; }
+      else if (schema.baseEnums[key]) { if (!schema.baseEnums[key].includes(value)) value = schema.defaults[key]; }
+      else if (schema.baseBooleans.includes(key)) { if (typeof value !== "boolean") value = schema.defaults[key]; }
+      else if (schema.baseColors.includes(key)) { if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) value = schema.defaults[key]; }
+      else if (key === "siteName") { if (typeof value !== "string" || !value.trim()) value = schema.defaults[key]; }
       if (element.matches(".choice-pills")) element.querySelectorAll("button").forEach(button => {
         const selected = button.dataset.value === value;
         button.classList.toggle("chosen", selected);
@@ -258,8 +293,6 @@
       });
       else if (element.matches('input[type="checkbox"]')) element.checked = Boolean(value);
       else if (element.matches("select, input")) {
-        const safe = schema.controls.find(control => control.key === key);
-        if (safe && !schema.validateValue(safe, value)) continue; /* skip one stale value; the rest of the profile still applies */
         if (element.type === "range") element.value = String(value);
         else element.value = value;
       }
@@ -270,8 +303,12 @@
   }
   function setFooter(message) { if (footerMessage) footerMessage.textContent = message; }
   function markChanged(message = "Live preview updated · Save to keep it") {
-    setFooter(message);
-    previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
+    const site = captureConfig().site;
+    const dirty = !savedConfig || Object.keys(schema.defaults).some(key => !Object.is(site[key], savedConfig.site?.[key]));
+    setFooter(dirty ? message : "No unsaved changes");
+    const dot = root.querySelector(".unsaved-dot");
+    if (dot) dot.style.opacity = dirty ? "1" : "0.25";
+    previewSitePreferences(site, "drm-ui-customization-preview");
   }
   function previewSitePreferences(preferences, type) {
     try { window.parent.postMessage({ type, preferences }, window.location.origin); } catch (_) {}
@@ -326,20 +363,39 @@
     markChanged(`${control.label} reset to inherited site design`);
   }));
 
+  /* Base (non-schema) control rows are searchable too, not just the 170 cards. */
+  const baseRows = [...root.querySelectorAll(".setting-row, .form-line, .studio-control")].map(row => ({
+    row,
+    page: row.closest(".settings-page")?.dataset.page,
+    text: normalizeSearch(row.textContent)
+  }));
+  let preSearchPage = null;
   document.getElementById("settingsSearch").addEventListener("input", event => {
-    const query = event.target.value.toLowerCase().trim();
+    const query = normalizeSearch(event.target.value.trim());
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const matches = text => !tokens.length || tokens.every(token => text.includes(token));
     const allCards = [...root.querySelectorAll(".feature-control-card")];
-    const matchedControls = allCards.filter(card => !query || card.dataset.searchText.includes(query));
+    const matchedControls = allCards.filter(card => matches(card.dataset.searchText));
     const matchedAppearance = matchedControls.some(card => card.closest("[data-feature-group='appearanceColors']"));
     const matchedCore = matchedControls.some(card => !card.closest("[data-feature-group='appearanceColors']"));
-    allCards.forEach(card => { card.hidden = !!query && !card.dataset.searchText.includes(query); });
+    allCards.forEach(card => { card.hidden = !!query && !matches(card.dataset.searchText); });
     root.querySelectorAll(".feature-group").forEach(group => { group.hidden = !!query && !group.querySelector(".feature-control-card:not([hidden])"); });
+    const matchedBase = baseRows.filter(item => matches(item.text));
+    baseRows.forEach(item => { item.row.hidden = !!query && !matches(item.text); });
+    root.querySelectorAll(".form-card").forEach(card => {
+      const lines = card.querySelectorAll(".form-line");
+      if (lines.length) card.hidden = !!query && ![...lines].some(line => !line.hidden);
+    });
+    const appearancePanel = root.querySelector(".appearance-color-panel");
+    if (appearancePanel) appearancePanel.hidden = !!query && !matchedAppearance;
     const empty = document.getElementById("featureSearchEmpty");
-    empty.hidden = !query || matchedControls.length > 0;
+    empty.hidden = !query || matchedControls.length > 0 || matchedBase.length > 0;
+    const pageMatch = query ? navButtons.find(button => normalizeSearch(button.textContent).includes(query)) : null;
     navButtons.forEach(button => {
       const matchingControlsPage = button.dataset.section === "controls" && matchedCore;
       const matchingAppearancePage = button.dataset.section === "appearance" && matchedAppearance;
-      button.hidden = !!query && !button.textContent.toLowerCase().includes(query) && !matchingControlsPage && !matchingAppearancePage;
+      const matchingBasePage = matchedBase.some(item => item.page === button.dataset.section);
+      button.hidden = !!query && !normalizeSearch(button.textContent).includes(query) && !matchingControlsPage && !matchingAppearancePage && !matchingBasePage;
     });
     root.querySelectorAll(".nav-group-label").forEach(label => {
       let next = label.nextElementSibling, visible = false;
@@ -349,8 +405,17 @@
       }
       label.hidden = !!query && !visible;
     });
-    if (query && matchedControls.length) showPage(matchedCore ? "controls" : "appearance");
-    else if (query) showPage("controls");
+    if (query) {
+      if (preSearchPage === null) preSearchPage = activePage;
+      if (pageMatch) showPage(pageMatch.dataset.section);
+      else if (matchedCore) showPage("controls");
+      else if (matchedAppearance) showPage("appearance");
+      else if (matchedBase.length) showPage(matchedBase[0].page);
+      else showPage("controls");
+    } else if (preSearchPage !== null) {
+      showPage(preSearchPage);
+      preSearchPage = null;
+    }
   });
 
   const defaultConfig = captureConfig();
@@ -368,27 +433,45 @@
       savedConfig = data.config ? JSON.parse(JSON.stringify(data.config)) : JSON.parse(JSON.stringify(defaultConfig));
       if (data.config) {
         if (!applyConfig(data.config)) throw new Error("Saved site controls contain an invalid value.");
-        setFooter("Saved profile loaded · 170 controls ready");
+        setFooter("Saved profile loaded · 196 preferences ready");
       } else setFooter("Live preview ready · Save to publish changes");
+      loadOk = true;
       previewSitePreferences(captureConfig().site, "drm-ui-customization-preview");
     } catch (error) {
       savedConfig = null; /* nothing loaded: Cancel/Close must not "restore" defaults over committed prefs */
-      setFooter(`Could not load saved profile · ${String(error.message || "Please retry").slice(0, 90)}`);
+      loadOk = false; /* and Save/Reset stay disabled so defaults cannot overwrite the real profile */
+      setFooter(`Could not load saved profile · ${String(error.message || "Please retry").slice(0, 90)} · Close and reopen to retry`);
     } finally {
       clearTimeout(timeout);
       pageScroll.inert = false;
-      saveButton.disabled = resetButton.disabled = cancelButton.disabled = closeButton.disabled = false;
+      cancelButton.disabled = closeButton.disabled = false;
+      saveButton.disabled = resetButton.disabled = !loadOk;
     }
   }
   loadPromise = loadSavedConfig();
+  /* The parent reuses this iframe across opens; resynchronise with the saved
+     profile on every reopen so discarded edits never resurrect. */
+  window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin || event.source !== window.parent) return;
+    if (event.data?.type !== "drm-ui-customization-opened" || saving) return;
+    const search = document.getElementById("settingsSearch");
+    if (search.value) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); }
+    loadPromise = loadSavedConfig();
+  });
 
   saveButton.addEventListener("click", async () => {
     await loadPromise;
+    if (!loadOk) { notify("Saved profile did not load — close and reopen to retry before saving."); return; }
+    if (saving) return;
+    saving = true;
     const label = saveButton.textContent;
-    saveButton.disabled = true;
+    /* Freeze the whole window during the PUT: editing, cancelling, resetting
+       or closing mid-save desynchronised iframe, parent and server. */
+    pageScroll.inert = true;
+    saveButton.disabled = resetButton.disabled = cancelButton.disabled = closeButton.disabled = true;
     saveButton.setAttribute("aria-busy", "true");
     saveButton.textContent = "Saving…";
-    setFooter("Saving your 170-control profile to the Owner account…");
+    setFooter("Saving your profile to the Owner account…");
     try {
       const config = captureConfig();
       if (!config.site.siteName.trim()) throw new Error("Website name cannot be empty.");
@@ -409,12 +492,18 @@
       setFooter(`Save failed · ${message}`);
       notify(`Could not save settings: ${message}`);
     } finally {
+      saving = false;
+      pageScroll.inert = false;
       saveButton.textContent = label;
       saveButton.removeAttribute("aria-busy");
-      saveButton.disabled = false;
+      cancelButton.disabled = closeButton.disabled = false;
+      saveButton.disabled = resetButton.disabled = !loadOk;
     }
   });
   resetButton.addEventListener("click", () => {
+    if (!loadOk) return;
+    const search = document.getElementById("settingsSearch");
+    if (search.value) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); }
     applyConfig(defaultConfig);
     markChanged("Defaults restored in preview · Save to publish them");
     notify("All controls reset to inherited defaults in preview");
@@ -426,16 +515,12 @@
       setFooter("Unsaved changes discarded");
       notify("Unsaved changes discarded");
     } else {
-      setFooter("No saved profile loaded · parent preview unchanged");
-      notify("No saved profile to restore to yet");
+      /* Edits after a failed load still previewed on the parent, so Cancel
+         must actually revert that preview, not just claim it is unchanged. */
+      previewSitePreferences(null, "drm-ui-customization-revert");
+      setFooter("No saved profile loaded · preview reverted");
+      notify("Preview reverted to the saved site design");
     }
-  });
-  closeButton.addEventListener("click", () => {
-    if (savedConfig) {
-      applyConfig(savedConfig);
-      previewSitePreferences(savedConfig.site, "drm-ui-customization-revert");
-    }
-    window.parent.postMessage({ type: "drm-ui-customization-close" }, window.location.origin);
   });
 
   root.querySelectorAll(".choice-pills button").forEach(button => button.setAttribute("aria-pressed", String(button.classList.contains("chosen"))));
