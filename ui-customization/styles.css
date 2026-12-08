@@ -509,3 +509,86 @@ html,body{overscroll-behavior:none}
 .settings-window.maximized #centerWindow,
 .settings-window.maximized #windowDock,
 .settings-window.maximized #fitWindow{pointer-events:none;opacity:.45}
+
+/* ============================================================
+   Design 07 Mono Silver Swiss (Maria's pick, 2026-12-09,
+   ui-dark-only-23): monochrome flat, sharp card/window corners,
+   Sora + JetBrains Mono. Final layer wins.
+   ============================================================ */
+.settings-window{
+  --win-accent-1:#ffffff;--win-accent-2:#d4d4d4;--win-accent-3:#ffffff;
+  --grad:linear-gradient(120deg,#ffffff,#d4d4d4);
+  --accent:#ffffff;--text:#f4f4f4;--muted:#9c9c9e;--quiet:#9c9c9e;
+  --surface:#101011;--surface-2:#131314;--line:#2e2e30;
+  background:#0c0c0d;color:#f4f4f4;border:1px solid #2e2e30;border-radius:6px;
+  box-shadow:0 18px 44px rgba(0,0,0,.5);
+  font-family:'Sora',system-ui,sans-serif;
+}
+.settings-window:before,.settings-window:after,.settings-window .sheen{display:none}
+.settings-window.maximized{border-radius:0}
+.icon-rail,.settings-sidebar,.main-header,.action-footer{background:#101011;backdrop-filter:none}
+.icon-rail{border-right:1px solid #2e2e30}
+.settings-sidebar{border-right:1px solid #2e2e30}
+.main-header{border-bottom:1px solid #2e2e30}
+.action-footer{border-top:1px solid #2e2e30}
+.main-panel{background:#0c0c0d}
+.rail-logo{background:#ffffff;color:#0c0c0d;border-radius:10px}
+.rail-button{color:#9c9c9e;border-radius:11px}
+.rail-button:hover{background:#1a1a1b;color:#f4f4f4}
+.rail-button.active{background:rgba(255,255,255,.1);color:#ffffff;box-shadow:none}
+.setting-link{color:#9c9c9e;border-radius:10px;border:1px solid transparent}
+.setting-link:hover{background:#1a1a1b;color:#f4f4f4}
+.setting-link.active{background:rgba(255,255,255,.1);color:#f4f4f4;border-color:#2e2e30;box-shadow:none}
+.setting-link .nav-badge,.nav-badge{background:#1a1a1b;border:1px solid #2e2e30;color:#9c9c9e}
+.setting-link.active .nav-badge{background:#ffffff;color:#0c0c0d;border-color:transparent}
+.breadcrumb strong{background:none;color:#f4f4f4;-webkit-text-fill-color:#f4f4f4}
+.page-heading:after{background:#ffffff}
+.search-wrap,.header-search{background:#131314;border:1px solid #2e2e30;border-radius:10px}
+.search-wrap:focus-within,.header-search:focus-within{border-color:#ffffff;box-shadow:0 0 0 3px rgba(255,255,255,.1)}
+.fullscreen-button,.close-button,.studio-shortcut{background:#131314;border:1px solid #2e2e30;color:#9c9c9e;border-radius:10px}
+.fullscreen-button:hover,.close-button:hover,.studio-shortcut:hover{color:#f4f4f4;border-color:#ffffff;background:#131314}
+.preview-status{color:#9c9c9e}
+.preview-status i{background:#ffffff;box-shadow:none;animation:none}
+.feature-control-card,.form-card,.studio-card,.overview-card,.appearance-color-panel,.setting-row{
+  background:#131314;border:1px solid #2e2e30;border-radius:4px;box-shadow:none;backdrop-filter:none}
+.feature-control-card:hover,.overview-card:hover{border-color:#ffffff;transform:translateY(-1px);box-shadow:none}
+.feature-control-card.is-modified{border-color:#ffffff}
+.feature-control-card.is-modified:before{background:#ffffff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.overview-card>span{background:#1a1a1b;color:#f4f4f4;border:1px solid #2e2e30}
+input[type=range]{background:linear-gradient(90deg,#ffffff var(--fill,50%),#1a1a1b var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{background:#0c0c0d;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-thumb{background:#0c0c0d;border:3px solid #ffffff}
+.switch span{background:#1a1a1b;border:1px solid #2e2e30}
+.switch span:after{background:#c9c9d4}
+.switch input:checked+span{background:#ffffff;border-color:transparent}
+.switch input:checked+span:after{background:#0c0c0d}
+.choice-pills button{background:#1a1a1b;border:1px solid #2e2e30;color:#9c9c9e}
+.choice-pills button:hover{color:#f4f4f4;border-color:#ffffff}
+.choice-pills button.chosen{background:#ffffff;color:#0c0c0d;border-color:transparent}
+.select-control,.text-control,.hex-edit,.number-edit{background:#1a1a1b;border:1px solid #2e2e30;color:#f4f4f4;border-radius:8px}
+.select-control:focus,.text-control:focus,.hex-edit:focus,.number-edit:focus{border-color:#ffffff;box-shadow:0 0 0 3px rgba(255,255,255,.1)}
+.hex-edit,.number-edit,.feature-range-value,.feature-color-value{font-family:'JetBrains Mono',monospace}
+.density-card{background:#131314;border:1px solid #2e2e30;border-radius:4px}
+.density-card.selected{border-color:#ffffff;box-shadow:0 0 0 1px #ffffff}
+.button{background:#131314;border:1px solid #2e2e30;color:#f4f4f4;border-radius:11px}
+.button:hover:not(:disabled){border-color:#ffffff}
+.button.subtle{background:transparent;color:#9c9c9e}
+.button.subtle:hover:not(:disabled){color:#f4f4f4}
+.button.save{background:#ffffff;color:#0c0c0d;border-color:transparent;box-shadow:none}
+.button.save:hover:not(:disabled){background:#ffffff;filter:brightness(.92)}
+.studio-btn{background:#131314;border:1px solid #2e2e30;color:#f4f4f4}
+.studio-btn:hover:not(:disabled){border-color:#ffffff}
+.studio-icon{background:#ffffff;color:#0c0c0d;box-shadow:none}
+.window-accent-swatch.chosen{border-color:#ffffff}
+.modified-chip{border-color:#2e2e30;background:#1a1a1b;color:#f4f4f4}
+.recent-chip{border-color:#2e2e30;background:#131314}
+.recent-chip:hover{border-color:#ffffff}
+.pin-button.pinned{color:#ffffff}
+.toast{background:#131314;border:1px solid #2e2e30;color:#f4f4f4;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.toast.error{border-color:#ffffff}
+.unsaved-dot{background:#ffffff;box-shadow:none}
+.page-scroll::-webkit-scrollbar-thumb{background:#2e2e30}
+.scroll-progress{background:#ffffff}
+.back-to-top{background:#131314;border-color:#2e2e30}
+.token-swatch{box-shadow:0 0 0 2px rgba(255,255,255,.14)}
+::selection{background:rgba(255,255,255,.25)}
