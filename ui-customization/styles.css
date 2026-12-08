@@ -708,3 +708,12 @@ input[type=range]{height:6px}
 .overview-card button,.overview-card a,.overview-count,.feature-group-count,
 .studio-callout strong,.controls-intro strong{color:#f4f4f4!important}
 .overview-card small,.overview-card .overview-meta{color:#9c9c9e!important}
+
+/* Header bar at the very top (Maria, 2026-12-09, ui-dark-only-30) */
+.settings-window{grid-template-rows:auto auto minmax(0,1fr) auto}
+.main-panel{display:contents}
+.main-header{order:1}
+.settings-sidebar{order:2}
+.page-scroll{order:3;min-height:0}
+.action-footer{order:4}
+.settings-window.maximized{grid-template-rows:auto auto auto auto}
