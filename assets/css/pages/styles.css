@@ -349,40 +349,33 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 .movies-count{color:#9c9c9e;font-size:13px;font-family:"JetBrains Mono",monospace}
 .movies-panel .cards{margin-top:18px}
 
-/* Folder browser — Design 10 Dock Tab, fresh (2026-12-09).
-   Old DUFS stylesheets (folder-system.css, home.css) deleted from page.
-   Dock floats at bottom while Movies panel is open; folder list slides
-   up from the dock. */
+/* Folder dock — Gravity Levitate (premium-dock-designs-2 #10).
+   All old dock/folder styles deleted 2026-12-09; this is the only
+   stylesheet for the dock so the first paint is already correct. */
 .dumc-directory-layout{border:1px solid #26262a;border-radius:16px;background:#101012;padding:16px;display:flex;flex-direction:column;margin:16px 0 8px}
 .dumc-home-toolbar{order:0;display:flex;gap:12px;align-items:center;margin:0 0 12px}
 .dumc-home-toolbar input{flex:1;height:40px;padding:0 14px;border:1px solid #1d1d20;border-radius:10px;background:#151517;color:#f4f4f4;font:600 13px Sora,sans-serif;outline:none}
 .dumc-home-toolbar input:focus{border-color:#34343a}
 #dumcHomeStatus{color:#9c9c9e;font-size:12px}
-#dumcHomeCategories{order:1;display:flex;flex-direction:column}
+#dumcHomeCategories{order:1}
 #dumcHomeGrid{order:2}
 #dumcHomeMore{order:3}
-.dufn-panel{order:1}
+.dumc-home-count{display:none}
+body.movies-open .dufn-tabs{position:fixed!important;left:50%!important;bottom:22px!important;transform:translateX(-50%)!important;z-index:300!important;display:flex!important;flex-wrap:nowrap!important;align-items:flex-end!important;gap:11px!important;justify-content:center!important;padding:6px 4px 16px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;border-radius:0!important}
+.dufn-tab{position:relative!important;display:grid!important;place-items:center!important;width:52px!important;height:52px!important;flex:0 0 auto!important;padding:0!important;border-radius:18px!important;cursor:pointer;background:#202025!important;border:1px solid #34343b!important;box-shadow:0 18px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09)!important;color:#fff!important;overflow:visible!important;transform-origin:50% 100%}
+.dufn-tab.is-open,.dufn-tab[aria-expanded="true"]{background:#e50914!important;border-color:#ff5560!important}
+.dufn-tab .tab-icon{display:grid!important;place-items:center!important;width:auto!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
+.dufn-tab .tab-icon svg{width:26px!important;height:26px!important;color:#fff!important;pointer-events:none}
+.dufn-tab .tab-label{display:block!important;visibility:visible!important;position:absolute!important;bottom:calc(100% + 14px)!important;left:50%!important;transform:translateX(-50%)!important;background:rgba(20,20,24,.95)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;font:500 12.5px Sora,sans-serif!important;padding:6px 11px!important;border-radius:9px!important;white-space:nowrap!important;opacity:0;pointer-events:none!important;z-index:9!important}
+.dufn-chevron{display:none!important}
+body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{position:fixed!important;left:50%!important;bottom:112px!important;top:auto!important;transform:translateX(-50%)!important;z-index:299!important;width:min(1080px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(62vh,560px)!important;overflow:auto!important;background:rgba(16,16,18,.96)!important;border:1px solid #2e2e30!important;border-radius:16px!important;padding:16px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important;animation:dufn-slide-up 450ms cubic-bezier(.22,1,.36,1)}
+@keyframes dufn-slide-up{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
 .dufn-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#9c9c9e;font-size:12px}
 .dufn-panel-close{border:0;background:transparent;color:#f4f4f4;font-size:18px;cursor:pointer}
-.dufn-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:8px}
+.dufn-folder-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(204px,1fr))!important;gap:8px!important;width:100%!important}
 .dufn-folder{display:flex;align-items:center;gap:9px;min-height:40px;padding:10px 12px;border:1px solid #1d1d20;border-radius:12px;background:#151517;color:#f4f4f4;font:600 13.5px Sora,sans-serif;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
 .dufn-folder:hover{border-color:#34343a}
 .dufn-folder.active{background:#1e1e22;border-color:#3a3a41}
 .dufn-folder::after{content:"›";margin-left:auto;color:#6f6f72;font-size:17px;line-height:1}
 .dumc-folder-icon{width:20px;height:20px;flex:0 0 auto;color:#c9c9ce}
-.dumc-home-count{display:none}
-/* Floating dock — Design 09 Aurora Premium (Maria picked 2026-12-09) */
-body.movies-open .dufn-tabs{position:fixed!important;left:50%;bottom:22px;transform:translateX(-50%);z-index:300;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;justify-content:center;padding:9px 11px 7px;border-radius:24px;background:linear-gradient(rgba(13,13,16,.82),rgba(13,13,16,.82)) padding-box,linear-gradient(100deg,#ff3d47,#ff8a3d,#ffd23d,#3ddc84,#3da9ff,#b45cff,#ff3d47) border-box!important;border:1.5px solid transparent!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important;box-shadow:0 22px 54px rgba(0,0,0,.6),0 0 34px rgba(255,61,71,.14)!important;max-width:calc(100vw - 24px)!important}
-.dufn-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dufn-tab .tab-icon{display:flex!important;align-items:center;justify-content:center;width:52px;height:52px;border-radius:24%!important;background:#1d1d21!important;border:1px solid rgba(255,255,255,.13)!important;color:#e9e9ec!important;transition:width .12s ease-out,height .12s ease-out,background .15s,color .15s}
-.dufn-tab .tab-icon svg{width:56%;height:56%}
-.dufn-tab.is-open .tab-icon{background:#f4f4f5!important;color:#141416!important;border-color:#f4f4f5!important;box-shadow:0 0 18px rgba(255,255,255,.35)}
-.dufn-tab::after{content:"";width:4.5px;height:4.5px;border-radius:50%;margin-top:4px;background:transparent;transition:background .15s}
-.dufn-tab.is-open::after{background:#ff4d55}
-.dufn-tab .tab-label{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(3px);background:rgba(40,40,44,.92);color:#fff;border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12.5px Sora,sans-serif;padding:4px 11px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:9}
-.dufn-tab:hover .tab-label,.dufn-tab:focus-visible .tab-label{opacity:1;transform:translateX(-50%) translateY(0)}
-.dufn-chevron{display:none}
-/* Folder list slides up from the dock */
-body.movies-open .dufn-panel:not([hidden]){position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:299;width:min(1080px,calc(100vw - 32px));max-height:min(62vh,560px);overflow:auto;background:rgba(16,16,18,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #2e2e30;border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:dufn-slide-up 450ms cubic-bezier(.22,1,.36,1)}
-@keyframes dufn-slide-up{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
-@media(max-width:640px){.dufn-folder-grid{grid-template-columns:1fr 1fr}.dufn-folder{padding:9px 10px}.dufn-tab{padding:7px 9px;font-size:12.5px}}
+@media(max-width:640px){.dufn-folder-grid{grid-template-columns:1fr 1fr!important}.dufn-folder{padding:9px 10px}}
