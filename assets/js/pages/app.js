@@ -920,6 +920,20 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
  },true);
  $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;if(chip.dataset.category==="__movies__"){setMoviesExpanded(!moviesExpanded);return;}setMoviesExpanded(false);$("#categoryFilter").value=chip.dataset.category;syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
 $("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;renderMoviesPanel();});
+
+/* macOS dock magnification (Aurora design) */
+document.addEventListener("pointermove",e=>{
+ const dock=e.target.closest?.(".dufn-tabs");if(!dock||!document.body.classList.contains("movies-open"))return;
+ const base=52,mag=0.6;
+ dock.querySelectorAll(".dufn-tab .tab-icon").forEach(ic=>{
+  const r=ic.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(e.clientX-c),range=base*2.3,t=Math.max(0,1-d/range),size=base*(1+mag*t*t);
+  ic.style.width=size+"px";ic.style.height=size+"px";
+ });
+});
+document.addEventListener("pointerout",e=>{
+ const dock=e.target.closest?.(".dufn-tabs");if(!dock||dock.contains(e.relatedTarget))return;
+ dock.querySelectorAll(".dufn-tab .tab-icon").forEach(ic=>{ic.style.width="52px";ic.style.height="52px";});
+});
 if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  $("#searchSubmit")?.addEventListener("click",()=>$("#search").dispatchEvent(new Event("input",{bubbles:true})));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
