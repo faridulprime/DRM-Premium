@@ -480,6 +480,12 @@ function applyAuroraDock(){
    set(icon,"border","1px solid "+(open?"#f4f4f5":"rgba(255,255,255,.13)"));
    set(icon,"color",open?"#141416":"#e9e9ec");
    set(icon,"box-shadow",open?"0 0 18px rgba(255,255,255,.35)":"none");
+   const label=tab.querySelector(".tab-label");
+   if(label){set(label,"position","absolute");set(label,"bottom","calc(100% + 14px)");set(label,"left","50%");
+    set(label,"transform","translateX(-50%)");set(label,"background","rgba(40,40,44,.92)");set(label,"color","#fff");
+    set(label,"border","1px solid rgba(255,255,255,.16)");set(label,"font","500 12.5px Sora,sans-serif");
+    set(label,"padding","4px 11px");set(label,"border-radius","7px");set(label,"white-space","nowrap");
+    set(label,"opacity",tab.dataset.auroraHover==="1"?"1":"0");set(label,"pointer-events","none");set(label,"z-index","9");}
    const svg=icon.querySelector("svg");
    if(svg){set(svg,"width","56%");set(svg,"height","56%");set(svg,"color",open?"#141416":"#e9e9ec");}
   }
@@ -958,15 +964,17 @@ $("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;render
 document.addEventListener("click",e=>{if(e.target.closest?.(".dufn-tab"))setTimeout(applyAuroraDock,60);});
 document.addEventListener("pointermove",e=>{
  const dock=e.target.closest?.(".dufn-tabs");if(!dock||!document.body.classList.contains("movies-open"))return;
+ const hovered=e.target.closest?.(".dufn-tab");
+ dock.querySelectorAll(".dufn-tab").forEach(t=>{const on=t===hovered;t.dataset.auroraHover=on?"1":"0";const l=t.querySelector(".tab-label");if(l)l.style.setProperty("opacity",on?"1":"0","important");});
  const base=52,mag=0.6;
  dock.querySelectorAll(".dufn-tab .tab-icon").forEach(ic=>{
   const r=ic.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(e.clientX-c),range=base*2.3,t=Math.max(0,1-d/range),size=base*(1+mag*t*t);
-  ic.style.width=size+"px";ic.style.height=size+"px";
+  ic.style.setProperty("width",size+"px","important");ic.style.setProperty("height",size+"px","important");
  });
 });
 document.addEventListener("pointerout",e=>{
  const dock=e.target.closest?.(".dufn-tabs");if(!dock||dock.contains(e.relatedTarget))return;
- dock.querySelectorAll(".dufn-tab .tab-icon").forEach(ic=>{ic.style.width="52px";ic.style.height="52px";});
+ dock.querySelectorAll(".dufn-tab .tab-icon").forEach(ic=>{ic.style.setProperty("width","52px","important");ic.style.setProperty("height","52px","important");});dock.querySelectorAll(".dufn-tab").forEach(t=>{t.dataset.auroraHover="0";const l=t.querySelector(".tab-label");if(l)l.style.setProperty("opacity","0","important");});
 });
 if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  $("#searchSubmit")?.addEventListener("click",()=>$("#search").dispatchEvent(new Event("input",{bubbles:true})));
