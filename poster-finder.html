@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRM– Poster Finder. &lt;/&gt;</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0c0d;color:#f4f4f4;font-family:Sora,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
+a.back{color:#9c9c9e;text-decoration:none;font-size:13px}a.back:hover{color:#fff}
+h1{font-size:28px;margin:14px 0 6px}.sub{color:#9c9c9e;font-size:14px;margin:0 0 22px}
+.search{display:flex;gap:10px}
+.search input{flex:1;min-width:0;height:50px;padding:0 16px;border:1px solid #2e2e30;border-radius:6px;background:#101011;color:#f4f4f4;font:600 15px Sora,sans-serif;outline:none}
+.search input:focus{border-color:#f4f4f4}
+.search button{height:50px;padding:0 24px;border:0;border-radius:6px;background:#fff;color:#0c0c0d;font:800 14px Sora,sans-serif;cursor:pointer}
+.search button:disabled{opacity:.5;cursor:default}
+.status{color:#9c9c9e;font-size:13px;margin:16px 0;min-height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:#131314;border:1px solid #2e2e30;border-radius:6px;overflow:hidden}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#1a1a1b}
+.card .noimg{aspect-ratio:2/3;display:grid;place-items:center;color:#6f6f72;font-size:13px;background:#1a1a1b}
+.card .body{padding:12px}
+.card h3{margin:0 0 4px;font-size:14px;line-height:1.35}
+.meta{color:#9c9c9e;font-size:12px;line-height:1.5}
+.dims{font-family:"JetBrains Mono",monospace;color:#f4f4f4;font-weight:700}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button,.actions a{flex:1;height:36px;display:grid;place-items:center;border-radius:6px;font:700 12px Sora,sans-serif;cursor:pointer;text-decoration:none}
+.copy{border:0;background:#fff;color:#0c0c0d}
+.open{border:1px solid #2e2e30;background:transparent;color:#f4f4f4}
+.open:hover{border-color:#f4f4f4}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← DRM– Premium</a>
+<h1>Poster Finder</h1>
+<p class="sub">IMDb থেকে HD main poster — শুধু Admin ও Owner-দের জন্য। নাম লিখে খুঁজুন, সঠিক সিনেমা বেছে নিন, Copy বাটনে আসল image URL কপি হবে।</p>
+<form class="search" id="form">
+<input id="q" type="search" placeholder="সিনেমার নাম… যেমন: My Fault 2023" autocomplete="off" autofocus>
+<button id="go" type="submit">খুঁজুন</button>
+</form>
+<p class="status" id="status"></p>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const form=document.getElementById("form"),q=document.getElementById("q"),go=document.getElementById("go"),
+statusEl=document.getElementById("status"),grid=document.getElementById("grid");
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const query=q.value.trim(); if(query.length<2){statusEl.textContent="সিনেমার নাম লিখুন।";return}
+  go.disabled=true; statusEl.textContent="IMDb-তে খুঁজছি…"; grid.innerHTML="";
+  try{
+    const r=await fetch("/api/poster-search?q="+encodeURIComponent(query),{credentials:"same-origin"});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(data.error||"খোঁজা যায়নি।");
+    const results=data.results||[];
+    statusEl.textContent=results.length?results.length+"টি ফলাফল — সঠিক সিনেমাটা বেছে নিন।":"কোনো ফলাফল পাওয়া যায়নি। নামটা ঠিক করে আবার লিখুন।";
+    grid.innerHTML=results.map(x=>`
+      <article class="card">
+        ${x.poster?`<img src="${esc(x.poster)}" alt="${esc(x.title)} poster" loading="lazy">`:`<div class="noimg">Poster নেই</div>`}
+        <div class="body">
+          <h3>${esc(x.title)}${x.year?" ("+esc(x.year)+")":""}</h3>
+          <div class="meta">${esc(x.type)}${x.cast?" · "+esc(x.cast):""}</div>
+          ${x.width&&x.height?`<div class="meta dims">${x.width} × ${x.height}</div>`:""}
+          ${x.poster?`<div class="actions">
+            <button class="copy" type="button" data-url="${esc(x.poster)}">Copy URL</button>
+            <a class="open" href="${esc(x.poster)}" target="_blank" rel="noopener">Open</a>
+          </div>`:""}
+        </div>
+      </article>`).join("");
+    grid.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(btn.dataset.url);btn.textContent="Copied ✓"}
+      catch{btn.textContent="Copy হয়নি"}
+      setTimeout(()=>btn.textContent="Copy URL",1600);
+    }));
+  }catch(err){statusEl.textContent=err.message||"খোঁজা যায়নি।"}
+  finally{go.disabled=false}
+});
+</script>
+</body>
+</html>
