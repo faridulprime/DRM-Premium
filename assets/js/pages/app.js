@@ -456,7 +456,8 @@ function setMoviesExpanded(open){
  const panel=$("#moviesPanel");if(!panel||moviesExpanded===open)return;
  moviesExpanded=open;
  if(open){moviesLimit=RENDER_BATCH;renderMoviesPanel();panel.hidden=false;panel.classList.remove("closing");
-  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add("open")));}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add("open")));
+  setTimeout(()=>{if(moviesExpanded&&!document.querySelector(".dufn-tab.is-open"))document.querySelector(".dufn-tab")?.click();},80);}
  else{panel.classList.add("closing");panel.classList.remove("open");
   setTimeout(()=>{if(!moviesExpanded){panel.hidden=true;panel.classList.remove("closing");}},360);}
  renderCategoryTabs();
