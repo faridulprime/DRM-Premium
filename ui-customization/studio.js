@@ -557,8 +557,8 @@
     canvas?.closest(".studio-card")?.querySelector("input,button")?.focus();
   });
   $("createText").addEventListener("click",()=>{const value=$("textValue").value.trim();if(!value){toast("Type the text you want to create");return;}snapshot();addCustomItem("customTextCanvas",value,"text");toast("New text block added");});
-  $("buttonTarget").addEventListener("change",event=>{$("buttonValue").value=$(event.target.value).textContent.trim();});
-  $("applyButtonText").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();$( $("buttonTarget").value ).textContent=value;changed("Button label updated · saved in this browser");toast("Button renamed");});
+  $("buttonTarget").addEventListener("change",event=>{$("buttonValue").value=$(event.target.value).getAttribute("aria-label")||"";});
+  $("applyButtonText").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();{const b=$( $("buttonTarget").value );b.setAttribute("aria-label",value);b.title=value;}changed("Button label updated · saved in this browser");toast("Button renamed");});
   $("createButton").addEventListener("click",()=>{const value=$("buttonValue").value.trim();if(!value){toast("Enter a button label first");return;}snapshot();addCustomItem("customButtonCanvas",value,"button");toast("New button added");});
 
   $("undoStudio").addEventListener("click",()=>{
@@ -567,7 +567,7 @@
     if(undoButton){undoButton.disabled=!history.length;undoButton.textContent=history.length?`↶ Undo last edit (${history.length})`:"↶ Undo last edit";}
     applyConfig(last.config,true);
     const labels=last.labels||{};if(labels.workspace)root.querySelector(".workspace-copy strong").textContent=labels.workspace;
-    if(labels.save)$("saveButton").textContent=labels.save;if(labels.reset)$("resetButton").textContent=labels.reset;if(labels.cancel)$("cancelButton").textContent=labels.cancel;if(labels.footer)$("footerMessage").textContent=labels.footer;
+    for(const k of ["save","reset","cancel"])if(labels[k]){const b=$(k+"Button");b.setAttribute("aria-label",labels[k]);b.title=labels[k];}if(labels.footer)$("footerMessage").textContent=labels.footer;
     if(last.headings){headingOverrides={...last.headings};applyHeadingOverrides();}
     /* Restore the heading on the page it belonged to, not the current page. */
     const titlePage=last.pageId?root.querySelector(`.settings-page[data-page="${last.pageId}"]`):root.querySelector(".settings-page.active");
@@ -615,7 +615,7 @@
       if(data.labels&&typeof data.labels==="object"){
         const workspace=root.querySelector(".workspace-copy strong");
         if(workspace&&typeof data.labels.workspace==="string"&&data.labels.workspace.trim())workspace.textContent=data.labels.workspace.trim().slice(0,80);
-        for(const key of ["save","reset","cancel"])if(typeof data.labels[key]==="string"&&data.labels[key].trim())$(`${key}Button`).textContent=data.labels[key].trim().slice(0,40);
+        for(const key of ["save","reset","cancel"])if(typeof data.labels[key]==="string"&&data.labels[key].trim()){const b=$(`${key}Button`);b.setAttribute("aria-label",data.labels[key].trim().slice(0,40));b.title=data.labels[key].trim().slice(0,40);}
       }
       if(data.headings&&typeof data.headings==="object"&&!Array.isArray(data.headings)){
         headingOverrides={};
@@ -684,7 +684,7 @@
       if(stored.labels&&typeof stored.labels==="object"){
         const workspace=root.querySelector(".workspace-copy strong");
         if(workspace&&typeof stored.labels.workspace==="string"&&stored.labels.workspace.trim())workspace.textContent=stored.labels.workspace.trim().slice(0,80);
-        for(const key of ["save","reset","cancel"])if(typeof stored.labels[key]==="string"&&stored.labels[key].trim())$(`${key}Button`).textContent=stored.labels[key].trim().slice(0,40);
+        for(const key of ["save","reset","cancel"])if(typeof stored.labels[key]==="string"&&stored.labels[key].trim()){const b=$(`${key}Button`);b.setAttribute("aria-label",stored.labels[key].trim().slice(0,40));b.title=stored.labels[key].trim().slice(0,40);}
       }
       if(stored.headings&&typeof stored.headings==="object"&&!Array.isArray(stored.headings)){
         headingOverrides={};
