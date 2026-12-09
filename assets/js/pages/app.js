@@ -1230,3 +1230,5 @@ const auroraObserver=new MutationObserver(()=>{
 });
 const auroraRoot=document.querySelector("#dumcHomeCategories");
 if(auroraRoot)auroraObserver.observe(auroraRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+setInterval(()=>{if(document.body.classList.contains("movies-open"))applyAuroraDock();},400);
+document.addEventListener("click",e=>{if(e.target.closest?.(".dufn-tab"))[60,250,600,1200].forEach(t=>setTimeout(applyAuroraDock,t));});
