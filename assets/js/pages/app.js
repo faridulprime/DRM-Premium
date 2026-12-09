@@ -457,6 +457,8 @@ function renderMoviesPanel(){
    2026-12-09): no container, floating tiles. Inline !important because
    legacy stylesheets kept overriding the dock. */
 function applyAuroraDock(){
+ if(!window.__dockKeepAlive){window.__dockKeepAlive=setInterval(()=>{if(document.body.classList.contains("movies-open"))applyAuroraDock();},400);
+  document.addEventListener("click",e=>{if(e.target.closest?.(".dufn-tab"))[60,250,600,1200].forEach(t=>setTimeout(applyAuroraDock,t));});}
  const dock=document.querySelector(".dufn-tabs");if(!dock)return;
  const set=(el,prop,val)=>el.style.setProperty(prop,val,"important");
  set(dock,"position","fixed");set(dock,"left","50%");set(dock,"bottom","22px");
