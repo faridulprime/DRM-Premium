@@ -761,3 +761,7 @@ input[type=range]{height:6px}
 .top-actions .icon-btn:disabled{opacity:.45;cursor:default;transform:none}
 .top-actions .icon-btn.is-saving svg{animation:iconSpin .8s linear infinite}
 @keyframes iconSpin{to{transform:rotate(360deg)}}
+
+/* Top bar always visible (Maria, 2026-12-09, ui-dark-only-38) */
+.main-header{position:sticky;top:0;z-index:30;background:#101011}
+.settings-window.maximized .main-header{position:sticky;top:0}
