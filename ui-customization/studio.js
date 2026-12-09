@@ -304,7 +304,7 @@
   function makeSnapshot() {
     const activePageEl = root.querySelector(".settings-page.active");
     return {config:readConfig(),vars:cssVars.reduce((obj,key)=>{obj[key]=getComputedStyle(root).getPropertyValue(key).trim();return obj;},{}),
-      labels:{workspace:root.querySelector(".workspace-copy strong")?.textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent,footer:$("footerMessage").textContent},
+      labels:{workspace:root.querySelector(".workspace-copy strong")?.textContent,save:$("saveButton").textContent,reset:$("resetButton").textContent,cancel:$("cancelButton").textContent,footer:$("footerMessage")?.textContent||""},
       pageId:activePageEl?.dataset.page,
       title:activePageEl?.querySelector("h1")?.textContent,
       dock:$("windowDock")?.value,
@@ -567,7 +567,7 @@
     if(undoButton){undoButton.disabled=!history.length;undoButton.textContent=history.length?`↶ Undo last edit (${history.length})`:"↶ Undo last edit";}
     applyConfig(last.config,true);
     const labels=last.labels||{};if(labels.workspace)root.querySelector(".workspace-copy strong").textContent=labels.workspace;
-    for(const k of ["save","reset","cancel"])if(labels[k]){const b=$(k+"Button");b.setAttribute("aria-label",labels[k]);b.title=labels[k];}if(labels.footer)$("footerMessage").textContent=labels.footer;
+    for(const k of ["save","reset","cancel"])if(labels[k]){const b=$(k+"Button");b.setAttribute("aria-label",labels[k]);b.title=labels[k];}if(labels.footer&&$("footerMessage"))$("footerMessage").textContent=labels.footer;
     if(last.headings){headingOverrides={...last.headings};applyHeadingOverrides();}
     /* Restore the heading on the page it belonged to, not the current page. */
     const titlePage=last.pageId?root.querySelector(`.settings-page[data-page="${last.pageId}"]`):root.querySelector(".settings-page.active");
