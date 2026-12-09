@@ -481,7 +481,7 @@ function applyAuroraDock(){
    set(icon,"color",open?"#141416":"#e9e9ec");
    set(icon,"box-shadow",open?"0 0 18px rgba(255,255,255,.35)":"none");
    const label=tab.querySelector(".tab-label");
-   if(label){set(label,"position","absolute");set(label,"bottom","calc(100% + 14px)");set(label,"left","50%");
+   if(label){set(label,"display","block");set(label,"visibility","visible");set(label,"position","absolute");set(label,"bottom","calc(100% + 14px)");set(label,"left","50%");
     set(label,"transform","translateX(-50%)");set(label,"background","rgba(40,40,44,.92)");set(label,"color","#fff");
     set(label,"border","1px solid rgba(255,255,255,.16)");set(label,"font","500 12.5px Sora,sans-serif");
     set(label,"padding","4px 11px");set(label,"border-radius","7px");set(label,"white-space","nowrap");
