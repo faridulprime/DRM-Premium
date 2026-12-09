@@ -128,7 +128,7 @@
   }
   function syncWindowMode(width, height) {
     const c = readConfig();
-    root.classList.toggle("window-narrow", width < c.rail + c.sidebar + 380);
+    root.classList.toggle("window-narrow", width < 560);
     root.classList.toggle("window-short", height < 560);
     root.classList.toggle("window-tiny", height < 470);
   }
