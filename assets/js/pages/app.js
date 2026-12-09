@@ -466,11 +466,11 @@ function applyAuroraDock(){
  set(dock,"background","linear-gradient(rgba(13,13,16,.88),rgba(13,13,16,.88)) padding-box,linear-gradient(100deg,#ff3d47,#ff8a3d,#ffd23d,#3ddc84,#3da9ff,#b45cff,#ff3d47) border-box");
  set(dock,"border","1.5px solid transparent");
  set(dock,"backdrop-filter","blur(22px)");set(dock,"-webkit-backdrop-filter","blur(22px)");
- set(dock,"box-shadow","0 22px 54px rgba(0,0,0,.6),0 0 34px rgba(255,61,71,.14)");
+ set(dock,"overflow","visible");set(dock,"box-shadow","0 22px 54px rgba(0,0,0,.6),0 0 34px rgba(255,61,71,.14)");
  dock.querySelectorAll(".dufn-tab").forEach(tab=>{
   set(tab,"position","relative");set(tab,"display","flex");set(tab,"flex-direction","column");
   set(tab,"align-items","center");set(tab,"justify-content","flex-end");set(tab,"padding","0");
-  set(tab,"border","0");set(tab,"width","auto");set(tab,"min-width","0");set(tab,"flex","0 0 auto");set(tab,"background","transparent");set(tab,"box-shadow","none");
+  set(tab,"border","0");set(tab,"overflow","visible");set(tab,"width","auto");set(tab,"min-width","0");set(tab,"flex","0 0 auto");set(tab,"background","transparent");set(tab,"box-shadow","none");
   const icon=tab.querySelector(".tab-icon");
   if(icon){const open=tab.classList.contains("is-open");
    set(icon,"display","flex");set(icon,"align-items","center");set(icon,"justify-content","center");
