@@ -348,3 +348,24 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 .movies-panel-head{display:flex;align-items:baseline;gap:14px}
 .movies-count{color:#9c9c9e;font-size:13px;font-family:"JetBrains Mono",monospace}
 .movies-panel .cards{margin-top:18px}
+
+/* Folder browser inside Movies expand panel (was /movies) */
+.dumc-directory-layout{margin:16px 0 8px}
+.dufn-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dufn-tab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:1px solid #2e2e30;border-radius:999px;background:#101011;color:#f4f4f4;font:600 13px Sora,sans-serif;cursor:pointer}
+.dufn-tab:hover,.dufn-tab.is-open{border-color:#f4f4f4}
+.dufn-tab svg{width:16px;height:16px}
+.dufn-chevron{transition:transform .35s ease}
+.dufn-tab.is-open .dufn-chevron{transform:rotate(180deg)}
+.dumc-home-count{color:#9c9c9e;font-size:12px;margin-left:auto;font-family:"JetBrains Mono",monospace}
+.dufn-panel{margin-top:12px;border:1px solid #2e2e30;border-radius:8px;background:#101011;padding:14px}
+.dufn-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#9c9c9e;font-size:12px}
+.dufn-panel-close{border:0;background:transparent;color:#f4f4f4;font-size:18px;cursor:pointer}
+.dufn-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.dufn-folder{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #2e2e30;border-radius:6px;background:#131314;color:#f4f4f4;font:600 13px Sora,sans-serif;cursor:pointer;text-align:left}
+.dufn-folder:hover,.dufn-folder.active{border-color:#f4f4f4}
+.dumc-folder-icon{width:18px;height:18px;flex:0 0 auto;color:#c9c9cc}
+.dumc-home-toolbar{display:flex;gap:12px;align-items:center;margin:14px 0 4px}
+.dumc-home-toolbar input{flex:0 1 340px;height:40px;padding:0 14px;border:1px solid #2e2e30;border-radius:6px;background:#101011;color:#f4f4f4;font:600 13px Sora,sans-serif;outline:none}
+.dumc-home-toolbar input:focus{border-color:#f4f4f4}
+#dumcHomeStatus{color:#9c9c9e;font-size:12px}
