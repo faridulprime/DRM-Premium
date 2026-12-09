@@ -384,3 +384,12 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 #dumcHomeGrid{order:2}
 #dumcHomeMore{order:3}
 .dufn-folder::after{content:"›";margin-left:auto;color:#6f6f72;font-size:17px;line-height:1}
+
+/* Kill old DUFS focus-mode blur (home.css): Dock Tab design has no blur,
+   folder panel is a full-width grid inside the stage. */
+body.dufn-focus-mode::before{display:none!important}
+.home-page.dufn-focus-mode .topbar>:not(.brand){filter:none!important;opacity:1!important;pointer-events:auto!important}
+#moviesPanel .dufn-panel{position:static!important;z-index:auto!important;filter:none!important;max-height:none!important;overflow:visible!important;width:100%!important;margin:2px 0 0!important;padding:0!important}
+#moviesPanel .dufn-folder-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(204px,1fr))!important;gap:8px!important;overflow:visible!important;max-height:none!important}
+#moviesPanel .dufn-tabs{background:#17171a!important;border:1px solid #26262a!important}
+@media(max-width:640px){#moviesPanel .dufn-folder-grid{grid-template-columns:1fr 1fr!important}}
