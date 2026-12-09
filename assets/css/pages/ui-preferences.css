@@ -16,7 +16,7 @@ html[data-ui-pref-header-surface] body>header{background:var(--drm-ui-header-sur
 html[data-ui-pref-header-text] body>header{color:var(--drm-ui-header-text)!important}
 html[data-ui-pref-header-text] body>header :is(a,button,span,input){color:var(--drm-ui-header-text)}
 html[data-ui-pref-sidebar-surface] body :is(.yt-sidebar,.site-shell-sidebar,.profile-drawer,.site-shell-profile-drawer){background:var(--drm-ui-sidebar-surface)!important}
-html[data-ui-pref-category-surface] body :is(.category-chip:not(.active):not([aria-current="page"]),.dufn-tab:not(.is-open),[role="tab"]:not([aria-selected="true"])){background:var(--drm-ui-category-surface)!important}
+html[data-ui-pref-category-surface] body :is(.category-chip:not(.active):not([aria-current="page"]),[role="tab"]:not([aria-selected="true"])){background:var(--drm-ui-category-surface)!important}
 html[data-ui-pref-category-active-surface] body :is(.category-chip.active,.category-chip[aria-current="page"],[role="tab"][aria-selected="true"]){background:var(--drm-ui-category-active-surface)!important}
 html[data-ui-pref-category-active-text] body :is(.category-chip.active,.category-chip[aria-current="page"],[role="tab"][aria-selected="true"]){color:var(--drm-ui-category-active-text)!important}
 html[data-ui-pref-card-surface] body :is(.video-card,.card-copy,.overview-card){background:var(--drm-ui-card-surface)!important}
@@ -40,8 +40,8 @@ html[data-ui-pref-button-height] body :is(button,.primary,.secondary,.global-sea
 html[data-ui-pref-button-radius] body :is(button,.primary,.secondary,.global-search-submit,.nav-upload){border-radius:var(--drm-ui-button-radius)!important}
 html[data-ui-pref-input-height] body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea){min-height:var(--drm-ui-input-height)!important}
 html[data-ui-pref-input-radius] body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea){border-radius:var(--drm-ui-input-radius)!important}
-html[data-ui-pref-category-gap] body :is(.category-tabs,.dufn-tabs){gap:var(--drm-ui-category-gap)!important}
-html[data-ui-pref-category-pill-padding] body :is(.category-chip,.dufn-tab){padding-inline:var(--drm-ui-category-pill-padding)!important}
+html[data-ui-pref-category-gap] body :is(.category-tabs){gap:var(--drm-ui-category-gap)!important}
+html[data-ui-pref-category-pill-padding] body :is(.category-chip){padding-inline:var(--drm-ui-category-pill-padding)!important}
 html[data-ui-pref-sidebar-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-sidebar-width),88vw)!important}
 html[data-ui-pref-dialog-radius] body dialog:not(#drmUiCustomizationDialog),html[data-ui-pref-dialog-radius] body [role="dialog"]{border-radius:var(--drm-ui-dialog-radius)!important}
 html[data-ui-pref-poster-ratio] body .video-card .card-media{aspect-ratio:var(--drm-ui-poster-ratio)!important}
@@ -80,7 +80,7 @@ html[data-ui-pref-nav-hover-style="underline"] body :is(header a,.yt-sidebar .si
 html[data-ui-pref-nav-hover-style="surface"] body :is(header a,.yt-sidebar .side-link,.site-shell-sidebar .side-link):hover{background:color-mix(in srgb,currentColor 10%,transparent)!important}
 html[data-ui-pref-nav-hover-style="lift"] body :is(header a,.yt-sidebar .side-link,.site-shell-sidebar .side-link):hover{transform:translateY(-2px)}
 html[data-ui-pref-nav-hover-style="none"] body :is(header a,.yt-sidebar .side-link,.site-shell-sidebar .side-link){transition:none!important}
-html[data-ui-pref-category-height] body :is(.category-chip,.dufn-tab){min-height:var(--drm-ui-category-height)!important}
+html[data-ui-pref-category-height] body :is(.category-chip){min-height:var(--drm-ui-category-height)!important}
 html[data-ui-pref-search-max-width] body :is(.global-search,.yt-search){width:min(100%,var(--drm-ui-search-max-width))!important;max-width:var(--drm-ui-search-max-width)!important}
 html[data-ui-pref-search-radius] body :is(.global-search,.yt-search){border-radius:var(--drm-ui-search-radius)!important}
 html[data-ui-pref-header-shadow] body>header{box-shadow:0 12px 34px rgba(0,0,0,var(--drm-ui-header-shadow))!important}
