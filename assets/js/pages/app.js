@@ -1221,3 +1221,12 @@ function initSiteBuilder(){const $id=id=>document.getElementById(id);$id("sbExit
 
 initSiteBuilder();
 init();
+
+/* Keep dock design applied: folder scripts re-render tabs/panel. */
+let auroraApplying=false;
+const auroraObserver=new MutationObserver(()=>{
+ if(auroraApplying||!document.body.classList.contains("movies-open"))return;
+ auroraApplying=true;requestAnimationFrame(()=>{applyAuroraDock();auroraApplying=false;});
+});
+const auroraRoot=document.querySelector("#dumcHomeCategories");
+if(auroraRoot)auroraObserver.observe(auroraRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
