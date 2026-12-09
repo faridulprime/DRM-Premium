@@ -470,12 +470,12 @@ function applyAuroraDock(){
  dock.querySelectorAll(".dufn-tab").forEach(tab=>{
   set(tab,"position","relative");set(tab,"display","flex");set(tab,"flex-direction","column");
   set(tab,"align-items","center");set(tab,"justify-content","flex-end");set(tab,"padding","0");
-  set(tab,"border","0");set(tab,"background","transparent");set(tab,"box-shadow","none");
+  set(tab,"border","0");set(tab,"width","auto");set(tab,"min-width","0");set(tab,"flex","0 0 auto");set(tab,"background","transparent");set(tab,"box-shadow","none");
   const icon=tab.querySelector(".tab-icon");
   if(icon){const open=tab.classList.contains("is-open");
    set(icon,"display","flex");set(icon,"align-items","center");set(icon,"justify-content","center");
    if(!icon.style.width||icon.dataset.aurora!=="1"){set(icon,"width","52px");set(icon,"height","52px");icon.dataset.aurora="1";}
-   set(icon,"border-radius","24%");
+   set(icon,"border-radius","24%");set(icon,"flex","0 0 auto");set(icon,"aspect-ratio","1");
    set(icon,"background",open?"#f4f4f5":"#1d1d21");
    set(icon,"border","1px solid "+(open?"#f4f4f5":"rgba(255,255,255,.13)"));
    set(icon,"color",open?"#141416":"#e9e9ec");
