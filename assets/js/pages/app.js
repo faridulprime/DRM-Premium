@@ -466,7 +466,7 @@ function applyAuroraDock(){
  set(dock,"background","transparent");set(dock,"border","0");set(dock,"box-shadow","none");
  set(dock,"backdrop-filter","none");set(dock,"-webkit-backdrop-filter","none");
  set(dock,"overflow","visible");set(dock,"border-radius","0");
- const panel=document.querySelector(".dufn-panel:not([hidden])");
+ const panel=[...document.querySelectorAll(".dufn-panel")].find(el=>!el.hidden&&el.offsetParent!==null)||document.querySelector(".dufn-panel[data-dulm-list=\"true\"]");
  if(panel&&document.body.classList.contains("movies-open")){
   set(panel,"position","fixed");set(panel,"left","50%");set(panel,"bottom","112px");
   set(panel,"transform","translateX(-50%)");set(panel,"z-index","299");
@@ -478,7 +478,7 @@ function applyAuroraDock(){
   if(grid){set(grid,"display","grid");set(grid,"grid-template-columns","repeat(auto-fill,minmax(204px,1fr))");set(grid,"gap","8px");}
  }
  dock.querySelectorAll(".dufn-tab").forEach(tab=>{
-  const open=tab.classList.contains("is-open");
+  const open=tab.classList.contains("is-open")||tab.getAttribute("aria-expanded")==="true";
   set(tab,"position","relative");set(tab,"display","grid");set(tab,"place-items","center");
   set(tab,"width","52px");set(tab,"height","52px");set(tab,"flex","0 0 auto");
   set(tab,"padding","0");set(tab,"border-radius","18px");set(tab,"cursor","pointer");
