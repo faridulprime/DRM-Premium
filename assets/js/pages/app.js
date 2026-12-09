@@ -468,16 +468,21 @@ function applyAuroraDock(){
  set(dock,"background","transparent");set(dock,"border","0");set(dock,"box-shadow","none");
  set(dock,"backdrop-filter","none");set(dock,"-webkit-backdrop-filter","none");
  set(dock,"overflow","visible");set(dock,"border-radius","0");
- const panel=[...document.querySelectorAll(".dufn-panel")].find(el=>!el.hidden&&el.offsetParent!==null)||document.querySelector(".dufn-panel[data-dulm-list=\"true\"]");
- if(panel&&document.body.classList.contains("movies-open")){
-  set(panel,"position","fixed");set(panel,"left","50%");set(panel,"bottom","112px");
-  set(panel,"transform","translateX(-50%)");set(panel,"z-index","299");
-  set(panel,"width","min(1080px,calc(100vw - 32px))");set(panel,"max-height","min(62vh,560px)");
-  set(panel,"overflow","auto");set(panel,"background","rgba(16,16,18,.96)");
-  set(panel,"border","1px solid #2e2e30");set(panel,"border-radius","16px");set(panel,"padding","16px");
-  set(panel,"box-shadow","0 24px 60px rgba(0,0,0,.65)");
-  const grid=panel.querySelector(".dufn-folder-grid");
-  if(grid){set(grid,"display","grid");set(grid,"grid-template-columns","repeat(auto-fill,minmax(204px,1fr))");set(grid,"gap","8px");}
+ if(document.body.classList.contains("movies-open")){
+  document.querySelectorAll(".dufn-panel,.dufn-tab-wrap").forEach(panel=>{
+   if(panel.hidden)return;
+   set(panel,"position","fixed");set(panel,"left","50%");set(panel,"bottom","112px");set(panel,"top","auto");
+   set(panel,"transform","translateX(-50%)");set(panel,"z-index","299");
+   set(panel,"width","min(1080px,calc(100vw - 32px))");set(panel,"max-width","calc(100vw - 32px)");
+   set(panel,"max-height","min(62vh,560px)");set(panel,"overflow","auto");
+   set(panel,"background","rgba(16,16,18,.96)");set(panel,"border","1px solid #2e2e30");
+   set(panel,"border-radius","16px");set(panel,"padding","16px");
+   set(panel,"box-shadow","0 24px 60px rgba(0,0,0,.65)");
+  });
+  document.querySelectorAll(".dufn-folder-grid").forEach(grid=>{
+   set(grid,"display","grid");set(grid,"grid-template-columns","repeat(auto-fill,minmax(204px,1fr))");
+   set(grid,"gap","8px");set(grid,"width","100%");set(grid,"flex-direction","row");
+  });
  }
  dock.querySelectorAll(".dufn-tab").forEach(tab=>{
   const open=tab.classList.contains("is-open")||tab.getAttribute("aria-expanded")==="true";
