@@ -5,7 +5,7 @@
 const SHELL_CSS = '<link rel="stylesheet" href="/assets/css/pages/site-shell.css?v=site-shell-ui-prefs-15">';
 const PREF_CSS = '<link rel="stylesheet" href="/assets/css/pages/ui-preferences.css?v=ui-controls-170-9">';
 const PREF_SCHEMA = '<script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-4"></script>';
-const SHELL_SCRIPT = '<script src="/assets/js/pages/site-shell.js?v=site-shell-ui-prefs-10" defer></script>';
+const SHELL_SCRIPT = '<script src="/assets/js/pages/site-shell.js?v=site-shell-ui-prefs-11" defer></script>';
 
 export async function onRequest(context) {
   const response = await context.next();
@@ -15,7 +15,7 @@ export async function onRequest(context) {
 
   let html = await response.text();
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-15");
-  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-10");
+  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-11");
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-4");
   html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-170-9");
 

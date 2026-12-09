@@ -161,7 +161,7 @@ function applySettings(){
  if(settings.show_hero==="false")$("#hero").hidden=true;
  if(settings.show_library==="false")$("#browse").hidden=true;
  if(settings.accent_color&&/^#[0-9a-f]{6}$/i.test(settings.accent_color)){document.documentElement.style.setProperty("--red",settings.accent_color);document.documentElement.style.setProperty("--accent",settings.accent_color);}
- document.title=location.pathname.replace(/\/+$/,"")==="/movies"?"DRM– Movies. </>":"DRM– Homepage. </>";
+ document.title="DRM– Homepage. </>";
 }
 
 function visualSelector(el){
@@ -205,7 +205,7 @@ function initVisualEditor(){
    so this wires the toggle directly: clicking it toggles section-edit mode,
    which puts a small pen at the end of every section title plus a
    "+ New Section" button. On /movies the toggle is DULM's; this stays out. */
-function isHomePage(){return location.pathname.replace(/\/+$/,"")!=="/movies";}
+function isHomePage(){return true;}
 function applySectionEditUI(){
  document.querySelectorAll(".sec-edit-pen,.sec-add-btn").forEach(el=>el.remove());
  if(!sectionEditMode||!isHomePage())return;
@@ -435,11 +435,36 @@ function categoryTabIcon(name){
    render dimmed (class is-hidden) so the owner can edit/unhide them. The
    per-tab edit pens and the "Add Tab" button are rendered by tab-editor.js,
    not here — this function only renders the tabs themselves. */
+
+/* Movies expand panel: /movies page deleted (2026-12-09). The Movies tab
+   expands this area on the homepage with animation and closes with
+   animation; All or any filter tab closes it. */
+let moviesExpanded=false,moviesLimit=24;
+function renderMoviesPanel(){
+ const panel=$("#moviesPanel");if(!panel)return;
+ const q=($("#search")?.value||"").toLowerCase().trim();
+ const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
+ const all=videos.filter(v=>`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q))
+  .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ $("#moviesCards").innerHTML=all.slice(0,moviesLimit).map(videoCardHTML).join("");
+ $("#moviesCount").textContent=all.length?all.length+"টি":"";
+ const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
+ more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
+ fitAllCardMedia();
+}
+function setMoviesExpanded(open){
+ const panel=$("#moviesPanel");if(!panel||moviesExpanded===open)return;
+ moviesExpanded=open;
+ if(open){moviesLimit=RENDER_BATCH;renderMoviesPanel();panel.hidden=false;panel.classList.remove("closing");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add("open")));}
+ else{panel.classList.add("closing");panel.classList.remove("open");
+  setTimeout(()=>{if(!moviesExpanded){panel.hidden=true;panel.classList.remove("closing");}},360);}
+ renderCategoryTabs();
+}
 function renderCategoryTabs(){
  const host=$("#categoryTabs");if(!host)return;
  const custom=(Array.isArray(tabs)?tabs:[]).slice().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
- const onMoviesPage=location.pathname.replace(/\/+$/,"")==="/movies";
- const activeValue=onMoviesPage?"__movies__":($("#categoryFilter")?.value||"all");
+ const activeValue=moviesExpanded?"__movies__":($("#categoryFilter")?.value||"all");
  const parts=[];
  parts.push('<button type="button" class="category-chip'+(activeValue==="all"?" active":"")+'" data-category="all" aria-pressed="'+(activeValue==="all"?"true":"false")+'">'+categoryTabIcon("All")+'<span class="tab-label">All</span></button>');
  for(const t of custom){
@@ -458,7 +483,7 @@ function renderCategoryTabs(){
    parts.push('<button type="button" class="category-chip'+(active?" active":"")+hidden+'" data-category="'+esc(cat)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="filter" aria-pressed="'+(active?"true":"false")+'">'+icon+labelHtml+'</button>');
   }
  }
- parts.push('<a class="category-chip'+(activeValue==="__movies__"?" active":"")+'" href="/movies" data-category="__movies__"'+(activeValue==="__movies__"?' aria-current="page"':'')+'>'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></a>');
+ parts.push('<button type="button" class="category-chip'+(activeValue==="__movies__"?" active":"")+'" data-category="__movies__" aria-expanded="'+(moviesExpanded?"true":"false")+'" aria-controls="moviesPanel">'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></button>');
  host.innerHTML=parts.join("");
 }
 /* Add Tab (tab-01) helpers, exposed for tab-editor.js. */
@@ -500,10 +525,6 @@ function render(append=false){
  renderCategoryTabs();
  const activeCategory=$("#categoryFilter").value;
  let filteredAll=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
- if(location.pathname.replace(/\/+$/,"")==="/movies"){
-  const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
-  filteredAll=filteredAll.slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- }
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
  const featured=videos.find(v=>Number(v.featured))||videos[0];
@@ -514,7 +535,7 @@ function render(append=false){
  // Homepage: owner-managed sections from GET /api/home-sections (each section:
  // title, sort order, categories, card limit). Falls back to the two built-in
  // sections if the fetch failed; zero sections shows the empty state.
- if(location.pathname.replace(/\/+$/,"")!=="/movies"){
+ if(true){
   $("#videoRows").replaceChildren();
   const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
   const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
@@ -897,7 +918,9 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
   if(!opened||sidebar.contains(e.target)||toggle.contains(e.target))return;
   openAccountMenu(false);
  },true);
- $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;/* link tabs (<a>, incl. __movies__) navigate; filter tabs filter */$("#categoryFilter").value=chip.dataset.category;syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
+ $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;if(chip.dataset.category==="__movies__"){setMoviesExpanded(!moviesExpanded);return;}setMoviesExpanded(false);$("#categoryFilter").value=chip.dataset.category;syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
+$("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;renderMoviesPanel();});
+if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  $("#searchSubmit")?.addEventListener("click",()=>$("#search").dispatchEvent(new Event("input",{bubbles:true})));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));

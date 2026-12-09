@@ -69,7 +69,7 @@
     host.hidden = feature === "hidden";
     if (host.hidden) return;
     if (feature === "quick-access") {
-      host.innerHTML = '<div class="sidebar-heading">Quick access</div><a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a><a class="side-link" href="/movies"><span class="side-icon">▣</span><span>Movies</span></a><a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>';
+      host.innerHTML = '<div class="sidebar-heading">Quick access</div><a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a><a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a><a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>';
       return;
     }
     let recent = [];
@@ -124,7 +124,7 @@
       }
     }
     root.dataset.uiDensity = prefs.density; root.dataset.uiHeader = prefs.headerStyle; root.dataset.uiLibrary = prefs.libraryView; root.dataset.uiPosterShape = prefs.posterShape;
-    root.dataset.uiLibraryPage = String(location.pathname.replace(/\/+$/, "") === "/movies");
+    root.dataset.uiLibraryPage = "false";
     root.dataset.uiCardInfo = prefs.cardInformation; root.dataset.uiTextScale = prefs.textScale; root.dataset.uiFont = prefs.fontFamily; root.dataset.uiHeadingWeight = prefs.headingWeight;
     /* Body font size / line height fold into the text factors so they move
        measured text too, not just inheritance (2026-12-09 size audit). */
@@ -251,7 +251,7 @@
     sidebar.innerHTML = `
       <div class="sidebar-primary">
         <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
-        <a class="side-link" href="/movies.html"><span class="side-icon">▣</span><span>Movies</span></a>
+        <a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a>
         <a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>
         <a class="side-link" href="/#references"><span class="side-icon">▤</span><span>References</span></a>
         <a class="side-link" href="/#articles"><span class="side-icon">▧</span><span>Articles</span></a>

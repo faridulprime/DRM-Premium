@@ -337,3 +337,14 @@ html[data-theme="dark"] body .movie-detail-dialog .dl-btn:hover{border-color:#ff
 /* "Create account" is now a plain <a href="/signup"> (no JS on it). Reset link defaults so it looks exactly like the old button. */
 /* "Create account" is a plain <a href="/signup"> (no JS). It renders as text-only silver like "Login" — that is the site's deliberate design (site-shell.css: "Text-only account actions use the same restrained silver glow as the tabs"). Only remove the link underline here. */
 .topbar a.yt-create-button{text-decoration:none!important}
+
+/* Movies expand panel (2026-12-09): /movies page deleted; Movies tab expands
+   this area on the homepage with animation, closes with animation. */
+.movies-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 700ms cubic-bezier(.22,1,.36,1),opacity 700ms ease}
+.movies-panel.open{grid-template-rows:1fr;opacity:1}
+.movies-panel.closing{transition:grid-template-rows 350ms cubic-bezier(.55,0,.55,1),opacity 350ms ease}
+.movies-panel-clip{overflow:hidden;min-height:0}
+.movies-panel-inner{padding:6px clamp(18px,3vw,46px) 26px}
+.movies-panel-head{display:flex;align-items:baseline;gap:14px}
+.movies-count{color:#9c9c9e;font-size:13px;font-family:"JetBrains Mono",monospace}
+.movies-panel .cards{margin-top:18px}
