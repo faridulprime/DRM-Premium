@@ -466,9 +466,9 @@ function applyAuroraDock(){
   set(panel,"transform","translateX(-50%)");set(panel,"z-index","299");
   set(panel,"width","min(1080px,calc(100vw - 32px))");set(panel,"max-width","calc(100vw - 32px)");
   set(panel,"max-height","min(62vh,560px)");set(panel,"overflow","auto");
-  set(panel,"background","#101013");set(panel,"border","1px solid #2b2b31");
-  set(panel,"border-radius","16px");set(panel,"padding","14px");
-  set(panel,"box-shadow","0 24px 50px rgba(0,0,0,.55)");
+  set(panel,"background","#ffffff");set(panel,"border","1px solid #e3e0d8");set(panel,"color","#1c1a14");
+  set(panel,"border-radius","14px");set(panel,"padding","14px");
+  set(panel,"box-shadow","0 24px 48px -24px rgba(20,18,12,.28)");
  });
  document.querySelectorAll(".dufn-folder-grid").forEach(grid=>{
   set(grid,"display","grid");set(grid,"grid-template-columns","repeat(auto-fill,minmax(204px,1fr))");
