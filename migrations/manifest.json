@@ -198,6 +198,17 @@
         "CREATE TABLE IF NOT EXISTS + CREATE INDEX IF NOT EXISTS; re-running is safe.",
         "No seed rows. Managed by the owner from the Add Tab dialog (tab-editor.js tab-01); GET /api/tabs is public (visible only for guests), all writes are owner-only. Creating a filter tab also INSERT OR IGNOREs the category into categories (API), so videos can be assigned to it in Upload Studio."
       ]
+    },
+    {
+      "order": 19,
+      "file": "0017_moderation.sql",
+      "purpose": "Add videos.approval_status (pending/approved/rejected) and the video_links table for per-quality download links collected on the Upload page.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ... ADD COLUMN is not re-runnable once applied; the other statements are idempotent."
+      ]
     }
   ]
 }

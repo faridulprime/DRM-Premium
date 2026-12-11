@@ -398,7 +398,10 @@ function videoCardHTML(v){
  if(info==="full"&&v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
  const year=prefs.showReleaseYear!==false&&info!=="title-only"&&v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":"";
  const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
- return `<article class="video-card" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${year}</h4>${description}</div></article>`;
+ const isPending=v.approval_status==="pending";
+ const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
+ const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
+ return `<article class="video-card${isPending?" pending-card":""}" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${year}</h4>${description}${pendingLine}</div></article>`;
 }
 /* Cards follow their poster's own aspect ratio: portrait posters make tall narrow cards, landscape posters make wide flat cards. --card-ar is set from the image's real dimensions once it loads (16/9 is the fallback before load); the CSS max-height caps the card so it never grows past the main size. */
 function fitCardMedia(img){
@@ -444,7 +447,7 @@ function renderMoviesPanel(){
  const panel=$("#moviesPanel");if(!panel)return;
  const q=($("#search")?.value||"").toLowerCase().trim();
  const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
- const all=videos.filter(v=>`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q))
+ const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
  $("#moviesCards").innerHTML=all.slice(0,moviesLimit).map(videoCardHTML).join("");
  $("#moviesCount").textContent=all.length?all.length+"টি":"";
@@ -453,6 +456,30 @@ function renderMoviesPanel(){
  fitAllCardMedia();
 }
 
+/* Pending approvals (0017): owner, admin and moderator see pending cards
+   in the Movies panel, faded with "Pending. Contact Moderator". Guests and
+   plain members never see them. */
+let pendingVideos=[];
+async function loadPendingVideos(){
+ pendingVideos=[];
+ const u=window.__currentUser;
+ if(!u||!["owner","admin","moderator"].includes(u.role))return;
+ try{
+  const r=await fetch("/api/admin/videos",{credentials:"same-origin",cache:"no-store"});
+  if(!r.ok)return;
+  const rows=await r.json();
+  pendingVideos=(Array.isArray(rows)?rows:[]).filter(x=>x&&x.approval_status==="pending");
+ }catch(e){/* pending cards are optional; the rest of the page still works */}
+}
+async function approvePending(id,btn){
+ if(btn)btn.disabled=true;
+ try{
+  const r=await fetch("/api/moderation/approve",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+  if(!r.ok)throw new Error("Approve failed");
+  pendingVideos=pendingVideos.filter(x=>x.id!==id);
+  renderMoviesPanel();
+ }catch(e){if(btn)btn.disabled=false;}
+}
 /* Gravity Levitate dock (premium-dock-designs-2 #10, Maria picked
    2026-12-09): no container, floating tiles. Inline !important because
    legacy stylesheets kept overriding the dock. */
@@ -605,7 +632,7 @@ function renderAdminActivity(items){const el=$("#adminActivity");if(!el)return;i
 function renderBars(el,items,labelKey,valueKey){if(!items.length){el.innerHTML='<p class="admin-empty">এখনো কোনো তথ্য নেই।</p>';return;}const max=Math.max(1,...items.map(x=>Number(x[valueKey]||0)));el.innerHTML=items.map(x=>{const n=Number(x[valueKey]||0),w=Math.max(2,Math.round(n/max*100));return '<div class="report-row"><div class="report-label"><span>'+esc(x[labelKey]||"অন্যান্য")+'</span><strong>'+bn(n)+'</strong></div><div class="report-track"><i style="width:'+w+'%"></i></div></div>';}).join("");}
 async function startAdminPresence(){const beat=()=>fetch("/api/presence",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:"{}"}).catch(()=>{});beat();if(adminHeartbeat)clearInterval(adminHeartbeat);adminHeartbeat=setInterval(beat,30000);}
 
-function setSignedIn(user){setVisualEditor(user);const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle"),logoutArea=$("#sidebarLogoutArea");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;if(!user){closeProfileDrawer();renderAccountProfile(null,null);}else loadAccountProfile(user);const pf=$("#posterFinderButton");if(pf)pf.hidden=!(user&&["owner","admin"].includes(user.role));const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin"].includes(user.role));if(logoutArea)logoutArea.hidden=!user;startAdminPresence();if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}}
+function setSignedIn(user){window.__currentUser=user||null;setVisualEditor(user);const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle"),logoutArea=$("#sidebarLogoutArea");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;if(!user){closeProfileDrawer();renderAccountProfile(null,null);}else loadAccountProfile(user);const pf=$("#posterFinderButton");if(pf)pf.hidden=!(user&&["owner","admin","moderator"].includes(user.role));const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));if(logoutArea)logoutArea.hidden=!user;startAdminPresence();if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}}
 let accountProfileData=null;
 function renderAccountProfile(user,profile){accountProfileData={user,profile};const profileComplete=Boolean(String(profile?.full_name||"").trim());const profileLink=$("#profileDrawerView");if(profileLink)profileLink.innerHTML=(profileComplete?"View Profile":"Setup Profile")+' <span aria-hidden="true">→</span>';const initial=(String(profile?.full_name||user?.username||"U").trim()[0]||"U").toUpperCase(),avatar=profile?.avatar_url||"";const headerImg=$("#headerProfileAvatar"),headerInitial=$("#headerProfileInitial"),drawerImg=$("#drawerAvatarImage"),drawerInitial=$("#drawerAvatarInitial");if(headerImg){headerImg.hidden=!avatar;headerImg.src=avatar||"";}if(headerInitial){headerInitial.hidden=!!avatar;headerInitial.textContent=initial;}if(drawerImg){drawerImg.hidden=!avatar;drawerImg.src=avatar||"";}if(drawerInitial){drawerInitial.hidden=!!avatar;drawerInitial.textContent=initial;}$("#drawerFullName").textContent=profile?.full_name||"Profile not completed";$("#drawerUsername").textContent=user?.username?"@"+user.username:"";$("#drawerBio").textContent=profile?.bio||"Not added yet";$("#drawerDob").textContent=profile?.date_of_birth||"Not added";$("#drawerGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[profile?.gender]||"Not specified";$("#drawerLocation").textContent=profile?.location||"Not added";$("#drawerEmail").textContent=user?.email||"—";}
 async function loadAccountProfile(user){try{const response=await fetch("/api/profile",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Profile unavailable");const data=await response.json();renderAccountProfile(user,data.profile||{});}catch{renderAccountProfile(user,null);}}
@@ -962,7 +989,7 @@ function syncHomeFilterUrl(){
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
  history.replaceState(null,"",next);
 }
-restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)openMovieDetail(video);else play(video);}});$("#search").addEventListener("input",()=>{syncHomeFilterUrl();clearTimeout(searchRenderTimer);renderLimit=RENDER_BATCH;searchRenderTimer=setTimeout(render,140);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)openMovieDetail(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)openMovieDetail(video);else play(video);}});$("#search").addEventListener("input",()=>{syncHomeFilterUrl();clearTimeout(searchRenderTimer);renderLimit=RENDER_BATCH;searchRenderTimer=setTimeout(render,140);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")closeMovieDetail();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});
  $("#playerDialog").addEventListener("click",e=>{if(e.target===$("#playerDialog"))closePlayer();});
@@ -987,7 +1014,7 @@ restoreAccount();$("#videoRows").addEventListener("click",e=>{const card=e.targe
   videos=[...demoMovieList.filter(m=>!seen.has(m.id)),...videos];
   if(!categories.some(c=>c.name==="Movies"))categories.push({name:"Movies"});
  }
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target,false);}}
+ applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target,false);}}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */

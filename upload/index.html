@@ -161,6 +161,10 @@ select.inp{appearance:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:700;z-index:200;display:none;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .toast.show{display:block}
 @media (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 300px}}
+.linkrow{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px;margin-bottom:10px}
+.linkrow:last-child{margin-bottom:0}
+.linkrow label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
+.linkrow .inp{margin:0}
 @media (max-width:940px){
   .studio{grid-template-columns:1fr}
   .rail{position:static}
@@ -169,9 +173,10 @@ select.inp{appearance:none}
   .studio-main .head{order:0}
   .studio-main .panel-title{order:1}
   .prev-wrap{order:2;position:static;max-width:430px;margin:0 auto;width:100%}
-  .studio-main .panel-details{order:3}
-  .studio-main .panel-lang{order:4}
-  .studio-main .final{order:5}
+  .studio-main .panel-links{order:2}
+  .studio-main .panel-details{order:4}
+  .studio-main .panel-lang{order:5}
+  .studio-main .final{order:6}
 }
 @media (max-width:720px){.stage{padding:22px 16px 26px}}
 @media (max-width:560px){.two{grid-template-columns:1fr}.posterbadge{right:10px}}
@@ -183,13 +188,13 @@ select.inp{appearance:none}
 <div class="studio">
 <aside class="rail">
   <div class="rail-brand">DRM– <b>Premium</b></div>
-  <span class="rail-pill">Owner &amp; Admin</span>
+  <span class="rail-pill">Owner · Admin · Moderator</span>
   <nav>
     <button type="button" data-goto="fTitle"><span class="num">1</span>Title</button>
     <button type="button" data-goto="fDate"><span class="num">2</span>Details</button>
     <button type="button" data-goto="langBtn"><span class="num">3</span>Languages</button>
     <button type="button" data-goto="fActor"><span class="num">4</span>Lead cast</button>
-    <button type="button" data-goto="publishBtn"><span class="num">5</span>Publish</button>
+    <button type="button" data-goto="publishBtn"><span class="num">5</span>Upload Now</button>
   </nav>
   <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">60%</b></div>
   <div class="rail-bar"><i id="progFill" style="width:60%"></i></div>
@@ -220,8 +225,20 @@ select.inp{appearance:none}
     <p class="badgenote" id="titleNote">Got the right title? Turn on the blue badge beside it.</p>
   </section>
 
+  <section class="panel panel-links" id="panelLinks">
+    <h3><span class="step">2</span>Video Links</h3>
+    <p class="sub">One link per quality — leave the rest blank.</p>
+    <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link1080P">1080P</label><input class="inp" id="link1080P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link1080PHEVC">1080P HEVC</label><input class="inp" id="link1080PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link2K">2K</label><input class="inp" id="link2K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link4K">4K</label><input class="inp" id="link4K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+  </section>
+
   <section class="panel panel-details" id="panelDetails">
-    <h3><span class="step">2</span>Details</h3>
+    <h3><span class="step">3</span>Details</h3>
     <p class="sub">Date, quality, country and genre — already filled for you.</p>
     <div class="two">
       <div class="fld">
@@ -251,7 +268,7 @@ select.inp{appearance:none}
   </section>
 
   <section class="panel panel-lang" id="panelLang">
-    <h3><span class="step">3</span>Languages and cast</h3>
+    <h3><span class="step">4</span>Languages and cast</h3>
     <p class="sub">Pick languages; the final title writes itself.</p>
     <div class="fld">
       <label>Languages</label>
@@ -274,7 +291,7 @@ select.inp{appearance:none}
     <div id="finalTitle">Magadheera (2009) Dual Audio - Hindi ORG - WEB-DL</div>
     <div class="checks" id="checks"></div>
     <div class="btnrow">
-      <button type="button" class="btn-pub" id="publishBtn" disabled>Publish</button>
+      <button type="button" class="btn-pub" id="publishBtn" disabled>Upload Now</button>
       <button type="button" class="btn-ghost" id="copyBtn">Copy title</button>
       <button type="button" class="btn-ghost" id="resetBtn">Start over</button>
     </div>
@@ -308,7 +325,7 @@ select.inp{appearance:none}
 </div>
 </div>
 
-<div class="modal" id="pubModal"><div class="mbox"><h3>Ready to publish</h3><p id="pubText"></p><div class="btnrow"><button type="button" class="btn-ghost" id="pubClose">Close</button></div></div></div>
+<div class="modal" id="pubModal"><div class="mbox"><h3 id="pubTitle">Upload</h3><p id="pubText"></p><div class="btnrow"><button type="button" class="btn-ghost" id="pubClose">Close</button></div></div></div>
 <div class="modal" id="cropModal"><div class="mbox"><h3>Character photo</h3><p>Paste a photo link (jpg, png or any image). Drag the photo inside the circle and use the slider to size it, then save.</p>
 <input class="inp" id="cropUrl" type="url" placeholder="https://example.com/photo.jpg" style="margin-bottom:14px">
 <div class="cropPrev" id="cropPrev"><div class="ph" id="cropPh">RC</div><img id="cropImg" alt="" style="display:none"></div>
@@ -324,7 +341,8 @@ const toastEl=$("toast");let toastT=null;
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),2600);}
 
 /* auth gating */
-fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"))location.replace("/");}).catch(()=>location.replace("/"));
+let myRole="";
+fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else myRole=me.user.role;}).catch(()=>location.replace("/"));
 
 /* data */
 const MOVIES={
@@ -375,8 +393,8 @@ function render(){
   if(state.titleBadge){tn.textContent="✓ Title confirmed.";tn.classList.add("on");}else{tn.textContent="Got the right title? Turn on the blue badge beside it.";tn.classList.remove("on");}
   /* checks */
   const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
-  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?'<span class="check ok">✓ Ready to publish</span>':'<span class="check">Both blue badges unlock Publish</span>');
-  $("publishBtn").disabled=!(state.titleBadge&&state.posterBadge);
+  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">✓ Ready to upload</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
+  $("publishBtn").disabled=!(state.titleBadge&&state.posterBadge&&hasVideoLink());
   /* progress: movie 25 + title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 */
   let p=25;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
   if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
@@ -537,8 +555,46 @@ function renderAlts(){
   }));
 }
 
+/* video links: 7 qualities, vertical list, at least one required */
+const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
+function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
+function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
+LINK_FIELDS.forEach(([,id])=>$(id).addEventListener("input",render));
+
 /* publish / copy / reset */
-$("publishBtn").addEventListener("click",()=>{if($("publishBtn").disabled)return;$("pubText").textContent="“"+buildFinal()+"” is verified and ready. Saving to the library comes next — no video link field exists on this page yet.";$("pubModal").classList.add("open");});
+$("publishBtn").addEventListener("click",async()=>{
+  if($("publishBtn").disabled)return;
+  const btn=$("publishBtn");btn.disabled=true;btn.textContent="Uploading…";
+  try{
+    const genre=$("fGenre").value.trim();
+    const langs=state.langs.map(l=>l+" "+(state.fmts[l]||"ORG")).join(", ");
+    const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim();
+    const r=await fetch("/api/admin/videos",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      title:buildFinal(),
+      category:genre.split(",")[0].trim()||"Movies",
+      youtube_id:"",
+      thumbnail_url:state.poster||"",
+      release_date:$("fDate").value||"",
+      rating:parseFloat(state.movie.rating)||null,
+      description:desc,
+      video_links:collectVideoLinks()
+    })});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
+    const pending=d.approval_status==="pending";
+    $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
+    $("pubText").textContent=pending
+      ?"“"+buildFinal()+"” is waiting for review. A moderator will approve your card."
+      :"“"+buildFinal()+"” is live on the site now.";
+    $("pubModal").classList.add("open");
+    if(pending)toast("Uploaded — pending approval.");
+  }catch(e){
+    $("pubTitle").textContent="Upload failed";
+    $("pubText").textContent=String(e.message||e);
+    $("pubModal").classList.add("open");
+  }
+  btn.textContent="Upload Now";render();
+});
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});

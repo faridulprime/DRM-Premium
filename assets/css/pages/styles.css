@@ -379,3 +379,10 @@ body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{posit
 .dufn-folder::after{content:"›";margin-left:auto;color:#6f6f72;font-size:17px;line-height:1}
 .dumc-folder-icon{width:20px;height:20px;flex:0 0 auto;color:#c9c9ce}
 @media(max-width:640px){.dufn-folder-grid{grid-template-columns:1fr 1fr!important}.dufn-folder{padding:9px 10px}}
+
+/* Pending approval cards (0017): faded, visible only to owner/admin/moderator */
+.video-card.pending-card{opacity:.55;filter:saturate(.55)}
+.video-card.pending-card:hover{box-shadow:0 12px 28px #24190d18}
+.pending-note{font-size:13px;color:#ffb020;font-weight:700;margin:8px 0 0}
+.pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
+.pending-approve:disabled{opacity:.5;cursor:default}
