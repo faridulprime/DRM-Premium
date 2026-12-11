@@ -24,7 +24,6 @@ input,select{font-family:inherit;color:inherit}
 .rail{position:sticky;top:16px;background:var(--panel);border:1px solid var(--bd);border-radius:20px;padding:20px 16px}
 .rail-brand{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .rail-brand b{color:var(--acc)}
-.rail-pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:rgba(255,176,32,.14);border-radius:999px;padding:5px 11px;margin:14px 0 20px}
 .rail nav{display:grid;gap:6px;margin-bottom:22px}
 .rail nav button{display:flex;align-items:center;gap:11px;background:transparent;border:0;color:var(--ink);font-weight:700;font-size:14.5px;padding:11px 12px;border-radius:12px;min-height:46px;text-align:left}
 .rail nav button:hover{background:var(--panel2)}
@@ -161,10 +160,20 @@ select.inp{appearance:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:700;z-index:200;display:none;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .toast.show{display:block}
 
-/* ---- Homepage menu (left) + profile menu (right), copied from the homepage ---- */
-.up-menu,.up-profile{position:fixed;top:0;bottom:0;z-index:20;overflow-y:auto;background:#0c0d10;padding:22px 16px 28px;display:none}
-.up-menu{left:0;width:248px;border-right:1px solid var(--bd)}
-.up-profile{right:0;width:308px;border-left:1px solid var(--bd)}
+/* ---- Homepage menu (left) + profile menu (right), copied from the homepage ----
+   Hidden drawers, like the homepage: hamburger opens the menu, profile icon
+   opens the profile menu. They are NOT permanently visible. ---- */
+.up-menu,.up-profile{position:fixed;top:0;bottom:0;z-index:40;overflow-y:auto;background:#0c0d10;padding:22px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
+.up-menu{left:0;width:248px;border-right:1px solid var(--bd);transform:translateX(-102%)}
+.up-profile{right:0;width:308px;border-left:1px solid var(--bd);transform:translateX(102%)}
+.up-menu.is-open,.up-profile.is-open{transform:translateX(0);visibility:visible}
+.up-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.up-backdrop.is-open{opacity:1;pointer-events:auto}
+.up-toggle{position:fixed;top:14px;z-index:25;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:10px;background:#171c24;color:var(--ink);font-size:17px;font-weight:800}
+.up-toggle:hover{background:var(--panel2)}
+#upMenuBtn{left:16px}
+#upProfileBtn{right:16px;border-radius:50%;overflow:hidden;padding:0}
+#upProfileBtn img{width:100%;height:100%;object-fit:cover}
 .up-menu .brand{font-size:15px;font-weight:800;letter-spacing:-.01em;margin-bottom:22px}
 .up-menu .brand b{color:#ff1717}
 .up-side-link{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
@@ -190,8 +199,7 @@ select.inp{appearance:none}
 .up-det p{font-size:13.5px;margin-bottom:14px;overflow-wrap:anywhere}
 .up-logout{margin-top:22px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:#f0a0a0;font-weight:700;font-size:14px}
 .up-logout:hover{background:var(--panel2)}
-@media(min-width:1500px){.up-menu,.up-profile{display:block}.stage{max-width:none;padding-left:280px;padding-right:340px}}
-@media(max-width:1499px){.up-menu,.up-profile{display:none}}
+
 @media (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 300px}}
 .linkrow{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px;margin-bottom:10px}
 .linkrow:last-child{margin-bottom:0}
@@ -215,6 +223,9 @@ select.inp{appearance:none}
 </style>
 </head>
 <body>
+<div class="up-backdrop" id="upBackdrop" hidden></div>
+<button class="up-toggle" id="upMenuBtn" type="button" aria-label="Open menu">&#9776;</button>
+<button class="up-toggle" id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
 <aside class="up-menu" aria-label="Main menu">
 <div class="brand">DRM&ndash; <b>Premium. &lt;/&gt;</b></div>
 <a class="up-side-link active" href="/"><span class="ic">&#8962;</span>Home</a>
@@ -252,7 +263,7 @@ select.inp{appearance:none}
 <div class="studio">
 <aside class="rail">
   <div class="rail-brand">DRM– <b>Premium</b></div>
-  <span class="rail-pill">Owner · Admin · Moderator</span>
+  
   <nav>
     <button type="button" data-goto="fTitle"><span class="num">1</span>Title</button>
     <button type="button" data-goto="fDate"><span class="num">2</span>Details</button>
@@ -408,7 +419,12 @@ function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearT
 let myRole="";
 fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else{myRole=me.user.role;fillUpProfile(me.user);}}).catch(()=>location.replace("/"));
 function fillUpProfile(user){var labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};var rb=document.getElementById("upRole");if(rb&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="up-role "+user.role;}
- fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
+ fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();document.getElementById("upToggleInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}var tb=document.getElementById("upProfileBtn");tb.innerHTML="";var tim=im.cloneNode();tb.appendChild(tim);document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
+function upToggleDrawer(which,open){var m=document.getElementById("upMenuBtn"),p=document.getElementById("upProfileBtn"),menu=document.querySelector(".up-menu"),prof=document.querySelector(".up-profile"),bd=document.getElementById("upBackdrop");var target=which==="menu"?menu:prof,other=which==="menu"?prof:menu;other.classList.remove("is-open");var willOpen=open!==undefined?open:!target.classList.contains("is-open");target.classList.toggle("is-open",willOpen);bd.hidden=!(willOpen||other.classList.contains("is-open"));bd.classList.toggle("is-open",willOpen||other.classList.contains("is-open"));}
+document.getElementById("upMenuBtn").addEventListener("click",function(){upToggleDrawer("menu");});
+document.getElementById("upProfileBtn").addEventListener("click",function(){upToggleDrawer("profile");});
+document.getElementById("upBackdrop").addEventListener("click",function(){upToggleDrawer("menu",false);upToggleDrawer("profile",false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){upToggleDrawer("menu",false);upToggleDrawer("profile",false);}});
 document.getElementById("upLogout").addEventListener("click",function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).then(function(){location.replace("/");}).catch(function(){location.replace("/");});});
 
 /* data */
