@@ -545,7 +545,7 @@ async function fetchMovieDetails(title,year){
     if(d.genre){$("fGenre").value=d.genre;state.movie.genre=d.genre;}
     if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
     if(d.imdbRating)state.movie.rating=String(d.imdbRating);
-    if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase())&&!(state.manualLangOff||{})[l]);if(known.length){state.langs=known;state.fmts={};known.forEach(l=>{state.fmts[l]="ORG";});renderLangs();}}
+    if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase())&&!(state.manualLangOff||{})[l]);if(known.length){let added=false;known.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);added=true;}if(!state.fmts[l])state.fmts[l]="ORG";});if(added)renderLangs();}}
     updateOrigNote();render();
   }catch(e){}
 }
@@ -701,6 +701,59 @@ const LINK_LANGS=[["Hindi",/\bhindi\b|\bhin\b/],["Telugu",/\btelugu\b|\btel\b/],
 const LINK_FMTS=[["DD5.1",/\bddp? ?5 1\b|\bdolby digital plus 5 1\b/],["DD2.0",/\bddp? ?2 0\b/],["DS4K",/\bds4k\b/],["AAC 2.0",/\baac ?2 0\b|\baac\b/],["ORG",/\borg\b/]];
 const LINK_QUALITY=[["4K WEB-DL",/4k web dl/],["WEB-DL",/\bweb dl\b/],["WEBRip",/\bwebrip\b|\bweb rip\b/],["HDRip",/\bhdrip\b|\bhd rip\b/],["BluRay",/\bbluray\b|\bblu ray\b/],["HDTC",/\bhdtc\b/],["HDCAM",/\bhdcam\b/],["Hall Print",/\bhall print\b/],["IMAX",/\bimax\b/],["HDTV",/\bhdtv\b/],["DVDRip",/\bdvdrip\b|\bdvd rip\b/],["CAMRip",/\bcamrip\b|\bcam rip\b/]];
 let manualQuality=false;
+/* title from a pasted link: slug -> candidate -> TMDB canonical spelling */
+const TITLE_JUNK=new Set(["download","watch","free","online","full","movie","movies","film","hd","hdrip","webdl","webrip","bluray","hdtc","hdcam","hallprint","imax","hdtv","dvdrip","camrip","hevc","x264","x265","aac","org","ddp","dolby","dual","multi","audio","esub","esubs","sub","subs","dubbed","dub","prime","video","amazon","netflix","hotstar","uncut","proper","repack","extended","hindi","telugu","tamil","malayalam","kannada","bengali","english","urdu","punjabi","marathi","korean","hin","tel","tam","mal","kan","ben","eng","pun","mar","kor","480p","720p","1080p","2160p","2k","4k","10bit","8bit"]);
+const TITLE_LEAD_JUNK=new Set(["download","watch","free","online","full","movie","movies"]);
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}return prev[n];}
+function deriveTitleFromLink(raw){
+  let text=String(raw||"");
+  try{const u=new URL(text);text=u.pathname+u.search+u.hash;}catch{}
+  try{text=decodeURIComponent(text);}catch{}
+  const words=text.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);
+  if(!words.length)return null;
+  let yearIdx=-1;
+  words.forEach((w,i)=>{if(/^(19|20)\d{2}$/.test(w))yearIdx=i;});
+  let titleWords;
+  if(yearIdx>0)titleWords=words.slice(0,yearIdx);
+  else{const cut=words.findIndex(w=>TITLE_JUNK.has(w));titleWords=cut>0?words.slice(0,cut):(cut===0?[]:words.slice(0,4));if(!titleWords.length)return null;}
+  while(titleWords.length&&TITLE_LEAD_JUNK.has(titleWords[0]))titleWords.shift();
+  while(titleWords.length&&TITLE_JUNK.has(titleWords[titleWords.length-1]))titleWords.pop();
+  if(!titleWords.length)return null;
+  return {title:titleWords.map(w=>w[0].toUpperCase()+w.slice(1)).join(" "),year:yearIdx>=0?words[yearIdx]:""};
+}
+let derivingTitle=false;
+async function maybeFillTitleFromLink(raw,srcLabel){
+  if(derivingTitle||titleInput.value.trim())return;
+  const cand=deriveTitleFromLink(raw);
+  if(!cand)return;
+  derivingTitle=true;
+  try{
+    const norm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const ws=cand.title.split(" ");
+    const tries=[cand.title];
+    if(ws.length>2)tries.push(ws.slice(-2).join(" "));
+    if(ws.length>1)tries.push(ws.slice(-1).join(" "));
+    let canon=null;
+    for(const q of tries){
+      const d=await fetch("/api/movie-details?q="+encodeURIComponent(q+(cand.year?" ("+cand.year+")":"")),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null);
+      if(d&&d.found){const nt=norm(d.title),nq=norm(q);if(nt===nq||lev(nt,nq)<=2||nt.includes(nq)||nq.includes(nt)){canon={title:d.title,year:d.year||cand.year,poster:d.poster||""};break;}}
+    }
+    const finalTitle=canon?canon.title:cand.title;
+    const finalYear=canon?canon.year:cand.year;
+    let poster=canon?canon.poster:"";
+    if(!poster){
+      try{
+        const ps=await fetch("/api/poster-search?q="+encodeURIComponent(finalTitle),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null);
+        const list=ps?(ps.results||ps.posters||[]):[];
+        const m=list.find(x=>norm(x.title)===norm(finalTitle))||(list.length===1?list[0]:null);
+        if(m)poster=m.poster||m.image||m.url||"";
+      }catch{}
+    }
+    applyMovie({title:finalTitle,year:finalYear||"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster},poster);
+    const fixed=norm(finalTitle)!==norm(cand.title);
+    toast((fixed?"Title fixed from your ":"Title from your ")+(srcLabel?srcLabel+" link: ": "link: ")+finalTitle+(finalYear?" ("+finalYear+")":""));
+  }finally{derivingTitle=false;}
+}
 function detectLinkInfo(raw){
   let text=String(raw||"");
   try{const u=new URL(text);text=u.pathname+u.search+u.hash;}catch{}
@@ -758,7 +811,7 @@ function renderLinkBadges(id,label){
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
 function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
-LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(()=>{parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
+LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
 $("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
 
 /* publish / copy / reset */
