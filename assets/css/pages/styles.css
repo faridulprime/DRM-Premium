@@ -388,3 +388,11 @@ body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{posit
 .pending-approve:disabled{opacity:.5;cursor:default}
 .header-role-badge{align-self:center;font-size:11px!important;padding:5px 10px!important;}
 @media(max-width:760px){.header-role-badge{display:none}}
+
+/* Backup Telegram channel (2026-12-12): sidebar row + detail-dialog row. */
+.drm-backup-link{display:flex;align-items:center;gap:9px;margin:4px 12px 0;padding:9px 11px;border:1px solid rgba(42,171,238,.4);border-radius:10px;background:rgba(42,171,238,.08);color:#C6D8EA;text-decoration:none;font:600 12.5px/1.45 Inter,Arial,sans-serif}
+.drm-backup-link i{font-size:18px;color:#2AABEE;flex:none}
+.drm-backup-link:hover{border-color:rgba(42,171,238,.8)}
+.dl-backup{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px;padding:11px 13px;border:1px solid rgba(42,171,238,.4);border-radius:10px;background:rgba(42,171,238,.08);color:#C6D8EA;font:500 13px/1.5 Inter,Arial,sans-serif}
+.dl-backup i{font-size:19px;color:#2AABEE}
+.dl-backup a{color:#fff;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.45);white-space:nowrap}
