@@ -537,6 +537,7 @@ async function fetchMovieDetails(title,year){
     if(d.country){$("fCountry").value=d.country;if(d.flag)$("flagIcon").textContent=d.flag;state.movie.country=d.country;state.movie.flag=d.flag||"";}
     if(d.genre){$("fGenre").value=d.genre;state.movie.genre=d.genre;}
     if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
+    if(d.imdbRating)state.movie.rating=String(d.imdbRating);
     updateOrigNote();render();
   }catch(e){}
 }
