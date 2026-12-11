@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
-<link rel="stylesheet" href="/assets/css/pages/styles.css?v=ducs-home-44">
+<link rel="stylesheet" href="/assets/css/pages/styles.css?v=ducs-home-45">
 <link rel="stylesheet" href="/assets/css/pages/theme.css?v=ducs-shell-46">
 <link rel="stylesheet" href="/assets/dusb/scrollbar.css?v=dusb-03">
 <link rel="stylesheet" href="/assets/motion/motion.css?v=dume-07">
@@ -70,7 +70,7 @@
     <button class="yt-login-action" id="headerLoginButton" data-idle-label="Login/Join" aria-label="Login or join" type="submit">Login/Join</button>
     <span id="headerLoginStatus" class="header-login-status" role="status" aria-live="polite"></span>
   </form>
-  <div class="account-controls"><a id="uploadButton" class="nav-upload" href="/upload" hidden aria-label="Upload" title="Upload" style="display:grid;place-items:center;width:38px;height:38px;color:#22c55e;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></a><a id="posterFinderButton" class="nav-upload" href="/poster-finder.html" hidden aria-label="Poster Finder" title="Poster Finder" style="display:grid;place-items:center;width:38px;height:38px;color:#f4f4f4;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></a><span id="headerRoleBadge" class="role-badge header-role-badge" hidden></span><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="প্রোফাইল মেনু খুলুন" aria-expanded="false" aria-controls="profileDrawer" hidden><img id="headerProfileAvatar" alt="" hidden><span id="headerProfileInitial">U</span></button></div>
+  <div class="account-controls"><a id="uploadButton" class="nav-upload" href="/upload" hidden aria-label="Upload" title="Upload" style="display:grid;place-items:center;width:38px;height:38px;color:#22c55e;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></a><a id="posterFinderButton" class="nav-upload" href="/poster-finder.html" hidden aria-label="Poster Finder" title="Poster Finder" style="display:grid;place-items:center;width:38px;height:38px;color:#f4f4f4;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></a><span id="headerRoleBadge" class="role-badge header-role-badge" hidden></span><button id="messengerButton" class="messenger-button" type="button" aria-label="Messenger" title="Messenger" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.64 2 10.13c0 2.54 1.38 4.82 3.55 6.36-.15.72-.62 2.2-1.44 3.25 0 0 2.1.17 4.06-1.36.63.1 1.28.16 1.95.16h.02c5.52 0 10-3.64 10-8.13S17.52 2 12 2z"/><path fill="#3a3b3c" d="M13.6 6.4 9.2 12h2.5l-1.1 5.6L15 12h-2.5l1.1-5.6z"/></svg><span id="messengerUnreadBadge" class="messenger-unread-badge" hidden></span></button><button id="profileMenuToggle" class="profile-menu-toggle" type="button" aria-label="প্রোফাইল মেনু খুলুন" aria-expanded="false" aria-controls="profileDrawer" hidden><img id="headerProfileAvatar" alt="" hidden><span id="headerProfileInitial">U</span></button></div>
 </header>
 <!-- ================= SECTION: Profile complete bar ================= -->
 <div id="profileBarBackdrop" class="profile-bar-backdrop" hidden aria-hidden="true"></div>
@@ -128,6 +128,29 @@
   </button>
  </div>
 </aside>
+<!-- ================= SECTION: Messenger (Facebook dark-mode style) ================= -->
+<div id="messengerPanel" class="msg-panel" hidden role="dialog" aria-label="Chats">
+ <div class="msg-panel-head"><h2>Chats</h2><div class="msg-panel-actions">
+  <button id="msgPanelOptions" class="msg-icon-btn" type="button" aria-label="Options" title="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  <button id="msgPanelExpand" class="msg-icon-btn" type="button" aria-label="Open Messenger" title="Open Messenger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button>
+  <button id="msgPanelNew" class="msg-icon-btn" type="button" aria-label="New message" title="New message"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+ </div></div>
+ <div id="msgPanelOptionsMenu" class="msg-mini-menu" hidden><a href="/messages">Open Inbox</a><a href="/live-users">Find people online</a></div>
+ <label class="msg-panel-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="msgPanelSearch" type="search" placeholder="Search Messenger" aria-label="Search Messenger"></label>
+ <div id="msgPanelList" class="msg-panel-list"><div class="msg-panel-state">Loading…</div></div>
+ <div class="msg-panel-foot"><a href="/messages">See all in Messenger</a></div>
+</div>
+<div id="dockWindow" class="msg-dock" hidden role="dialog" aria-label="Chat">
+ <div class="msg-dock-head">
+  <button id="dockHeadPeer" class="msg-dock-peer" type="button" title="Open in Messenger"><span class="msg-dock-avatar" id="dockAvatar">?</span><span class="msg-dock-name" id="dockName"></span><svg class="msg-dock-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="msg-dock-controls"><button id="dockMin" class="msg-dock-ctl" type="button" aria-label="Minimize">–</button><button id="dockClose" class="msg-dock-ctl" type="button" aria-label="Close">×</button></div>
+ </div>
+ <div id="dockBody" class="msg-dock-body"></div>
+ <div class="msg-dock-composer">
+  <div class="msg-dock-fieldwrap"><textarea id="dockInput" rows="1" placeholder="Message" aria-label="Message" maxlength="2000"></textarea><button id="dockEmojiBtn" class="msg-dock-emoji" type="button" aria-label="Emoji">😊</button><div id="dockEmojiPop" class="msg-emoji-pop" hidden><button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="😘">😘</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="🎉">🎉</button><button type="button" data-emoji="😢">😢</button><button type="button" data-emoji="😮">😮</button></div></div>
+  <button id="dockSend" class="msg-dock-send" type="button" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+ </div>
+</div>
 <!-- ================= SECTION: Tabs (category bar) ================= -->
 <nav class="category-bar" aria-label="ভিডিও ক্যাটাগরি"><div id="categoryTabs" class="category-tabs"><button class="category-chip active" type="button" data-category="all">All</button></div></nav> 
 <!-- ================= SECTION: Main content ================= -->
@@ -243,7 +266,7 @@
 </section>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
-<script src="/assets/js/pages/app.js?v=dufs-ui-prefs-31"></script>
+<script src="/assets/js/pages/app.js?v=dufs-ui-prefs-32"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
 <script src="/assets/dufs/home.js?v=dufs-19"></script>
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>
