@@ -529,7 +529,7 @@ function render(){
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);
   if(poster)state.poster=poster;
-  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
+  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
@@ -562,6 +562,7 @@ function thumbHTML(m){
 }
 function renderSug(items){
   sugItems=items;sugIdx=-1;
+  state.postersArrived=items.some(m=>m.poster);
   if(!items.length){titleSug.classList.remove("open");titleSug.innerHTML="";return;}
   titleSug.innerHTML=items.slice(0,7).map((m,i)=>'<button type="button" data-i="'+i+'">'+thumbHTML(m)+'<span><span class="t">'+esc(m.title)+" ("+m.year+')</span><span class="m" style="display:block">'+esc(m.flag||"")+" "+esc(m.country||"")+" · "+esc(m.genre||"")+'</span></span><span class="r">★ '+(m.rating||"—")+"</span></button>").join("");
   titleSug.classList.add("open");
@@ -582,7 +583,7 @@ async function fetchApi(q,seq){
     if(items.length){const merged=items.map(it=>{const local=Object.values(MOVIES).find(m=>m.title.toLowerCase()===it.title.toLowerCase());return local?Object.assign({},local,{poster:it.poster||local.poster,year:it.year||local.year}):it;});renderSug(merged);}
   }catch(e){/* fallback already shown */}
 }
-function updateTitleWarn(){const w=$("titleWarn");if(!w)return;w.classList.toggle("show",!!baseName()&&!state.titleVerified&&!state.titleBadge);}
+function updateTitleWarn(){const w=$("titleWarn");if(!w)return;w.classList.toggle("show",!!baseName()&&!state.titleBadge&&!(state.titleVerified&&state.postersArrived)&&!state.postersPending);}
 let titleCheckTimer=null,titleCheckSeq=0;
 function scheduleTitleCheck(){clearTimeout(titleCheckTimer);titleCheckTimer=setTimeout(checkTitleKnown,900);}
 async function checkTitleKnown(){
@@ -715,18 +716,19 @@ renderAltRail();render();toast("Poster changed — light the blue badge on the c
 }
 async function fetchAlts(){
   const rail=$("altRail"),name=baseName(),year=yearOf();
-  if(!name){railUrls=[];renderAltRail();return;}
+  if(!name){railUrls=[];state.postersArrived=false;state.postersPending=false;renderAltRail();return;}
   rail.innerHTML='<p class="alt-empty">Finding posters…</p>';
   const seq=++altSeq;
   try{
     const r=await fetch("/api/alt-posters?q="+encodeURIComponent(name+(year?" ("+year+")":"")),{credentials:"same-origin"});
     const d=await r.json();if(seq!==altSeq)return;
-    if(d.needsKey){rail.innerHTML='<p class="alt-empty">More posters need a TMDB key. Add it once in the site settings and this rail fills for every title.</p>';return;}
+    if(d.needsKey){rail.innerHTML='<p class="alt-empty">More posters need a TMDB key. Add it once in the site settings and this rail fills for every title.</p>';state.postersPending=false;updateTitleWarn();return;}
     railUrls=[];
     if(state.poster)railUrls.push(state.poster);
     (d.posters||[]).forEach(p=>{if(p.url&&!railUrls.includes(p.url))railUrls.push(p.url);});
-    renderAltRail();
-  }catch(e){if(seq!==altSeq)return;rail.innerHTML='<p class="alt-empty">Could not load other posters.</p>';}
+    state.postersArrived=railUrls.length>0;state.postersPending=false;
+    renderAltRail();updateTitleWarn();
+  }catch(e){if(seq!==altSeq)return;rail.innerHTML='<p class="alt-empty">Could not load other posters.</p>';state.postersPending=false;updateTitleWarn();}
 }
 
 /* auto-detect languages + audio type + quality from a pasted link's own text */
@@ -886,7 +888,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.titleVerified=false;$("titleWarn").classList.remove("show");state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([label,id])=>{$(id).value="";renderLinkBadges(id,label);});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.titleVerified=false;state.postersArrived=false;state.postersPending=false;$("titleWarn").classList.remove("show");state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([label,id])=>{$(id).value="";renderLinkBadges(id,label);});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
