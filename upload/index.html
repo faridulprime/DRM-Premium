@@ -690,7 +690,7 @@ async function fetchAlts(){
 
 /* auto-detect languages + audio type + quality from a pasted link's own text */
 const LINK_LANGS=[["Hindi",/\bhindi\b|\bhin\b/],["Telugu",/\btelugu\b|\btel\b/],["Tamil",/\btamil\b|\btam\b/],["Malayalam",/\bmalayalam\b|\bmal\b/],["Kannada",/\bkannada\b|\bkan\b/],["Bengali",/\bbengali\b|\bben\b|\bbangla\b/],["English",/\benglish\b|\beng\b/],["Urdu",/\burdu\b/],["Punjabi",/\bpunjabi\b|\bpun\b/],["Marathi",/\bmarathi\b|\bmar\b/],["Korean",/\bkorean\b|\bkor\b/]];
-const LINK_FMTS=[["DD5.1",/\bddp? 5 1\b|\bdolby digital plus 5 1\b/],["DD2.0",/\bddp? 2 0\b/],["DS4K",/\bds4k\b/],["AAC 2.0",/\baac 2 0\b|\baac\b/],["ORG",/\borg\b/]];
+const LINK_FMTS=[["DD5.1",/\bddp? ?5 1\b|\bdolby digital plus 5 1\b/],["DD2.0",/\bddp? ?2 0\b/],["DS4K",/\bds4k\b/],["AAC 2.0",/\baac ?2 0\b|\baac\b/],["ORG",/\borg\b/]];
 const LINK_QUALITY=[["4K WEB-DL",/4k web dl/],["WEB-DL",/\bweb dl\b/],["WEBRip",/\bwebrip\b|\bweb rip\b/],["HDRip",/\bhdrip\b|\bhd rip\b/],["BluRay",/\bbluray\b|\bblu ray\b/],["HDTC",/\bhdtc\b/],["HDCAM",/\bhdcam\b/],["Hall Print",/\bhall print\b/],["IMAX",/\bimax\b/],["HDTV",/\bhdtv\b/],["DVDRip",/\bdvdrip\b|\bdvd rip\b/],["CAMRip",/\bcamrip\b|\bcam rip\b/]];
 let manualQuality=false;
 function parseLinkText(raw){
@@ -702,10 +702,11 @@ function parseLinkText(raw){
   LINK_LANGS.forEach(([name,re])=>{const g=new RegExp(re.source,"g");let m;while((m=g.exec(t)))hits.push({i:m.index,k:"lang",v:name});});
   LINK_FMTS.forEach(([name,re])=>{const g=new RegExp(re.source,"g");let m;while((m=g.exec(t)))hits.push({i:m.index,k:"fmt",v:name});});
   hits.sort((a,b)=>a.i-b.i);
-  const langs=[];let since=[];
+  const langs=[];let since=[],pending=null;
   hits.forEach(h=>{
-    if(h.k==="lang"){if(!langs.includes(h.v))langs.push(h.v);if(!since.includes(h.v))since.push(h.v);}
-    else{const targets=since.length?since:langs;targets.forEach(l=>{if(!(state.manualFmt||{})[l])state.fmts[l]=h.v;});since=[];}
+    if(h.k==="lang"){if(!langs.includes(h.v))langs.push(h.v);if(!since.includes(h.v))since.push(h.v);if(pending&&!(state.manualFmt||{})[h.v])state.fmts[h.v]=pending;}
+    else if(since.length){since.forEach(l=>{if(!(state.manualFmt||{})[l])state.fmts[l]=h.v;});since=[];pending=null;}
+    else pending=h.v;
   });
   let changed=false;
   langs.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);changed=true;}if(!state.fmts[l])state.fmts[l]="ORG";});
