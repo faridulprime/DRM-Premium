@@ -493,3 +493,16 @@ body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{posit
 .msg-dock-send{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#65676b;cursor:pointer}
 .msg-dock-send.ready{color:#0084ff}
 @media(max-width:760px){.msg-panel{top:60px;right:8px;width:calc(100vw - 16px);height:min(700px,calc(100vh - 76px))}.msg-dock{right:0;width:100vw;height:min(70vh,520px)}}
+
+/* ===== Facebook dark palette (2026-12-12): page #18191A, header/cards #242526, icon circles #3A3B3C, hover #4E4F50, dividers #3E4042 ===== */
+html{background:#18191A!important}
+html body.home-page{background:#18191A!important}
+html body.home-page>header.topbar{background:#242526!important;border-bottom:1px solid #3E4042!important}
+html body.home-page header.topbar>.yt-menu-trigger{background:#3A3B3C!important;color:#E4E6EB!important}
+html body.home-page header.topbar>.yt-menu-trigger:hover{background:#4E4F50!important}
+html body.home-page .profile-menu-toggle{background:#3A3B3C!important;border-color:transparent!important;color:#E4E6EB!important}
+html body.home-page .profile-menu-toggle:hover{background:#4E4F50!important}
+html body.home-page .video-card{background:#242526!important;border-color:#3E4042!important}
+html[data-theme="dark"] body.home-page :is(.yt-sidebar,.site-shell-sidebar){background:#18191A!important;background-color:#18191A!important;background-image:none!important}
+html body.home-page :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover{background:#3A3B3C!important}
+html body.home-page .profile-drawer{background:#242526!important;border-left-color:#3E4042!important}
