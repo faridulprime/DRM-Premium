@@ -370,7 +370,7 @@ body.up-profile-open .stage{padding-right:340px}
     <div class="fld">
       <label>Languages</label>
       <button type="button" class="langbtn" id="langBtn"><span id="langLabel">Hindi, Telugu</span><span>▾</span></button>
-      <div class="langpanel" id="langPanel">
+      <div class="langpanel open" id="langPanel">
         <div class="langchips" id="langChips"></div>
         <div id="fmtRows"></div>
         <p class="fmtnote">Languages and audio types auto-fill from the title and your first link with audio info. Change anything any time.</p>
@@ -548,7 +548,7 @@ async function fetchMovieDetails(title,year){
     if(d.genre){$("fGenre").value=d.genre;state.movie.genre=d.genre;}
     if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
     if(d.imdbRating)state.movie.rating=String(d.imdbRating);
-    if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase())&&!(state.manualLangOff||{})[l]);if(known.length){let added=false;known.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);added=true;}if(!state.fmts[l])state.fmts[l]="ORG";});if(added)renderLangs();}}
+    if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase())&&!(state.manualLangOff||{})[l]);if(known.length){let added=false;known.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);added=true;}if(!state.fmts[l])state.fmts[l]="ORG";});if(added){renderLangs();$("langPanel").classList.add("open");}}}
     updateOrigNote();render();
   }catch(e){}
 }
@@ -851,7 +851,7 @@ function parseLinkText(raw,srcLabel){
   }
   let qNote="";
   if(!manualQuality&&!qLocked&&info.quality){if($("fQuality").value!==info.quality){$("fQuality").value=info.quality;qNote=info.quality;}state.qualitySource=srcLabel;}
-  if(changed||langs.length)renderLangs();
+  if(changed||langs.length||qNote){renderLangs();$("langPanel").classList.add("open");}
   const parts=[];
   if(addedLangs.length)parts.push(addedLangs.join(", "));
   if(fmtNotes.length)parts.push(fmtNotes.join(", "));
