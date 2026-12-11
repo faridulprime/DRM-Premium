@@ -373,7 +373,7 @@ async function handle(req,env){
   const results=uniq.slice(0,24).map(x=>({id:x.id,title:x.l||"",year:x.y||null,type:x.qid||x.q||"",cast:x.s||"",poster:x.i?.imageUrl||null,width:x.i?.width||null,height:x.i?.height||null}));
   return json({ok:true,query:q,results})}
  if(p[0]==="alt-posters"&&m==="GET"){const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Only Owner, Admin and Moderator can search posters.",403);const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("Type a title first.",400);
-  const key=env.TMDB_API_KEY||"";if(!key)return json({ok:true,query:q,posters:[],needsKey:true});
+  let key=env.TMDB_API_KEY||"";if(!key){try{const row=await env.DB.prepare("SELECT value FROM settings WHERE key='tmdb_api_key'").first();key=row?.value||"";}catch{}}if(!key)return json({ok:true,query:q,posters:[],needsKey:true});
   const ym=q.match(/\((19|20)\d{2}\)/);const year=ym?ym[0].slice(1,5):"";const title=q.replace(/\s*\((19|20)\d{2}\)\s*/,"").trim()||q;
   const tmdb=async path=>{try{const r=await fetch("https://api.themoviedb.org/3"+path,{headers:{"accept":"application/json"}});if(!r.ok)return null;return await r.json()}catch{return null}};
   const found=await tmdb("/search/movie?api_key="+key+"&query="+encodeURIComponent(title)+(year?"&year="+year:"")+"&include_adult=false");
