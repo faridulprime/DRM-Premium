@@ -364,7 +364,7 @@ body.up-profile-open .stage{padding-right:340px}
       <div class="langpanel" id="langPanel">
         <div class="langchips" id="langChips"></div>
         <div id="fmtRows"></div>
-        <p class="fmtnote">Languages and audio types auto-fill from the title and your links. Change anything any time.</p>
+        <p class="fmtnote">Languages and audio types auto-fill from the title and your first link with audio info. Change anything any time.</p>
       </div>
     </div>
     <div class="actorwrap fld">
@@ -520,7 +520,7 @@ function render(){
 function applyMovie(m,poster){
   state.movie=Object.assign({},state.movie,m);
   if(poster)state.poster=poster;
-  state.titleBadge=false;state.posterBadge=false;state.manualFmt={};state.manualLangOff={};manualQuality=false;
+  state.titleBadge=false;state.posterBadge=false;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
@@ -700,6 +700,8 @@ function parseLinkText(raw,srcLabel){
   try{text=decodeURIComponent(text);}catch{}
   const t=" "+text.toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
   const off=state.manualLangOff||{};
+  const langLocked=!!(state.langSource&&state.langSource!==srcLabel);
+  const qLocked=!!(state.qualitySource&&state.qualitySource!==srcLabel);
   const hits=[];
   LINK_LANGS.forEach(([name,re])=>{const g=new RegExp(re.source,"g");let m;while((m=g.exec(t)))hits.push({i:m.index,k:"lang",v:name});});
   LINK_FMTS.forEach(([name,re])=>{const g=new RegExp(re.source,"g");let m;while((m=g.exec(t)))hits.push({i:m.index,k:"fmt",v:name});});
@@ -708,14 +710,19 @@ function parseLinkText(raw,srcLabel){
   const addedLangs=[],fmtNotes=[];
   const setFmt=(l,f)=>{if((state.manualFmt||{})[l])return;if(state.fmts[l]!==f){state.fmts[l]=f;const note=l+" "+f;if(!fmtNotes.includes(note))fmtNotes.push(note);}};
   hits.forEach(h=>{
-    if(h.k==="lang"){if(off[h.v])return;if(!langs.includes(h.v))langs.push(h.v);if(!since.includes(h.v))since.push(h.v);if(pending)setFmt(h.v,pending);}
-    else if(since.length){since.forEach(l=>setFmt(l,h.v));since=[];pending=null;}
-    else pending=h.v;
+    if(h.k==="lang"){if(off[h.v])return;if(!langs.includes(h.v))langs.push(h.v);if(langLocked)return;if(!since.includes(h.v))since.push(h.v);if(pending)setFmt(h.v,pending);}
+    else{if(langLocked)return;if(since.length){since.forEach(l=>setFmt(l,h.v));since=[];pending=null;}else pending=h.v;}
   });
   let changed=false;
-  langs.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);addedLangs.push(l);changed=true;}if(!state.fmts[l])state.fmts[l]="ORG";});
+  if(!langLocked){
+    langs.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);addedLangs.push(l);changed=true;}if(!state.fmts[l])state.fmts[l]="ORG";});
+    if(langs.length)state.langSource=srcLabel;
+  }else{
+    const extra=langs.filter(l=>!state.langs.includes(l));
+    if(extra.length)toast("Languages already set from "+state.langSource+" link — "+(srcLabel||"this")+" link's "+extra.join(", ")+" ignored. Clear the "+state.langSource+" link to re-detect from another.");
+  }
   let qNote="";
-  if(!manualQuality){for(const [q,re] of LINK_QUALITY){if(re.test(t)){if($("fQuality").value!==q){$("fQuality").value=q;qNote=q;}break;}}}
+  if(!manualQuality&&!qLocked){for(const [q,re] of LINK_QUALITY){if(re.test(t)){if($("fQuality").value!==q){$("fQuality").value=q;qNote=q;}state.qualitySource=srcLabel;break;}}}
   if(changed||langs.length)renderLangs();
   const parts=[];
   if(addedLangs.length)parts.push(addedLangs.join(", "));
@@ -727,7 +734,7 @@ function parseLinkText(raw,srcLabel){
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
 function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
-LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",render);$(id).addEventListener("paste",()=>setTimeout(()=>{parseLinkText($(id).value,label);render();},0));$(id).addEventListener("change",()=>{parseLinkText($(id).value,label);render();});});
+LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",render);$(id).addEventListener("paste",()=>setTimeout(()=>{parseLinkText($(id).value,label);render();},0));$(id).addEventListener("change",()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}parseLinkText($(id).value,label);render();});});
 $("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
 
 /* publish / copy / reset */
@@ -768,7 +775,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
