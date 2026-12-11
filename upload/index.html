@@ -19,7 +19,7 @@ input,select{font-family:inherit;color:inherit}
 .back{display:inline-block;color:var(--mut);font-size:13px;font-weight:700;margin:0 0 18px}
 .back:hover{color:var(--ink)}
 .stage{max-width:1440px;margin:0 auto;padding:30px 32px 34px}
-.studio{display:grid;grid-template-columns:216px minmax(0,1fr) 336px;gap:22px;align-items:start}
+.studio{display:grid;grid-template-columns:216px minmax(0,1fr) 472px;gap:22px;align-items:start}
 /* ---- rail ---- */
 .rail{position:sticky;top:16px;background:var(--panel);border:1px solid var(--bd);border-radius:20px;padding:20px 16px}
 .rail-brand{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
@@ -137,16 +137,18 @@ select.inp{appearance:none}
 .actorname{font-size:15.5px;font-weight:800}
 .actorsub{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.5}
 .cardmeta{margin-top:13px;padding-top:13px;border-top:1px solid var(--bd);font-size:13.5px;color:var(--mut);font-weight:600;line-height:1.7}
-.alts{margin-top:22px}
-.alts h4{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-bottom:11px}
-.altgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.alt{border:1.5px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--panel2);padding:0;text-align:left}
-.alt.sel{border-color:var(--acc);box-shadow:0 0 0 2.5px rgba(255,176,32,.45)}
-.alt .strip{height:84px;display:flex;align-items:flex-end;padding:7px 8px;position:relative;overflow:hidden}
-.alt .strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.alt .strip .src{position:relative;z-index:2;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-.alt .strip .soon{position:absolute;top:6px;right:6px;z-index:2;background:rgba(0,0,0,.68);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px}
-.altnote{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.55}
+/* More-posters rail beside the preview card */
+.prev-body{display:flex;gap:14px;align-items:flex-start}
+.prev-main{flex:1;min-width:0}
+.altrail{width:118px;flex:none}
+.altrail h4{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.altrail .rail-list{display:grid;gap:10px}
+.altthumb{border:1.5px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--panel2);padding:0;aspect-ratio:2/3;width:100%}
+.altthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.altthumb.sel{border-color:var(--acc);box-shadow:0 0 0 2.5px rgba(255,176,32,.45)}
+.alt-empty{font-size:12px;color:var(--mut);line-height:1.55}
+.altnote{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.55}
+@media(max-width:940px){.prev-body{flex-direction:column}.altrail{width:100%}.altrail .rail-list{grid-template-columns:repeat(4,1fr)}}
 /* modal + toast */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:16px}
 .modal.open{display:grid}
@@ -211,7 +213,7 @@ body.up-profile-open .stage{padding-right:340px}
 .up-logout{margin-top:22px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:#f0a0a0;font-weight:700;font-size:14px}
 .up-logout:hover{background:var(--panel2)}
 
-@media (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 300px}}
+@media (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 430px}}
 .linkrow{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px;margin-bottom:10px}
 .linkrow:last-child{margin-bottom:0}
 .linkrow label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
@@ -223,7 +225,7 @@ body.up-profile-open .stage{padding-right:340px}
   .studio-main{display:contents}
   .studio-main .head{order:0}
   .studio-main .panel-title{order:1}
-  .prev-wrap{order:2;position:static;max-width:430px;margin:0 auto;width:100%}
+  .prev-wrap{order:2;position:static;max-width:560px;margin:0 auto;width:100%}
   .studio-main .panel-links{order:2}
   .studio-main .panel-details{order:4}
   .studio-main .panel-lang{order:5}
@@ -384,6 +386,8 @@ body.up-profile-open .stage{padding-right:340px}
 
 <aside class="prev-wrap">
   <div class="prev-head"><span class="pl">Live card preview</span><span class="dup">✓ No duplicate found</span></div>
+  <div class="prev-body">
+  <div class="prev-main">
   <div class="poster" id="posterBox">
     <div class="ph" id="posterPh">M</div>
     <div class="shade"></div>
@@ -400,10 +404,12 @@ body.up-profile-open .stage{padding-right:340px}
     <div><div class="actorname" id="actorName">—</div><div class="actorsub">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
   </div>
   <div class="cardmeta" id="cardMeta">Add a title to see the card preview.</div>
-  <div class="alts">
-    <h4>More posters · Poster Finder</h4>
-    <div class="altgrid" id="altGrid"></div>
-    <p class="altnote">Searched across IMDb, TMDB, Fanart.tv and IMP Awards. Live, the best real poster appears.</p>
+  </div>
+  <div class="altrail">
+    <h4>More posters</h4>
+    <div class="rail-list" id="altRail"></div>
+    <p class="altnote">Other real posters for this title — tap one to use it on the card.</p>
+  </div>
   </div>
 </aside>
 </div>
@@ -516,7 +522,7 @@ function applyMovie(m,poster){
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
   $("fCountry").value=m.country;$("flagIcon").textContent=m.flag||"🏳️";
   $("fGenre").value=m.genre;$("fActor").value=m.actor;
-  checkCountry();updateOrigNote();renderAlts();render();
+  checkCountry();updateOrigNote();fetchAlts();render();
 }
 
 /* title suggestions */
@@ -636,20 +642,31 @@ fActor.addEventListener("input",()=>{
 fActor.addEventListener("blur",()=>setTimeout(()=>actorSug.classList.remove("open"),160));
 
 /* alt posters */
-const ALT_SOURCES=[{src:"IMDb",dims:"2000×3000"},{src:"TMDB",dims:"2000×3000"},{src:"Fanart.tv",dims:"1000×1500"},{src:"IMP Awards",dims:"800×1200"}];
-function renderAlts(){
-  $("altGrid").innerHTML=ALT_SOURCES.map((a,i)=>{
-    const real=state.poster&&i===0;
-    const previewImg=state.poster?'<img src="'+esc(state.poster)+'" alt="">':"";
-    const bg=!state.poster?"background:linear-gradient(160deg,"+hueFor(baseName()+a.src)+",#171c24)":"";
-    const soon=(!state.poster&&i>0)?'<span class="soon">Soon</span>':"";
-    return '<button type="button" class="alt'+(state.altSel===i?" sel":"")+'" data-i="'+i+'"><span class="strip" style="'+bg+'">'+previewImg+'<span class="src">'+a.src+" · "+a.dims+"</span>"+soon+"</span></button>";
-  }).join("");
-  $("altGrid").querySelectorAll(".alt").forEach(b=>b.addEventListener("click",()=>{
-    state.altSel=+b.dataset.i;
-    if(state.poster){state.posterBadge=false;render();toast("Poster changed — light the blue badge on the card to confirm it.");}
-    renderAlts();
+let altPosters=[],altSeq=0;
+function renderAltRail(){
+  const rail=$("altRail");const items=[];
+  if(state.poster)items.push({url:state.poster,cur:true});
+  items.push(...altPosters);
+  if(!items.length){rail.innerHTML='<p class="alt-empty">No other posters found yet.</p>';return;}
+  rail.innerHTML=items.map((p,i)=>'<button type="button" class="altthumb'+(p.cur?" sel":"")+'" data-i="'+i+'" title="'+(p.cur?"Current poster":"Use this poster")+'"><img src="'+esc(p.url)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></button>').join("");
+  rail.querySelectorAll(".altthumb").forEach(b=>b.addEventListener("click",()=>{
+    const p=items[+b.dataset.i];if(!p)return;
+    state.poster=p.url;state.posterBadge=false;state.altSel=+b.dataset.i;
+    renderAltRail();render();toast("Poster changed — light the blue badge on the card to confirm it.");
   }));
+}
+async function fetchAlts(){
+  const rail=$("altRail"),name=baseName(),year=yearOf();
+  if(!name){altPosters=[];renderAltRail();return;}
+  rail.innerHTML='<p class="alt-empty">Finding posters…</p>';
+  const seq=++altSeq;
+  try{
+    const r=await fetch("/api/alt-posters?q="+encodeURIComponent(name+(year?" ("+year+")":"")),{credentials:"same-origin"});
+    const d=await r.json();if(seq!==altSeq)return;
+    if(d.needsKey){rail.innerHTML='<p class="alt-empty">More posters need a TMDB key. Add it once in the site settings and this rail fills for every title.</p>';return;}
+    altPosters=(d.posters||[]).filter(p=>p.url&&p.url!==state.poster);
+    renderAltRail();
+  }catch(e){if(seq!==altSeq)return;rail.innerHTML='<p class="alt-empty">Could not load other posters.</p>';}
 }
 
 /* video links: 7 qualities, vertical list, at least one required */
@@ -696,7 +713,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();renderAlts();render();toast("Started over — blank form.");});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();altPosters=[];renderAltRail();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
@@ -712,7 +729,7 @@ $("cropCancel").addEventListener("click",()=>$("cropModal").classList.remove("op
 $("cropSave").addEventListener("click",()=>{const a=fActor.value.trim();const u=$("cropUrl").value.trim();if(!a||!u){toast("Add a photo link first.");return;}photos[a]=u;try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Photo saved for "+a+" — it will appear on every card with this name.");});
 
 /* init: blank form — nothing prefilled */
-renderAlts();render();
+renderAltRail();render();
 })();
 </script>
 </body>
