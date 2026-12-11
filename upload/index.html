@@ -522,7 +522,20 @@ function applyMovie(m,poster){
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
   $("fCountry").value=m.country;$("flagIcon").textContent=m.flag||"🏳️";
   $("fGenre").value=m.genre;$("fActor").value=m.actor;
-  checkCountry();updateOrigNote();fetchAlts();render();
+  checkCountry();updateOrigNote();fetchAlts();fetchMovieDetails(m.title,m.year);render();
+}
+let detSeq=0;
+async function fetchMovieDetails(title,year){
+  if(!title)return;const seq=++detSeq;
+  try{
+    const r=await fetch("/api/movie-details?q="+encodeURIComponent(title+(year?" ("+year+")":"")),{credentials:"same-origin"});
+    const d=await r.json();if(seq!==detSeq||!d.found)return;
+    if(d.release_date){$("fDate").value=d.release_date;state.origDate=d.release_date;state.origDateLong=d.dateLong||d.release_date;state.movie.date=d.release_date;state.movie.dateLong=d.dateLong||"";}
+    if(d.country){$("fCountry").value=d.country;if(d.flag)$("flagIcon").textContent=d.flag;state.movie.country=d.country;state.movie.flag=d.flag||"";}
+    if(d.genre){$("fGenre").value=d.genre;state.movie.genre=d.genre;}
+    if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
+    updateOrigNote();render();
+  }catch(e){}
 }
 
 /* title suggestions */
@@ -579,7 +592,7 @@ titleInput.addEventListener("blur",()=>setTimeout(()=>titleSug.classList.remove(
 document.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{titleInput.value=b.dataset.try;titleInput.focus();onTitleInput();}));
 
 /* badges */
-$("titleBadge").addEventListener("click",()=>{state.titleBadge=!state.titleBadge;render();});
+$("titleBadge").addEventListener("click",()=>{state.titleBadge=!state.titleBadge;if(state.titleBadge&&(!$("fDate").value||!$("fCountry").value.trim()||!$("fGenre").value.trim()))fetchMovieDetails(baseName(),yearOf());render();});
 $("posterBadge").addEventListener("click",()=>{state.posterBadge=!state.posterBadge;render();});
 
 /* rail nav + Ctrl+K */
