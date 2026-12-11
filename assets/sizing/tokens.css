@@ -168,18 +168,14 @@
 
 /* First migration: shared form controls use semantic typography and geometry.
    Component-specific widths, colors, and layout remain owned by page styles. */
-:where(.admin-main, .upload-studio-page, .profile-page)
+:where(.admin-main, .profile-page)
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea) {
   font-size: var(--duss-text-body);
 }
 
-:where(.admin-main, .upload-studio-page) .panel
+:where(.admin-main) .panel
 :where(input:not([type="checkbox"]), select) {
   min-height: var(--duss-control-height-field);
-}
-
-.upload-studio-page .panel textarea {
-  font-size: var(--duss-text-body);
 }
 
 .profile-field input,
@@ -209,7 +205,7 @@
 }
 
 @media (max-width: 760px) {
-  :where(.admin-main, .upload-studio-page) .panel
+  :where(.admin-main) .panel
   :where(input:not([type="checkbox"]), select) {
     min-height: var(--duss-control-height-field-mobile);
   }

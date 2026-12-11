@@ -302,41 +302,6 @@ html[data-theme="dark"] body .site-shell-profile-drawer__logout:hover{
   background:transparent!important;color:#FFC0C5!important;
   text-shadow:0 0 7px rgba(238,242,255,.50),0 0 16px rgba(211,223,255,.26)!important;
 }
-/* Match Upload Studio's workspace surfaces to the site's neutral graphite palette. */
-html[data-theme="dark"] body.upload-studio-page{
-  --ducs-upload-sidebar-bg:var(--drm-page-background);--ducs-upload-panel-strong-bg:#18191d;
-  --ducs-upload-panel-secondary-bg:#141519;--ducs-upload-accent:#BCCDE3;
-  --ducs-upload-preview-accent:#D2D8E2;--ducs-upload-pink-accent:#C6BFD1;
-  --purple:#BCCDE3;--cyan:#D2D8E2;--pink:#C6BFD1;
-}
-html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.sidebar,.panel,.list-panel,.youtube-preview,.post-preview,.cover-preview,.markdown-preview){
-  background:#17181d!important;color:#F3F0ED!important;
-  border-color:rgba(235,238,245,.10)!important;
-  box-shadow:8px 8px 18px rgba(0,0,0,.24),-2px -2px 12px rgba(255,255,255,.018)!important;
-}
-html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.panel input:not([type=checkbox]),.panel textarea,.panel select,.markdown-preview){
-  background:#0f1014!important;color:#F3F0ED!important;border-color:rgba(220,226,242,.14)!important;
-}
-html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.side-nav a,.sidebar-bottom a){
-  background:transparent!important;border-color:transparent!important;color:#A6A4A6!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
-}
-
-html[data-theme="dark"] body.upload-studio-page .studio-shell .side-nav a:is(:hover,.active){
-  background:transparent!important;border-color:transparent!important;color:#F3F0ED!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
-}
-
-html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.brand-mark,.step,.side-nav a b,.dumc-mark){
-  background:#202126!important;border-color:rgba(220,226,242,.12)!important;color:#D2D8E2!important;box-shadow:none!important;
-}
-html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.eyebrow,.side-label,.panel label,.view-heading h2,.panel-title h3,.preview-head h3){
-  color:#D9DCE3!important;
-}
-html[data-theme="dark"] body.upload-studio-page .studio-shell :is(.subhead,.field-hint,.panel-title p,.preview-meta,.preview-foot,.empty-state,.autosave){
-  color:#A6A4A6!important;
-}
-html[data-theme="dark"] body.upload-studio-page .studio-shell{background:transparent!important}
 /* Quiet Halo's dark content surfaces across the administrative routes. */
 html[data-theme="dark"] body:is(.admin-gate-state,.admin-dashboard-state) .admin-main :is(.panel,.overview-card,.gate-panel,.metric-card,.admin-report){
   background:#17181d!important;color:#F3F0ED!important;
@@ -985,39 +950,6 @@ html body .topbar .account-controls{
     transform:translateY(-50%)!important;
     z-index:2!important;
   }
-/* Profile icon at the very corner (2026-12-04; Maria's call: "একদম কর্ণার এর দিকে").
-     The pill is the rightmost child (Upload "+" moves left of it) so the pill
-     itself sits at the screen's right edge. */
-html body .topbar .account-controls #quickUploadButton{order:1!important}
-html body .topbar .account-controls #profileMenuToggle{order:2!important}
-}
-/* Upload button tooltip — "Upload Now" on hover (plain black text).
-   (2026-12-04; Maria's call: cancel the glow entirely, add a tooltip instead.)
-   The hover glow copied from the search button is REMOVED. CSS-only ::after tooltip
-   below the icon; black text on a plain white bubble. */
-html body .topbar .account-controls>#quickUploadButton{
-  position:relative!important;
-}
-html body .topbar .account-controls>#quickUploadButton::after{
-  content:"Upload Now";
-  position:absolute!important;
-  top:calc(100% + 8px)!important;
-  left:50%!important;
-  transform:translateX(-50%)!important;
-  background:#fff!important;
-  color:#000!important;
-  font:500 12px/1.4 Arial,Helvetica,sans-serif!important;
-  padding:5px 9px!important;
-  border-radius:6px!important;
-  white-space:nowrap!important;
-  opacity:0!important;
-  pointer-events:none!important;
-  transition:opacity .18s ease!important;
-  z-index:50!important;
-  box-shadow:0 2px 8px rgba(0,0,0,.25)!important;
-}
-html body .topbar .account-controls>#quickUploadButton:hover::after,html body .topbar .account-controls>#quickUploadButton:focus-visible::after{
-  opacity:1!important;
 }
 /* Profile drawer squeeze — via main/category-bar margins, like the sidebar
    (2026-12-04). The body-padding-right push (commit 2f66999f) narrowed the
@@ -1203,7 +1135,6 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
 
 
 
-/* --- Upload Studio --- */
 
 
 
@@ -1233,7 +1164,6 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
 
 
 
-/* --- Visual Editor panel actions + Upload Studio toolbar (missed in first pass, added 2026-12-05) --- */
 
 
 
