@@ -127,6 +127,31 @@ function openMovieDetail(v){
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  drmDialogOpen(dialog);
 }
+/* ================= SECTION: Cast window (2026-12-12) ================= */
+/* Tap the actor row under a card -> a window with the full cast (TMDB) and the title's description. */
+function castHTML(title,year,poster,overview,cast){
+ const members=(cast||[]).map(c=>`<div class="cast-member">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<span class="cast-init">${esc(c.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<strong>${esc(c.name)}</strong>${c.character?`<span>as ${esc(c.character)}</span>`:""}</div>`).join("");
+ return `${poster?`<img class="cast-poster" src="${esc(poster)}" alt="">`:""}<h2 id="castTitle">${esc(title)}${year?" ("+esc(year)+")":""}</h2><h3>Cast</h3><div class="cast-grid">${members||"<p>No cast listed.</p>"}</div>${overview?`<h3>About this title</h3><p class="cast-overview">${esc(overview)}</p>`:""}`;
+}
+async function openCastWindow(id){
+ const v=[...videos,...(typeof pendingVideos!=="undefined"?pendingVideos:[])].find(x=>x.id===id);
+ const dialog=$("castDialog"),body=$("castBody");
+ if(!v||!dialog||!body)return;
+ const raw=String(v.title||"");
+ const m=raw.match(/^(.*?)\s*\((\d{4})\)/);
+ const base=(m?m[1]:raw.split(" - ")[0]).trim();
+ const year=m?m[2]:(String(v.release_date||"").slice(0,4)||"");
+ body.innerHTML=`<h2>${esc(base)}${year?" ("+esc(year)+")":""}</h2><p class="cast-loading">Loading cast…</p>`;
+ drmDialogOpen(dialog);
+ const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||"";
+ const fallbackCast=(v.cast?String(v.cast).split(",").map(x=>x.trim()).filter(Boolean):(leadActor?[leadActor]:[])).map(n=>({name:n,character:"",photo:""}));
+ const fallbackOverview=v.storyline||v.description||"";
+ let d=null;
+ try{const r=await fetch("/api/cast?q="+encodeURIComponent(base+(year?" ("+year+")":"")));d=await r.json();}catch(e){}
+ if(!dialog.open)return;
+ if(d&&d.found){body.innerHTML=castHTML(d.title||base,d.year||year,d.poster||"",d.overview||fallbackOverview,d.cast&&d.cast.length?d.cast:fallbackCast);}
+ else{body.innerHTML=castHTML(base,year,"",fallbackOverview,fallbackCast);}
+}
 /* Popup scroll rule (2026-12-02): wheel over the popup scrolls only the popup — the page behind never moves. Wheel over the backdrop (outside the popup box) scrolls the page behind instead. */
 /* ================= SECTION: Dialog scroll rule ================= */
 function bindDialogScroll(dialog){
@@ -398,10 +423,13 @@ function videoCardHTML(v){
  if(info==="full"&&v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
  const year=prefs.showReleaseYear!==false&&info!=="title-only"&&v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":"";
  const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
+ const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||(()=>{const m=(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();
+ const leadPhoto=v.actor_photo||"";
+ const castRow=leadActor?`<button type="button" class="card-cast" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}">${leadPhoto?`<img src="${esc(leadPhoto)}" alt="">`:`<span class="card-cast-init">${esc(leadActor.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<span class="card-cast-name">${esc(leadActor)}</span></button>`:"";
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
- return `<article class="video-card${isPending?" pending-card":""}" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${year}</h4>${description}${pendingLine}</div></article>`;
+ return `<article class="video-card${isPending?" pending-card":""}" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${year}</h4>${description}${castRow}${pendingLine}</div></article>`;
 }
 /* Cards follow their poster's own aspect ratio: portrait posters make tall narrow cards, landscape posters make wide flat cards. --card-ar is set from the image's real dimensions once it loads (16/9 is the fallback before load); the CSS max-height caps the card so it never grows past the main size. */
 function fitCardMedia(img){
@@ -989,7 +1017,7 @@ function syncHomeFilterUrl(){
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
  history.replaceState(null,"",next);
 }
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)openMovieDetail(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)openMovieDetail(video);else play(video);}});$("#search").addEventListener("input",()=>{syncHomeFilterUrl();clearTimeout(searchRenderTimer);renderLimit=RENDER_BATCH;searchRenderTimer=setTimeout(render,140);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)openMovieDetail(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)openMovieDetail(video);else play(video);}});$("#search").addEventListener("input",()=>{syncHomeFilterUrl();clearTimeout(searchRenderTimer);renderLimit=RENDER_BATCH;searchRenderTimer=setTimeout(render,140);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")closeMovieDetail();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});
  $("#playerDialog").addEventListener("click",e=>{if(e.target===$("#playerDialog"))closePlayer();});

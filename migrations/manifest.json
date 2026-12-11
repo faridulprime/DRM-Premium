@@ -209,6 +209,18 @@
       "notes": [
         "ALTER TABLE ... ADD COLUMN is not re-runnable once applied; the other statements are idempotent."
       ]
+    },
+    {
+      "order": 20,
+      "file": "0018_actor.sql",
+      "purpose": "Add videos.actor_name and videos.actor_photo (lead actor auto-filled from TMDB credits on the Upload page; photo is the manual link when set, else the TMDB default) for the homepage card actor row and the public cast window.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ... ADD COLUMN is not re-runnable once applied.",
+        "Apply to the production D1 database before deploying API code that writes actor_name/actor_photo."
+      ]
     }
   ]
 }

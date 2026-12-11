@@ -435,7 +435,7 @@ body.up-profile-open .stage{padding-right:340px}
 <input class="inp" id="cropUrl" type="url" placeholder="https://example.com/photo.jpg" style="margin-bottom:14px">
 <div class="cropPrev" id="cropPrev"><div class="ph" id="cropPh">RC</div><img id="cropImg" alt="" style="display:none"></div>
 <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1.2" style="width:100%;accent-color:#ffb020">
-<div class="btnrow" style="margin-top:16px"><button type="button" class="btn-ghost" id="cropCancel">Cancel</button><button type="button" class="btn-pub" id="cropSave">Save photo</button></div>
+<div class="btnrow" style="margin-top:16px"><button type="button" class="btn-ghost" id="cropCancel">Cancel</button><button type="button" class="btn-ghost" id="cropRevive" hidden>Revive Icon</button><button type="button" class="btn-pub" id="cropSave">Save photo</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -470,7 +470,7 @@ const LANGS=["Hindi","Telugu","Tamil","Malayalam","Kannada","Bengali","English",
 const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
-const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:""};
+const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
 const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
@@ -521,7 +521,7 @@ function render(){
   if(hasVideoLink())p+=25;
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
   /* avatar */
-  const av=$("avatarBtn"),ph=photos[actor];
+  const av=$("avatarBtn"),ph=photos[actor]||state.movie.actorPhoto;
   if(ph){av.innerHTML='<img src="'+esc(ph)+'" alt=""><span class="pen">✎</span>';}
   else{av.innerHTML='<span id="avatarInit">'+esc(initials(actor))+"</span>"+'<span class="pen">✎</span>';av.style.background=hueFor(actor);}
   $("cropPh").textContent=initials(actor);
@@ -534,7 +534,7 @@ function render(){
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);
   if(poster)state.poster=poster;
-  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
+  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.movie.actorPhoto="";state.movie.tmdbActor="";state.movie.cast=[];state.movie.overview="";state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
@@ -554,6 +554,9 @@ async function fetchMovieDetails(title,year){
     if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
     if(d.imdbRating)state.movie.rating=String(d.imdbRating);
     if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase())&&!(state.manualLangOff||{})[l]);if(known.length){let added=false;known.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);added=true;}if(!state.fmts[l])state.fmts[l]="ORG";});if(added){renderLangs();$("langPanel").classList.add("open");}}}
+    if(d.actor){if(!$("fActor").value.trim()){$("fActor").value=d.actor;state.movie.actor=d.actor;}if($("fActor").value.trim()===d.actor){state.movie.tmdbActor=d.actor;state.movie.actorPhoto=d.actorPhoto||"";}}
+    if(Array.isArray(d.cast))state.movie.cast=d.cast;
+    if(d.overview)state.movie.overview=d.overview;
     updateOrigNote();render();
   }catch(e){}
 }
@@ -695,13 +698,15 @@ renderLangs();
 
 /* actor suggestions */
 const actorSug=$("actorSug"),fActor=$("fActor");
+function syncActorPhoto(){if(fActor.value.trim()!==state.movie.tmdbActor)state.movie.actorPhoto="";}
 fActor.addEventListener("input",()=>{
+  syncActorPhoto();
   const q=fActor.value.trim().toLowerCase();
   const list=ACTORS.filter(a=>a.toLowerCase().includes(q)).slice(0,6);
   if(!list.length){actorSug.classList.remove("open");render();return;}
   actorSug.innerHTML=list.map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="thumbph" style="background:'+hueFor(a)+'">'+esc(initials(a))+'</span><span><span class="t">'+esc(a)+"</span>"+(photos[a]?'<span class="saved" style="display:block">✓ Photo saved</span>':"")+"</span></button>").join("");
   actorSug.classList.add("open");
-  actorSug.querySelectorAll("button").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();fActor.value=b.dataset.a;actorSug.classList.remove("open");render();}));
+  actorSug.querySelectorAll("button").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();fActor.value=b.dataset.a;actorSug.classList.remove("open");syncActorPhoto();render();}));
   render();
 });
 fActor.addEventListener("blur",()=>setTimeout(()=>actorSug.classList.remove("open"),160));
@@ -894,6 +899,8 @@ $("publishBtn").addEventListener("click",async()=>{
       thumbnail_url:state.poster||"",
       release_date:$("fDate").value||"",
       rating:parseFloat(state.movie.rating)||null,
+      actor_name:$("fActor").value.trim(),
+      actor_photo:(photos[$("fActor").value.trim()]||state.movie.actorPhoto||""),
       description:desc,
       video_links:collectVideoLinks()
     })});
@@ -922,7 +929,7 @@ $("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await nav
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
 function layoutCrop(){const z=parseFloat($("cropZoom").value);const s=190*z;cropImg.style.width=s+"px";cropImg.style.height=s+"px";cropImg.style.left=(95-s/2+cropPos.x)+"px";cropImg.style.top=(95-s/2+cropPos.y)+"px";}
-$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim();if(!a){toast("Type an actor name first.");return;}$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";if(photos[a]){cropImg.src=photos[a];cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
+$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim();if(!a){toast("Type an actor name first.");return;}$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";const cur=photos[a]||state.movie.actorPhoto;$("cropRevive").hidden=!(state.movie.actorPhoto&&photos[a]);if(cur){cropImg.src=cur;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
 $("cropUrl").addEventListener("input",()=>{const u=$("cropUrl").value.trim();if(u){cropImg.src=u;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}});
 $("cropZoom").addEventListener("input",layoutCrop);
 const cropPrev=$("cropPrev");
@@ -931,6 +938,7 @@ cropPrev.addEventListener("pointermove",e=>{if(!dragging)return;cropPos.x=Math.m
 cropPrev.addEventListener("pointerup",()=>{dragging=false;});
 $("cropCancel").addEventListener("click",()=>$("cropModal").classList.remove("open"));
 $("cropSave").addEventListener("click",()=>{const a=fActor.value.trim();const u=$("cropUrl").value.trim();if(!a||!u){toast("Add a photo link first.");return;}photos[a]=u;try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Photo saved for "+a+" — it will appear on every card with this name.");});
+$("cropRevive").addEventListener("click",()=>{const a=fActor.value.trim();if(!a||!state.movie.actorPhoto)return;delete photos[a];try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Back to the TMDB photo for "+a+".");});
 
 /* init: blank form — nothing prefilled */
 renderAltRail();render();
