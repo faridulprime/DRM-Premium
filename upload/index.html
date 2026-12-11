@@ -112,6 +112,9 @@ select.inp{appearance:none}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
 .btn-pub{background:var(--acc);color:var(--accink);border:0;border-radius:14px;padding:14px 28px;font-size:15.5px;font-weight:800;min-height:52px}
 .btn-pub:disabled{opacity:.35;cursor:not-allowed}
+.btn-pub.ready{animation:upGlow 1.8s ease-in-out infinite}
+@keyframes upGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,.55),0 0 18px rgba(255,176,32,.25)}50%{box-shadow:0 0 0 10px rgba(255,176,32,0),0 0 30px rgba(255,176,32,.5)}}
+.uploaded-note{font-size:12.5px;color:var(--mut);font-weight:600;margin:10px 0 0}
 .btn-ghost{background:transparent;border:1.5px solid var(--bd);border-radius:14px;padding:14px 22px;font-size:15px;font-weight:700;min-height:52px}
 .btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
 /* ---- preview ---- */
@@ -131,7 +134,7 @@ select.inp{appearance:none}
 .pdur{position:absolute;bottom:10px;left:20px;z-index:3;font-size:11px;font-weight:800;letter-spacing:.18em;color:rgba(255,255,255,.85)}
 .pmovie{position:absolute;bottom:22px;right:20px;z-index:3;font-size:10.5px;font-weight:800;letter-spacing:.28em;text-transform:uppercase}
 .ptitle,.pyear,.pdur,.pmovie{text-shadow:0 1px 3px rgba(0,0,0,.65),0 2px 10px rgba(0,0,0,.45)}
-.posterbadge{position:absolute;top:38%;right:-15px;z-index:5;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bd);background:var(--panel2);display:grid;place-items:center}
+.posterbadge{position:absolute;top:38%;right:-6px;z-index:5;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bd);background:var(--panel2);display:grid;place-items:center}
 .posterbadge svg{width:27px;height:27px;fill:#82868f}
 .posterbadge.on{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,155,240,.2)}
 .posterbadge.on svg{fill:var(--blue)}
@@ -229,6 +232,7 @@ body.up-profile-open .stage{padding-right:340px}
 .lbadge{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:#12161d;white-space:nowrap}
 .lbadge.lang{color:#ffd97a;border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.09)}
 .lbadge.fmt{color:#7cc4ff;border-color:rgba(29,155,240,.4);background:rgba(29,155,240,.09)}
+.lbadge.qual{color:#8ee6b0;border-color:rgba(110,220,150,.4);background:rgba(110,220,150,.09)}
 .lbadge.dim{opacity:.55}
 @media (max-width:940px){
   .studio{grid-template-columns:1fr}
@@ -395,6 +399,7 @@ body.up-profile-open .stage{padding-right:340px}
       <button type="button" class="btn-ghost" id="copyBtn">Copy title</button>
       <button type="button" class="btn-ghost" id="reviveBtn">Revive Title</button>
     </div>
+    <p class="uploaded-note" id="uploadedNote" hidden></p>
   </section>
 </main>
 
@@ -471,13 +476,16 @@ const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
 const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
-const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
 function initials(name){return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function fmtDateLong(iso){const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
+function relAgo(ts){const s=Math.max(0,Math.floor((Date.now()-ts)/1000));if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+" min ago";const h=Math.floor(m/60);if(h<24)return h+"h "+(m%60)+"m ago";return Math.floor(h/24)+"d ago";}
+function renderUploadedNote(){const n=$("uploadedNote");if(!n)return;if(!state.uploadedAt){n.hidden=true;n.textContent="";return;}n.textContent="Uploaded "+relAgo(state.uploadedAt)+" · "+new Date(state.uploadedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});n.hidden=false;}
+setInterval(()=>{if(state.uploadedAt)renderUploadedNote();},30000);
 
 /* final title + progress + checks */
 function baseName(){const v=$("titleInput").value.trim();return v.replace(/\s*\(\d{4}\)\s*$/,"")||state.movie.title;}
@@ -520,6 +528,9 @@ function render(){
   if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
   if(hasVideoLink())p+=25;
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
+  $("publishBtn").classList.toggle("ready",p===100);
+  if(state.uploadedAt){$("publishBtn").textContent="Uploaded";$("publishBtn").disabled=true;renderUploadedNote();}
+  else{$("publishBtn").textContent="Upload Now";}
   /* avatar */
   const av=$("avatarBtn"),ph=photos[actor]||state.movie.actorPhoto;
   if(ph){av.innerHTML='<img src="'+esc(ph)+'" alt=""><span class="pen">✎</span>';}
@@ -873,8 +884,8 @@ function renderLinkBadges(id,label){
   const info=detectLinkInfo($(id).value);
   const locked=!!(state.langSource&&state.langSource!==label);
   const ignored=locked&&info.langs.some(l=>!state.langs.includes(l));
-  box.innerHTML=info.langs.map(l=>'<span class="lbadge lang">'+esc(l)+'</span>').join("")+info.explicitFmts.map(f=>'<span class="lbadge fmt">'+esc(f)+'</span>').join("")+(ignored?'<span class="lbadge dim">ignored</span>':"");
-  box.classList.toggle("show",!!(info.langs.length||info.explicitFmts.length||ignored));
+  box.innerHTML=info.langs.map(l=>'<span class="lbadge lang">'+esc(l)+'</span>').join("")+info.explicitFmts.map(f=>'<span class="lbadge fmt">'+esc(f)+'</span>').join("")+(info.quality?'<span class="lbadge qual">'+esc(info.quality)+'</span>':"")+(ignored?'<span class="lbadge dim">ignored</span>':"");
+  box.classList.toggle("show",!!(info.langs.length||info.explicitFmts.length||info.quality||ignored));
 }
 /* video links: 7 qualities, vertical list, at least one required */
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
@@ -907,6 +918,7 @@ $("publishBtn").addEventListener("click",async()=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
     const pending=d.approval_status==="pending";
+    state.uploadedAt=Date.now();
     $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
     $("pubText").textContent=pending
       ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
@@ -921,6 +933,7 @@ $("publishBtn").addEventListener("click",async()=>{
   btn.textContent="Upload Now";render();
 });
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
+document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;render();}},{capture:true});
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
 $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});
