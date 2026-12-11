@@ -506,3 +506,68 @@ html body.home-page .video-card{background:#242526!important;border-color:#3E404
 html[data-theme="dark"] body.home-page :is(.yt-sidebar,.site-shell-sidebar){background:#18191A!important;background-color:#18191A!important;background-image:none!important}
 html body.home-page :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover{background:#3A3B3C!important}
 html body.home-page .profile-drawer{background:#242526!important;border-left-color:#3E4042!important}
+
+/* ===== Facebook exact-copy behaviours (2026-12-12): shared tooltip, hovers, dock controls ===== */
+/* Shared tooltip pill: #E4E6EB bg, #050505 text, 12px, below control (above where marked), ~0.5s delay, instant hide. */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:200;padding:6px 10px;border-radius:99px;background:#E4E6EB;color:#050505;font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
+[data-tip]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
+[data-tip-pos="above"]::after{top:auto;bottom:calc(100% + 8px)}
+[data-tip-align="right"]::after{left:auto;right:0;transform:none}
+/* Header icon hovers: circle lightens #3A3B3C -> #4E4F50. Messenger fix (was #4a4b4d). Profile avatar: no hover change. */
+.messenger-button:hover{background:#4E4F50!important}
+html body.home-page .profile-menu-toggle:hover{background:#3A3B3C!important;border-color:transparent!important;box-shadow:none!important;transform:none!important}
+/* Chats panel: New message is a grey circle at rest, lightens on hover. Search focus ring + back arrow. See-all underlines only. */
+#msgPanelNew{background:#3A3B3C}
+#msgPanelNew:hover{background:#4E4F50!important}
+.msg-panel-searchrow{display:flex;align-items:center;gap:6px;margin:4px 12px 8px}
+.msg-panel-search{margin:0;flex:1}
+.msg-panel-search:focus-within{box-shadow:0 0 0 1px #A8C7FA}
+.msg-panel-back{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#E4E6EB;cursor:pointer}
+.msg-panel-back[hidden]{display:none}
+.msg-panel-back:hover{background:#3A3B3C}
+.msg-panel-foot a:hover{text-decoration:underline}
+/* Chat row hover "…" button (replaces the unread dot while hovering). */
+.msg-panel-rowmenu{width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:#2F3031;color:#B0B3B8;font-size:16px;line-height:1;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .12s ease,visibility 0s linear 0s}
+.msg-panel-row:hover .msg-panel-rowmenu{opacity:1;visibility:visible}
+.msg-panel-row:hover .msg-panel-dot{opacity:0}
+.msg-panel-rowmenu:hover{background:#4E4F50}
+/* Row / dock "…" menus. */
+.msg-row-menu{position:fixed;z-index:210;min-width:180px;padding:6px;border-radius:10px;background:#3A3B3C;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.msg-row-menu[hidden]{display:none}
+.msg-row-menu button{display:block;width:100%;padding:9px 12px;border:0;border-radius:6px;background:transparent;color:#E4E6EB;font-size:14px;text-align:left;cursor:pointer}
+.msg-row-menu button:hover{background:#4E4F50}
+/* Docked chat: Facebook width 328px; header controls have no hover background. */
+.msg-dock{width:328px;overflow:visible}
+.msg-dock-ctl:hover{background:transparent}
+.msg-dock-bubblewrap{display:flex;flex-direction:column;max-width:75%;min-width:0}
+.msg-dock-row.mine .msg-dock-bubblewrap{align-items:flex-end}
+.msg-dock-quote{margin:0 0 4px;padding:6px 10px;border-left:3px solid #0084FF;border-radius:8px;background:#3A3B3C;color:#B0B3B8;font-size:12px;line-height:1.4;overflow:hidden;max-width:100%}
+.msg-dock-quote strong{display:block;color:#E4E6EB;font-weight:600}
+.msg-dock-quote span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-dock-bubble{position:relative;max-width:100%}
+/* Full date/time tooltip above the bubble on hover (Facebook puts it left; above keeps it visible in the narrow dock). */
+.msg-dock-bubble[data-fulltime]:hover::after{content:attr(data-fulltime);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:5;padding:6px 10px;border-radius:99px;background:#E4E6EB;color:#050505;font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
+.msg-dock-bubble[data-fulltime]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
+/* Bubble hover controls: react / reply / more, grey, no circles at rest. */
+.msg-dock-hoverctl{display:flex;align-items:center;gap:1px;flex:none;opacity:0;transition:opacity .12s ease}
+.msg-dock-row:hover .msg-dock-hoverctl{opacity:1}
+.msg-dock-hctl{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#B0B3B8;cursor:pointer}
+.msg-dock-hctl:hover{background:#3A3B3C}
+.msg-dock-hctl svg{display:block}
+/* Reaction chips under a bubble; mine gets the blue ring. */
+.msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:12px;cursor:pointer}
+.msg-react-chip.mine{border-color:#0084FF}
+/* Reaction picker popover. */
+.msg-react-pop{position:fixed;z-index:210;display:flex;gap:2px;padding:6px 8px;border-radius:99px;background:#3A3B3C;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+.msg-react-pop[hidden]{display:none}
+.msg-react-pop button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:22px;cursor:pointer;transition:transform .12s ease}
+.msg-react-pop button:hover{transform:scale(1.25)}
+/* Reply mode chip above the composer. */
+.msg-dock-replychip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#242526;color:#B0B3B8;font-size:12px}
+.msg-dock-replychip[hidden]{display:none}
+.msg-dock-replychip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-dock-replychip button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#E4E6EB;font-size:16px;cursor:pointer}
+.msg-dock-replychip button:hover{background:#3A3B3C}
+@media(max-width:760px){.msg-dock{width:100vw}}

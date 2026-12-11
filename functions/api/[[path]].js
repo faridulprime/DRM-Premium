@@ -608,8 +608,13 @@ async function handle(req,env){
   if(!body||body.length>2000)return fail("Write a message (up to 2000 characters).",400);
   const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(to).first();
   if(!peer)return fail("That user was not found.",404);
+  const replyTo=String(d?.reply_to_id||"").trim()||null;
+  if(replyTo){
+   const orig=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))").bind(replyTo,user.id,to,to,user.id).first();
+   if(!orig)return fail("That message was not found.",400);
+  }
   const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
-  await env.DB.prepare("INSERT INTO messages(id,sender_id,recipient_id,body,created_at,read_at) VALUES(?,?,?,?,?,NULL)").bind(id,user.id,to,body,now).run();
+  await env.DB.prepare("INSERT INTO messages(id,sender_id,recipient_id,body,created_at,read_at,reply_to_id) VALUES(?,?,?,?,?,NULL,?)").bind(id,user.id,to,body,now,replyTo).run();
   return json({ok:true,id,created_at:now},201);
  }
  if(p[0]==="messages"&&p[1]==="conversations"&&m==="GET"){
@@ -638,13 +643,42 @@ async function handle(req,env){
   if(!peer)return fail("That user was not found.",404);
   const now=Math.floor(Date.now()/1000);
   await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();
-  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id).all()).results||[];
-  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>({id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:r.read_at?Number(r.read_at):null}))});
+  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id).all()).results||[];
+  const mids=rows.map(r=>r.id);
+  let reactById={};
+  if(mids.length){const rr=(await env.DB.prepare("SELECT message_id,emoji,user_id FROM message_reactions WHERE message_id IN ("+mids.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...mids).all()).results||[];for(const x of rr){(reactById[x.message_id]=reactById[x.message_id]||[]).push(x);}}
+  const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
+  let replyById={};
+  if(replyIds.length){const rp=(await env.DB.prepare("SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+replyIds.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...replyIds).all()).results||[];for(const x of rp)replyById[x.id]=x;}
+  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:r.read_at?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};})});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first();
   return json({unread:Number(n?.n||0)});
+ }
+ /* Messages (0020): reactions + delete. One reaction per user per message. */
+ if(p[0]==="messages"&&p[1]&&p[2]==="reactions"&&(m==="POST"||m==="DELETE")){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const mid=p[1];
+  const msg=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND (sender_id=? OR recipient_id=?)").bind(mid,user.id,user.id).first();
+  if(!msg)return fail("That message was not found.",404);
+  if(m==="DELETE"){await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=? AND user_id=?").bind(mid,user.id).run();return json({ok:true});}
+  const d=await readBody(req),emoji=String(d?.emoji||"");
+  if(!["\u{1F44D}","\u2764\uFE0F","\u{1F606}","\u{1F62E}","\u{1F622}","\u{1F621}"].includes(emoji))return fail("Choose a reaction.",400);
+  const now=Math.floor(Date.now()/1000);
+  await env.DB.prepare("INSERT INTO message_reactions(message_id,user_id,emoji,created_at) VALUES(?,?,?,?) ON CONFLICT(message_id,user_id) DO UPDATE SET emoji=excluded.emoji,created_at=excluded.created_at").bind(mid,user.id,emoji,now).run();
+  return json({ok:true});
+ }
+ if(p[0]==="messages"&&p[1]&&!p[2]&&m==="DELETE"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const mid=p[1];
+  const msg=await env.DB.prepare("SELECT id,sender_id FROM messages WHERE id=?").bind(mid).first();
+  if(!msg)return fail("That message was not found.",404);
+  if(msg.sender_id!==user.id)return fail("You can only delete your own messages.",403);
+  await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(mid).run();
+  await env.DB.prepare("DELETE FROM messages WHERE id=?").bind(mid).run();
+  return json({ok:true});
  }
  /* Moderation (0017): pending-approval workflow. Admin uploads land as
    'pending' (published=0); owner or moderator approves (published=1) or

@@ -41,3 +41,11 @@
  .msg-conv-list{max-height:300px}
  .msg-thread-body{min-height:300px}
 }
+
+/* Reply quotes + reaction chips (2026-12-12, same data as the docked chat). */
+.msg-quote{margin:0 0 4px;padding:6px 10px;border-left:3px solid #ffb020;border-radius:8px;background:#232323;color:#95a0b4;font-size:12px;line-height:1.4;max-width:100%}
+.msg-quote strong{display:block;color:#f2f5fa;font-weight:600}
+.msg-quote span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#232323;color:#f2f5fa;font-size:12px}
+.msg-react-chip.mine{border-color:#ffb020}

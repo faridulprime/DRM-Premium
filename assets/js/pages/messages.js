@@ -36,12 +36,16 @@ async function openThread(peerId){
  $("#msgInput").focus();
 }
 function renderThread(msgs){
- const key=msgs.map(m=>m.id).join("|");
+ const key=JSON.stringify(msgs);
  if(key===lastThreadKey)return;
  lastThreadKey=key;
  const body=$("#msgThreadBody");
  if(!msgs.length){body.innerHTML='<div class="msg-state">No messages yet — say hello.</div>';return;}
- body.innerHTML=msgs.map(m=>'<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'"><div class="msg-bubble">'+esc(m.body)+'</div><span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>').join("");
+ body.innerHTML=msgs.map(m=>{
+  const quote=m.reply?'<div class="msg-quote"><strong>'+esc(m.reply.sender_name)+'</strong><span>'+esc(m.reply.body)+'</span></div>':"";
+  const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'">'+esc(r.emoji)+' '+r.count+'</span>').join("")+'</div>':"";
+  return '<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'">'+quote+'<div class="msg-bubble">'+esc(m.body)+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
+ }).join("");
  body.scrollTop=body.scrollHeight;
 }
 async function sendCurrent(){

@@ -233,6 +233,19 @@
         "All statements are idempotent (IF NOT EXISTS).",
         "Apply to the production D1 database before deploying API code that writes messages."
       ]
+    },
+    {
+      "order": 22,
+      "file": "0020_reactions_replies.sql",
+      "purpose": "Message replies (reply_to_id) and reactions (message_reactions, one per user per message) for the Facebook Messenger exact copy: docked chat react/reply/delete.",
+      "depends_on": [
+        "0001_admin.sql",
+        "0019_messages.sql"
+      ],
+      "notes": [
+        "All statements are idempotent (IF NOT EXISTS).",
+        "Apply to the production D1 database before deploying API code that writes reply_to_id or reactions."
+      ]
     }
   ]
 }
