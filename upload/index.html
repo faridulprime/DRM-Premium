@@ -114,7 +114,10 @@ select.inp{appearance:none}
 .btn-pub:disabled{opacity:.35;cursor:not-allowed}
 .btn-pub.ready{animation:upGlow 1.8s ease-in-out infinite}
 @keyframes upGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,.55),0 0 18px rgba(255,176,32,.25)}50%{box-shadow:0 0 0 10px rgba(255,176,32,0),0 0 30px rgba(255,176,32,.5)}}
-.uploaded-note{font-size:12.5px;color:var(--mut);font-weight:600;margin:10px 0 0}
+.uploaded-note{font-size:12.5px;color:var(--mut);font-weight:600;margin:0}
+.uploaded-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+.queued-contact{font-size:12.5px;color:var(--mut);font-weight:600}
+.mini-btn{border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.1);color:var(--acc);border-radius:999px;padding:4px 13px;font-size:12px;font-weight:800;cursor:pointer;margin-left:6px}
 .uncut-toggle{margin-top:14px;border:1.5px solid var(--bd);background:var(--panel2);color:var(--mut);border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;letter-spacing:.08em;cursor:pointer}
 .uncut-toggle.on{border-color:var(--acc);color:#241a02;background:var(--acc)}
 .btn-ghost{background:transparent;border:1.5px solid var(--bd);border-radius:14px;padding:14px 22px;font-size:15px;font-weight:700;min-height:52px}
@@ -402,7 +405,7 @@ body.up-profile-open .stage{padding-right:340px}
       <button type="button" class="btn-ghost" id="copyBtn">Copy title</button>
       <button type="button" class="btn-ghost" id="reviveBtn">Revive Title</button>
     </div>
-    <p class="uploaded-note" id="uploadedNote" hidden></p>
+    <div class="uploaded-row" id="uploadedRow" hidden><p class="uploaded-note" id="uploadedNote"></p><span class="queued-contact" id="queuedContact" hidden>Contact a moderator to approve this card.<button type="button" class="mini-btn" id="queuedContactBtn">Click here</button></span></div>
   </section>
 </main>
 
@@ -479,7 +482,7 @@ const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
 const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
-const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uncut:false};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uncut:false};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
@@ -487,7 +490,7 @@ function initials(name){return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function fmtDateLong(iso){const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
 function relAgo(ts){const s=Math.max(0,Math.floor((Date.now()-ts)/1000));if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+" min ago";const h=Math.floor(m/60);if(h<24)return h+"h "+(m%60)+"m ago";return Math.floor(h/24)+"d ago";}
-function renderUploadedNote(){const n=$("uploadedNote");if(!n)return;if(!state.uploadedAt){n.hidden=true;n.textContent="";return;}n.textContent="Uploaded "+relAgo(state.uploadedAt)+" · "+new Date(state.uploadedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});n.hidden=false;}
+function renderUploadedNote(){const row=$("uploadedRow"),n=$("uploadedNote"),c=$("queuedContact");if(!row||!n)return;if(!state.uploadedAt){row.hidden=true;n.textContent="";if(c)c.hidden=true;return;}n.textContent=(state.uploadedPending?"Queued ":"Uploaded ")+relAgo(state.uploadedAt)+" · "+new Date(state.uploadedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});row.hidden=false;if(c)c.hidden=!state.uploadedPending;}
 setInterval(()=>{if(state.uploadedAt)renderUploadedNote();},30000);
 
 /* final title + progress + checks */
@@ -534,7 +537,7 @@ function render(){
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
   $("publishBtn").classList.toggle("ready",p===100);
   $("uncutBtn").classList.toggle("on",!!state.uncut);$("uncutBtn").setAttribute("aria-pressed",String(!!state.uncut));
-  if(state.uploadedAt){$("publishBtn").textContent="Uploaded";$("publishBtn").disabled=true;renderUploadedNote();}
+  if(state.uploadedAt){$("publishBtn").textContent=state.uploadedPending?"Queued":"Uploaded";$("publishBtn").disabled=true;renderUploadedNote();}
   else{$("publishBtn").textContent="Upload Now";}
   /* avatar */
   const av=$("avatarBtn"),ph=photos[actor]||state.movie.actorPhoto;
@@ -923,7 +926,7 @@ $("publishBtn").addEventListener("click",async()=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
     const pending=d.approval_status==="pending";
-    state.uploadedAt=Date.now();
+    state.uploadedAt=Date.now();state.uploadedPending=pending;
     $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
     $("pubText").textContent=pending
       ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
@@ -939,7 +942,8 @@ $("publishBtn").addEventListener("click",async()=>{
 });
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("uncutBtn").addEventListener("click",()=>{state.uncut=!state.uncut;render();});
-document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;render();}},{capture:true});
+document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;state.uploadedPending=false;render();}},{capture:true});
+$("queuedContactBtn").addEventListener("click",()=>{location.href="/live-users";});
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
 $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});
