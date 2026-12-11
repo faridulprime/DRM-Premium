@@ -2,12 +2,6 @@
 
 Static Cloudflare Pages site with a D1-backed content API and a protected management panel.
 
-## Development branch
-
-The repository-structure cleanup is staged on `chore/repository-structure`; production `main` remains unchanged. Review the branch preview and automated checks before merging.
-
-See [`docs/REPOSITORY-STRUCTURE.md`](docs/REPOSITORY-STRUCTURE.md) for the file layout and asset conventions.
-
 ## Current management features
 
 - A single protected Owner role, established through first-time bootstrap.
@@ -68,11 +62,10 @@ For a brand-new empty database, apply all ten SQL files individually in the orde
 ## Important implementation status / limitations
 
 - Public account registration is implemented as a two-step email-verified flow. The required `user_registration_otps` table is created by `migrations/0007_user_registration.sql` in the fresh-database sequence above. Before enabling registration on an existing database, verify that table exists; do not rerun the migration if it is already present. New public accounts are created with the `user` role only; Owner/Admin privileges remain Owner-controlled.
-- Google Authenticator (TOTP), SMS OTP, password reset and email-based account recovery are not implemented yet.
 - The initial Owner setup verifies the configured Owner email with a one-time code sent through Gmail using the Google Apps Script mailer; no Owner password, OTP, or mailer token is stored in source code.
 - Direct binary image upload is not included; the current site accepts HTTPS image URLs.
 - Admin content ownership currently covers videos and categories. Article, reference and folder content types need their own owner_id schema/API before those features are enabled.
-- Website Builder: Owner-only draft/state/history API for schema-validated JSON documents, optimistic revision conflict checks and a 30-day revision timeline. The JSON document editor remains draft-only: `/api/builder/state` reports `publishEnabled: false`, and no public renderer/publish pipeline for that JSON document exists. Separate style overrides are saved by `Save website style` through `/api/builder/style` (or the legacy visual editor through `/api/admin/settings`); these write `settings.visual_editor_config`, which the homepage reads from `/api/settings` and applies. These style-save/reset actions therefore change the current environment's public appearance rather than remain in the JSON draft. The UI now requires confirmation and identifies that live effect. Media management is not implemented.
+- Style overrides are saved by `Save website style` through `/api/builder/style` (or the legacy visual editor through `/api/admin/settings`); these write `settings.visual_editor_config`, which the homepage reads from `/api/settings` and applies. These style-save/reset actions therefore change the current environment's public appearance. The UI now requires confirmation and identifies that live effect.
 - Dashboard tab-view analytics, online Admin presence and video post counts are implemented. Analytics currently records main navigation tab visits; it does not yet measure unique visitors or detailed engagement.
 - Use YouTube videos you own or are authorized to embed. Unlisted links are not access-controlled.
 
