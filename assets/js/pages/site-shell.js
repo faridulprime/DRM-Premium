@@ -83,25 +83,6 @@
       card?.scrollIntoView({behavior:"smooth",block:"center"}); card?.click();
     }));
   }
-  function applyBackToTop(enabled) {
-    let button = q("#drmUiBackToTop");
-    if (!enabled) { button?.remove(); return; }
-    if (!button) {
-      button = document.createElement("button");
-      button.id = "drmUiBackToTop";
-      button.type = "button";
-      button.setAttribute("aria-label", "Back to top");
-      button.textContent = "↑";
-      document.body.append(button);
-    }
-    const sync = () => { button.hidden = window.scrollY < 360; };
-    if (button.dataset.bound !== "true") {
-      button.dataset.bound = "true";
-      button.addEventListener("click", () => window.scrollTo({top:0, behavior:document.documentElement.dataset.uiPrefReducedSiteMotion === "true" ? "instant" : "smooth"}));
-      window.addEventListener("scroll", sync, {passive:true});
-    }
-    sync();
-  }
   function applyDefaultSorting(value) {
     document.documentElement.dataset.uiDefaultSorting = value;
   }
@@ -142,7 +123,6 @@
       const split = prefs.siteName.trim().split(/\s+/); if (first) first.textContent = prefs.logoPresentation === "plain" ? prefs.siteName : split.shift() || prefs.siteName; if (second) second.textContent = split.join(" ");
     }
     applyDefaultSorting(prefs.defaultSorting);
-    applyBackToTop(prefs.showBackToTop);
     let favicon = q("#drmPreferenceFavicon"); if (!favicon) { favicon = document.createElement("link"); favicon.id = "drmPreferenceFavicon"; favicon.rel = "icon"; document.head.append(favicon); }
     const letter = prefs.siteName.match(/[a-z0-9]/i)?.[0]?.toUpperCase() || "D";
     favicon.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="'+prefs.brandAccent+'"/><text x="32" y="44" text-anchor="middle" font-size="40" font-family="Arial" font-weight="700" fill="white">'+letter+'</text></svg>');

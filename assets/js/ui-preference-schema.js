@@ -163,7 +163,6 @@
       ["playerTimelineHeight", "Player timeline thickness", "Height of the audio playback timeline.", "range", 4, 2, 9, 1, "px"],
       ["playerButtonScale", "Player control scale", "Scale the player buttons independently from the player width.", "range", 100, 75, 130, 5, "%"],
       ["playerShadowStrength", "Player shadow strength", "Depth of the audio-player elevation shadow.", "range", 32, 0, 70, 2, "%"],
-      ["showBackToTop", "Back-to-top affordance", "Show a compact, accessible return-to-top control after scrolling.", "toggle", false]
     ]},
     { id: "appearanceColors", title: "Website color states", eyebrow: "06 · APPEARANCE", description: "Fine-tune component colors and interaction states across the header, navigation, search, content, forms, footer, and player.", controls: [
       ["headerBorderColor", "Header border", "Color of the line separating the site header from the page.", "color", "#2b2d33"],
