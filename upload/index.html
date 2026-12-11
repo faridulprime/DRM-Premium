@@ -220,6 +220,12 @@ body.up-profile-open .stage{padding-right:340px}
 .linkrow:last-child{margin-bottom:0}
 .linkrow label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
 .linkrow .inp{margin:0}
+.linkbadges{grid-column:2;display:none;flex-wrap:wrap;gap:6px;margin:-4px 0 2px}
+.linkbadges.show{display:flex}
+.lbadge{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:#12161d;white-space:nowrap}
+.lbadge.lang{color:#ffd97a;border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.09)}
+.lbadge.fmt{color:#7cc4ff;border-color:rgba(29,155,240,.4);background:rgba(29,155,240,.09)}
+.lbadge.dim{opacity:.55}
 @media (max-width:940px){
   .studio{grid-template-columns:1fr}
   .rail{position:static}
@@ -316,13 +322,13 @@ body.up-profile-open .stage{padding-right:340px}
   <section class="panel panel-links" id="panelLinks">
     <h3><span class="step">2</span>Video Links</h3>
     <p class="sub">One link per quality — leave the rest blank.</p>
-    <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-    <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-    <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-    <div class="linkrow"><label for="link1080P">1080P</label><input class="inp" id="link1080P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-    <div class="linkrow"><label for="link1080PHEVC">1080P HEVC</label><input class="inp" id="link1080PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-    <div class="linkrow"><label for="link2K">2K</label><input class="inp" id="link2K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-    <div class="linkrow"><label for="link4K">4K</label><input class="inp" id="link4K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+    <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link480P"></div></div>
+    <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720P"></div></div>
+    <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720PHEVC"></div></div>
+    <div class="linkrow"><label for="link1080P">1080P</label><input class="inp" id="link1080P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link1080P"></div></div>
+    <div class="linkrow"><label for="link1080PHEVC">1080P HEVC</label><input class="inp" id="link1080PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link1080PHEVC"></div></div>
+    <div class="linkrow"><label for="link2K">2K</label><input class="inp" id="link2K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link2K"></div></div>
+    <div class="linkrow"><label for="link4K">4K</label><input class="inp" id="link4K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link4K"></div></div>
   </section>
 
   <section class="panel panel-details" id="panelDetails">
@@ -670,7 +676,8 @@ function renderAltRail(){
   rail.querySelectorAll(".altthumb").forEach(b=>b.addEventListener("click",()=>{
     const u=railUrls[+b.dataset.i];if(!u)return;
     state.poster=u;state.posterBadge=false;state.altSel=+b.dataset.i;
-    renderAltRail();render();toast("Poster changed — light the blue badge on the card to confirm it.");
+    LINK_FIELDS.forEach(([label,id])=>renderLinkBadges(id,label));
+renderAltRail();render();toast("Poster changed — light the blue badge on the card to confirm it.");
   }));
 }
 async function fetchAlts(){
@@ -694,35 +701,44 @@ const LINK_LANGS=[["Hindi",/\bhindi\b|\bhin\b/],["Telugu",/\btelugu\b|\btel\b/],
 const LINK_FMTS=[["DD5.1",/\bddp? ?5 1\b|\bdolby digital plus 5 1\b/],["DD2.0",/\bddp? ?2 0\b/],["DS4K",/\bds4k\b/],["AAC 2.0",/\baac ?2 0\b|\baac\b/],["ORG",/\borg\b/]];
 const LINK_QUALITY=[["4K WEB-DL",/4k web dl/],["WEB-DL",/\bweb dl\b/],["WEBRip",/\bwebrip\b|\bweb rip\b/],["HDRip",/\bhdrip\b|\bhd rip\b/],["BluRay",/\bbluray\b|\bblu ray\b/],["HDTC",/\bhdtc\b/],["HDCAM",/\bhdcam\b/],["Hall Print",/\bhall print\b/],["IMAX",/\bimax\b/],["HDTV",/\bhdtv\b/],["DVDRip",/\bdvdrip\b|\bdvd rip\b/],["CAMRip",/\bcamrip\b|\bcam rip\b/]];
 let manualQuality=false;
-function parseLinkText(raw,srcLabel){
+function detectLinkInfo(raw){
   let text=String(raw||"");
   try{const u=new URL(text);text=u.pathname+u.search+u.hash;}catch{}
   try{text=decodeURIComponent(text);}catch{}
   const t=" "+text.toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
-  const off=state.manualLangOff||{};
-  const langLocked=!!(state.langSource&&state.langSource!==srcLabel);
-  const qLocked=!!(state.qualitySource&&state.qualitySource!==srcLabel);
   const hits=[];
   LINK_LANGS.forEach(([name,re])=>{const g=new RegExp(re.source,"g");let m;while((m=g.exec(t)))hits.push({i:m.index,k:"lang",v:name});});
   LINK_FMTS.forEach(([name,re])=>{const g=new RegExp(re.source,"g");let m;while((m=g.exec(t)))hits.push({i:m.index,k:"fmt",v:name});});
   hits.sort((a,b)=>a.i-b.i);
-  const langs=[];let since=[],pending=null;
+  const langs=[],fmts={},explicitFmts=[];let since=[],pending=null;
+  hits.forEach(h=>{
+    if(h.k==="lang"){if(!langs.includes(h.v))langs.push(h.v);if(!since.includes(h.v))since.push(h.v);if(pending)fmts[h.v]=pending;}
+    else{if(!explicitFmts.includes(h.v))explicitFmts.push(h.v);if(since.length){since.forEach(l=>{fmts[l]=h.v;});since=[];pending=null;}else pending=h.v;}
+  });
+  langs.forEach(l=>{if(!fmts[l])fmts[l]="ORG";});
+  let quality="";
+  for(const [q,re] of LINK_QUALITY){if(re.test(t)){quality=q;break;}}
+  return {langs,fmts,explicitFmts,quality};
+}
+function parseLinkText(raw,srcLabel){
+  const info=detectLinkInfo(raw);
+  const off=state.manualLangOff||{};
+  const langLocked=!!(state.langSource&&state.langSource!==srcLabel);
+  const qLocked=!!(state.qualitySource&&state.qualitySource!==srcLabel);
+  const langs=info.langs.filter(l=>!off[l]);
   const addedLangs=[],fmtNotes=[];
   const setFmt=(l,f)=>{if((state.manualFmt||{})[l])return;if(state.fmts[l]!==f){state.fmts[l]=f;const note=l+" "+f;if(!fmtNotes.includes(note))fmtNotes.push(note);}};
-  hits.forEach(h=>{
-    if(h.k==="lang"){if(off[h.v])return;if(!langs.includes(h.v))langs.push(h.v);if(langLocked)return;if(!since.includes(h.v))since.push(h.v);if(pending)setFmt(h.v,pending);}
-    else{if(langLocked)return;if(since.length){since.forEach(l=>setFmt(l,h.v));since=[];pending=null;}else pending=h.v;}
-  });
   let changed=false;
   if(!langLocked){
     langs.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);addedLangs.push(l);changed=true;}if(!state.fmts[l])state.fmts[l]="ORG";});
+    langs.forEach(l=>setFmt(l,info.fmts[l]));
     if(langs.length)state.langSource=srcLabel;
   }else{
     const extra=langs.filter(l=>!state.langs.includes(l));
     if(extra.length)toast("Languages already set from "+state.langSource+" link — "+(srcLabel||"this")+" link's "+extra.join(", ")+" ignored. Clear the "+state.langSource+" link to re-detect from another.");
   }
   let qNote="";
-  if(!manualQuality&&!qLocked){for(const [q,re] of LINK_QUALITY){if(re.test(t)){if($("fQuality").value!==q){$("fQuality").value=q;qNote=q;}state.qualitySource=srcLabel;break;}}}
+  if(!manualQuality&&!qLocked&&info.quality){if($("fQuality").value!==info.quality){$("fQuality").value=info.quality;qNote=info.quality;}state.qualitySource=srcLabel;}
   if(changed||langs.length)renderLangs();
   const parts=[];
   if(addedLangs.length)parts.push(addedLangs.join(", "));
@@ -730,11 +746,19 @@ function parseLinkText(raw,srcLabel){
   if(qNote)parts.push(qNote);
   if(parts.length)toast("Detected from "+(srcLabel?srcLabel+" link":"your link")+": "+parts.join(" · ")+". Tap a chip to remove any.");
 }
+function renderLinkBadges(id,label){
+  const box=$("badges-"+id);if(!box)return;
+  const info=detectLinkInfo($(id).value);
+  const locked=!!(state.langSource&&state.langSource!==label);
+  const ignored=locked&&info.langs.some(l=>!state.langs.includes(l));
+  box.innerHTML=info.langs.map(l=>'<span class="lbadge lang">'+esc(l)+'</span>').join("")+info.explicitFmts.map(f=>'<span class="lbadge fmt">'+esc(f)+'</span>').join("")+(ignored?'<span class="lbadge dim">ignored</span>':"");
+  box.classList.toggle("show",!!(info.langs.length||info.explicitFmts.length||ignored));
+}
 /* video links: 7 qualities, vertical list, at least one required */
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
 function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
-LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",render);$(id).addEventListener("paste",()=>setTimeout(()=>{parseLinkText($(id).value,label);render();},0));$(id).addEventListener("change",()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}parseLinkText($(id).value,label);render();});});
+LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(()=>{parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
 $("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
 
 /* publish / copy / reset */
@@ -775,7 +799,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([label,id])=>{$(id).value="";renderLinkBadges(id,label);});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
