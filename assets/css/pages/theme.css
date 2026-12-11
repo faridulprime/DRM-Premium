@@ -683,6 +683,7 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .role-badge--owner{color:var(--ducs-shell-role-owner-text)!important;background:var(--ducs-shell-role-owner-bg)!important;border-color:var(--ducs-shell-role-owner-border)!important}
 .role-badge--admin{color:var(--ducs-shell-role-admin-text)!important;background:var(--ducs-shell-role-admin-bg)!important;border-color:var(--ducs-shell-role-admin-border)!important}
 .role-badge--member{color:var(--ducs-shell-role-member-text)!important;background:var(--ducs-shell-role-member-bg)!important;border-color:var(--ducs-shell-role-member-border)!important}
+.role-badge--moderator{color:#ffd97a!important;background:rgba(255,176,32,.16)!important;border-color:rgba(255,176,32,.45)!important}
 
 
 /* Mobile-first responsive hardening — shared shell (desktop/tablet rules remain untouched). */
