@@ -102,8 +102,12 @@ select.inp{appearance:none}
 .actorwrap{position:relative;margin-top:20px}
 /* final */
 .final{border:1.5px solid rgba(255,176,32,.45);border-radius:20px;padding:22px;background:var(--panel)}
-.final .flabel{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
-#finalTitle{font-size:clamp(21px,2.5vw,28px);font-weight:800;line-height:1.3;margin:9px 0 16px;word-break:break-word}
+.final .flabel{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#finalTitle{width:100%;box-sizing:border-box;background:var(--fld);border:1.5px solid var(--bd);border-radius:12px;color:var(--ink);font-size:clamp(18px,2.2vw,24px);font-weight:800;line-height:1.35;margin:9px 0 6px;padding:13px 15px;font-family:inherit}
+#finalTitle:focus{outline:none;border-color:var(--acc)}
+.final-auto{background:transparent;border:1.5px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}
+.final-auto:hover{border-color:var(--acc);color:var(--acc)}
+.finalhint{margin:0 0 14px;font-size:12.5px;color:var(--mut)}
 .checks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .check{border:1.5px solid var(--bd);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--mut)}
 .check.ok{color:var(--green);border-color:var(--green);background:rgba(18,161,80,.1)}
@@ -384,8 +388,9 @@ body.up-profile-open .stage{padding-right:340px}
   </section>
 
   <section class="final" id="panelFinal">
-    <div class="flabel">Final title · updates live</div>
-    <div id="finalTitle">Pick a title to begin</div>
+    <div class="flabel"><span>Final title · updates live</span><button type="button" class="final-auto" id="finalAutoBtn" hidden>↺ Back to auto</button></div>
+    <input id="finalTitle" class="final-input" type="text" value="" placeholder="Pick a title to begin" spellcheck="false" autocomplete="off">
+    <p class="finalhint">Edit the final title here — it changes nothing else. Clear it to go back to auto.</p>
     <div class="checks" id="checks"></div>
     <div class="btnrow">
       <button type="button" class="btn-pub" id="publishBtn" disabled>Upload Now</button>
@@ -487,9 +492,12 @@ function buildFinal(){
   if(langs.length){const primary=langs.includes("Hindi")?"Hindi":langs[0];t+=" - "+primary+" "+(state.fmts[primary]||"ORG");}
   t+=" - "+q;return t;
 }
+function effTitle(){return state.finalOverride||buildFinal();}
 function render(){
-  const fin=buildFinal();
-  $("finalTitle").textContent=fin||"Pick a title to begin";$("cardTitle").textContent=fin||"Your final title will appear here";
+  const fin=effTitle();
+  if(document.activeElement!==$("finalTitle")&&state.finalOverride==null)$("finalTitle").value=fin||"";
+  $("finalAutoBtn").hidden=state.finalOverride==null;
+  $("cardTitle").textContent=fin||"Your final title will appear here";
   $("posterTitle").textContent=baseName()?baseName().toUpperCase():"—";
   $("posterYear").textContent=yearOf()||"";
   $("posterDur").textContent=state.movie.dur||"";
@@ -529,7 +537,7 @@ function render(){
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);
   if(poster)state.poster=poster;
-  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
+  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
@@ -876,14 +884,14 @@ $("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
 /* publish / copy / reset */
 $("publishBtn").addEventListener("click",async()=>{
   if($("publishBtn").disabled)return;
-  if(!buildFinal()){toast("Pick a title first.");return;}
+  if(!effTitle()){toast("Pick a title first.");return;}
   const btn=$("publishBtn");btn.disabled=true;btn.textContent="Uploading…";
   try{
     const genre=$("fGenre").value.trim();
     const langs=state.langs.map(l=>l+" "+(state.fmts[l]||"ORG")).join(", ");
     const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim();
     const r=await fetch("/api/admin/videos",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-      title:buildFinal(),
+      title:effTitle(),
       category:genre.split(",")[0].trim()||"Movies",
       youtube_id:"",
       thumbnail_url:state.poster||"",
@@ -897,8 +905,8 @@ $("publishBtn").addEventListener("click",async()=>{
     const pending=d.approval_status==="pending";
     $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
     $("pubText").textContent=pending
-      ?"“"+buildFinal()+"” is waiting for review. A moderator will approve your card."
-      :"“"+buildFinal()+"” is live on the site now.";
+      ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
+      :"“"+effTitle()+"” is live on the site now.";
     $("pubModal").classList.add("open");
     if(pending)toast("Uploaded — pending approval.");
   }catch(e){
@@ -910,8 +918,10 @@ $("publishBtn").addEventListener("click",async()=>{
 });
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
-$("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.titleVerified=false;state.postersArrived=false;state.postersPending=false;$("titleWarn").classList.remove("show");state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([label,id])=>{$(id).value="";renderLinkBadges(id,label);});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
+$("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
+$("finalAutoBtn").addEventListener("click",()=>{state.finalOverride=null;render();toast("Final title back to auto.");});
+$("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.titleVerified=false;state.postersArrived=false;state.postersPending=false;state.finalOverride=null;$("finalTitle").value="";$("titleWarn").classList.remove("show");state.langs=[];state.fmts={};state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([label,id])=>{$(id).value="";renderLinkBadges(id,label);});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
