@@ -516,9 +516,9 @@ html body.home-page .profile-drawer{background:#242526!important;border-left-col
 [data-tip-align="right"]::after{left:auto;right:0;transform:none}
 /* Header icon hovers: circle lightens #3A3B3C -> #4E4F50. Messenger fix (was #4a4b4d). Profile avatar: no hover change. */
 .messenger-button:hover{background:#4E4F50!important}
-html body.home-page .profile-menu-toggle:hover{background:#3A3B3C!important;border-color:transparent!important;box-shadow:none!important;transform:none!important}
-html body.home-page .profile-menu-toggle{overflow:visible!important}
-html body.home-page .profile-menu-toggle img{border-radius:50%!important}
+html[data-theme="dark"] body.home-page button.profile-menu-toggle{overflow:visible!important;clip-path:none!important;text-shadow:none!important}
+html[data-theme="dark"] body.home-page button.profile-menu-toggle:hover{background:#3A3B3C!important;border-color:transparent!important;box-shadow:none!important;transform:none!important;text-shadow:none!important}
+html[data-theme="dark"] body.home-page button.yt-menu-trigger{overflow:visible!important}
 /* Chats panel: New message is a grey circle at rest, lightens on hover. Search focus ring + back arrow. See-all underlines only. */
 #msgPanelNew{background:#3A3B3C}
 #msgPanelNew:hover{background:#4E4F50!important}
