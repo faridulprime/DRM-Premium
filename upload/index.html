@@ -364,7 +364,7 @@ body.up-profile-open .stage{padding-right:340px}
       <div class="langpanel" id="langPanel">
         <div class="langchips" id="langChips"></div>
         <div id="fmtRows"></div>
-        <p class="fmtnote">Pick languages and the real audio type (ORG, DD5.1, DD2.0, DS4K) is found and written into the title. Change it any time.</p>
+        <p class="fmtnote">Languages auto-fill from the title. Add any dubbed language yourself — audio type starts as ORG, change it any time.</p>
       </div>
     </div>
     <div class="actorwrap fld">
@@ -539,6 +539,7 @@ async function fetchMovieDetails(title,year){
     if(d.genre){$("fGenre").value=d.genre;state.movie.genre=d.genre;}
     if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
     if(d.imdbRating)state.movie.rating=String(d.imdbRating);
+    if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase()));if(known.length){state.langs=known;state.fmts={};known.forEach(l=>{state.fmts[l]="ORG";});renderLangs();}}
     updateOrigNote();render();
   }catch(e){}
 }
