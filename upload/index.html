@@ -115,6 +115,8 @@ select.inp{appearance:none}
 .btn-pub.ready{animation:upGlow 1.8s ease-in-out infinite}
 @keyframes upGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,176,32,.55),0 0 18px rgba(255,176,32,.25)}50%{box-shadow:0 0 0 10px rgba(255,176,32,0),0 0 30px rgba(255,176,32,.5)}}
 .uploaded-note{font-size:12.5px;color:var(--mut);font-weight:600;margin:10px 0 0}
+.uncut-toggle{margin-top:14px;border:1.5px solid var(--bd);background:var(--panel2);color:var(--mut);border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.uncut-toggle.on{border-color:var(--acc);color:#241a02;background:var(--acc)}
 .btn-ghost{background:transparent;border:1.5px solid var(--bd);border-radius:14px;padding:14px 22px;font-size:15px;font-weight:700;min-height:52px}
 .btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
 /* ---- preview ---- */
@@ -368,6 +370,7 @@ body.up-profile-open .stage{padding-right:340px}
         <input class="inp" id="fGenre" type="text" value="" placeholder="Genre">
       </div>
     </div>
+    <button type="button" class="uncut-toggle" id="uncutBtn" aria-pressed="false">UNCUT</button>
   </section>
 
   <section class="panel panel-lang" id="panelLang">
@@ -476,7 +479,7 @@ const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
 const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
-const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uncut:false};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
@@ -494,6 +497,7 @@ function buildFinal(){
   const name=baseName(),year=yearOf(),langs=state.langs,q=$("fQuality").value;
   if(!name)return "";
   let t=name+" ("+year+")";
+  if(state.uncut)t+=" UNCUT";
   if(langs.length===2)t+=" Dual Audio";else if(langs.length>=3)t+=" Multi Audio";
   if(langs.length){const primary=langs.includes("Hindi")?"Hindi":langs[0];t+=" - "+primary+" "+(state.fmts[primary]||"ORG");}
   t+=" - "+q;return t;
@@ -529,6 +533,7 @@ function render(){
   if(hasVideoLink())p+=25;
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
   $("publishBtn").classList.toggle("ready",p===100);
+  $("uncutBtn").classList.toggle("on",!!state.uncut);$("uncutBtn").setAttribute("aria-pressed",String(!!state.uncut));
   if(state.uploadedAt){$("publishBtn").textContent="Uploaded";$("publishBtn").disabled=true;renderUploadedNote();}
   else{$("publishBtn").textContent="Upload Now";}
   /* avatar */
@@ -545,7 +550,7 @@ function render(){
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);
   if(poster)state.poster=poster;
-  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.movie.actorPhoto="";state.movie.tmdbActor="";state.movie.cast=[];state.movie.overview="";state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
+  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.movie.actorPhoto="";state.movie.tmdbActor="";state.movie.cast=[];state.movie.overview="";state.uncut=false;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
@@ -933,6 +938,7 @@ $("publishBtn").addEventListener("click",async()=>{
   btn.textContent="Upload Now";render();
 });
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
+$("uncutBtn").addEventListener("click",()=>{state.uncut=!state.uncut;render();});
 document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;render();}},{capture:true});
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
