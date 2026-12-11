@@ -1,24 +1,566 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DRM– Upload. &lt;/&gt;</title>
+<title>DRM– Upload Studio. &lt;/&gt;</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0c0c0d;color:#f4f4f4;font-family:Sora,system-ui,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
-a.back{color:#9c9c9e;text-decoration:none;font-size:13px}a.back:hover{color:#fff}
-h1{font-size:28px;margin:14px 0 6px}.sub{color:#9c9c9e;font-size:14px;margin:0 0 22px}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#101318;--panel:#171c24;--panel2:#1f2631;--ink:#f2f5fa;--mut:#95a0b4;--acc:#ffb020;--accink:#241a02;--bd:#2a323f;--fld:#12161d;--blue:#1d9bf0;--green:#12a150;--r:14px}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;color:inherit}
+input,select{font-family:inherit;color:inherit}
+.back{display:inline-block;color:var(--mut);font-size:13px;font-weight:700;margin:0 0 18px}
+.back:hover{color:var(--ink)}
+.stage{max-width:1440px;margin:0 auto;padding:30px 32px 34px}
+.studio{display:grid;grid-template-columns:216px minmax(0,1fr) 336px;gap:22px;align-items:start}
+/* ---- rail ---- */
+.rail{position:sticky;top:16px;background:var(--panel);border:1px solid var(--bd);border-radius:20px;padding:20px 16px}
+.rail-brand{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.rail-brand b{color:var(--acc)}
+.rail-pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:rgba(255,176,32,.14);border-radius:999px;padding:5px 11px;margin:14px 0 20px}
+.rail nav{display:grid;gap:6px;margin-bottom:22px}
+.rail nav button{display:flex;align-items:center;gap:11px;background:transparent;border:0;color:var(--ink);font-weight:700;font-size:14.5px;padding:11px 12px;border-radius:12px;min-height:46px;text-align:left}
+.rail nav button:hover{background:var(--panel2)}
+.rail nav .num{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--bd);color:var(--acc);font-size:12px;font-weight:800}
+.rail-prog-label{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;color:var(--mut)}
+.rail-prog-label b{color:var(--acc);font-size:14px}
+.rail-bar{height:8px;border-radius:99px;background:var(--bd);margin-top:8px;overflow:hidden}
+.rail-bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .2s}
+.rail-tip{margin-top:18px;background:rgba(255,176,32,.13);border-radius:14px;padding:14px;font-size:13px;line-height:1.6;font-weight:600}
+.rail-tip b{color:var(--acc);font-weight:800}
+/* ---- centre ---- */
+.studio-main{display:grid;gap:18px;min-width:0}
+h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2 span{color:var(--acc)}
+.lede{font-size:15px;color:var(--mut);line-height:1.6;max-width:620px;margin-top:10px}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:20px;padding:22px}
+.panel h3{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800}
+.panel h3 .step{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:9px;background:var(--acc);color:var(--accink);font-size:13px;font-weight:800}
+.panel .sub{font-size:13.5px;color:var(--mut);margin:6px 0 18px;line-height:1.55}
+.tryrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.tryrow .try-label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-right:4px}
+.chip{background:var(--panel2);border:1.5px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;min-height:34px}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+.titlerow{position:relative;display:flex;gap:11px;align-items:stretch}
+.badgebtn{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bd);background:var(--panel2);display:grid;place-items:center}
+.badgebtn svg{width:27px;height:27px;fill:#82868f}
+.badgebtn.on{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,155,240,.2)}
+.badgebtn.on svg{fill:var(--blue)}
+#titleInput{flex:1;min-width:0;font-size:18px;font-weight:800;letter-spacing:-.01em;padding:14px 17px;min-height:56px;background:var(--fld);border:1.5px solid var(--bd);border-radius:var(--r);outline:none}
+#titleInput:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
+.badgenote{font-size:13px;color:var(--mut);font-weight:600;margin-top:10px}
+.badgenote.on{color:var(--blue);font-weight:800}
+.sug{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1.5px solid var(--bd);border-radius:16px;max-height:350px;overflow:auto;box-shadow:0 24px 50px rgba(0,0,0,.35);z-index:40;display:none}
+.sug.open{display:block}
+.sug button{display:flex;gap:13px;align-items:center;width:100%;background:transparent;border:0;padding:10px 14px;min-height:66px;text-align:left}
+.sug button:hover,.sug button.active{background:rgba(255,176,32,.1)}
+.sug img{width:34px;height:51px;object-fit:cover;border-radius:6px;flex:none;background:#0a0d11}
+.sug .thumbph{width:34px;height:51px;border-radius:6px;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
+.sug .t{font-size:15px;font-weight:800}
+.sug .m{font-size:12.5px;color:var(--mut);margin-top:2px}
+.sug .r{margin-left:auto;font-size:13px;font-weight:800;color:#f5a623;flex:none}
+.sug .saved{font-size:12px;color:var(--green);font-weight:700;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fld{margin-bottom:16px;position:relative}
+.fld:last-child{margin-bottom:0}
+.fld label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.tag{font-size:10px;color:var(--acc);background:rgba(255,176,32,.15);border-radius:999px;padding:2px 8px;letter-spacing:.02em;text-transform:none}
+.inp{width:100%;font-size:15.5px;font-weight:600;padding:11px 15px;min-height:48px;background:var(--fld);border:1.5px solid var(--bd);border-radius:var(--r);outline:none}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
+select.inp{appearance:none}
+.flag{position:absolute;left:14px;top:38px;font-size:19px;pointer-events:none}
+.flag + .inp{padding-left:46px}
+.orignote{display:none;font-size:13px;color:var(--mut);font-weight:600;margin-top:8px}
+.orignote.show{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.orignote button{background:var(--panel2);border:1.5px solid var(--bd);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+.orignote button:hover{border-color:var(--acc);color:var(--acc)}
+.hint{font-size:13px;color:var(--acc);font-weight:700;margin-top:8px;display:none}
+.hint.show{display:block}
+.hint button{background:none;border:0;color:var(--acc);font-weight:800;font-size:13px;text-decoration:underline;padding:0}
+.hint.err{color:#ff7a7a}
+/* languages */
+.langbtn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:15.5px;font-weight:600;padding:11px 15px;min-height:48px;background:var(--fld);border:1.5px solid var(--bd);border-radius:var(--r)}
+.langbtn:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
+.langpanel{display:none;border:1.5px solid var(--bd);border-radius:14px;padding:15px;margin-top:9px;background:var(--panel2)}
+.langpanel.open{display:block}
+.langchips{display:flex;flex-wrap:wrap;gap:8px}
+.langchip{background:var(--panel);border:1.5px solid var(--bd);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;min-height:39px}
+.langchip.on{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:800}
+.fmtnote{font-size:13px;color:var(--mut);line-height:1.55;margin-top:14px}
+.fmtrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.fmtrow .fl{min-width:64px;font-weight:800;font-size:13.5px}
+.fmtbtn{background:var(--panel);border:1.5px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;min-height:32px}
+.fmtbtn.on{color:var(--acc);border-color:var(--acc);background:rgba(255,176,32,.12)}
+.actorwrap{position:relative;margin-top:20px}
+/* final */
+.final{border:1.5px solid rgba(255,176,32,.45);border-radius:20px;padding:22px;background:var(--panel)}
+.final .flabel{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+#finalTitle{font-size:clamp(21px,2.5vw,28px);font-weight:800;line-height:1.3;margin:9px 0 16px;word-break:break-word}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.check{border:1.5px solid var(--bd);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.check.ok{color:var(--green);border-color:var(--green);background:rgba(18,161,80,.1)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btn-pub{background:var(--acc);color:var(--accink);border:0;border-radius:14px;padding:14px 28px;font-size:15.5px;font-weight:800;min-height:52px}
+.btn-pub:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1.5px solid var(--bd);border-radius:14px;padding:14px 22px;font-size:15px;font-weight:700;min-height:52px}
+.btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
+/* ---- preview ---- */
+.prev-wrap{position:sticky;top:16px}
+.prev-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.prev-head .pl{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+.dup{font-size:12.5px;font-weight:700;color:var(--green);background:rgba(18,161,80,.12);border-radius:999px;padding:4px 11px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:18px;overflow:hidden;border:1px solid var(--bd);box-shadow:0 24px 48px rgba(0,0,0,.32);background:linear-gradient(160deg,#3a2f14,#171c24)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;color:rgba(255,255,255,.85);text-align:center;padding:20px}
+.poster .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 50%,rgba(0,0,0,.86))}
+.pchip{position:absolute;top:14px;z-index:3;background:rgba(0,0,0,.68);color:#fff;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:8px}
+.pchip.q{left:14px}
+.pchip.rt{right:14px;color:#ffc93c;font-size:12.5px}
+.ptitle{position:absolute;bottom:50px;left:20px;right:20px;z-index:3;font-size:31px;font-weight:800;text-transform:uppercase;line-height:1.05}
+.pyear{position:absolute;bottom:22px;left:20px;z-index:3;font-size:12px;font-weight:800;letter-spacing:.3em}
+.pmovie{position:absolute;bottom:22px;right:20px;z-index:3;font-size:10.5px;font-weight:800;letter-spacing:.28em;text-transform:uppercase}
+.posterbadge{position:absolute;top:38%;right:-15px;z-index:5;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--bd);background:var(--panel2);display:grid;place-items:center}
+.posterbadge svg{width:27px;height:27px;fill:#82868f}
+.posterbadge.on{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,155,240,.2)}
+.posterbadge.on svg{fill:var(--blue)}
+.cardtitle{font-size:17px;font-weight:800;line-height:1.42;margin:16px 0 11px;word-break:break-word}
+.actorrow{display:flex;gap:12px;align-items:center}
+.avatar{position:relative;flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--bd);background:var(--panel2);display:grid;place-items:center;font-size:16px;font-weight:800;overflow:visible}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar .pen{position:absolute;right:-2px;bottom:-2px;width:17px;height:17px;border-radius:50%;background:var(--acc);color:var(--accink);font-size:10px;font-weight:800;display:grid;place-items:center}
+.actorname{font-size:15.5px;font-weight:800}
+.actorsub{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.5}
+.cardmeta{margin-top:13px;padding-top:13px;border-top:1px solid var(--bd);font-size:13.5px;color:var(--mut);font-weight:600;line-height:1.7}
+.alts{margin-top:22px}
+.alts h4{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-bottom:11px}
+.altgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.alt{border:1.5px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--panel2);padding:0;text-align:left}
+.alt.sel{border-color:var(--acc);box-shadow:0 0 0 2.5px rgba(255,176,32,.45)}
+.alt .strip{height:84px;display:flex;align-items:flex-end;padding:7px 8px;position:relative;overflow:hidden}
+.alt .strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.alt .strip .src{position:relative;z-index:2;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.alt .strip .soon{position:absolute;top:6px;right:6px;z-index:2;background:rgba(0,0,0,.68);color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px}
+.altnote{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.55}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:16px}
+.modal.open{display:grid}
+.mbox{background:var(--panel);border:1px solid var(--bd);border-radius:20px;padding:24px;max-width:440px;width:100%}
+.mbox h3{font-size:19px;font-weight:800;margin-bottom:8px}
+.mbox p{font-size:14px;color:var(--mut);line-height:1.6;margin-bottom:16px}
+.mbox .btnrow{justify-content:flex-end}
+.cropPrev{width:190px;height:190px;border-radius:50%;overflow:hidden;margin:0 auto 16px;border:1.5px solid var(--bd);position:relative;background:var(--panel2)}
+.cropPrev img{position:absolute;max-width:none}
+.cropPrev .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:700;z-index:200;display:none;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.toast.show{display:block}
+@media (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 300px}}
+@media (max-width:940px){
+  .studio{grid-template-columns:1fr}
+  .rail{position:static}
+  .rail nav{grid-template-columns:1fr 1fr}
+  .studio-main{display:contents}
+  .studio-main .head{order:0}
+  .studio-main .panel-title{order:1}
+  .prev-wrap{order:2;position:static;max-width:430px;margin:0 auto;width:100%}
+  .studio-main .panel-details{order:3}
+  .studio-main .panel-lang{order:4}
+  .studio-main .final{order:5}
+}
+@media (max-width:720px){.stage{padding:22px 16px 26px}}
+@media (max-width:560px){.two{grid-template-columns:1fr}.posterbadge{right:10px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<a class="back" href="/">&larr; DRM&ndash; Premium</a>
-<h1>Upload</h1>
-<p class="sub">Upload page &mdash; contents to be added.</p>
+<div class="stage">
+<a class="back" href="/">&larr; DRM– Premium</a>
+<div class="studio">
+<aside class="rail">
+  <div class="rail-brand">DRM– <b>Premium</b></div>
+  <span class="rail-pill">Owner &amp; Admin</span>
+  <nav>
+    <button type="button" data-goto="fTitle"><span class="num">1</span>Title</button>
+    <button type="button" data-goto="fDate"><span class="num">2</span>Details</button>
+    <button type="button" data-goto="langBtn"><span class="num">3</span>Languages</button>
+    <button type="button" data-goto="fActor"><span class="num">4</span>Lead cast</button>
+    <button type="button" data-goto="publishBtn"><span class="num">5</span>Publish</button>
+  </nav>
+  <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">60%</b></div>
+  <div class="rail-bar"><i id="progFill" style="width:60%"></i></div>
+  <div class="rail-tip"><b>Fast tip:</b> press Ctrl+K anywhere to jump straight to the title search.</div>
+</aside>
+
+<main class="studio-main">
+  <div class="head">
+    <h2>Upload <span>Studio</span></h2>
+    <p class="lede">Your workspace. Jump anywhere from the menu — the card updates as you type.</p>
+  </div>
+
+  <section class="panel panel-title" id="panelTitle">
+    <h3><span class="step">1</span>Title</h3>
+    <p class="sub">Suggestions come with posters, so you always pick the right one.</p>
+    <div class="tryrow"><span class="try-label">Try</span>
+      <button type="button" class="chip" data-try="Magadheera">Magadheera</button>
+      <button type="button" class="chip" data-try="RRR">RRR</button>
+      <button type="button" class="chip" data-try="Dune">Dune</button>
+      <button type="button" class="chip" data-try="Toofan">Toofan</button>
+      <button type="button" class="chip" data-try="Parasite">Parasite</button>
+    </div>
+    <div class="titlerow" id="titleRow">
+      <button type="button" class="badgebtn" id="titleBadge" title="Confirm the title" aria-label="Confirm the title"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
+      <input id="titleInput" type="text" value="Magadheera (2009)" placeholder="Type a title — Magadheera, RRR, Dune…" autocomplete="off">
+      <div class="sug" id="titleSug" role="listbox"></div>
+    </div>
+    <p class="badgenote" id="titleNote">Got the right title? Turn on the blue badge beside it.</p>
+  </section>
+
+  <section class="panel panel-details" id="panelDetails">
+    <h3><span class="step">2</span>Details</h3>
+    <p class="sub">Date, quality, country and genre — already filled for you.</p>
+    <div class="two">
+      <div class="fld">
+        <label>Release date <span class="tag">Auto</span></label>
+        <input class="inp" id="fDate" type="date" value="2009-07-31">
+        <div class="orignote" id="origNote"><span id="origText">Original release: 31 July 2009</span><button type="button" id="restoreDate">Restore original</button></div>
+      </div>
+      <div class="fld">
+        <label>Quality <span class="tag">Best available</span></label>
+        <select class="inp" id="fQuality">
+          <option>4K WEB-DL</option><option selected>WEB-DL</option><option>WEBRip</option><option>BluRay</option><option>HDRip</option><option>HDTC</option><option>HDCAM</option><option>Hall Print</option><option>IMAX</option><option>HDTV</option><option>DVDRip</option><option>CAMRip</option>
+        </select>
+      </div>
+    </div>
+    <div class="two">
+      <div class="fld">
+        <label>Country <span class="tag">Flag added</span></label>
+        <span class="flag" id="flagIcon">🇮🇳</span>
+        <input class="inp" id="fCountry" type="text" value="India" autocomplete="off">
+        <div class="hint" id="countryHint"></div>
+      </div>
+      <div class="fld">
+        <label>Genre <span class="tag">Auto</span></label>
+        <input class="inp" id="fGenre" type="text" value="Action, Fantasy, Romance">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel-lang" id="panelLang">
+    <h3><span class="step">3</span>Languages and cast</h3>
+    <p class="sub">Pick languages; the final title writes itself.</p>
+    <div class="fld">
+      <label>Languages</label>
+      <button type="button" class="langbtn" id="langBtn"><span id="langLabel">Hindi, Telugu</span><span>▾</span></button>
+      <div class="langpanel" id="langPanel">
+        <div class="langchips" id="langChips"></div>
+        <div id="fmtRows"></div>
+        <p class="fmtnote">Pick languages and the real audio type (ORG, DD5.1, DD2.0, DS4K) is found and written into the title. Change it any time.</p>
+      </div>
+    </div>
+    <div class="actorwrap fld">
+      <label>Lead actor / actress <span class="tag">Auto + suggestions</span></label>
+      <input class="inp" id="fActor" type="text" value="Ram Charan" autocomplete="off">
+      <div class="sug" id="actorSug" role="listbox"></div>
+    </div>
+  </section>
+
+  <section class="final" id="panelFinal">
+    <div class="flabel">Final title · updates live</div>
+    <div id="finalTitle">Magadheera (2009) Dual Audio - Hindi ORG - WEB-DL</div>
+    <div class="checks" id="checks"></div>
+    <div class="btnrow">
+      <button type="button" class="btn-pub" id="publishBtn" disabled>Publish</button>
+      <button type="button" class="btn-ghost" id="copyBtn">Copy title</button>
+      <button type="button" class="btn-ghost" id="resetBtn">Start over</button>
+    </div>
+  </section>
+</main>
+
+<aside class="prev-wrap">
+  <div class="prev-head"><span class="pl">Live card preview</span><span class="dup">✓ No duplicate found</span></div>
+  <div class="poster" id="posterBox">
+    <div class="ph" id="posterPh">M</div>
+    <div class="shade"></div>
+    <span class="pchip q" id="posterQuality">WEB-DL</span>
+    <span class="pchip rt" id="posterRating">★ 7.7</span>
+    <div class="ptitle" id="posterTitle">Magadheera</div>
+    <div class="pyear" id="posterYear">2009</div>
+    <div class="pmovie">Movie</div>
+    <button type="button" class="posterbadge" id="posterBadge" title="Confirm the poster" aria-label="Poster verified badge"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
+  </div>
+  <div class="cardtitle" id="cardTitle">Magadheera (2009) Dual Audio - Hindi ORG - WEB-DL</div>
+  <div class="actorrow">
+    <button type="button" class="avatar" id="avatarBtn" aria-label="Set character photo"><span id="avatarInit">RC</span><span class="pen">✎</span></button>
+    <div><div class="actorname" id="actorName">Ram Charan</div><div class="actorsub">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
+  </div>
+  <div class="cardmeta" id="cardMeta">🇮🇳 India · Action, Fantasy, Romance<br>31 July 2009 · 2h 46m · IMDb ★ 7.7</div>
+  <div class="alts">
+    <h4>More posters · Poster Finder</h4>
+    <div class="altgrid" id="altGrid"></div>
+    <p class="altnote">Searched across IMDb, TMDB, Fanart.tv and IMP Awards. Live, the best real poster appears.</p>
+  </div>
+</aside>
 </div>
+</div>
+
+<div class="modal" id="pubModal"><div class="mbox"><h3>Ready to publish</h3><p id="pubText"></p><div class="btnrow"><button type="button" class="btn-ghost" id="pubClose">Close</button></div></div></div>
+<div class="modal" id="cropModal"><div class="mbox"><h3>Character photo</h3><p>Paste a photo link (jpg, png or any image). Drag the photo inside the circle and use the slider to size it, then save.</p>
+<input class="inp" id="cropUrl" type="url" placeholder="https://example.com/photo.jpg" style="margin-bottom:14px">
+<div class="cropPrev" id="cropPrev"><div class="ph" id="cropPh">RC</div><img id="cropImg" alt="" style="display:none"></div>
+<input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1.2" style="width:100%;accent-color:#ffb020">
+<div class="btnrow" style="margin-top:16px"><button type="button" class="btn-ghost" id="cropCancel">Cancel</button><button type="button" class="btn-pub" id="cropSave">Save photo</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const toastEl=$("toast");let toastT=null;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),2600);}
+
+/* auth gating */
+fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"))location.replace("/");}).catch(()=>location.replace("/"));
+
+/* data */
+const MOVIES={
+"Magadheera":{title:"Magadheera",year:2009,country:"India",flag:"🇮🇳",genre:"Action, Fantasy, Romance",rating:"7.7",date:"2009-07-31",dateLong:"31 July 2009",dur:"2h 46m",actor:"Ram Charan",quality:"WEB-DL",poster:""},
+"RRR":{title:"RRR",year:2022,country:"India",flag:"🇮🇳",genre:"Action, Drama",rating:"7.8",date:"2022-03-25",dateLong:"25 March 2022",dur:"3h 7m",actor:"Ram Charan",quality:"WEB-DL",poster:""},
+"Dune":{title:"Dune",year:2021,country:"USA",flag:"🇺🇸",genre:"Sci-Fi, Adventure",rating:"8.0",date:"2021-10-22",dateLong:"22 October 2021",dur:"2h 35m",actor:"Timothée Chalamet",quality:"4K WEB-DL",poster:""},
+"Toofan":{title:"Toofan",year:2024,country:"Bangladesh",flag:"🇧🇩",genre:"Action, Crime",rating:"7.5",date:"2024-06-28",dateLong:"28 June 2024",dur:"2h 23m",actor:"Shakib Khan",quality:"WEB-DL",poster:""},
+"Parasite":{title:"Parasite",year:2019,country:"South Korea",flag:"🇰🇷",genre:"Thriller, Drama",rating:"8.5",date:"2019-05-30",dateLong:"30 May 2019",dur:"2h 12m",actor:"Song Kang-ho",quality:"BluRay",poster:""}};
+const ACTORS=["Ram Charan","N. T. Rama Rao Jr.","Prabhas","Allu Arjun","Mahesh Babu","Pawan Kalyan","Vijay","Rajinikanth","Kamal Haasan","Shah Rukh Khan","Salman Khan","Aamir Khan","Ranbir Kapoor","Hrithik Roshan","Akshay Kumar","Ajay Devgn","Ranveer Singh","Ayushmann Khurrana","Vicky Kaushal","Timothée Chalamet","Leonardo DiCaprio","Brad Pitt","Tom Cruise","Robert Downey Jr.","Chris Hemsworth","Song Kang-ho","Lee Jung-jae","Shakib Khan","Chanchal Chowdhury"];
+const LANGS=["Hindi","Telugu","Tamil","Malayalam","Kannada","Bengali","English","Urdu","Punjabi","Marathi","Korean"];
+const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
+const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
+const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
+const state={movie:MOVIES["Magadheera"],titleBadge:false,posterBadge:false,langs:["Hindi","Telugu"],fmts:{Hindi:"ORG",Telugu:"ORG"},poster:"",origDate:"2009-07-31",origDateLong:"31 July 2009",altSel:0};
+let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
+
+function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
+function initials(name){return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fmtDateLong(iso){const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
+
+/* final title + progress + checks */
+function baseName(){const v=$("titleInput").value.trim();return v.replace(/\s*\(\d{4}\)\s*$/,"")||state.movie.title;}
+function yearOf(){const m=$("titleInput").value.match(/\((\d{4})\)/);return m?m[1]:state.movie.year;}
+function buildFinal(){
+  const name=baseName(),year=yearOf(),langs=state.langs,q=$("fQuality").value;
+  let t=name+" ("+year+")";
+  if(langs.length===2)t+=" Dual Audio";else if(langs.length>=3)t+=" Multi Audio";
+  if(langs.length){const primary=langs.includes("Hindi")?"Hindi":langs[0];t+=" - "+primary+" "+(state.fmts[primary]||"ORG");}
+  t+=" - "+q;return t;
+}
+function render(){
+  const fin=buildFinal();
+  $("finalTitle").textContent=fin;$("cardTitle").textContent=fin;
+  $("posterTitle").textContent=baseName().toUpperCase();
+  $("posterYear").textContent=yearOf();
+  $("posterQuality").textContent=$("fQuality").value;
+  $("posterRating").textContent="★ "+state.movie.rating;
+  const actor=$("fActor").value.trim()||"—";
+  $("actorName").textContent=actor;
+  const flag=$("flagIcon").textContent,country=$("fCountry").value.trim();
+  $("cardMeta").innerHTML=esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(fmtDateLong($("fDate").value)+" · "+state.movie.dur+" · IMDb ★ "+state.movie.rating);
+  $("langLabel").textContent=state.langs.length?state.langs.join(", "):"Pick languages";
+  /* badges */
+  $("titleBadge").classList.toggle("on",state.titleBadge);
+  $("posterBadge").classList.toggle("on",state.posterBadge);
+  const tn=$("titleNote");
+  if(state.titleBadge){tn.textContent="✓ Title confirmed.";tn.classList.add("on");}else{tn.textContent="Got the right title? Turn on the blue badge beside it.";tn.classList.remove("on");}
+  /* checks */
+  const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
+  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?'<span class="check ok">✓ Ready to publish</span>':'<span class="check">Both blue badges unlock Publish</span>');
+  $("publishBtn").disabled=!(state.titleBadge&&state.posterBadge);
+  /* progress: movie 25 + title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 */
+  let p=25;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
+  if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
+  $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
+  /* avatar */
+  const av=$("avatarBtn"),ph=photos[actor];
+  if(ph){av.innerHTML='<img src="'+esc(ph)+'" alt=""><span class="pen">✎</span>';}
+  else{av.innerHTML='<span id="avatarInit">'+esc(initials(actor))+"</span>"+'<span class="pen">✎</span>';av.style.background=hueFor(actor);}
+  $("cropPh").textContent=initials(actor);
+  /* poster */
+  const box=$("posterBox");
+  let img=box.querySelector("img.posterimg");
+  if(state.poster){if(!img){img=document.createElement("img");img.className="posterimg";box.prepend(img);}img.src=state.poster;$("posterPh").style.display="none";}
+  else{if(img)img.remove();$("posterPh").style.display="grid";$("posterPh").textContent=(baseName()[0]||"M").toUpperCase();box.style.background="linear-gradient(160deg,"+hueFor(baseName())+",#171c24)";}
+}
+function applyMovie(m,poster){
+  state.movie=Object.assign({},state.movie,m);
+  if(poster)state.poster=poster;
+  state.titleBadge=false;state.posterBadge=false;
+  state.origDate=m.date;state.origDateLong=m.dateLong;
+  $("titleInput").value=m.title+" ("+m.year+")";
+  $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
+  $("fCountry").value=m.country;$("flagIcon").textContent=m.flag||"🏳️";
+  $("fGenre").value=m.genre;$("fActor").value=m.actor;
+  checkCountry();updateOrigNote();renderAlts();render();
+}
+
+/* title suggestions */
+const titleSug=$("titleSug"),titleInput=$("titleInput");
+let sugItems=[],sugIdx=-1,apiTimer=null,apiSeq=0;
+function thumbHTML(m){
+  if(m.poster)return '<img src="'+esc(m.poster)+'" alt="">';
+  return '<span class="thumbph" style="background:'+hueFor(m.title)+'">'+esc((m.title[0]||"?").toUpperCase())+"</span>";
+}
+function renderSug(items){
+  sugItems=items;sugIdx=-1;
+  if(!items.length){titleSug.classList.remove("open");titleSug.innerHTML="";return;}
+  titleSug.innerHTML=items.slice(0,7).map((m,i)=>'<button type="button" data-i="'+i+'">'+thumbHTML(m)+'<span><span class="t">'+esc(m.title)+" ("+m.year+')</span><span class="m" style="display:block">'+esc(m.flag||"")+" "+esc(m.country||"")+" · "+esc(m.genre||"")+'</span></span><span class="r">★ '+(m.rating||"—")+"</span></button>").join("");
+  titleSug.classList.add("open");
+  titleSug.querySelectorAll("button").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();pickSug(+b.dataset.i);}));
+}
+function pickSug(i){const m=sugItems[i];if(!m)return;titleSug.classList.remove("open");applyMovie(m,m.poster||"");}
+function localMatches(q){
+  q=q.toLowerCase();
+  return Object.values(MOVIES).filter(m=>m.title.toLowerCase().includes(q)).map(m=>({title:m.title,year:m.year,country:m.country,flag:m.flag,genre:m.genre,rating:m.rating,date:m.date,dateLong:m.dateLong,dur:m.dur,actor:m.actor,quality:m.quality,poster:m.poster}));
+}
+async function fetchApi(q,seq){
+  try{
+    const r=await fetch("/api/poster-search?q="+encodeURIComponent(q),{credentials:"same-origin"});
+    if(!r.ok)return;const d=await r.json();if(seq!==apiSeq)return;
+    const list=(d.results||d.posters||d||[]);
+    if(!Array.isArray(list)||!list.length)return;
+    const items=list.slice(0,7).map(x=>{const t=(x.title||x.name||"");const y=x.year||(x.releaseDate?String(x.releaseDate).slice(0,4):"");return {title:t,year:y||"",country:x.country||"",flag:"",genre:x.genre||"",rating:x.rating||"",date:"",dateLong:"",dur:x.runtime||"",actor:x.cast?String(x.cast).split(",")[0]:"",quality:"WEB-DL",poster:x.poster||x.image||x.url||""};}).filter(x=>x.title);
+    if(items.length){const merged=items.map(it=>{const local=Object.values(MOVIES).find(m=>m.title.toLowerCase()===it.title.toLowerCase());return local?Object.assign({},local,{poster:it.poster||local.poster,year:it.year||local.year}):it;});renderSug(merged);}
+  }catch(e){/* fallback already shown */}
+}
+function onTitleInput(){
+  const q=titleInput.value.trim();
+  if(q.length<2){titleSug.classList.remove("open");render();return;}
+  const bare=q.replace(/\s*\(\d{4}\)\s*$/,"");
+  renderSug(localMatches(bare));
+  clearTimeout(apiTimer);
+  apiTimer=setTimeout(()=>{apiSeq++;fetchApi(bare,apiSeq);},250);
+  render();
+}
+titleInput.addEventListener("input",onTitleInput);
+titleInput.addEventListener("focus",()=>{if(titleInput.value.trim().length>=2)onTitleInput();});
+titleInput.addEventListener("keydown",e=>{
+  if(!titleSug.classList.contains("open"))return;
+  const btns=titleSug.querySelectorAll("button");
+  if(e.key==="ArrowDown"){e.preventDefault();sugIdx=Math.min(sugIdx+1,btns.length-1);}
+  else if(e.key==="ArrowUp"){e.preventDefault();sugIdx=Math.max(sugIdx-1,0);}
+  else if(e.key==="Enter"&&sugIdx>=0){e.preventDefault();pickSug(sugIdx);return;}
+  else if(e.key==="Escape"){titleSug.classList.remove("open");return;}
+  else return;
+  btns.forEach((b,i)=>b.classList.toggle("active",i===sugIdx));
+});
+titleInput.addEventListener("blur",()=>setTimeout(()=>titleSug.classList.remove("open"),160));
+document.querySelectorAll("[data-try]").forEach(b=>b.addEventListener("click",()=>{titleInput.value=b.dataset.try;titleInput.focus();onTitleInput();}));
+
+/* badges */
+$("titleBadge").addEventListener("click",()=>{state.titleBadge=!state.titleBadge;render();});
+$("posterBadge").addEventListener("click",()=>{state.posterBadge=!state.posterBadge;render();});
+
+/* rail nav + Ctrl+K */
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{const el=$(b.dataset.goto);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.focus({preventScroll:true});}));
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();titleInput.focus();titleInput.select();}});
+
+/* date */
+function updateOrigNote(){
+  const changed=$("fDate").value!==state.origDate;
+  $("origText").textContent="Original release: "+state.origDateLong;
+  $("origNote").classList.toggle("show",changed||document.activeElement===$("fDate"));
+}
+$("fDate").addEventListener("input",()=>{updateOrigNote();render();});
+$("fDate").addEventListener("focus",updateOrigNote);
+$("fDate").addEventListener("blur",updateOrigNote);
+$("restoreDate").addEventListener("click",()=>{$("fDate").value=state.origDate;updateOrigNote();render();});
+$("fQuality").addEventListener("change",render);
+$("fGenre").addEventListener("input",render);
+
+/* country */
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function checkCountry(){
+  const v=$("fCountry").value.trim(),hint=$("countryHint");
+  if(!v){$("flagIcon").textContent="🏳️";hint.className="hint";hint.innerHTML="";render();return;}
+  const exact=Object.keys(COUNTRIES).find(k=>k.toLowerCase()===v.toLowerCase());
+  if(exact){$("flagIcon").textContent=COUNTRIES[exact];hint.className="hint";hint.innerHTML="";render();return;}
+  let best=null,bd=99;for(const k of Object.keys(COUNTRIES)){const d=lev(v.toLowerCase(),k.toLowerCase());if(d<bd){bd=d;best=k;}}
+  if(best&&bd<=3){$("flagIcon").textContent="🏳️";hint.className="hint show";hint.innerHTML='Did you mean <button type="button" id="fixCountry">'+COUNTRIES[best]+" "+esc(best)+"</button>?";const fb=$("fixCountry");if(fb)fb.addEventListener("click",()=>{$("fCountry").value=best;$("flagIcon").textContent=COUNTRIES[best];hint.className="hint";hint.innerHTML="";render();});}
+  else{$("flagIcon").textContent="🏳️";hint.className="hint err show";hint.textContent="That country name looks off — check the spelling.";}
+  render();
+}
+$("fCountry").addEventListener("input",checkCountry);
+
+/* languages */
+function renderLangs(){
+  $("langChips").innerHTML=LANGS.map(l=>'<button type="button" class="langchip'+(state.langs.includes(l)?" on":"")+'" data-lang="'+l+'">'+l+"</button>").join("");
+  $("langChips").querySelectorAll(".langchip").forEach(b=>b.addEventListener("click",()=>{
+    const l=b.dataset.lang;
+    if(state.langs.includes(l))state.langs=state.langs.filter(x=>x!==l);else state.langs.push(l);
+    if(!state.fmts[l])state.fmts[l]="ORG";
+    renderLangs();render();
+  }));
+  $("fmtRows").innerHTML=state.langs.map(l=>'<div class="fmtrow"><span class="fl">'+l+"</span>"+FMTS.map(f=>'<button type="button" class="fmtbtn'+((state.fmts[l]||"ORG")===f?" on":"")+'" data-lang="'+l+'" data-fmt="'+f+'">'+f+"</button>").join("")+"</div>").join("");
+  $("fmtRows").querySelectorAll(".fmtbtn").forEach(b=>b.addEventListener("click",()=>{state.fmts[b.dataset.lang]=b.dataset.fmt;renderLangs();render();}));
+}
+$("langBtn").addEventListener("click",()=>$("langPanel").classList.toggle("open"));
+renderLangs();
+
+/* actor suggestions */
+const actorSug=$("actorSug"),fActor=$("fActor");
+fActor.addEventListener("input",()=>{
+  const q=fActor.value.trim().toLowerCase();
+  const list=ACTORS.filter(a=>a.toLowerCase().includes(q)).slice(0,6);
+  if(!list.length){actorSug.classList.remove("open");render();return;}
+  actorSug.innerHTML=list.map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="thumbph" style="background:'+hueFor(a)+'">'+esc(initials(a))+'</span><span><span class="t">'+esc(a)+"</span>"+(photos[a]?'<span class="saved" style="display:block">✓ Photo saved</span>':"")+"</span></button>").join("");
+  actorSug.classList.add("open");
+  actorSug.querySelectorAll("button").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();fActor.value=b.dataset.a;actorSug.classList.remove("open");render();}));
+  render();
+});
+fActor.addEventListener("blur",()=>setTimeout(()=>actorSug.classList.remove("open"),160));
+
+/* alt posters */
+const ALT_SOURCES=[{src:"IMDb",dims:"2000×3000"},{src:"TMDB",dims:"2000×3000"},{src:"Fanart.tv",dims:"1000×1500"},{src:"IMP Awards",dims:"800×1200"}];
+function renderAlts(){
+  $("altGrid").innerHTML=ALT_SOURCES.map((a,i)=>{
+    const real=state.poster&&i===0;
+    const previewImg=state.poster?'<img src="'+esc(state.poster)+'" alt="">':"";
+    const bg=!state.poster?"background:linear-gradient(160deg,"+hueFor(baseName()+a.src)+",#171c24)":"";
+    const soon=(!state.poster&&i>0)?'<span class="soon">Soon</span>':"";
+    return '<button type="button" class="alt'+(state.altSel===i?" sel":"")+'" data-i="'+i+'"><span class="strip" style="'+bg+'">'+previewImg+'<span class="src">'+a.src+" · "+a.dims+"</span>"+soon+"</span></button>";
+  }).join("");
+  $("altGrid").querySelectorAll(".alt").forEach(b=>b.addEventListener("click",()=>{
+    state.altSel=+b.dataset.i;
+    if(state.poster){state.posterBadge=false;render();toast("Poster changed — light the blue badge on the card to confirm it.");}
+    renderAlts();
+  }));
+}
+
+/* publish / copy / reset */
+$("publishBtn").addEventListener("click",()=>{if($("publishBtn").disabled)return;$("pubText").textContent="“"+buildFinal()+"” is verified and ready. Saving to the library comes next — no video link field exists on this page yet.";$("pubModal").classList.add("open");});
+$("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
+$("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
+$("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
+$("resetBtn").addEventListener("click",()=>{state.langs=["Hindi","Telugu"];state.fmts={Hindi:"ORG",Telugu:"ORG"};renderLangs();applyMovie(MOVIES["Magadheera"],"");toast("Started over with Magadheera.");});
+
+/* crop modal */
+const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
+function layoutCrop(){const z=parseFloat($("cropZoom").value);const s=190*z;cropImg.style.width=s+"px";cropImg.style.height=s+"px";cropImg.style.left=(95-s/2+cropPos.x)+"px";cropImg.style.top=(95-s/2+cropPos.y)+"px";}
+$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim()||"Ram Charan";$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";if(photos[a]){cropImg.src=photos[a];cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
+$("cropUrl").addEventListener("input",()=>{const u=$("cropUrl").value.trim();if(u){cropImg.src=u;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}});
+$("cropZoom").addEventListener("input",layoutCrop);
+const cropPrev=$("cropPrev");
+cropPrev.addEventListener("pointerdown",e=>{dragging=true;dragStart={x:e.clientX-cropPos.x,y:e.clientY-cropPos.y};cropPrev.setPointerCapture(e.pointerId);});
+cropPrev.addEventListener("pointermove",e=>{if(!dragging)return;cropPos.x=Math.max(-90,Math.min(90,e.clientX-dragStart.x));cropPos.y=Math.max(-90,Math.min(90,e.clientY-dragStart.y));layoutCrop();});
+cropPrev.addEventListener("pointerup",()=>{dragging=false;});
+$("cropCancel").addEventListener("click",()=>$("cropModal").classList.remove("open"));
+$("cropSave").addEventListener("click",()=>{const a=fActor.value.trim();const u=$("cropUrl").value.trim();if(!a||!u){toast("Add a photo link first.");return;}photos[a]=u;try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Photo saved for "+a+" — it will appear on every card with this name.");});
+
+/* init: live poster for default title */
+renderAlts();render();
+(async()=>{try{const r=await fetch("/api/poster-search?q=Magadheera",{credentials:"same-origin"});if(!r.ok)return;const d=await r.json();const list=d.results||d.posters||d;if(Array.isArray(list)&&list.length){const p=list[0].poster||list[0].image||list[0].url;if(p){state.poster=p;renderAlts();render();}}}catch(e){}})();
+})();
+</script>
 </body>
 </html>
