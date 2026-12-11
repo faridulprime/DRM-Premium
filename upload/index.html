@@ -388,7 +388,7 @@ body.up-profile-open .stage{padding-right:340px}
   <section class="final" id="panelFinal">
     <div class="flabel">Final title · updates live</div>
     <input id="finalTitle" class="final-input" type="text" value="" placeholder="Pick a title to begin" spellcheck="false" autocomplete="off">
-    <p class="finalhint">Edit the final title here — it changes nothing else. Revive Title brings back the auto title.</p>
+    <p class="finalhint">Edit the final title here — it changes nothing else. Revive Title clears this field and writes the auto title fresh.</p>
     <div class="checks" id="checks"></div>
     <div class="btnrow">
       <button type="button" class="btn-pub" id="publishBtn" disabled>Upload Now</button>
@@ -916,7 +916,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
-$("reviveBtn").addEventListener("click",()=>{if(state.finalOverride==null){toast("Final title is already auto.");return;}state.finalOverride=null;render();toast("Title revived — back to auto.");});
+$("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});
 $("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
 
 /* crop modal */
