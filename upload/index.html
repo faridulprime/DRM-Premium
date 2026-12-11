@@ -168,6 +168,12 @@ select.inp{appearance:none}
 .up-profile{right:0;width:308px;border-left:1px solid var(--bd);transform:translateX(102%)}
 .up-menu.is-open,.up-profile.is-open{transform:translateX(0);visibility:visible}
 .up-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.stage{transition:padding .35s cubic-bezier(.16,1,.3,1)}
+body.up-menu-open .stage{padding-left:280px}
+body.up-profile-open .stage{padding-right:340px}
+.up-close{position:absolute;top:12px;right:12px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:50%;background:transparent;color:var(--mut);font-size:18px;line-height:1}
+.up-close:hover{color:var(--ink);background:var(--panel2)}
+.up-menu,.up-profile{padding-top:56px}
 .up-backdrop.is-open{opacity:1;pointer-events:auto}
 .up-toggle{position:fixed;top:14px;z-index:25;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:10px;background:#171c24;color:var(--ink);font-size:17px;font-weight:800}
 .up-toggle:hover{background:var(--panel2)}
@@ -227,6 +233,7 @@ select.inp{appearance:none}
 <button class="up-toggle" id="upMenuBtn" type="button" aria-label="Open menu">&#9776;</button>
 <button class="up-toggle" id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
 <aside class="up-menu" aria-label="Main menu">
+<button class="up-close" id="upMenuClose" type="button" aria-label="Close menu">&times;</button>
 <div class="brand">DRM&ndash; <b>Premium. &lt;/&gt;</b></div>
 <a class="up-side-link active" href="/"><span class="ic">&#8962;</span>Home</a>
 <a class="up-side-link" href="/#movies"><span class="ic">&#9638;</span>Movies</a>
@@ -245,6 +252,7 @@ select.inp{appearance:none}
 </div>
 </aside>
 <aside class="up-profile" aria-label="Your account">
+<button class="up-close" id="upProfileClose" type="button" aria-label="Close profile menu">&times;</button>
 <div class="kick">YOUR ACCOUNT</div>
 <div class="who"><div class="av" id="upAvatar"><span id="upAvatarInitial">U</span></div><div><strong id="upFullName">Your profile</strong><span id="upUsername">@username</span></div></div>
 <span class="up-role" id="upRole" hidden></span>
@@ -420,9 +428,11 @@ let myRole="";
 fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else{myRole=me.user.role;fillUpProfile(me.user);}}).catch(()=>location.replace("/"));
 function fillUpProfile(user){var labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};var rb=document.getElementById("upRole");if(rb&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="up-role "+user.role;}
  fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();document.getElementById("upToggleInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}var tb=document.getElementById("upProfileBtn");tb.innerHTML="";var tim=im.cloneNode();tb.appendChild(tim);document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
-function upToggleDrawer(which,open){var m=document.getElementById("upMenuBtn"),p=document.getElementById("upProfileBtn"),menu=document.querySelector(".up-menu"),prof=document.querySelector(".up-profile"),bd=document.getElementById("upBackdrop");var target=which==="menu"?menu:prof,other=which==="menu"?prof:menu;other.classList.remove("is-open");var willOpen=open!==undefined?open:!target.classList.contains("is-open");target.classList.toggle("is-open",willOpen);bd.hidden=!(willOpen||other.classList.contains("is-open"));bd.classList.toggle("is-open",willOpen||other.classList.contains("is-open"));}
+function upToggleDrawer(which,open){var menu=document.querySelector(".up-menu"),prof=document.querySelector(".up-profile"),bd=document.getElementById("upBackdrop");var target=which==="menu"?menu:prof,other=which==="menu"?prof:menu;other.classList.remove("is-open");var willOpen=open!==undefined?open:!target.classList.contains("is-open");target.classList.toggle("is-open",willOpen);document.body.classList.toggle("up-menu-open",menu.classList.contains("is-open"));document.body.classList.toggle("up-profile-open",prof.classList.contains("is-open"));var anyOpen=menu.classList.contains("is-open")||prof.classList.contains("is-open");bd.hidden=!anyOpen;bd.classList.toggle("is-open",anyOpen);}
 document.getElementById("upMenuBtn").addEventListener("click",function(){upToggleDrawer("menu");});
 document.getElementById("upProfileBtn").addEventListener("click",function(){upToggleDrawer("profile");});
+document.getElementById("upMenuClose").addEventListener("click",function(){upToggleDrawer("menu",false);});
+document.getElementById("upProfileClose").addEventListener("click",function(){upToggleDrawer("profile",false);});
 document.getElementById("upBackdrop").addEventListener("click",function(){upToggleDrawer("menu",false);upToggleDrawer("profile",false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){upToggleDrawer("menu",false);upToggleDrawer("profile",false);}});
 document.getElementById("upLogout").addEventListener("click",function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).then(function(){location.replace("/");}).catch(function(){location.replace("/");});});
