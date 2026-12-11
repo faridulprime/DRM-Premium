@@ -288,3 +288,13 @@ body.live-users-page.sidebar-open{padding-left:240px!important}
 .live-drawer-avatar img{position:absolute;inset:var(--dups-offset-0, 0);z-index:var(--dups-layer-live-avatar, 1);width:100%;height:100%;object-fit:cover;border-radius:50%;background:var(--ducs-live-avatar-bg, #292929)}
 
 
+
+/* In-page confirm (2026-12-12): replaces native confirm()/prompt(). */
+.live-confirm-text{font-size:13px;line-height:1.6;color:var(--ducs-live-dialog-text);margin:4px 0 16px}
+.live-confirm-reason{display:block;font-size:11px;color:var(--ducs-live-dialog-detail-label);margin-bottom:16px}
+.live-confirm-reason input{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--ducs-live-field-border,#303030);border-radius:8px;background:#101010;color:#eee;font-size:13px}
+.live-confirm-btns{display:flex;justify-content:flex-end;gap:10px}
+.live-confirm-cancel,.live-confirm-ok{border-radius:8px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer}
+.live-confirm-cancel{border:1px solid var(--ducs-live-field-border,#3b3b3b);background:#222;color:#ddd}
+.live-confirm-ok{border:0;background:#ffb020;color:#241a02}
+.live-confirm-ok.danger{background:#e5484d;color:#fff}
