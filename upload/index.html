@@ -287,8 +287,8 @@ body.up-profile-open .stage{padding-right:340px}
     <button type="button" data-goto="fActor"><span class="num">4</span>Lead cast</button>
     <button type="button" data-goto="publishBtn"><span class="num">5</span>Upload Now</button>
   </nav>
-  <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">60%</b></div>
-  <div class="rail-bar"><i id="progFill" style="width:60%"></i></div>
+  <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">0%</b></div>
+  <div class="rail-bar"><i id="progFill" style="width:0%"></i></div>
   <div class="rail-tip"><b>Fast tip:</b> press Ctrl+K anywhere to jump straight to the title search.</div>
 </aside>
 
@@ -301,16 +301,9 @@ body.up-profile-open .stage{padding-right:340px}
   <section class="panel panel-title" id="panelTitle">
     <h3><span class="step">1</span>Title</h3>
     <p class="sub">Suggestions come with posters, so you always pick the right one.</p>
-    <div class="tryrow"><span class="try-label">Try</span>
-      <button type="button" class="chip" data-try="Magadheera">Magadheera</button>
-      <button type="button" class="chip" data-try="RRR">RRR</button>
-      <button type="button" class="chip" data-try="Dune">Dune</button>
-      <button type="button" class="chip" data-try="Toofan">Toofan</button>
-      <button type="button" class="chip" data-try="Parasite">Parasite</button>
-    </div>
     <div class="titlerow" id="titleRow">
       <button type="button" class="badgebtn" id="titleBadge" title="Confirm the title" aria-label="Confirm the title"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
-      <input id="titleInput" type="text" value="Magadheera (2009)" placeholder="Type a title — Magadheera, RRR, Dune…" autocomplete="off">
+      <input id="titleInput" type="text" value="" placeholder="Type a title…" autocomplete="off">
       <div class="sug" id="titleSug" role="listbox"></div>
     </div>
     <p class="badgenote" id="titleNote">Got the right title? Turn on the blue badge beside it.</p>
@@ -330,12 +323,12 @@ body.up-profile-open .stage{padding-right:340px}
 
   <section class="panel panel-details" id="panelDetails">
     <h3><span class="step">3</span>Details</h3>
-    <p class="sub">Date, quality, country and genre — already filled for you.</p>
+    <p class="sub">Date, quality, country and genre — fill them in, or pick a title to auto-fill.</p>
     <div class="two">
       <div class="fld">
         <label>Release date <span class="tag">Auto</span></label>
-        <input class="inp" id="fDate" type="date" value="2009-07-31">
-        <div class="orignote" id="origNote"><span id="origText">Original release: 31 July 2009</span><button type="button" id="restoreDate">Restore original</button></div>
+        <input class="inp" id="fDate" type="date" value="">
+        <div class="orignote" id="origNote"><span id="origText"></span><button type="button" id="restoreDate">Restore original</button></div>
       </div>
       <div class="fld">
         <label>Quality <span class="tag">Best available</span></label>
@@ -348,12 +341,12 @@ body.up-profile-open .stage{padding-right:340px}
       <div class="fld">
         <label>Country <span class="tag">Flag added</span></label>
         <span class="flag" id="flagIcon">🇮🇳</span>
-        <input class="inp" id="fCountry" type="text" value="India" autocomplete="off">
+        <input class="inp" id="fCountry" type="text" value="" placeholder="Country" autocomplete="off">
         <div class="hint" id="countryHint"></div>
       </div>
       <div class="fld">
         <label>Genre <span class="tag">Auto</span></label>
-        <input class="inp" id="fGenre" type="text" value="Action, Fantasy, Romance">
+        <input class="inp" id="fGenre" type="text" value="" placeholder="Genre">
       </div>
     </div>
   </section>
@@ -372,14 +365,14 @@ body.up-profile-open .stage{padding-right:340px}
     </div>
     <div class="actorwrap fld">
       <label>Lead actor / actress <span class="tag">Auto + suggestions</span></label>
-      <input class="inp" id="fActor" type="text" value="Ram Charan" autocomplete="off">
+      <input class="inp" id="fActor" type="text" value="" placeholder="Lead actor / actress" autocomplete="off">
       <div class="sug" id="actorSug" role="listbox"></div>
     </div>
   </section>
 
   <section class="final" id="panelFinal">
     <div class="flabel">Final title · updates live</div>
-    <div id="finalTitle">Magadheera (2009) Dual Audio - Hindi ORG - WEB-DL</div>
+    <div id="finalTitle">Pick a title to begin</div>
     <div class="checks" id="checks"></div>
     <div class="btnrow">
       <button type="button" class="btn-pub" id="publishBtn" disabled>Upload Now</button>
@@ -395,18 +388,18 @@ body.up-profile-open .stage{padding-right:340px}
     <div class="ph" id="posterPh">M</div>
     <div class="shade"></div>
     <span class="pchip q" id="posterQuality">WEB-DL</span>
-    <span class="pchip rt" id="posterRating">★ 7.7</span>
-    <div class="ptitle" id="posterTitle">Magadheera</div>
-    <div class="pyear" id="posterYear">2009</div>
+    <span class="pchip rt" id="posterRating">★ —</span>
+    <div class="ptitle" id="posterTitle">—</div>
+    <div class="pyear" id="posterYear"></div>
     <div class="pmovie">Movie</div>
     <button type="button" class="posterbadge" id="posterBadge" title="Confirm the poster" aria-label="Poster verified badge"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
   </div>
-  <div class="cardtitle" id="cardTitle">Magadheera (2009) Dual Audio - Hindi ORG - WEB-DL</div>
+  <div class="cardtitle" id="cardTitle">Your final title will appear here</div>
   <div class="actorrow">
     <button type="button" class="avatar" id="avatarBtn" aria-label="Set character photo"><span id="avatarInit">RC</span><span class="pen">✎</span></button>
-    <div><div class="actorname" id="actorName">Ram Charan</div><div class="actorsub">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
+    <div><div class="actorname" id="actorName">—</div><div class="actorsub">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
   </div>
-  <div class="cardmeta" id="cardMeta">🇮🇳 India · Action, Fantasy, Romance<br>31 July 2009 · 2h 46m · IMDb ★ 7.7</div>
+  <div class="cardmeta" id="cardMeta">Add a title to see the card preview.</div>
   <div class="alts">
     <h4>More posters · Poster Finder</h4>
     <div class="altgrid" id="altGrid"></div>
@@ -456,7 +449,8 @@ const LANGS=["Hindi","Telugu","Tamil","Malayalam","Kannada","Bengali","English",
 const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
-const state={movie:MOVIES["Magadheera"],titleBadge:false,posterBadge:false,langs:["Hindi","Telugu"],fmts:{Hindi:"ORG",Telugu:"ORG"},poster:"",origDate:"2009-07-31",origDateLong:"31 July 2009",altSel:0};
+const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:""};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
@@ -469,6 +463,7 @@ function baseName(){const v=$("titleInput").value.trim();return v.replace(/\s*\(
 function yearOf(){const m=$("titleInput").value.match(/\((\d{4})\)/);return m?m[1]:state.movie.year;}
 function buildFinal(){
   const name=baseName(),year=yearOf(),langs=state.langs,q=$("fQuality").value;
+  if(!name)return "";
   let t=name+" ("+year+")";
   if(langs.length===2)t+=" Dual Audio";else if(langs.length>=3)t+=" Multi Audio";
   if(langs.length){const primary=langs.includes("Hindi")?"Hindi":langs[0];t+=" - "+primary+" "+(state.fmts[primary]||"ORG");}
@@ -476,15 +471,16 @@ function buildFinal(){
 }
 function render(){
   const fin=buildFinal();
-  $("finalTitle").textContent=fin;$("cardTitle").textContent=fin;
-  $("posterTitle").textContent=baseName().toUpperCase();
-  $("posterYear").textContent=yearOf();
+  $("finalTitle").textContent=fin||"Pick a title to begin";$("cardTitle").textContent=fin||"Your final title will appear here";
+  $("posterTitle").textContent=baseName()?baseName().toUpperCase():"—";
+  $("posterYear").textContent=yearOf()||"";
   $("posterQuality").textContent=$("fQuality").value;
-  $("posterRating").textContent="★ "+state.movie.rating;
+  $("posterRating").textContent=state.movie.rating?"★ "+state.movie.rating:"★ —";
   const actor=$("fActor").value.trim()||"—";
   $("actorName").textContent=actor;
   const flag=$("flagIcon").textContent,country=$("fCountry").value.trim();
-  $("cardMeta").innerHTML=esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(fmtDateLong($("fDate").value)+" · "+state.movie.dur+" · IMDb ★ "+state.movie.rating);
+  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML=esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"));}
+  else{$("cardMeta").textContent="Add a title to see the card preview.";}
   $("langLabel").textContent=state.langs.length?state.langs.join(", "):"Pick languages";
   /* badges */
   $("titleBadge").classList.toggle("on",state.titleBadge);
@@ -495,9 +491,10 @@ function render(){
   const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
   $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">✓ Ready to upload</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
   $("publishBtn").disabled=!(state.titleBadge&&state.posterBadge&&hasVideoLink());
-  /* progress: movie 25 + title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 */
-  let p=25;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
+  /* progress: title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 + video link 25 = 100. No free points — 100% needs a video link. */
+  let p=0;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
   if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
+  if(hasVideoLink())p+=25;
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
   /* avatar */
   const av=$("avatarBtn"),ph=photos[actor];
@@ -664,6 +661,7 @@ LINK_FIELDS.forEach(([,id])=>$(id).addEventListener("input",render));
 /* publish / copy / reset */
 $("publishBtn").addEventListener("click",async()=>{
   if($("publishBtn").disabled)return;
+  if(!buildFinal()){toast("Pick a title first.");return;}
   const btn=$("publishBtn");btn.disabled=true;btn.textContent="Uploading…";
   try{
     const genre=$("fGenre").value.trim();
@@ -698,12 +696,12 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.langs=["Hindi","Telugu"];state.fmts={Hindi:"ORG",Telugu:"ORG"};renderLangs();applyMovie(MOVIES["Magadheera"],"");toast("Started over with Magadheera.");});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();renderAlts();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
 function layoutCrop(){const z=parseFloat($("cropZoom").value);const s=190*z;cropImg.style.width=s+"px";cropImg.style.height=s+"px";cropImg.style.left=(95-s/2+cropPos.x)+"px";cropImg.style.top=(95-s/2+cropPos.y)+"px";}
-$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim()||"Ram Charan";$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";if(photos[a]){cropImg.src=photos[a];cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
+$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim();if(!a){toast("Type an actor name first.");return;}$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";if(photos[a]){cropImg.src=photos[a];cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
 $("cropUrl").addEventListener("input",()=>{const u=$("cropUrl").value.trim();if(u){cropImg.src=u;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}});
 $("cropZoom").addEventListener("input",layoutCrop);
 const cropPrev=$("cropPrev");
@@ -713,9 +711,8 @@ cropPrev.addEventListener("pointerup",()=>{dragging=false;});
 $("cropCancel").addEventListener("click",()=>$("cropModal").classList.remove("open"));
 $("cropSave").addEventListener("click",()=>{const a=fActor.value.trim();const u=$("cropUrl").value.trim();if(!a||!u){toast("Add a photo link first.");return;}photos[a]=u;try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Photo saved for "+a+" — it will appear on every card with this name.");});
 
-/* init: live poster for default title */
+/* init: blank form — nothing prefilled */
 renderAlts();render();
-(async()=>{try{const r=await fetch("/api/poster-search?q=Magadheera",{credentials:"same-origin"});if(!r.ok)return;const d=await r.json();const list=d.results||d.posters||d;if(Array.isArray(list)&&list.length){const p=list[0].poster||list[0].image||list[0].url;if(p){state.poster=p;renderAlts();render();}}}catch(e){}})();
 })();
 </script>
 </body>
