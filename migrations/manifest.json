@@ -221,6 +221,18 @@
         "ALTER TABLE ... ADD COLUMN is not re-runnable once applied.",
         "Apply to the production D1 database before deploying API code that writes actor_name/actor_photo."
       ]
+    },
+    {
+      "order": 21,
+      "file": "0019_messages.sql",
+      "purpose": "Create the messages table (sender, recipient, body, read_at) for direct messages: Live Users Send Message, profile-menu Inbox, and the /messages page.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "All statements are idempotent (IF NOT EXISTS).",
+        "Apply to the production D1 database before deploying API code that writes messages."
+      ]
     }
   ]
 }

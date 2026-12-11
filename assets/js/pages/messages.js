@@ -1,0 +1,67 @@
+/* Messages inbox (2026-12-12): conversations list + thread + reply. Polls every 10s. */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,opts={}){const r=await fetch("/api/"+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d}
+function notice(m){const n=$("#msgNotice");n.textContent=m;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
+function timeAgo(ts){const s=Math.max(0,Math.floor(Date.now()/1000)-Number(ts||0));if(s<60)return "just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return new Date(Number(ts)*1000).toLocaleDateString()}
+let me=null,currentPeer=null,pollTimer=null,lastThreadKey="";
+async function init(){
+ try{
+  const st=await api("auth/me");
+  if(!st.authenticated){location.replace("/");return;}
+  me=st.user;
+  await loadConversations();
+  const withId=new URLSearchParams(location.search).get("with");
+  if(withId)await openThread(withId);
+  pollTimer=setInterval(refresh,10000);
+ }catch(e){$("#msgConvList").innerHTML='<div class="msg-state error">'+esc(e.message)+'</div>';}
+}
+async function loadConversations(){
+ const d=await api("messages/conversations");
+ const list=d.conversations||[];
+ $("#msgConvCount").textContent=list.length?list.length+" conversation"+(list.length>1?"s":""):"";
+ if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Find someone online on <a href="/live-users">Live Users</a> and tap Send Message.</div>';return;}
+ $("#msgConvList").innerHTML=list.map(c=>{
+  const name=esc(c.peer_name),initial=esc(name.charAt(0).toUpperCase()),avatar=c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"";
+  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+esc(c.last_body)+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
+ }).join("");
+}
+async function openThread(peerId){
+ currentPeer=peerId;lastThreadKey="";
+ const d=await api("messages/thread?with="+encodeURIComponent(peerId));
+ $("#msgThreadHead").innerHTML='<span class="msg-avatar">'+esc(d.peer.name.charAt(0).toUpperCase())+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
+ $("#msgComposer").hidden=false;
+ renderThread(d.messages||[]);
+ loadConversations();
+ $("#msgInput").focus();
+}
+function renderThread(msgs){
+ const key=msgs.map(m=>m.id).join("|");
+ if(key===lastThreadKey)return;
+ lastThreadKey=key;
+ const body=$("#msgThreadBody");
+ if(!msgs.length){body.innerHTML='<div class="msg-state">No messages yet — say hello.</div>';return;}
+ body.innerHTML=msgs.map(m=>'<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'"><div class="msg-bubble">'+esc(m.body)+'</div><span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>').join("");
+ body.scrollTop=body.scrollHeight;
+}
+async function sendCurrent(){
+ const box=$("#msgInput"),body=box.value.trim();
+ if(!currentPeer||!body)return;
+ $("#msgSend").disabled=true;
+ try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body})});box.value="";await refresh();}
+ catch(e){notice(e.message);}
+ $("#msgSend").disabled=false;box.focus();
+}
+async function refresh(){
+ try{
+  if(currentPeer){
+   const d=await api("messages/thread?with="+encodeURIComponent(currentPeer));
+   renderThread(d.messages||[]);
+  }
+  await loadConversations();
+ }catch{}
+}
+$("#msgConvList").addEventListener("click",e=>{const b=e.target.closest("[data-peer]");if(b)openThread(b.dataset.peer);});
+$("#msgSend").addEventListener("click",sendCurrent);
+$("#msgInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendCurrent();}});
+init();

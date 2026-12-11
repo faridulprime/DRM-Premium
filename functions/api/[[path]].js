@@ -598,6 +598,54 @@ async function handle(req,env){
   }
   return fail("Profile route not found.",404);
  }
+ /* Messages (0019, 2026-12-12): direct messages between site users.
+   Any signed-in user can send; Live Users "Send Message", Inbox, /messages. */
+ if(p[0]==="messages"&&m==="POST"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in to send messages.",401);
+  const d=await readBody(req),to=String(d?.recipient_id||"").trim(),body=String(d?.body||"").trim();
+  if(!to)return fail("Choose who to message.",400);
+  if(to===user.id)return fail("You cannot message yourself.",400);
+  if(!body||body.length>2000)return fail("Write a message (up to 2000 characters).",400);
+  const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(to).first();
+  if(!peer)return fail("That user was not found.",404);
+  const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
+  await env.DB.prepare("INSERT INTO messages(id,sender_id,recipient_id,body,created_at,read_at) VALUES(?,?,?,?,?,NULL)").bind(id,user.id,to,body,now).run();
+  return json({ok:true,id,created_at:now},201);
+ }
+ if(p[0]==="messages"&&p[1]==="conversations"&&m==="GET"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const rows=(await env.DB.prepare("SELECT id,sender_id,recipient_id,body,created_at,read_at FROM messages WHERE sender_id=? OR recipient_id=? ORDER BY created_at DESC LIMIT 200").bind(user.id,user.id).all()).results||[];
+  const peerIds=[...new Set(rows.map(r=>r.sender_id===user.id?r.recipient_id:r.sender_id))];
+  const peers={};
+  if(peerIds.length){
+   const pr=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+peerIds.map(()=>"?").join(",")+")").bind(...peerIds).all()).results||[];
+   for(const x of pr)peers[x.id]=x;
+  }
+  const convs=[];
+  for(const r of rows){
+   const pid=r.sender_id===user.id?r.recipient_id:r.sender_id;
+   let c=convs.find(x=>x.peer_id===pid);
+   if(!c){const px=peers[pid]||{};c={peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,unread:0};convs.push(c);}
+   if(r.recipient_id===user.id&&!r.read_at)c.unread++;
+  }
+  return json({conversations:convs});
+ }
+ if(p[0]==="messages"&&p[1]==="thread"&&m==="GET"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const peerId=(u.searchParams.get("with")||"").trim();
+  if(!peerId)return fail("Choose a conversation.",400);
+  const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(peerId).first();
+  if(!peer)return fail("That user was not found.",404);
+  const now=Math.floor(Date.now()/1000);
+  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();
+  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id).all()).results||[];
+  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>({id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:r.read_at?Number(r.read_at):null}))});
+ }
+ if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first();
+  return json({unread:Number(n?.n||0)});
+ }
  /* Moderation (0017): pending-approval workflow. Admin uploads land as
    'pending' (published=0); owner or moderator approves (published=1) or
    rejects. Plain admins cannot approve, not even their own cards. */
@@ -886,10 +934,11 @@ async function handle(req,env){
   return new Response(bytes,{headers:{"content-type":object.metadata?.contentType||"image/webp","cache-control":"private, max-age=300","x-content-type-options":"nosniff"}});
  }
  if(p[0]==="admin"&&p[1]==="active-users"&&m==="GET"){
-  if(user.role!=="owner")return fail("শুধু Owner সক্রিয় ব্যবহারকারীদের তালিকা দেখতে পারবেন।",403);
+  if(!["owner","admin","moderator"].includes(user.role))return fail("শুধু Owner ও Admin সক্রিয় ব্যবহারকারীদের তালিকা দেখতে পারবেন।",403);
   const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM visitor_presence WHERE last_seen<?").bind(now-120).run();
   const rows=await env.DB.prepare("SELECT u.id,u.username,u.email,u.role,up.full_name,up.avatar_key,up.updated_at AS profile_updated_at,p.guest_label,p.last_seen FROM visitor_presence p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN user_profiles up ON up.user_id=u.id WHERE p.last_seen>=? ORDER BY CASE WHEN u.role IN ('owner','admin') THEN 0 WHEN u.id IS NOT NULL THEN 1 ELSE 2 END,p.last_seen DESC").bind(now-90).all();
   const result={admins:[],members:[],guests:[]};for(const row of rows.results||[]){const displayName=String(row.full_name||"").trim()||row.username||row.email,avatar_url=row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.profile_updated_at||0):null;if(row.role==="owner"||row.role==="admin"||row.role==="moderator")result.admins.push({id:row.id,name:displayName,email:row.email,role:row.role,avatar_url,last_seen:Number(row.last_seen)});else if(row.id)result.members.push({id:row.id,name:displayName,email:row.email,role:"user",avatar_url,last_seen:Number(row.last_seen)});else result.guests.push({name:row.guest_label||"Guest",role:"guest",last_seen:Number(row.last_seen)});}
+  if(user.role!=="owner")for(const k of ["admins","members","guests"])for(const x of result[k])delete x.email;
   return json({updated_at:now,active_window_seconds:90,total:result.admins.length+result.members.length+result.guests.length,...result});
  }
  if(p[0]==="admin"&&p[1]==="presence"&&m==="POST"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO admin_presence(user_id,last_seen) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_seen=excluded.last_seen").bind(user.id,now).run();await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-120).run();return json({ok:true})}

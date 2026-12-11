@@ -221,6 +221,7 @@ body.up-profile-open .stage{padding-right:340px}
 .up-role.admin{border-color:rgba(167,216,183,.5);color:#a7d8b7;background:rgba(54,82,65,.35)}
 .up-view{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);font-weight:700;font-size:14px}
 .up-view:hover{color:var(--acc)}
+#upInbox{border-top:0}.up-inbox-label{display:inline-flex;align-items:center;gap:8px}.up-inbox-badge{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1}.up-inbox-badge[hidden]{display:none}
 .up-det{margin-top:16px}
 .up-det span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-bottom:4px}
 .up-det p{font-size:13.5px;margin-bottom:14px;overflow-wrap:anywhere}
@@ -288,6 +289,7 @@ body.up-profile-open .stage{padding-right:340px}
 <div class="who"><div class="av" id="upAvatar"><span id="upAvatarInitial">U</span></div><div><strong id="upFullName">Your profile</strong><span id="upUsername">@username</span></div></div>
 <span class="up-role" id="upRole" hidden></span>
 <a class="up-view" id="upViewProfile" href="/profile.html">View Profile <span aria-hidden="true">&rarr;</span></a>
+<a class="up-view" id="upInbox" href="/messages"><span class="up-inbox-label">&#9993; Inbox</span><span id="upInboxBadge" class="up-inbox-badge" hidden></span></a>
 <div class="up-det">
 <span>ABOUT</span><p id="upBio">Not added yet</p>
 <span>DATE OF BIRTH</span><p id="upDob">Not added</p>
@@ -458,7 +460,8 @@ function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearT
 
 /* auth gating */
 let myRole="";
-fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else{myRole=me.user.role;fillUpProfile(me.user);}}).catch(()=>location.replace("/"));
+fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else{myRole=me.user.role;fillUpProfile(me.user);refreshUpInbox();setInterval(refreshUpInbox,30000);}}).catch(()=>location.replace("/"));
+function refreshUpInbox(){fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json()).then(d=>{var b=document.getElementById("upInboxBadge");if(!b)return;var n=Number(d.unread||0);b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}).catch(()=>{});}
 function fillUpProfile(user){var labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};var rb=document.getElementById("upRole");if(rb&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="up-role "+user.role;}
  fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();document.getElementById("upToggleInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}var tb=document.getElementById("upProfileBtn");tb.innerHTML="";var tim=im.cloneNode();tb.appendChild(tim);document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
 function upToggleDrawer(which,open){var menu=document.querySelector(".up-menu"),prof=document.querySelector(".up-profile"),bd=document.getElementById("upBackdrop");var target=which==="menu"?menu:prof,other=which==="menu"?prof:menu;other.classList.remove("is-open");var willOpen=open!==undefined?open:!target.classList.contains("is-open");target.classList.toggle("is-open",willOpen);document.getElementById("upMenuBtn").innerHTML=menu.classList.contains("is-open")?"&times;":"&#9776;";document.body.classList.toggle("up-menu-open",menu.classList.contains("is-open"));document.body.classList.toggle("up-profile-open",prof.classList.contains("is-open"));var anyOpen=menu.classList.contains("is-open")||prof.classList.contains("is-open");bd.hidden=!anyOpen;bd.classList.toggle("is-open",anyOpen);}
