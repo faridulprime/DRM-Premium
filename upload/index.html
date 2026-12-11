@@ -658,30 +658,30 @@ fActor.addEventListener("input",()=>{
 });
 fActor.addEventListener("blur",()=>setTimeout(()=>actorSug.classList.remove("open"),160));
 
-/* alt posters */
-let altPosters=[],altSeq=0;
+/* alt posters: the rail order is fixed per title; only the amber selector moves */
+let railUrls=[],altSeq=0;
 function renderAltRail(){
-  const rail=$("altRail");const items=[];
-  if(state.poster)items.push({url:state.poster,cur:true});
-  items.push(...altPosters);
-  if(!items.length){rail.innerHTML='<p class="alt-empty">No other posters found yet.</p>';return;}
-  rail.innerHTML=items.map((p,i)=>'<button type="button" class="altthumb'+(p.cur?" sel":"")+'" data-i="'+i+'" title="'+(p.cur?"Current poster":"Use this poster")+'"><img src="'+esc(p.url)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></button>').join("");
+  const rail=$("altRail");
+  if(!railUrls.length){rail.innerHTML='<p class="alt-empty">No other posters found yet.</p>';return;}
+  rail.innerHTML=railUrls.map((u,i)=>'<button type="button" class="altthumb'+(u===state.poster?" sel":"")+'" data-i="'+i+'" title="'+(u===state.poster?"Current poster":"Use this poster")+'"><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></button>').join("");
   rail.querySelectorAll(".altthumb").forEach(b=>b.addEventListener("click",()=>{
-    const p=items[+b.dataset.i];if(!p)return;
-    state.poster=p.url;state.posterBadge=false;state.altSel=+b.dataset.i;
+    const u=railUrls[+b.dataset.i];if(!u)return;
+    state.poster=u;state.posterBadge=false;state.altSel=+b.dataset.i;
     renderAltRail();render();toast("Poster changed — light the blue badge on the card to confirm it.");
   }));
 }
 async function fetchAlts(){
   const rail=$("altRail"),name=baseName(),year=yearOf();
-  if(!name){altPosters=[];renderAltRail();return;}
+  if(!name){railUrls=[];renderAltRail();return;}
   rail.innerHTML='<p class="alt-empty">Finding posters…</p>';
   const seq=++altSeq;
   try{
     const r=await fetch("/api/alt-posters?q="+encodeURIComponent(name+(year?" ("+year+")":"")),{credentials:"same-origin"});
     const d=await r.json();if(seq!==altSeq)return;
     if(d.needsKey){rail.innerHTML='<p class="alt-empty">More posters need a TMDB key. Add it once in the site settings and this rail fills for every title.</p>';return;}
-    altPosters=(d.posters||[]).filter(p=>p.url&&p.url!==state.poster);
+    railUrls=[];
+    if(state.poster)railUrls.push(state.poster);
+    (d.posters||[]).forEach(p=>{if(p.url&&!railUrls.includes(p.url))railUrls.push(p.url);});
     renderAltRail();
   }catch(e){if(seq!==altSeq)return;rail.innerHTML='<p class="alt-empty">Could not load other posters.</p>';}
 }
@@ -730,7 +730,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("copyBtn").addEventListener("click",async()=>{const t=buildFinal();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
-$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();altPosters=[];renderAltRail();render();toast("Started over — blank form.");});
+$("resetBtn").addEventListener("click",()=>{state.movie=Object.assign({},EMPTY_MOVIE);state.titleBadge=false;state.posterBadge=false;state.langs=[];state.fmts={};state.poster="";state.origDate="";state.origDateLong="";state.altSel=0;$("titleInput").value="";$("fDate").value="";$("fCountry").value="";$("flagIcon").textContent="🏳️";$("fGenre").value="";$("fActor").value="";LINK_FIELDS.forEach(([,id])=>{$(id).value="";});renderLangs();updateOrigNote();railUrls=[];renderAltRail();render();toast("Started over — blank form.");});
 
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
