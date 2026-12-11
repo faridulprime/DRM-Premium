@@ -600,7 +600,7 @@ async function handle(req,env){
  }
  /* Messages (0019, 2026-12-12): direct messages between site users.
    Any signed-in user can send; Live Users "Send Message", Inbox, /messages. */
- if(p[0]==="messages"&&m==="POST"){
+ if(p[0]==="messages"&&!p[1]&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in to send messages.",401);
   const d=await readBody(req),to=String(d?.recipient_id||"").trim(),body=String(d?.body||"").trim();
   if(!to)return fail("Choose who to message.",400);
