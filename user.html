@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DRM– Profile. &lt;/&gt;</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#18191A;color:#E4E6EB;font-family:"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}html{background:#18191A}body{margin:0;background:#18191A!important;min-height:100vh;color:#E4E6EB;font-family:"Segoe UI",Helvetica,Arial,sans-serif}
 a{color:#4599FF;text-decoration:none}
 .top{position:sticky;top:0;z-index:10;height:56px;background:#252728;border-bottom:1px solid #3a3c3d;display:flex;align-items:center;gap:16px;padding:0 16px}
 .brand{font-weight:800;font-size:19px;color:#E4E6EB}.brand b{color:#FF2E4D}
@@ -47,7 +47,7 @@ h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6
 <main class="wrap" id="app"><div class="empty">Loading profile…</div></main>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const u=decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));
+const u=new URLSearchParams(location.search).get("u")||decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));
 const roleLabel=r=>({owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"}[r]||"Member");
 fetch("/api/public-profile?u="+encodeURIComponent(u)).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{
  const app=document.getElementById("app");

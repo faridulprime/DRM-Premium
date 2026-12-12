@@ -13,7 +13,7 @@ export async function onRequest(context) {
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
-    url.pathname = "/user.html";
+    url.pathname = "/user.html"; url.search = "?u=" + encodeURIComponent(seg);
     return context.env.ASSETS.fetch(new Request(url, context.request));
   }
   const response = await context.next();
