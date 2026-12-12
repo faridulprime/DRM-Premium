@@ -699,3 +699,4 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 #dockHeadPeer:hover{border-radius:4px!important}
 .msg-dock-head .msg-dock-avatar{margin-left:2px}
 .msg-dock-peer{margin-right:auto}
+#dockWindow,#messengerPanel,.msg-dock-body,.msg-panel-list{overscroll-behavior:contain}
