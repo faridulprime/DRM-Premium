@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
-<link rel="stylesheet" href="/assets/css/pages/styles.css?v=ducs-home-50">
+<link rel="stylesheet" href="/assets/css/pages/styles.css?v=ducs-home-51">
 <link rel="stylesheet" href="/assets/css/pages/emoji.css?v=emoji-01">
 <link rel="stylesheet" href="/assets/css/pages/theme.css?v=ducs-shell-46">
 <link rel="stylesheet" href="/assets/dusb/scrollbar.css?v=dusb-03">
@@ -145,7 +145,7 @@
 <div id="dockWindow" class="msg-dock" hidden role="dialog" aria-label="Chat">
  <div class="msg-dock-head">
   <button id="dockHeadPeer" class="msg-dock-peer" type="button" aria-label="Chat settings" data-tip="Chat settings" data-tip-pos="above"><span class="msg-dock-avatar" id="dockAvatar">?</span><span class="msg-dock-name" id="dockName"></span><svg class="msg-dock-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-  <div class="msg-dock-controls"><button id="dockMin" class="msg-dock-ctl" type="button" aria-label="Minimize" data-tip="Minimize chat" data-tip-pos="above">–</button><button id="dockClose" class="msg-dock-ctl" type="button" aria-label="Close" data-tip="Close chat" data-tip-pos="above">×</button></div>
+  <div class="msg-dock-controls"><button id="dockMin" class="msg-dock-ctl" type="button" aria-label="Minimize" data-tip="Minimize chat" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="dockClose" class="msg-dock-ctl" type="button" aria-label="Close" data-tip="Close chat" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  </div>
  <div id="dockBody" class="msg-dock-body"></div>
  <div id="dockReplyChip" class="msg-dock-replychip" hidden><span id="dockReplyText"></span><button id="dockReplyCancel" type="button" aria-label="Cancel reply">×</button></div>
@@ -154,7 +154,7 @@
   <button class="msg-dock-tool" type="button" data-tool="voice" aria-label="Send a voice clip" data-tip="Send a voice clip" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
   <button class="msg-dock-tool" type="button" data-tool="attach" aria-label="Attach a file" data-tip="Attach a file up to 25 MB" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></button>
   <button class="msg-dock-tool" type="button" data-tool="sticker" aria-label="Choose a sticker" data-tip="Choose a sticker" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v8l-8 8H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M21 13h-6a2 2 0 0 0-2 2v6"/><path d="M8 10h.01M13 10h.01"/><path d="M8.5 13.5c.8.9 2 1.4 3.2 1.3"/></svg></button>
-  <button class="msg-dock-tool" type="button" data-tool="gif" aria-label="Choose a GIF" data-tip="Choose a GIF" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" stroke="none">GIF</text></svg></button>
+  <button class="msg-dock-tool" type="button" data-tool="gif" aria-label="Choose a GIF" data-tip="Choose a GIF" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor" stroke="none"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#242526" stroke="none">GIF</text></svg></button>
   <div class="msg-dock-fieldwrap"><textarea id="dockInput" rows="1" placeholder="Message" aria-label="Message" maxlength="2000"></textarea><button id="dockEmojiBtn" class="msg-dock-emoji" type="button" aria-label="Emoji" data-tip="Choose an emoji" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button></div>
   <button id="dockSend" class="msg-dock-send" type="button" aria-label="Send" data-tip="Press enter to send" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
  </div>
@@ -281,7 +281,7 @@
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/assets/motion/motion-controller.js?v=dume-10"></script>
 <script src="/assets/js/pages/emoji.js?v=emoji-01"></script>
-<script src="/assets/js/pages/app.js?v=dufs-ui-prefs-35"></script>
+<script src="/assets/js/pages/app.js?v=dufs-ui-prefs-36"></script>
 <script src="/assets/dufs/folder-system.js?v=dufs-03"></script>
 <script src="/assets/dufs/home.js?v=dufs-19"></script>
 <script src="/assets/dusb/scrollbar.js?v=dusb-04"></script>

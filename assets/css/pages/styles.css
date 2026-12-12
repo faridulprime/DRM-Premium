@@ -632,3 +632,16 @@ html[data-theme="dark"] body.home-page button.yt-menu-trigger{overflow:visible!i
 .msg-chat-head-x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .12s ease;padding:0}
 .msg-chat-head:hover .msg-chat-head-x{opacity:1}
 @media(max-width:760px){.msg-panel{top:60px;width:calc(100vw - 16px);height:calc(100vh - 76px)}.msg-dock{right:0;height:min(70vh,520px)}.msg-chat-head{right:16px;bottom:16px}}
+
+/* Messenger measured copy fixes (2026-12-12): composer overflow, chat head, bubble height */
+.msg-dock-fieldwrap{min-width:0}
+.msg-dock-bubble{padding:6px 12px}
+.msg-dock-row .msg-dock-bubble.msg-emoji-big{background:transparent!important;padding:2px 0}
+body .msg-chat-head{position:fixed!important;right:40px!important;bottom:20px!important;width:48px;height:48px;z-index:120}
+body .msg-chat-head-avatar{background:#3A3B3C!important;appearance:none}
+body .msg-chat-head-x{background:#3A3B3C!important;opacity:0!important;appearance:none}
+body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
+.msg-dock-peer:hover{background:#3A3B3C!important}
+.msg-dock-hctl{background:#3A3B3C!important}
+.msg-dock-tool{appearance:none}
+@media(max-width:760px){body .msg-chat-head{right:16px!important;bottom:16px!important}}
