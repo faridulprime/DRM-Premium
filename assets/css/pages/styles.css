@@ -654,3 +654,6 @@ body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-dock-ctl,html body .msg-dock.msg-dock .msg-dock-tool,html body .msg-dock.msg-dock .msg-dock-send,html body .msg-panel.msg-panel .msg-icon-btn,html body .msg-panel.msg-panel .msg-panel-rowmenu{min-height:0!important;border-radius:50%!important}
 .messenger-button.active{color:#5aa7ff}
 .messenger-button svg{display:block}
+#messengerButton{width:40px!important;height:40px!important;min-height:0!important;border-radius:50%!important;background:#3A3B3C!important;color:#E4E6EB}
+#messengerButton:hover{background:#4E4F50!important}
+#messengerButton.active{color:#5aa7ff}
