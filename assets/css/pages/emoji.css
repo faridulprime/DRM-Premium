@@ -44,3 +44,5 @@
 .emoji-picker .emoji-cell:hover{background:#3a3b3c!important}
 .emoji-picker{height:311px!important;max-height:none!important}
 .emoji-picker-grid{flex:1 1 auto!important;min-height:0!important}
+.emoji-picker .emoji-cat:hover{color:#b0b3b8!important}
+.emoji-picker .emoji-cat.active:hover{color:#2d88ff!important}
