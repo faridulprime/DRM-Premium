@@ -48,4 +48,4 @@
 .msg-quote span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#232323;color:#f2f5fa;font-size:12px}
-.msg-react-chip.mine{border-color:#ffb020}
+.msg-react-chip.mine{border-color:transparent}

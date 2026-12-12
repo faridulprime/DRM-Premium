@@ -552,7 +552,7 @@ html[data-theme="dark"] body.home-page button.yt-menu-trigger{overflow:visible!i
 /* Reaction chips under a bubble; mine gets the blue ring. */
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:12px;cursor:pointer}
-.msg-react-chip.mine{border-color:#0084FF}
+.msg-react-chip.mine{border-color:transparent}
 /* Reaction picker popover. */
 .msg-react-pop{position:fixed;z-index:210;display:flex;gap:2px;padding:6px 8px;border-radius:99px;background:#3A3B3C;box-shadow:0 8px 28px rgba(0,0,0,.55)}
 .msg-react-pop[hidden]{display:none}
