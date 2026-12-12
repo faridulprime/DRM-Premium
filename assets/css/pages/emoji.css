@@ -35,3 +35,10 @@
 .msg-emoji-btn svg{display:block}
 .msg-composer{position:relative}
 @media(max-width:760px){.emoji-picker{width:min(342px,calc(100vw - 16px));right:0}}
+.emoji-picker{height:min(311px,calc(100vh - 24px))}
+.emoji-picker-grid{min-height:0}
+.emoji-picker .emoji-cat{color:#b0b3b8!important;border:0!important;background:transparent!important}
+.emoji-picker .emoji-cat:hover{background:#3a3b3c!important}
+.emoji-picker .emoji-cat.active{color:#2d88ff!important}
+.emoji-picker .emoji-cell{background:transparent!important;border:0!important}
+.emoji-picker .emoji-cell:hover{background:#3a3b3c!important}
