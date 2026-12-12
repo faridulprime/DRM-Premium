@@ -685,3 +685,5 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 .msg-confirm-actions button:hover{background:#4e4f50}
 #msgConfirmOk{background:#0866ff;color:#fff}
 #msgConfirmOk:hover{background:#2d88ff}
+.msg-row-menu{max-height:calc(100vh - 16px);overflow-y:auto}
+#msgRowMenu button:hover,#msgDockMenu button:hover{background:#3b3d3e!important;color:#e2e5e9!important}
