@@ -753,3 +753,5 @@ html body.home-page #messengerButton.active svg path{fill:#5aa7ff!important}
 #uiCustomizationBtn{width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center;padding:0!important;transition:none!important}
 #uiCustomizationBtn:hover{background:#4f5051!important;border-radius:50%!important}
 #uploadButton:hover{background:#4f5051!important}
+html body.home-page #uploadButton#uploadButton{width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center!important;padding:0!important;transition:none!important}
+html body.home-page #uploadButton#uploadButton:hover{background:#4f5051!important;border-radius:50%!important}
