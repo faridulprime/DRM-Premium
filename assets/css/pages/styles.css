@@ -735,3 +735,4 @@ html[data-theme="dark"] body.home-page :is(.brand,#messengerButton,#profileMenuT
 html[data-theme="dark"] body.home-page,html[data-theme="dark"] body.home-page :is(p,span,a,button,h1,h2,h3,h4,li,td,th,label,input,textarea,select){color:#e5e8eb!important}
 html[data-theme="dark"] body.home-page :is(input,textarea)::placeholder{color:#b0b3b8!important}
 html[data-theme="dark"] body.home-page.home-page .category-chip:hover,html[data-theme="dark"] body.home-page.home-page .category-chip.category-chip:hover{background:#3b3d3e!important;background-color:#3b3d3e!important;border-radius:8px!important;transition:none!important}
+html#drmUIPreferenceRoot[data-theme="dark"][data-theme] body.home-page.home-page #categoryTabs .category-chip.category-chip:hover{background:#3b3d3e!important;background-color:#3b3d3e!important;border-radius:8px!important;transition:none!important}
