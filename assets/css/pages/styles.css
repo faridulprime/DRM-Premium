@@ -713,3 +713,4 @@ html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!
 #dockWindow{height:min(455px,calc(100vh - 16px))!important}
 .drm-backup-copy small{margin-top:5px;margin-left:10px}
 .drm-backup-copy small{margin-top:10px;margin-left:-6px}
+.drm-backup-copy small{margin-top:20px}
