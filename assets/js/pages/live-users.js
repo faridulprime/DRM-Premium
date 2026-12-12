@@ -1,4 +1,4 @@
-function verifiedBadge(role){return ["admin","moderator","owner"].includes(role)?'<img class="verified-badge" src="/public/icons/verified-blue.svg" alt="Verified" title="Verified" style="width:16px;height:16px;vertical-align:-3px;margin-left:4px">':"";}
+function verifiedBadge(role){return ["admin","moderator","owner"].includes(role)?'<img class="verified-badge" src="/public/icons/verified-blue.svg?v=2" alt="Verified" title="Verified" style="width:16px;height:16px;vertical-align:-3px;margin-left:4px">':"";}
 const $=s=>document.querySelector(s);
 const liveMenuToggle=$("#liveMenuToggle"),liveSidebar=$("#liveSidebar"),liveSidebarBackdrop=$("#liveSidebarBackdrop");
 let liveMenuCloseTimer=null;
