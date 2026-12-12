@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/assets/css/pages/theme.css?v=ducs-shell-46">
 <link rel="stylesheet" href="/assets/css/pages/live-users.css?v=ducs-live-07">
 <link rel="stylesheet" href="/assets/css/pages/messages.css?v=messages-01">
+<link rel="stylesheet" href="/assets/css/pages/emoji.css?v=emoji-01">
 <link rel="stylesheet" href="/assets/motion/motion.css?v=dume-03">
 <link rel="stylesheet" href="/assets/sizing/tokens.css?v=duss-08">
 <link rel="stylesheet" href="/assets/positioning/tokens.css?v=dups-04">
@@ -40,11 +41,13 @@
     <div id="msgThreadBody" class="msg-thread-body"><div class="msg-state">Pick someone from your inbox to read and reply.</div></div>
     <div class="msg-composer" id="msgComposer" hidden>
       <textarea id="msgInput" rows="2" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"></textarea>
+      <button id="msgEmojiBtn" class="msg-emoji-btn" type="button" aria-label="Emoji"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
       <button id="msgSend" class="msg-send-btn" type="button">Send</button>
     </div>
   </section>
 </main>
 <p id="msgNotice" class="live-notice" role="status" aria-live="polite"></p>
-<script src="/assets/js/pages/messages.js?v=messages-01"></script>
+<script src="/assets/js/pages/emoji.js?v=emoji-01"></script>
+<script src="/assets/js/pages/messages.js?v=messages-02"></script>
 </body>
 </html>

@@ -14,6 +14,11 @@ async function init(){
   const withId=new URLSearchParams(location.search).get("with");
   if(withId)await openThread(withId);
   pollTimer=setInterval(refresh,10000);
+  if(window.DRMEmoji){
+   const picker=DRMEmoji.createPicker({input:$("#msgInput"),button:$("#msgEmojiBtn")});
+   $("#msgComposer").appendChild(picker.el);
+   DRMEmoji.onReady(function(){lastThreadKey="";refresh();});
+  }
  }catch(e){$("#msgConvList").innerHTML='<div class="msg-state error">'+esc(e.message)+'</div>';}
 }
 async function loadConversations(){
@@ -23,7 +28,7 @@ async function loadConversations(){
  if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Find someone online on <a href="/live-users">Live Users</a> and tap Send Message.</div>';return;}
  $("#msgConvList").innerHTML=list.map(c=>{
   const name=esc(c.peer_name),initial=esc(name.charAt(0).toUpperCase()),avatar=c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"";
-  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+esc(c.last_body)+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
+  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
  }).join("");
 }
 async function openThread(peerId){
@@ -42,9 +47,12 @@ function renderThread(msgs){
  const body=$("#msgThreadBody");
  if(!msgs.length){body.innerHTML='<div class="msg-state">No messages yet — say hello.</div>';return;}
  body.innerHTML=msgs.map(m=>{
-  const quote=m.reply?'<div class="msg-quote"><strong>'+esc(m.reply.sender_name)+'</strong><span>'+esc(m.reply.body)+'</span></div>':"";
-  const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'">'+esc(r.emoji)+' '+r.count+'</span>').join("")+'</div>':"";
-  return '<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'">'+quote+'<div class="msg-bubble">'+esc(m.body)+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
+  const EM=window.DRMEmoji;
+  const quote=m.reply?'<div class="msg-quote"><strong>'+esc(m.reply.sender_name)+'</strong><span>'+(EM?EM.renderText(m.reply.body):esc(m.reply.body))+'</span></div>':"";
+  const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'">'+(EM?EM.inlineImg(r.emoji):esc(r.emoji))+' '+r.count+'</span>').join("")+'</div>':"";
+  const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};
+  const big=eo.only&&eo.count<=3;
+  return '<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'">'+quote+'<div class="msg-bubble'+(big?" msg-emoji-big":"")+'">'+(EM?EM.renderText(m.body):esc(m.body))+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
  }).join("");
  body.scrollTop=body.scrollHeight;
 }

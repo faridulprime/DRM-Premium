@@ -485,11 +485,6 @@ body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{posit
 .msg-dock-fieldwrap{position:relative;flex:1;display:flex;align-items:center;min-height:36px;border-radius:99px;background:#3a3b3c}
 .msg-dock-fieldwrap textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#e4e6eb;font-size:15px;font-family:inherit;line-height:1.4;padding:8px 4px 8px 14px;max-height:90px}
 .msg-dock-fieldwrap textarea::placeholder{color:#b0b3b8}
-.msg-dock-emoji{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;background:transparent;font-size:19px;cursor:pointer;border-radius:50%}
-.msg-emoji-pop{position:absolute;bottom:44px;right:0;z-index:2;display:grid;grid-template-columns:repeat(6,34px);gap:2px;padding:8px;border-radius:12px;background:#3a3b3c;box-shadow:0 8px 28px rgba(0,0,0,.5)}
-.msg-emoji-pop[hidden]{display:none}
-.msg-emoji-pop button{width:34px;height:34px;border:0;background:transparent;font-size:20px;cursor:pointer;border-radius:8px}
-.msg-emoji-pop button:hover{background:#4a4b4d}
 .msg-dock-send{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#65676b;cursor:pointer}
 .msg-dock-send.ready{color:#0084ff}
 @media(max-width:760px){.msg-panel{top:60px;right:8px;width:calc(100vw - 16px);height:min(700px,calc(100vh - 76px))}.msg-dock{right:0;width:100vw;height:min(70vh,520px)}}
