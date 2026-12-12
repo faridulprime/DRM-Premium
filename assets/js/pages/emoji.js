@@ -166,11 +166,15 @@ function createPicker(opts){
   var html="";
   if(searchQ){
    var q=searchQ.toLowerCase();
-   var hits=[];
-   for(var i=0;i<named.length&&hits.length<200;i++){
+   var scored=[];
+   for(var i=0;i<named.length;i++){
     var r=named[i],hay=(r.name+" "+(r.names||[]).join(" ")).toLowerCase().replace(/_/g," ");
-    if(hay.indexOf(q)!==-1)hits.push(r);
+    if(hay.indexOf(q)===-1)continue;
+    var score=hay.indexOf(q)===0?0:(hay.indexOf(" "+q)!==-1?1:2); /* name/word-start first, mid-word last (so "cat" ranks "cat face" above "identification card") */
+    scored.push({r:r,score:score});
    }
+   scored.sort(function(a,b){return a.score-b.score;});
+   var hits=scored.slice(0,200).map(function(x){return x.r;});
    html=hits.length?hits.map(cellHtml).join(""):'<div class="emoji-picker-state">No emoji found for &ldquo;'+escapeHtml(searchQ)+'&rdquo;.</div>';
   }else if(activeCat==="Recent"){
    var recs=getRecent().map(function(u){return byUnicode.get(u);}).filter(Boolean);
