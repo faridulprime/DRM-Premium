@@ -693,3 +693,4 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 .msg-dock-head .msg-dock-avatar{margin-left:4px}
 .msg-menu-divider{height:1px;margin:6px 8px;background:#3e4042}
 #msgDockHeadMenu button:hover{background:#3b3d3e!important;color:#e2e5e9!important}
+#msgRowMenu button,#msgDockHeadMenu button,#msgDockMenu button{border-radius:8px!important;min-height:36px!important}
