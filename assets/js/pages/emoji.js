@@ -23,7 +23,7 @@ function nextCh(s,i){ /* one code point as a string; lone surrogates stay a sing
 
 /* ---------- data loading + indexes ---------- */
 var loadPromise=null,readyCbs=[];
-var byUnicode=new Map(),byChar=new Map(),named=[],cats=new Map(),trieRoot=null,loaded=false;
+var byUnicode=new Map(),byChar=new Map(),named=[],allRecs=[],cats=new Map(),trieRoot=null,loaded=false;
 function trieInsert(ch,rec){var node=trieRoot;for(var cp of ch){var nx=node.next.get(cp);if(!nx){nx={next:new Map(),rec:null};node.next.set(cp,nx);}node=nx;}node.rec=rec;}
 function load(){
  if(loadPromise)return loadPromise;
@@ -41,10 +41,12 @@ function load(){
     var ch2=charFromUnicode(stripped);
     if(!byChar.has(ch2)){byChar.set(ch2,rec);trieInsert(ch2,rec);}
    }
-   if(rec.name&&rec.category&&rec.category!=="Component")named.push(rec);
+   if(rec.name)named.push(rec);
+   if(rec.category)allRecs.push(rec);
   }
   for(var c=0;c<CATEGORY_ORDER.length;c++)cats.set(CATEGORY_ORDER[c],[]);
-  for(var n=0;n<named.length;n++){var arr=cats.get(named[n].category);if(arr)arr.push(named[n]);}
+  cats.set("Component",[]);
+  for(var n=0;n<allRecs.length;n++){var arr=cats.get(allRecs[n].category);if(arr)arr.push(allRecs[n]);}
   loaded=true;
   var cbs=readyCbs;readyCbs=[];for(var k=0;k<cbs.length;k++){try{cbs[k]();}catch(e){}}
   return true;
@@ -124,85 +126,103 @@ function insertAtCursor(input,charStr){
  input.focus();
 }
 
-/* ---------- picker ---------- */
-var CAT_ICONS={
- "Recent":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
- "Smileys & Emotion":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>',
- "People & Body":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
- "Animals & Nature":'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="7" cy="8.5" r="1.7"/><circle cx="12" cy="7" r="1.7"/><circle cx="17" cy="8.5" r="1.7"/><path d="M12 12c-2.8 0-5 2-5 4.2 0 1.7 1.3 2.8 2.9 2.8 1 0 1.5-.5 2.1-.5s1.1.5 2.1.5c1.6 0 2.9-1.1 2.9-2.8C17 14 14.8 12 12 12z"/></svg>',
- "Food & Drink":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 19a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L12 3z"/><circle cx="12" cy="13" r="1.3"/><circle cx="15" cy="16.5" r="1.3"/><circle cx="9" cy="17" r="1.3"/></svg>',
- "Activities":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5 10c4 2 10 2 14 0M7 17c3-2 7-2 10 0"/></svg>',
- "Travel & Places":'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.4 11.6 12.4 2.6a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>',
- "Objects":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.3 1.5 2.1h4c0-.8.7-1.5 1.5-2.1A6 6 0 0 0 12 3z"/></svg>',
- "Symbols":'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
- "Flags":'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>'
-};
+/* ---------- picker (Facebook Messenger exact copy, 2026-12-12) ----------
+   342x311 popover, search pill pinned top, one continuous scroll with
+   section headings, bottom category bar (click smooth-scrolls, scroll-spy
+   highlights), no skin-tone selector: all 3,645 records are grid cells,
+   skin variants inline after their base. */
+var SECTIONS=[
+ {id:"smileys",label:"Smileys & People",cats:["Smileys & Emotion","People & Body","Component"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>'},
+ {id:"animals",label:"Animals & Nature",cats:["Animals & Nature"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="9" r="1.8"/><circle cx="12" cy="7" r="1.8"/><circle cx="17.5" cy="9" r="1.8"/><path d="M12 12.5c-2.9 0-5.2 2-5.2 4.3 0 1.7 1.4 2.9 3 2.9 1 0 1.6-.5 2.2-.5s1.2.5 2.2.5c1.6 0 3-1.2 3-2.9 0-2.3-2.3-4.3-5.2-4.3z"/></svg>'},
+ {id:"food",label:"Food & Drink",cats:["Food & Drink"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c.6-1.8 2-3 4-3.2-.2 2-1.4 3.4-3.2 3.8"/><path d="M12 8c-1.2-1-3-1.4-4.6-.6C5.2 8.5 4.5 11.4 5.3 14.6c.8 3.4 2.7 6.4 4.2 6.4 1 0 1.5-.5 2.5-.5s1.5.5 2.5.5c1.5 0 3.4-3 4.2-6.4.8-3.2.1-6.1-2.1-7.2C15 6.6 13.2 7 12 8z"/></svg>'},
+ {id:"activities",label:"Activities",cats:["Activities"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2z"/><path d="M12 3v4M21 9.5l-6 .7M18 20l-3.1-7.2M6 20l3.1-7.2M3 9.5l6 .7"/></svg>'},
+ {id:"travel",label:"Travel & Places",cats:["Travel & Places"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 3v9M12 12v6a2 2 0 0 0 4 0"/></svg>'},
+ {id:"objects",label:"Objects",cats:["Objects"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.3 1.5 2.1h4c0-.8.7-1.5 1.5-2.1A6 6 0 0 0 12 3z"/></svg>'},
+ {id:"symbols",label:"Symbols",cats:["Symbols"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7"/></svg>'},
+ {id:"flags",label:"Flags",cats:["Flags"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>'}
+];
 function createPicker(opts){
  var input=opts.input,button=opts.button;
  var el=document.createElement("div");
  el.className="emoji-picker";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Emoji picker");
  el.innerHTML='<div class="emoji-picker-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search emoji" aria-label="Search emoji" autocomplete="off"></div>'
-  +'<div class="emoji-picker-cats" role="tablist" aria-label="Emoji categories"></div>'
   +'<div class="emoji-picker-grid" role="grid" aria-label="Emoji"></div>'
-  +'<div class="emoji-picker-foot"><span>Skin tone</span><div class="emoji-tones" role="group" aria-label="Skin tone"></div></div>';
+  +'<div class="emoji-picker-cats" role="tablist" aria-label="Emoji categories"></div>';
  var searchInput=el.querySelector(".emoji-picker-search input");
  var catsEl=el.querySelector(".emoji-picker-cats");
  var gridEl=el.querySelector(".emoji-picker-grid");
- var tonesEl=el.querySelector(".emoji-tones");
- var activeCat="Smileys & Emotion",searchQ="",tone=getTone(),openState=false,caret=null;
- function catList(){var list=[];if(getRecent().length)list.push("Recent");return list.concat(CATEGORY_ORDER);}
+ var searchQ="",openState=false,caret=null,activeSection="smileys",builtFor="";
+ function cellHtml(rec){
+  var label=(rec.name||rec.unicode).replace(/_/g," ");
+  return '<button type="button" role="gridcell" class="emoji-cell" data-unicode="'+escapeHtml(rec.unicode)+'" aria-label="'+escapeHtml(label)+'"><img src="'+escapeHtml(rec.img)+'" alt="'+escapeHtml(rec.char)+'" loading="lazy" draggable="false"></button>';
+ }
+ function sectionHtml(id,label,recs){
+  return '<div class="emoji-section" data-section="'+id+'"><div class="emoji-section-head">'+escapeHtml(label)+'</div><div class="emoji-section-grid">'+recs.map(cellHtml).join("")+'</div></div>';
+ }
  function renderCats(){
-  catsEl.innerHTML=catList().map(function(c){
-   return '<button type="button" role="tab" aria-selected="'+(c===activeCat)+'" class="emoji-cat'+(c===activeCat?" active":"")+'" data-cat="'+escapeHtml(c)+'" title="'+escapeHtml(c)+'" aria-label="'+escapeHtml(c)+'">'+(CAT_ICONS[c]||"")+'</button>';
+  catsEl.innerHTML=SECTIONS.map(function(s){
+   return '<button type="button" role="tab" aria-selected="'+(s.id===activeSection)+'" class="emoji-cat'+(s.id===activeSection?" active":"")+'" data-section="'+s.id+'" data-label="'+escapeHtml(s.label)+'" aria-label="'+escapeHtml(s.label)+'">'+s.icon+'</button>';
   }).join("");
  }
- function cellHtml(rec){
-  var shown=variantFor(rec,tone);
-  var label=(rec.name||shown.unicode).replace(/_/g," ");
-  return '<button type="button" role="gridcell" class="emoji-cell" data-unicode="'+escapeHtml(shown.unicode)+'" title="'+escapeHtml(label)+'" aria-label="'+escapeHtml(label)+'"><img src="'+escapeHtml(shown.img)+'" alt="'+escapeHtml(shown.char)+'" loading="lazy" draggable="false"></button>';
- }
  function renderGrid(){
-  if(!loaded){gridEl.innerHTML='<div class="emoji-picker-state">Loading emojis…</div>';return;}
-  var html="";
+  if(!loaded){gridEl.innerHTML='<div class="emoji-picker-state">Loading emojis…</div>';builtFor="";return;}
   if(searchQ){
-   var q=searchQ.toLowerCase();
-   var scored=[];
+   var q=searchQ.toLowerCase(),scored=[];
    for(var i=0;i<named.length;i++){
     var r=named[i],hay=(r.name+" "+(r.names||[]).join(" ")).toLowerCase().replace(/_/g," ");
     if(hay.indexOf(q)===-1)continue;
-    var score=hay.indexOf(q)===0?0:(hay.indexOf(" "+q)!==-1?1:2); /* name/word-start first, mid-word last (so "cat" ranks "cat face" above "identification card") */
-    scored.push({r:r,score:score});
+    scored.push({r:r,score:hay.indexOf(q)===0?0:(hay.indexOf(" "+q)!==-1?1:2)});
    }
    scored.sort(function(a,b){return a.score-b.score;});
-   var hits=scored.slice(0,200).map(function(x){return x.r;});
-   html=hits.length?hits.map(cellHtml).join(""):'<div class="emoji-picker-state">No emoji found for &ldquo;'+escapeHtml(searchQ)+'&rdquo;.</div>';
-  }else if(activeCat==="Recent"){
-   var recs=getRecent().map(function(u){return byUnicode.get(u);}).filter(Boolean);
-   html=recs.length?recs.map(cellHtml).join(""):'<div class="emoji-picker-state">Emojis you use will show up here.</div>';
-  }else{
-   var list=cats.get(activeCat)||[];
-   html=list.map(cellHtml).join("");
+   var hits=scored.slice(0,300).map(function(x){return x.r;});
+   gridEl.innerHTML=hits.length?'<div class="emoji-section-grid">'+hits.map(cellHtml).join("")+'</div>':'<div class="emoji-picker-state">No emoji found for &ldquo;'+escapeHtml(searchQ)+'&rdquo;.</div>';
+   gridEl.scrollTop=0;builtFor="search:"+searchQ;return;
+  }
+  var recent=getRecent();
+  var key="all:"+recent.join(",");
+  if(builtFor===key)return; /* keep scroll position + DOM between opens */
+  var html="";
+  if(recent.length){
+   var recs=recent.map(function(u){return byUnicode.get(u);}).filter(Boolean);
+   if(recs.length)html+=sectionHtml("recent","Recently Used",recs);
+  }
+  for(var s=0;s<SECTIONS.length;s++){
+   var list=[];
+   for(var c=0;c<SECTIONS[s].cats.length;c++)list=list.concat(cats.get(SECTIONS[s].cats[c])||[]);
+   html+=sectionHtml(SECTIONS[s].id,SECTIONS[s].label,list);
   }
   gridEl.innerHTML=html;
-  gridEl.scrollTop=0;
+  builtFor=key;
  }
- function renderTones(){
-  var thumbs=byUnicode.get("1F44D");
-  tonesEl.innerHTML=TONES.map(function(t){
-   var rec=thumbs?(t?variantFor(thumbs,t):thumbs):null;
-   var img=rec?rec.img:"",ch=rec?rec.char:"👍";
-   var label=t?"Skin tone "+t:"Default skin tone";
-   return '<button type="button" class="emoji-tone'+(t===tone?" active":"")+'" data-tone="'+t+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(t===tone)+'">'+(img?'<img src="'+escapeHtml(img)+'" alt="'+escapeHtml(ch)+'" draggable="false">':escapeHtml(ch))+'</button>';
-  }).join("");
+ function renderAll(){renderCats();renderGrid();}
+ function setActive(id){
+  if(activeSection===id)return;activeSection=id;
+  catsEl.querySelectorAll(".emoji-cat").forEach(function(b){
+   var on=b.dataset.section===id;b.classList.toggle("active",on);b.setAttribute("aria-selected",on);
+  });
  }
- function renderAll(){renderCats();renderGrid();renderTones();}
+ gridEl.addEventListener("scroll",function(){
+  if(searchQ)return;
+  var top=gridEl.scrollTop+8,current=activeSection;
+  gridEl.querySelectorAll(".emoji-section[data-section]").forEach(function(sec){
+   if(sec.offsetTop<=top&&sec.dataset.section!=="recent")current=sec.dataset.section;
+  });
+  setActive(current);
+ });
+ catsEl.addEventListener("click",function(e){
+  var b=e.target.closest("[data-section]");if(!b)return;
+  if(searchQ){searchQ="";searchInput.value="";renderGrid();}
+  var sec=gridEl.querySelector('.emoji-section[data-section="'+b.dataset.section+'"]');
+  if(sec)gridEl.scrollTo({top:sec.offsetTop,behavior:"smooth"});
+  setActive(b.dataset.section);
+ });
  function open(){
   if(openState)return;openState=true;
   caret=(input.selectionStart!=null)?{s:input.selectionStart,e:input.selectionEnd}:null;
   el.hidden=false;
-  load().then(function(){renderAll();});
+  load().then(renderAll);
   renderAll();
-  searchInput.value="";searchQ="";
+  searchInput.value="";searchQ="";renderGrid();
  }
  function close(){if(!openState)return;openState=false;el.hidden=true;}
  function toggle(){if(openState)close();else open();}
@@ -212,32 +232,24 @@ function createPicker(opts){
   clearTimeout(searchInput._t);
   searchInput._t=setTimeout(renderGrid,80);
  });
- catsEl.addEventListener("click",function(e){
-  var b=e.target.closest("[data-cat]");if(!b)return;
-  activeCat=b.dataset.cat;searchQ="";searchInput.value="";renderAll();
- });
- tonesEl.addEventListener("click",function(e){
-  var b=e.target.closest("[data-tone]");if(!b)return;
-  tone=b.dataset.tone;setTone(tone);renderAll();
- });
  gridEl.addEventListener("click",function(e){
   var b=e.target.closest("[data-unicode]");if(!b)return;
   var rec=byUnicode.get(b.dataset.unicode);if(!rec)return;
   if(caret&&input){try{input.setRangeText(rec.char,caret.s,caret.e,"end");}catch(err){input.value=input.value.slice(0,caret.s)+rec.char+input.value.slice(caret.e);}caret={s:caret.s+rec.char.length,e:caret.s+rec.char.length};input.dispatchEvent(new Event("input",{bubbles:true}));}
   else insertAtCursor(input,rec.char);
   addRecent(rec.unicode);
-  if(activeCat==="Recent")renderGrid();
+  builtFor=""; /* Recently Used refreshes next open */
  });
  gridEl.addEventListener("keydown",function(e){
   if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;
   var cell=e.target.closest(".emoji-cell");if(!cell)return;
   var cells=Array.prototype.slice.call(gridEl.querySelectorAll(".emoji-cell"));
   var idx=cells.indexOf(cell);if(idx<0)return;
-  var cols=Math.max(1,Math.floor(gridEl.clientWidth/40))||1,ni=idx;
+  var ni=idx;
   if(e.key==="ArrowRight")ni=idx+1;
   else if(e.key==="ArrowLeft")ni=idx-1;
-  else if(e.key==="ArrowDown")ni=idx+cols;
-  else if(e.key==="ArrowUp")ni=idx-cols;
+  else if(e.key==="ArrowDown")ni=idx+8;
+  else if(e.key==="ArrowUp")ni=idx-8;
   if(ni>=0&&ni<cells.length){e.preventDefault();cells[ni].focus();}
  });
  document.addEventListener("click",function(e){
