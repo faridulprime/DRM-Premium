@@ -707,3 +707,6 @@ html body.home-page header.topbar>.yt-menu-trigger{background:transparent!import
 html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
 .msg-dock-avatar{overflow:visible}
 .msg-dock-avatar img{border-radius:50%}
+.drm-backup-copy{display:flex;flex-direction:column;gap:1px}
+.drm-backup-copy strong{font-size:13px;font-weight:700;color:#E4E6EB}
+.drm-backup-copy small{font-size:11.5px;font-weight:500;color:#B0B3B8}
