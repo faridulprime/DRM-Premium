@@ -715,3 +715,6 @@ html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!
 .drm-backup-copy small{margin-top:10px;margin-left:-6px}
 .drm-backup-copy small{margin-top:20px}
 .drm-backup-copy small{margin-top:38px}
+.drm-backup-link{align-items:flex-start}
+.drm-backup-link i{margin-top:1px}
+.drm-backup-copy small{margin-top:6px;margin-left:0}
