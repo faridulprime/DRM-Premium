@@ -2187,3 +2187,6 @@ html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#0D
 .color-hacker-dialog .sw-nav-sub{color:#9a9a94}
 .drm-ui-customization-veil-close:focus-visible{outline:2px solid #ffb199;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.drm-ui-customization-spinner{animation:none}}
+/* Main menu button site-wide: no background, light shadow only */
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle){background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle):hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}

@@ -702,3 +702,6 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 #dockWindow,#messengerPanel,.msg-dock-body,.msg-panel-list{overscroll-behavior:contain}
 .msg-dock-body{overflow-x:hidden!important}
 .msg-dock-body::-webkit-scrollbar:horizontal{display:none}
+/* Main menu button: no background, light shadow only */
+html body.home-page header.topbar>.yt-menu-trigger{background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
