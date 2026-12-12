@@ -729,3 +729,6 @@ html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 #dockAvatar{transition:none;cursor:pointer}
 #msgDockHeadMenu{width:260px}
+html[data-theme="dark"] body.home-page :is(a,button,[role="tab"],.side-link,.category-tab,.video-title):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
+html[data-theme="dark"] body.home-page :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger,.video-card,.poster-wrap):hover{background-color:transparent!important}
+#messengerButton:hover{background-color:#4E4F50!important}
