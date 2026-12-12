@@ -7,7 +7,7 @@
 (function(){
 "use strict";
 var BASE="/public/emoji/";
-var JSON_URL=BASE+"emoji.json";var ORDER_URL=BASE+"order.json";
+var JSON_URL=BASE+"emoji.json";var ORDER_URL=BASE+"order.json?v=2";
 var CATEGORY_ORDER=["Smileys & Emotion","People & Body","Animals & Nature","Food & Drink","Activities","Travel & Places","Objects","Symbols","Flags"];
 var TONES=["","1F3FB","1F3FC","1F3FD","1F3FE","1F3FF"];
 var TONE_KEY="drm-emoji-tone",RECENT_KEY="drm-emoji-recent",RECENT_MAX=24;
