@@ -371,7 +371,7 @@
       uiCustomizationBtn.id = "uiCustomizationBtn";
       uiCustomizationBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 2.0");
       uiCustomizationBtn.setAttribute("aria-haspopup", "dialog");
-      uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>UI Customization</span><span class="ui-customization-version">v2.0</span>';
+      uiCustomizationBtn.setAttribute("data-tip","UI Customization");uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-8 8H7v-5l8-8zM5 19c-1 1-2 1-2 1s0-1 1-2"/></svg>';
       uiCustomizationBtn.addEventListener("click", openUiCustomization);
     }
     const player = $("#drmAudioPlayer");
