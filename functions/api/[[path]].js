@@ -624,7 +624,7 @@ async function handle(req,env){
    if(!orig)return fail("That message was not found.",400);
   }
   const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
-  await env.DB.prepare("INSERT INTO messages(id,sender_id,recipient_id,body,created_at,read_at,reply_to_id) VALUES(?,?,?,?,?,NULL,?)").bind(id,user.id,to,body,now,replyTo).run();
+  await env.DB.prepare("INSERT INTO messages(id,sender_id,recipient_id,body,created_at,read_at,reply_to_id) VALUES(?,?,?,?,?,NULL,?)").bind(id,user.id,to,body,now,replyTo).run();await env.DB.prepare("UPDATE conversation_flags SET archived=0 WHERE user_id=? AND peer_id=?").bind(to,user.id).run();
   return json({ok:true,id,created_at:now},201);
  }
  if(p[0]==="messages"&&p[1]==="conversations"&&m==="GET"){
