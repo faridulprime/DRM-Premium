@@ -727,3 +727,4 @@ html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!
 .msg-dock-head{border-bottom:1px solid #3e4042}
 #dockAvatar{transition:box-shadow .12s ease}
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
+#dockAvatar{transition:none;cursor:pointer}

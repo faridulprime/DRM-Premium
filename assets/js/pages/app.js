@@ -1312,6 +1312,7 @@ $("#dockMin")?.addEventListener("click",msgDockMinimize);
 $("#dockHeadOpen")?.addEventListener("click",msgDockRestore);
 $("#dockHeadX")?.addEventListener("click",msgDockClose);
 document.querySelectorAll(".msg-dock-tool").forEach(b=>b.addEventListener("click",()=>{const names={voice:"Voice messages",attach:"File attachments",sticker:"Stickers",gif:"GIFs"};msgDockNotice((names[b.dataset.tool]||"That")+" are coming soon.");b.blur();}));
+$("#dockAvatar")?.addEventListener("click",()=>{location.href="/live-users"});
 $("#dockHeadPeer")?.addEventListener("click",e=>{e.stopPropagation();if(!msgDockPeer)return;const m=$("#msgDockHeadMenu");if(!m)return;if(!m.hidden){m.hidden=true;return;}msgRowMenuPeer=msgDockPeer;const c=msgPanelCache.find(x=>x.peer_id===msgDockPeer)||{};const set=(act,label)=>{const b=m.querySelector('[data-rowact="'+act+'"] span');if(b)b.textContent=label;};set("mute",c.muted?"Unmute notifications":"Mute notifications");set("block",c.blocked?"Unblock":"Block");set("archive",c.archived?"Unarchive chat":"Archive chat");const r=e.currentTarget.getBoundingClientRect();m.hidden=false;const w=m.offsetWidth;m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+"px";m.style.top=(r.bottom+6)+"px";});
 $("#dockSend")?.addEventListener("click",msgDockSend);
 $("#dockInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();msgDockSend();}});
