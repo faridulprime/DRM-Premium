@@ -742,3 +742,5 @@ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .side-
 #notificationButton:hover{background:#4E4F50!important;border-radius:50%!important}
 #notificationButton,#messengerButton{background:#3b3d3e!important;border-radius:50%!important;transition:none!important}
 #notificationButton:hover,#messengerButton:hover{background:#4f5051!important;border-radius:50%!important;transition:none!important}
+html[data-theme="dark"] body.home-page.home-page #messengerButton#messengerButton{background:#3b3d3e!important;border-radius:50%!important}
+html[data-theme="dark"] body.home-page.home-page #messengerButton#messengerButton:hover{background:#4f5051!important;border-radius:50%!important}
