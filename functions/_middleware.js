@@ -8,6 +8,14 @@ const PREF_SCHEMA = '<script src="/assets/js/ui-preference-schema.js?v=ui-dark-o
 const SHELL_SCRIPT = '<script src="/assets/js/pages/site-shell.js?v=site-shell-ui-prefs-12" defer></script>';
 
 export async function onRequest(context) {
+  const path = new URL(context.request.url).pathname;
+  const known = new Set(["","admin","live-users","messages","poster-finder","profile","signup","upload","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const seg = path.replace(/^\/+|\/+$/g, "");
+  if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
+    const url = new URL(context.request.url);
+    url.pathname = "/user.html";
+    return context.env.ASSETS.fetch(new Request(url, context.request));
+  }
   const response = await context.next();
   if (new URL(context.request.url).pathname.startsWith("/ui-customization")) return response;
   const contentType = response.headers.get("content-type") || "";

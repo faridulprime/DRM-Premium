@@ -555,6 +555,14 @@ async function handle(req,env){
  }
 
  if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,Math.floor(Date.now()/1000)).run();return json({ok:true},201)}
+ if(p[0]==="public-profile"&&p.length===1&&m==="GET"){
+  const u=String(url.searchParams.get("u")||"").trim().toLowerCase();
+  if(!/^[a-z0-9_.-]{2,40}$/.test(u))return fail("User not found.",404);
+  const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(u).first();
+  if(!row)return fail("User not found.",404);
+  const ups=(await env.DB.prepare("SELECT id,title,thumbnail_url,rating,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND approval_status='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null},uploads:ups});
+ }
  if(p[0]==="profile"){
   const session=await getSession(req,env);if(!session)return fail("Login required.",401);
   if(p.length===1&&m==="GET"){
