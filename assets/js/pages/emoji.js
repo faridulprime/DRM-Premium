@@ -42,7 +42,7 @@ function load(){
     if(!byChar.has(ch2)){byChar.set(ch2,rec);trieInsert(ch2,rec);}
    }
    if(rec.name)named.push(rec);
-   if(rec.category)allRecs.push(rec);
+   if(rec.category&&rec.name)allRecs.push(rec); /* grid: yellow/base only, skin variants deleted like Facebook */
   }
   allRecs.sort(function(x,y){var xi=orderIdx[x.unicode],yi=orderIdx[y.unicode];return (xi===undefined?1e9:xi)-(yi===undefined?1e9:yi);});
   for(var c=0;c<CATEGORY_ORDER.length;c++)cats.set(CATEGORY_ORDER[c],[]);
