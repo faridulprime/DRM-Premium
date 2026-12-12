@@ -664,3 +664,6 @@ html[data-theme="dark"] body.home-page .profile-drawer{background:#252728!import
 .msg-panel-rowmenu{background:#303132;transition:none}
 .msg-panel-rowmenu:hover{background:#4E4F50}
 .msg-panel-list{min-height:76px}
+#messengerPanel .msg-panel-row:hover{background:#3A3B3C!important}
+#messengerPanel .msg-panel-row .msg-panel-rowmenu{background:#303132!important}
+#messengerPanel .msg-panel-row .msg-panel-rowmenu:hover{background:#4E4F50!important}
