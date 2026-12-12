@@ -239,7 +239,6 @@
       </div>
       <div class="sidebar-section">
         <div class="sidebar-heading">You</div>
-        <a class="side-link" href="/admin"><span class="side-icon">◉</span><span>Admin dashboard</span></a>
         <a class="side-link" href="/#about"><span class="side-icon">ⓘ</span><span>About</span></a>
       </div><div class="sidebar-section site-ui-sidebar-feature" data-ui-sidebar-feature hidden></div>`;
     document.body.append(backdrop, sidebar);
