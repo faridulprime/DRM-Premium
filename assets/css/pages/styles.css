@@ -732,3 +732,5 @@ html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!
 html[data-theme="dark"] body.home-page :is(a,button,[role="tab"],.side-link,.category-tab,.video-title):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
 html[data-theme="dark"] body.home-page :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger,.video-card,.poster-wrap):hover{background-color:transparent!important}
 #messengerButton:hover{background-color:#4E4F50!important}
+html[data-theme="dark"] body.home-page,html[data-theme="dark"] body.home-page :is(p,span,a,button,h1,h2,h3,h4,li,td,th,label,input,textarea,select){color:#e5e8eb!important}
+html[data-theme="dark"] body.home-page :is(input,textarea)::placeholder{color:#b0b3b8!important}
