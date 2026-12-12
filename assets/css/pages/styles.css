@@ -718,3 +718,6 @@ html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!
 .drm-backup-link{align-items:flex-start}
 .drm-backup-link i{margin-top:1px}
 .drm-backup-copy small{margin-top:6px;margin-left:0}
+.drm-backup-link{align-items:flex-start!important}
+.drm-backup-link i{margin-top:0!important;line-height:1}
+.drm-backup-copy small{margin-left:16px}
