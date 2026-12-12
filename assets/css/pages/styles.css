@@ -738,3 +738,5 @@ html[data-theme="dark"] body.home-page.home-page .category-chip:hover,html[data-
 html#drmUIPreferenceRoot[data-theme="dark"][data-theme] body.home-page.home-page #categoryTabs .category-chip.category-chip:hover{background:#3b3d3e!important;background-color:#3b3d3e!important;border-radius:8px!important;transition:none!important}
 html body.home-page #categoryTabs .category-chip::after,html body.home-page #categoryTabs .category-chip.active::after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
 html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .side-link.side-link:hover{background:#3b3d3e!important;border-radius:8px!important;transition:none!important}
+#notificationButton{border-radius:50%!important}
+#notificationButton:hover{background:#4E4F50!important;border-radius:50%!important}
