@@ -645,3 +645,6 @@ body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 .msg-dock-hctl{background:#3A3B3C!important}
 .msg-dock-tool{appearance:none}
 @media(max-width:760px){body .msg-chat-head{right:16px!important;bottom:16px!important}}
+#dockHeadOpen{background:#3A3B3C!important}
+#dockHeadPeer:hover{background:#3A3B3C!important}
+.msg-dock-row .msg-dock-hctl{background:#3A3B3C!important}
