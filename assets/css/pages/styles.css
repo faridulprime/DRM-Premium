@@ -653,3 +653,4 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 html body>header.topbar.topbar{background:#252728!important}
 #messengerButton{background:#3b3d3e!important;border-radius:50%!important}
 html body>header.topbar.topbar{background:#252728!important;border-bottom:1px solid #3a3c3d!important}
+html[data-theme="dark"] body.home-page>header.topbar.topbar{background:#252728!important;border-bottom:1px solid #3a3c3d!important}
