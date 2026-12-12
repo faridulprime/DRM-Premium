@@ -698,3 +698,4 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 .msg-dock-peer{padding:3px 6px 3px 4px;border-radius:4px}
 #dockHeadPeer:hover{border-radius:4px!important}
 .msg-dock-head .msg-dock-avatar{margin-left:2px}
+.msg-dock-peer{margin-right:auto}
