@@ -1335,4 +1335,4 @@ document.addEventListener("click",e=>{const m=$("#msgPanelOptionsMenu");if(m&&!m
 document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".category-chip,.side-link");if(c)c.style.setProperty("background","#3b3d3e","important");c.style.setProperty("border-radius","8px","important");});
 document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".category-chip,.side-link");if(c&&!c.contains(e.relatedTarget))c.style.removeProperty("background");});
 
-$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=$("#notificationPanel");if(p)p.hidden=!p.hidden;});document.addEventListener("click",e=>{const p=$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel"))p.hidden=true;});
+$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=$("#notificationPanel");if(p){p.hidden=!p.hidden;e.currentTarget.classList.toggle("open",!p.hidden);}});document.addEventListener("click",e=>{const p=$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel"))p.hidden=true;});

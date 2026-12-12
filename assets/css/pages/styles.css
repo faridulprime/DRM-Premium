@@ -746,3 +746,7 @@ html[data-theme="dark"] body.home-page.home-page #messengerButton#messengerButto
 html[data-theme="dark"] body.home-page.home-page #messengerButton#messengerButton:hover{background:#4f5051!important;border-radius:50%!important}
 html body.home-page #categoryTabs .category-chip{padding:5px 18px!important;text-shadow:none!important;box-shadow:none!important}
 html body.home-page #categoryTabs .category-chip:hover{text-shadow:none!important;box-shadow:none!important}
+html body.home-page #notificationButton.open,html body.home-page #messengerButton.open{background:#243a52!important;color:#5aa7ff!important}
+html body.home-page #messengerButton.open svg path{fill:#5aa7ff!important}
+html body.home-page #messengerButton.active{background:#243a52!important;color:#5aa7ff!important}
+html body.home-page #messengerButton.active svg path{fill:#5aa7ff!important}
