@@ -1297,7 +1297,7 @@ $("#msgPanelList")?.addEventListener("click",e=>{const menuBtn=e.target.closest(
 $("#msgPanelList")?.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-peer]")){e.preventDefault();const b=e.target;msgDockOpen(b.dataset.peer,b.dataset.name,b.dataset.avatar||"");}});
 ["#msgRowMenu","#msgDockHeadMenu"].forEach(sel=>$(sel)?.addEventListener("click",async e=>{const b=e.target.closest("[data-rowact]");if(!b||!msgRowMenuPeer)return;const peer=msgRowMenuPeer,act=b.dataset.rowact,c=msgPanelCache.find(x=>x.peer_id===peer)||{},name=c.peer_name||"this user";msgRowMenuClose();
 if(act==="open"){location.href="/messages?with="+encodeURIComponent(peer);return;}
-if(act==="profile"){const c=msgPanelCache.find(x=>x.peer_id===msgRowMenuPeer);location.href=c&&c.peer_username?"/"+encodeURIComponent(c.peer_username):"/live-users";return;}
+if(act==="profile"){let c=msgPanelCache.find(x=>x.peer_id===msgRowMenuPeer);if(!c||!c.peer_username){try{await loadMsgPanel();c=msgPanelCache.find(x=>x.peer_id===msgRowMenuPeer);}catch{}}location.href=c&&c.peer_username?"/"+encodeURIComponent(c.peer_username):"/live-users";return;}
 const api=async action=>{await msgApi("messages/conversation-action",{method:"POST",body:JSON.stringify({peer_id:peer,action})});await loadMsgPanel();refreshInboxBadge();};
 try{
 if(act==="unread"){await api(c.unread?"mark-read":"mark-unread");}
