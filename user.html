@@ -55,7 +55,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u)).then(r=>r.json().then(d=>(
  const p=d.user,initial=esc((p.name||"?").charAt(0).toUpperCase());
  document.title=p.name+" | DRM– Premium. </>";
  const badge=["admin","moderator","owner"].includes(p.role)?'<img class="badge" src="/public/icons/verified-blue.svg?v=2" alt="Verified">':"";
- const joined=p.joined?new Date(p.joined*1000).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"";
+ const joined=p.joined?new Date(p.joined>1e12?p.joined:p.joined*1000).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"";
  const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':initial;
  const posts=(d.uploads||[]).length?d.uploads.map(v=>'<article class="card post"><div class="posthead"><span class="pavatar">'+avatar+'</span><span><span class="pname">'+esc(p.name)+badge+'</span><div class="ptime">'+new Date((v.created_at||0)*1000).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'</div></span></div>'+(v.thumbnail_url?'<img class="poster" src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':"")+'<div class="ptitle">'+esc(v.title)+'</div>'+(v.rating?'<div class="ptime">★ '+esc(v.rating)+'</div>':"")+'</article>').join(""):'<div class="card empty">No posts yet.</div>';
  app.innerHTML=
