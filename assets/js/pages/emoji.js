@@ -7,7 +7,7 @@
 (function(){
 "use strict";
 var BASE="/public/emoji/";
-var JSON_URL=BASE+"emoji.json";
+var JSON_URL=BASE+"emoji.json";var ORDER_URL=BASE+"order.json";
 var CATEGORY_ORDER=["Smileys & Emotion","People & Body","Animals & Nature","Food & Drink","Activities","Travel & Places","Objects","Symbols","Flags"];
 var TONES=["","1F3FB","1F3FC","1F3FD","1F3FE","1F3FF"];
 var TONE_KEY="drm-emoji-tone",RECENT_KEY="drm-emoji-recent",RECENT_MAX=24;
@@ -27,12 +27,12 @@ var byUnicode=new Map(),byChar=new Map(),named=[],allRecs=[],cats=new Map(),trie
 function trieInsert(ch,rec){var node=trieRoot;for(var cp of ch){var nx=node.next.get(cp);if(!nx){nx={next:new Map(),rec:null};node.next.set(cp,nx);}node=nx;}node.rec=rec;}
 function load(){
  if(loadPromise)return loadPromise;
- loadPromise=fetch(JSON_URL,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Emoji data failed ("+r.status+")");return r.json();}).then(function(data){
+ loadPromise=Promise.all([fetch(JSON_URL,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Emoji data failed ("+r.status+")");return r.json();}),fetch(ORDER_URL,{credentials:"same-origin"}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};})]).then(function(res){var data=res[0],orderIdx=res[1]||{};
   trieRoot={next:new Map(),rec:null};
   for(var i=0;i<data.length;i++){
    var d=data[i];if(!d||!d.unicode||!d.image)continue;
    var ch=charFromUnicode(d.unicode);
-   var rec={name:d.name||"",names:d.names||[],unicode:d.unicode,char:ch,img:IMG_BASE+d.image,category:d.category||"",skin:d.skin_variations||[]};
+   var rec={name:d.name||"",names:d.names||[],unicode:d.unicode,char:ch,img:IMG_BASE+d.image,category:d.category||"",sub:d.subcategory||"",skin:d.skin_variations||[]};
    byUnicode.set(d.unicode,rec);
    byChar.set(ch,rec);
    trieInsert(ch,rec);
@@ -44,6 +44,7 @@ function load(){
    if(rec.name)named.push(rec);
    if(rec.category)allRecs.push(rec);
   }
+  allRecs.sort(function(x,y){var xi=orderIdx[x.unicode],yi=orderIdx[y.unicode];return (xi===undefined?1e9:xi)-(yi===undefined?1e9:yi);});
   for(var c=0;c<CATEGORY_ORDER.length;c++)cats.set(CATEGORY_ORDER[c],[]);
   cats.set("Component",[]);
   for(var n=0;n<allRecs.length;n++){var arr=cats.get(allRecs[n].category);if(arr)arr.push(allRecs[n]);}
@@ -189,6 +190,8 @@ function createPicker(opts){
   for(var s=0;s<SECTIONS.length;s++){
    var list=[];
    for(var c=0;c<SECTIONS[s].cats.length;c++)list=list.concat(cats.get(SECTIONS[s].cats[c])||[]);
+   if(SECTIONS[s].id==="smileys")list=list.filter(function(r){return r.sub!=="heart";});
+   if(SECTIONS[s].id==="symbols"){var hearts=(cats.get("Smileys & Emotion")||[]).filter(function(r){return r.sub==="heart";});list=hearts.concat(list);}
    html+=sectionHtml(SECTIONS[s].id,SECTIONS[s].label,list);
   }
   gridEl.innerHTML=html;
