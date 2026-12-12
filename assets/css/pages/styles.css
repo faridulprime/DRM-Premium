@@ -740,3 +740,5 @@ html body.home-page #categoryTabs .category-chip::after,html body.home-page #cat
 html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .side-link.side-link:hover{background:#3b3d3e!important;border-radius:8px!important;transition:none!important}
 #notificationButton{border-radius:50%!important}
 #notificationButton:hover{background:#4E4F50!important;border-radius:50%!important}
+#notificationButton,#messengerButton{background:#3b3d3e!important;border-radius:50%!important;transition:none!important}
+#notificationButton:hover,#messengerButton:hover{background:#4f5051!important;border-radius:50%!important;transition:none!important}
