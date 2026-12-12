@@ -1,3 +1,4 @@
+function verifiedBadge(role){return ["admin","moderator","owner"].includes(role)?'<img class="verified-badge" src="/public/icons/verified-blue.svg" alt="Verified" title="Verified" style="width:16px;height:16px;vertical-align:-3px;margin-left:4px">':"";}
 /* Messages inbox (2026-12-12): conversations list + thread + reply. Polls every 10s. */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -28,13 +29,13 @@ async function loadConversations(){
  if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Find someone online on <a href="/live-users">Live Users</a> and tap Send Message.</div>';return;}
  $("#msgConvList").innerHTML=list.map(c=>{
   const name=esc(c.peer_name),initial=esc(name.charAt(0).toUpperCase()),avatar=c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"";
-  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
+  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
  }).join("");
 }
 async function openThread(peerId){
  currentPeer=peerId;lastThreadKey="";
  const d=await api("messages/thread?with="+encodeURIComponent(peerId));
- $("#msgThreadHead").innerHTML='<span class="msg-avatar">'+esc(d.peer.name.charAt(0).toUpperCase())+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
+ $("#msgThreadHead").innerHTML='<span class="msg-avatar">'+esc(d.peer.name.charAt(0).toUpperCase())+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
  $("#msgComposer").hidden=false;
  renderThread(d.messages||[]);
  loadConversations();
