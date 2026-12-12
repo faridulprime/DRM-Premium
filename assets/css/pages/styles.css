@@ -687,3 +687,9 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 #msgConfirmOk:hover{background:#2d88ff}
 .msg-row-menu{max-height:calc(100vh - 16px);overflow-y:auto}
 #msgRowMenu button:hover,#msgDockMenu button:hover{background:#3b3d3e!important;color:#e2e5e9!important}
+/* Dock header hover pill: name only, lightly rounded (Facebook exact) */
+.msg-dock-peer{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:0;border-radius:8px;background:transparent;cursor:pointer}
+#dockHeadPeer:hover{background:#3A3B3C!important;border-radius:8px!important}
+.msg-dock-head .msg-dock-avatar{margin-left:4px}
+.msg-menu-divider{height:1px;margin:6px 8px;background:#3e4042}
+#msgDockHeadMenu button:hover{background:#3b3d3e!important;color:#e2e5e9!important}
