@@ -652,3 +652,5 @@ body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 #messengerPanel{border-radius:8px!important}
 #dockWindow{border-radius:8px 8px 0 0!important}
 html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-dock-ctl,html body .msg-dock.msg-dock .msg-dock-tool,html body .msg-dock.msg-dock .msg-dock-send,html body .msg-panel.msg-panel .msg-icon-btn,html body .msg-panel.msg-panel .msg-panel-rowmenu{min-height:0!important;border-radius:50%!important}
+.messenger-button.active{color:#5aa7ff}
+.messenger-button svg{display:block}
