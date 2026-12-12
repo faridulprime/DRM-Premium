@@ -747,7 +747,7 @@ function openAccountMenu(open){
 }
 let suspensionPoll=null,suspensionClock=null,suspensionExpiry=0,suspensionStarted=0;
 let inboxPoll=null;
-let lastUnreadCount=null;async function refreshInboxBadge(){try{const d=await fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json());const n=Number(d.unread||0);if(lastUnreadCount!==null&&n>lastUnreadCount){const dock=$("#dockWindow"),panel=$("#messengerPanel");if((!dock||dock.hidden)&&(!panel||panel.hidden)&&typeof msgPanelOpen==="function")msgPanelOpen(true);}lastUnreadCount=n;const b=$("#inboxUnreadBadge");if(b){b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}const mb=$("#messengerUnreadBadge");if(mb){mb.hidden=n<=0;mb.textContent=n>99?"99+":String(n);}}catch{}}
+let lastUnreadCount=null;async function refreshInboxBadge(){try{const d=await fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json());const n=Number(d.unread||0);if(lastUnreadCount!==null&&n>lastUnreadCount){const dock=$("#dockWindow");if((!dock||dock.hidden)&&typeof msgDockOpen==="function"){try{const cd=await fetch("/api/messages/conversations",{credentials:"same-origin"}).then(r=>r.json());const list=cd.conversations||cd||[];const c=list.find(x=>x.unread>0)||list[0];if(c)msgDockOpen(c.peer_id,c.peer_name,c.peer_avatar_url||"");}catch{}}}lastUnreadCount=n;const b=$("#inboxUnreadBadge");if(b){b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}const mb=$("#messengerUnreadBadge");if(mb){mb.hidden=n<=0;mb.textContent=n>99?"99+":String(n);}}catch{}}
 /* ================= SECTION: Suspension ================= */
 function renderSuspensionClock(){
  const screen=$("#accountSuspensionScreen");if(!screen||screen.hidden||!suspensionExpiry)return;
