@@ -147,7 +147,7 @@ function createPicker(opts){
  el.className="emoji-picker";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Emoji picker");
  el.innerHTML='<div class="emoji-picker-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search emoji" aria-label="Search emoji" autocomplete="off"></div>'
   +'<div class="emoji-picker-grid" role="grid" aria-label="Emoji"></div>'
-  +'<div class="emoji-picker-cats" role="tablist" aria-label="Emoji categories"></div>';
+  +'<div class="emoji-picker-cats" aria-label="Emoji categories"></div>';
  var searchInput=el.querySelector(".emoji-picker-search input");
  var catsEl=el.querySelector(".emoji-picker-cats");
  var gridEl=el.querySelector(".emoji-picker-grid");
@@ -161,7 +161,7 @@ function createPicker(opts){
  }
  function renderCats(){
   catsEl.innerHTML=SECTIONS.map(function(s){
-   return '<button type="button" role="tab" aria-selected="'+(s.id===activeSection)+'" class="emoji-cat'+(s.id===activeSection?" active":"")+'" data-section="'+s.id+'" data-label="'+escapeHtml(s.label)+'" aria-label="'+escapeHtml(s.label)+'">'+s.icon+'</button>';
+   return '<button type="button" aria-pressed="'+(s.id===activeSection)+'" class="emoji-cat'+(s.id===activeSection?" active":"")+'" data-section="'+s.id+'" data-label="'+escapeHtml(s.label)+'" aria-label="'+escapeHtml(s.label)+'">'+s.icon+'</button>';
   }).join("");
  }
  function renderGrid(){
@@ -198,7 +198,7 @@ function createPicker(opts){
  function setActive(id){
   if(activeSection===id)return;activeSection=id;
   catsEl.querySelectorAll(".emoji-cat").forEach(function(b){
-   var on=b.dataset.section===id;b.classList.toggle("active",on);b.setAttribute("aria-selected",on);
+   var on=b.dataset.section===id;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on);
   });
  }
  gridEl.addEventListener("scroll",function(){
