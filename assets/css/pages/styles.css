@@ -669,3 +669,19 @@ html[data-theme="dark"] body.home-page .profile-drawer{background:#252728!import
 #messengerPanel .msg-panel-row .msg-panel-rowmenu:hover{background:#4E4F50!important}
 #messengerPanel .msg-panel-row{border-radius:8px!important}
 #messengerPanel .msg-panel-list{padding-bottom:8px}
+/* Facebook exact row menu + no hover glow anywhere (Maria 2026-12-12) */
+html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow:none!important}
+.msg-row-menu{width:344px;max-width:calc(100vw - 16px);padding:8px;border-radius:8px;background:#252728!important;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
+.msg-row-menu button{display:flex;align-items:center;gap:12px;width:100%;height:36px;padding:0 8px;border:0;border-radius:4px;background:transparent;color:#e2e5e9;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+.msg-row-menu button:hover{background:#3b3d3e!important}
+.msg-row-menu button svg{flex:none;color:#e2e5e9}
+.msg-confirm{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.6)}
+.msg-confirm[hidden]{display:none}
+.msg-confirm-card{width:min(420px,calc(100vw - 32px));padding:20px;border-radius:8px;background:#252728;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.msg-confirm-card h3{margin:0 0 8px;font-size:20px}
+.msg-confirm-card p{margin:0 0 20px;font-size:15px;color:#b0b3b8}
+.msg-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
+.msg-confirm-actions button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#3b3d3e;color:#e2e5e9;font-size:15px;font-weight:600;cursor:pointer}
+.msg-confirm-actions button:hover{background:#4e4f50}
+#msgConfirmOk{background:#0866ff;color:#fff}
+#msgConfirmOk:hover{background:#2d88ff}

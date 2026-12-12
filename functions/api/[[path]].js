@@ -608,6 +608,8 @@ async function handle(req,env){
   if(!body||body.length>2000)return fail("Write a message (up to 2000 characters).",400);
   const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(to).first();
   if(!peer)return fail("That user was not found.",404);
+  const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(user.id,to,to,user.id).all();
+  if((blk.results||[]).some(r=>r.blocked))return fail("You can't message this user.",403);
   const replyTo=String(d?.reply_to_id||"").trim()||null;
   if(replyTo){
    const orig=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))").bind(replyTo,user.id,to,to,user.id).first();
@@ -626,14 +628,16 @@ async function handle(req,env){
    const pr=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+peerIds.map(()=>"?").join(",")+")").bind(...peerIds).all()).results||[];
    for(const x of pr)peers[x.id]=x;
   }
+  const flags={};
+  {const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]=x;}
   const convs=[];
   for(const r of rows){
    const pid=r.sender_id===user.id?r.recipient_id:r.sender_id;
    let c=convs.find(x=>x.peer_id===pid);
-   if(!c){const px=peers[pid]||{};c={peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,unread:0};convs.push(c);}
+   if(!c){const px=peers[pid]||{},fl=flags[pid]||{};c={muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,unread:0};convs.push(c);}
    if(r.recipient_id===user.id&&!r.read_at)c.unread++;
   }
-  return json({conversations:convs});
+  return json({conversations:convs.filter(c=>!c.archived)});
  }
  if(p[0]==="messages"&&p[1]==="thread"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
@@ -654,8 +658,34 @@ async function handle(req,env){
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
-  const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE recipient_id=? AND read_at IS NULL").bind(user.id).first();
+  const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1))").bind(user.id).first();
   return json({unread:Number(n?.n||0)});
+ }
+ /* Messages (0021): chat row menu actions (Facebook exact copy). */
+ if(p[0]==="messages"&&p[1]==="conversation-action"&&m==="POST"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const d=await readBody(req),peerId=String(d?.peer_id||"").trim(),action=String(d?.action||"").trim();
+  if(!peerId||peerId===user.id)return fail("Choose a conversation.",400);
+  const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(peerId).first();
+  if(!peer)return fail("That user was not found.",404);
+  const now=Math.floor(Date.now()/1000);
+  const setFlag=async(col,val)=>{await env.DB.prepare("INSERT INTO conversation_flags(user_id,peer_id,"+col+",updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id,peer_id) DO UPDATE SET "+col+"=excluded."+col+",updated_at=excluded.updated_at").bind(user.id,peerId,val,now).run();};
+  if(action==="mark-unread"){await env.DB.prepare("UPDATE messages SET read_at=NULL WHERE id=(SELECT id FROM messages WHERE recipient_id=? AND sender_id=? ORDER BY created_at DESC LIMIT 1)").bind(user.id,peerId).run();}
+  else if(action==="mark-read"){await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();}
+  else if(action==="mute")await setFlag("muted",1);
+  else if(action==="unmute")await setFlag("muted",0);
+  else if(action==="archive")await setFlag("archived",1);
+  else if(action==="unarchive")await setFlag("archived",0);
+  else if(action==="block")await setFlag("blocked",1);
+  else if(action==="unblock")await setFlag("blocked",0);
+  else if(action==="delete-chat"){
+   const ids=(await env.DB.prepare("SELECT id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).all()).results||[];
+   for(const x of ids)await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(x.id).run();
+   await env.DB.prepare("DELETE FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).run();
+  }
+  else if(action==="report"){await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,reported_id,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,peerId,now).run();}
+  else return fail("Unknown action.",400);
+  return json({ok:true});
  }
  /* Messages (0020): reactions + delete. One reaction per user per message. */
  if(p[0]==="messages"&&p[1]&&p[2]==="reactions"&&(m==="POST"||m==="DELETE")){
