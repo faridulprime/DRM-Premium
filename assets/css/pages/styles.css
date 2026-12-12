@@ -654,3 +654,8 @@ html body>header.topbar.topbar{background:#252728!important}
 #messengerButton{background:#3b3d3e!important;border-radius:50%!important}
 html body>header.topbar.topbar{background:#252728!important;border-bottom:1px solid #3a3c3d!important}
 html[data-theme="dark"] body.home-page>header.topbar.topbar{background:#252728!important;border-bottom:1px solid #3a3c3d!important}
+html[data-theme="dark"] body.home-page.home-page{background:#252728!important}
+html[data-theme="dark"] body.home-page :is(.yt-sidebar,.site-shell-sidebar){background:#252728!important;background-color:#252728!important}
+html[data-theme="dark"] body.home-page .video-card{background:#252728!important}
+html[data-theme="dark"] body.home-page .profile-drawer{background:#252728!important}
+#messengerPanel,#dockWindow{background:#252728!important}
