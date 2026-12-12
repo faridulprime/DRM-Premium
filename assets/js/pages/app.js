@@ -1336,3 +1336,5 @@ document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.clo
 document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".category-chip,.side-link");if(c&&!c.contains(e.relatedTarget))c.style.removeProperty("background");});
 
 $("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=$("#notificationPanel");if(p){if(p.hidden)msgPanelOpen(false);p.hidden=!p.hidden;e.currentTarget.classList.toggle("open",!p.hidden);}});document.addEventListener("click",e=>{const p=$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel"))p.hidden=true;});
+
+$("#notificationOptions")?.addEventListener("click",e=>{e.stopPropagation();const m=$("#notificationOptionsMenu");if(m)m.hidden=!m.hidden;});$("#notificationOptionsMenu")?.addEventListener("click",e=>{const b=e.target.closest("[data-nopt]");if(!b)return;$("#notificationOptionsMenu").hidden=true;msgToast(b.dataset.nopt==="read"?"All notifications marked as read.":b.dataset.nopt==="settings"?"Notification settings are coming soon.":"You have no notifications.");});
