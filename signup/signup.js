@@ -1,0 +1,416 @@
+/* Signup page (2026-12-02): Code With Patel sliding card inside a movie-detail-style
+   dialog, wired to the site's real auth API (same endpoints as the header register dialog). */
+const $=s=>document.querySelector(s);
+const dialog=$("#signupDialog"),container=$("#suContainer");
+let dialogClosing=false;
+function consumeSignupHandoff(){
+ const key="drm.signup.handoff.v1";let raw="";
+ try{raw=sessionStorage.getItem(key)||"";sessionStorage.removeItem(key);}catch{return null;}
+ if(!raw)return null;
+ try{
+  const value=JSON.parse(raw),email=String(value.email||"").trim(),password=value.password,age=Date.now()-Number(value.createdAt);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||typeof password!=="string"||!password||password.length>200||!Number.isFinite(age)||age<0||age>120000)return null;
+  return {email,password};
+ }catch{return null;}
+}
+const signupHandoff=consumeSignupHandoff();
+
+/* ================= SECTION: Dialog open / close ================= */
+function setMode(mode){container.classList.toggle("su-active",mode==="signup");}
+function openSignup(mode){
+ if(!dialog)return;
+ setMode(mode||"signup");
+ if(dialog.open)return;
+ dialog.showModal();
+ /* Focus-ring fix (2026-12-03): showModal() auto-focuses the close button,
+    which draws a focus ring around the ×. Move focus to the visible form's
+    first email field instead, so the × has nothing behind it on load. */
+ const firstField=(mode||"signup")==="signin"?$("#suLoginEmail"):$("#suRegEmail");
+ firstField?.focus({preventScroll:true});
+ if(dialog.animate){
+  dialog.animate(
+   [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
+   {duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"}
+  );
+ }
+}
+function openSignupWithHandoff(handoff){
+ if(!handoff){openSignup("signup");return;}
+ const email=$("#suRegEmail"),password=$("#suRegPassword"),repeat=$("#suRegPasswordRepeat"),username=$("#suRegUsername");
+ if(!email||!password||!repeat||!username){handoff.password="";openSignup("signup");return;}
+ email.value=handoff.email;password.value=handoff.password;repeat.value=handoff.password;handoff.password="";
+ openSignup("signup");username.focus({preventScroll:true});
+}
+function closeSignup(){
+ if(!dialog?.open||dialogClosing)return;
+ dialogClosing=true;
+ const finish=()=>{if(dialog.open)dialog.close();dialogClosing=false;};
+ if(!dialog.animate){finish();return;}
+ const animation=dialog.animate(
+  [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
+  {duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}
+ );
+ animation.onfinish=finish;
+}
+/* Popup scroll rule (same as the movie dialogs): wheel inside scrolls only the popup;
+   wheel over the backdrop scrolls the page behind. */
+function bindDialogScroll(d){
+ if(!d||d._scrollBound)return;d._scrollBound=true;
+ d.addEventListener("wheel",e=>{
+  const dy=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*d.clientHeight:e.deltaY;
+  if(e.target===d){e.preventDefault();window.scrollBy(0,dy);return;}
+  const atTop=d.scrollTop<=0;
+  const atBottom=d.scrollTop+d.clientHeight>=d.scrollHeight-1;
+  if((dy<0&&atTop)||(dy>0&&atBottom))e.preventDefault();
+ },{passive:false});
+}
+bindDialogScroll(dialog);
+$("#suClose")?.addEventListener("click",closeSignup);
+$("#suClose")?.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();closeSignup();}});
+dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
+dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
+
+/* Footnote "এখানে" is a plain span (2026-12-02): the <a> link's hover style never
+   took effect, and the <button> version still faded to pale/white on hover even
+   with ALL hover styling removed — so the fade is tied to the interactive
+   elements themselves, not to any rule. A span has no native hover behaviour.
+   Delegated on the footnote so the handlers survive the innerHTML rewrite below. */
+const suFootnote=document.querySelector("#suRegFootnote");
+if(suFootnote){
+ suFootnote.addEventListener("click",e=>{
+  if(e.target?.closest?.(".su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");
+ });
+ suFootnote.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.(".su-footnote-link")){e.preventDefault();window.open("https://t.me/TF_Faridul","_blank","noopener");}
+ });
+}
+
+/* Sliding toggle */
+$("#suRegisterBtn")?.addEventListener("click",()=>setMode("signup"));
+$("#suLoginBtn")?.addEventListener("click",()=>setMode("signin"));
+document.querySelectorAll("[data-su-switch]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.suSwitch)));
+$("#openSignupDialog")?.addEventListener("click",()=>openSignup("signup"));
+$("#openSigninDialog")?.addEventListener("click",()=>openSignup("signin"));
+$("#headerSigninButton")?.addEventListener("click",()=>openSignup("signin"));
+$("#suContinue")?.addEventListener("click",()=>{window.location.assign("/");});
+
+/* Header search -> homepage search */
+$("#signupSearchForm")?.addEventListener("submit",e=>{
+ e.preventDefault();
+ const q=$("#signupSearch").value.trim();
+ if(q)window.location.assign("/?q="+encodeURIComponent(q));
+});
+
+/* Sidebar menu (same pattern as the homepage) */
+$("#signupMenuToggle")?.addEventListener("click",()=>{
+ const sidebar=$("#signupSidebar"),backdrop=$("#signupSidebarBackdrop");
+ const mobile=window.matchMedia("(max-width: 760px)").matches;
+ if(mobile){sidebar.classList.toggle("mobile-open");}
+ else{document.body.classList.toggle("sidebar-open");}
+ if(backdrop)backdrop.hidden=false;
+});
+$("#signupSidebarBackdrop")?.addEventListener("click",()=>{
+ document.body.classList.remove("sidebar-open");
+ $("#signupSidebar")?.classList.remove("mobile-open");
+ $("#signupSidebarBackdrop").hidden=true;
+});
+
+/* ---- Sign Up: two steps in one window (2026-12-02, design 3) ----
+   Step 1: the single button reads "SIGN UP" and sends the verification code.
+   Step 2: the same button reads "VERIFY" and verifies the code, then goes home. */
+let suRegStep="signup"; // "signup" | "verify"
+const suOtpInputs=Array.from(document.querySelectorAll(".su-otp-digit")),suOtpStage=$("#suOtpStage"),suOtpOrbit=$("#suOtpOrbit");
+const suOtpReduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SU_OTP_ORBIT_DURATION=suOtpReduceMotion?420:1750,SU_OTP_MIN_LOADING_MS=suOtpReduceMotion?160:420,SU_OTP_SUCCESS_DURATION=suOtpReduceMotion?420:1350;
+let suOtpVerifying=false,suOtpErrorTimer=0,suOtpProgressFrame=0;
+function setOtpState(state){if(suOtpStage)suOtpStage.dataset.state=state;}
+function stopOtpProgress(){if(suOtpProgressFrame){cancelAnimationFrame(suOtpProgressFrame);suOtpProgressFrame=0;}}
+function resetOtpEffects(){
+ clearTimeout(suOtpErrorTimer);suOtpErrorTimer=0;stopOtpProgress();
+ suOtpStage?.classList.remove("is-shaking");container.classList.remove("su-otp-success-tint");
+ $("#suOtpConfetti")?.replaceChildren();const percent=$("#suOtpPercent");if(percent)percent.textContent="0";
+ suOtpOrbit?.querySelectorAll(".su-otp-orbit-node").forEach(node=>{node.classList.remove("is-flying");node.textContent="";node.style.removeProperty("--dx");node.style.removeProperty("--dy");});
+}
+function clearOtpError(){
+ if(suOtpStage?.dataset.state!=="error")return;
+ resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(field=>field.classList.remove("is-error"));
+ const status=$("#suRegStatus");status?.classList.remove("su-error");if(status)status.textContent="";
+}
+function syncOtpCode(){
+ const code=$("#suRegCode");
+ if(code)code.value=suOtpInputs.map(input=>input.value).join("");
+ suOtpInputs.forEach(input=>input.classList.toggle("is-filled",!!input.value));
+ return code?.value||"";
+}
+function populateOtp(start,raw){
+ clearOtpError();
+ const digits=String(raw||"").replace(/\D/g,"").slice(0,suOtpInputs.length-start);
+ for(let i=start;i<suOtpInputs.length;i++)suOtpInputs[i].value="";
+ for(let i=0;i<digits.length;i++)suOtpInputs[start+i].value=digits[i];
+ const next=Math.min(start+digits.length,suOtpInputs.length-1);
+ syncOtpCode();
+ if(digits.length)suOtpInputs[next]?.focus();
+ if(suRegStep==="verify"&&syncOtpCode().length===6&&!suOtpVerifying)verifyRegCode();
+}
+suOtpInputs.forEach((input,index)=>{
+ input.addEventListener("input",()=>{
+  if(suOtpVerifying)return;
+  const raw=input.value.replace(/\D/g,"");
+  if(raw.length>1){input.value="";populateOtp(index,raw);return;}
+  input.value=raw.slice(0,1);
+  clearOtpError();
+  const code=syncOtpCode();
+  if(input.value&&index<suOtpInputs.length-1)suOtpInputs[index+1].focus();
+  if(suRegStep==="verify"&&code.length===6&&!suOtpVerifying)verifyRegCode();
+ });
+ input.addEventListener("keydown",event=>{
+  if(event.key==="ArrowLeft"&&index>0){event.preventDefault();suOtpInputs[index-1].focus();}
+  if(event.key==="ArrowRight"&&index<suOtpInputs.length-1){event.preventDefault();suOtpInputs[index+1].focus();}
+  if(event.key==="Backspace"&&!input.value&&index>0){event.preventDefault();suOtpInputs[index-1].focus();}
+ });
+ input.addEventListener("paste",event=>{
+  const pasted=event.clipboardData?.getData("text")||"";
+  if(!/\d/.test(pasted))return;
+  event.preventDefault();populateOtp(index,pasted);
+ });
+});
+if(suOtpOrbit){
+ suOtpOrbit.replaceChildren(...Array.from({length:6},()=>{
+  const node=document.createElement("span");node.className="su-otp-orbit-node";return node;
+ }));
+}
+function startOtpOrbit(code){
+ resetOtpEffects();
+ const nodes=Array.from(suOtpOrbit?.querySelectorAll(".su-otp-orbit-node")||[]),radius=Math.min(54,Math.max(38,(suOtpStage?.clientHeight||72)/2+2));
+ nodes.forEach((node,index)=>{
+  const angle=(index/nodes.length)*Math.PI*2-Math.PI/2;
+  node.textContent=code[index]||"";node.style.setProperty("--dx",`${Math.cos(angle)*radius}px`);node.style.setProperty("--dy",`${Math.sin(angle)*radius}px`);node.style.animationDelay=`${index*30}ms`;
+ });
+ if(suOtpReduceMotion){setOtpState("loading");return;}
+ setOtpState("orbit");void suOtpOrbit.offsetWidth;nodes.forEach(node=>node.classList.add("is-flying"));
+}
+function startOtpProgress(){
+ const output=$("#suOtpPercent"),started=performance.now();
+ const update=now=>{
+  const progress=Math.min(1,(now-started)/2200),eased=1-Math.pow(1-progress,2.2);
+  if(output)output.textContent=String(Math.min(95,Math.round(eased*100)));
+  if(progress<1)suOtpProgressFrame=requestAnimationFrame(update);else suOtpProgressFrame=0;
+ };
+ suOtpProgressFrame=requestAnimationFrame(update);
+}
+function spawnOtpConfetti(){
+ if(suOtpReduceMotion)return;
+ const layer=$("#suOtpConfetti");if(!layer)return;layer.replaceChildren();
+ const colors=["#e50914","#fff","#d1d5db","#9ca3af","#7f1d1d"],count=20;
+ for(let i=0;i<count;i++){
+  const angle=(i/count)*Math.PI*2+(Math.random()-.5)*.22,distance=54+Math.random()*38,cx=Math.cos(angle)*distance,cy=Math.sin(angle)*distance;
+  const piece=document.createElement("span");piece.className="su-otp-confetti-piece";piece.style.background=colors[i%colors.length];piece.style.setProperty("--cx",`${cx}px`);piece.style.setProperty("--cy",`${cy}px`);piece.style.setProperty("--cx20",`${cx*.3}px`);piece.style.setProperty("--cy20",`${cy*.3}px`);piece.style.animationDelay=`${.08+Math.random()*.12}s`;
+  const size=5+Math.random()*6;piece.style.width=`${size}px`;piece.style.height=`${size}px`;if(i%4===0)piece.style.borderRadius="2px";else if(i%4===1)piece.style.borderRadius="50% 0 50% 0";
+  layer.appendChild(piece);
+ }
+}
+async function requestRegCode(){
+ const button=$("#suRegSendCode"),status=$("#suRegStatus"),
+  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value;
+ resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
+ status.classList.remove("su-error");status.textContent="";$("#suRegDeliveryHint").hidden=true;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="সঠিক ইমেইল ঠিকানা দিন।";status.classList.add("su-error");return;}
+ if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("su-error");return;}
+ if(password.length<8||password.length>200){status.textContent="Password কমপক্ষে ৮ এবং সর্বোচ্চ ২০০ অক্ষরের হতে হবে।";status.classList.add("su-error");return;}
+ if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
+ button.disabled=true;button.textContent="Sending…";$("#suRegResend").disabled=true;
+ try{
+  let data,ownerSetup=false;
+  const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
+  if(authState?.configured===false){
+   const ownerRes=await fetch("/api/auth/owner-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email})});
+   const ownerData=await ownerRes.json().catch(()=>({}));
+   if(ownerRes.ok){ownerSetup=true;data=ownerData;}
+  }
+  if(!ownerSetup){
+   const res=await fetch("/api/auth/register-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password})});
+   data=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
+  }
+  $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
+  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
+  $("#suRegOtpGroup").hidden=false;$("#suOtpIntro").hidden=false;$("#suOtpEmail").textContent=email;container.classList.add("su-otp-mode");
+  suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});
+  syncOtpCode();setOtpState("idle");
+  suRegStep="verify";
+  status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
+  $("#suRegDeliveryHint").hidden=false;suOtpInputs[0]?.focus();
+ }catch(error){
+  $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
+ }finally{button.disabled=false;$("#suRegResend").disabled=false;button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
+}
+async function verifyRegCode(){
+ const button=$("#suRegSendCode"),status=$("#suRegStatus"),
+  email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value,code=$("#suRegCode").value.trim();
+ if(suOtpVerifying)return;
+ status.classList.remove("su-error");status.textContent="";
+ if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
+ if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
+ suOtpVerifying=true;$("#suRegResend").disabled=true;button.disabled=true;button.textContent="Verifying…";
+ const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify";
+ startOtpOrbit(code);
+ const verificationPromise=(async()=>{
+  const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
+  if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");
+  return data;
+ })().then(data=>({data}),error=>({error}));
+ try{
+  await new Promise(resolve=>setTimeout(resolve,SU_OTP_ORBIT_DURATION));
+  setOtpState("loading");const loadingStartedAt=performance.now();startOtpProgress();
+  const result=await verificationPromise,loadingRemaining=Math.max(0,SU_OTP_MIN_LOADING_MS-(performance.now()-loadingStartedAt));
+  if(loadingRemaining)await new Promise(resolve=>setTimeout(resolve,loadingRemaining));
+  stopOtpProgress();if(result.error)throw result.error;
+  const percent=$("#suOtpPercent");if(percent)percent.textContent="100";
+  setOtpState("success");container.classList.add("su-otp-success-tint");spawnOtpConfetti();status.textContent="ইমেইল যাচাই হয়েছে। Homepage-এ নেওয়া হচ্ছে…";
+  await new Promise(resolve=>setTimeout(resolve,SU_OTP_SUCCESS_DURATION));
+  /* A verified code takes the user straight to the homepage (2026-12-02). */
+  window.location.assign("/");
+ }catch(error){
+  stopOtpProgress();setOtpState("error");suOtpStage?.classList.add("is-shaking");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");
+  suOtpErrorTimer=setTimeout(()=>{if(suOtpStage?.dataset.state!=="error")return;suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();resetOtpEffects();setOtpState("idle");},2000);
+ }finally{suOtpVerifying=false;$("#suRegResend").disabled=false;button.disabled=false;button.textContent="VERIFY";}
+}
+
+function suRegAction(){ if(suRegStep==="verify")verifyRegCode(); else requestRegCode(); }
+function editRegistrationDetails(){
+ if(suOtpVerifying||$("#suRegSendCode")?.disabled)return;
+ resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
+ suRegStep="signup";container.classList.remove("su-otp-mode");$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
+ $("#suRegDeliveryHint").hidden=true;$("#suRegStatus").classList.remove("su-error");$("#suRegStatus").textContent="";
+ $("#suRegFootnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
+ delete $("#suRegisterForm").dataset.ownerSetup;
+ suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();setOtpState("idle");
+ $("#suRegSendCode").textContent="SIGN UP";$("#suRegEmail").focus();
+}
+/* ---- Sign In ---- */
+async function submitLogin(e){
+ e.preventDefault();
+ const form=e.currentTarget,button=$("#suLoginButton"),status=$("#suLoginStatus"),
+  email=$("#suLoginEmail").value.trim(),password=$("#suLoginPassword").value;
+ status.classList.remove("su-error");status.textContent="";button.disabled=true;button.textContent="...";
+ try{
+  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
+  if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
+  form.reset();
+  /* Successful login goes straight to the homepage (2026-12-02). */
+  window.location.assign("/");
+ }catch(err){status.textContent=err.message;status.classList.add("su-error");}
+ finally{button.disabled=false;button.textContent="Sign In";}
+}
+function showSuccess(title,text){
+ $("#suSuccessTitle").textContent=title;
+ $("#suSuccessText").textContent=text;
+ $("#suSuccess").hidden=false;
+}
+$("#suRegSendCode")?.addEventListener("click",suRegAction);
+$("#suRegResend")?.addEventListener("click",()=>{ if(!suOtpVerifying)requestRegCode(); });
+$("#suOtpEdit")?.addEventListener("click",editRegistrationDetails);
+$("#suRegisterForm")?.addEventListener("submit",e=>{e.preventDefault();suRegAction();});
+$("#suLoginForm")?.addEventListener("submit",submitLogin);
+
+/* ---- Session restore: signed-in users see a note; everyone else gets the popup on load ---- */
+(async()=>{
+ try{
+  const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
+  if(access?.restricted&&access.restriction?.type==="suspend"){if(signupHandoff)signupHandoff.password="";return;}
+  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).catch(()=>({authenticated:false}));
+  if(me.authenticated){
+   $("#suSignedInName").textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";
+   $("#suSignedIn").hidden=false;$("#suIntro").hidden=true;$("#headerSigninButton").hidden=true;
+   if(signupHandoff)signupHandoff.password="";
+   return;
+  }
+  openSignupWithHandoff(signupHandoff);
+ }catch{openSignupWithHandoff(signupHandoff);}
+})();
+
+/* Social icons (2026-12-02): plain spans (no <a>) so the glyph never changes
+   colour on hover. Delegated on the signup container so it covers both forms. */
+const suSocialWrap=document.querySelector("#suContainer");
+if(suSocialWrap){
+ suSocialWrap.addEventListener("click",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-href]");
+  if(icon)window.open(icon.dataset.href,"_blank","noopener");
+ });
+ suSocialWrap.addEventListener("keydown",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-href]");
+  if(icon&&(e.key==="Enter"||e.key===" ")){e.preventDefault();window.open(icon.dataset.href,"_blank","noopener");}
+ });
+}
+
+/* Directional social tooltips (2026-12-02, design 4 - JS portal): one line, and may
+   extend outside the card. A single fixed tooltip lives in the dialog (top layer)
+   so the card's overflow:hidden and the red panel cannot clip it. */
+const suTip=document.querySelector("#suTooltip");
+const suTipData={
+ facebook:{cls:"su-tip-facebook",pos:"left"},
+ google:{cls:"su-tip-google",pos:"top"},
+ telegram:{cls:"su-tip-telegram",pos:"right"}
+};
+function suTipKey(icon){
+ if(icon.classList.contains("su-social-google"))return "google";
+ const href=icon.dataset.href||"";
+ if(href.includes("facebook"))return "facebook";
+ if(href.includes("t.me"))return "telegram";
+ return null;
+}
+function suShowTip(icon){
+ if(!suTip)return;
+ const key=suTipKey(icon); if(!key)return;
+ const data=suTipData[key];
+ suTip.textContent=icon.dataset.tip||"";
+ suTip.className="su-tooltip "+data.cls;
+ suTip.hidden=false;
+ const dlgEl=document.querySelector("#signupDialog");
+ const r=icon.getBoundingClientRect();
+ const dr=dlgEl?dlgEl.getBoundingClientRect():{left:0,top:0};
+ const tw=suTip.offsetWidth, th=suTip.offsetHeight;
+ const gap=8;
+ let x,y;
+ if(data.pos==="left"){ x=(r.left-dr.left)-gap-tw; y=(r.top-dr.top)+(r.height-th)/2; }
+ else if(data.pos==="right"){ x=(r.right-dr.left)+gap; y=(r.top-dr.top)+(r.height-th)/2; }
+ else { x=(r.left-dr.left)+(r.width-tw)/2; y=(r.top-dr.top)-gap-th; }
+ suTip.style.left=Math.round(x)+"px";
+ suTip.style.top=Math.round(y)+"px";
+ suTip.classList.add("su-show");
+}
+function suHideTip(){ if(suTip){suTip.classList.remove("su-show"); suTip.hidden=true;} }
+const suTipWrap=document.querySelector("#suContainer");
+if(suTipWrap){
+ suTipWrap.addEventListener("mouseover",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
+  if(icon&&!icon.contains(e.relatedTarget))suShowTip(icon);
+ });
+ suTipWrap.addEventListener("mouseout",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
+  if(icon&&!icon.contains(e.relatedTarget))suHideTip();
+ });
+ document.addEventListener("scroll",suHideTip,true);
+ window.addEventListener("resize",suHideTip);
+ const suDlg=document.querySelector("#signupDialog");
+ if(suDlg)suDlg.addEventListener("close",suHideTip);
+}
+
+/* Password visibility toggles (2026-12-02): an eye on both password fields.
+   Default is hidden (eye closed); tapping the eye shows the password. */
+document.querySelectorAll(".su-password-toggle").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  const input=document.querySelector("#"+btn.dataset.target);
+  if(!input)return;
+  const show=input.type==="password";
+  input.type=show?"text":"password";
+  const icon=btn.querySelector("i");
+  if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+ });
+});

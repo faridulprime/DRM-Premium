@@ -2,18 +2,18 @@
  * Global DRM page shell and shared UI preference assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/assets/css/pages/site-shell.css?v=site-shell-ui-prefs-25">';
-const PREF_CSS = '<link rel="stylesheet" href="/assets/css/pages/ui-preferences.css?v=ui-controls-170-10">';
-const PREF_SCHEMA = '<script src="/assets/js/ui-preference-schema.js?v=ui-dark-only-5"></script>';
-const SHELL_SCRIPT = '<script src="/assets/js/pages/site-shell.js?v=site-shell-ui-prefs-15" defer></script>';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-25">';
+const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-170-10">';
+const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-5"></script>';
+const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-15" defer></script>';
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","live-users","messages","poster-finder","profile","signup","upload","user","movies","ui-customization","assets","audio","public","design-previews","demo-posters","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","ui-customization","audio-player","movie-card","movie-detail","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
-    url.pathname = "/user"; url.search = "?u=" + encodeURIComponent(seg);
+    url.pathname = "/public-profile/public-profile.html"; url.search = "?u=" + encodeURIComponent(seg);
     return context.env.ASSETS.fetch(new Request(url, context.request));
   }
   const response = await context.next();
@@ -27,23 +27,23 @@ export async function onRequest(context) {
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-5");
   html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-170-10");
 
-  if (!html.includes("/assets/css/pages/site-shell.css")) {
+  if (!html.includes("/shared/site-shell.css")) {
     html = html.replace("</head>", SHELL_CSS + "</head>");
   }
-  if (!html.includes("/assets/css/pages/ui-preferences.css")) {
+  if (!html.includes("/shared/ui-preferences.css")) {
     const shellStyle = /<link\b[^>]*href=["'][^"']*\/assets\/css\/pages\/site-shell\.css[^"']*["'][^>]*>/i;
     html = shellStyle.test(html)
       ? html.replace(shellStyle, match => match + PREF_CSS)
       : html.replace("</head>", PREF_CSS + "</head>");
   }
 
-  if (!html.includes("/assets/js/ui-preference-schema.js")) {
+  if (!html.includes("/shared/ui-preference-schema.js")) {
     const shellScript = /<script\b[^>]*src=["'][^"']*\/assets\/js\/pages\/site-shell\.js[^"']*["'][^>]*><\/script>/i;
     html = shellScript.test(html)
       ? html.replace(shellScript, match => PREF_SCHEMA + match)
       : html.replace("</body>", PREF_SCHEMA + SHELL_SCRIPT + "</body>");
   }
-  if (!html.includes("/assets/js/pages/site-shell.js")) {
+  if (!html.includes("/shared/site-shell.js")) {
     html = html.replace("</body>", SHELL_SCRIPT + "</body>");
   }
 

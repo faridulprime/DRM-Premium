@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0d0d">
+<title>DRM– Profile. </></title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
+<link rel="stylesheet" href="/shared/theme.css?v=ducs-shell-54">
+<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-7">
+<link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-08">
+<link rel="stylesheet" href="/shared/positioning-tokens.css?v=dups-04">
+<link rel="stylesheet" href="/shared/colors/index.css?v=ducs-tabs-32">
+<link rel="stylesheet" href="/shared/touch-targets.css?v=duss-08">
+  <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-4">
+<script src="/shared/theme-mode.js?v=drm-dark-only-2" defer></script>
+<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-25">
+<style>.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}</style>
+</head>
+<body class="profile-page">
+<!-- ================= SECTION: Header (.topbar) ================= -->
+<header class="profile-topbar">
+ <a class="profile-brand" href="/" aria-label="DRM– Premium. &lt;/&gt; Home">
+  
+  <img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37">
+ </a>
+ <a class="profile-back" href="/">← Back to Home</a>
+</header>
+<!-- ================= SECTION: Main content ================= -->
+<main class="profile-shell">
+<!-- ---- Profile heading ---- -->
+ <section class="profile-heading">
+  <p class="profile-eyebrow">ACCOUNT PERSONALIZATION</p>
+  <h1>Complete your profile</h1>
+  <p class="profile-subtitle">A few details help make your <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> experience feel more personal.</p>
+ </section>
+<!-- ================= SECTION: Profile form ================= -->
+ <form id="profileForm" class="profile-card">
+<!-- ---- Avatar section ---- -->
+  <section class="avatar-section">
+   <div class="avatar-preview" id="avatarPreview"><span id="avatarInitial">U</span></div>
+   <div class="avatar-copy">
+    <strong>Profile picture</strong>
+    <p>Choose a clear photo that represents you.</p>
+    <div class="avatar-actions">
+     <label class="upload-button" for="avatarInput">Upload picture</label>
+     <button class="remove-avatar" id="removeAvatar" type="button" hidden>Remove</button>
+    </div>
+    <small>JPG, PNG or WebP · Maximum 2 MB</small>
+    <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+   </div>
+  </section>
+  <div class="profile-divider"></div>
+  <div class="profile-fields">
+<!-- ---- Profile fields ---- -->
+   <label class="profile-field full"><span>Full name <i>Required</i></span><input id="fullName" name="full_name" type="text" maxlength="100" placeholder="Enter your full name" autocomplete="name" required></label>
+   <label class="profile-field full"><span>About you <small>Optional</small></span><textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Write a short introduction (up to 500 characters)"></textarea></label>
+   <label class="profile-field"><span>Date of birth <small>Optional</small></span><input id="dateOfBirth" name="date_of_birth" type="date" autocomplete="bday"></label>
+   <label class="profile-field"><span>Gender <small>Optional</small></span><select id="gender" name="gender"><option value="">Prefer not to specify</option><option value="female">Female</option><option value="male">Male</option><option value="non_binary">Non-binary</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>
+   <label class="profile-field full"><span>Location <small>Optional</small></span><input id="location" name="location" type="text" maxlength="120" placeholder="City or country" autocomplete="address-level2"></label>
+  </div>
+  <p id="profileStatus" class="profile-status" role="status" aria-live="polite"></p>
+<!-- ---- Profile footer ---- -->
+  <div class="profile-footer">
+   <span>Your personal details are not displayed publicly unless you choose to share them.</span>
+   <button class="save-profile" id="saveProfile" type="submit">Save profile</button>
+  </div>
+ </form>
+ <p class="profile-bottom-note">You can update your profile details at any time.</p>
+</main>
+<!-- ================= SECTION: Scripts ================= -->
+<script src="/profile/profile.js?v=profile-page-01"></script>
+<script src="/shared/site-shell.js?v=site-shell-ui-prefs-15" defer></script>
+</body>
+</html>

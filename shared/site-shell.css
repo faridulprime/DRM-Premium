@@ -1,0 +1,1732 @@
+/* Shared navigation/profile shell for every DRM Premium page. */
+.site-shell-menu-toggle,.site-shell-profile-toggle{
+ appearance:none;border:0;background:transparent;color:var(--ink,#f5f5f5);cursor:pointer;
+ display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+}
+.site-shell-menu-toggle:hover,.site-shell-profile-toggle:hover{background:rgba(255,255,255,.08)}
+.site-shell-menu-toggle svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.site-shell-profile-toggle{font:700 15px/1 Arial,sans-serif;border:1px solid rgba(255,255,255,.14)}
+.site-shell-profile-toggle img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.site-shell-sidebar{
+ position:fixed;z-index:95;top:var(--duss-header-height-desktop,64px);bottom:0;left:0;
+ width:var(--duss-sidebar-width,240px);padding:8px 12px 24px;box-sizing:border-box;
+ overflow-y:auto;background:#1c1c1d;border-right:1px solid rgba(255,255,255,.06);
+ transform:translateX(-110%);visibility:hidden;pointer-events:none;
+ /* Patel motion: the transition lives on the BASE so BOTH open and close animate.
+    Close = 350ms ease-in (this rule); open = 700ms expo-out (the .site-shell-menu-open rule below). */
+ transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
+}
+body.site-shell-menu-open .site-shell-sidebar{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s}
+.site-shell-backdrop{position:fixed;z-index:94;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity 700ms ease}
+body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
+.site-shell-sidebar .side-link{display:flex;align-items:center;gap:16px;min-height:42px;padding:0 12px;color:var(--ink,#f5f5f5);text-decoration:none;border-radius:10px}
+.site-shell-sidebar .side-link:hover{background:rgba(255,255,255,.07)}
+.site-shell-sidebar .side-icon{width:22px;text-align:center}
+.site-shell-profile-drawer{
+ position:fixed;z-index:181;top:var(--duss-header-height-desktop,64px);right:0;bottom:0;width:min(240px,100vw);
+ padding:25px;box-sizing:border-box;overflow-y:auto;background:#252728;color:var(--ink,#f5f5f5);
+ border-left:1px solid rgba(255,255,255,.08);transform:translateX(110%);visibility:hidden;pointer-events:none;
+ /* Patel motion: transition on the BASE so the close animates too (350ms ease-in);
+    the .is-open rule below uses the 700ms expo-out for opening. */
+ transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
+}
+.site-shell-profile-drawer.is-open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s}
+/* ================= SECTION: Shared Patel motion component (.drm-motion-*) ================= */
+/* One motion language for every menu/drawer/dialog, copied from the /signup "Patel
+   window": open = 700ms expo-out, close = 350ms ease-in. The WAAPI helper
+   (window.DRMAnim in site-shell.js) drives dialogs/popups with these exact values;
+   side drawers use the same values via CSS transitions (base = close, open class =
+   open), so both expand and collapse animate. Do NOT put a transition only on an
+   open class — the base must carry the close transition, or the close snaps shut.
+   Reduced-motion users get no animation (see the prefers-reduced-motion block). */
+:root{
+ --drm-motion-ease-open:cubic-bezier(.16,1,.3,1);
+ --drm-motion-ease-close:cubic-bezier(.4,0,1,1);
+ --drm-motion-dur-open:700ms;
+ --drm-motion-dur-close:350ms;
+}
+.site-shell-profile-drawer__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px;color:var(--muted,#aaa);font-size:11px;font-weight:700;letter-spacing:.12em}
+.site-shell-profile-drawer__close{border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
+.site-shell-profile-drawer__identity{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;margin-bottom:28px}
+.site-shell-profile-drawer__avatar{display:grid;place-items:center;width:56px;height:56px;border:1px solid rgba(255,255,255,.14);border-radius:50%;font-size:22px;font-weight:700}
+.site-shell-profile-drawer__name{font-size:19px;font-weight:700}
+.site-shell-profile-drawer__user{margin-top:4px;color:var(--muted,#aaa);font-size:13px}
+.site-shell-profile-drawer__profile{display:flex;justify-content:space-between;padding:16px 0;color:inherit;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.09)}
+.site-shell-profile-drawer__details{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;padding-top:24px}
+.site-shell-profile-drawer__detail{min-width:0}
+.site-shell-profile-drawer__detail--full{grid-column:1/-1}
+.site-shell-profile-drawer__label{display:block;margin-bottom:6px;color:var(--muted,#aaa);font-size:10px;font-weight:700;letter-spacing:.11em}
+.site-shell-profile-drawer__value{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:760px){.site-shell-sidebar{top:0;width:min(280px,82vw);padding-top:18px}
+.site-shell-profile-drawer{top:var(--duss-header-height-mobile,58px);width:min(280px,82vw)}
+}
+/* Keep the page header in the same flow and isolate drawer motion to content. */
+:root{--duss-profile-drawer-width:240px}
+html body>header.topbar.topbar,html body>header.admin-topbar.admin-topbar,html body>header.live-topbar.live-topbar,html body>header.profile-topbar.profile-topbar{
+ position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
+ transform:none!important;translate:none!important;animation:none!important;transition:none!important;
+}
+html body>.category-bar.category-bar{
+ position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ width:auto!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
+ transform:none!important;transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
+}
+
+html body .category-bar.category-bar{background:#1c1c1d!important;box-shadow:none!important;}
+/* All/Movies strip: DELETE the extra background for BOTH modes (2026-12-05 02:27; Maria's call: "All / Movies যেখানে লেখা আছে সেখানে একটি ব্যাকগ্রাউন্ড দেখা যাচ্ছে এক্সট্রা। দুই মোড-এর জন্যই এটা ডিলিট করে দাও।"). The strip still showed a pale gradient band with a shadow even after the transparent rule and the #E8E8E8 force — so delete it outright, both modes, max specificity: the nav (doubled class), the tabs container (class + its #categoryTabs ID, which beats any class rule), background + background-color + background-image all transparent/none, box-shadow none. The 1px border-bottom divider is kept (she asked about the background only). */
+html body .category-bar.category-bar,html body .category-bar .category-tabs,html body #categoryTabs{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+
+html body main{
+ transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
+}
+html body :is(main#home,.admin-main,.live-layout){width:auto!important}
+@media(min-width:761px){html body.sidebar-open.sidebar-open,html body.profile-drawer-open.profile-drawer-open{
+  padding-top:0!important;padding-left:0!important;padding-right:0!important;transition:none!important;
+ }
+html body.sidebar-open.sidebar-open main{
+  margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
+  margin-right:0!important;
+ }
+html body.sidebar-open.sidebar-open>.category-bar.category-bar{
+  margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;margin-right:0!important;
+ }
+html body.profile-drawer-open.profile-drawer-open main{
+  margin-right:var(--duss-profile-drawer-width,240px)!important;
+ }
+html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
+  margin-right:var(--duss-profile-drawer-width,240px)!important;
+ }
+/* Close-sync (2026-12-04): the page must finish with the drawer in BOTH
+    directions. Base = close (350ms, above); when EITHER drawer is open the
+    page transitions at 700ms (open). Margins only — main width is auto in
+    every state (see the Drawer System block at the end of this file), so
+    width/max-width never change and need no transition. */
+html body.sidebar-open.sidebar-open main,html body.profile-drawer-open.profile-drawer-open main{
+  transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
+ }
+html body.sidebar-open.sidebar-open>.category-bar.category-bar,html body.profile-drawer-open.profile-drawer-open>.category-bar.category-bar{
+  transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;
+ }
+html body.sidebar-open.sidebar-open.profile-drawer-open main{
+  margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
+  margin-right:var(--duss-profile-drawer-width,240px)!important;
+ }
+html body.sidebar-open.sidebar-open.profile-drawer-open>.category-bar.category-bar{
+  margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
+  margin-right:var(--duss-profile-drawer-width,240px)!important;
+ }
+html body.profile-page.sidebar-open.sidebar-open main.profile-shell{
+  --shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
+  --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
+  width:var(--shell-open-width)!important;max-width:760px!important;
+  margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)))!important;
+  margin-right:0!important;
+ }
+html body.profile-page.profile-drawer-open.profile-drawer-open main.profile-shell{
+  --shell-right-offset:var(--duss-profile-drawer-width,240px);
+  --shell-open-width:min(760px,calc(100% - var(--shell-right-offset) - 32px));
+  width:var(--shell-open-width)!important;max-width:760px!important;
+  margin-left:max(0px,calc((100% - var(--shell-right-offset) - var(--shell-open-width))/2))!important;
+  margin-right:var(--shell-right-offset)!important;
+ }
+html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profile-shell{
+  --shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
+  --shell-right-offset:var(--duss-profile-drawer-width,240px);
+  --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - var(--shell-right-offset) - 32px));
+  width:var(--shell-open-width)!important;max-width:760px!important;
+  margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-right-offset) - var(--shell-open-width))/2)))!important;
+  margin-right:var(--shell-right-offset)!important;
+ }
+}
+/* Reduced-motion gate REMOVED (2026-12-04, owner request): this block used to set
+   transition:none on the sidebar/profile drawer when the OS had
+   prefers-reduced-motion on. The owner explicitly wants the Patel animation
+   everywhere, and her Windows has reduced-motion on, so the sidebar snapped
+   in her Chrome. Animations now always run; do not re-add a transition:none
+   gate here. */
+/* Quiet Halo dark theme shared by every route. Keep motion in the content area;
+   the common header stays geometrically fixed while drawers expand. */
+html[data-theme="dark"] body{
+  background:var(--drm-page-background)!important;color:#F3F0ED!important;
+  --paper:#252728;--surface:#252728;--surface-hover:#202126;--ink:#F3F0ED;
+  --muted:#A6A4A6;--line:rgba(235,238,245,.10);--accent:#BCCDE3;
+  --ducs-page-bg:#252728;--ducs-page-surface:#252728;--ducs-page-text:#F3F0ED;
+  --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
+}
+html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
+/* One shared header treatment, including the standalone profile page header. */
+html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){color:#F3F0ED!important;
+  border-bottom:1px solid rgba(235,238,245,.08)!important;
+}
+html[data-theme="dark"] body>header.profile-topbar{
+  min-height:64px!important;height:64px!important;padding:0 clamp(18px,4vw,56px)!important;
+}
+html[data-theme="dark"] body :is(.brand-word-main,.profile-brand){color:#F3F0ED!important}
+html[data-theme="dark"] body :is(.brand-word-accent,.profile-brand b){color:#9DC8FF!important}
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle){
+  appearance:none!important;-webkit-appearance:none!important;
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;padding:0!important;overflow:hidden!important;
+  border:1px solid rgba(220,226,242,.14)!important;border-radius:50%!important;
+  background:transparent!important;color:#E9EDF5!important;
+  box-shadow:none!important;text-shadow:0 0 7px rgba(220,230,250,.24)!important;
+  transition:color .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+}
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle):hover{
+  background:transparent!important;color:#F4F6FA!important;border-color:rgba(220,230,250,.28)!important;
+  box-shadow:0 0 14px rgba(220,230,250,.12),0 0 24px rgba(211,223,255,.08)!important;
+  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+}
+html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle){
+  position:relative!important;aspect-ratio:1/1!important;
+}
+html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  border:0!important;border-radius:inherit!important;object-fit:cover!important;
+}
+html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img[hidden]{display:none!important}
+html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>span{position:relative;z-index:1}
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle) svg{
+  width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;
+}
+/* DUCS resets controls to square corners. Keep profile photo controls circular. */
+html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle){
+  border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;
+}
+html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
+  border-radius:50%!important;object-fit:cover!important;
+}
+
+/* The page drawers share the homepage's transparent, silver-glow navigation. */
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;border:0!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  transition:color .22s ease,text-shadow .22s ease!important;
+}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) :is(.side-icon,.sidebar-heading){color:#E2E5EB!important}
+html[data-theme="dark"] body .site-shell-profile-drawer{
+  display:flex!important;flex-direction:column!important;background:#252728!important;color:#F3F0ED!important;
+  border-left:1px solid rgba(235,238,245,.08)!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__head,.site-shell-profile-drawer__label){
+  color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+}
+
+html[data-theme="dark"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__name,.site-shell-profile-drawer__value){
+  color:#F3F0ED!important;text-shadow:0 1px 12px rgba(235,238,255,.16)!important;
+}
+
+html[data-theme="dark"] body .site-shell-profile-drawer__avatar{
+  box-sizing:border-box!important;width:68px!important;height:68px!important;
+  overflow:hidden!important;border:1px solid rgba(220,226,242,.14)!important;border-radius:50%!important;
+  background:#17181d!important;color:#F3F0ED!important;
+}
+html[data-theme="dark"] body .site-shell-profile-drawer__avatar img{
+  width:100%!important;height:100%!important;border-radius:inherit!important;object-fit:cover!important;
+}
+html[data-theme="dark"] body .site-shell-profile-drawer__profile{
+  border:0!important;background:#252728!important;color:#F3F0ED!important;
+  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+}
+
+html[data-theme="dark"] body .site-shell-profile-drawer__profile:hover,html[data-theme="dark"] body .site-shell-profile-drawer__close:hover{
+  background:transparent!important;color:#F4F2F0!important;
+  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+}
+
+html[data-theme="dark"] body .site-shell-profile-drawer__detail{
+  padding:12px 0;border-bottom:1px solid rgba(235,238,245,.07);
+}
+html[data-theme="dark"] body .site-shell-profile-drawer__footer{
+  display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:auto;padding-top:24px;
+}
+html[data-theme="dark"] body .site-shell-profile-drawer__footer p{margin:0;color:#F08F9A;font-size:12px;line-height:1.4}
+html[data-theme="dark"] body .site-shell-profile-drawer__logout{
+  min-height:44px;display:inline-flex;align-items:center;gap:10px;padding:0;
+  border:0!important;background:transparent!important;color:#E59AA1!important;
+  text-shadow:0 1px 12px rgba(235,238,255,.16)!important;cursor:pointer;
+}
+html[data-theme="dark"] body .site-shell-profile-drawer__logout:hover{
+  background:transparent!important;color:#FFC0C5!important;
+  text-shadow:0 0 7px rgba(238,242,255,.50),0 0 16px rgba(211,223,255,.26)!important;
+}
+html[data-theme="dark"] body.profile-page .profile-card{background:#252728!important;border-color:rgba(235,238,245,.10)!important;
+  box-shadow:8px 8px 22px rgba(0,0,0,.25),-2px -2px 12px rgba(255,255,255,.018)!important;
+}
+
+html[data-theme="dark"] body.profile-page :is(.profile-field input,.profile-field textarea,.profile-field select){
+  background:#0f1014!important;color:#F3F0ED!important;border-color:rgba(220,226,242,.14)!important;
+}
+html[data-theme="dark"] body.live-users-page .live-panel{background:#252728!important;border-color:rgba(235,238,245,.10)!important;
+  box-shadow:8px 8px 20px rgba(0,0,0,.24),-2px -2px 12px rgba(255,255,255,.018)!important;
+}
+
+/* Keep all route tabs text-only with a glowing underline and no hover backplate. */
+html[data-theme="dark"] body :is(.category-tabs,.live-restrictions-tabs,.page-tabs,.type-switch,.device-switch){
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+
+html[data-theme="dark"] body :is(.category-tabs>.category-chip>.dufn-tab,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button,[role="tab"]){
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+  color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+}
+
+html[data-theme="dark"] body :is(.category-tabs>.category-chip:hover>.dufn-tab:hover,.live-restrictions-tabs>.live-restriction-tab:hover,.page-tabs>.tab:hover,.type-switch>.type:hover,.device-switch>button:hover,[role="tab"]:hover){
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+  color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+}
+
+html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"]>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"]){
+  color:#F3F0ED!important;font-weight:600!important;text-shadow:0 0 7px rgba(238,242,255,.36),0 1px 12px rgba(235,238,255,.18)!important;
+}
+
+html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"]>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"])::after{
+  content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:3px!important;
+  width:44px!important;height:2px!important;transform:translateX(-50%)!important;border:0!important;border-radius:3px!important;
+  background:linear-gradient(90deg,transparent,#F0F1F5,transparent)!important;
+  box-shadow:0 0 9px rgba(226,230,245,.42)!important;pointer-events:none!important;
+}
+
+/* Ice Glow category rail selected for the public library tabs. */
+html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active,html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]{
+  color:#fff!important;text-shadow:0 0 12px rgba(255,255,255,.53),0 1px 2px rgba(255,255,255,.35)!important;
+}
+
+html[data-theme="dark"] body .category-bar .category-tabs>.category-chip.active::after,html[data-theme="dark"] body .category-bar .category-tabs>.category-chip[aria-current="page"]::after{
+  background:linear-gradient(90deg,#d6e6ff,#fff,#a8caff)!important;
+  box-shadow:0 0 9px rgba(212,229,255,.8),0 0 19px rgba(123,169,255,.47)!important;
+}
+
+/* Obsidian Command header search and credential fields. */
+html[data-theme="dark"] body .topbar .yt-search.yt-search{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
+  flex:0 1 312px!important;width:min(312px,100%)!important;min-width:180px!important;max-width:312px!important;
+  height:44px!important;margin:0 auto!important;padding:3px 4px 3px 15px!important;overflow:hidden!important;
+  border:1px solid #383a40!important;border-radius:999px!important;background:#17191d!important;
+  background-image:none!important;box-shadow:inset 0 1px 8px rgba(0,0,0,.2)!important;
+  transition:border-color .2s ease,box-shadow .2s ease!important;
+}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search:focus-within{
+  border-color:#d6b779!important;box-shadow:0 0 0 3px rgba(214,183,121,.11),0 0 22px rgba(214,183,121,.12),inset 0 1px 8px rgba(0,0,0,.2)!important;
+}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>input{
+  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;width:100%!important;height:100%!important;
+  padding:0 2px!important;border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;color:#f1f2f4!important;font:400 14px Arial,Helvetica,sans-serif!important;
+  box-shadow:none!important;transition:none!important;
+}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>input::placeholder{color:#a7abb4!important;opacity:1!important}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>input:hover,html[data-theme="dark"] body .topbar .yt-search.yt-search>input:focus{border:0!important;box-shadow:none!important}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;
+  margin:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;
+  background:linear-gradient(145deg,#e1c98f,#d6b779)!important;color:#17140e!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  font:600 12px/1 Arial,Helvetica,sans-serif!important;text-shadow:none!important;
+  transition:filter .18s ease,box-shadow .18s ease,transform .18s ease!important;
+}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button:hover,html[data-theme="dark"] body .topbar .yt-search.yt-search>button:focus-visible{
+  background:linear-gradient(145deg,#e8d5a7,#ddc384)!important;color:#17140e!important;
+  border:0!important;box-shadow:0 0 0 2px rgba(214,183,121,.2),0 4px 13px rgba(0,0,0,.3)!important;
+}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button:active{transform:scale(.97)!important}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button svg{
+  display:block!important;flex:0 0 17px!important;width:17px!important;height:17px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;filter:none!important;
+}
+
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button span{display:inline!important;white-space:nowrap!important}
+
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
+  flex:0 1 136px!important;width:clamp(104px,8vw,136px)!important;min-width:92px!important;height:40px!important;min-height:40px!important;
+  padding:0 12px!important;border:1px solid #383a40!important;border-radius:999px!important;background:#17191d!important;
+  box-shadow:inset 0 1px 6px rgba(0,0,0,.16)!important;transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
+  border-color:#d6b779!important;background:#17191d!important;box-shadow:0 0 0 3px rgba(214,183,121,.1),0 0 16px rgba(214,183,121,.1)!important;
+}
+
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{
+  flex:0 0 15px!important;width:15px!important;height:15px!important;stroke:#a7abb4!important;
+  transition:stroke .18s ease!important;
+}
+
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{stroke:#d6b779!important}
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input{
+  min-width:0!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;color:#f1f2f4!important;font:400 12px Arial,Helvetica,sans-serif!important;
+  box-shadow:none!important;
+}
+
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{color:#a7abb4!important;opacity:1!important}
+
+@media(max-width:760px){html[data-theme="dark"] body .topbar .yt-search.yt-search{
+    flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;height:40px!important;
+    margin:0!important;padding:2px 3px 2px 9px!important;gap:5px!important;
+  }
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button{
+    flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;
+  }
+html[data-theme="dark"] body .topbar .yt-search.yt-search>button span{display:none!important}
+html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+    flex:1 1 0!important;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;border-radius:12px!important;
+  }
+}
+/* Prevent header padding from widening the fixed-width homepage header past the viewport. */
+html[data-theme="dark"] body.home-page>header.topbar{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+}
+/* Final Quiet Halo homepage controls, adjusted to the selected reference. */
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
+  flex:0 1 312px!important;width:min(312px,100%)!important;min-width:180px!important;max-width:312px!important;
+  height:44px!important;min-height:44px!important;margin:0 auto!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search{
+  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
+  width:100%!important;height:38px!important;min-height:0!important;min-block-size:0!important;
+  padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;border-radius:0!important;
+  outline:0!important;background:transparent!important;color:#F3F0ED!important;
+  font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search::placeholder{
+  color:#A6A4A6!important;opacity:1!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search:hover,html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#search:focus{
+  border-bottom-color:rgba(235,239,248,.86)!important;
+  box-shadow:0 9px 17px -13px rgba(228,235,250,.9)!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
+  display:grid!important;place-items:center!important;
+  flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;
+  block-size:44px!important;height:44px!important;min-block-size:44px!important;min-height:44px!important;
+  margin:0!important;padding:0!important;border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;
+  background:#1b1d22!important;color:#E9EDF5!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
+  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{
+  background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
+  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
+  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:active{
+  transform:scale(.97)!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{
+  display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
+  fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;
+  filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
+}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit span{
+  display:none!important;
+}
+/* Quiet Halo keeps the two credentials on one horizontal row. */
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  flex:0 1 auto!important;gap:8px!important;margin:0!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
+  flex:0 1 120px!important;width:clamp(98px,6.5vw,120px)!important;min-width:92px!important;
+  height:44px!important;min-height:44px!important;padding:0 3px!important;
+  border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:hover,html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
+  border-bottom-color:rgba(235,239,248,.86)!important;
+  box-shadow:0 8px 16px -13px rgba(228,235,250,.88)!important;background:transparent!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{
+  width:15px!important;height:15px!important;flex:0 0 15px!important;fill:none!important;stroke:#A6A9B0!important;
+  transition:stroke .18s ease,filter .18s ease!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{
+  stroke:#E9EDF5!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.42))!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field>.sr-only{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerEmail,html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field #headerPassword{
+  box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;
+  width:100%!important;height:100%!important;block-size:100%!important;min-height:0!important;min-block-size:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;color:#F3F0ED!important;font:400 14px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{
+  color:#A6A4A6!important;opacity:1!important;
+}
+/* Compact account controls so the fixed profile toggle stays fully in view. */
+html[data-theme="dark"] body.home-page .topbar .account-controls{gap:20px!important}
+/* Text-only account actions use the same restrained silver glow as the tabs. */
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:0!important;width:auto!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
+  margin:0!important;padding:0 5px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  color:#C6D8EA!important;box-shadow:none!important;
+  font:600 14px/1 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
+  text-shadow:0 1px 12px rgba(235,238,255,.22)!important;cursor:pointer!important;
+  transition:color .18s ease,text-shadow .18s ease!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover:not(:disabled){
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  color:#F3F5FA!important;text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
+}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:disabled{
+  opacity:.55!important;cursor:wait!important;
+}
+@media(min-width:901px) and (max-width:1100px){html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+    flex-basis:260px!important;width:260px!important;max-width:260px!important;min-width:150px!important;
+  }
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:8px!important}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+    flex-basis:104px!important;width:104px!important;min-width:86px!important;
+  }
+}
+@media(min-width:761px) and (max-width:900px){html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+    flex-basis:150px!important;width:150px!important;max-width:190px!important;min-width:118px!important;
+  }
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{gap:5px!important}
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
+    flex-basis:82px!important;width:82px!important;min-width:72px!important;padding-inline:3px!important;gap:5px!important;
+  }
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton{
+    padding-inline:4px!important;font-size:12px!important;
+  }
+}
+@media(max-width:760px){html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search{
+    flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;
+    height:44px!important;min-height:44px!important;margin:0!important;gap:7px!important;
+  }
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{display:none!important}
+html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit{
+    flex:0 0 44px!important;inline-size:44px!important;width:44px!important;
+    min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
+  }
+}
+/* DRM GLOBAL SEARCH — canonical Quiet Halo component.
+   Keep every site search on .global-search with .global-search-submit.
+   Design: compact transparent field, thin silver underline, silver hover/focus glow,
+   and a 44px graphite circle with a silver search glyph. Preserve each page's input
+   IDs and live-filter behavior; page-specific search styling belongs here only. */
+/* Shared shell headers are in normal flow, so pages reserve no blank space above them. */
+html body{padding-top:0!important}
+html[data-theme="dark"] body .global-search.global-search.global-search{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:10px!important;
+  min-height:44px!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]{
+  box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;min-width:0!important;min-inline-size:0!important;width:100%!important;
+  height:38px!important;min-height:38px!important;padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;
+  border-radius:0!important;outline:0!important;background:transparent!important;color:#F3F0ED!important;
+  font:400 15px Arial,Helvetica,sans-serif!important;box-shadow:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease!important;appearance:none!important;
+}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]::placeholder{color:#A6A4A6!important;opacity:1!important}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:hover,html[data-theme="dark"] body .global-search.global-search.global-search>input[type="search"]:focus{
+  border-bottom-color:rgba(235,239,248,.86)!important;box-shadow:0 9px 17px -13px rgba(228,235,250,.9)!important;
+}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;
+  flex:0 0 44px!important;inline-size:44px!important;width:44px!important;min-inline-size:44px!important;min-width:44px!important;
+  block-size:44px!important;height:44px!important;min-block-size:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
+  border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;background:#1b1d22!important;color:#E9EDF5!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
+  cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;
+}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:hover,html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{
+  background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
+  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
+}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:active{transform:scale(.97)!important}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit svg{
+  display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
+  fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;
+}
+
+html body .global-search.global-search.global-search>.global-search-submit span{display:none!important}
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear{
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 26px!important;
+  width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:transparent!important;color:#A6A4A6!important;
+  font:500 20px/1 Arial,Helvetica,sans-serif!important;cursor:pointer!important;
+}
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:hover,html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:focus-visible{
+  color:#F3F5FA!important;text-shadow:0 0 8px rgba(230,237,250,.65)!important;
+}
+
+html[data-theme="dark"] body .live-search.global-search{height:44px!important;margin:15px 16px 13px!important}
+
+html[data-theme="dark"] body .dumc-toolbar>.global-search{flex:1 1 280px!important;min-width:220px!important;width:auto!important}
+
+@media(max-width:760px){html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
+}
+
+
+html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
+
+
+
+html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
+/* ================= SECTION: Hidden-form fix ================= */
+#headerLoginForm[hidden]{display:none!important}
+/* Main title redesign override (2026-12-03): silver "DRM-" + rose-red gradient "Premium. </>", no glow in ANY state (incl. hover).
+   Placed last in the shell with higher specificity than the dark-mode brand color rules (158-159) and the hover-glow rule (~641). */
+html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;}
+
+/* Reusable styled site name (text-only, no icon) — same design as the header title: silver DRM- + rose-red Premium. </>. Size inherits from context. */
+/* ================= SECTION: Shared site title (.drm-name) ================= */
+.drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
+.drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+.drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+
+/* On the red promo panels the name must be solid white (gradient is unreadable on red). */
+#signupDialog .su-toggle-panel .drm-name{filter:none!important}
+#signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
+/* On the white success panel the DRM- must be dark slate in both themes. */
+#suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+/* Homepage section titles — the SAME colour system as the main site title
+   (.drm-name): silver for the leading words, rose-red for the last word.
+   app.js sectionTitleHTML() splits any heading this way, so every section
+   title — including ones Maria creates later — gets these colours automatically. */
+/* ================= SECTION: Homepage section titles (.drm-section-title) ================= */
+.drm-section-title{font-family:"Manrope",sans-serif!important;font-weight:800!important;font-size:15px!important;line-height:1.35;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
+.drm-section-title .dst-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+.drm-section-title .dst-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+
+/* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
+body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+/* ================= SECTION: Home-section divider (Design 05 — Traveling Dot) ================= */
+/* Maria refined Design 05 (2026-12-04): exactly the gallery example, but NO glow — the red */
+/* diamond (dot) now travels from one end of the line to the other and back, forever. */
+.video-row.home-row .sec-glow-line{position:relative;height:1px;margin:8px 0 14px;background:linear-gradient(90deg,transparent,rgba(255,23,66,.55) 25%,rgba(255,23,66,.85) 50%,rgba(255,23,66,.55) 75%,transparent)}
+.video-row.home-row .sec-glow-line::after{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:#ff1742;animation:secDotTravel 6s ease-in-out infinite alternate}
+@keyframes secDotTravel{from{left:5px}
+to{left:calc(100% - 5px)}
+}
+/* ================= SECTION: Homepage section editing (owner pen icons) ================= */
+/* Small pen at the end of each section title — only ever inserted while the
+   owner is in section-edit mode (app.js applySectionEditUI). */
+.sec-edit-pen{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;padding:0;border:1px solid #444;border-radius:50%;background:#272727;color:#f1f1f1;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.sec-edit-pen:hover{background:#e50914;border-color:#e50914;color:#fff}
+.sec-add-btn{display:block;margin:20px auto 6px;padding:11px 26px;border:1.5px dashed #e50914;border-radius:999px;background:transparent;color:#ff6b6b;font-size:14px;font-weight:700;letter-spacing:.02em;cursor:pointer}
+.sec-add-btn:hover{background:rgba(229,9,20,.12);color:#ff8585}
+/* ================= SECTION: Section editor dialog (Patel-style card) ================= */
+/* Same dialog shape as the signup sliding card (rounded 30px, blurred
+   backdrop, red pill buttons) but a dark card to match the site theme. */
+.sec-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
+.sec-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.sec-dialog-card{position:relative;background:#252728;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:"Montserrat","Hind Siliguri",sans-serif}
+.sec-dialog-card h2{font-size:22px;margin:0 0 4px;color:#fff}
+.sec-dialog-card .sec-sub{font-size:13px;color:#9aa7b8;margin:0 0 16px}
+.sec-close{position:absolute;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#aaa;font-size:22px;line-height:1;cursor:pointer}
+.sec-close:hover{color:#fff}
+.sec-field{display:block;margin:14px 0 4px;font-size:13px;font-weight:700;color:#ddd}
+.sec-field .sec-optional{font-weight:400;color:#888}
+.sec-dialog-card input[type=text],.sec-dialog-card input[type=number],.sec-dialog-card select{width:100%;box-sizing:border-box;padding:10px 15px;font-size:14px;border:1px solid #444;border-radius:8px;background:#0f0f0f;color:#eee;outline:none}
+.sec-dialog-card input:focus,.sec-dialog-card select:focus{border-color:#e50914}
+.sec-title-preview{margin:12px 0 4px;padding:12px 16px;border:1px dashed #444;border-radius:12px;background:#252728}
+.sec-title-preview .sec-preview-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:6px}
+.sec-sort-hint{font-size:12px;color:#888;margin:4px 0 0}
+.sec-cat-list{display:grid;gap:6px;margin:10px 0 4px;padding:10px 12px;border:1px solid #333;border-radius:12px;background:#252728;max-height:180px;overflow:auto}
+.sec-cat-list label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:14px;color:#ddd;cursor:pointer}
+.sec-cat-list label:hover{background:#1e1e1e}
+.sec-cat-list label.sec-cat-all{font-weight:700;color:#fff;border-bottom:1px solid #2a2a2a}
+.sec-cat-list input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#e50914;cursor:pointer}
+.sec-row{display:flex;gap:12px;align-items:flex-end}
+.sec-row .sec-col{flex:1}
+.sec-order-row{display:flex;gap:8px;margin-top:6px}
+.sec-order-row button{flex:1;padding:9px 10px;border:1px solid #444;border-radius:999px;background:#222;color:#ddd;font-size:13px;font-weight:600;cursor:pointer}
+.sec-order-row button:hover:not(:disabled){border-color:#e50914;color:#fff}
+.sec-order-row button:disabled{opacity:.4;cursor:default}
+.sec-visible-row{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:14px;font-weight:600;color:#ddd;cursor:pointer}
+.sec-visible-row input[type=checkbox]{width:18px;height:18px;accent-color:#e50914;cursor:pointer}
+.sec-status{font-size:13px;line-height:1.5;color:#ff8585;min-height:20px;margin:10px 0 0}
+.sec-actions{display:flex;gap:10px;align-items:center;margin-top:14px}
+.sec-primary{background:rgb(255,13,13);color:#fff;font-size:12px;padding:11px 34px;border:1px solid transparent;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.sec-primary:disabled{opacity:.65;cursor:default}
+.sec-ghost{background:transparent;color:#ddd;font-size:12px;padding:11px 24px;border:1px solid #555;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.sec-ghost:hover{border-color:#999;color:#fff}
+.sec-delete{margin-left:auto;background:transparent;color:#ff6b6b;font-size:12px;padding:11px 20px;border:1px solid #7a2b2b;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
+.sec-delete:hover{background:rgba(229,9,20,.14);border-color:#e50914;color:#ff8585}
+/* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
+/* ================= SECTION: Footer + theme pill position ================= */
+footer#about{padding-bottom:64px!important}
+/* ================= SECTION: Sidebar social icons ================= */
+/* Shared social icons (2026-12-03): the same Patel-style icons as the signup
+   dialog, now in the homepage/movies sidebar ("Follow Us"). Plain spans (no
+   link/button) so the glyph never changes colour on hover; hover gives only a
+   soft glow. NO tooltips (2026-12-03): hovering shows nothing. Clicking
+   Facebook/Telegram opens the link; clicking Email copies the address and
+   shows the premium copy toast (see .drm-copy-toast below). */
+.drm-social-icons{display:flex;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
+.drm-social-icons .drm-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:0;background:none;color:#333;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
+.drm-social-icons .drm-social-icon i{font-size:22px;line-height:1}
+.drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
+
+html[data-theme="dark"] .drm-social-icons .drm-social-icon{color:#E8EDF5!important}
+html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
+/* Copy toast (2026-12-03): a small premium minimal popup shown when the email
+   icon is clicked. Dark glass pill, fades in and out on its own. Position is
+   set by JS: a little BELOW the clicked icon (top:22px / left:50% below are
+   only the fallback when no anchor element is given). */
+.drm-copy-toast{position:fixed;top:22px;left:50%;z-index:10000;transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:11px 18px 11px 14px;border-radius:999px;background:rgba(17,17,17,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
+.drm-copy-toast.drm-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.drm-copy-toast .drm-copy-check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1}
+.drm-copy-toast .drm-copy-text{display:flex;flex-direction:column;line-height:1.25;text-align:left}
+.drm-copy-toast .drm-copy-title{color:#fff;font:700 13px "Manrope","Hind Siliguri",sans-serif;letter-spacing:.01em}
+.drm-copy-toast .drm-copy-addr{color:rgba(255,255,255,.65);font:500 11.5px "Manrope","Hind Siliguri",sans-serif}
+/* ================= SECTION: Mini audio player (header) ================= */
+/* Mini audio player in the header (2026-12-04): compact horizontal player
+   between the search box and the login form. Dark glass look, red accent.
+   Hidden until audio-player.js loads tracks and adds .is-ready. */
+html body .topbar .drm-audio-player{position:relative;display:flex!important;visibility:hidden!important;align-items:center;gap:6px;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
+html body .topbar .drm-audio-player.is-ready{visibility:visible!important}
+html body .topbar .drm-audio-player.is-unavailable{display:none!important}
+html body .topbar .drm-audio-player .dap-play{flex:0 0 auto;display:grid!important;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:#e50914;color:#fff;cursor:pointer}
+html body .topbar .drm-audio-player .dap-play:hover{background:#ff1742}
+html body .topbar .drm-audio-player .dap-play svg{width:16px;height:16px;display:block}
+html body .topbar .drm-audio-player .dap-play .dap-ic-pause{display:none}
+html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
+html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
+html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;}
+html body .topbar .drm-audio-player .dap-title{white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 "Manrope","Hind Siliguri",sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
+html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
+html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
+html body .topbar .drm-audio-player .dap-playlist,html body .topbar .drm-audio-player .dap-mute{flex:0 0 auto;display:grid!important;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink,#F3F0ED);cursor:pointer}
+html body .topbar .drm-audio-player .dap-playlist:hover,html body .topbar .drm-audio-player .dap-mute:hover{background:rgba(255,255,255,.1)}
+html body .topbar .drm-audio-player .dap-playlist svg,html body .topbar .drm-audio-player .dap-mute svg{width:17px;height:17px;display:block}
+html body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(255,23,66,.22);color:#ff1742}
+html body .topbar .drm-audio-player .dap-mute .dap-ic-muted{display:none}
+html body .topbar .drm-audio-player.is-muted .dap-mute .dap-ic-vol{display:none}
+html body .topbar .drm-audio-player.is-muted .dap-mute .dap-ic-muted{display:block}
+html body .topbar .drm-audio-player .dap-volume{flex:0 0 auto;width:56px;height:14px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+html body .topbar .drm-audio-player .dap-volume::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:rgba(255,255,255,.18)}
+html body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:10px;height:10px;margin-top:-3px;border-radius:50%;background:#ff1742;border:0;cursor:pointer}
+html body .topbar .drm-audio-player .dap-volume::-moz-range-track{height:4px;border-radius:999px;background:rgba(255,255,255,.18)}
+html body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#ff1742;border:0;cursor:pointer}
+/* Playlist dropdown panel + owner star-rank mini window (2026-12-04).
+   The panel opens below the pill with the Patel animation (window.DRMAnim);
+   the rank menu floats next to the clicked star box inside the panel. */
+html body .topbar .drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 8px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:320px;padding:6px;border:1px solid rgba(235,238,245,.16);border-radius:14px;background:#252728;box-shadow:0 18px 44px rgba(0,0,0,.55);color:#F3F0ED;z-index:60;text-align:left;box-sizing:border-box}
+html body .topbar .drm-audio-player .dap-pl-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ff8fa0}
+html body .topbar .drm-audio-player .dap-pl-count{font-weight:600;color:rgba(243,240,237,.6);text-transform:none;letter-spacing:0}
+html body .topbar .drm-audio-player .dap-pl-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer}
+html body .topbar .drm-audio-player .dap-pl-row:hover{background:rgba(255,255,255,.07)}
+html body .topbar .drm-audio-player .dap-pl-row.is-playing{background:rgba(255,23,66,.14)}
+html body .topbar .drm-audio-player .dap-pl-row.is-playing .dap-pl-title{color:#ff5c73}
+html body .topbar .drm-audio-player .dap-pl-star{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid rgba(243,240,237,.28);border-radius:7px;background:transparent;cursor:pointer}
+html body .topbar .drm-audio-player .dap-pl-star:hover{border-color:#ff1742}
+html body .topbar .drm-audio-player .dap-pl-star svg{width:16px;height:16px;display:block;fill:transparent;stroke:rgba(243,240,237,.75);stroke-width:1.4}
+html body .topbar .drm-audio-player .dap-pl-star .dap-pl-rank-num{display:none}
+html body .topbar .drm-audio-player .dap-pl-star.rank-1 svg{fill:#FFD700;stroke:#FFD700}
+html body .topbar .drm-audio-player .dap-pl-star.rank-2 svg{fill:#C0C0C0;stroke:#C0C0C0}
+html body .topbar .drm-audio-player .dap-pl-star.rank-3 svg{fill:#CD7F32;stroke:#CD7F32}
+html body .topbar .drm-audio-player .dap-pl-star.rank-1,html body .topbar .drm-audio-player .dap-pl-star.rank-2,html body .topbar .drm-audio-player .dap-pl-star.rank-3{position:relative;border-color:transparent}
+html body .topbar .drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 "Manrope",sans-serif;color:#1a1a1a}
+html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{color:#fff}
+html body .topbar .drm-audio-player .dap-pl-meta{flex:1 1 auto;min-width:0;overflow:hidden}
+html body .topbar .drm-audio-player .dap-pl-title{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12px/1.3 "Manrope","Hind Siliguri",sans-serif}
+html body .topbar .drm-audio-player .dap-pl-artist{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 11px/1.3 "Manrope","Hind Siliguri",sans-serif;color:rgba(243,240,237,.55)}
+html body .topbar .drm-audio-player .dap-pl-dur{flex:0 0 auto;font:600 11px/1 "Manrope",sans-serif;color:rgba(243,240,237,.55)}
+html body .topbar .drm-audio-player .dap-rank-menu{position:absolute;left:40px;width:176px;padding:10px 10px 8px;border:1px solid rgba(235,238,245,.18);border-radius:12px;background:#252728;box-shadow:0 14px 34px rgba(0,0,0,.6);z-index:70;box-sizing:border-box}
+html body .topbar .drm-audio-player .dap-rank-title{margin-bottom:8px;text-align:center;font:700 11px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.03em;color:rgba(243,240,237,.75)}
+html body .topbar .drm-audio-player .dap-rank-stars{display:flex;gap:8px;justify-content:center}
+html body .topbar .drm-audio-player .dap-rank-star{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.06);cursor:pointer}
+html body .topbar .drm-audio-player .dap-rank-star:hover{transform:scale(1.06)}
+html body .topbar .drm-audio-player .dap-rank-star svg{width:30px;height:30px;display:block}
+html body .topbar .drm-audio-player .dap-rank-star[data-rank="1"] svg{fill:#FFD700}
+html body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg{fill:#C0C0C0}
+html body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:#CD7F32}
+html body .topbar .drm-audio-player .dap-rank-star span{position:absolute;inset:0;display:grid;place-items:center;font:800 13px/1 "Manrope",sans-serif;color:#1a1a1a;pointer-events:none}
+html body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] span{color:#fff}
+html body .topbar .drm-audio-player .dap-rank-star.is-current{border-color:#fff;box-shadow:0 0 0 2px rgba(255,23,66,.55)}
+html body .topbar .drm-audio-player .dap-rank-err{margin-top:8px;text-align:center;font:600 11px/1.4 "Manrope","Hind Siliguri",sans-serif;color:#ff8fa0}
+
+/* Mid widths: drop the volume controls first so search + login still fit. */
+@media(max-width:1240px){html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
+}
+/* Mobile (<=760px): keep the seek bar and expanded playback strip usable. */
+@media(max-width:760px){html body .topbar .drm-audio-player{min-width:0;gap:6px;grid-column:1/-1!important;grid-row:3!important}
+}
+/* ================= SECTION: Header auth-slot stability (desktop) ================= */
+/* Player position must not move with the login state (2026-12-04, Maria's call):
+   before login the player sits in the middle (login form visible to its right);
+   after login the form hid (display:none) and freed ~500px, so the search's
+   auto margins recentred and the player (flex-grow) shifted right. Fix, desktop
+   single-row layout only (>1100px):
+   (1) The login form keeps its layout space when [hidden] (signed in): it stays
+       display:flex but becomes visibility:hidden, so it still occupies its
+       natural width and the free space — hence the search's auto margins and
+       the player's size/position — are identical in both states. The signed-out
+       position is the reference and does not move.
+   (2) .account-controls leaves the flex flow (position:absolute, right edge
+       aligned to the content area) so its appearing/disappearing (0px signed
+       out, ~72px signed in) never changes the flex free space either. It stays
+       at the far right in both states; its children are still [hidden]-toggled
+       by app.js. Scoped to >1100px so the wrapped (<=1100px) and mobile
+       (<=760px) layouts are untouched. */
+@media(min-width:1101px){html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden],#headerLoginForm[hidden]{
+    display:flex!important;
+    visibility:hidden!important;
+  }
+html body .topbar .account-controls{
+    position:absolute!important;
+    right:48px!important;
+    top:50%!important;
+    transform:translateY(-50%)!important;
+    z-index:2!important;
+  }
+}
+/* Profile drawer squeeze — via main/category-bar margins, like the sidebar
+   (2026-12-04). The body-padding-right push (commit 2f66999f) narrowed the
+   whole body INCLUDING the header (an in-flow body child), so the header
+   squeezed. The @media block above already sets body padding-right:0 +
+   main/category-bar margin-right:390px when the drawer opens (and both-open
+   margins), so the header is naturally untouched, exactly like the sidebar.
+   The 2f66999f override block (body padding-right:390px + main/category-bar
+   margins zeroed) is DELETED; do not restore it. The header needs NO
+   width/margin compensation. Desktop (>=761px) only; mobile keeps its
+   overlay (padding-right:0). */
+/* Profile drawer vs header (2026-12-04; Maria's call 21:27 +06) — the drawer must
+   start BELOW the header (like the sidebar),and the header must not move or narrow
+   when the drawer opens.
+   Drawer top: theme.css:1313 already sets .profile-drawer{top:64px!important},but the live drawer rendered at y=0. Belt-and-braces: re-assert the top here,in the last-loaded sheet,at higher specificity (0,2,2 vs 0,1,0). Desktop 64px
+   (var --duss-header-height-desktop = 4rem in /shared/sizing-tokens.css);
+   mobile 86px (var --duss-home-mobile-header-height is undefined, so the 86px
+   fallback applies — same as theme.css:1316).
+   Header: NO compensation. The push is via main/category-bar margins (the
+   @media block above),like the sidebar — body padding-right stays 0,so the
+   header (an in-flow body child) is naturally full width. Two compensation
+   attempts FAILED in the live browser — 3d5dda94 (width:auto + margin-right:
+   -390px, only fixed the border box) and fd731af1 (width:calc(100% + 390px),
+   present in the served CSS yet did not take effect) — do NOT add another
+   header width/margin compensation. */
+html body .profile-drawer.profile-drawer{
+  top:var(--duss-header-height-desktop,64px)!important;
+}
+@media(max-width:760px){html body .profile-drawer.profile-drawer{
+    top:var(--duss-home-mobile-header-height,86px)!important;
+  }
+}
+/* ============ DRAWER SYSTEM — clean rebuild (2026-12-04) ============
+   Maria's call (22:31 +06): delete all the previous drawer styles and
+   rebuild from scratch — there were contradictions. This block is now
+   the SINGLE source of truth for the drawer slide + page push. Do not
+   add another drawer/push/transition rule anywhere else.
+   CONTRADICTIONS REMOVED:
+   - theme.css body.profile-drawer-open{padding-right:390px} said the page
+     pushes via body padding; site-shell.css said padding-right:0. Body
+     padding is now 0 always (the rule above) — the header is untouched.
+   - theme.css body.profile-drawer-open .category-bar{right:390px} said the
+     bar moves via `right`; site-shell.css said right:auto + margin. The
+     bar now moves via margin-right only.
+   - theme.css had TWO .profile-drawer.is-open transition rules (opacity
+     520ms vs 700ms). One definition now,here.
+   - site-shell.css had width:calc() push rules for main that fought the
+     base width:100%. Main width is now auto in EVERY state,so it never
+     changes and needs no transition.
+   MECHANISM (one pattern for BOTH drawers):
+   - Drawers slide via transform only (compositor, smooth). Sidebar left
+     240px,profile right 240px (profile was 390px until site-shell-77, when
+     Maria asked for it to match the sidebar's X size). Both: open 700ms cubic-bezier(.16,1,.3,1),close 350ms cubic-bezier(.4,0,1,1) — Patel.
+   - Page pushes via main + category-bar MARGINS only (margin-left for the
+     sidebar, margin-right for the profile). Same 700ms open / 350ms close
+     and the same easings as the drawers,so drawer + page read as ONE
+     motion in both directions. No body padding,no width calc,no header
+     compensation — the header is a body child and body padding stays 0.
+   - The sidebar transform lives at site-shell.css:169-170 (350ms base /
+     700ms open) and is already Patel-consistent; it is NOT redefined here. */
+html body .profile-drawer.profile-drawer{
+  transform:translateX(110%)!important;
+  transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important;
+}
+html body .profile-drawer.profile-drawer.is-open{
+  transform:translateX(0)!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
+}
+/* Main menu (sidebar) — rebuilt the same way (2026-12-04; Maria's call).
+   The old sidebar transition (site-shell.css:169-170) omitted opacity, so on
+   close opacity snapped 0 instantly and the sidebar vanished instead of
+   sliding out with the page — that was the close trouble. Now transform +
+   opacity + visibility together, 700ms open / 350ms close, same as the
+   profile drawer. Desktop only (body.sidebar-open); mobile uses the
+   mobile-open class + mobileUniversalDrawerEnter animation (theme.css). */
+html body .yt-sidebar.yt-sidebar{
+  transform:translateX(-110%)!important;
+  opacity:0!important;
+  transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important;
+}
+html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
+  transform:translateX(0)!important;
+  opacity:1!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
+}
+
+/* --- Search submit buttons: dark graphite circle -> #141414, glyph -> #E8E8E8 --- */
+
+/* --- Audio player: red play -> #141414; expanded playlist, volume thumbs, rank stars --- */
+
+/* --- Movie detail + player dialogs: red play / download / close -> #141414 --- */
+
+/* --- Signup / sign-in: red primary -> #141414; ghost/text buttons -> #141414 text --- */
+
+/* --- Section editor + visual editor toggle --- */
+
+/* Pen icon colours: rebuilt fresh at the end of this file (site-shell-69). */
+
+/* --- Site Builder --- */
+
+/* --- Generic primary / secondary / login buttons (hero + Load More) --- */
+
+/* --- Admin --- */
+
+/* --- Profile --- */
+
+/* --- Live Users --- */
+
+/* --- Sidebar / profile-drawer logout (text buttons, no background added) --- */
+
+/* filter:drop-shadow follows the cloud SVG's alpha shape (the stroked cloud + arrow),
+   so the shadow is the shape of the icon — there is NO square background, NO box-shadow,
+   NO border, NO background on the button. Always-on (not hover-only). The "Upload Now"
+   tooltip (::after on the button) is untouched — the filter is on the SVG child only,
+   so the tooltip bubble gets no shadow from this rule. Maria's SVG (stroke #00C878,
+   stroke-width 3) is untouched. */
+
+/* Base: white ring + white text-shadow -> dark. (The text-shadow has no visible text
+   to glow — the span is hidden and the icon is SVG — but it is recoloured anyway.) */
+
+/* Hover/focus: pale white-blue halo + white text-shadow -> dark. */
+
+/* (2b) Section-editor dialog card — red glow -> dark. The card stays dark #181818. */
+
+/* (2c) Signup card (Design 3 Red Glow) — red glow -> dark. The card stays white;
+   the red toggle panel inside stays red (only the glow changes). */
+
+/* (2d) Card title + related-card title, white glow on hover -> dark. */
+
+/* (2e) Download button hover glows -> dark.
+   Base .dl-btn:hover (outside the dialog): pale white-blue glow -> dark. */
+
+/* Inside the movie-detail dialog: red glow -> dark (bg/border already #232323). */
+
+/* (2f) Audio rank star, current rank ring — red ring -> dark.
+   (border-color:#fff is left as-is — a border, not a glow.) */
+
+/* (2i) Suspension screen kicker dot — gold glow -> dark. The dot stays gold #c8a36d
+   (indicator colour); only the glow changes. (Suspension screen is rarely shown.) */
+
+/* (2k) /movies folder-browser movie card (live-only home.css) — gold hover glow -> dark.
+   The gold border-color on hover (folder-browser accent) is KEPT; only the glow changes.
+   (No movie cards exist yet — "79 folders · 0 movies" — so this is not visible today.) */
+
+/* .card-tag (quality/rating/language/type) and .rel-rating sat on a SOLID #E8E8E8 pill
+   (site-shell-58). Now the pill is translucent + backdrop-blurred, so the poster shows
+   through softly behind the text — frosted glass, premium look. Text stays #141414
+   (the site-shell-58 colour rule still applies). The badge must sit over the poster
+   (it does — position:absolute, z-index:2) for the blur to have something to blur.
+   .card-copy (title area) has no background — nothing to blur there; left alone. */
+
+/* --- 1. Main title gradient → #FF2626 red (header brand + section titles) --- */
+/* background shorthand first, then re-assert background-clip/text (shorthand resets clip). */
+
+/* --- 2. Card badges → #FF2626 red text on near-black bg --- */
+/* Blur stays blur(10px) — the live value, NOT the gallery's 6px (colour-only update). */
+
+/* --- 3. Audio player → #FF2626 red, bg unchanged --- */
+/* Play/Pause: NO background in ANY state (Maria's rule); icon #FF2626 only. */
+
+/* Playlist / Mute icons #FF2626 (backgrounds untouched). */
+
+/* Playlist expanded state: icon #FF2626 (background rgba(20,20,20,.14) untouched). */
+
+/* --- 4. Upload icon → #FF2626 red + black glow --- */
+
+/* ================= SECTION: Color Hacker — live theme tokens (2026-12-05, Maria) ================= */
+
+/* --- 1. Token variables (defaults = current live colours) --- */
+
+html[data-theme="dark"]{
+  --drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#252728;--drm-ink:#F3F0ED;
+  --drm-badge-bg:#252728;--drm-border:rgba(235,238,245,.10);--drm-success:#16a34a;
+  --drm-danger:#ef8383;--drm-warning:#dfbd8d;--drm-info:#3b82f6;
+  --drm-heart-start:#FF4D8D;--drm-heart-end:#E01135;
+  --drm-star-gold:#FFD700;--drm-star-silver:#C0C0C0;--drm-star-bronze:#CD7F32;
+}
+
+/* --- 2. Title gradients (accent) --- */
+/* Header brand .w2, both modes — angles kept as they were (94deg), so the defaults are
+   byte-identical; the colours now follow the accent token. */
+html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{
+  background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
+}
+
+html[data-theme="dark"] .drm-name .drm-accent{
+  background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
+}
+html[data-theme="dark"] .drm-section-title .dst-accent{
+  background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
+}
+
+/* --- 3. Card badges, DARK mode only --- */
+
+html[data-theme="dark"] body .card-tag,html[data-theme="dark"] body .detail-related-card .rel-rating{
+  background:var(--drm-badge-bg)!important;
+  background-color:var(--drm-badge-bg)!important;
+}
+
+/* --- 4. Audio player, DARK mode only --- */
+
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-progress-fill{background:var(--drm-accent2)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-webkit-slider-thumb{background:var(--drm-accent2)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{background:var(--drm-accent2)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-playlist[aria-expanded="true"]{color:var(--drm-accent2)!important}
+
+/* ================= SECTION: Compact playback timeline (2026-12-07) ================= */
+/* Keep the track title available to assistive technology but outside visual layout.
+   The requested playback animation remains active in Windows reduced-motion mode too. */
+html body .topbar .drm-audio-player{flex:0 1 auto;width:max-content;max-width:560px;min-width:0}
+html body .topbar .drm-audio-player .dap-meta{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0;
+}
+html body .topbar .drm-audio-player .dap-title{flex:0 0 1px;min-width:0;width:1px;height:1px;overflow:hidden}
+html body .topbar .drm-audio-player .dap-timeline{
+  display:flex;flex:0 1 112px;flex-direction:column;align-items:stretch;gap:0;
+  width:112px;min-width:84px;max-width:160px;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress{
+  position:relative;flex:0 0 auto;width:100%;height:10px;min-height:10px;margin:0;
+  overflow:visible;background:transparent!important;box-sizing:border-box;cursor:pointer;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress::before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:3px;border-radius:999px;
+  background:rgba(255,255,255,.2);transform:translateY(-50%);pointer-events:none;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress:hover{height:12px}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress-fill{
+  z-index:1;top:50%;height:3px;transform:translateY(-50%);pointer-events:none;
+}
+html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
+  outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px;
+}
+
+@media(max-width:760px){
+  html body .topbar .drm-audio-player{flex:0 0 auto;width:max-content;max-width:calc(100vw - 24px);height:40px;padding:0 8px;justify-self:start}
+  html body .topbar .drm-audio-player .dap-timeline{flex:0 1 96px;width:96px;min-width:82px;max-width:96px}
+}
+/* --- 5. Page background + text (bg / ink tokens) --- */
+
+html[data-theme="dark"] body{background:#1c1c1d!important;color:var(--drm-ink)!important}
+
+html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:#252728!important;box-shadow:none!important}
+
+html[data-theme="dark"] body .yt-sidebar{background:#1c1c1d!important;background-image:none!important}
+html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!important}
+
+/* --- 6. Wire the tokens into the site's own variable system --- */
+/* Every component that reads --paper / --ink / --line and the semantic variables now follows
+   the theme. Defaults equal the current live values, so nothing changes until Maria edits.
+   Dark info #3b82f6 is a sensible standard (the action blue was previously undefined in dark
+   mode); it only defines --ducs-action-primary/--ducs-focus-ring where they had no value. */
+
+html[data-theme="dark"] body{
+  --paper:#252728!important;
+  --ink:var(--drm-ink)!important;
+  --line:var(--drm-border)!important;
+  --ducs-border-subtle:var(--drm-border)!important;
+  --ducs-live-status-danger:var(--drm-danger)!important;
+  --ducs-live-warning-text:var(--drm-warning)!important;
+  --ducs-action-primary:var(--drm-info)!important;
+  --ducs-focus-ring:var(--drm-info)!important;
+}
+
+/* --- 7. Success: the DRM Toast green check (both modes, #16a34a today) --- */
+html body .drm-copy-toast .drm-copy-check{background:var(--drm-success)!important}
+
+/* --- 8. Brand heart icon gradient (both modes, #FF4D8D→#E01135 today) --- */
+/* Only the background is wired — the 3D inset/outer shadows stay exactly as approved. */
+html body .topbar .brand .icon{
+  background:linear-gradient(140deg,var(--drm-heart-start),var(--drm-heart-end))!important;
+}
+
+/* --- 9. Rank stars, DARK mode only --- */
+
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-pl-star.rank-1 svg{fill:var(--drm-star-gold)!important;stroke:var(--drm-star-gold)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-pl-star.rank-2 svg{fill:var(--drm-star-silver)!important;stroke:var(--drm-star-silver)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-pl-star.rank-3 svg{fill:var(--drm-star-bronze)!important;stroke:var(--drm-star-bronze)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="1"] svg{fill:var(--drm-star-gold)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="2"] svg{fill:var(--drm-star-silver)!important}
+html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:var(--drm-star-bronze)!important}
+
+/* --- 10. Settings button (color-hacker.js ch-03) --- */
+/* The button only exists while the owner is in edit mode (pen clicked); color-hacker.js
+   inserts it right after the header search form and removes it when edit mode ends. */
+#colorHackerBtn{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+  height:36px;padding:0 14px;margin-left:4px;border-radius:999px;
+  border:1px solid var(--drm-accent);background:transparent;color:var(--drm-accent);
+  font:700 12.5px/1 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.02em;
+  cursor:pointer;white-space:nowrap;
+}
+#colorHackerBtn:hover{background:var(--drm-accent);color:#fff}
+#colorHackerBtn:focus-visible{outline:2px solid var(--drm-accent);outline-offset:2px}
+@media(max-width:760px){
+  #colorHackerBtn{height:32px;padding:0 10px;font-size:11.5px}
+}
+
+/* ================= SECTION: Pen icon — rebuilt fresh (2026-12-05, Maria; site-shell-69) ================= */
+
+/* Dark mode — white glyph on dark circle. */
+html[data-theme="dark"] body .visual-editor-toggle{background-color:#272727!important;background-image:none!important;color:#FFFFFF!important;border-color:#272727!important;box-shadow:none!important}
+html[data-theme="dark"] body .visual-editor-toggle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#272727;z-index:-1;pointer-events:none}
+html[data-theme="dark"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
+html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#000000}
+
+/* Replace the stale dark DULM dialog/list palette; retain the page surface and neutral ink. */
+
+/* Disabled rows must not show the enabled-row hover background or navigation arrow. */
+
+/* --- Hover: NO glow, only darker (2026-12-05, Maria; site-shell-70). --- */
+
+html[data-theme="dark"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+html[data-theme="dark"] body .visual-editor-toggle:hover::before{background:#000000}
+
+/* The DUFS category rail has a separate high-specificity theme gradient; flatten it too. */
+
+/* --- Top area: one shared flat page background, with no shadow band. --- */
+
+/* --- Add Tab: owner-only strip tab editor (2026-12-05; Maria's call; site-shell-76). --- */
+
+/* The strip chips are the positioning context for the small tab pens (and the
+   active underline ::after, which already assumes it). */
+#categoryTabs .category-chip{position:relative!important;}
+
+/* "Add Tab" button — dark mode. */
+html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn{
+  background:#272727!important;
+  background-color:#272727!important;
+  background-image:none!important;
+  color:#FFFFFF!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:hover,html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:focus-visible,html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:active{
+  background:#000000!important;
+  background-color:#000000!important;
+  background-image:none!important;
+  color:#FFFFFF!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+#categoryTabs .category-chip.tab-add-btn .tab-add-pen{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;line-height:1;margin-right:6px;
+}
+/* Small pen on each custom tab (edit mode only). A 20px circle at the chip's
+   top-right corner, same colours as the floating pen. tab-editor.js only adds
+   them in edit mode; the display rule below is a second guard. */
+#categoryTabs .category-chip .tab-pen{
+  display:none;
+  position:absolute;top:-8px;right:-10px;z-index:2;
+  width:20px;height:20px;border-radius:50%;
+  align-items:center;justify-content:center;
+  font-size:11px;line-height:1;cursor:pointer;
+  background:#272727;color:#FFFFFF;border:1px solid #444;
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+
+body.section-editing #categoryTabs .category-chip .tab-pen,body.dulm-editing #categoryTabs .category-chip .tab-pen{
+  display:inline-flex;
+}
+#categoryTabs .category-chip .tab-pen:hover,#categoryTabs .category-chip .tab-pen:focus-visible{
+  background:#000000!important;color:#FFFFFF!important;border-color:#000000!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;
+}
+
+/* Hidden tabs (owner only — the API returns them only for the owner) render
+   dimmed in the strip so the owner can tell they are hidden, and edit/unhide
+   them via their pen. */
+#categoryTabs .category-chip.is-hidden{opacity:.55!important;}
+/* Add Tab dialog — tab-specific parts only (the card itself is .sec-dialog-card). */
+.tab-chip-preview{margin:12px 0 2px;}
+#tabEditorDialog .tab-preview-chip{
+  background:#272727!important;color:#eee!important;border-color:transparent!important;
+  box-shadow:none!important;text-shadow:none!important;cursor:default;
+}
+.tab-type-row{display:flex;gap:8px;margin-top:6px;}
+.tab-type{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 12px;border:1px solid #444;border-radius:999px;
+  background:#222;color:#ddd;font-size:13px;font-weight:600;cursor:pointer;
+  text-align:center;
+}
+.tab-type input{position:absolute;opacity:0;pointer-events:none;}
+.tab-type.is-selected{border-color:#e50914;background:rgba(229,9,20,.14);color:#fff;}
+.tab-preview{margin-top:10px;}
+.tab-preview .tab-count{font-size:13px;line-height:1.5;color:#9aa7b8;}
+.tab-preview .tab-warn{font-size:13px;line-height:1.5;color:#ff9d9d;}
+.tab-posters{display:flex;gap:6px;margin-top:8px;}
+.tab-posters img{width:44px;height:66px;object-fit:cover;border-radius:6px;border:1px solid #333;}
+.tab-icon-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.tab-icon-opt{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 11px;border:1px solid #444;border-radius:999px;
+  background:#222;color:#ddd;font-size:12px;font-weight:600;cursor:pointer;
+}
+.tab-icon-opt:hover{border-color:#e50914;color:#fff;}
+.tab-icon-opt.is-selected{border-color:#e50914;background:rgba(229,9,20,.14);color:#fff;}
+.tab-icon-opt .tab-icon{display:inline-flex;align-items:center;}
+.tab-icon-opt .tab-icon svg{width:16px;height:16px;}
+
+/* --- Profile drawer X size = sidebar X size (2026-12-05; Maria's call; site-shell-77). --- */
+
+/* The live drawer is .profile-drawer (theme.css:616, width min(390px,100vw)); this overrides
+   it. The fallback .site-shell-profile-drawer widths were changed above (240px desktop,
+   280px mobile) for consistency. */
+/* Inner layout, re-fit for 240px (content width 240-16-16=208px): narrower padding, smaller
+   avatar (68→56px) + tighter identity gap/margin so the name fits on one line, name 19→17px,
+   and the DATE OF BIRTH + GENDER 2-col grid becomes 1 column — at 208px each column would be
+   ~87px, narrower than the "DATE OF BIRTH" label (~89px), so the label would wrap/overflow.
+   Stacking them (gap 21px, matching the details gap) keeps the vertical rhythm uniform. The
+   View button, divider, details text, logout button (width:100%) and close button all fit
+   208px unchanged, so they are not touched. */
+@media(min-width:761px){
+  html body .profile-drawer.profile-drawer{
+    width:min(240px,100vw)!important;
+    padding:20px 16px 16px!important;
+  }
+  html body .profile-drawer .profile-drawer-identity{
+    gap:12px!important;
+    margin:28px 0 18px!important;
+  }
+  html body .profile-drawer .profile-drawer-avatar{
+    width:56px!important;
+    height:56px!important;
+    flex:0 0 56px!important;
+    font-size:22px!important;
+  }
+  html body .profile-drawer .profile-drawer-name strong{
+    font-size:17px!important;
+  }
+  html body .profile-drawer .profile-drawer-detail-grid{
+    grid-template-columns:1fr!important;
+    gap:21px!important;
+  }
+}
+
+/* The icon inside a menu link has its own colour rule (theme.css:157 color:var(--ink)),
+   so it does NOT inherit the link's hover colour — force it (and any child span) to the
+   same Settings hover colour, or the icon stays the old colour while the text changes. */
+
+/* --- Top area: ONE flat bg #E8E8E8, no divider at all (2026-12-05; Maria's call; site-shell-80). --- */
+
+/* --- Settings dialog — Aristotle Taxonomy Sidebar (design 03, gallery settings-layout-designs; 2026-12-07, Maria's pick "3 number"; site-shell-92, ch-08). --- */
+/* Maria picked design 03 from the 10-layout gallery: a left sidebar taxonomy
+   (settings groups as navigation) with the editor content on the right — one class
+   per pane, so the 16 tokens, palettes, toggle and presets are no longer poured
+   into one scrolling column. All logic is UNCHANGED (16 tokens incl. hover,
+   presets CRUD, live preview, Save/Cancel/revert, both-modes POST, Patel
+   open/close). The 28px red #ff5f57 circle close (site-shell-87), the no-scrollbar
+   window, the NO-contrast rule (deleted forever) and the 1090px 16/9 window size
+   (her red-box size) are all kept. Window colours follow the gallery: solid
+   #F7F7F5 window, white header / sidebar / footer, #161616 active nav. Dark mode
+   is a mirror of the same layout. */
+.color-hacker-dialog{
+  width:min(1090px,94vw,calc(92dvh * 16 / 9));aspect-ratio:16/9;min-height:470px;max-height:min(720px,92dvh);
+  padding:0;overflow:hidden;color:#161616;background:#F7F7F5;
+  border:1px solid #E6E6E0;border-radius:13px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  font-family:"Manrope","Hind Siliguri",sans-serif;
+}
+.color-hacker-dialog[open]{display:flex;flex-direction:column}
+.color-hacker-dialog::backdrop{background:rgba(0,0,0,.38)}
+.color-hacker-dialog .sw-titlebar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 20px;border-bottom:1px solid #E6E6E0;background:#fff;
+}
+.color-hacker-dialog .sw-window-controls{display:flex;align-items:center;gap:8px;width:max-content}
+
+html[data-theme="dark"] body .color-hacker-dialog .sw-close{
+  display:grid!important;place-items:center;padding:0!important;border:0!important;
+  width:28px!important;height:28px!important;flex:0 0 28px!important;
+  border-radius:50%!important;clip-path:circle(50%)!important;overflow:hidden!important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);
+  background:#ff5f57!important;background-color:#ff5f57!important;
+  color:#fff!important;font:800 16px/1 -apple-system,BlinkMacSystemFont,"Manrope",sans-serif;
+  cursor:pointer;appearance:none;-webkit-appearance:none;transition:filter .15s ease
+}
+.color-hacker-dialog .sw-close::before{content:"×";opacity:1;transform:scale(1);transition:opacity .12s,transform .12s}
+html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
+  background:#ff5f57!important;background-color:#ff5f57!important;color:#fff!important;
+  border-radius:50%!important;clip-path:circle(50%)!important;filter:brightness(.93);
+}
+.color-hacker-dialog .sw-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.color-hacker-dialog .sw-title{font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.color-hacker-dialog .sw-preview-label{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;color:#555a60;font-size:11px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.color-hacker-dialog .sw-preview-label i{width:6px;height:6px;border-radius:50%;background:#34a853;box-shadow:0 0 0 3px rgba(52,168,83,.14)}
+.color-hacker-dialog .sw-main{display:flex;flex:1;min-height:0}
+/* Sidebar taxonomy — gallery design 03: 158px white column, groups as nav buttons. */
+.color-hacker-dialog .sw-nav{
+  width:158px;flex:0 0 158px;min-height:0;background:#fff;border-right:1px solid #E6E6E0;
+  padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden;
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{
+  display:block;width:100%;min-height:40px;padding:10px 12px;border:0!important;border-radius:9px;
+  background:transparent!important;background-color:transparent!important;
+  font:600 13.5px/1.35 "Manrope","Hind Siliguri",sans-serif;text-align:left;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+}
+.color-hacker-dialog .sw-nav-btn small{display:block;font-weight:500;color:#A3A39B;font-size:11px;margin-top:1px}
+
+.color-hacker-dialog .sw-nav-btn.act small{color:#BDBDB4}
+
+.color-hacker-dialog .sw-nav-btn:focus-visible{outline:2px solid #20242b;outline-offset:2px}
+.color-hacker-dialog .sw-nav-btn:disabled{opacity:.48;cursor:default}
+/* Right pane — gallery design 03: category headings (roman numerals) + white rows. */
+.color-hacker-dialog .sw-content{flex:1;min-width:0;min-height:0;padding:18px 20px 14px;overflow:hidden;}
+.color-hacker-dialog .sw-content::-webkit-scrollbar{display:none}
+.color-hacker-dialog .sw-view{display:flex;height:100%;min-height:0;flex-direction:column}
+.color-hacker-dialog .sw-view[hidden]{display:none!important}
+.color-hacker-dialog .sw-cat{font-size:11px;font-weight:800;letter-spacing:.1em;color:#A3A39B;text-transform:uppercase;margin:14px 0 8px}
+.color-hacker-dialog .sw-cat:first-child{margin-top:0}
+.color-hacker-dialog .sw-cat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}
+.color-hacker-dialog .sw-cat-row:first-child{margin-top:0}
+.color-hacker-dialog .sw-cat-row .sw-cat{margin:0}
+.color-hacker-dialog .sw-fields{display:flex;flex-direction:column}
+.color-hacker-dialog .sw-advanced-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+.color-hacker-dialog .sw-field{display:flex;min-width:0;min-height:48px;align-items:center;justify-content:space-between;gap:11px;padding:11px 13px;margin-bottom:8px;border:1px solid #E8E8E2;border-radius:11px;background:#fff}
+.color-hacker-dialog .sw-field:last-child{margin-bottom:0}
+.color-hacker-dialog .sw-advanced-fields .sw-field{display:block;min-height:0;margin-bottom:0}
+.color-hacker-dialog .sw-advanced-fields .sw-field label{margin-bottom:6px}
+.color-hacker-dialog .sw-advanced-fields .sw-field-control{width:100%}
+.color-hacker-dialog .sw-advanced-fields .sw-value{width:auto;flex:1;text-align:right}
+.color-hacker-dialog .sw-field label{display:block;min-width:0;color:#161616;font-size:13.5px;font-weight:600;line-height:1.3}
+.color-hacker-dialog .sw-field-control{display:flex;min-width:0;align-items:center;gap:7px}
+.color-hacker-dialog .sw-field input[type="color"]{width:22px;height:22px;flex:0 0 22px;padding:0;border:1px solid rgba(0,0,0,.14);border-radius:6px;background:transparent;cursor:pointer}
+.color-hacker-dialog .sw-value{width:75px;min-width:0;padding:3px 2px;border:0;border-radius:3px;background:transparent;color:#161616;font:500 12.5px ui-monospace,Menlo,Consolas,monospace;text-align:right}
+.color-hacker-dialog .sw-value:focus-visible{outline:2px solid #20242b;outline-offset:2px}
+.color-hacker-dialog .sw-text-button{padding:3px 0;border:0;background:transparent;color:#32353a;font:700 12px "Manrope","Hind Siliguri",sans-serif;cursor:pointer}
+.color-hacker-dialog .sw-text-button:hover{text-decoration:underline;text-underline-offset:3px}
+.color-hacker-dialog .sw-text-button:focus-visible{outline:2px solid #20242b;outline-offset:2px;border-radius:4px}
+
+.color-hacker-dialog .sw-presets{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.color-hacker-dialog .sw-presets:last-child{margin-bottom:0}
+.color-hacker-dialog .sw-presets-empty{color:#646971;font-size:13px;font-weight:500}
+.color-hacker-dialog .sw-preset-wrap{display:inline-flex;flex:0 0 auto;align-items:center;gap:2px}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset{
+  display:inline-flex;min-height:27px;align-items:center;gap:6px;padding:5px 9px;
+  border:1px solid rgba(29,31,35,.16)!important;border-radius:7px;
+  background:rgba(255,255,255,.43)!important;background-color:rgba(255,255,255,.43)!important;color:#202226;
+  font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;
+  appearance:none;-webkit-appearance:none;transition:background .15s,border-color .15s,transform .15s
+}
+
+.color-hacker-dialog .sw-preset:focus-visible,.color-hacker-dialog .sw-preset-del:focus-visible{outline:2px solid #20242b;outline-offset:2px}
+.color-hacker-dialog .sw-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--dot,#888)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del{
+  display:grid;width:26px;height:26px;place-items:center;padding:0;border:0;border-radius:50%;background:#252728!important;background-color:#252728!important;color:inherit;
+  font:500 16px/1 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;opacity:.62;appearance:none;-webkit-appearance:none
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{opacity:1}
+.color-hacker-dialog .sw-save-preset{display:flex;gap:7px}
+.color-hacker-dialog .sw-save-preset[hidden]{display:none!important}
+.color-hacker-dialog .sw-save-preset input{flex:1;min-width:0;padding:7px 9px;border:1px solid rgba(27,29,33,.18);border-radius:7px;background:rgba(255,255,255,.47);color:#202226;font-size:13px}
+.color-hacker-dialog .sw-save-preset input::placeholder{color:#686d74}
+.color-hacker-dialog .sw-save-preset input:focus-visible{outline:2px solid #20242b;outline-offset:2px}
+
+.color-hacker-dialog .sw-footer{display:flex;min-height:62px;flex:0 0 62px;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid #E6E6E0;background:#fff;color:inherit}
+.color-hacker-dialog .sw-footer-note{color:#8A8A82;font-size:12.5px;font-weight:600;line-height:1.4}
+.color-hacker-dialog .sw-actions{display:flex;flex:0 0 auto;gap:8px}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button{
+  padding:9px 16px;border:0!important;border-radius:9px;
+  font:700 13px/1.2 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;transition:filter .15s,transform .15s;
+  appearance:none;-webkit-appearance:none
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{transform:translateY(-1px)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{font-weight:800
+}
+.color-hacker-dialog .sw-button:disabled,.color-hacker-dialog .sw-text-button:disabled{opacity:.48;cursor:default;transform:none}
+.color-hacker-dialog .sw-button:focus-visible{outline:2px solid #20242b;outline-offset:2px}
+.color-hacker-dialog .sw-toast{position:absolute;top:58px;right:18px;z-index:5;max-width:calc(100% - 36px);padding:9px 12px;border-radius:7px;background:#252728;color:#fff;font-size:13px;font-weight:600;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(-5px);transition:opacity .18s,transform .18s}
+.color-hacker-dialog .sw-toast.show{opacity:1;transform:translateY(0)}
+.color-hacker-dialog .sw-toast.is-error{background:#a51d24}
+/* Contrast calculation/readout was deleted on 2026-12-05; do not reintroduce it. */
+/* Dark mode — mirror of the same sidebar layout (solid dark surfaces, inverted nav). */
+html[data-theme="dark"] body .color-hacker-dialog{border-color:rgba(255,255,255,.14);background:#252728;color:#f3f0ed;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-titlebar{border-bottom-color:rgba(255,255,255,.10);background:#252728}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preview-label{color:#c0c2c7}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav{background:#252728;border-right-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{color:#B9B9B2}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn small{color:#7E7E78}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act{background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act small{color:#6E6E68}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn:hover{background:rgba(255,255,255,.06)!important;background-color:rgba(255,255,255,.06)!important;color:#F3F0ED!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act:hover{background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn:focus-visible{outline-color:#f5f5f5}
+html[data-theme="dark"] body .color-hacker-dialog .sw-cat{color:#8A8A82}
+html[data-theme="dark"] body .color-hacker-dialog .sw-field{border-color:rgba(255,255,255,.10);background:rgba(255,255,255,.05)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-field label{color:#F3F0ED}
+html[data-theme="dark"] body .color-hacker-dialog .sw-field input[type="color"]{border-color:rgba(255,255,255,.22)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-value{color:#f3f0ed}
+html[data-theme="dark"] body .color-hacker-dialog .sw-value:focus-visible,html[data-theme="dark"] body .color-hacker-dialog .sw-text-button:focus-visible,html[data-theme="dark"] body .color-hacker-dialog .sw-button:focus-visible{outline-color:#f5f5f5}
+html[data-theme="dark"] body .color-hacker-dialog .sw-text-button{color:#e4e5e8}
+html[data-theme="dark"] body .color-hacker-dialog .sw-presets-empty{color:#c0c2c7}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset:focus-visible,html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:focus-visible{outline-color:#f5f5f5}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset,html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.09)!important;background-color:rgba(255,255,255,.09)!important;color:#f3f0ed}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,html[data-theme="dark"] body .color-hacker-dialog .sw-preset.selected{border-color:#f3f0ed!important;background:#f3f0ed!important;background-color:#f3f0ed!important;color:#17191c}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{background:rgba(255,255,255,.16)!important;background-color:rgba(255,255,255,.16)!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input{border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#f3f0ed}
+html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input::placeholder{color:#c0c2c7}
+
+html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14);background:#252728}
+html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#c0c2c7}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button{
+  background:rgba(255,255,255,.08)!important;background-color:rgba(255,255,255,.08)!important;color:#F3F0ED
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{background:rgba(255,255,255,.14)!important;background-color:rgba(255,255,255,.14)!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{
+  background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C
+}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary:hover{background:#FFFFFF!important;background-color:#FFFFFF!important}
+html[data-theme="dark"] body .color-hacker-dialog .sw-toast{background:#f3f0ed;color:#17191c}
+html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:#ff9898;color:#17191c}
+@media(max-width:680px){
+  .color-hacker-dialog{width:min(600px,calc(100vw - 16px));max-width:calc(100vw - 16px);margin:auto;height:min(720px,92dvh);aspect-ratio:auto;min-height:min(540px,88dvh);max-height:92dvh;border-radius:12px}
+  .color-hacker-dialog .sw-titlebar{padding:13px}
+  .color-hacker-dialog .sw-nav{width:118px;flex-basis:118px;padding:10px 8px}
+  .color-hacker-dialog .sw-nav-btn{font-size:12.5px;padding:9px}
+  .color-hacker-dialog .sw-nav-btn small{font-size:10.5px}
+  .color-hacker-dialog .sw-content{padding:14px 13px 11px}
+  .color-hacker-dialog .sw-advanced-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .color-hacker-dialog .sw-field{min-height:46px;padding:9px 10px}
+  .color-hacker-dialog .sw-footer{min-height:60px;flex-basis:60px;padding:12px 13px}
+  .color-hacker-dialog .sw-footer-note{display:none}
+  .color-hacker-dialog .sw-actions{margin-left:auto;gap:5px}
+  .color-hacker-dialog .sw-button{padding:9px 12px}
+  .color-hacker-dialog .sw-toast{top:auto;right:12px;bottom:66px}
+}
+@media(max-width:420px){
+  .color-hacker-dialog .sw-nav{width:100px;flex-basis:100px;padding:8px 6px}
+  .color-hacker-dialog .sw-nav-btn{font-size:12px;padding:8px 7px}
+  .color-hacker-dialog .sw-nav-btn small{font-size:10px}
+  .color-hacker-dialog .sw-content{padding-inline:10px}
+  .color-hacker-dialog .sw-field{gap:8px;padding-inline:10px}
+  .color-hacker-dialog .sw-field label{font-size:12.5px}
+  .color-hacker-dialog .sw-field-control{gap:5px}
+  .color-hacker-dialog .sw-field input[type="color"]{width:20px;height:20px;flex-basis:20px}
+  .color-hacker-dialog .sw-value{width:63px;font-size:12px}
+  .color-hacker-dialog .sw-preset{padding-inline:7px}
+  .color-hacker-dialog .sw-footer{padding-inline:8px}
+  .color-hacker-dialog .sw-button{padding:9px 10px;font-size:12px}
+}
+@media(max-width:680px) and (max-height:640px){
+  .color-hacker-dialog .sw-titlebar{padding:10px 13px}
+  .color-hacker-dialog .sw-content{padding-block:8px}
+  .color-hacker-dialog .sw-advanced-fields{gap:4px}
+  .color-hacker-dialog .sw-advanced-fields .sw-field{min-height:40px;padding:6px 8px}
+  .color-hacker-dialog .sw-advanced-fields .sw-field label{margin-bottom:3px}
+  .color-hacker-dialog .sw-footer{min-height:52px;flex-basis:52px}
+}
+@media(max-height:620px) and (min-width:681px){
+  .color-hacker-dialog{width:min(1090px,94vw,calc(82dvh * 16 / 9));min-height:0;max-height:82dvh}
+}
+@media(prefers-reduced-motion:reduce){
+  .color-hacker-dialog,.color-hacker-dialog *,.color-hacker-dialog *::before,.color-hacker-dialog *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+/* --- Hover colour — FINAL (2026-12-06; Maria's call; site-shell-88). --- */
+/* Maria: she saved the hover colour as black in Settings, but the main menu (sidebar) still
+   turned white on hover — and she wants the Settings value to be FINAL: any other hover
+   colour anywhere must be deleted. Root cause: the menu ICON (.side-icon) has its own colour
+   rule (theme.css:157 color:var(--ink)), so it never inherited the link's hover colour, and
+   the link colour itself was set by an earlier rule that a competing rule could beat. Fix:
+   this FINAL block, placed LAST in the file so it wins the cascade, forces the whole menu
+   item — link text, icon and every child span — to the Settings hover colour
+   (var(--drm-hover), default black) on hover/active, with a transparent background so no
+   hover background can whiten or darken it. The Settings value is now the single source of
+   truth for the main-menu hover colour. */
+
+/* --- Main menu colours — REBUILT FRESH (2026-12-06; Maria's call; site-shell-90). --- */
+
+/* The themed profile button has display:grid!important; preserve its native hidden state. */
+html[data-theme] body.home-page .topbar #profileMenuToggle[hidden]{display:none!important}
+
+/* Keep both credential fields at the 44px minimum touch target. */
+html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions .yt-auth-field>#headerEmail,html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions .yt-auth-field>#headerPassword{
+  box-sizing:border-box!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
+}
+
+/* Single Login/Join primary action — selected gallery option 16. */
+html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton{
+  box-sizing:border-box!important;appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:100px!important;width:auto!important;height:44px!important;min-height:44px!important;min-block-size:44px!important;
+  margin:0!important;padding:0 14px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:3px!important;
+  background:linear-gradient(110deg,#f04750,#be1020)!important;background-color:#d91d2b!important;background-image:linear-gradient(110deg,#f04750,#be1020)!important;
+  color:#fff!important;box-shadow:0 4px 11px rgba(154,14,29,.24)!important;
+  clip-path:polygon(0 0,92% 0,100% 28%,100% 100%,8% 100%,0 72%)!important;
+  font:700 13px/1 Arial,Helvetica,sans-serif!important;letter-spacing:.01em!important;white-space:nowrap!important;
+  text-shadow:none!important;cursor:pointer!important;transition:filter .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:hover:not(:disabled){
+  background:linear-gradient(110deg,#f04750,#be1020)!important;background-color:#d91d2b!important;background-image:linear-gradient(110deg,#f04750,#be1020)!important;
+  color:#fff!important;filter:brightness(1.08) drop-shadow(0 5px 8px rgba(190,10,25,.34))!important;transform:translateY(-1px)!important;
+}
+html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:focus-visible{
+  outline:0!important;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #e50914)!important;
+}
+html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#headerLoginButton:disabled{
+  opacity:.58!important;cursor:wait!important;filter:none!important;transform:none!important;
+}
+
+/* ================= SECTION: External Previous / Next tray (2026-12-07) ================= */
+html body .topbar #dapTransportTray{
+  position:absolute!important;left:8px;top:0;z-index:260;display:flex!important;align-items:center;justify-content:center;gap:4px;
+  width:max-content;max-width:calc(100vw - 16px);max-height:0;margin:0;padding:0 6px;overflow:hidden;box-sizing:border-box;
+  border:0 solid rgba(255,255,255,.14);border-radius:999px;background:#252728;color:#F3F0ED;
+  box-shadow:0 9px 22px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.96);
+  transition:max-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,
+    opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s;
+}
+html body .topbar #dapTransportTray.is-expanded{
+  max-height:34px;padding:3px 6px;border-width:1px;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
+  transition:max-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,
+    opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s;
+}
+html body .topbar #dapTransportTray .dap-transport-button{
+  appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  flex:0 0 auto;min-width:49px;width:auto;height:26px;min-height:26px;margin:0;padding:0 7px;
+  border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(255,255,255,.055);color:inherit;
+  font:800 8px/1 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.09em;white-space:nowrap;cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+}
+html body .topbar #dapTransportTray .dap-transport-button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.24)}
+html body .topbar #dapTransportTray .dap-transport-button:active{transform:scale(.96)}
+html body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px}
+html body .topbar #dapTransportTray .dap-transport-button svg{display:block;flex:0 0 11px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+@media(min-width:761px){
+  html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
+  html body .topbar.has-audio-started{
+    min-height:98px!important;padding-top:10px!important;padding-bottom:42px!important;align-items:flex-start!important;
+  }
+}
+/* Repeat control: off → repeat one → repeat all, with an explicit click rotation. */
+html body .topbar .drm-audio-player .dap-repeat{
+  appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;
+  display:grid!important;place-items:center!important;flex:0 0 28px!important;
+  width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:var(--ink,#F3F0ED)!important;opacity:.62;
+  cursor:pointer;transition:background-color .16s ease,color .16s ease,opacity .16s ease;
+}
+html body .topbar .drm-audio-player .dap-repeat:hover{background:rgba(255,255,255,.1)!important;opacity:1}
+html body .topbar .drm-audio-player .dap-repeat:focus-visible{outline:2px solid var(--drm-accent2,#ff1742)!important;outline-offset:3px}
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"],html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"]{color:#ff1742!important;opacity:1}
+
+html body .topbar .drm-audio-player .dap-repeat .dap-repeat-icon{display:none!important;width:17px;height:17px;overflow:visible}
+html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="off"] .dap-repeat-off,html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="one"] .dap-repeat-one,html body .topbar .drm-audio-player .dap-repeat[data-repeat-mode="all"] .dap-repeat-all{display:block!important}
+html body .topbar .drm-audio-player .dap-repeat.is-rotating{animation:dapRepeatRotate .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes dapRepeatRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* Hide only the playlist scrollbar chrome; keep the panel's native touch, wheel and keyboard scrolling. */
+html body .topbar .drm-audio-player .dap-playlist-panel{overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(max-width:760px){
+  html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
+  html body .topbar.has-audio-started{
+    min-height:var(--dap-transport-reserved-height,180px)!important;
+  }
+}
+
+/* Responsive header for the Search-adjacent audio player (2026-12-07).
+   Keep the player 15px after Search on medium desktop widths while reserving a
+   separate row for the mutually exclusive login form or signed-in controls. */
+@media (min-width:761px) and (max-width:1240px){
+  html body.home-page .topbar{
+    display:grid!important;
+    grid-template-columns:44px max-content minmax(150px,1fr) minmax(196px,220px)!important;
+    grid-template-rows:44px auto!important;
+    column-gap:20px!important;row-gap:8px!important;
+    height:auto!important;min-height:64px!important;padding:10px 14px!important;
+    align-items:center!important;box-sizing:border-box!important;
+  }
+  html body.home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1}
+  html body.home-page .topbar>.brand{grid-column:2;grid-row:1;justify-self:start!important;width:max-content!important;min-width:0!important;max-width:100%!important;margin:0!important}
+  html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{
+    grid-column:3;grid-row:1;justify-self:start!important;display:flex!important;
+    flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:min(360px,36vw)!important;margin:0!important;
+  }
+  html body.home-page .topbar>.drm-audio-player{
+    grid-column:4;grid-row:1;justify-self:stretch!important;flex:0 0 auto!important;
+    width:100%!important;min-width:196px!important;max-width:220px!important;margin:0!important;
+  }
+  html[data-theme] body.home-page header.topbar>form#headerLoginForm.yt-account-actions:not([hidden]){
+    grid-column:2/-1;grid-row:2;justify-self:end!important;width:max-content!important;
+    max-width:100%!important;min-width:0!important;margin:0!important;
+  }
+  html[data-theme] body.home-page header.topbar>form#headerLoginForm.yt-account-actions[hidden]{
+    display:none!important;visibility:hidden!important;
+  }
+  html body.home-page header.topbar>.account-controls{
+    grid-column:2/-1!important;grid-row:2!important;justify-self:end!important;align-self:center!important;
+    position:static!important;inset:auto!important;transform:none!important;margin:0!important;max-width:100%!important;
+  }
+  html body.home-page .topbar.has-audio-started{
+    grid-template-rows:44px 36px auto!important;min-height:64px!important;
+    padding:10px 14px!important;align-items:start!important;
+  }
+  html body.home-page .topbar.has-audio-started>#headerLoginForm.yt-account-actions:not([hidden]),html body.home-page .topbar.has-audio-started>.account-controls{grid-row:3!important}
+  /* Owner launchers get an explicit row-2 slot; auto-placement dropped them
+     into the 44px menu column where they overflowed (2026-12-08). */
+  html body.home-page .topbar>#uiCustomizationBtn,html body.home-page .topbar>#colorHackerBtn{
+    grid-column:1/-1;grid-row:2;justify-self:start;width:max-content;margin-left:0;
+  }
+  html body.home-page .topbar.has-audio-started>#uiCustomizationBtn,html body.home-page .topbar.has-audio-started>#colorHackerBtn{grid-row:2}
+}
+
+/* Brand-adjacent search/player group on wide desktops; the player keeps its
+   measured 15px search-button offset, while the header's natural gap from the
+   brand to search is 20px. */
+@media (min-width:1241px){
+  html body.home-page .topbar{column-gap:18px!important}
+  html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{
+    flex:0 1 360px!important;width:100%!important;max-width:360px!important;margin:0!important
+  }
+  html body.home-page .topbar>.drm-audio-player{
+    flex:0 1 360px!important;min-width:196px!important;max-width:420px!important
+  }
+}
+
+
+#drmUiCustomizationDialog{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent!important;background-color:transparent!important;background-image:none!important;overflow:hidden;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+/* Dialog backdrop dims the page behind the window (2026-12-08, site-shell-ui-prefs-8): the homepage red section-divider lines showed through the transparent backdrop and read as guide lines outside the window. */
+#drmUiCustomizationDialog::backdrop{background:rgba(4,5,7,.74)!important;background-color:rgba(4,5,7,.74)!important;background-image:none!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important;filter:none!important}
+.drm-ui-customization-veil{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#f5f3ef;font:600 13px/1.5 Manrope,sans-serif}
+.drm-ui-customization-spinner{width:38px;height:38px;border-radius:50%;border:3px solid rgba(232,168,102,.25);border-top-color:#e8a866;animation:drm-ui-spin .8s linear infinite}
+@keyframes drm-ui-spin{to{transform:rotate(360deg)}}
+.drm-ui-customization-veil-close{position:absolute;top:18px;right:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(20,22,28,.85);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.drm-ui-customization-veil-close:hover{border-color:rgba(232,168,102,.6);color:#ffd29a}
+#drmUiCustomizationDialog iframe{display:block;width:100%;height:100%;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;opacity:1!important;filter:none!important}
+
+
+/* Owner UI Customization preferences (2026-12-07). Values are set only from the
+   strict public whitelist; defaults preserve the existing site presentation. */
+html body .brand-word-accent{color:var(--drm-ui-brand-accent,#ff1717)!important}
+html body[data-ui-logo="compact"] #brandName .brand-word-accent,html body[data-ui-logo="plain"] #brandName .brand-word-accent{display:none!important}
+html body[data-ui-logo="plain"] #brandName .brand-word-main{color:var(--drm-ui-brand-accent,#ff1717)!important}
+html body .category-chip.active,html body .global-search-submit{--ui-accent:var(--drm-ui-accent,#ff1717)}
+html body .category-chip.active{border-color:var(--drm-ui-accent,#ff1717)!important}
+html body .global-search-submit{color:var(--drm-ui-accent,#ff1717)!important}
+html[data-ui-density="compact"] body .video-row{margin-block:12px}
+html[data-ui-density="compact"] body .video-row .cards{gap:10px}
+html[data-ui-density="spacious"] body .video-row{margin-block:30px}
+html[data-ui-density="spacious"] body .video-row .cards{gap:24px}
+html[data-ui-sticky="true"] body .category-bar{position:sticky!important;top:0!important;z-index:30!important}
+html[data-ui-sticky="false"] body .category-bar{position:relative!important;top:auto!important}
+html[data-ui-header="fixed"] body>header.topbar{position:sticky!important;top:0!important;z-index:70!important}
+html[data-ui-header="floating"] body>header.topbar{margin:10px 16px!important;width:calc(100% - 32px)!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.16)!important}
+html[data-ui-header="minimal"] body>header.topbar{box-shadow:none!important;border-color:transparent!important;background:#252728!important}
+html[data-ui-sidebar-transparent="true"] body :is(.yt-sidebar,.site-shell-sidebar){background:color-mix(in srgb,var(--paper,#101116) 70%,transparent)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html body .site-ui-sidebar-feature .ui-recent-link{width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
+html body .site-ui-sidebar-feature .ui-recent-link span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .ui-sidebar-empty{display:block;padding:8px 12px;color:var(--muted,#999);font-size:12px}
+html[data-ui-font="system"] body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-ui-font="inter"] body{font-family:Inter,system-ui,sans-serif}
+html[data-ui-font="roboto"] body{font-family:Roboto,Arial,sans-serif}
+html[data-ui-font="manrope"] body{font-family:Manrope,system-ui,sans-serif}
+html[data-ui-text-scale="small"] body{font-size:14px}
+html[data-ui-text-scale="default"] body{font-size:16px}
+html[data-ui-text-scale="large"] body{font-size:18px}
+html[data-ui-heading-weight="medium"]:not([data-ui-pref-heading-weight-custom]) body :is(h1,h2,h3,h4,.brand-word){font-weight:600!important}
+html[data-ui-heading-weight="semibold"]:not([data-ui-pref-heading-weight-custom]) body :is(h1,h2,h3,h4,.brand-word){font-weight:650!important}
+html[data-ui-heading-weight="bold"]:not([data-ui-pref-heading-weight-custom]) body :is(h1,h2,h3,h4,.brand-word){font-weight:800!important}
+html[data-ui-poster-shape="square"] body .video-card .card-media{border-radius:0!important}
+html[data-ui-poster-shape="rounded"] body .video-card .card-media{border-radius:12px!important}
+html[data-ui-poster-shape="pill"] body .video-card .card-media{border-radius:24px!important}
+html[data-ui-prefs-hover="false"] body .video-card:hover{transform:none!important;box-shadow:none!important}
+html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .video-card{display:grid!important;grid-template-columns:minmax(180px,34%) 1fr;align-items:center;gap:16px}
+html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .video-card .card-copy{padding:12px!important}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .cards{grid-template-columns:1fr!important}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card{display:grid!important;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card .card-media{aspect-ratio:16/9!important}
+html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card .card-copy{padding:8px!important}
+@media(max-width:700px){html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .cards{grid-template-columns:1fr!important}html[data-ui-library-page="true"][data-ui-library="wide-cards"] body .video-row .video-card{grid-template-columns:42% 1fr}html[data-ui-library-page="true"][data-ui-library="list"] body .video-row .video-card{grid-template-columns:96px 1fr}}
+html body #drmAudioPlayer[data-ui-theme="minimal"]{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html body #drmAudioPlayer[data-ui-theme="cinematic"]{background:#101116!important;color:#f4f4f5!important}
+html body #drmAudioPlayer[data-ui-theme="high-contrast"]{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+html body #drmAudioPlayer[data-ui-size="small"] .dap-play{transform:scale(.84)}
+html body #drmAudioPlayer[data-ui-size="large"] .dap-play{transform:scale(1.16)}
+html body #drmAudioPlayer[data-ui-timeline="false"] .dap-timeline{display:none!important}
+html body #drmAudioPlayer.ui-controls-idle :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important}
+html body #drmAudioPlayer.ui-controls-idle:hover :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume),html body #drmAudioPlayer.ui-controls-idle:focus-within :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:1!important;pointer-events:auto!important}
+html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:30px!important;height:30px!important}
+html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:44px!important;height:44px!important}
+html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
+html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
+/* The core canvas remains solid where a floating sidebar overlaps page content. */
+
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;background-color:#1c1c1d!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Modern update (2026-12-09): old Settings dialog polish */
+.color-hacker-dialog .sw-content{overflow-y:auto;scrollbar-width:thin}
+.drm-ui-customization-veil-close:focus-visible{outline:2px solid #ffb199;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.drm-ui-customization-spinner{animation:none}}
+/* Main menu button site-wide: no background, light shadow only */
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle){background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle):hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
