@@ -10,16 +10,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
 <style>
 html{background:#1c1c1d}body{margin:0;padding-top:64px;background:#1c1c1d}
-.up-topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 44px 0 22px;background:#252728;border-bottom:1px solid #3a3c3d;box-sizing:border-box}
-.up-topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}
-.up-topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.up-topbar .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap}
-.up-topbar .brand-word{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
-.up-topbar .brand-word-main.w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.up-topbar .brand-word-accent.w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
-.up-topbar .spacer{flex:1}
-#upProfileBtn{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid rgba(220,226,242,.14);border-radius:50%;background:transparent;color:#E9EDF5;overflow:hidden;padding:0;cursor:pointer;font-weight:800}
-#upProfileBtn img{width:100%;height:100%;object-fit:cover;display:block}
+header.topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 44px 0 22px;background:#252728;border-bottom:1px solid #3a3c3d;box-sizing:border-box}
+header.topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}
+header.topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+header.topbar .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap}
+header.topbar .brand-word{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+header.topbar .brand-word-main.w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.topbar .brand-word-accent.w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.topbar .spacer{flex:1}
+#profileMenuToggle{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid rgba(220,226,242,.14);border-radius:50%;background:transparent;color:#E9EDF5;overflow:hidden;padding:0;cursor:pointer;font-weight:800}
+#profileMenuToggle img{width:100%;height:100%;object-fit:cover;display:block}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#1c1c1d;--panel:#252728;--panel2:#252728;--ink:#f2f5fa;--mut:#95a0b4;--acc:#ffb020;--accink:#241a02;--bd:#2a323f;--fld:#12161d;--blue:#1d9bf0;--green:#12a150;--r:14px}
 html{scroll-behavior:smooth}
@@ -191,9 +191,9 @@ select.inp{appearance:none}
    Hidden drawers, like the homepage: hamburger opens the menu, profile icon
    opens the profile menu. They are NOT permanently visible. ---- */
 /* 64px topbar, exactly like the homepage header: drawers start below it, never over it */
-.up-topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 44px 0 22px;background:#252728;border-bottom:1px solid #3a3c3d}
-.up-topbar .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap}.up-topbar .brand-word{display:inline-flex;align-items:center;gap:7px;color:#f1f1f1;font-family:"Space Grotesk",Arial,sans-serif;font-size:21px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}.up-topbar .brand-word-main.w1{font-family:"Manrope",sans-serif;font-weight:800;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.up-topbar .brand-word-accent.w2{font-family:"Manrope",sans-serif;font-weight:800;background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.up-topbar a.brand:hover{background:transparent}.up-topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}.up-topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.up-topbar #upProfileBtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%}
-.up-topbar .spacer{flex:1}
+header.topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 44px 0 22px;background:#252728;border-bottom:1px solid #3a3c3d}
+header.topbar .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap}header.topbar .brand-word{display:inline-flex;align-items:center;gap:7px;color:#f1f1f1;font-family:"Space Grotesk",Arial,sans-serif;font-size:21px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}header.topbar .brand-word-main.w1{font-family:"Manrope",sans-serif;font-weight:800;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}header.topbar .brand-word-accent.w2{font-family:"Manrope",sans-serif;font-weight:800;background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}header.topbar a.brand:hover{background:transparent}header.topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}header.topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}header.topbar #profileMenuToggle{width:44px;height:44px;flex:0 0 44px;border-radius:50%}
+header.topbar .spacer{flex:1}
 .up-menu,.up-profile{position:fixed;top:64px;bottom:0;z-index:40;overflow-y:auto;background:#252728;padding:22px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
 body{padding-top:64px}
 .up-menu{left:0;width:248px;border-right:1px solid var(--bd);transform:translateX(-102%)}
@@ -209,8 +209,8 @@ body.up-profile-open .stage{padding-right:340px}
 .up-backdrop.is-open{opacity:1;pointer-events:auto}
 .up-toggle{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--bd);border-radius:10px;background:#171c24;color:var(--ink);font-size:17px;font-weight:800}
 .up-toggle:hover{background:var(--panel2)}
-#upProfileBtn{border-radius:50%;overflow:hidden;padding:0}
-#upProfileBtn img{width:100%;height:100%;object-fit:cover}
+#profileMenuToggle{border-radius:50%;overflow:hidden;padding:0}
+#profileMenuToggle img{width:100%;height:100%;object-fit:cover}
 .up-menu .brand{font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;margin-bottom:22px}.up-menu .brand .w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}.up-menu .brand .w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
 .up-side-link{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
 .up-side-link:hover{background:var(--panel2)}
@@ -264,17 +264,14 @@ body.up-profile-open .stage{padding-right:340px}
 }
 @media (max-width:720px){.stage{padding:22px 16px 26px}}
 @media (max-width:560px){.two{grid-template-columns:1fr}.posterbadge{right:10px}}
-body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){color:#e5e8eb!important}body :is(a,button):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}@media(min-width:761px) and (max-width:1240px){.up-topbar{padding:0 14px;gap:20px}}@media(max-width:760px){.up-topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.up-menu,.up-profile{top:58px}body{padding-top:58px}}</style>
+body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){color:#e5e8eb!important}body :is(a,button):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}@media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}@media(max-width:760px){header.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.up-menu,.up-profile{top:58px}body{padding-top:58px}}header.topbar .yt-search,header.topbar .drm-audio-player,header.topbar .dap-transport-tray,header.topbar #headerLoginForm,header.topbar #headerRoleBadge,header.topbar #uiCustomizationBtn,header.topbar #uploadButton,header.topbar #messengerButton,header.topbar #notificationButton{display:none!important}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}header.topbar #profileMenuToggle{display:grid!important;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+<script src="/header/header.js?v=header-01"></script>
 </head>
 <body>
 <div class="up-backdrop" id="upBackdrop" hidden></div>
-<header class="up-topbar">
-<button class="yt-menu-trigger" id="upMenuBtn" data-tip="Menu" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
-<a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a>
-<div class="spacer"></div>
-<button id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
-</header>
-<script>try{var s=JSON.parse(localStorage.getItem("drm-header-state")||"null");if(s){var b=document.getElementById("upProfileBtn");if(s.avatar&&b){b.innerHTML="";var im=document.createElement("img");im.src=s.avatar;im.alt="";b.appendChild(im);}else{var i=document.getElementById("upToggleInitial");if(i&&s.initial)i.textContent=s.initial;}}}catch(e){}</script>
+<!--DRM-HEADER-->
+<script src="/header/header.js?v=header-01"></script>
 <aside class="up-menu" aria-label="Main menu">
 <div class="brand"><img class="drm-logo drm-logo-sm" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="149" height="26"></div>
 <a class="up-side-link active" href="/"><span class="ic">&#8962;</span>Home</a>
@@ -472,10 +469,10 @@ let myRole="";
 fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else{myRole=me.user.role;fillUpProfile(me.user);refreshUpInbox();setInterval(refreshUpInbox,30000);}}).catch(()=>location.replace("/"));
 function refreshUpInbox(){fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json()).then(d=>{var b=document.getElementById("upInboxBadge");if(!b)return;var n=Number(d.unread||0);b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}).catch(()=>{});}
 function fillUpProfile(user){var labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};var rb=document.getElementById("upRole");if(rb&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="up-role "+user.role;}
- fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();document.getElementById("upToggleInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}var tb=document.getElementById("upProfileBtn");tb.innerHTML="";var tim=im.cloneNode();tb.appendChild(tim);document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
+ fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();document.getElementById("headerProfileInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}var tb=document.getElementById("profileMenuToggle");tb.innerHTML="";var tim=im.cloneNode();tb.appendChild(tim);document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
 function upToggleDrawer(which,open){var menu=document.querySelector(".up-menu"),prof=document.querySelector(".up-profile"),bd=document.getElementById("upBackdrop");var target=which==="menu"?menu:prof,other=which==="menu"?prof:menu;other.classList.remove("is-open");var willOpen=open!==undefined?open:!target.classList.contains("is-open");target.classList.toggle("is-open",willOpen);document.body.classList.toggle("up-menu-open",menu.classList.contains("is-open"));document.body.classList.toggle("up-profile-open",prof.classList.contains("is-open"));var anyOpen=menu.classList.contains("is-open")||prof.classList.contains("is-open");bd.hidden=!anyOpen;bd.classList.toggle("is-open",anyOpen);}
-document.getElementById("upMenuBtn").addEventListener("click",function(){upToggleDrawer("menu");});
-document.getElementById("upProfileBtn").addEventListener("click",function(){upToggleDrawer("profile");});
+document.getElementById("menuToggle").addEventListener("click",function(){upToggleDrawer("menu");});
+document.getElementById("profileMenuToggle").addEventListener("click",function(){upToggleDrawer("profile");});
 document.getElementById("upProfileClose").addEventListener("click",function(){upToggleDrawer("profile",false);});
 document.getElementById("upBackdrop").addEventListener("click",function(){upToggleDrawer("menu",false);upToggleDrawer("profile",false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){upToggleDrawer("menu",false);upToggleDrawer("profile",false);}});

@@ -11,7 +11,8 @@
 ## এখনো অন্য জায়গায় যা আছে / What still lives elsewhere
 
 - Header-এর click wiring (menu toggle, messenger/notification panel, profile drawer, header login submit, setSignedIn) এখনো `homepage/homepage.js`-এ — এগুলো sidebar/panel/drawer-এর সঙ্গে গভীরভাবে জড়িত, আলাদা করলে initialization order ভাঙার ঝুঁকি আছে। পরে ধাপে ধাপে সরানো হবে।
-- বাকি পেজগুলোর (upload/messages/live-users/profile/public-profile/signup/poster-finder) নিজস্ব header copy এখনো তাদের নিজের html ফাইলেই আছে — একটা একটা করে এই ফোল্ডারের header ব্যবহারে আনা হবে।
+- Upload পেজ (`upload/upload.html`) এখন এই shared header-ই ব্যবহার করে (`<!--DRM-HEADER-->` placeholder + middleware injection, header.js দুই phase-এই load হয়)। Upload-এর আগের look রাখতে homepage-only অংশগুলো (search, audio player, login form, role badge, brush/upload/messenger/notification icon) upload-এর নিজের CSS দিয়ে hidden; দৃশ্যমান থাকে শুধু menu, logo, profile icon — আগের মতোই, একই জায়গায়। Menu/profile click upload-এর নিজের drawer wiring-এই আছে (shared id `menuToggle`/`profileMenuToggle` ব্যবহার করে)।
+- বাকি পেজগুলো ইচ্ছা করেই shared header নেয়নি (2026-12-14 audit): messages/live-users/profile/public-profile/poster-finder-এর header হলো minimal brand + back/suffix link — full homepage header বসালে look বদলে যেত আর search/audio/login/messenger/notification control-গুলো ওই পেজে unwired (homepage.js নেই) থেকে যেত। Signup-এর topbar দেখতে কাছাকাছি হলেও তার নিজের Sign In button, signupSearch আর signupMenuToggle wiring আছে; shared header বসালে Sign In হারাত আর login form unwired থাকত। UI Customization হলো studio-র নিজের header (settings search/nav), site header নয়। এগুলো বদলাতে হলে আগে ওই পেজগুলোর জন্য header variant + wiring সিদ্ধান্ত লাগবে।
 - Header-এর বাকি style `shared/site-shell.css`-এ আছে (সব পেজের shared shell)।
 
 ## নিয়ম / Rules
