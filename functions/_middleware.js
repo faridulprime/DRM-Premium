@@ -36,7 +36,7 @@ export async function onRequest(context) {
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss] = await Promise.all([asset("/header/header.html"), asset("/header/header.css")]);
+    const [headerHtml, headerCss] = await Promise.all([asset("/header/header"), asset("/header/header.css")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
   }
