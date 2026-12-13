@@ -74,3 +74,12 @@
  .msg-row{max-width:92%}
  .msg-send-btn{padding:0 14px;min-width:58px}
 }
+
+/* Mobile phase 10: reaction chip tap area 32px visual -> 40px hit area
+   via padding; bubble layout unchanged (chip row wraps). */
+@media(max-width:760px){
+ .msg-react-chip{min-height:40px;padding:8px 12px;font-size:13px}
+ .msg-reacts{gap:6px}
+ .msg-conv{min-height:64px}
+ .msg-thread-head button,.msg-convs-head button{min-width:40px;min-height:40px}
+}

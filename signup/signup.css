@@ -198,3 +198,6 @@ html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro p{margin
 html body.home-page .su-container.su-otp-mode .su-sign-up #suOtpEmail{font-weight:700;color:#222}
 html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit{display:block!important;margin:3px auto 0!important;padding:4px 8px!important;border:0!important;background:transparent!important;color:#555!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
 html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#e50914!important;text-decoration:underline}
+
+/* Mobile phase 10 */
+@media(max-width:760px){input,select{font-size:16px!important;min-height:48px}button{min-height:48px}}

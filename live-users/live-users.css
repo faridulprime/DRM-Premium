@@ -276,3 +276,6 @@ body.live-users-page.sidebar-open{padding-left:240px!important}
 .live-confirm-cancel{border:1px solid var(--ducs-live-field-border,#3b3b3b);background:#222;color:#ddd}
 .live-confirm-ok{border:0;background:#ffb020;color:#241a02}
 .live-confirm-ok.danger{background:#e5484d;color:#fff}
+
+/* Mobile phase 10 */
+@media(max-width:760px){.live-panel{margin-inline:8px}button{min-height:44px}input{font-size:16px}.live-user-row{min-height:56px}}

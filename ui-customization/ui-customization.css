@@ -826,3 +826,6 @@ input[type=range]{height:6px}
   .settings-window{height:calc(100dvh - 20px)}
   .main-header{padding-inline:10px}
 }
+
+/* Mobile phase 10: tap targets */
+@media(max-width:760px){.close-button{width:44px!important;height:44px!important}.button{min-height:44px!important;font-size:12px!important}.icon-rail button{min-width:44px;min-height:44px}input,select,textarea{font-size:16px!important}.settings-window{height:calc(100dvh - 20px)!important}}
