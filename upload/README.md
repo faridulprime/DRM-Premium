@@ -25,3 +25,6 @@ Upload Studio পেজ (`/upload`)। আগে সব এক ফাইলে �
 - Details section-এ Category field: `/api/categories` থেকে dropdown, নতুন নাম type করলে upload-এর সময় instant তৈরি হয়।
 - Title select করলে `/api/movie-details`-এর `suggested_category` auto-set হয় (TMDB: Animation+Japanese=Anime, Documentary genre=Documentary, TV=TV Show, নাহলে Movie)। User নিজে বদলালে manual choice থাকে; নতুন title নিলে reset।
 - DB: migration `0023_categories.sql` (categories.slug + videos.category_slug, seed Movie/Anime/Web Series/TV Show/Documentary) — prod-এ আগে apply, তারপর code deploy।
+
+## Storyline / Runtime / Cast (2026-12-14)
+- `/api/movie-details` (TMDB) থেকে overview, runtime, top cast (সর্বোচ্চ ৮ জন, নাম+character+photo) auto আসে; publish-এর সময় `storyline`, `runtime`, `cast[]` পাঠানো হয়, API `videos.storyline/runtime/cast_json`-এ save করে (migration `0024_storyline_runtime_cast.sql`)।

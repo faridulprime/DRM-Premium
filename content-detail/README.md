@@ -43,3 +43,8 @@ The homepage movie detail dialog now lives here, split into its own files.
 - কার্ড click থেকে detail খোলা (`.video-card` delegation, deep-link `?v=`) আর `[data-close]` বাটনের routing — ওগুলো player/cast/moderation-এর সঙ্গে জড়ানো; এখন শুধু `window.DRMMovieDetail.open/close` call করে।
 - `bindDialogScroll()` আর `drmDialogOpen/Close()` — player, cast, section editor-ও ব্যবহার করে, তাই shared হিসেবে homepage.js-এই আছে।
 - Cast window (`castDialog`, `openCastWindow`) আলাদা component — এখনো homepage.html/js/css-এ, পরে ভাঙা যাবে।
+
+## Data richness (2026-12-14)
+- Detail window shows storyline, runtime pill and full cast row (up to 8 people, round photos, character names) when the video has them; sections hide when data is missing.
+- Data comes from `videos.storyline`, `videos.runtime`, `videos.cast_json` (migration `0024_storyline_runtime_cast.sql`), auto-filled from TMDB at upload (`/api/movie-details` overview/runtime/cast). API falls back gracefully before the migration is applied.
+- Download buttons: even grid. Related: capped-width auto-fill grid. Focus trap + Esc + aria labels in the dialog; focus returns to the clicked card on close.

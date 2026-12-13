@@ -38,19 +38,11 @@ function videoCardHTML(v){
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
  return fillTemplate({pendingClass:isPending?" pending-card":"",id:esc(v.id),thumb:esc(thumb(v)),tags:tags.join(""),title:esc(v.title),year,description,castRow,pendingLine});
 }
-/* Cards follow their poster's own aspect ratio: portrait posters make tall narrow cards, landscape posters make wide flat cards. --card-ar is set from the image's real dimensions once it loads (16/9 is the fallback before load); the CSS max-height caps the card so it never grows past the main size. */
-function fitCardMedia(img){
- if(!img||!img.naturalWidth||!img.naturalHeight)return;
- const box=img.closest(".card-media,.rel-thumb");
- if(!box)return;
- const ar=img.naturalWidth/img.naturalHeight;
- if(!Number.isFinite(ar)||ar<=0)return;
- box.style.setProperty("--card-ar",ar.toFixed(3));
-}
-function fitAllCardMedia(root){
- (root||document).querySelectorAll(".card-media img,.rel-thumb img").forEach(img=>{if(img.complete)fitCardMedia(img);});
-}
-document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")fitCardMedia(e.target);},true);
+/* Fixed 2/3 poster aspect in movie-card.css (2026-12-14): posters fill
+   the card consistently via object-fit cover, so no per-image aspect
+   fitting is needed. fit/fitAll stay as no-ops for interface compat. */
+function fitCardMedia(img){}
+function fitAllCardMedia(root){}
 
 window.DRMMovieCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia};
 })();

@@ -192,7 +192,7 @@ $("publishBtn").addEventListener("click",async()=>{
   try{
     const genre=$("fGenre").value.trim();
     const langs=state.langs.map(l=>l+" "+(state.fmts[l]||"ORG")).join(", ");
-    const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim();
+    const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim()+(state.movie.dur?" | Runtime: "+state.movie.dur:"");
     const r=await fetch("/api/admin/videos",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
       title:effTitle(),
       category:$("fCategory").value.trim()||"Movie",
@@ -205,6 +205,9 @@ $("publishBtn").addEventListener("click",async()=>{
       actor_name:$("fActor").value.trim(),
       actor_photo:(photos[$("fActor").value.trim()]||state.movie.actorPhoto||""),
       description:desc,
+      storyline:state.movie.overview||"",
+      runtime:state.movie.dur||"",
+      cast:Array.isArray(state.movie.cast)?state.movie.cast.slice(0,8):[],
       video_links:collectVideoLinks()
     })});
     const d=await r.json().catch(()=>({}));

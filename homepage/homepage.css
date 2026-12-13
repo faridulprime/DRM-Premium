@@ -534,3 +534,17 @@ html body.home-page #messengerButton.active svg path{fill:#5aa7ff!important}
 @media(max-width:560px){#uiCustomizationBtn svg{width:16px;height:16px}}
 html body.home-page #uploadButton#uploadButton{width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center!important;padding:0!important;transition:none!important}
 html body.home-page #uploadButton#uploadButton:hover{background:#4f5051!important;border-radius:50%!important}
+
+/* Sparse sections (2026-12-14): with only a few real cards the 6-column
+   grid left them in a narrow strip with most of the width empty. Cap
+   column width and match column count to card count when there are
+   1-4 cards; 5+ cards keep the normal 6-column grid. :has counts
+   direct card children only. High specificity + !important because
+   theme.css loads after homepage.css and owns .cards. */
+html body.home-page .cards{justify-items:stretch!important}
+@media(min-width:761px){
+ html body.home-page .cards:has(>.video-card:only-child){grid-template-columns:minmax(0,300px)!important}
+ html body.home-page .cards:has(>.video-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,300px))!important}
+ html body.home-page .cards:has(>.video-card:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,300px))!important}
+ html body.home-page .cards:has(>.video-card:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,300px))!important}
+}
