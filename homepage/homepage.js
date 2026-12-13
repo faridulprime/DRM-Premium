@@ -109,7 +109,9 @@ function applySettings(){
  const pairs={heroEyebrow:"hero_eyebrow",libraryEyebrow:"library_eyebrow",libraryTitle:"library_title",footerText:"footer_text"};
  for(const [id,key] of Object.entries(pairs)){const el=$("#"+id);if(el&&settings[key])el.textContent=settings[key];}
   // Keep the public brand canonical; legacy site_name settings must not overwrite it.
-  $("#brandName").innerHTML='<span class="brand-word-main w1">DRM–</span><span class="brand-word-accent w2">Premium. &lt;/&gt;</span>';
+  // #brandName no longer exists (SVG logo replaced the text brand) — guard it,
+  // an unguarded write here threw and stopped init() before the first render().
+  const _bn=$("#brandName");if(_bn)_bn.innerHTML='<span class="brand-word-main w1">DRM–</span><span class="brand-word-accent w2">Premium. &lt;/&gt;</span>';
   const _fb=$("#footerBrand");if(_fb)_fb.innerHTML='<span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span>';
  if(settings.hero_image)$("#hero").style.backgroundImage=`linear-gradient(90deg,#080808 0%,rgba(8,8,8,.86) 32%,rgba(8,8,8,.12) 100%),url("${settings.hero_image}")`;
  if(settings.show_hero==="false")$("#hero").hidden=true;
