@@ -36,7 +36,6 @@ body.profile-page{margin:0;min-height:100vh;background:var(--drm-page-background
 .save-profile{min-height:40px;padding:0 18px;border:1px solid var(--ducs-profile-save-border, #83efa5);border-radius:7px;background:var(--ducs-profile-save-bg, rgba(131,239,165,.13));color:var(--ducs-profile-save-text, #a5f2bd);font:600 11px 'Space Grotesk',sans-serif;white-space:nowrap;cursor:pointer;transition:background .16s}
 .save-profile:hover{background:var(--ducs-profile-save-hover-bg, rgba(131,239,165,.22))}.save-profile:disabled{opacity:.55;cursor:wait}
 .profile-bottom-note{text-align:center;margin:17px 0 0;color:var(--ducs-profile-muted, #656565);font-size:10px}
-@media(max-width:600px){}
 
 /* Typography audit · profile form */
 .profile-back{font-size:14px}
