@@ -37,7 +37,6 @@
   0%,49.99%{opacity:0;z-index:1}
   50%,100%{opacity:1;z-index:5}
 }
-.su-otp-group{width:100%}
 .su-resend{background:none!important;border:none!important;color:#d21f1f!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;padding:4px 0!important;margin-top:6px!important;text-decoration:underline!important;cursor:pointer}
 .su-password-wrap{position:relative;width:100%;margin:8px 0}
 .su-password-wrap input{margin:0!important;padding:10px 44px 10px 15px!important}
@@ -104,8 +103,6 @@ html body.home-page .su-close,html body.home-page .su-close:hover,html body.home
 html[data-theme="dark"] body.home-page .su-intro p{color:#c9cdd6!important}
 html[data-theme="dark"] body.home-page .su-intro-primary{background-color:#e50914!important;color:#fff!important;border-color:transparent!important}
 html[data-theme="dark"] body.home-page .su-intro-secondary{color:#E8EDF5!important;border-color:rgba(232,237,245,.4)!important;background-color:transparent!important}
-
-
 
 /* Social icons row (2026-12-02, Patel-style): Facebook / Google / Telegram.
    Plain spans (no link/button) so the glyph never changes colour on hover;

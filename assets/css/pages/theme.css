@@ -45,14 +45,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .topbar>.yt-menu-trigger:hover{background:var(--ducs-shell-menu-hover-bg, #272727)}
 .topbar>.yt-menu-trigger:active{background:var(--ducs-shell-menu-active-bg, #3a3a3a);transform:scale(.97)}
 .topbar>.yt-menu-trigger svg{display:block;width:var(--duss-icon-size-nav-menu, 24px);height:var(--duss-icon-size-nav-menu, 24px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.topbar .brand{
-  display:flex;align-items:center;gap:8px;flex:0 0 auto;
+.topbar .brand{flex:0 0 auto;
   margin:0;color:var(--ink)!important;text-decoration:none;
-  font-size:17px;font-weight:800;letter-spacing:.02em;white-space:nowrap;
-}
-.topbar .brand-mark{
-  display:block;width:var(--brand-icon-size);height:var(--brand-icon-size);flex:0 0 var(--brand-icon-size);object-fit:contain;
-  filter:grayscale(1) brightness(0) invert(1);
+  font-size:17px;white-space:nowrap;
 }
 .topbar .brand #brandName{color:var(--ink)!important;font-size:17px;font-weight:800;letter-spacing:.04em;text-shadow:none}
 .yt-search{
@@ -120,7 +115,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
   position:fixed;z-index:var(--dups-layer-category-bar, 90);top:var(--duss-header-height-desktop, 64px);left:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);height:var(--duss-category-bar-height-desktop, 52px);
   display:flex;align-items:center;margin:0;padding:0 16px;
   border:0;border-bottom:1px solid var(--ducs-shell-category-border, #202020);background:transparent;
-  transition:left .2s ease;
 }
 .category-tabs{
   display:flex;align-items:center;gap:var(--duss-category-gap, 12px);width:100%;overflow-x:auto;
@@ -139,11 +133,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
   position:fixed;z-index:var(--dups-layer-sidebar, 95);top:var(--duss-header-height-desktop, 64px);bottom:var(--dups-offset-0, 0);left:var(--dups-offset-0, 0);width:var(--duss-sidebar-width, 240px);
   overflow-y:auto;padding:8px 12px 24px;background:var(--ducs-shell-sidebar-bg, #0f0f0f);
   border:0;scrollbar-width:thin;
-  transform:translateX(-110%);visibility:hidden;pointer-events:none;
-  /* Patel motion: transition on the BASE so the close animates (350ms ease-in);
-     the open rule below uses the 700ms expo-out. (The later .yt-sidebar rule
-     below carries the same values; keep both in sync.) */
-  transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;
 }
 body.sidebar-open .yt-sidebar{
   transform:translateX(0);visibility:visible;pointer-events:auto;
@@ -151,12 +140,12 @@ body.sidebar-open .yt-sidebar{
 .sidebar-primary,.sidebar-section{padding:4px 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line)}
 .side-link{
   height:var(--duss-nav-item-height, 42px);display:flex;align-items:center;gap:var(--duss-nav-item-gap, 20px);padding:0 12px;
-  border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;
+  border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap;
 }
 .side-link:hover,.side-link.active{background:var(--ducs-shell-sidebar-link-hover-bg, #272727)}
 .side-link.active{font-weight:700}
 .side-icon{width:var(--duss-nav-icon-size, 24px);flex:0 0 var(--duss-nav-icon-size, 24px);text-align:center;font-size:var(--duss-icon-size-sidebar-glyph, 20px);color:var(--ink)}
-.sidebar-heading{padding:8px 12px 10px;font-size:16px;font-weight:700}
+.sidebar-heading{padding:8px 12px 10px;font-weight:700}
 .sidebar-backdrop{display:none}
 body.drawer-open{overflow:hidden}
 main#home{max-width:none;margin:0;padding:0 var(--duss-page-gutter-home-desktop, 22px)}
@@ -265,8 +254,7 @@ footer span+span{margin-left:12px;font-size:13px;font-weight:400}
   body,body.sidebar-open{padding:var(--duss-home-shell-offset-mobile, 108px) 0 0!important}
    .topbar{height:var(--duss-header-height-mobile, 58px);min-height:var(--duss-header-height-mobile, 58px);padding:0 10px!important;gap:8px!important}
   .topbar>.yt-menu-trigger{width:var(--duss-nav-trigger-size-mobile, 38px);height:var(--duss-nav-trigger-size-mobile, 38px);min-width:var(--duss-nav-trigger-size-mobile, 38px);min-height:var(--duss-nav-trigger-size-mobile, 38px);flex-basis:var(--duss-nav-trigger-size-mobile, 38px)}
-  .topbar .brand{font-size:15px;gap:5px}
-  .topbar .brand-mark{width:var(--duss-brand-icon-size-mobile, 25px);height:var(--duss-brand-icon-size-mobile, 25px);flex-basis:var(--duss-brand-icon-size-mobile, 25px)}
+  .topbar .brand{font-size:15px;}
   .topbar .brand #brandName{font-size:15px}
   .yt-search{height:36px;min-width:80px;margin:0 0 0 auto}
   .yt-search input{padding:0 10px;font-size:13px}
@@ -362,7 +350,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .yt-sidebar .side-link{transition:background-color 220ms ease,color 220ms ease,transform 260ms ease}
 .yt-sidebar .side-link:hover{transform:translateX(3px)}
 @keyframes drawerBackdropFade{from{opacity:0}to{opacity:1}}
-
 
 /* Premium micro-interactions — restrained motion across shared UI. */
 .category-chip,
@@ -464,7 +451,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
   }
 }
 
-
 /* Central brand sizing tokens: update these once to change every page consistently. */
 :root{
   --brand-title-size:21px;
@@ -472,8 +458,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 /* Selected identity: Design 06 — shield mark, Space Grotesk, restrained green accent. */
 .topbar .brand{
-  gap:9px;
-  font-family:'Space Grotesk',Arial,sans-serif;
   font-size:var(--brand-title-size);
   font-weight:700;
   letter-spacing:-.045em;
@@ -482,11 +466,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 .topbar .brand:hover{opacity:.9}
 .topbar .brand:active{transform:scale(.985)}
-.topbar .brand-mark{
-  width:30px;height:30px;flex:0 0 30px;
-  color:#ffffff;
-  filter:none!important;
-}
 /* ================= SECTION: Header brand ================= */
 .topbar .brand-word{
   display:inline-flex;align-items:center;gap:5px;
@@ -500,8 +479,7 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .topbar .brand-admin-suffix{
   display:inline-flex;align-items:center;margin-left:3px;padding:4px 7px;
   border:1px solid var(--ducs-shell-admin-badge-border, rgba(131,239,165,.2));border-radius:7px;
-  background:var(--ducs-shell-admin-badge-bg, rgba(131,239,165,.10));color:var(--ducs-shell-admin-badge-text, #83efa5);
-  font-size:13px;font-weight:600;letter-spacing:-.02em;
+  background:var(--ducs-shell-admin-badge-bg, rgba(131,239,165,.10));color:var(--ducs-shell-admin-badge-text, #83efa5);font-weight:600;letter-spacing:-.02em;
 }
 @media(max-width:760px){
   :root{
@@ -512,19 +490,11 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
   .topbar .brand-admin-suffix{font-size:11px;padding:3px 5px}
 }
 
-
 /* Higher-specificity correction: homepage #brandName has an ID rule earlier in theme.css. */
 .topbar .brand #brandName.brand-word{
   font-size:var(--brand-title-size)!important;
   font-family:'Space Grotesk',Arial,sans-serif!important;
-  letter-spacing:-.045em!important;
 }
-.topbar .brand .brand-mark{
-  width:var(--brand-icon-size)!important;
-  height:var(--brand-icon-size)!important;
-  flex-basis:var(--brand-icon-size)!important;
-}
-
 
 /* Refined word spacing for a more premium, consistent brand lockup. */
 .topbar .brand .brand-word{
@@ -536,7 +506,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 .topbar .brand .brand-admin-suffix{
   margin-left:5px;
-  letter-spacing:.015em;
 }
 
 /* Shared brand lockup: explicitly set spacing on both text spans.
@@ -552,16 +521,10 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
   color:#83efa5!important;
 }
 
-/* Admin badge background: neutral black at 50% opacity; keep border and text unchanged. */
-.topbar .brand .brand-admin-suffix{
-  background:rgba(131,239,165,.10)!important;
-}
-
 /* Remove only the Admin badge border. */
 .topbar .brand .brand-admin-suffix{
   border:1px solid rgba(131,239,165,.2)!important;
 }
-
 
 /* Clean premium wordmark: crisp solid typography, no glow, no gradient or outline. */
 .topbar .brand .brand-word,
@@ -616,24 +579,23 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .profile-drawer-backdrop{display:none!important}
  .profile-drawer{position:fixed;z-index:var(--dups-layer-profile-drawer, 181);top:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);bottom:var(--dups-offset-0, 0);width:min(390px,100vw);padding:25px 25px 18px;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(160deg,var(--ducs-shell-profile-drawer-bg-start) 0%,var(--ducs-shell-profile-drawer-bg-mid) 56%,var(--ducs-shell-profile-drawer-bg-end) 100%);border-left:1px solid var(--ducs-shell-profile-drawer-border);box-shadow:-24px 0 70px var(--ducs-shell-profile-drawer-shadow);color:var(--ducs-shell-profile-drawer-text);opacity:0;transform:translateX(110%);visibility:hidden;pointer-events:none;will-change:transform,opacity;transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important}
 .profile-drawer.is-open{opacity:1;transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s!important}
-.profile-drawer-head{display:flex;align-items:center;justify-content:space-between}
+.profile-drawer-head{display:flex;align-items:center;}
 .profile-drawer-kicker{font:600 10px 'Space Grotesk',sans-serif;letter-spacing:.19em;color:var(--ducs-shell-profile-drawer-kicker)}
 .profile-drawer-close{width:34px;height:34px;border:1px solid var(--ducs-shell-profile-drawer-close-border);border-radius:50%;background:var(--ducs-shell-profile-drawer-close-bg);color:var(--ducs-shell-profile-drawer-close-text);font-size:23px;line-height:1;cursor:pointer}
-.profile-drawer-identity{display:flex;align-items:center;gap:15px;margin:38px 0 22px}
+.profile-drawer-identity{display:flex;}
 .profile-drawer-avatar{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--ducs-shell-profile-drawer-avatar-border);border-radius:50%;background:linear-gradient(145deg,var(--ducs-shell-profile-drawer-avatar-bg-start),var(--ducs-shell-profile-drawer-avatar-bg-end));color:var(--ducs-shell-profile-drawer-avatar-text);font:600 25px 'Space Grotesk',sans-serif}
 .profile-drawer-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-drawer-name{min-width:0;display:flex;flex-direction:column;gap:5px}
-.profile-drawer-name strong{font-size:19px;font-weight:650;overflow-wrap:anywhere}
-.profile-drawer-name span{font-size:12px;color:var(--ducs-shell-profile-drawer-name-muted)}
-.profile-drawer-view{min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border:1px solid var(--ducs-shell-profile-drawer-view-border);border-radius:10px;background:linear-gradient(100deg,var(--ducs-shell-profile-drawer-view-bg-start),var(--ducs-shell-profile-drawer-view-bg-end));color:var(--ducs-shell-profile-drawer-view-text);text-decoration:none;font-size:13px;font-weight:650;transition:background .2s,border-color .2s}
+.profile-drawer-name strong{overflow-wrap:anywhere}
+.profile-drawer-name span{color:var(--ducs-shell-profile-drawer-name-muted)}
+.profile-drawer-view{min-height:44px;display:flex;align-items:center;border:1px solid var(--ducs-shell-profile-drawer-view-border);border-radius:10px;background:linear-gradient(100deg,var(--ducs-shell-profile-drawer-view-bg-start),var(--ducs-shell-profile-drawer-view-bg-end));color:var(--ducs-shell-profile-drawer-view-text);text-decoration:none;font-weight:650;transition:background .2s,border-color .2s}
 .profile-drawer-view:hover{background:var(--ducs-shell-profile-drawer-view-hover-bg);border-color:var(--ducs-shell-profile-drawer-view-hover-border)}
-.profile-drawer-divider{height:1px;margin:24px 0 20px;background:linear-gradient(90deg,var(--ducs-shell-profile-drawer-divider-start),var(--ducs-shell-profile-drawer-divider-end))}
-.profile-drawer-details{display:flex;flex-direction:column;gap:21px}
+.profile-drawer-divider{height:1px;background:linear-gradient(90deg,var(--ducs-shell-profile-drawer-divider-start),var(--ducs-shell-profile-drawer-divider-end))}
+.profile-drawer-details{flex-direction:column;}
 .profile-drawer-detail{min-width:0}
-.profile-drawer-detail>span{display:block;margin-bottom:7px;color:var(--ducs-shell-profile-drawer-detail-label);font:600 9px 'Space Grotesk',sans-serif;letter-spacing:.16em}
-.profile-drawer-detail p{margin:0;color:var(--ducs-shell-profile-drawer-detail-text);font-size:13px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
-.profile-drawer-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.profile-drawer-footer{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:28px;color:var(--ducs-shell-profile-drawer-footer-text);font:600 9px 'Space Grotesk',sans-serif;letter-spacing:.1em}
+.profile-drawer-detail>span{display:block;color:var(--ducs-shell-profile-drawer-detail-label);}
+.profile-drawer-detail p{margin:0;color:var(--ducs-shell-profile-drawer-detail-text);overflow-wrap:anywhere;white-space:pre-wrap}
+.profile-drawer-footer{display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:28px;color:var(--ducs-shell-profile-drawer-footer-text);}
 /* On narrow screens mirror the universal menu's overlay drawer behavior. */
 @media(max-width:760px){
  body.profile-drawer-open{padding-right:0!important;overflow:hidden}
@@ -649,30 +611,22 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 @media(max-width:520px){.profile-drawer{padding:20px 19px 16px}.profile-drawer-identity{margin-top:28px}}
 
-
-
 /* Typography audit · shared application shell and profile drawer */
 :root{--type-body:16px;--type-secondary:14px;--type-meta:12px;--type-label:14px}
 .side-link{font-size:14px}
 .sidebar-heading{font-size:16px}
 .category-chip{font-size:13px}
-.topbar .brand-admin-suffix{font-size:12px}
 .profile-drawer-name span{font-size:13px}
-.profile-drawer-view{font-size:14px}
-.profile-drawer-detail>span{font:600 12px/1.4 'Space Grotesk','Hind Siliguri',sans-serif;letter-spacing:.1em}
-.profile-drawer-detail p{font-size:14px;line-height:1.65}
+.profile-drawer-detail>span{font:600 12px/1.4 'Space Grotesk','Hind Siliguri',sans-serif;}
 .profile-drawer-footer{font:600 12px/1.4 'Space Grotesk','Hind Siliguri',sans-serif;letter-spacing:.08em}
 @media(max-width:760px){
  .side-link{font-size:14px}
  .profile-drawer-detail>span{font-size:12px}
 }
 
-
-
 /* Final typography pass: shared header controls */
 .topbar .yt-create-button{font-size:13px}
 .topbar .brand-admin-suffix{font-size:12px}
-
 
 /* Universal account-role badge system: role colors are semantic, not page-status colors. */
 .role-badge,.dash-role.role-badge,.pro-badge.role-badge,.live-role.role-badge,.live-drawer-chip.role-badge,.studio-role-badge.role-badge{
@@ -685,7 +639,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .role-badge--member{color:var(--ducs-shell-role-member-text)!important;background:var(--ducs-shell-role-member-bg)!important;border-color:var(--ducs-shell-role-member-border)!important}
 .role-badge--moderator{color:#ffd97a!important;background:rgba(255,176,32,.16)!important;border-color:rgba(255,176,32,.45)!important}
 
-
 /* Mobile-first responsive hardening — shared shell (desktop/tablet rules remain untouched). */
 @media (max-width:760px){
  html,body{max-width:100%;overflow-x:clip}
@@ -693,18 +646,12 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  body.home-page{padding:200px 0 0!important}
  body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}
  .home-page .topbar{
-  position:fixed!important;top:var(--dups-offset-0, 0)!important;left:var(--dups-offset-0, 0)!important;right:var(--dups-offset-0, 0)!important;bottom:auto!important;z-index:var(--dups-layer-home-header-mobile, 150)!important;
-  display:grid!important;grid-template-columns:38px auto minmax(42px,1fr);
-  grid-template-rows:58px auto;align-content:start;align-items:center;
-  gap:0 8px!important;width:100%;height:auto!important;min-height:58px;
-  padding:0 10px 8px!important;box-sizing:border-box;overflow:visible;
+  position:fixed!important;top:var(--dups-offset-0, 0)!important;left:var(--dups-offset-0, 0)!important;right:var(--dups-offset-0, 0)!important;bottom:auto!important;z-index:var(--dups-layer-home-header-mobile, 150)!important;align-content:start;
+  gap:0 8px!important;width:100%;overflow:visible;
  }
- .home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1}
- .home-page .topbar>.brand{grid-column:2;grid-row:1;min-width:0}
  .home-page .topbar>.brand #brandName{display:inline-flex!important}
- .home-page .yt-search{grid-column:3;grid-row:1;justify-self:end;width:42px;min-width:42px;max-width:42px;height:38px;margin:0;border-radius:50%;flex:none}
  .home-page .yt-search input{display:none}
- .home-page .yt-search button{width:42px;flex:0 0 42px;border:0;border-radius:50%;background:#202020}
+ .home-page .yt-search button{border:0;background:#202020}
  .home-page .topbar .yt-account-actions[hidden]{display:none!important}
  .home-page .topbar .yt-account-actions:not([hidden]){
   grid-column:1/-1;grid-row:2;display:grid!important;
@@ -736,7 +683,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  .home-page .cards{grid-template-columns:1fr}
 }
 
-
 /* Mobile drawer must stack above the complete header, including login controls. */
 @media(max-width:760px){
  body.home-page.drawer-open .topbar{z-index:var(--dups-layer-page-header, 100)!important}
@@ -744,7 +690,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  body.home-page .yt-sidebar.mobile-open{z-index:var(--dups-layer-home-sidebar-mobile, 300)!important}
  body.home-page.drawer-open .sidebar-backdrop:not([hidden]){z-index:var(--dups-layer-home-sidebar-backdrop, 290)!important}
 }
-
 
 /* =========================================================
    MOBILE UI SYSTEM v2 — public shell, typography and touch
@@ -757,18 +702,8 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  }
  body.home-page{font-size:var(--m-body);line-height:1.5;padding-top:214px!important}
  body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}
- .home-page .topbar{grid-template-rows:58px auto;gap:0 8px!important;padding:0 10px 8px!important}
- .home-page .topbar>.yt-menu-trigger{width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}
  .home-page .topbar .brand{gap:6px;min-width:0}
- .home-page .topbar .brand-mark{width:26px;height:26px;flex-basis:26px}
- .home-page .topbar .brand #brandName{font-size:15px!important;letter-spacing:0}
- .home-page .yt-search{width:44px;min-width:44px;max-width:44px;height:44px}
- .home-page .yt-search button{width:44px;flex-basis:44px;min-height:44px}
- .home-page .topbar .yt-account-actions:not([hidden]){grid-template-rows:44px 44px;gap:8px!important}
- .home-page .topbar .yt-auth-field{height:44px;min-height:44px;border-radius:12px;padding:0 10px}
- .home-page .topbar .yt-auth-field input{font-size:14px}
- .home-page .topbar>#headerLoginForm>.yt-login-action,
- .home-page .topbar .yt-create-button{height:44px;min-height:44px;border-radius:12px;font-size:14px}
+ .home-page .yt-search button{min-height:44px}
  .home-page .category-bar{--dups-anchor-category-bar-top:164px;top:var(--dups-anchor-category-bar-top);height:50px;padding:0 10px}
  .home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:58px;top:var(--dups-anchor-category-bar-top)}
  .home-page .category-tabs{gap:8px}
@@ -810,8 +745,7 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 @media(max-width:380px){
  body.home-page{padding-top:214px!important}
  body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}
- .home-page .topbar{grid-template-columns:38px minmax(0,1fr) 44px;gap:0 6px!important;padding-inline:8px!important}
- .home-page .topbar .brand #brandName{font-size:14px!important}
+ .home-page .topbar{gap:0 6px!important;}
  .home-page .topbar .yt-auth-field{padding:0 8px;gap:6px}
  .home-page .topbar .yt-auth-field input{font-size:13px}
  .home-page .topbar>#headerLoginForm>.yt-login-action,.home-page .topbar .yt-create-button{font-size:13px;padding-inline:7px}
@@ -821,7 +755,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
    explicitly wants the Patel animation; her system has reduced-motion on, so the
    sidebar/backdrop snapped in her Chrome. Animations now always run. */
 
-
 /* Global mobile universal drawer width — shared by every page using theme.css.
    Preserve drawer height, padding, position, animation and all inner dimensions. */
 @media(max-width:760px){
@@ -830,7 +763,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
   max-width:min(205px,72vw)!important;
  }
 }
-
 
 /* Mobile universal drawer entrance animation.
    Explicit keyframes make the entrance reliable across mobile browsers,
@@ -846,7 +778,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  }
 }
 /* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
-
 
 /* One shared mobile entrance animation for every universal drawer state.
    Pages use either .drawer-open or .sidebar-open; both must trigger identical motion. */
@@ -864,48 +795,36 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 @media(max-width:760px){
  .home-page .topbar{
   grid-template-columns:44px minmax(0,1fr);
-  grid-template-rows:48px 40px auto;
   align-content:start;align-items:center;
-  gap:7px 9px!important;
-  height:auto!important;min-height:104px!important;
-  padding:6px 10px 8px!important;
+  height:auto!important;
  }
- .home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1;width:44px;height:44px;min-width:44px;min-height:44px}
+ .home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1;}
  .home-page .topbar>.brand{grid-column:2;grid-row:1;min-width:0;gap:6px}
- .home-page .topbar .brand-mark{width:25px;height:25px;flex-basis:25px}
  .home-page .topbar .brand #brandName{display:inline-flex!important;font-size:15px!important;letter-spacing:-.025em!important}
  .home-page .yt-search{
   grid-column:1/-1;grid-row:2;justify-self:stretch;
   display:flex!important;flex:0 0 auto!important;
-  width:100%!important;min-width:0!important;max-width:none!important;
-  height:40px!important;min-height:40px!important;margin:0!important;
-  border:1px solid var(--ducs-shell-home-search-border);border-radius:11px;background:var(--ducs-shell-home-search-bg);
+  width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;
+  border:1px solid var(--ducs-shell-home-search-border);background:var(--ducs-shell-home-search-bg);
  }
- .home-page .yt-search input{display:block!important;flex:1 1 auto;min-width:0;width:100%;padding:0 11px;font-size:14px!important}
- .home-page .yt-search button{display:grid!important;place-items:center;width:40px!important;min-width:40px;flex:0 0 40px!important;height:38px!important;border:0;border-left:1px solid var(--ducs-shell-home-search-border);border-radius:0 10px 10px 0;background:var(--ducs-shell-home-search-button-bg)}
+ .home-page .yt-search input{display:block!important;flex:1 1 auto;min-width:0;width:100%;}
+ .home-page .yt-search button{display:grid!important;place-items:center;flex:0 0 40px!important;border:0;border-left:1px solid var(--ducs-shell-home-search-border);background:var(--ducs-shell-home-search-button-bg)}
  .home-page .yt-search svg{width:var(--duss-icon-size-home-search-mobile, 17px);height:var(--duss-icon-size-home-search-mobile, 17px)}
  .home-page .topbar .yt-account-actions[hidden]{display:none!important}
  .home-page .topbar .yt-account-actions:not([hidden]){
-  grid-column:1/-1;grid-row:3;display:grid!important;
+  grid-column:1/-1;display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  grid-template-rows:40px 40px;gap:7px!important;
   width:100%;min-width:0;margin:0!important;padding:0 1px;box-sizing:border-box;
  }
- .home-page .topbar .yt-auth-field{height:40px;min-height:40px;border-radius:10px;padding:0 9px}
  .home-page .topbar .yt-auth-field input{font-size:14px}
  .home-page .topbar>#headerLoginForm>.yt-login-action,
- .home-page .topbar .yt-create-button{height:40px;min-height:40px;border-radius:10px;font-size:13px}
+ .home-page .topbar .yt-create-button{font-size:13px}
  .home-page .topbar .account-controls{grid-column:1/-1;grid-row:3;justify-self:end;align-self:center}
- .home-page:has(#headerLoginForm[hidden]) .topbar{min-height:104px!important}
- .home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}
- .home-page:has(#headerLoginForm:not([hidden])) .topbar{min-height:198px!important}
- .home-page:has(#headerLoginForm:not([hidden])){padding-top:202px!important}
  .home-page .category-bar{--dups-anchor-category-bar-top:106px!important;top:var(--dups-anchor-category-bar-top)!important}
  .home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:202px!important;top:var(--dups-anchor-category-bar-top)!important}
 }
 @media(max-width:380px){
- .home-page .topbar{grid-template-columns:42px minmax(0,1fr);padding-inline:8px!important}
- .home-page .topbar .brand #brandName{font-size:14px!important}
+ .home-page .topbar{padding-inline:8px!important}
  .home-page .yt-search{height:38px!important;min-height:38px!important}
  .home-page .yt-search button{height:36px!important}
 }
@@ -925,10 +844,8 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 
 @media(max-width:760px){
- .home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .topbar{min-height:150px!important}
- .home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:154px!important}
  .home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:152px!important;top:var(--dups-anchor-category-bar-top)!important}
- .home-page .topbar .account-controls:has(#profileMenuToggle:not([hidden])){display:flex!important;grid-column:1/-1;grid-row:3;justify-self:end;align-self:center}
+ .home-page .topbar .account-controls:has(#profileMenuToggle:not([hidden])){display:flex!important;grid-column:1/-1;justify-self:end;align-self:center}
 }
 
 /* Mobile header compact pass — tighter search controls and shorter header stack. */
@@ -994,7 +911,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 /* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
 
-
 /* Mobile header correction — compact search, profile aligned with brand, shared drawer trigger. */
 @media (max-width:760px){
  .home-page .topbar{
@@ -1009,7 +925,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  }
  .home-page .topbar>.yt-menu-trigger{grid-column:1;grid-row:1;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
  .home-page .topbar>.brand{grid-column:2;grid-row:1;min-width:0;max-width:100%;gap:6px!important}
- .home-page .topbar .brand-mark{width:25px!important;height:25px!important;flex-basis:25px!important}
  .home-page .topbar .brand #brandName{display:inline-flex!important;font-size:15px!important;white-space:nowrap}
  .home-page .yt-search{
   grid-column:1/-1!important;grid-row:2!important;
@@ -1082,14 +997,10 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 /* (2026-12-04) Reduced-motion gate for the mobile sidebar removed (owner request). */
 
-
 /* Profile drawer logout action — compact, restrained and clearly actionable. */
 .profile-drawer .profile-drawer-logout-area{
- flex:0 0 auto;
- display:flex;
  flex-direction:column;
  gap:7px;
- margin-top:18px;
  padding:12px 0 2px;
  border-top:1px solid rgba(255,255,255,.09);
 }
@@ -1102,29 +1013,15 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .profile-drawer .profile-drawer-logout-button{
  appearance:none!important;
  -webkit-appearance:none!important;
- width:100%!important;
- min-height:38px!important;
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
  gap:9px!important;
- padding:0 13px!important;
- border:1px solid rgba(225,91,100,.24)!important;
- border-radius:9px!important;
- background:linear-gradient(105deg,rgba(139,42,52,.17),rgba(139,42,52,.07))!important;
- color:#e99a9f!important;
  font:600 12px/1 'Space Grotesk','Hind Siliguri',sans-serif!important;
  letter-spacing:.025em!important;
  text-align:center!important;
  cursor:pointer!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.025)!important;
  transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease!important;
 }
 .profile-drawer .profile-drawer-logout-button:hover{
  border-color:rgba(239,111,119,.52)!important;
- background:linear-gradient(105deg,rgba(154,47,57,.29),rgba(139,42,52,.14))!important;
- color:#ffc0c3!important;
- transform:translateY(-1px)!important;
 }
 .profile-drawer .profile-drawer-logout-button:focus-visible{
  outline:2px solid #e58b91!important;
@@ -1145,7 +1042,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  cursor:wait!important;
  transform:none!important;
 }
-
 
 /* Admin primary-owner badge override.
    This is intentionally placed after legacy green Admin suffix rules. */
@@ -1179,9 +1075,6 @@ html::-webkit-scrollbar-thumb:hover{
 /* Match the profile panel to the shared text-only navigation drawer. */
 .profile-drawer{
   background:#0F0F0F!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
   color:#F3F0ED!important;
 }
 .profile-drawer-head,
@@ -1190,13 +1083,6 @@ html::-webkit-scrollbar-thumb:hover{
 .profile-drawer-footer{
   background:transparent!important;
   box-shadow:none!important;
-}
-.profile-drawer-kicker,
-.profile-drawer-name span,
-.profile-drawer-detail>span,
-.profile-drawer-footer{
-  color:#A6A4A6!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
 .profile-drawer-name strong,
 .profile-drawer-detail p{
@@ -1242,7 +1128,6 @@ html::-webkit-scrollbar-thumb:hover{
   background-image:none!important;
   box-shadow:none!important;
   color:#E99A9F!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
 .profile-drawer .profile-drawer-logout-button:hover{
   border:0!important;
@@ -1250,10 +1135,8 @@ html::-webkit-scrollbar-thumb:hover{
   background-image:none!important;
   box-shadow:none!important;
   color:#FFC0C3!important;
-  text-shadow:0 0 7px rgba(255,220,224,.62),0 0 18px rgba(233,154,159,.34)!important;
   transform:none!important;
 }
-
 
 /* Profile drawer — apply the final text-only glow system while preserving its
    established 390px drawer and compact inner content area. */
@@ -1278,8 +1161,6 @@ html::-webkit-scrollbar-thumb:hover{
 .profile-drawer-detail p{
   color:#E5E7EB!important;
   font-family:'Space Grotesk','Hind Siliguri',Arial,sans-serif!important;
-  font-size:15px!important;
-  line-height:1.5!important;
   text-shadow:0 1px 12px rgba(225,232,246,.22)!important;
 }
 .profile-drawer-view{
@@ -1307,7 +1188,6 @@ html::-webkit-scrollbar-thumb:hover{
   text-shadow:0 0 8px rgba(255,220,224,.7),0 0 18px rgba(233,154,159,.38)!important;
 }
 
-
 /* Align the profile drawer with the navigation panel's header-bottom edge.
    Keeping the topbar clear also leaves the profile toggle visible. */
 .profile-drawer{
@@ -1322,7 +1202,6 @@ html::-webkit-scrollbar-thumb:hover{
     right:0!important;bottom:0!important;left:0!important;
   }
 }
-
 
 /* Drawer dimensions; shared page reflow is owned by site-shell.css. */
 :root{--duss-profile-drawer-width:390px}
@@ -1344,49 +1223,19 @@ html::-webkit-scrollbar-thumb:hover{
 }
 .profile-drawer-head{
   position:relative!important;
-  justify-content:center!important;
-}
-.profile-drawer-kicker{
-  flex:1 1 auto;
-  text-align:center!important;
 }
 .profile-drawer-close{
   position:absolute!important;
   top:50%!important;
-  right:0!important;
-  transform:translateY(-50%)!important;
-}
-.profile-drawer-identity{
-  flex-direction:column!important;
-  justify-content:center!important;
-  gap:12px!important;
-  margin:30px 0 22px!important;
-  text-align:center!important;
 }
 .profile-drawer-avatar{margin-inline:auto!important}
-.profile-drawer-name{
-  width:100%;
-  align-items:center!important;
-  text-align:center!important;
-}
 .profile-drawer-view{
   position:relative!important;
-  justify-content:center!important;
   padding-inline:42px!important;
-  text-align:center!important;
-}
-.profile-drawer-view span{
-  position:absolute;
-  right:15px;
 }
 .profile-drawer-divider{
   width:100%;
   margin:20px auto!important;
-}
-.profile-drawer-details{
-  width:100%;
-  align-items:center!important;
-  text-align:center!important;
 }
 .profile-drawer-detail{
   width:100%;
@@ -1395,7 +1244,6 @@ html::-webkit-scrollbar-thumb:hover{
 .profile-drawer-detail-grid{
   width:100%;
   justify-items:center!important;
-  text-align:center!important;
 }
 .profile-drawer-detail-grid .profile-drawer-detail{
   display:flex;
@@ -1404,47 +1252,20 @@ html::-webkit-scrollbar-thumb:hover{
 }
 .profile-drawer .profile-drawer-logout-area{
   display:flex;
-  justify-content:center!important;
 }
 .profile-drawer .profile-drawer-logout-button{
   display:inline-flex!important;
-  width:auto!important;
-  min-width:120px;
   align-items:center!important;
-  justify-content:center!important;
   gap:8px;
 }
 /* Profile information arranged as clean, aligned rows with subtle separators. */
 .profile-drawer-details{
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  align-items:start!important;
-  gap:0 20px!important;
   width:100%!important;
-  text-align:center!important;
-}
-.profile-drawer-details>.profile-drawer-detail{
-  min-width:0;
-  padding:14px 4px!important;
-  border-bottom:1px solid rgba(255,255,255,.075);
-  text-align:center!important;
 }
 .profile-drawer-details>.profile-drawer-detail:first-child,
 .profile-drawer-details>.profile-drawer-detail-grid,
 .profile-drawer-details>.profile-drawer-detail:last-child{
   grid-column:1/-1!important;
-}
-.profile-drawer-detail-grid{
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:0 18px!important;
-  text-align:center!important;
-}
-.profile-drawer-detail-grid .profile-drawer-detail{
-  min-width:0;
-  padding:14px 4px!important;
-  border-bottom:1px solid rgba(255,255,255,.075);
-  text-align:center!important;
 }
 .profile-drawer-detail>span{
   margin-bottom:6px!important;
@@ -1471,15 +1292,7 @@ html::-webkit-scrollbar-thumb:hover{
   padding:0 4px!important;
 }
 @media(max-width:430px){
-  .profile-drawer-details{grid-template-columns:minmax(0,1fr)!important}
-  .profile-drawer-details>.profile-drawer-detail,
-  .profile-drawer-details>.profile-drawer-detail-grid,
-  .profile-drawer-details>.profile-drawer-detail:last-child{grid-column:1!important}
 }
-
-
-
-
 
 /* Selected profile layout: editorial identity and two-column account facts. */
 .profile-drawer-head{
@@ -1533,9 +1346,6 @@ html::-webkit-scrollbar-thumb:hover{
 .profile-drawer-details>.profile-drawer-detail-grid{
   grid-column:1/-1!important;
 }
-.profile-drawer-details>.profile-drawer-detail:last-child{
-  grid-column:auto!important;
-}
 .profile-drawer-detail-grid{
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
@@ -1560,7 +1370,6 @@ html::-webkit-scrollbar-thumb:hover{
     grid-column:1/-1!important;
   }
 }
-
 
 /* Keep email on its own row directly beneath location in the selected layout. */
 .profile-drawer-details>.profile-drawer-detail:last-child{

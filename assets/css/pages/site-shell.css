@@ -89,8 +89,6 @@ html body .category-bar.category-bar,html body .category-bar .category-tabs,html
   box-shadow:none!important;
 }
 
-
-
 html body main{
  transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
@@ -171,8 +169,7 @@ html[data-theme="dark"] body{
 }
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
 /* One shared header treatment, including the standalone profile page header. */
-html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){
-  background:transparent!important;color:#F3F0ED!important;box-shadow:none!important;
+html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){color:#F3F0ED!important;
   border-bottom:1px solid rgba(235,238,245,.08)!important;
 }
 html[data-theme="dark"] body>header.profile-topbar{
@@ -215,31 +212,6 @@ html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-
 html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{
   border-radius:50%!important;object-fit:cover!important;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* The page drawers share the homepage's transparent, silver-glow navigation. */
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){
@@ -446,9 +418,6 @@ html[data-theme="dark"] body .topbar #headerLoginForm.yt-account-actions>.yt-aut
 }
 @media(max-width:760px){
 
-
-
-
 }
 /* Prevent header padding from widening the fixed-width homepage header past the viewport. */
 html[data-theme="dark"] body.home-page>header.topbar{
@@ -505,7 +474,7 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
 }
 /* Quiet Halo keeps the two credentials on one horizontal row. */
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions{
-  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
   flex:0 1 auto!important;gap:8px!important;margin:0!important;
 }
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
@@ -590,45 +559,10 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
     min-inline-size:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;
   }
 }
-
-/* Prevent header padding from widening the fixed-width homepage header past the viewport. */
-
-/* Final Quiet Halo homepage controls, adjusted to the selected reference. */
-
-
-
-
-
-
-
-
-
-/* Quiet Halo keeps the two credentials on one horizontal row. */
-
-
-
-
-
-
-
-
-/* Compact account controls so the fixed profile toggle stays fully in view. */
-
-/* Text-only account actions use the same restrained silver glow as the tabs. */
-
-
-
-@media(min-width:901px) and (max-width:1100px){
-
-
-}
 @media(min-width:761px) and (max-width:900px){
-
-
 
 }
 @media(max-width:760px){
-
 
 }
 /* DRM GLOBAL SEARCH — canonical Quiet Halo component.
@@ -702,7 +636,6 @@ html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220
 }
 @media(max-width:760px){
 
-
 }
 /* Brand title glow follows the same restrained silver text glow as the navigation. */
 html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
@@ -721,24 +654,19 @@ html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:fo
   text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
 }
 
-
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
 /* ================= SECTION: Hidden-form fix ================= */
 #headerLoginForm[hidden]{display:none!important}
 /* Main title redesign override (2026-12-03): silver "DRM-" + rose-red gradient "Premium. </>", no glow in ANY state (incl. hover).
    Placed last in the shell with higher specificity than the dark-mode brand color rules (158-159) and the hover-glow rule (~641). */
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-
-
-
+html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;}
 
 /* Reusable styled site name (text-only, no icon) — same design as the header title: silver DRM- + rose-red Premium. </>. Size inherits from context. */
 /* ================= SECTION: Shared site title (.drm-name) ================= */
 .drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-
 
 /* On the red promo panels the name must be solid white (gradient is unreadable on red). */
 #signupDialog .su-toggle-panel .drm-name{filter:none!important}
@@ -753,7 +681,6 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
 .drm-section-title{font-family:"Manrope",sans-serif!important;font-weight:800!important;font-size:15px!important;line-height:1.35;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
 .drm-section-title .dst-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-section-title .dst-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-
 
 /* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
 body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
@@ -841,7 +768,7 @@ html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-s
 /* Mini audio player in the header (2026-12-04): compact horizontal player
    between the search box and the login form. Dark glass look, red accent.
    Hidden until audio-player.js loads tracks and adds .is-ready. */
-html body .topbar .drm-audio-player{position:relative;display:flex!important;visibility:hidden!important;align-items:center;gap:6px;flex:1 1 440px;max-width:560px;min-width:0;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
+html body .topbar .drm-audio-player{position:relative;display:flex!important;visibility:hidden!important;align-items:center;gap:6px;height:44px;padding:0 10px;border:1px solid var(--line,rgba(235,238,245,.12));border-radius:999px;background:rgba(255,255,255,.05);color:var(--ink,#F3F0ED);box-sizing:border-box}
 html body .topbar .drm-audio-player.is-ready{visibility:visible!important}
 html body .topbar .drm-audio-player.is-unavailable{display:none!important}
 html body .topbar .drm-audio-player .dap-play{flex:0 0 auto;display:grid!important;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:50%;background:#e50914;color:#fff;cursor:pointer}
@@ -850,8 +777,8 @@ html body .topbar .drm-audio-player .dap-play svg{width:16px;height:16px;display
 html body .topbar .drm-audio-player .dap-play .dap-ic-pause{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
-html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow:hidden}
-html body .topbar .drm-audio-player .dap-title{flex:1 1 auto;min-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 "Manrope","Hind Siliguri",sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;}
+html body .topbar .drm-audio-player .dap-title{white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 "Manrope","Hind Siliguri",sans-serif;color:var(--ink,#F3F0ED)}
 html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
 html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
 html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
@@ -870,7 +797,7 @@ html body .topbar .drm-audio-player .dap-volume::-moz-range-thumb{width:10px;hei
 /* Playlist dropdown panel + owner star-rank mini window (2026-12-04).
    The panel opens below the pill with the Patel animation (window.DRMAnim);
    the rank menu floats next to the clicked star box inside the panel. */
-html body .topbar .drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 8px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:320px;overflow-y:auto;overflow-x:hidden;padding:6px;border:1px solid rgba(235,238,245,.16);border-radius:14px;background:rgba(18,18,22,.97);box-shadow:0 18px 44px rgba(0,0,0,.55);color:#F3F0ED;z-index:60;text-align:left;box-sizing:border-box}
+html body .topbar .drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 8px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:320px;padding:6px;border:1px solid rgba(235,238,245,.16);border-radius:14px;background:rgba(18,18,22,.97);box-shadow:0 18px 44px rgba(0,0,0,.55);color:#F3F0ED;z-index:60;text-align:left;box-sizing:border-box}
 html body .topbar .drm-audio-player .dap-pl-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#ff8fa0}
 html body .topbar .drm-audio-player .dap-pl-count{font-weight:600;color:rgba(243,240,237,.6);text-transform:none;letter-spacing:0}
 html body .topbar .drm-audio-player .dap-pl-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer}
@@ -885,7 +812,7 @@ html body .topbar .drm-audio-player .dap-pl-star.rank-1 svg{fill:#FFD700;stroke:
 html body .topbar .drm-audio-player .dap-pl-star.rank-2 svg{fill:#C0C0C0;stroke:#C0C0C0}
 html body .topbar .drm-audio-player .dap-pl-star.rank-3 svg{fill:#CD7F32;stroke:#CD7F32}
 html body .topbar .drm-audio-player .dap-pl-star.rank-1,html body .topbar .drm-audio-player .dap-pl-star.rank-2,html body .topbar .drm-audio-player .dap-pl-star.rank-3{position:relative;border-color:transparent}
-html body .topbar .drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{display:block;position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 "Manrope",sans-serif;color:#1a1a1a}
+html body .topbar .drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 "Manrope",sans-serif;color:#1a1a1a}
 html body .topbar .drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{color:#fff}
 html body .topbar .drm-audio-player .dap-pl-meta{flex:1 1 auto;min-width:0;overflow:hidden}
 html body .topbar .drm-audio-player .dap-pl-title{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 12px/1.3 "Manrope","Hind Siliguri",sans-serif}
@@ -905,22 +832,11 @@ html body .topbar .drm-audio-player .dap-rank-star[data-rank="3"] span{color:#ff
 html body .topbar .drm-audio-player .dap-rank-star.is-current{border-color:#fff;box-shadow:0 0 0 2px rgba(255,23,66,.55)}
 html body .topbar .drm-audio-player .dap-rank-err{margin-top:8px;text-align:center;font:600 11px/1.4 "Manrope","Hind Siliguri",sans-serif;color:#ff8fa0}
 
-
-
-
-
-
-
-
-
-
-
-
 /* Mid widths: drop the volume controls first so search + login still fit. */
 @media(max-width:1240px){html body .topbar .drm-audio-player .dap-volume,html body .topbar .drm-audio-player .dap-mute{display:none!important}
 }
 /* Mobile (<=760px): keep the seek bar and expanded playback strip usable. */
-@media(max-width:760px){html body .topbar .drm-audio-player{flex:1 1 auto;min-width:0;gap:6px;height:40px;padding:0 8px;grid-column:1/-1!important;grid-row:3!important}
+@media(max-width:760px){html body .topbar .drm-audio-player{min-width:0;gap:6px;grid-column:1/-1!important;grid-row:3!important}
 }
 /* ================= SECTION: Header auth-slot stability (desktop) ================= */
 /* Player position must not move with the login state (2026-12-04, Maria's call):
@@ -1039,150 +955,29 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 /* --- Search submit buttons: dark graphite circle -> #141414, glyph -> #E8E8E8 --- */
-
-
-
-
-
-
-
-
-
-
-
 
 /* --- Audio player: red play -> #141414; expanded playlist, volume thumbs, rank stars --- */
 
-
-
-
-
-
-
-
-
 /* --- Movie detail + player dialogs: red play / download / close -> #141414 --- */
-
-
-
-
-
-
 
 /* --- Signup / sign-in: red primary -> #141414; ghost/text buttons -> #141414 text --- */
 
-
-
-
-
-
-
-
-
-
-
 /* --- Section editor + visual editor toggle --- */
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Pen icon colours: rebuilt fresh at the end of this file (site-shell-69). */
 
 /* --- Site Builder --- */
 
-
-
-
-
-
 /* --- Generic primary / secondary / login buttons (hero + Load More) --- */
-
-
-
-
-
-
-
-
-
 
 /* --- Admin --- */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* --- Profile --- */
-
-
-
-
-
-
 
 /* --- Live Users --- */
 
-
-
-
-
-
 /* --- Sidebar / profile-drawer logout (text buttons, no background added) --- */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* filter:drop-shadow follows the cloud SVG's alpha shape (the stroked cloud + arrow),
    so the shadow is the shape of the icon — there is NO square background, NO box-shadow,
@@ -1191,71 +986,32 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
    so the tooltip bubble gets no shadow from this rule. Maria's SVG (stroke #00C878,
    stroke-width 3) is untouched. */
 
-
-
-
-
-
 /* Base: white ring + white text-shadow -> dark. (The text-shadow has no visible text
    to glow — the span is hidden and the icon is SVG — but it is recoloured anyway.) */
 
 /* Hover/focus: pale white-blue halo + white text-shadow -> dark. */
 
-
-
-
 /* (2b) Section-editor dialog card — red glow -> dark. The card stays dark #181818. */
-
 
 /* (2c) Signup card (Design 3 Red Glow) — red glow -> dark. The card stays white;
    the red toggle panel inside stays red (only the glow changes). */
 
-
 /* (2d) Card title + related-card title, white glow on hover -> dark. */
-
 
 /* (2e) Download button hover glows -> dark.
    Base .dl-btn:hover (outside the dialog): pale white-blue glow -> dark. */
 
 /* Inside the movie-detail dialog: red glow -> dark (bg/border already #232323). */
 
-
 /* (2f) Audio rank star, current rank ring — red ring -> dark.
    (border-color:#fff is left as-is — a border, not a glow.) */
-
-
-
-
-
-
-
-
-
-
-
 
 /* (2i) Suspension screen kicker dot — gold glow -> dark. The dot stays gold #c8a36d
    (indicator colour); only the glow changes. (Suspension screen is rarely shown.) */
 
-
-
-
-
 /* (2k) /movies folder-browser movie card (live-only home.css) — gold hover glow -> dark.
    The gold border-color on hover (folder-browser accent) is KEPT; only the glow changes.
    (No movie cards exist yet — "79 folders · 0 movies" — so this is not visible today.) */
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* .card-tag (quality/rating/language/type) and .rel-rating sat on a SOLID #E8E8E8 pill
    (site-shell-58). Now the pill is translucent + backdrop-blurred, so the poster shows
@@ -1264,18 +1020,11 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
    (it does — position:absolute, z-index:2) for the blur to have something to blur.
    .card-copy (title area) has no background — nothing to blur there; left alone. */
 
-
-
-
-
 /* --- 1. Main title gradient → #FF2626 red (header brand + section titles) --- */
 /* background shorthand first, then re-assert background-clip/text (shorthand resets clip). */
 
-
-
 /* --- 2. Card badges → #FF2626 red text on near-black bg --- */
 /* Blur stays blur(10px) — the live value, NOT the gallery's 6px (colour-only update). */
-
 
 /* --- 3. Audio player → #FF2626 red, bg unchanged --- */
 /* Play/Pause: NO background in ANY state (Maria's rule); icon #FF2626 only. */
@@ -1284,19 +1033,9 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
 
 /* Playlist expanded state: icon #FF2626 (background rgba(20,20,20,.14) untouched). */
 
-
-
-
-
-
-
 /* --- 4. Upload icon → #FF2626 red + black glow --- */
 
-
-
-
 /* ================= SECTION: Color Hacker — live theme tokens (2026-12-05, Maria) ================= */
-
 
 /* --- 1. Token variables (defaults = current live colours) --- */
 
@@ -1315,7 +1054,6 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
   background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;
 }
-
 
 html[data-theme="dark"] .drm-name .drm-accent{
   background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
@@ -1375,7 +1113,6 @@ html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
 }
 /* --- 5. Page background + text (bg / ink tokens) --- */
 
-
 html[data-theme="dark"] body{background:var(--drm-page-background)!important;color:var(--drm-ink)!important}
 
 html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:transparent!important;box-shadow:none!important}
@@ -1434,13 +1171,7 @@ html[data-theme="dark"] body .topbar .drm-audio-player .dap-rank-star[data-rank=
   #colorHackerBtn{height:32px;padding:0 10px;font-size:11.5px}
 }
 
-
 /* ================= SECTION: Pen icon — rebuilt fresh (2026-12-05, Maria; site-shell-69) ================= */
-
-
-
-
-
 
 /* Dark mode — white glyph on dark circle. */
 html[data-theme="dark"] body .visual-editor-toggle{background-color:#272727!important;background-image:none!important;color:#FFFFFF!important;border-color:#272727!important;box-shadow:none!important}
@@ -1448,96 +1179,24 @@ html[data-theme="dark"] body .visual-editor-toggle::before{content:"";position:a
 html[data-theme="dark"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
 html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#000000}
 
-
 /* Replace the stale dark DULM dialog/list palette; retain the page surface and neutral ink. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Disabled rows must not show the enabled-row hover background or navigation arrow. */
 
-
-
-
-
-
 /* --- Hover: NO glow, only darker (2026-12-05, Maria; site-shell-70). --- */
-
-
 
 html[data-theme="dark"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 html[data-theme="dark"] body .visual-editor-toggle:hover::before{background:#000000}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* The DUFS category rail has a separate high-specificity theme gradient; flatten it too. */
 
-
 /* --- Top area: one shared flat page background, with no shadow band. --- */
-
-
-
-
 
 /* --- Add Tab: owner-only strip tab editor (2026-12-05; Maria's call; site-shell-76). --- */
 
 /* The strip chips are the positioning context for the small tab pens (and the
    active underline ::after, which already assumes it). */
 #categoryTabs .category-chip{position:relative!important;}
-
-
 
 /* "Add Tab" button — dark mode. */
 html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn{
@@ -1655,25 +1314,11 @@ body.section-editing #categoryTabs .category-chip .tab-pen,body.dulm-editing #ca
   }
 }
 
-
-
-
-
-
-
-
-
-
 /* The icon inside a menu link has its own colour rule (theme.css:157 color:var(--ink)),
    so it does NOT inherit the link's hover colour — force it (and any child span) to the
    same Settings hover colour, or the icon stays the old colour while the text changes. */
 
-
-
 /* --- Top area: ONE flat bg #E8E8E8, no divider at all (2026-12-05; Maria's call; site-shell-80). --- */
-
-
-
 
 /* --- Settings dialog — Aristotle Taxonomy Sidebar (design 03, gallery settings-layout-designs; 2026-12-07, Maria's pick "3 number"; site-shell-92, ch-08). --- */
 /* Maria picked design 03 from the 10-layout gallery: a left sidebar taxonomy
@@ -1727,7 +1372,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-close:hover{
 }
 html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{
   display:block;width:100%;min-height:40px;padding:10px 12px;border:0!important;border-radius:9px;
-  background:transparent!important;background-color:transparent!important;color:#5C5C56;
+  background:transparent!important;background-color:transparent!important;
   font:600 13.5px/1.35 "Manrope","Hind Siliguri",sans-serif;text-align:left;cursor:pointer;
   appearance:none;-webkit-appearance:none;
 }
@@ -1735,11 +1380,10 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{
 
 .color-hacker-dialog .sw-nav-btn.act small{color:#BDBDB4}
 
-
 .color-hacker-dialog .sw-nav-btn:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-nav-btn:disabled{opacity:.48;cursor:default}
 /* Right pane — gallery design 03: category headings (roman numerals) + white rows. */
-.color-hacker-dialog .sw-content{flex:1;min-width:0;min-height:0;padding:18px 20px 14px;overflow:hidden;scrollbar-width:none}
+.color-hacker-dialog .sw-content{flex:1;min-width:0;min-height:0;padding:18px 20px 14px;overflow:hidden;}
 .color-hacker-dialog .sw-content::-webkit-scrollbar{display:none}
 .color-hacker-dialog .sw-view{display:flex;height:100%;min-height:0;flex-direction:column}
 .color-hacker-dialog .sw-view[hidden]{display:none!important}
@@ -1765,7 +1409,6 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{
 .color-hacker-dialog .sw-text-button:hover{text-decoration:underline;text-underline-offset:3px}
 .color-hacker-dialog .sw-text-button:focus-visible{outline:2px solid #20242b;outline-offset:2px;border-radius:4px}
 
-
 .color-hacker-dialog .sw-presets{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
 .color-hacker-dialog .sw-presets:last-child{margin-bottom:0}
 .color-hacker-dialog .sw-presets-empty{color:#646971;font-size:13px;font-weight:500}
@@ -1785,34 +1428,24 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del{
   background:transparent!important;background-color:transparent!important;color:inherit;
   font:500 16px/1 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;opacity:.62;appearance:none;-webkit-appearance:none
 }
-html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{background:rgba(20,20,22,.12)!important;background-color:rgba(20,20,22,.12)!important;opacity:1}
+html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{opacity:1}
 .color-hacker-dialog .sw-save-preset{display:flex;gap:7px}
 .color-hacker-dialog .sw-save-preset[hidden]{display:none!important}
 .color-hacker-dialog .sw-save-preset input{flex:1;min-width:0;padding:7px 9px;border:1px solid rgba(27,29,33,.18);border-radius:7px;background:rgba(255,255,255,.47);color:#202226;font-size:13px}
 .color-hacker-dialog .sw-save-preset input::placeholder{color:#686d74}
 .color-hacker-dialog .sw-save-preset input:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 
-
-
-
-
-
-
-
 .color-hacker-dialog .sw-footer{display:flex;min-height:62px;flex:0 0 62px;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid #E6E6E0;background:#fff;color:inherit}
 .color-hacker-dialog .sw-footer-note{color:#8A8A82;font-size:12.5px;font-weight:600;line-height:1.4}
 .color-hacker-dialog .sw-actions{display:flex;flex:0 0 auto;gap:8px}
 html[data-theme="dark"] body .color-hacker-dialog .sw-button{
   padding:9px 16px;border:0!important;border-radius:9px;
-  background:#EFEFEA!important;background-color:#EFEFEA!important;color:#161616;
   font:700 13px/1.2 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;transition:filter .15s,transform .15s;
   appearance:none;-webkit-appearance:none
 }
-html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{background:#E2E2DB!important;background-color:#E2E2DB!important;transform:translateY(-1px)}
-html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{
-  background:#161616!important;background-color:#161616!important;color:#fff;font-weight:800
+html[data-theme="dark"] body .color-hacker-dialog .sw-button:hover{transform:translateY(-1px)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{font-weight:800
 }
-html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary:hover{background:#000000!important;background-color:#000000!important}
 .color-hacker-dialog .sw-button:disabled,.color-hacker-dialog .sw-text-button:disabled{opacity:.48;cursor:default;transform:none}
 .color-hacker-dialog .sw-button:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-toast{position:absolute;top:58px;right:18px;z-index:5;max-width:calc(100% - 36px);padding:9px 12px;border-radius:7px;background:#202226;color:#fff;font-size:13px;font-weight:600;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(-5px);transition:opacity .18s,transform .18s}
@@ -1845,10 +1478,6 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset:hover,html[data-the
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{background:rgba(255,255,255,.16)!important;background-color:rgba(255,255,255,.16)!important}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input{border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input::placeholder{color:#c0c2c7}
-
-
-
-
 
 html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14);background:#1E1F24}
 html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#c0c2c7}
@@ -1917,11 +1546,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-toast.is-error{background:
    hover background can whiten or darken it. The Settings value is now the single source of
    truth for the main-menu hover colour. */
 
-
 /* --- Main menu colours — REBUILT FRESH (2026-12-06; Maria's call; site-shell-90). --- */
-
-
-
 
 /* The themed profile button has display:grid!important; preserve its native hidden state. */
 html[data-theme] body.home-page .topbar #profileMenuToggle[hidden]{display:none!important}
@@ -1954,7 +1579,6 @@ html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#hea
   opacity:.58!important;cursor:wait!important;filter:none!important;transform:none!important;
 }
 
-
 /* ================= SECTION: External Previous / Next tray (2026-12-07) ================= */
 html body .topbar #dapTransportTray{
   position:absolute!important;left:8px;top:0;z-index:260;display:flex!important;align-items:center;justify-content:center;gap:4px;
@@ -1982,9 +1606,6 @@ html body .topbar #dapTransportTray .dap-transport-button:hover{background:rgba(
 html body .topbar #dapTransportTray .dap-transport-button:active{transform:scale(.96)}
 html body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px}
 html body .topbar #dapTransportTray .dap-transport-button svg{display:block;flex:0 0 11px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-
-
 
 @media(min-width:761px){
   html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
@@ -2078,7 +1699,6 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
   }
 }
 
-
 /* --- Owner UI Customization launcher (v1.2) --- */
 #uiCustomizationBtn{
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -2097,10 +1717,7 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
 #uiCustomizationBtn .ui-customization-version{padding:3px 5px;border:1px solid rgba(255,255,255,.22);border-radius:5px;background:transparent;color:inherit;font-size:8px;font-weight:800;letter-spacing:.04em}
 html[data-theme="dark"] body #uiCustomizationBtn{color:#fff}
 
-
-
-
-#drmUiCustomizationDialog{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent!important;background-color:transparent!important;background-image:none!important;overflow:hidden;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+#drmUiCustomizationDialog{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent!important;background-color:transparent!important;background-image:none!important;overflow:hidden;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
 /* Dialog backdrop dims the page behind the window (2026-12-08, site-shell-ui-prefs-8): the homepage red section-divider lines showed through the transparent backdrop and read as guide lines outside the window. */
 #drmUiCustomizationDialog::backdrop{background:rgba(4,5,7,.74)!important;background-color:rgba(4,5,7,.74)!important;background-image:none!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important;filter:none!important}
 .drm-ui-customization-veil{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#f5f3ef;font:600 13px/1.5 Manrope,sans-serif}
@@ -2109,7 +1726,6 @@ html[data-theme="dark"] body #uiCustomizationBtn{color:#fff}
 .drm-ui-customization-veil-close{position:absolute;top:18px;right:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(20,22,28,.85);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .drm-ui-customization-veil-close:hover{border-color:rgba(232,168,102,.6);color:#ffd29a}
 #drmUiCustomizationDialog iframe{display:block;width:100%;height:100%;border:0;background:transparent!important;background-color:transparent!important;background-image:none!important;opacity:1!important;filter:none!important}
-
 
 @media(max-width:760px){
   #uiCustomizationBtn{height:31px;padding:0 8px 0 7px;gap:5px;margin-left:6px;font-size:10px;border-radius:2px}
@@ -2121,7 +1737,6 @@ html[data-theme="dark"] body #uiCustomizationBtn{color:#fff}
   #uiCustomizationBtn .ui-customization-version{display:none}
   #uiCustomizationBtn svg{width:16px;height:16px}
 }
-
 
 /* Owner UI Customization preferences (2026-12-07). Values are set only from the
    strict public whitelist; defaults preserve the existing site presentation. */

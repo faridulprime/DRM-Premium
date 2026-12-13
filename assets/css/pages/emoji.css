@@ -6,13 +6,13 @@
 .msg-react-chip .msg-emoji{width:16px;height:16px;vertical-align:-3px}
 .msg-conv-preview .msg-emoji,.msg-panel-preview .msg-emoji{width:14px;height:14px;vertical-align:-2px}
 /* ---- picker (floating popover above the composer) ---- */
-.emoji-picker{position:absolute;right:-14px;bottom:calc(100% + 14px);z-index:210;width:342px;max-width:calc(100vw - 16px);height:311px;max-height:calc(100vh - 120px);display:flex;flex-direction:column;overflow:visible;border-radius:8px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);color:#e2e5e9}
+.emoji-picker{position:absolute;right:-14px;bottom:calc(100% + 14px);z-index:210;width:342px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;overflow:visible;border-radius:8px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);color:#e2e5e9}
 .emoji-picker::after{content:"";position:absolute;right:34px;bottom:-6px;width:12px;height:12px;background:#252728;transform:rotate(45deg)}
 .emoji-picker[hidden]{display:none}
 .emoji-picker-search{display:flex;align-items:center;gap:8px;margin:12px 12px 4px;padding:0 12px;height:36px;border-radius:99px;background:#3a3b3c;color:#b0b3b8;flex:none}
 .emoji-picker-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e2e5e9;font-size:15px}
 .emoji-picker-search input::placeholder{color:#b0b3b8}
-.emoji-picker-grid{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 8px;scrollbar-width:none;position:relative}
+.emoji-picker-grid{overflow-y:auto;overflow-x:hidden;padding:0 8px;scrollbar-width:none;position:relative}
 .emoji-picker-grid::-webkit-scrollbar{width:0;height:0}
 .emoji-section-head{padding:10px 4px 6px;font-size:13px;font-weight:600;color:#b0b3b8}
 .emoji-section-grid{display:grid;grid-template-columns:repeat(8,1fr);align-content:start}
@@ -35,8 +35,6 @@
 .msg-emoji-btn svg{display:block}
 .msg-composer{position:relative}
 @media(max-width:760px){.emoji-picker{width:min(342px,calc(100vw - 16px));right:0}}
-.emoji-picker{height:min(311px,calc(100vh - 24px))}
-.emoji-picker-grid{min-height:0}
 .emoji-picker .emoji-cat{color:#b0b3b8!important;border:0!important;background:transparent!important}
 .emoji-picker .emoji-cat:hover{background:#3a3b3c!important}
 .emoji-picker .emoji-cat.active{color:#2d88ff!important}
