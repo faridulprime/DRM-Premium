@@ -49,7 +49,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
   margin:0;color:var(--ink)!important;text-decoration:none;
   font-size:17px;white-space:nowrap;
 }
-.topbar .brand #brandName{color:var(--ink)!important;font-size:17px;font-weight:800;letter-spacing:.04em;text-shadow:none}
 .yt-search{
   display:flex;align-items:center;flex:1 1 520px;width:min(100%,640px);max-width:640px;
   height:40px;min-width:120px;margin:0 auto;border:1px solid var(--ducs-shell-search-border, #303030);

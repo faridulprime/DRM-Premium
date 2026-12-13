@@ -135,6 +135,7 @@
       if (!player.dataset.uiHideBound) { player.dataset.uiHideBound = "true"; ["pointermove","pointerdown","focusin"].forEach(type => player.addEventListener(type, reveal)); player.addEventListener("focusout", reveal); audio?.addEventListener("play", reveal); audio?.addEventListener("pause", () => { clearTimeout(playerHideTimer); player.classList.remove("ui-controls-idle"); }); }
       reveal();
     } else { clearTimeout(playerHideTimer); player?.classList.remove("ui-controls-idle"); }
+    try{if(!preview){const attrs={};for(const a of root.attributes)if(a.name.startsWith("data-ui"))attrs[a.name]=a.value;localStorage.setItem("drm-ui-root-snapshot",JSON.stringify({attrs,style:root.getAttribute("style")||"",logo:prefs.logoPresentation}));}}catch(e){}
     window.dispatchEvent(new CustomEvent("drm:uipreferenceschange", {detail:{preferences:prefs,preview}}));
   }
   window.DRMApplyUIPreferences = (prefs, options) => { if (options?.preview) uiCustomizerInteracted = true; applyUIPreferences(prefs, options); };

@@ -7,8 +7,19 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
 <style>
+html{background:#252728}body{margin:0;padding-top:64px;background:#101318}
+.up-topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 22px;background:#252728;border-bottom:1px solid #202020;box-sizing:border-box}
+.up-topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}
+.up-topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.up-topbar .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap}
+.up-topbar .brand-word{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.up-topbar .brand-word-main.w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.up-topbar .brand-word-accent.w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
+.up-topbar .spacer{flex:1}
+#upProfileBtn{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid rgba(220,226,242,.14);border-radius:50%;background:transparent;color:#E9EDF5;overflow:hidden;padding:0;cursor:pointer;font-weight:800}
+#upProfileBtn img{width:100%;height:100%;object-fit:cover;display:block}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#101318;--panel:#171c24;--panel2:#1f2631;--ink:#f2f5fa;--mut:#95a0b4;--acc:#ffb020;--accink:#241a02;--bd:#2a323f;--fld:#12161d;--blue:#1d9bf0;--green:#12a150;--r:14px}
 html{scroll-behavior:smooth}
@@ -261,8 +272,9 @@ body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){co
 <button class="yt-menu-trigger" id="upMenuBtn" data-tip="Menu" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
 <a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><span class="brand-word word"><span class="brand-word-main w1">DRM–</span><span class="brand-word-accent w2">Premium. &lt;/&gt;</span></span></a>
 <div class="spacer"></div>
-<button class="up-toggle" id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
+<button id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
 </header>
+<script>try{var s=JSON.parse(localStorage.getItem("drm-header-state")||"null");if(s){var b=document.getElementById("upProfileBtn");if(s.avatar&&b){b.innerHTML="";var im=document.createElement("img");im.src=s.avatar;im.alt="";b.appendChild(im);}else{var i=document.getElementById("upToggleInitial");if(i&&s.initial)i.textContent=s.initial;}}}catch(e){}</script>
 <aside class="up-menu" aria-label="Main menu">
 <div class="brand"><span class="w1">DRM–</span> <span class="w2">Premium. &lt;/&gt;</span></div>
 <a class="up-side-link active" href="/"><span class="ic">&#8962;</span>Home</a>
