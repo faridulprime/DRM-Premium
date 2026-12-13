@@ -773,3 +773,41 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{width:min(104px,100%)!important}
  html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls{gap:0!important}
 }
+
+/* Mobile layout Phase B (2026-12-14, 349px): pencil clears card text,
+   Messenger panel close + less void, profile drawer alignment. */
+.msg-panel-close{display:none}
+@media(max-width:760px){
+ html body.home-page .visual-editor-toggle{right:10px!important;bottom:10px!important;left:auto!important;top:auto!important;opacity:.94}
+ html body.home-page #home,html body.home-page #browse{padding-bottom:72px!important}
+ html body.home-page .msg-panel{top:8px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;height:auto!important;max-height:calc(100dvh - 16px)!important}
+ html body.home-page .msg-panel-head{padding:8px 8px 4px 16px!important;gap:2px}
+ html body.home-page .msg-panel-actions{gap:2px}
+ html body.home-page .msg-panel .msg-icon-btn,html body.home-page .msg-panel-close{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:grid!important;place-items:center;border:0;border-radius:50%;background:transparent;color:#b0b3b8;font-size:18px;cursor:pointer;flex:none}
+ html body.home-page .msg-panel-close{background:#3b3d3e!important;color:#e5e8eb!important}
+ html body.home-page .msg-panel-searchrow{margin:4px 12px 8px!important}
+ html body.home-page .msg-panel-search{height:44px!important;min-height:44px}
+ html body.home-page .msg-panel-search input{font-size:16px!important}
+ html body.home-page .msg-panel-back{width:44px;height:44px;min-width:44px;min-height:44px}
+ html body.home-page .msg-panel-list{min-height:0!important;padding:0 6px 6px}
+ html body.home-page .msg-panel-row{min-height:64px;padding:8px!important;gap:10px}
+ html body.home-page .msg-panel-row .msg-panel-rowmenu{width:44px!important;height:44px!important;min-width:44px;min-height:44px}
+ html body.home-page .msg-panel-state{padding:20px 12px}
+ html body.home-page .msg-panel-foot{padding:6px 12px 10px!important}
+ html body.home-page .msg-panel-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px}
+ html body.home-page .msg-mini-menu a{min-height:44px;display:flex;align-items:center;padding:0 14px}
+ /* Profile drawer: consistent left alignment + field gaps */
+ html body.home-page .profile-drawer{width:min(340px,94vw)!important;padding:14px 16px 18px!important;box-sizing:border-box}
+ html body.home-page .profile-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+ html body.home-page .profile-drawer-close{width:44px!important;height:44px!important;min-width:44px;min-height:44px;display:grid;place-items:center;flex:none;border-radius:50%!important;background:#3b3d3e!important}
+ html body.home-page .profile-drawer-identity{display:flex;align-items:center;gap:14px;margin:14px 0 16px;text-align:left}
+ html body.home-page .profile-drawer-name{gap:3px;text-align:left}
+ html body.home-page .profile-drawer-view{min-height:48px!important;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px!important;margin:0 0 10px;text-align:left}
+ html body.home-page .profile-drawer-divider{margin:6px 0 16px}
+ html body.home-page .profile-drawer-details{display:flex;flex-direction:column;gap:16px;text-align:left}
+ html body.home-page .profile-drawer-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ html body.home-page .profile-drawer-detail>span{margin:0 0 5px}
+ html body.home-page .profile-drawer-detail p{line-height:1.5}
+ html body.home-page .profile-drawer-logout-area{margin-top:20px}
+ html body.home-page .profile-drawer-logout-button{min-height:48px!important;width:100%}
+}

@@ -1299,6 +1299,7 @@ if(window.DRMEmoji){
 }
 $("#msgPanelExpand")?.addEventListener("click",()=>{location.href="/messages";});
 $("#msgPanelNew")?.addEventListener("click",()=>{location.href="/live-users";});
+$("#msgPanelClose")?.addEventListener("click",()=>msgPanelOpen(false));
 $("#msgPanelOptions")?.addEventListener("click",e=>{e.stopPropagation();const m=$("#msgPanelOptionsMenu");if(m)m.hidden=!m.hidden;});
 $("#msgPanelSearch")?.addEventListener("input",renderMsgPanel);
 $("#msgPanelSearch")?.addEventListener("focus",()=>{const b=$("#msgPanelSearchBack");if(b)b.hidden=false;});

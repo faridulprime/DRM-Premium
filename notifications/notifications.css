@@ -64,3 +64,19 @@ html body.home-page #notifDetail #notifDetailClose:hover{background:#3b3d3e!impo
  html body.home-page #notifDetail .notif-detail-poster{width:80px;height:115px}
  html body.home-page #notifDetail #notifDetailClose{width:40px;height:40px;min-width:40px;min-height:40px;flex:none}
 }
+
+/* Mobile layout Phase B (2026-12-14): visible close, less void,
+   every target >=40px. Panel sits below the in-flow mobile header. */
+html body.home-page #notificationPanel .notif-close{display:none}
+@media(max-width:760px){
+ html body.home-page #notificationPanel{top:8px;max-height:calc(100dvh - 16px);display:flex;flex-direction:column}
+ html body.home-page #notificationPanel[hidden]{display:none!important}
+ html body.home-page #notificationPanel .notif-head{padding:4px 4px 0;gap:4px}
+ html body.home-page #notificationPanel .notif-head h2{flex:1;min-width:0;font-size:22px}
+ html body.home-page #notificationPanel .notif-close{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;font-size:18px;cursor:pointer}
+ html body.home-page #notificationPanel .notif-filters{padding:6px 4px}
+ html body.home-page #notificationList{flex:1;min-height:0;max-height:none}
+ html body.home-page #notificationPanel .notif-empty{padding:24px 0 20px}
+ html body.home-page #notificationPanel .notif-row{min-height:64px;align-items:center}
+ html body.home-page #notificationPanel .notif-title{min-height:40px;display:flex;align-items:center}
+}

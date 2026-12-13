@@ -12,6 +12,12 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync);
   else sync();
   document.addEventListener("click", (e) => {
+    if (e.target?.closest?.("#sidebarClose")) {
+      document.getElementById("ytSidebar")?.classList.remove("mobile-open");
+      document.body.classList.remove("sidebar-open", "drawer-open");
+      const b = document.getElementById("sidebarBackdrop"); if (b) b.hidden = true;
+      document.getElementById("menuToggle")?.setAttribute("aria-expanded", "false");
+    }
     if (e.target?.closest?.("#ytSidebar .side-link")) setTimeout(sync, 0);
   });
 })();

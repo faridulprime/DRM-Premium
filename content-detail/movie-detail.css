@@ -100,3 +100,29 @@ html[data-theme="dark"] body .movie-detail-dialog .detail-related-card{backgroun
  .dcast-row{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 8px}
  .dpill{padding:6px 9px}
 }
+
+/* Mobile layout Phase B (2026-12-14, 349px): kill the ~170px blurred
+   void above the poster, clean pill wrap, share/cast/related spacing,
+   download labels never break awkwardly. */
+@media(max-width:760px){
+ .detail-hero{height:92px}
+ .detail-grid{margin-top:-40px;gap:14px;padding:0 16px 20px}
+ .detail-poster{width:124px}
+ .detail-pills{gap:6px;margin-bottom:12px}
+ .dpill{font-size:12.5px;padding:6px 10px;white-space:nowrap}
+ .detail-actions{gap:10px;flex-wrap:wrap}
+ .dsec{margin-top:20px}
+ .dcast-row{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:14px 10px}
+ .detail-related{padding:0 16px 20px}
+ .detail-related-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+ .dl-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-theme="dark"] body .movie-detail-dialog .dl-btn{padding:10px 8px!important;gap:6px!important;white-space:nowrap}
+ .dl-q{white-space:nowrap}
+ .dl-src{white-space:nowrap}
+}
+@media(max-width:420px){
+ .detail-hero{height:76px}
+ .detail-grid{margin-top:-32px;padding:0 14px 18px}
+ .detail-poster{width:112px}
+ .detail-related{padding:0 14px 18px}
+}
