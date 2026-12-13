@@ -12,7 +12,7 @@ One folder per feature, each with its own html/css/js.
 | `homepage/` | হোমপেজ — homepage.html/css/js, folders, tab editor | `/` |
 | `header/` | হেডার — header.html/css/js | — |
 | `sidebar/` | সাইডবার — sidebar.html/css/js | — |
-| `upload/` | Upload Studio — upload.html (সব automation ভেতরে) | `/upload` |
+| `upload/` | Upload Studio — upload.html/css/js + automation; Poster Finder — drmfinder.html/css/js | `/upload`, `/drmfinder` (পুরনো `/poster-finder` URL-ও চলে) |
 | `messages/` | Messenger — messages.html/css/js | `/messages` |
 | `notifications/` | নোটিফিকেশন — notifications.html/css/js | — |
 | `emoji-picker/` | Emoji picker — css/js + emoji-order.json | — |
@@ -20,7 +20,6 @@ One folder per feature, each with its own html/css/js.
 | `public-profile/` | পাবলিক প্রোফাইল — public-profile.html | `/<username>` |
 | `signup/` | Signup/Login — signup.html/css/js | `/signup` |
 | `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
-| `poster-finder/` | Poster Finder — poster-finder.html | `/poster-finder` |
 | `ui-customization/` | UI Customizer — html/css/js + studio.js + color-hacker.js | `/ui-customization` |
 | `audio-player/` | Mini audio player — audio-player.js | — |
 | `movie-card/` | মুভি কার্ড — movie-card.html/css/js | — |

@@ -9,14 +9,14 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-1
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","ui-customization","audio-player","movie-card","movie-detail","cast","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","ui-customization","audio-player","movie-card","movie-detail","cast","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
     url.pathname = "/public-profile/public-profile"; url.search = "?u=" + encodeURIComponent(seg);
     return context.env.ASSETS.fetch(new Request(url, context.request));
   }
-  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/live-users":"/live-users/live-users","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/poster-finder/poster-finder","/ui-customization":"/ui-customization/ui-customization","/ui-customization/":"/ui-customization/ui-customization"};
+  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/live-users":"/live-users/live-users","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/drmfinder","/poster-finder/":"/upload/drmfinder","/drmfinder":"/upload/drmfinder","/drmfinder/":"/upload/drmfinder","/ui-customization":"/ui-customization/ui-customization","/ui-customization/":"/ui-customization/ui-customization"};
   let response;
   if (pages[path]) {
     const url = new URL(context.request.url);

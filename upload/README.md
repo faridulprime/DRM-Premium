@@ -11,6 +11,9 @@ Upload Studio পেজ (`/upload`)। আগে সব এক ফাইলে �
 | `languages.js` | Languages panel (chips + audio formats) |
 | `poster-rail.js` | Alternative posters rail |
 | `cast.js` | Actor suggestions, character photo crop, আর init — **সবার শেষে লোড হয়** |
+| `drmfinder.html` | Poster Finder পেজ (`/drmfinder`, পুরনো `/poster-finder` URL-ও চলে) — শুধু markup |
+| `drmfinder.css` | Poster Finder-এর সব CSS |
+| `drmfinder.js` | Poster Finder-এর search/copy logic (`/api/poster-search`) |
 
 ## নিয়ম / Rules
 
