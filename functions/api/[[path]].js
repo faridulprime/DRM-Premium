@@ -718,6 +718,17 @@ async function handle(req,env){
   await env.DB.prepare("DELETE FROM messages WHERE id=?").bind(mid).run();
   return json({ok:true});
  }
+ async function notify(env,userIds,type,videoId,title,body,actorId){const now=Date.now();for(const uid of [...new Set(userIds.filter(Boolean))]){try{await env.DB.prepare("INSERT INTO notifications(id,user_id,type,video_id,title,body,actor_id,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),uid,type,videoId||null,title,body||"",actorId||null,now).run();}catch(e){console.warn("notify failed",String(e?.message||e));}}}
+ if(p[0]==="notifications"){
+  const nUser=await getSession(req,env);if(!nUser)return fail("Login required.",401);
+  if(p.length===1&&m==="GET"){
+   const rows=(await env.DB.prepare("SELECT n.*,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50").bind(nUser.id).all()).results||[];
+   const unread=rows.filter(r=>!r.read_at).length;
+   return json({notifications:rows,unread});
+  }
+  if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
+  return fail("Notification route not found.",404);
+ }
  /* Moderation (0017): pending-approval workflow. Admin uploads land as
    'pending' (published=0); owner or moderator approves (published=1) or
    rejects. Plain admins cannot approve, not even their own cards. */
@@ -738,11 +749,13 @@ async function handle(req,env){
   if((p[1]==="approve"||p[1]==="reject")&&m==="POST"){
    const d=await readBody(req),id=String(d?.id||"").trim();
    if(!id)return fail("Video id required.",400);
-   const target=await env.DB.prepare("SELECT id,approval_status FROM videos WHERE id=?").bind(id).first();
+   const target=await env.DB.prepare("SELECT id,approval_status,title,owner_id FROM videos WHERE id=?").bind(id).first();
    if(!target)return fail("Video not found.",404);
-   if(p[1]==="approve"){await env.DB.prepare("UPDATE videos SET approval_status='approved',published=1,updated_at=? WHERE id=?").bind(Date.now(),id).run();return json({ok:true,id,approval_status:"approved"});}
-   await env.DB.prepare("UPDATE videos SET approval_status='rejected',published=0,updated_at=? WHERE id=?").bind(Date.now(),id).run();
-   return json({ok:true,id,approval_status:"rejected"});
+   const verdict=p[1]==="approve"?"approved":"rejected";
+   await env.DB.prepare("UPDATE videos SET approval_status=?,published=?,updated_at=? WHERE id=?").bind(verdict,verdict==="approved"?1:0,Date.now(),id).run();
+   await env.DB.prepare("UPDATE notifications SET read_at=? WHERE video_id=? AND type='pending_upload' AND read_at IS NULL").bind(Date.now(),id).run().catch(()=>{});
+   if(target.owner_id&&target.owner_id!==mUser.id)await notify(env,[target.owner_id],verdict,id,target.title,verdict==="approved"?"Your upload was approved and is now live.":"Your upload was rejected by a moderator.",mUser.id);
+   return json({ok:true,id,approval_status:verdict});
   }
   return fail("Moderation route not found.",404);
  }
@@ -1037,6 +1050,7 @@ async function handle(req,env){
   await env.DB.prepare("INSERT INTO videos(id,title,category,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),catName,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto).run();
   for(let k=0;k<links.length;k++){await env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,links[k].quality,links[k].url,k,now).run();}
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO dumc_movies(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("DUMC migration is not applied; movie metadata row will be created on first DUMC edit.");}
+  if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
   return json({ok:true,id:vid,approval_status:approval},201)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category ও সঠিক YouTube ID প্রয়োজন।");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("সঠিক Release Date দিন (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("এই ক্যাটাগরি আপনার নিয়ন্ত্রণে নেই।",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("ভিডিও পাওয়া যায়নি।",404)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){const r=await env.DB.prepare("DELETE FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("ভিডিও পাওয়া যায়নি অথবা এটি আপনার নয়।",404)}
