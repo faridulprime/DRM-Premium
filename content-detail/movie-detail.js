@@ -45,7 +45,7 @@ function detailHTML(v){
  const pills=[];
  if(v.rating)pills.push(`<span class="dpill dpill-rating">★ ${esc(String(v.rating))}<small>/10</small></span>`);
  if(year)pills.push(`<span class="dpill">${esc(year)}</span>`);
- if(v.category)pills.push(`<span class="dpill dpill-cat">${esc(v.category)}</span>`);
+ if(v.category&&!(genre&&genre.toLowerCase().includes(v.category.toLowerCase())))pills.push(`<span class="dpill dpill-cat">${esc(v.category)}</span>`);
  if(genre&&genre!==v.category)pills.push(`<span class="dpill">${esc(genre)}</span>`);
  if(v.runtime||meta.runtime)pills.push(`<span class="dpill">${esc(v.runtime||meta.runtime)}</span>`);
  if(quality)pills.push(`<span class="dpill">${esc(quality)}</span>`);
