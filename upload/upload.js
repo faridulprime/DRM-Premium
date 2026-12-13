@@ -31,7 +31,7 @@ const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
 const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
-const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uncut:false};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uncut:false,categoryManual:false,categoryDetected:""};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
@@ -102,7 +102,7 @@ function render(){
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);
   if(poster)state.poster=poster;
-  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.movie.actorPhoto="";state.movie.tmdbActor="";state.movie.cast=[];state.movie.overview="";state.uncut=false;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
+  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.categoryManual=false;state.categoryDetected="";const ch=$("categoryHint");if(ch){ch.className="hint";ch.textContent="";}state.movie.actorPhoto="";state.movie.tmdbActor="";state.movie.cast=[];state.movie.overview="";state.uncut=false;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
   $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
@@ -110,6 +110,16 @@ function applyMovie(m,poster,verified){
   $("fGenre").value=m.genre;$("fActor").value=m.actor;
   checkCountry();updateOrigNote();fetchAlts();fetchMovieDetails(m.title,m.year);render();updateTitleWarn();
 }
+/* category: dropdown from /api/categories + type a new one (created on upload) */
+function slugifyCategory(v){return String(v||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50);}
+async function loadCategories(){
+  const seeds=[{slug:"movie",name:"Movie"},{slug:"anime",name:"Anime"},{slug:"web-series",name:"Web Series"},{slug:"tv-show",name:"TV Show"},{slug:"documentary",name:"Documentary"}];
+  let list=seeds;
+  try{const r=await fetch("/api/categories",{credentials:"same-origin"});const d=await r.json();if(Array.isArray(d)&&d.length){const seen=new Set();list=[];for(const c of [...seeds,...d]){const slug=c.slug||slugifyCategory(c.name);if(!c.name||seen.has(slug))continue;seen.add(slug);list.push({slug,name:c.name});}}}catch(e){}
+  $("categoryList").innerHTML=list.map(c=>'<option value="'+esc(c.name)+'"></option>').join("");
+}
+loadCategories();
+$("fCategory").addEventListener("input",()=>{state.categoryManual=true;const h=$("categoryHint");h.className="hint show";h.textContent="Category: "+($("fCategory").value.trim()||"—")+" (your choice)";render();});
 let detSeq=0;
 async function fetchMovieDetails(title,year){
   if(!title)return;const seq=++detSeq;
@@ -125,6 +135,7 @@ async function fetchMovieDetails(title,year){
     if(d.actor){if(!$("fActor").value.trim()){$("fActor").value=d.actor;state.movie.actor=d.actor;}if($("fActor").value.trim()===d.actor){state.movie.tmdbActor=d.actor;state.movie.actorPhoto=d.actorPhoto||"";}}
     if(Array.isArray(d.cast))state.movie.cast=d.cast;
     if(d.overview)state.movie.overview=d.overview;
+    if(d.suggested_category&&d.suggested_category.name){state.categoryDetected=d.suggested_category.name;if(!state.categoryManual){$("fCategory").value=d.suggested_category.name;const h=$("categoryHint");h.className="hint show";h.textContent="Detected category: "+d.suggested_category.name+" — change it any time, or type a new category.";}}
     updateOrigNote();render();
   }catch(e){}
 }
@@ -184,7 +195,9 @@ $("publishBtn").addEventListener("click",async()=>{
     const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim();
     const r=await fetch("/api/admin/videos",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
       title:effTitle(),
-      category:genre.split(",")[0].trim()||"Movies",
+      category:$("fCategory").value.trim()||"Movie",
+      category_name:$("fCategory").value.trim()||"Movie",
+      category_slug:slugifyCategory($("fCategory").value)||"movie",
       youtube_id:"",
       thumbnail_url:state.poster||"",
       release_date:$("fDate").value||"",

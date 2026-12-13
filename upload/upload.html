@@ -124,6 +124,12 @@
         <input class="inp" id="fGenre" type="text" value="" placeholder="Genre">
       </div>
     </div>
+    <div class="fld">
+      <label>Category <span class="tag">Auto-detected</span></label>
+      <input class="inp" id="fCategory" type="text" value="Movie" placeholder="Category — pick or type a new one" list="categoryList" autocomplete="off">
+      <datalist id="categoryList"></datalist>
+      <div class="hint" id="categoryHint"></div>
+    </div>
     <button type="button" class="uncut-toggle" id="uncutBtn" aria-pressed="false">UNCUT</button>
   </section>
 
@@ -200,7 +206,7 @@
 <div class="btnrow" style="margin-top:16px"><button type="button" class="btn-ghost" id="cropCancel">Cancel</button><button type="button" class="btn-ghost" id="cropRevive" hidden>Revive Icon</button><button type="button" class="btn-pub" id="cropSave">Save photo</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
-<script src="/upload/upload.js?v=upload-01"></script>
+<script src="/upload/upload.js?v=upload-02"></script>
 <script src="/upload/upload-automation.js?v=upload-01"></script>
 <script src="/upload/languages.js?v=upload-01"></script>
 <script src="/upload/poster-rail.js?v=upload-01"></script>

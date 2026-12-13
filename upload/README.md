@@ -20,3 +20,8 @@ Upload Studio পেজ (`/upload`)। আগে সব এক ফাইলে �
 - Script load order বদলানো যাবে না: `upload.js` → `upload-automation.js` → `languages.js` → `poster-rail.js` → `cast.js`। সব classic script, একই global/lexical scope ভাগ করে (`state`, `$`, `render()` ইত্যাদি)।
 - init (`renderAltRail();render();`) `cast.js`-এর শেষে, কারণ ওটা সবার শেষে লোড হয়।
 - নতুন ফাংশন যোগ করলে যেই ফাইলের বিষয়, সেখানেই রাখো।
+
+## Category / ক্যাটাগরি (2026-12-14)
+- Details section-এ Category field: `/api/categories` থেকে dropdown, নতুন নাম type করলে upload-এর সময় instant তৈরি হয়।
+- Title select করলে `/api/movie-details`-এর `suggested_category` auto-set হয় (TMDB: Animation+Japanese=Anime, Documentary genre=Documentary, TV=TV Show, নাহলে Movie)। User নিজে বদলালে manual choice থাকে; নতুন title নিলে reset।
+- DB: migration `0023_categories.sql` (categories.slug + videos.category_slug, seed Movie/Anime/Web Series/TV Show/Documentary) — prod-এ আগে apply, তারপর code deploy।

@@ -357,8 +357,8 @@ async function handle(req,env){
    return json({system:"DUFS",version:"1.0.0",folders:roots,movies:movies.results||[],folder_id:folderId,year:yearParam||null,limit,offset});
   }catch{return fail("DUFS folder database is not installed yet. Apply the existing folder schema migration.",503)}
  }
- if(p[0]==="videos"&&m==="GET"){const r=await env.DB.prepare("SELECT id,title,category,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();return json(r.results||[])}
- if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories ORDER BY sort_order,name").all();return json(r.results||[])}
+ if(p[0]==="videos"&&m==="GET"){const r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();return json(r.results||[])}
+ if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
  if(p[0]==="settings"&&m==="GET")return json(await settings(env.DB));
  if(p[0]==="site-ui-preferences"&&p.length===1&&m==="GET"){
   const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let preferences={...DEFAULT_UI_PREFERENCES};
@@ -394,21 +394,29 @@ async function handle(req,env){
   let key=env.TMDB_API_KEY||"";if(!key){try{const row=await env.DB.prepare("SELECT value FROM settings WHERE key='tmdb_api_key'").first();key=row?.value||"";}catch{}}if(!key)return json({ok:true,needsKey:true});
   const ym=q.match(/\((19|20)\d{2}\)/);const year=ym?ym[0].slice(1,5):"";const title=q.replace(/\s*\((19|20)\d{2}\)\s*/,"").trim()||q;
   const tmdb=async path=>{try{const r=await fetch("https://api.themoviedb.org/3"+path,{headers:{"accept":"application/json"}});if(!r.ok)return null;return await r.json()}catch{return null}};
-  const found=await tmdb("/search/movie?api_key="+key+"&query="+encodeURIComponent(title)+(year?"&year="+year:"")+"&include_adult=false");
-  const list=Array.isArray(found?.results)?found.results:[];
+  const found=await tmdb("/search/multi?api_key="+key+"&query="+encodeURIComponent(title)+"&include_adult=false");
+  const list=(Array.isArray(found?.results)?found.results:[]).filter(x=>x&&(x.media_type==="movie"||x.media_type==="tv"));
   const norm=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  const exact=list.filter(x=>norm(x.title)===norm(title));
-  const pick=(exact[0]||list[0]);if(!pick)return json({ok:true,found:false});
-  const det=await tmdb("/movie/"+pick.id+"?api_key="+key);if(!det)return json({ok:true,found:false});
+  const nameOf=x=>x.title||x.name||"";
+  const yearOfX=x=>String(x.release_date||x.first_air_date||"").slice(0,4);
+  const exact=list.filter(x=>norm(nameOf(x))===norm(title)&&(!year||yearOfX(x)===year));
+  const exactAny=list.filter(x=>norm(nameOf(x))===norm(title));
+  const pick=(exact[0]||exactAny[0]||list[0]);if(!pick)return json({ok:true,found:false});
+  const mediaType=pick.media_type==="tv"?"tv":"movie";
+  const det=await tmdb("/"+mediaType+"/"+pick.id+"?api_key="+key);if(!det)return json({ok:true,found:false});
   const flagOf=code=>{if(!code||code.length!==2)return "";return String.fromCodePoint(...[...code.toUpperCase()].map(c=>0x1F1E6+c.charCodeAt(0)-65));};
   const countries=(det.production_countries||[]).map(c=>({code:c.iso_3166_1,name:c.name}));
+  const originCountries=Array.isArray(det.origin_country)?det.origin_country:countries.map(c=>c.code);
   const first=countries[0]||null;
-  const rd=det.release_date||"";let dateLong="";if(rd){const d=new Date(rd+"T00:00:00Z");if(!isNaN(d))dateLong=d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});}
+  const rd=det.release_date||det.first_air_date||"";let dateLong="";if(rd){const d=new Date(rd+"T00:00:00Z");if(!isNaN(d))dateLong=d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});}
   const languages=(det.spoken_languages||[]).map(l=>l.english_name||l.name).filter(Boolean);
-  let imdbRating=null;if(det.imdb_id){try{const cr=await fetch("https://v3-cinemeta.strem.io/meta/movie/"+det.imdb_id+".json",{headers:{"accept":"application/json"}});if(cr.ok){const cm=await cr.json();const v=parseFloat(cm?.meta?.imdbRating);if(Number.isFinite(v))imdbRating=v;}}catch{}}
+  let imdbRating=null;let imdbId=det.imdb_id||"";if(!imdbId&&mediaType==="tv"){try{const ex=await tmdb("/tv/"+pick.id+"/external_ids?api_key="+key);imdbId=ex?.imdb_id||"";}catch{}}if(imdbId){try{const cr=await fetch("https://v3-cinemeta.strem.io/meta/"+(mediaType==="tv"?"series":"movie")+"/"+imdbId+".json",{headers:{"accept":"application/json"}});if(cr.ok){const cm=await cr.json();const v=parseFloat(cm?.meta?.imdbRating);if(Number.isFinite(v))imdbRating=v;}}catch{}}
   let actor="",actorCharacter="",actorPhoto="",cast=[];
-  try{const cr=await tmdb("/movie/"+pick.id+"/credits?api_key="+key);const cl=Array.isArray(cr?.cast)?cr.cast.filter(c=>c&&c.name):[];cast=cl.slice(0,8).map(c=>({name:c.name,character:c.character||"",photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):""}));if(cl[0]){actor=cl[0].name;actorCharacter=cl[0].character||"";actorPhoto=cl[0].profile_path?("https://image.tmdb.org/t/p/w185"+cl[0].profile_path):"";}}catch{}
-  return json({ok:true,found:true,title:det.title||title,year:year||(rd?rd.slice(0,4):""),release_date:rd,dateLong,country:first?.name||"",flag:first?flagOf(first.code):"",countries,genre:(det.genres||[]).map(g=>g.name).join(", "),rating:det.vote_average||null,imdbRating,languages,poster:det.poster_path?("https://image.tmdb.org/t/p/w500"+det.poster_path):"",runtime:det.runtime||null,overview:det.overview||"",actor,actorCharacter,actorPhoto,cast})}
+  try{const cr=await tmdb("/"+mediaType+"/"+pick.id+"/credits?api_key="+key);const cl=Array.isArray(cr?.cast)?cr.cast.filter(c=>c&&c.name):[];cast=cl.slice(0,8).map(c=>({name:c.name,character:c.character||"",photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):""}));if(cl[0]){actor=cl[0].name;actorCharacter=cl[0].character||"";actorPhoto=cl[0].profile_path?("https://image.tmdb.org/t/p/w185"+cl[0].profile_path):"";}}catch{}
+  const genreIds=(det.genres||[]).map(g=>g.id);
+  const isAnime=genreIds.includes(16)&&(det.original_language==="ja"||originCountries.includes("JP"));
+  const suggested_category=isAnime?{slug:"anime",name:"Anime"}:genreIds.includes(99)?{slug:"documentary",name:"Documentary"}:mediaType==="tv"?{slug:"tv-show",name:"TV Show"}:{slug:"movie",name:"Movie"};
+  return json({ok:true,found:true,title:det.title||det.name||title,year:year||(rd?rd.slice(0,4):""),release_date:rd,dateLong,country:first?.name||"",flag:first?flagOf(first.code):"",countries,genre:(det.genres||[]).map(g=>g.name).join(", "),rating:det.vote_average||null,imdbRating,languages,poster:det.poster_path?("https://image.tmdb.org/t/p/w500"+det.poster_path):"",runtime:det.runtime||(Array.isArray(det.episode_run_time)?det.episode_run_time[0]:null)||null,overview:det.overview||"",actor,actorCharacter,actorPhoto,cast,media_type:mediaType,genre_ids:genreIds,original_language:det.original_language||"",origin_country:originCountries,suggested_category})}
  if(p[0]==="cast"&&m==="GET"){const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("Type a title first.",400);
   let key=env.TMDB_API_KEY||"";if(!key){try{const row=await env.DB.prepare("SELECT value FROM settings WHERE key='tmdb_api_key'").first();key=row?.value||"";}catch{}}if(!key)return json({ok:true,found:false});
   const tmdb=async path=>{try{const r=await fetch("https://api.themoviedb.org/3"+path,{headers:{"accept":"application/json"}});if(!r.ok)return null;return await r.json()}catch{return null}};
@@ -1042,19 +1050,23 @@ async function handle(req,env){
   const rd=releaseDateValue(d?.release_date);if(d?.release_date!=null&&d?.release_date!==""&&rd===null)return fail("সঠিক Release Date দিন (YYYY-MM-DD)।");
   const actorName=textOK(d?.actor_name,100)?String(d.actor_name).trim():"";
   const actorPhoto=(typeof d?.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"";
-  const catName=d.category.trim();
-  let cat=await env.DB.prepare("SELECT id FROM categories WHERE name=?").bind(catName).first();
-  if(!cat){try{await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id) VALUES(?,?,?)").bind(crypto.randomUUID(),catName,user.id).run();cat=await env.DB.prepare("SELECT id FROM categories WHERE name=?").bind(catName).first();}catch(e){return fail("Category could not be created.",400);}}
+  const slugify=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50);
+  const catName=(textOK(d?.category_name,50)?d.category_name.trim():d.category.trim());
+  const catSlug=slugify(d?.category_slug||catName);
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return fail("Category name is not valid.",400);
+  let cat=await env.DB.prepare("SELECT id,name FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();
+  if(!cat){try{await env.DB.prepare("INSERT OR IGNORE INTO categories(id,slug,name,owner_id,sort_order) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),catSlug,catName,user.id,Date.now()).run();cat=await env.DB.prepare("SELECT id,name FROM categories WHERE slug=?").bind(catSlug).first();}catch(e){return fail("Category could not be created.",400);}}
   if(!cat)return fail("Category could not be created.",400);
+  const finalCatName=cat.name||catName;
   const isPending=user.role==="admin";
   const approval=isPending?"pending":"approved";
   const published=isPending?0:(d.published===false?0:1);
   const vid=crypto.randomUUID(),now=Date.now();
-  await env.DB.prepare("INSERT INTO videos(id,title,category,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),catName,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto).run();
+  await env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,catSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto).run();
   for(let k=0;k<links.length;k++){await env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,links[k].quality,links[k].url,k,now).run();}
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO dumc_movies(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("DUMC migration is not applied; movie metadata row will be created on first DUMC edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
-  return json({ok:true,id:vid,approval_status:approval},201)}
+  return json({ok:true,id:vid,approval_status:approval,category:{slug:catSlug,name:finalCatName}},201)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category ও সঠিক YouTube ID প্রয়োজন।");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("সঠিক Release Date দিন (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("এই ক্যাটাগরি আপনার নিয়ন্ত্রণে নেই।",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("ভিডিও পাওয়া যায়নি।",404)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){const r=await env.DB.prepare("DELETE FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("ভিডিও পাওয়া যায়নি অথবা এটি আপনার নয়।",404)}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories WHERE (?='owner' OR owner_id=?) ORDER BY sort_order,name").bind(user.role,user.id).all();return json(r.results||[])}
