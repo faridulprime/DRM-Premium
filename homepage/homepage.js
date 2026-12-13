@@ -99,31 +99,7 @@ function closePlayer(){
  drmDialogClose(dialog,finish);
 }
 /* Movie detail popup moved to movie-detail/movie-detail.js (window.DRMMovieDetail). */
-/* ================= SECTION: Cast window (2026-12-12) ================= */
-/* Tap the actor row under a card -> a window with the full cast (TMDB) and the title's description. */
-function castHTML(title,year,poster,overview,cast){
- const members=(cast||[]).map(c=>`<div class="cast-member">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<span class="cast-init">${esc(c.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<strong>${esc(c.name)}</strong>${c.character?`<span>as ${esc(c.character)}</span>`:""}</div>`).join("");
- return `${poster?`<img class="cast-poster" src="${esc(poster)}" alt="">`:""}<h2 id="castTitle">${esc(title)}${year?" ("+esc(year)+")":""}</h2><h3>Cast</h3><div class="cast-grid">${members||"<p>No cast listed.</p>"}</div>${overview?`<h3>About this title</h3><p class="cast-overview">${esc(overview)}</p>`:""}`;
-}
-async function openCastWindow(id){
- const v=[...videos,...(typeof pendingVideos!=="undefined"?pendingVideos:[])].find(x=>x.id===id);
- const dialog=$("castDialog"),body=$("castBody");
- if(!v||!dialog||!body)return;
- const raw=String(v.title||"");
- const m=raw.match(/^(.*?)\s*\((\d{4})\)/);
- const base=(m?m[1]:raw.split(" - ")[0]).trim();
- const year=m?m[2]:(String(v.release_date||"").slice(0,4)||"");
- body.innerHTML=`<h2>${esc(base)}${year?" ("+esc(year)+")":""}</h2><p class="cast-loading">Loading cast…</p>`;
- drmDialogOpen(dialog);
- const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||"";
- const fallbackCast=(v.cast?String(v.cast).split(",").map(x=>x.trim()).filter(Boolean):(leadActor?[leadActor]:[])).map(n=>({name:n,character:"",photo:""}));
- const fallbackOverview=v.storyline||v.description||"";
- let d=null;
- try{const r=await fetch("/api/cast?q="+encodeURIComponent(base+(year?" ("+year+")":"")));d=await r.json();}catch(e){}
- if(!dialog.open)return;
- if(d&&d.found){body.innerHTML=castHTML(d.title||base,d.year||year,d.poster||"",d.overview||fallbackOverview,d.cast&&d.cast.length?d.cast:fallbackCast);}
- else{body.innerHTML=castHTML(base,year,"",fallbackOverview,fallbackCast);}
-}
+/* Cast window moved to cast/cast.js (window.DRMCast). */
 /* Popup scroll rule (2026-12-02): wheel over the popup scrolls only the popup — the page behind never moves. Wheel over the backdrop (outside the popup box) scrolls the page behind instead. */
 /* ================= SECTION: Dialog scroll rule ================= */
 function bindDialogScroll(dialog){
@@ -945,7 +921,7 @@ function syncHomeFilterUrl(){
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
  history.replaceState(null,"",next);
 }
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")window.DRMMovieDetail.close();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});
  $("#playerDialog").addEventListener("click",e=>{if(e.target===$("#playerDialog"))closePlayer();});

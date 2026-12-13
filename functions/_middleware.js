@@ -9,7 +9,7 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-1
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","ui-customization","audio-player","movie-card","movie-detail","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","ui-customization","audio-player","movie-card","movie-detail","cast","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
@@ -30,13 +30,13 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-MOVIE-CARD-->") || html.includes("<!--DRM-MOVIE-DETAIL-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-MOVIE-CARD-->") || html.includes("<!--DRM-MOVIE-DETAIL-->") || html.includes("<!--DRM-CAST-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/movie-card/movie-card"), asset("/movie-detail/movie-detail")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/movie-card/movie-card"), asset("/movie-detail/movie-detail"), asset("/cast/cast")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
@@ -44,6 +44,7 @@ export async function onRequest(context) {
     if (searchHtml) html = html.replace("<!--DRM-SEARCH-->", () => searchHtml);
     if (movieCardHtml) html = html.replace("<!--DRM-MOVIE-CARD-->", () => movieCardHtml);
     if (movieDetailHtml) html = html.replace("<!--DRM-MOVIE-DETAIL-->", () => movieDetailHtml);
+    if (castHtml) html = html.replace("<!--DRM-CAST-->", () => castHtml);
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-25");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-15");

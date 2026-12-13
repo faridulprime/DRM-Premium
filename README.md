@@ -25,6 +25,7 @@ One folder per feature, each with its own html/css/js.
 | `audio-player/` | Mini audio player — audio-player.js | — |
 | `movie-card/` | মুভি কার্ড — movie-card.html/css/js | — |
 | `movie-detail/` | মুভি ডিটেইল ডায়ালগ — movie-detail.html/css/js | — |
+| `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
 | `search/` | সার্চ — search.html/css/js | — |
 | `shared/` | সবার জন্যshared — site-shell, theme, colors, motion, scrollbar, taxonomy | — |
 | `assets/icons/` | Logo + verified badge SVG | — |
