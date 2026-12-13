@@ -1340,24 +1340,27 @@ let notifCache=[],notifFilter="all",notifPoll=null;
 function notifTime(t){const d=Date.now()-Number(t||0);if(d<6e4)return"Just now";if(d<36e5)return Math.floor(d/6e4)+"m ago";if(d<864e5)return Math.floor(d/36e5)+"h ago";return Math.floor(d/864e5)+"d ago";}
 function notifBadge(n){const b=$("#notificationBadge");if(!b)return;b.hidden=!n;b.textContent=n>9?"9+":String(n);}
 async function loadNotifications(){try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return;const d=await r.json();notifCache=d.notifications||[];notifBadge(d.unread||0);renderNotifications();}catch(e){}}
-function notifActions(n){if(n.type!=="pending_upload"||n.approval_status!=="pending")return"";return '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-notif-approve="'+esc(n.video_id)+'" style="flex:1;height:36px;border:0;border-radius:8px;background:#2d88ff;color:#fff;font-weight:600;cursor:pointer">Approve</button><button type="button" data-notif-reject="'+esc(n.video_id)+'" style="flex:1;height:36px;border:0;border-radius:8px;background:#3b3d3e;color:#e5e8eb;font-weight:600;cursor:pointer">Reject</button></div>';}
+function notifActions(n){if(n.type!=="pending_upload"||n.approval_status!=="pending")return"";return '<div class="notif-actions"><button type="button" class="notif-btn notif-approve" data-notif-approve="'+esc(n.video_id)+'">Approve</button><button type="button" class="notif-btn notif-reject" data-notif-reject="'+esc(n.video_id)+'">Reject</button></div>';}
+function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":"Upload rejected";
+ return '<div class="notif-row'+(n.read_at?"":" is-unread")+'">'
+ +(n.thumbnail_url?'<img class="notif-poster" src="'+esc(n.thumbnail_url)+'" alt="">':'<span class="notif-poster notif-poster-empty"></span>')
+ +'<div class="notif-main"><div class="notif-text"><strong>'+esc(head)+'</strong>'+(n.actor_username?' · @'+esc(n.actor_username):"")+'</div>'
+ +'<button type="button" class="notif-title" data-notif-open="'+esc(n.id)+'">'+esc(n.video_title||n.title)+'</button>'
+ +'<div class="notif-meta">'+esc([n.category,n.release_date,n.rating?"★ "+n.rating:"",n.actor_name].filter(Boolean).join(" · "))+'</div>'
+ +'<div class="notif-time">'+notifTime(n.created_at)+'</div>'+notifActions(n)+'</div>'
+ +(n.read_at?"":'<span class="notif-dot"></span>')+'</div>';}
 function renderNotifications(){const list=$("#notificationList");if(!list)return;const rows=notifCache.filter(n=>notifFilter==="all"||!n.read_at);
- const fa=$("#notifFilterAll"),fu=$("#notifFilterUnread");if(fa){fa.style.background=notifFilter==="all"?"#263951":"transparent";fa.style.color=notifFilter==="all"?"#2d88ff":"#e5e8eb";}if(fu){fu.style.background=notifFilter==="unread"?"#263951":"transparent";fu.style.color=notifFilter==="unread"?"#2d88ff":"#e5e8eb";}
- if(!rows.length){list.innerHTML='<div style="text-align:center;padding:36px 0 28px"><p style="font-weight:600">You have no notifications</p></div>';return;}
- list.innerHTML=rows.map(n=>{const head=n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":"Upload rejected";
-  return '<div style="display:flex;gap:12px;padding:12px 8px;border-radius:8px;'+(n.read_at?"":"background:rgba(45,136,255,.08)")+'">'
-  +(n.thumbnail_url?'<img src="'+esc(n.thumbnail_url)+'" alt="" style="width:52px;height:74px;object-fit:cover;border-radius:6px;flex:0 0 auto">':"")
-  +'<div style="flex:1;min-width:0"><div style="font-size:13px;color:#b0b3b8">'+esc(head)+(n.actor_username?" · @"+esc(n.actor_username):"")+'</div>'
-  +'<button type="button" data-notif-open="'+esc(n.id)+'" style="border:0;background:transparent;padding:0;text-align:left;font-size:15px;font-weight:600;cursor:pointer;color:#e5e8eb">'+esc(n.video_title||n.title)+'</button>'
-  +'<div style="font-size:13px;color:#b0b3b8">'+esc([n.category,n.release_date,n.rating?"★ "+n.rating:"",n.actor_name].filter(Boolean).join(" · "))+'</div>'
-  +'<div style="font-size:12px;color:#2d88ff">'+notifTime(n.created_at)+'</div>'+notifActions(n)+'</div>'
-  +(n.read_at?"":'<span style="width:10px;height:10px;border-radius:50%;background:#2d88ff;flex:0 0 auto;margin-top:6px"></span>')+'</div>';}).join("");}
+ const fa=$("#notifFilterAll"),fu=$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
+ if(!rows.length){list.innerHTML='<div class="notif-empty"><p>You have no notifications</p></div>';return;}
+ const fresh=rows.filter(n=>!n.read_at),earlier=rows.filter(n=>n.read_at);
+ list.innerHTML=(fresh.length?'<div class="notif-section"><span>New</span></div>'+fresh.map(notifRow).join(""):"")
+ +(earlier.length?'<div class="notif-section"><span>Earlier</span></div>'+earlier.map(notifRow).join(""):"");}
 async function notifVerdict(id,act){try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");msgToast(act==="approve"?"Approved — the card is now live.":"Rejected.");$("#notifDetail").hidden=true;loadNotifications();}catch(e){msgToast(e.message||"Something went wrong.");}}
 function openNotifDetail(n){const d=$("#notifDetail"),b=$("#notifDetailBody");if(!d||!b)return;
- b.innerHTML='<div style="display:flex;gap:14px">'+(n.thumbnail_url?'<img src="'+esc(n.thumbnail_url)+'" alt="" style="width:96px;height:138px;object-fit:cover;border-radius:8px">':"")
- +'<div style="flex:1;min-width:0"><h3 style="margin:0 0 6px;font-size:18px">'+esc(n.video_title||n.title)+'</h3>'
- +'<div style="font-size:14px;color:#b0b3b8;line-height:1.7">'+esc([n.category,n.release_date,n.rating?"★ "+n.rating:"",n.actor_name].filter(Boolean).join(" · "))+'<br>Uploaded by @'+esc(n.actor_username||"unknown")+'<br>Status: '+esc(n.approval_status||"—")+'<br>'+notifTime(n.created_at)+'</div></div>'
- +'<button type="button" id="notifDetailClose" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:#e5e8eb">✕</button></div>'
+ b.innerHTML='<div class="notif-detail-top">'+(n.thumbnail_url?'<img class="notif-detail-poster" src="'+esc(n.thumbnail_url)+'" alt="">':"")
+ +'<div class="notif-detail-main"><h3>'+esc(n.video_title||n.title)+'</h3>'
+ +'<div class="notif-detail-meta">'+esc([n.category,n.release_date,n.rating?"★ "+n.rating:"",n.actor_name].filter(Boolean).join(" · "))+'<br>Uploaded by @'+esc(n.actor_username||"unknown")+'<br>Status: '+esc(n.approval_status||"—")+'<br>'+notifTime(n.created_at)+'</div></div>'
+ +'<button type="button" id="notifDetailClose" aria-label="Close">✕</button></div>'
  +notifActions(n);
  d.hidden=false;$("#notifDetailClose").onclick=()=>{d.hidden=true;};}
 document.addEventListener("click",async e=>{
