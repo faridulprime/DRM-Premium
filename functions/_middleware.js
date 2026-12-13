@@ -16,7 +16,15 @@ export async function onRequest(context) {
     url.pathname = "/public-profile/public-profile.html"; url.search = "?u=" + encodeURIComponent(seg);
     return context.env.ASSETS.fetch(new Request(url, context.request));
   }
-  const response = await context.next();
+  const pages = {"/":"/homepage/homepage.html","/index.html":"/homepage/homepage.html","/upload":"/upload/upload.html","/upload/":"/upload/upload.html","/messages":"/messages/messages.html","/messages/":"/messages/messages.html","/live-users":"/live-users/live-users.html","/profile":"/profile/profile.html","/signup":"/signup/signup.html","/poster-finder":"/poster-finder/poster-finder.html","/ui-customization":"/ui-customization/ui-customization.html","/ui-customization/":"/ui-customization/ui-customization.html"};
+  let response;
+  if (pages[path]) {
+    const url = new URL(context.request.url);
+    url.pathname = pages[path];
+    response = await context.env.ASSETS.fetch(new Request(url, context.request));
+  } else {
+    response = await context.next();
+  }
   if (new URL(context.request.url).pathname.startsWith("/ui-customization")) return response;
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return response;
