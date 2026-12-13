@@ -1,0 +1,5 @@
+<!-- DRM-Premium movie card template. Injected into homepage.html by
+     functions/_middleware.js (placeholder <!--DRM-MOVIE-CARD-->).
+     movie-card.js fills the {{placeholders}} per video; values are
+     already HTML-escaped by the caller. -->
+<template id="drmMovieCardTemplate"><article class="video-card{{pendingClass}}" data-id="{{id}}"><div class="card-media"><img class="thumb" src="{{thumb}}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">{{tags}}</div><div class="card-copy"><h4>{{title}}{{year}}</h4>{{description}}{{castRow}}{{pendingLine}}</div></article></template>

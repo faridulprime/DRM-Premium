@@ -1,0 +1,41 @@
+/* DRM-Premium movie card styles. Moved verbatim from homepage/homepage.css;
+   loaded immediately after homepage.css, before theme.css/site-shell.css,
+   so cascade order against shared styles is unchanged. Card rules that
+   live in shared/theme.css, shared/site-shell.css and
+   shared/ui-preferences.css stay there (site-wide preference overrides). */
+.video-card{background:#252728;border:1px solid var(--ducs-home-card-border, #e4ddd4);}.card-copy p{color:var(--muted);}
+@media(max-width:760px){
+ .card-copy p{font-size:13px}
+}
+.card-media{position:relative}
+.card-tag{position:absolute;z-index:2;padding:3px 8px;border-radius:3px;background:#252728;color:#F3F0ED;font:700 11px/1.4 Inter,Arial,sans-serif;letter-spacing:.02em;pointer-events:none}
+.tag-quality{top:8px;left:8px}
+.tag-rating{top:8px;right:8px;color:#FFD166}
+.tag-lang{bottom:8px;left:8px}
+.tag-type{bottom:8px;right:8px}
+.cards{align-items:start}
+.card-media{aspect-ratio:var(--card-ar,16/9);max-height:380px;overflow:hidden}
+.card-media .thumb{aspect-ratio:auto;height:100%}
+@media(max-width:760px){
+ .card-media{max-height:300px}
+}
+@media(min-width:761px){
+ .video-card .card-copy{padding:10px}
+ .video-card .card-copy h4{font-size:14px}
+ .video-card .card-copy p{display:none}
+}
+.video-card .card-copy h4{transition:text-shadow .3s ease}
+.video-card .card-copy h4:hover{text-shadow:0 0 12px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.45)}
+/* Pending approval cards (0017): faded, visible only to owner/admin/moderator */
+.video-card.pending-card{opacity:.55;filter:saturate(.55)}
+.video-card.pending-card:hover{box-shadow:0 12px 28px #24190d18}
+.pending-note{font-size:13px;color:#ffb020;font-weight:700;margin:8px 0 0}
+.pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
+.pending-approve:disabled{opacity:.5;cursor:default}
+/* Card actor row (2026-12-12): tap the name/photo to open the cast window. */
+.video-card .card-cast{display:flex!important;align-items:center!important;gap:8px!important;margin-top:10px!important;padding:0!important;background:none!important;border:0!important;appearance:none!important;cursor:pointer!important;color:#E9EDF5!important;font:600 13px Inter,Arial,sans-serif!important;text-align:left!important}
+.video-card .card-cast img,.video-card .card-cast-init{width:30px!important;height:30px!important;border-radius:50%!important;object-fit:cover!important;flex:none!important;display:grid!important;place-items:center!important;background:#2a2f3a!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
+.video-card .card-cast:hover .card-cast-name{text-decoration:underline!important}
+html body.home-page .video-card{border-color:#3E4042!important}
+html[data-theme="dark"] body.home-page .video-card{background:#252728!important}
+html[data-theme="dark"] body.home-page .video-card:hover{background-color:transparent!important}

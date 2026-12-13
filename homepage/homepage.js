@@ -122,7 +122,7 @@ function openMovieDetail(v){
  const dialog=$("#movieDetailDialog");if(!dialog||detailClosing)return;
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
- fitAllCardMedia(body);
+ window.DRMMovieCard.fitAll(body);
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  drmDialogOpen(dialog);
 }
@@ -409,40 +409,7 @@ function initSectionEditor(){
  }
 }
 
-/* ================= SECTION: Cards ================= */
-function videoCardHTML(v){
- const prefs=window.DRMSiteUIPreferences||{},info=prefs.cardInformation||"full";
- const tags=[];
- if(v.quality&&prefs.showQualityBadges!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-quality">${esc(v.quality)}</span>`);
- if(v.rating&&prefs.showRatingBadge!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-rating">★ ${esc(String(v.rating))}</span>`);
- const subs=[];
- if(info==="full"&&v.language)subs.push(esc(v.language));
- if(info==="full"&&v.subtitles)subs.push(esc(v.subtitles));
- if(subs.length)tags.push(`<span class="card-tag tag-lang">${subs.join(" · ")}</span>`);
- if(info==="full"&&v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
- const year=prefs.showReleaseYear!==false&&info!=="title-only"&&v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":"";
- const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
- const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||(()=>{const m=(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();
- const leadPhoto=v.actor_photo||"";
- const castRow=leadActor?`<button type="button" class="card-cast" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}">${leadPhoto?`<img src="${esc(leadPhoto)}" alt="">`:`<span class="card-cast-init">${esc(leadActor.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<span class="card-cast-name">${esc(leadActor)}</span></button>`:"";
- const isPending=v.approval_status==="pending";
- const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
- const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
- return `<article class="video-card${isPending?" pending-card":""}" data-id="${esc(v.id)}"><div class="card-media"><img class="thumb" src="${esc(thumb(v))}" alt="" width="640" height="360" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${tags.join("")}</div><div class="card-copy"><h4>${esc(v.title)}${year}</h4>${description}${castRow}${pendingLine}</div></article>`;
-}
-/* Cards follow their poster's own aspect ratio: portrait posters make tall narrow cards, landscape posters make wide flat cards. --card-ar is set from the image's real dimensions once it loads (16/9 is the fallback before load); the CSS max-height caps the card so it never grows past the main size. */
-function fitCardMedia(img){
- if(!img||!img.naturalWidth||!img.naturalHeight)return;
- const box=img.closest(".card-media,.rel-thumb");
- if(!box)return;
- const ar=img.naturalWidth/img.naturalHeight;
- if(!Number.isFinite(ar)||ar<=0)return;
- box.style.setProperty("--card-ar",ar.toFixed(3));
-}
-function fitAllCardMedia(root){
- (root||document).querySelectorAll(".card-media img,.rel-thumb img").forEach(img=>{if(img.complete)fitCardMedia(img);});
-}
-document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")fitCardMedia(e.target);},true);
+/* Movie cards: rendering moved to movie-card/movie-card.js (window.DRMMovieCard). */
 function categoryTabIcon(name){
  const value=String(name||"").trim().toLowerCase();
  let path;
@@ -475,11 +442,11 @@ function renderMoviesPanel(){
  const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.slice(0,moviesLimit).map(videoCardHTML).join("");
+ $("#moviesCards").innerHTML=all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join("");
  $("#moviesCount").textContent=all.length?all.length+"টি":"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
- fitAllCardMedia();
+ window.DRMMovieCard.fitAll();
 }
 
 /* Pending approvals (0017): owner, admin and moderator see pending cards
@@ -627,13 +594,13 @@ function render(append=false){
    el.className="video-row home-row";
    el.dataset.sectionId=sec.id;
    el.innerHTML=`<h3 class="drm-section-title">${sectionTitleHTML(sec.title)}</h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
-   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(videoCardHTML).join(""));
+   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMMovieCard.html).join(""));
    rows.append(el);
    renderedSections++;
   }
   $("#emptyState").hidden=renderedSections>0&&homePool.length>0;
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
-  fitAllCardMedia();
+  window.DRMMovieCard.fitAll();
   applySectionEditUI();
   return;
  }
@@ -643,11 +610,11 @@ function render(append=false){
   let section=[...$("#videoRows").children].find(el=>el.dataset.category===name);
   if(!section){section=document.createElement("section");section.className="video-row";section.dataset.category=name;section.innerHTML=`<h3>${esc(name)}</h3><div class="cards"></div>`;$("#videoRows").append(section);}
   const cards=section.querySelector(".cards");
-  cards.insertAdjacentHTML("beforeend",items.map(videoCardHTML).join(""));
+  cards.insertAdjacentHTML("beforeend",items.map(window.DRMMovieCard.html).join(""));
  }
  $("#emptyState").hidden=filteredAll.length>0;
  const more=$("#loadMoreVideos");if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
- fitAllCardMedia();
+ window.DRMMovieCard.fitAll();
 }
 window.addEventListener("drm:uipreferenceschange",()=>{if(videos.length&&$("#videoRows")){renderLimit=RENDER_BATCH;render();}});
 
