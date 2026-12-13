@@ -10,7 +10,7 @@
 .site-shell-sidebar{
  position:fixed;z-index:95;top:var(--duss-header-height-desktop,64px);bottom:0;left:0;
  width:var(--duss-sidebar-width,240px);padding:8px 12px 24px;box-sizing:border-box;
- overflow-y:auto;background:#252728;border-right:1px solid rgba(255,255,255,.06);
+ overflow-y:auto;background:#1c1c1d;border-right:1px solid rgba(255,255,255,.06);
  transform:translateX(-110%);visibility:hidden;pointer-events:none;
  /* Patel motion: the transition lives on the BASE so BOTH open and close animate.
     Close = 350ms ease-in (this rule); open = 700ms expo-out (the .site-shell-menu-open rule below). */
@@ -73,7 +73,7 @@ html body>.category-bar.category-bar{
  transform:none!important;transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
 
-html body .category-bar.category-bar{background:#252728!important;box-shadow:none!important;}
+html body .category-bar.category-bar{background:#1c1c1d!important;box-shadow:none!important;}
 /* All/Movies strip: DELETE the extra background for BOTH modes (2026-12-05 02:27; Maria's call: "All / Movies যেখানে লেখা আছে সেখানে একটি ব্যাকগ্রাউন্ড দেখা যাচ্ছে এক্সট্রা। দুই মোড-এর জন্যই এটা ডিলিট করে দাও।"). The strip still showed a pale gradient band with a shadow even after the transparent rule and the #E8E8E8 force — so delete it outright, both modes, max specificity: the nav (doubled class), the tabs container (class + its #categoryTabs ID, which beats any class rule), background + background-color + background-image all transparent/none, box-shadow none. The 1px border-bottom divider is kept (she asked about the background only). */
 html body .category-bar.category-bar,html body .category-bar .category-tabs,html body #categoryTabs{
   background:transparent!important;
@@ -206,7 +206,7 @@ html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-
 }
 
 /* The page drawers share the homepage's transparent, silver-glow navigation. */
-html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#252728!important;border:0!important;box-shadow:none!important;
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;border:0!important;box-shadow:none!important;
 }
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{
   border:0!important;border-radius:0!important;background:transparent!important;
@@ -1067,11 +1067,11 @@ html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
 }
 /* --- 5. Page background + text (bg / ink tokens) --- */
 
-html[data-theme="dark"] body{background:#252728!important;color:var(--drm-ink)!important}
+html[data-theme="dark"] body{background:#1c1c1d!important;color:var(--drm-ink)!important}
 
 html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:#252728!important;box-shadow:none!important}
 
-html[data-theme="dark"] body .yt-sidebar{background:#252728!important;background-image:none!important}
+html[data-theme="dark"] body .yt-sidebar{background:#1c1c1d!important;background-image:none!important}
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!important}
 
 /* --- 6. Wire the tokens into the site's own variable system --- */
@@ -1721,7 +1721,7 @@ html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-p
 html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
 /* The core canvas remains solid where a floating sidebar overlaps page content. */
 
-html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#252728!important;background-color:#252728!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;background-color:#1c1c1d!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* Modern update (2026-12-09): old Settings dialog polish */
 .color-hacker-dialog .sw-content{overflow-y:auto;scrollbar-width:thin}

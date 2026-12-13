@@ -1,8 +1,8 @@
 /* Public website consumers for the 170 allowlisted UI controls. A preference
    attribute exists only while that value differs from its inherited default. */
 /* 01 · COLOR GRADING */
-html[data-ui-pref-site-canvas]{background-color:#252728!important}
-html[data-ui-pref-site-canvas] body{background:#252728!important;background-image:none!important}
+html[data-ui-pref-site-canvas]{background-color:#1c1c1d!important}
+html[data-ui-pref-site-canvas] body{background:#1c1c1d!important;background-image:none!important}
 html[data-ui-pref-site-surface] body :is(main,.video-row,.resource-section,.profile-shell,.admin-main,.live-layout){background-color:var(--drm-ui-site-surface)!important}
 html[data-ui-pref-raised-surface] body :is(.video-card,.overview-card,.profile-card,.admin-report,.live-panel){background-color:#252728!important}
 html[data-ui-pref-primary-text] body{color:var(--drm-ui-primary-text)!important}

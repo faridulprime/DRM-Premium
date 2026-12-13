@@ -2,25 +2,25 @@
 
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --drm-page-background:#252728!important;
-  --drm-bg:#252728!important;
-  --ducs-bg-canvas:#252728;
-  --ducs-bg-subtle:#252728;
+  --drm-page-background:#1c1c1d!important;
+  --drm-bg:#1c1c1d!important;
+  --ducs-bg-canvas:#1c1c1d;
+  --ducs-bg-subtle:#1c1c1d;
   --ducs-surface-base:#252728;
   --ducs-surface-raised:#252728;
-  --ducs-page-bg:#252728;
+  --ducs-page-bg:#1c1c1d;
   --ducs-shell-header-bg:#252728;
-  --ducs-shell-category-bg:#252728;
-  --ducs-shell-sidebar-bg:#252728;
-  --ducs-home-page-bg:#252728;
+  --ducs-shell-category-bg:#1c1c1d;
+  --ducs-shell-sidebar-bg:#1c1c1d;
+  --ducs-home-page-bg:#1c1c1d;
   --ducs-home-header-bg:#252728;
   --ducs-home-card-bg:#252728;
-  --ducs-home-hero-bg:#252728;
-  --ducs-live-page-bg:#252728;
+  --ducs-home-hero-bg:#1c1c1d;
+  --ducs-live-page-bg:#1c1c1d;
   --ducs-live-surface:#252728;
-  --ducs-upload-page-bg:#252728;
-  --profile-bg:#252728;
-  --paper:#252728;
+  --ducs-upload-page-bg:#1c1c1d;
+  --profile-bg:#1c1c1d;
+  --paper:#1c1c1d;
   --surface:#252728;
 }
 

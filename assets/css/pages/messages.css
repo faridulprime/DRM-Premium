@@ -1,5 +1,5 @@
 /* Messages inbox (2026-12-12): conversations + thread. Dark, matches Live Users. */
-.messages-page{background:#252728;color:#f2f5fa;font-family:"Space Grotesk","Hind Siliguri",sans-serif;min-height:100vh}
+.messages-page{background:#1c1c1d;color:#f2f5fa;font-family:"Space Grotesk","Hind Siliguri",sans-serif;min-height:100vh}
 .msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;max-width:1080px;margin:0 auto;padding:104px 16px 40px}
 .msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
 .msg-convs-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #2a2a2a}

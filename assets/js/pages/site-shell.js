@@ -59,7 +59,7 @@
     // Dark-only site (2026-12-08, Maria's call): the page canvas can never be
     // light. A saved/previewed light canvas is forced dark before painting.
     const canvasMatch = /^#([0-9a-f]{6})$/i.exec(clean.siteCanvas || "");
-    if (canvasMatch) { const n = parseInt(canvasMatch[1], 16), lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); if (lum > 90) clean.siteCanvas = "#252728"; }
+    if (canvasMatch) { const n = parseInt(canvasMatch[1], 16), lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); if (lum > 90) clean.siteCanvas = "#1c1c1d"; }
     return clean;
   }
   function drawSidebarFeature(prefs) {

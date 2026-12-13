@@ -36,7 +36,7 @@
 
   const groups = [
     { id: "palette", title: "Color grading", eyebrow: "01 · COLOR", description: "Fine-tune surfaces, text, navigation, cards, and supporting colors across the public website.", controls: [
-      ["siteCanvas", "Website canvas", "Main page background surface.", "color", "#252728"],
+      ["siteCanvas", "Website canvas", "Main page background surface.", "color", "#1c1c1d"],
       ["siteSurface", "Primary surface", "Large content-area surface and containers.", "color", "#17191f"],
       ["raisedSurface", "Elevated surface", "Raised cards, popovers, and secondary panels.", "color", "#20232b"],
       ["primaryText", "Primary text", "Main high-priority text color.", "color", "#f4f4f6"],

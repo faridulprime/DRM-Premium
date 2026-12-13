@@ -5,7 +5,7 @@
 :root{
   color-scheme:dark;
   /* Shared shell palette aliases are owned by DUCS. */
-  --drm-page-background:#252728;
+  --drm-page-background:#1c1c1d;
   --paper:#252728;
   --surface:#252728;
   --surface-hover:var(--ducs-surface-hover);
@@ -17,9 +17,9 @@
   --red:#f00;
 }
 [hidden]{display:none!important}
-html{min-width:320px;background:#252728;scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
+html{min-width:320px;background:#1c1c1d;scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
 body{
-  min-width:320px;min-height:100%;margin:0;padding:var(--duss-home-shell-offset-desktop, 116px) 0 0;background:#252728!important;color:var(--ink)!important;
+  min-width:320px;min-height:100%;margin:0;padding:var(--duss-home-shell-offset-desktop, 116px) 0 0;background:#1c1c1d!important;color:var(--ink)!important;
   font-family:Arial,Helvetica,sans-serif;overflow-x:hidden;
 }
 button,a,select{cursor:pointer}
@@ -104,7 +104,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 .category-bar{
   position:fixed;z-index:var(--dups-layer-category-bar, 90);top:var(--duss-header-height-desktop, 64px);left:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);height:var(--duss-category-bar-height-desktop, 52px);
   display:flex;align-items:center;margin:0;padding:0 16px;
-  border:0;background:#252728;
+  border:0;background:#1c1c1d;
 }
 .category-tabs{
   display:flex;align-items:center;gap:var(--duss-category-gap, 12px);width:100%;overflow-x:auto;
