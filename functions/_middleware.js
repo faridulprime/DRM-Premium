@@ -30,6 +30,16 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->")) {
+    const asset = async (p) => {
+      const u = new URL(context.request.url); u.pathname = p; u.search = "";
+      const r = await context.env.ASSETS.fetch(new Request(u, context.request));
+      return r.ok ? await r.text() : "";
+    };
+    const [headerHtml, headerCss] = await Promise.all([asset("/header/header.html"), asset("/header/header.css")]);
+    if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
+    if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
+  }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-25");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-15");
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-5");
