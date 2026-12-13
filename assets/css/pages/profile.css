@@ -1,8 +1,8 @@
-:root{color-scheme:dark;--profile-bg:#111216;--profile-panel:#131313;--profile-line:#303030;--profile-text:#ededed;--profile-muted:#929292;--profile-green:#83efa5}
+:root{color-scheme:dark;--profile-bg:#252728;--profile-panel:#252728;--profile-line:#303030;--profile-text:#ededed;--profile-muted:#929292;--profile-green:#83efa5}
 *{box-sizing:border-box}
-body.profile-page{margin:0;min-height:100vh;background:var(--drm-page-background)!important;color:var(--profile-text);font-family:'Space Grotesk','Hind Siliguri',sans-serif}
+body.profile-page{margin:0;min-height:100vh;background:#252728!important;color:var(--profile-text);font-family:'Space Grotesk','Hind Siliguri',sans-serif}
 /* ================= SECTION: Header (.profile-topbar) ================= */
-.profile-topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);border-bottom:1px solid var(--ducs-profile-topbar-border, #242424);background:transparent!important;box-shadow:none!important}
+.profile-topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);border-bottom:1px solid #3a3c3d;background:#252728!important;box-shadow:none!important}
 .profile-brand{display:flex;align-items:center;gap:9px;color:var(--ducs-profile-brand-text, #f1f1f1);text-decoration:none;font-size:16px;font-weight:700;letter-spacing:-.04em}
 .profile-brand svg{width:var(--duss-icon-size-profile-brand, 30px);height:var(--duss-icon-size-profile-brand, 30px);flex:none}.profile-brand b{color:var(--ducs-profile-brand-accent, #8dbbfa)}
 .profile-back{color:#a6a6a6;text-decoration:none;}.profile-back:hover{color:var(--ducs-profile-brand-text, #fff)}
@@ -12,7 +12,7 @@ body.profile-page{margin:0;min-height:100vh;background:var(--drm-page-background
 .profile-heading h1{margin:0;color:var(--ducs-profile-heading, #f3f3f3);font-size:clamp(25px,4vw,32px);line-height:1.2;letter-spacing:-.055em}
 .profile-subtitle{margin:9px 0 0;color:var(--ducs-profile-muted, #929292);line-height:1.6}
 /* ================= SECTION: Profile card ================= */
-.profile-card{padding:26px;border:1px solid var(--ducs-profile-card-border, #303030);border-radius:13px;background:linear-gradient(150deg,var(--ducs-profile-card-bg-start, #171717),var(--ducs-profile-card-bg-end, #111) 65%);box-shadow:0 24px 70px var(--ducs-profile-card-shadow, #0005)}
+.profile-card{padding:26px;border:1px solid var(--ducs-profile-card-border, #303030);border-radius:13px;background:#252728;box-shadow:0 24px 70px var(--ducs-profile-card-shadow, #0005)}
 /* ================= SECTION: Avatar ================= */
 .avatar-section{display:flex;align-items:center;gap:19px}
 .avatar-preview{width:88px;height:88px;display:grid;place-items:center;flex:none;overflow:hidden;border:1px solid var(--ducs-profile-avatar-border, #444);border-radius:50%;background:linear-gradient(145deg,var(--ducs-profile-avatar-bg-start, #282e34),var(--ducs-profile-avatar-bg-end, #17191c));color:var(--ducs-profile-avatar-text, #c8d3df);font-size:29px;font-weight:600}

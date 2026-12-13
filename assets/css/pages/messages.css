@@ -1,14 +1,14 @@
 /* Messages inbox (2026-12-12): conversations + thread. Dark, matches Live Users. */
-.messages-page{background:#0d0d0d;color:#f2f5fa;font-family:"Space Grotesk","Hind Siliguri",sans-serif;min-height:100vh}
+.messages-page{background:#252728;color:#f2f5fa;font-family:"Space Grotesk","Hind Siliguri",sans-serif;min-height:100vh}
 .msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;max-width:1080px;margin:0 auto;padding:104px 16px 40px}
-.msg-convs{background:#171717;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
+.msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
 .msg-convs-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #2a2a2a}
 .msg-convs-head h1{margin:0;font-size:17px}
 .msg-convs-head span{font-size:11px;color:#95a0b4}
 .msg-conv-list{overflow-y:auto}
 .msg-conv{width:100%;display:flex;gap:11px;align-items:center;padding:12px 16px;background:none;border:0;border-bottom:1px solid #232323;color:#f2f5fa;text-align:left;cursor:pointer}
 .msg-conv:hover{background:#1e1e1e}
-.msg-conv.active{background:#20242c}
+.msg-conv.active{background:#252728}
 .msg-avatar{width:40px;height:40px;flex:none;border-radius:50%;background:#2a2a2a;display:grid;place-items:center;font-weight:700;overflow:hidden;position:relative;font-size:15px}
 .msg-avatar img{width:100%;height:100%;object-fit:cover}
 .msg-conv-copy{flex:1;min-width:0}
@@ -16,7 +16,7 @@
 .msg-conv-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#95a0b4;margin-top:3px}
 .msg-conv-time{font-size:10px;color:#95a0b4;flex:none}
 .msg-unread-dot{width:8px;height:8px;border-radius:50%;background:#ffb020;display:inline-block;flex:none}
-.msg-thread{background:#171717;border:1px solid #2a2a2a;border-radius:12px;height:calc(100vh - 150px);display:flex;flex-direction:column;overflow:hidden}
+.msg-thread{background:#252728;border:1px solid #2a2a2a;border-radius:12px;height:calc(100vh - 150px);display:flex;flex-direction:column;overflow:hidden}
 .msg-thread-head{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #2a2a2a;min-height:66px}
 .msg-thread-title{font-size:14px;font-weight:700}
 .msg-thread-role{font-size:11px;color:#95a0b4}

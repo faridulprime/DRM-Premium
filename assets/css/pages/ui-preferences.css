@@ -1,10 +1,10 @@
 /* Public website consumers for the 170 allowlisted UI controls. A preference
    attribute exists only while that value differs from its inherited default. */
 /* 01 · COLOR GRADING */
-html[data-ui-pref-site-canvas]{background-color:var(--drm-ui-site-canvas)!important}
-html[data-ui-pref-site-canvas] body{background:var(--drm-ui-site-canvas)!important;background-image:none!important}
+html[data-ui-pref-site-canvas]{background-color:#252728!important}
+html[data-ui-pref-site-canvas] body{background:#252728!important;background-image:none!important}
 html[data-ui-pref-site-surface] body :is(main,.video-row,.resource-section,.profile-shell,.admin-main,.live-layout){background-color:var(--drm-ui-site-surface)!important}
-html[data-ui-pref-raised-surface] body :is(.video-card,.overview-card,.profile-card,.admin-report,.live-panel){background-color:var(--drm-ui-raised-surface)!important}
+html[data-ui-pref-raised-surface] body :is(.video-card,.overview-card,.profile-card,.admin-report,.live-panel){background-color:#252728!important}
 html[data-ui-pref-primary-text] body{color:var(--drm-ui-primary-text)!important}
 html[data-ui-pref-primary-text] body :is(h1,h2,h3,h4,h5,h6,.brand-word,.card-copy h4){color:var(--drm-ui-primary-text)!important}
 html[data-ui-pref-secondary-text] body :is(p,small,.muted,.metadata,.card-copy,.hero-description,.section-description,.profile-field label){color:var(--drm-ui-secondary-text)!important}
@@ -12,19 +12,19 @@ html[data-ui-pref-subtle-border] body :is(.video-card,.profile-card,.overview-ca
 html[data-ui-pref-accent-hover] body :is(button,a,.category-chip,.side-link):hover{--drm-ui-hover-current:var(--drm-ui-accent-hover)}
 html[data-ui-pref-accent-hover] body :is(button,a,.category-chip,.side-link):hover{color:var(--drm-ui-accent-hover)}
 html[data-ui-pref-accent-glow] body :is(button:focus-visible,a:focus-visible,.category-chip.active,.side-link.active){outline-color:var(--drm-ui-accent-glow)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--drm-ui-accent-glow) 28%,transparent)!important}
-html[data-ui-pref-header-surface] body>header{background:var(--drm-ui-header-surface)!important;background-image:none!important}
+html[data-ui-pref-header-surface] body>header{background:#252728!important;background-image:none!important}
 html[data-ui-pref-header-text] body>header{color:var(--drm-ui-header-text)!important}
 html[data-ui-pref-header-text] body>header :is(a,button,span,input){color:var(--drm-ui-header-text)}
-html[data-ui-pref-sidebar-surface] body :is(.yt-sidebar,.site-shell-sidebar,.profile-drawer,.site-shell-profile-drawer){background:var(--drm-ui-sidebar-surface)!important}
+html[data-ui-pref-sidebar-surface] body :is(.yt-sidebar,.site-shell-sidebar,.profile-drawer,.site-shell-profile-drawer){background:#252728!important}
 html[data-ui-pref-category-surface] body :is(.category-chip:not(.active):not([aria-current="page"]),[role="tab"]:not([aria-selected="true"])){background:var(--drm-ui-category-surface)!important}
 html[data-ui-pref-category-active-surface] body :is(.category-chip.active,.category-chip[aria-current="page"],[role="tab"][aria-selected="true"]){background:var(--drm-ui-category-active-surface)!important}
 html[data-ui-pref-category-active-text] body :is(.category-chip.active,.category-chip[aria-current="page"],[role="tab"][aria-selected="true"]){color:var(--drm-ui-category-active-text)!important}
-html[data-ui-pref-card-surface] body :is(.video-card,.card-copy,.overview-card){background:var(--drm-ui-card-surface)!important}
+html[data-ui-pref-card-surface] body :is(.video-card,.card-copy,.overview-card){background:#252728!important}
 html[data-ui-pref-card-text] body :is(.video-card,.video-card :is(h3,h4,p,small),.card-copy){color:var(--drm-ui-card-text)!important}
 html[data-ui-pref-badge-surface] body :is(.card-tag,.badge-rating,.quality-badge,.rating-badge,[class*="badge"]){background-color:var(--drm-ui-badge-surface)!important}
 html[data-ui-pref-badge-text] body :is(.card-tag,.badge-rating,.quality-badge,.rating-badge,[class*="badge"]){color:var(--drm-ui-badge-text)!important}
 html[data-ui-pref-search-surface] body :is(.global-search input[type="search"],.yt-search input[type="search"]){background-color:var(--drm-ui-search-surface)!important}
-html[data-ui-pref-footer-surface] body :is(footer,.site-footer,.page-footer){background-color:var(--drm-ui-footer-surface)!important}
+html[data-ui-pref-footer-surface] body :is(footer,.site-footer,.page-footer){background-color:#252728!important}
 /* 02 · LAYOUT & GEOMETRY */
 html[data-ui-pref-content-width] body :is(main#home,.video-row,.resource-section){width:min(100%,var(--drm-ui-content-width))!important;max-width:var(--drm-ui-content-width)!important;margin-inline:auto!important}
 html[data-ui-pref-page-gutter] body :is(main#home,.profile-shell){padding-inline:var(--drm-ui-page-gutter)!important}

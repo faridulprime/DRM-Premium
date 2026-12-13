@@ -10,7 +10,7 @@
 .site-shell-sidebar{
  position:fixed;z-index:95;top:var(--duss-header-height-desktop,64px);bottom:0;left:0;
  width:var(--duss-sidebar-width,240px);padding:8px 12px 24px;box-sizing:border-box;
- overflow-y:auto;background:var(--paper,#0f1014);border-right:1px solid rgba(255,255,255,.06);
+ overflow-y:auto;background:#252728;border-right:1px solid rgba(255,255,255,.06);
  transform:translateX(-110%);visibility:hidden;pointer-events:none;
  /* Patel motion: the transition lives on the BASE so BOTH open and close animate.
     Close = 350ms ease-in (this rule); open = 700ms expo-out (the .site-shell-menu-open rule below). */
@@ -24,7 +24,7 @@ body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
 .site-shell-sidebar .side-icon{width:22px;text-align:center}
 .site-shell-profile-drawer{
  position:fixed;z-index:181;top:var(--duss-header-height-desktop,64px);right:0;bottom:0;width:min(240px,100vw);
- padding:25px;box-sizing:border-box;overflow-y:auto;background:var(--paper,#0f1014);color:var(--ink,#f5f5f5);
+ padding:25px;box-sizing:border-box;overflow-y:auto;background:#252728;color:var(--ink,#f5f5f5);
  border-left:1px solid rgba(255,255,255,.08);transform:translateX(110%);visibility:hidden;pointer-events:none;
  /* Patel motion: transition on the BASE so the close animates too (350ms ease-in);
     the .is-open rule below uses the 700ms expo-out for opening. */
@@ -73,7 +73,7 @@ html body>.category-bar.category-bar{
  transform:none!important;transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;
 }
 
-html body .category-bar.category-bar{background:transparent!important;box-shadow:none!important;}
+html body .category-bar.category-bar{background:#252728!important;box-shadow:none!important;}
 /* All/Movies strip: DELETE the extra background for BOTH modes (2026-12-05 02:27; Maria's call: "All / Movies যেখানে লেখা আছে সেখানে একটি ব্যাকগ্রাউন্ড দেখা যাচ্ছে এক্সট্রা। দুই মোড-এর জন্যই এটা ডিলিট করে দাও।"). The strip still showed a pale gradient band with a shadow even after the transparent rule and the #E8E8E8 force — so delete it outright, both modes, max specificity: the nav (doubled class), the tabs container (class + its #categoryTabs ID, which beats any class rule), background + background-color + background-image all transparent/none, box-shadow none. The 1px border-bottom divider is kept (she asked about the background only). */
 html body .category-bar.category-bar,html body .category-bar .category-tabs,html body #categoryTabs{
   background:transparent!important;
@@ -154,9 +154,9 @@ html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profil
    the common header stays geometrically fixed while drawers expand. */
 html[data-theme="dark"] body{
   background:var(--drm-page-background)!important;color:#F3F0ED!important;
-  --paper:var(--drm-page-background);--surface:#18191d;--surface-hover:#202126;--ink:#F3F0ED;
+  --paper:#252728;--surface:#252728;--surface-hover:#202126;--ink:#F3F0ED;
   --muted:#A6A4A6;--line:rgba(235,238,245,.10);--accent:#BCCDE3;
-  --ducs-page-bg:var(--drm-page-background);--ducs-page-surface:#18191d;--ducs-page-text:#F3F0ED;
+  --ducs-page-bg:#252728;--ducs-page-surface:#252728;--ducs-page-text:#F3F0ED;
   --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
 }
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
@@ -206,8 +206,7 @@ html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-
 }
 
 /* The page drawers share the homepage's transparent, silver-glow navigation. */
-html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){
-  background:var(--drm-page-background)!important;border:0!important;box-shadow:none!important;
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#252728!important;border:0!important;box-shadow:none!important;
 }
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{
   border:0!important;border-radius:0!important;background:transparent!important;
@@ -220,8 +219,7 @@ html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hov
 }
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) :is(.side-icon,.sidebar-heading){color:#E2E5EB!important}
 html[data-theme="dark"] body .site-shell-profile-drawer{
-  display:flex!important;flex-direction:column!important;
-  background:var(--drm-page-background)!important;color:#F3F0ED!important;
+  display:flex!important;flex-direction:column!important;background:#252728!important;color:#F3F0ED!important;
   border-left:1px solid rgba(235,238,245,.08)!important;box-shadow:none!important;
 }
 html[data-theme="dark"] body .site-shell-profile-drawer :is(.site-shell-profile-drawer__head,.site-shell-profile-drawer__label){
@@ -241,7 +239,7 @@ html[data-theme="dark"] body .site-shell-profile-drawer__avatar img{
   width:100%!important;height:100%!important;border-radius:inherit!important;object-fit:cover!important;
 }
 html[data-theme="dark"] body .site-shell-profile-drawer__profile{
-  border:0!important;background:transparent!important;color:#F3F0ED!important;
+  border:0!important;background:#252728!important;color:#F3F0ED!important;
   text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
 }
 
@@ -266,16 +264,14 @@ html[data-theme="dark"] body .site-shell-profile-drawer__logout:hover{
   background:transparent!important;color:#FFC0C5!important;
   text-shadow:0 0 7px rgba(238,242,255,.50),0 0 16px rgba(211,223,255,.26)!important;
 }
-html[data-theme="dark"] body.profile-page .profile-card{
-  background:#17181d!important;border-color:rgba(235,238,245,.10)!important;
+html[data-theme="dark"] body.profile-page .profile-card{background:#252728!important;border-color:rgba(235,238,245,.10)!important;
   box-shadow:8px 8px 22px rgba(0,0,0,.25),-2px -2px 12px rgba(255,255,255,.018)!important;
 }
 
 html[data-theme="dark"] body.profile-page :is(.profile-field input,.profile-field textarea,.profile-field select){
   background:#0f1014!important;color:#F3F0ED!important;border-color:rgba(220,226,242,.14)!important;
 }
-html[data-theme="dark"] body.live-users-page .live-panel{
-  background:#141519!important;border-color:rgba(235,238,245,.10)!important;
+html[data-theme="dark"] body.live-users-page .live-panel{background:#252728!important;border-color:rgba(235,238,245,.10)!important;
   box-shadow:8px 8px 20px rgba(0,0,0,.24),-2px -2px 12px rgba(255,255,255,.018)!important;
 }
 
@@ -665,7 +661,7 @@ to{left:calc(100% - 5px)}
    backdrop, red pill buttons) but a dark card to match the site theme. */
 .sec-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
 .sec-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
-.sec-dialog-card{position:relative;background:#181818;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:"Montserrat","Hind Siliguri",sans-serif}
+.sec-dialog-card{position:relative;background:#252728;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:"Montserrat","Hind Siliguri",sans-serif}
 .sec-dialog-card h2{font-size:22px;margin:0 0 4px;color:#fff}
 .sec-dialog-card .sec-sub{font-size:13px;color:#9aa7b8;margin:0 0 16px}
 .sec-close{position:absolute;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#aaa;font-size:22px;line-height:1;cursor:pointer}
@@ -674,10 +670,10 @@ to{left:calc(100% - 5px)}
 .sec-field .sec-optional{font-weight:400;color:#888}
 .sec-dialog-card input[type=text],.sec-dialog-card input[type=number],.sec-dialog-card select{width:100%;box-sizing:border-box;padding:10px 15px;font-size:14px;border:1px solid #444;border-radius:8px;background:#0f0f0f;color:#eee;outline:none}
 .sec-dialog-card input:focus,.sec-dialog-card select:focus{border-color:#e50914}
-.sec-title-preview{margin:12px 0 4px;padding:12px 16px;border:1px dashed #444;border-radius:12px;background:#0f0f0f}
+.sec-title-preview{margin:12px 0 4px;padding:12px 16px;border:1px dashed #444;border-radius:12px;background:#252728}
 .sec-title-preview .sec-preview-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:6px}
 .sec-sort-hint{font-size:12px;color:#888;margin:4px 0 0}
-.sec-cat-list{display:grid;gap:6px;margin:10px 0 4px;padding:10px 12px;border:1px solid #333;border-radius:12px;background:#0f0f0f;max-height:180px;overflow:auto}
+.sec-cat-list{display:grid;gap:6px;margin:10px 0 4px;padding:10px 12px;border:1px solid #333;border-radius:12px;background:#252728;max-height:180px;overflow:auto}
 .sec-cat-list label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:14px;color:#ddd;cursor:pointer}
 .sec-cat-list label:hover{background:#1e1e1e}
 .sec-cat-list label.sec-cat-all{font-weight:700;color:#fff;border-bottom:1px solid #2a2a2a}
@@ -998,8 +994,8 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{
 /* --- 1. Token variables (defaults = current live colours) --- */
 
 html[data-theme="dark"]{
-  --drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#0D0D0D;--drm-ink:#F3F0ED;
-  --drm-badge-bg:rgba(10,10,14,.78);--drm-border:rgba(235,238,245,.10);--drm-success:#16a34a;
+  --drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#252728;--drm-ink:#F3F0ED;
+  --drm-badge-bg:#252728;--drm-border:rgba(235,238,245,.10);--drm-success:#16a34a;
   --drm-danger:#ef8383;--drm-warning:#dfbd8d;--drm-info:#3b82f6;
   --drm-heart-start:#FF4D8D;--drm-heart-end:#E01135;
   --drm-star-gold:#FFD700;--drm-star-silver:#C0C0C0;--drm-star-bronze:#CD7F32;
@@ -1071,11 +1067,11 @@ html body .topbar .drm-audio-player .dap-timeline .dap-progress:focus-visible{
 }
 /* --- 5. Page background + text (bg / ink tokens) --- */
 
-html[data-theme="dark"] body{background:var(--drm-page-background)!important;color:var(--drm-ink)!important}
+html[data-theme="dark"] body{background:#252728!important;color:var(--drm-ink)!important}
 
-html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:transparent!important;box-shadow:none!important}
+html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:#252728!important;box-shadow:none!important}
 
-html[data-theme="dark"] body .yt-sidebar{background:var(--drm-bg)!important;background-image:none!important}
+html[data-theme="dark"] body .yt-sidebar{background:#252728!important;background-image:none!important}
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!important}
 
 /* --- 6. Wire the tokens into the site's own variable system --- */
@@ -1085,7 +1081,7 @@ html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!importa
    mode); it only defines --ducs-action-primary/--ducs-focus-ring where they had no value. */
 
 html[data-theme="dark"] body{
-  --paper:var(--drm-page-background)!important;
+  --paper:#252728!important;
   --ink:var(--drm-ink)!important;
   --line:var(--drm-border)!important;
   --ducs-border-subtle:var(--drm-border)!important;
@@ -1382,8 +1378,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset{
 .color-hacker-dialog .sw-preset:focus-visible,.color-hacker-dialog .sw-preset-del:focus-visible{outline:2px solid #20242b;outline-offset:2px}
 .color-hacker-dialog .sw-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--dot,#888)}
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del{
-  display:grid;width:26px;height:26px;place-items:center;padding:0;border:0;border-radius:50%;
-  background:transparent!important;background-color:transparent!important;color:inherit;
+  display:grid;width:26px;height:26px;place-items:center;padding:0;border:0;border-radius:50%;background:#252728!important;background-color:#252728!important;color:inherit;
   font:500 16px/1 "Manrope","Hind Siliguri",sans-serif;cursor:pointer;opacity:.62;appearance:none;-webkit-appearance:none
 }
 html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{opacity:1}
@@ -1406,15 +1401,15 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-button.sw-primary{font-wei
 }
 .color-hacker-dialog .sw-button:disabled,.color-hacker-dialog .sw-text-button:disabled{opacity:.48;cursor:default;transform:none}
 .color-hacker-dialog .sw-button:focus-visible{outline:2px solid #20242b;outline-offset:2px}
-.color-hacker-dialog .sw-toast{position:absolute;top:58px;right:18px;z-index:5;max-width:calc(100% - 36px);padding:9px 12px;border-radius:7px;background:#202226;color:#fff;font-size:13px;font-weight:600;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(-5px);transition:opacity .18s,transform .18s}
+.color-hacker-dialog .sw-toast{position:absolute;top:58px;right:18px;z-index:5;max-width:calc(100% - 36px);padding:9px 12px;border-radius:7px;background:#252728;color:#fff;font-size:13px;font-weight:600;line-height:1.4;opacity:0;pointer-events:none;transform:translateY(-5px);transition:opacity .18s,transform .18s}
 .color-hacker-dialog .sw-toast.show{opacity:1;transform:translateY(0)}
 .color-hacker-dialog .sw-toast.is-error{background:#a51d24}
 /* Contrast calculation/readout was deleted on 2026-12-05; do not reintroduce it. */
 /* Dark mode — mirror of the same sidebar layout (solid dark surfaces, inverted nav). */
 html[data-theme="dark"] body .color-hacker-dialog{border-color:rgba(255,255,255,.14);background:#17181C;color:#f3f0ed;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-html[data-theme="dark"] body .color-hacker-dialog .sw-titlebar{border-bottom-color:rgba(255,255,255,.10);background:#1E1F24}
+html[data-theme="dark"] body .color-hacker-dialog .sw-titlebar{border-bottom-color:rgba(255,255,255,.10);background:#252728}
 html[data-theme="dark"] body .color-hacker-dialog .sw-preview-label{color:#c0c2c7}
-html[data-theme="dark"] body .color-hacker-dialog .sw-nav{background:#1E1F24;border-right-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] body .color-hacker-dialog .sw-nav{background:#252728;border-right-color:rgba(255,255,255,.10)}
 html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn{color:#B9B9B2}
 html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn small{color:#7E7E78}
 html[data-theme="dark"] body .color-hacker-dialog .sw-nav-btn.act{background:#F3F0ED!important;background-color:#F3F0ED!important;color:#17191C}
@@ -1437,7 +1432,7 @@ html[data-theme="dark"] body .color-hacker-dialog .sw-preset-del:hover{backgroun
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input{border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.22);color:#f3f0ed}
 html[data-theme="dark"] body .color-hacker-dialog .sw-save-preset input::placeholder{color:#c0c2c7}
 
-html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14);background:#1E1F24}
+html[data-theme="dark"] body .color-hacker-dialog .sw-footer{border-top-color:rgba(255,255,255,.14);background:#252728}
 html[data-theme="dark"] body .color-hacker-dialog .sw-footer-note{color:#c0c2c7}
 html[data-theme="dark"] body .color-hacker-dialog .sw-button{
   background:rgba(255,255,255,.08)!important;background-color:rgba(255,255,255,.08)!important;color:#F3F0ED
@@ -1541,7 +1536,7 @@ html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#hea
 html body .topbar #dapTransportTray{
   position:absolute!important;left:8px;top:0;z-index:260;display:flex!important;align-items:center;justify-content:center;gap:4px;
   width:max-content;max-width:calc(100vw - 16px);max-height:0;margin:0;padding:0 6px;overflow:hidden;box-sizing:border-box;
-  border:0 solid rgba(255,255,255,.14);border-radius:999px;background:rgba(20,20,24,.94);color:#F3F0ED;
+  border:0 solid rgba(255,255,255,.14);border-radius:999px;background:#252728;color:#F3F0ED;
   box-shadow:0 9px 22px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.96);
@@ -1685,7 +1680,7 @@ html[data-ui-sticky="true"] body .category-bar{position:sticky!important;top:0!i
 html[data-ui-sticky="false"] body .category-bar{position:relative!important;top:auto!important}
 html[data-ui-header="fixed"] body>header.topbar{position:sticky!important;top:0!important;z-index:70!important}
 html[data-ui-header="floating"] body>header.topbar{margin:10px 16px!important;width:calc(100% - 32px)!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.16)!important}
-html[data-ui-header="minimal"] body>header.topbar{box-shadow:none!important;border-color:transparent!important;background:transparent!important}
+html[data-ui-header="minimal"] body>header.topbar{box-shadow:none!important;border-color:transparent!important;background:#252728!important}
 html[data-ui-sidebar-transparent="true"] body :is(.yt-sidebar,.site-shell-sidebar){background:color-mix(in srgb,var(--paper,#101116) 70%,transparent)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 html body .site-ui-sidebar-feature .ui-recent-link{width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
 html body .site-ui-sidebar-feature .ui-recent-link span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1726,7 +1721,7 @@ html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-p
 html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
 /* The core canvas remains solid where a floating sidebar overlaps page content. */
 
-html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#0D0D0D!important;background-color:#0D0D0D!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#252728!important;background-color:#252728!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* Modern update (2026-12-09): old Settings dialog polish */
 .color-hacker-dialog .sw-content{overflow-y:auto;scrollbar-width:thin}
