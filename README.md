@@ -22,11 +22,13 @@ One folder per feature, each with its own html/css/js.
 | `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
 | `ui-customization/` | UI Customizer — html/css/js + studio.js + color-hacker.js | `/ui-customization` |
 | `audio-player/` | Mini audio player — audio-player.js | — |
+| `audio/` | গান — MP3 ফাইল (binary, GitHub দিয়ে যোগ হয়; playlist auto-discover হয়) | `/audio/<file>.mp3` |
+| `src/` | Server helper — audio-catalog.js (API import করে) | — |
 | `content-card/` | সব কনটেন্ট কার্ড — movie-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
 | `content-detail/` | সব কনটেন্ট ডিটেইল উইন্ডো — movie-detail.html/css/js (ভবিষ্যতে anime-detail.*, series-detail.* ইত্যাদিও এখানেই) | — |
 | `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
 | `search/` | সার্চ — search.html/css/js | — |
-| `shared/` | সবার জন্যshared — site-shell, theme, colors, motion, scrollbar, taxonomy | — |
+| `shared/` | সবার জন্য shared — site-shell, theme, colors, motion, scrollbar, taxonomy | — |
 | `assets/icons/` | Logo + verified badge SVG | — |
 | `assets/fonts/` | Font files (binary) | — |
 | `assets/emoji/` | 3,645 emoji PNG (binary) | — |
@@ -35,10 +37,12 @@ One folder per feature, each with its own html/css/js.
 | `docs/` | Design notes | — |
 | `_redirects` | URL → ফাইল rewrite (URL বদলায় না) | — |
 | `_headers` | Cache rules | — |
+| `favicon.svg` / `bimi.svg` | Favicon + email brand logo | `/favicon.svg` |
+| `.gitignore` | Git ignore rules | — |
 
 ## নিয়ম / Rules
 
-1. URL কখনো বদলাবে না — নতুন পেজ মানেই নতুন ফোল্ডার + `_redirects`-এ এক লাইন।
+1. URL কখনো বদলাবে না — নতুন পেজ মানেই নতুন ফোল্ডার + `functions/_middleware.js`-এর `pages` map-এ এক লাইন (clean URL, `.html` ছাড়া) + `known` set-এ নামটা।
 2. `functions/`, `_headers`, `_redirects` রুটেই থাকবে (Cloudflare-এর নিয়ম)।
 3. Migration ফাইলের নাম/ভেতরের লেখা বদলানো যাবে না।
 4. Component আলাদা করার সময় আগে তার ফোল্ডারের README পড়ো — কোড এখন কোথায় আছে লেখা আছে।

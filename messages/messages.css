@@ -49,3 +49,28 @@
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#232323;color:#f2f5fa;font-size:12px}
 .msg-react-chip.mine{border-color:transparent}
+
+/* Mobile audit (2026-12-14): <=760 / <=420 only, desktop unchanged.
+   Composer textarea 16px (no iOS focus zoom), send >=44px, bubbles use
+   the width, no horizontal overflow from long words/links. */
+@media(max-width:760px){
+ .msg-layout{padding:86px 10px 24px;gap:12px}
+ .msg-convs,.msg-thread{border-radius:10px;min-width:0}
+ .msg-conv-list{max-height:240px}
+ .msg-thread-body{min-height:260px;max-height:52dvh;padding:14px}
+ .msg-row{max-width:88%}
+ .msg-bubble{overflow-wrap:anywhere}
+ .msg-composer{padding:10px;gap:8px}
+ .msg-composer textarea{min-width:0;min-height:44px;font-size:16px}
+ .msg-send-btn{min-height:44px;min-width:64px;flex:none}
+ .msg-react-chip{min-height:32px;padding:5px 10px}
+ .msg-conv-name{min-width:0}
+}
+@media(max-width:420px){
+ .msg-layout{padding-inline:8px}
+ .msg-convs-head{padding:14px 14px 10px}
+ .msg-thread-head{padding:11px 14px;min-height:60px}
+ .msg-conv{padding:11px 12px}
+ .msg-row{max-width:92%}
+ .msg-send-btn{padding:0 14px;min-width:58px}
+}

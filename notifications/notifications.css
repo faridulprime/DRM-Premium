@@ -48,3 +48,19 @@ html body.home-page #notifDetail .notif-detail-main h3{margin:0 0 6px;font-size:
 html body.home-page #notifDetail .notif-detail-meta{font-size:14px;color:#b0b3b8;line-height:1.7}
 html body.home-page #notifDetail #notifDetailClose{align-self:flex-start;border:0!important;background:transparent!important;font-size:18px;cursor:pointer;color:#e5e8eb!important;border-radius:50%!important;width:36px;height:36px;transition:none!important}
 html body.home-page #notifDetail #notifDetailClose:hover{background:#3b3d3e!important}
+
+/* Mobile audit (2026-12-14): panel spans the small viewport under the
+   58px mobile header; all controls >=40px tap height. Desktop unchanged. */
+@media(max-width:760px){
+ html body.home-page #notificationPanel{top:58px;right:8px;left:8px;width:auto;max-width:none}
+ html body.home-page #notificationPanel #notificationOptions{width:40px;height:40px;min-width:40px;min-height:40px}
+ html body.home-page #notificationPanel #notificationOptionsMenu{width:min(300px,calc(100vw - 32px))}
+ html body.home-page #notificationPanel #notificationOptionsMenu button{height:44px;min-height:44px}
+ html body.home-page #notificationPanel .notif-pill{min-height:40px;padding:9px 16px}
+ html body.home-page #notificationList{max-height:calc(100dvh - 190px)}
+ html body .notif-actions .notif-btn{height:44px;min-height:44px}
+ html body.home-page #notifDetail{padding:10px}
+ html body.home-page #notifDetail .notif-detail-card{padding:16px;max-height:calc(100dvh - 20px);overflow-y:auto}
+ html body.home-page #notifDetail .notif-detail-poster{width:80px;height:115px}
+ html body.home-page #notifDetail #notifDetailClose{width:40px;height:40px;min-width:40px;min-height:40px;flex:none}
+}

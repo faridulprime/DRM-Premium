@@ -556,3 +556,40 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .
 html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder:hover,html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder:focus-visible{background:#3b3d3e!important;background-image:none!important;color:#e5e8eb!important}
 html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder.active{background:#3b3d3e!important;background-image:none!important;color:#ffffff!important;border-color:#4f5051!important}
 html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{color:#e5e8eb!important;background:transparent!important;background-image:none!important}
+
+/* Mobile audit (2026-12-14): <=760 / <=420 only, desktop unchanged.
+   - Cards stay 2-up on phones (theme.css dropped to 1 giant column <=520).
+   - Hover-only Messenger controls (row "...", bubble react/reply, chat-head
+     x) are visible on touch screens and >=40px where space allows.
+   - Header account icons: tighter gap + smaller logo so the brand is not
+     clipped beside the 5 owner icons; brush hidden <=420 (still in menus).
+   - Folder dock panel clears the wrapped tab bar. */
+@media(max-width:760px){
+ html body.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.home-page .topbar .account-controls{gap:6px!important}
+ html body.home-page .topbar .brand .drm-logo{height:28px;width:auto;max-width:38vw;object-fit:contain;object-position:left center}
+ html body.home-page .msg-icon-btn{width:40px;height:40px}
+ html body.home-page .msg-panel-row .msg-panel-rowmenu{width:40px;height:40px;opacity:1;visibility:visible}
+ html body.home-page .msg-dock .msg-dock-ctl,html body.home-page .msg-dock .msg-dock-tool,html body.home-page .msg-dock .msg-dock-send{width:40px!important;height:40px!important;min-height:40px!important}
+ html body.home-page .msg-dock-hoverctl{opacity:1;gap:2px}
+ html body.home-page .msg-dock .msg-dock-hctl{width:40px!important;height:40px!important;min-height:40px!important}
+ html body.home-page .msg-dock-bubblewrap{max-width:calc(100% - 132px)}
+ body .msg-chat-head-x{opacity:1!important;width:32px;height:32px}
+ .msg-row-menu button,.msg-confirm-actions button{height:44px;min-height:44px}
+ .register-close{width:40px;height:40px}
+ .register-form .su-password-toggle{width:40px!important;height:40px!important;right:4px!important}
+ .profile-bar-close{width:40px;height:40px}
+ .profile-bar-action{min-height:40px}
+ html[data-theme="dark"] body.home-page .topbar .global-search.global-search.global-search>.global-search-clear{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+ body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{bottom:124px!important;max-height:min(58dvh,560px)!important}
+ .player-dialog .close{width:40px;height:40px}
+}
+@media(max-width:420px){
+ html body.home-page .topbar .account-controls{gap:4px!important}
+ html body.home-page .topbar #uiCustomizationBtn{display:none!important}
+ html body.home-page .topbar .brand .drm-logo{max-width:32vw}
+ .dufn-tab{padding:9px 12px!important;font-size:12.5px!important}
+ body.movies-open .dufn-panel:not([hidden]),body.movies-open .dufn-tab-wrap{bottom:168px!important;max-height:min(52dvh,480px)!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important}
+ .msg-panel{right:8px;left:8px;width:auto}
+ .msg-dock{width:100vw;max-width:100vw}
+}

@@ -254,3 +254,44 @@ body.up-profile-open .stage{padding-right:340px}
 @media (max-width:720px){.stage{padding:22px 16px 26px}}
 @media (max-width:560px){.two{grid-template-columns:1fr}.posterbadge{right:10px}}
 body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){color:#e5e8eb!important}body :is(a,button):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}@media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}@media(max-width:760px){header.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.up-menu,.up-profile{top:58px}body{padding-top:58px}}header.topbar .yt-search,header.topbar .drm-audio-player,header.topbar .dap-transport-tray,header.topbar #headerLoginForm,header.topbar #headerRoleBadge,header.topbar #uiCustomizationBtn,header.topbar #uploadButton,header.topbar #messengerButton,header.topbar #notificationButton{display:none!important}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}header.topbar #profileMenuToggle{display:grid!important;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Mobile audit (2026-12-14): <=760 / <=420 only, desktop unchanged.
+   Drawers overlay instead of pushing the stage sideways (280/340px stage
+   padding caused horizontal overflow on phones); small chips/buttons get
+   >=40px tap height; inputs 16px (no iOS focus zoom); toast/modal fit. */
+@media(max-width:760px){
+ html,body{overflow-x:clip}
+ body.up-menu-open .stage{padding-left:16px}
+ body.up-profile-open .stage{padding-right:16px}
+ .up-menu{width:min(248px,86vw)}
+ .up-profile{width:min(308px,92vw)}
+ .up-close{width:40px;height:40px}
+ .up-social a{width:40px;height:40px}
+ .back{display:inline-flex;align-items:center;min-height:40px;margin-bottom:8px}
+ .chip,.fmtbtn,.langchip,.orignote button,.mini-btn,.uncut-toggle{min-height:40px}
+ .hint button{padding:8px 2px}
+ .inp,.langbtn{font-size:16px;min-width:0}
+ .linkrow{grid-template-columns:64px minmax(0,1fr)}
+ .linkrow .inp{min-width:0}
+ .panel,.final{padding:18px}
+ .sug{max-height:min(350px,60dvh)}
+ .toast{max-width:calc(100vw - 24px);text-align:center}
+ .modal{padding:10px}
+ .mbox{padding:20px;max-height:calc(100dvh - 20px);overflow-y:auto}
+ .ptitle{font-size:24px;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+ .stage{padding:18px 12px 24px}
+ body.up-menu-open .stage{padding-left:12px}
+ body.up-profile-open .stage{padding-right:12px}
+ .panel,.final{padding:16px;border-radius:16px}
+ .rail{padding:16px 12px}
+ .rail nav button{font-size:13.5px;padding:10px 8px;gap:8px}
+ .titlerow{gap:8px}
+ .badgebtn{width:42px;height:42px}
+ #titleInput{font-size:16px;padding:12px 13px}
+ .btnrow .btn-pub,.btnrow .btn-ghost{flex:1 1 auto}
+ .altrail .rail-list{gap:8px}
+ .linkrow{grid-template-columns:56px minmax(0,1fr);gap:8px}
+ .cropPrev{width:160px;height:160px}
+}

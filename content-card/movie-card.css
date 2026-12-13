@@ -48,3 +48,9 @@ html body .video-card{width:100%;min-width:0}
 html body .video-card .card-media{aspect-ratio:2/3!important;max-height:none!important;overflow:hidden}
 html body .video-card .card-media .thumb{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;display:block}
 html body .video-card .card-copy h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;overflow-wrap:anywhere}
+
+/* Mobile audit (2026-12-14): card cast row + pending approve tap >=40px. */
+@media(max-width:760px){
+ .video-card .card-cast{min-height:40px!important;padding:5px 0!important}
+ .pending-approve{min-height:40px;padding:10px 16px}
+}

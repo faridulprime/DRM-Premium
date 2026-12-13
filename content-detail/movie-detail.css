@@ -77,3 +77,26 @@ html[data-theme="dark"] body .movie-detail-dialog .detail-related-card{backgroun
 }
 
 .movie-detail-dialog :is(.dshare,.dl-btn,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+
+/* Mobile audit (2026-12-14): <=760 / <=420 only, desktop unchanged.
+   Dialog fits small viewports with dvh, close/share tap targets >=40px,
+   long titles/story wrap instead of clipping. */
+@media(max-width:760px){
+ .movie-detail-dialog{width:calc(100vw - 16px);max-height:94dvh;border-radius:14px}
+ html[data-theme="dark"] body .movie-detail-dialog .close{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:10px 10px -50px auto!important}
+ html[data-theme="dark"] body .movie-detail-dialog .dshare{min-height:40px!important;padding:10px 18px!important}
+ .detail-col-right h2,.detail-story{overflow-wrap:anywhere}
+ .dl-backup a{display:inline-block;padding:6px 2px}
+ .dl-buttons{grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}
+ .dcast-photo{width:56px;height:56px}
+}
+@media(max-width:420px){
+ .detail-hero{height:180px}
+ .detail-grid{padding:0 14px 20px;margin-top:-72px;gap:14px}
+ .detail-poster{width:128px}
+ .detail-col-right h2{font-size:20px}
+ .detail-related{padding:0 14px 20px}
+ .detail-related-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+ .dcast-row{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px 8px}
+ .dpill{padding:6px 9px}
+}
