@@ -347,7 +347,7 @@ function initSectionEditor(){
  }
 }
 
-/* Movie cards: rendering moved to movie-card/movie-card.js (window.DRMMovieCard). */
+/* Movie cards: rendering moved to content-card/movie-card.js (window.DRMMovieCard). */
 function categoryTabIcon(name){
  const value=String(name||"").trim().toLowerCase();
  let path;

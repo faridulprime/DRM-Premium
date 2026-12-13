@@ -9,7 +9,7 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-1
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","ui-customization","audio-player","movie-card","movie-detail","cast","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","ui-customization","audio-player","content-card","movie-card","movie-detail","cast","search","shared","assets","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
@@ -36,7 +36,7 @@ export async function onRequest(context) {
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/movie-card/movie-card"), asset("/movie-detail/movie-detail"), asset("/cast/cast")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/movie-card"), asset("/movie-detail/movie-detail"), asset("/cast/cast")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
