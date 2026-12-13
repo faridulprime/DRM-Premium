@@ -2,7 +2,7 @@
    loaded immediately after homepage.css (see homepage/homepage.html), so these
    rules keep their relative order. Site-wide preference overrides remain in
    shared/theme.css, shared/site-shell.css, shared/ui-preferences.css. */
-/* Demo movie cards + reference-style detail dialog (/assets/demo/demo-movies.json examples). */
+/* Reference-style detail dialog for real content cards. */
 .movie-detail-dialog{background:#252728;color:var(--ink,#F3F0ED);border:1px solid var(--ducs-home-modal-border,#aaa);max-height:90vh;}
 .movie-detail-dialog::backdrop{background:var(--ducs-home-modal-backdrop,#000b)}
 .movie-detail-dialog .close{float:right;color:#fff;border-radius:50%;font-size:17px;cursor:pointer}

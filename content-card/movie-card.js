@@ -27,7 +27,7 @@ function videoCardHTML(v){
  if(info==="full"&&v.language)subs.push(esc(v.language));
  if(info==="full"&&v.subtitles)subs.push(esc(v.subtitles));
  if(subs.length)tags.push(`<span class="card-tag tag-lang">${subs.join(" · ")}</span>`);
- if(info==="full"&&v.type)tags.push(`<span class="card-tag tag-type">${esc(v.type)}</span>`);
+ if(info==="full"&&(v.type||v.category))tags.push(`<span class="card-tag tag-type">${esc(v.type||v.category)}</span>`);
  const year=prefs.showReleaseYear!==false&&info!=="title-only"&&v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":"";
  const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
  const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||(()=>{const m=(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();

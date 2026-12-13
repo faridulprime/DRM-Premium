@@ -30,7 +30,6 @@ One folder per feature, each with its own html/css/js.
 | `assets/icons/` | Logo + verified badge SVG | — |
 | `assets/fonts/` | Font files (binary) | — |
 | `assets/emoji/` | 3,645 emoji PNG (binary) | — |
-| `assets/demo/` | Demo movies JSON + demo posters | — |
 | `functions/` | Cloudflare API + middleware — **রুটেই থাকতে হবে** | `/api/*` |
 | `migrations/` | D1 database migrations (নাম বদলানো যাবে না) | — |
 | `docs/` | Design notes | — |

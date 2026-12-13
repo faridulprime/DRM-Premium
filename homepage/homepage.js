@@ -5,17 +5,8 @@ const $=s=>document.querySelector(s);
    the dialog still works). Do NOT duplicate the keyframes here. */
 function drmDialogOpen(d){if(window.DRMAnim){window.DRMAnim.dialogOpen(d);return;}if(d&&!d.open)d.showModal();}
 function drmDialogClose(d,done){if(window.DRMAnim){window.DRMAnim.dialogClose(d,done);return;}if(d&&d.open)d.close();if(done)done();}
-const demoVideos=[];
-let demoMovieList=[];
-/* ================= SECTION: Demo movies ================= */
-async function loadDemoMovies(){
- try{
-  const r=await fetch("/assets/demo/demo-movies.json",{cache:"no-store"});
-  if(!r.ok)return;
-  const d=await r.json();
-  demoMovieList=Array.isArray(d.movies)?d.movies.filter(m=>m&&m.id&&m.title):[];
- }catch{/* demo movies are optional example data */}
-}
+/* Real content only: cards come from GET /api/videos (approved, published).
+   There is no example/placeholder card data anywhere on the site. */
 /* ================= SECTION: State ================= */
 let videos=[],categories=[],settings={},tabs=[];
 let categoryOptionsKey="";
@@ -77,6 +68,7 @@ function sortSectionItems(pool,sec){
 let playerClosing=false;
 /* ================= SECTION: Video player ================= */
 function play(v,autoPlay=true){
+ if(!v.youtube_id){window.DRMMovieDetail?.open(v);return;}
  const dialog=$("#playerDialog");
  if(playerClosing)return;
  $("#playerTitle").textContent=v.title;
@@ -313,7 +305,7 @@ function initSectionEditor(){
  if(toggle)toggle.addEventListener("click",()=>{
   if(!isHomePage())return;
   sectionEditMode=!sectionEditMode;
-  syncSectionEditMode();
+  syncSectionEditMode();render();
  });
  const veClose=$("#veClose");
  if(veClose)veClose.addEventListener("click",exitSectionEditMode);
@@ -380,7 +372,7 @@ function renderMoviesPanel(){
  const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join("");
+ $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join(""):'<p class="empty">এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।</p>';
  $("#moviesCount").textContent=all.length?all.length+"টি":"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
@@ -519,7 +511,7 @@ function render(append=false){
  // sections if the fetch failed; zero sections shows the empty state.
  if(true){
   $("#videoRows").replaceChildren();
-  const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(`${v.title} ${v.category} ${v.description||""}`.toLowerCase().includes(q)));
+  const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
   const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
   const rows=$("#videoRows");
   let renderedSections=0;
@@ -528,6 +520,7 @@ function render(append=false){
    const cats=Array.isArray(sec.categories)?sec.categories:[];
    const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.includes(v.category));
    const items=sortSectionItems(pool,sec).slice(0,Math.max(1,Math.min(60,Number(sec.card_limit)||30)));
+   if(!items.length&&!sectionEditMode)continue;
    const el=document.createElement("section");
    el.className="video-row home-row";
    el.dataset.sectionId=sec.id;
@@ -536,7 +529,8 @@ function render(append=false){
    rows.append(el);
    renderedSections++;
   }
-  $("#emptyState").hidden=renderedSections>0&&homePool.length>0;
+  const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0;
+  if(!homePool.length)emptyEl.textContent=videos.length?"কোনো ভিডিও পাওয়া যায়নি।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।";
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   window.DRMMovieCard.fitAll();
   applySectionEditUI();
@@ -921,7 +915,7 @@ function syncHomeFilterUrl(){
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
  history.replaceState(null,"",next);
 }
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")window.DRMMovieDetail.close();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});
  $("#playerDialog").addEventListener("click",e=>{if(e.target===$("#playerDialog"))closePlayer();});
@@ -930,14 +924,11 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
  let apiReady=false;
  try{const [vr,cr,sr,tr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings"),fetch("/api/tabs")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();if(tr.ok){tabs=await tr.json();window.DRMTabs=tabs;}}
  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
- if(!apiReady)videos=demoVideos;if(!categories.length)categories=[...new Set(videos.map(v=>v.category))].map(name=>({name}));
- await loadDemoMovies();
- if(demoMovieList.length){
-  const seen=new Set(videos.map(x=>x.id));
-  videos=[...demoMovieList.filter(m=>!seen.has(m.id)),...videos];
-  if(!categories.some(c=>c.name==="Movies"))categories.push({name:"Movies"});
- }
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)window.DRMMovieDetail.open(target);else play(target,false);}}
+ if(!apiReady)videos=[];
+ if(!Array.isArray(videos))videos=[];
+ videos=videos.filter(v=>v&&v.id&&v.title);
+ if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
+ applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMMovieDetail.open(target);}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
