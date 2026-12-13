@@ -181,7 +181,7 @@ select.inp{appearance:none}
    opens the profile menu. They are NOT permanently visible. ---- */
 /* 64px topbar, exactly like the homepage header: drawers start below it, never over it */
 .up-topbar{position:fixed;top:0;left:0;right:0;height:64px;z-index:35;display:flex;align-items:center;gap:14px;padding:0 16px;background:#0c0d10;border-bottom:1px solid var(--bd)}
-.up-topbar .brand{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.up-topbar .brand{font-size:17px;font-weight:800;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.up-topbar a.brand:hover{background:transparent!important}
 .up-topbar .brand b{color:#ff1717}
 .up-topbar .spacer{flex:1}
 .up-menu,.up-profile{position:fixed;top:64px;bottom:0;z-index:40;overflow-y:auto;background:#0c0d10;padding:22px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
@@ -261,7 +261,7 @@ body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){co
 <div class="up-backdrop" id="upBackdrop" hidden></div>
 <header class="up-topbar">
 <button class="up-toggle" id="upMenuBtn" type="button" aria-label="Open menu">&#9776;</button>
-<div class="brand">DRM&ndash; <b>Premium. &lt;/&gt;</b></div>
+<a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage">DRM&ndash; <b>Premium. &lt;/&gt;</b></a>
 <div class="spacer"></div>
 <button class="up-toggle" id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
 </header>
