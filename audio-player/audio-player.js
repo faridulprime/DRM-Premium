@@ -391,7 +391,7 @@ if(plList)plList.addEventListener("click",function(ev){
  var row=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-row"):null;
  if(row){
   var idx=Number(row.getAttribute("data-index"));
-  if(Number.isFinite(idx))setTrack(idx,!audio.paused);
+  if(Number.isFinite(idx))setTrack(idx,true);
  }
 });
 if(rankMenu)rankMenu.addEventListener("click",function(ev){
