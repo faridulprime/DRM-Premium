@@ -1,4 +1,5 @@
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","header","sidebar","notifications","emoji-picker","public-profile","live-users","poster-finder","ui-customization","audio-player","movie-card","movie-detail","search","shared","docs","cast","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -194,6 +195,7 @@ async function handle(req,env){
   if(!env.SESSION_SECRET||!env.OWNER_EMAIL||!env.RESEND_API_KEY)return fail("Account registration email service is not configured. Set RESEND_API_KEY in Cloudflare Pages.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),username=String(d?.username||"").trim(),password=d?.password;
   if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password))return fail("সঠিক ইমেইল, ৩–৩০ অক্ষরের username এবং অন্তত ৮ অক্ষরের password দিন।",400);
+  if(RESERVED_USERNAMES.has(username.toLowerCase()))return fail("This username is not available.",409);
   if(email===String(env.OWNER_EMAIL).trim().toLowerCase())return fail("এই ইমেইলটি সংরক্ষিত Owner অ্যাকাউন্টের জন্য নির্ধারিত।",409);
   const emailTaken=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   if(emailTaken)return fail("This email is already registered.",409);
@@ -223,6 +225,7 @@ async function handle(req,env){
   if(expected!==pending.code_hash){await env.DB.prepare("UPDATE user_registration_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Verification code সঠিক নয়।",403)}
   const emailTaken=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   if(emailTaken){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This email is already registered.",409)}
+  if(RESERVED_USERNAMES.has(username.toLowerCase())){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This username is not available.",409)}
   const usernameTaken=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
   if(usernameTaken){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This username is not available.",409)}
   const id=crypto.randomUUID();
