@@ -9,7 +9,6 @@ function renderAltRail(){
   rail.querySelectorAll(".altthumb").forEach(b=>b.addEventListener("click",()=>{
     const u=railUrls[+b.dataset.i];if(!u)return;
     state.poster=u;state.posterBadge=false;state.altSel=+b.dataset.i;
-    LINK_FIELDS.forEach(([label,id])=>renderLinkBadges(id,label));
 renderAltRail();render();toast("Poster changed — light the blue badge on the card to confirm it.");
   }));
 }

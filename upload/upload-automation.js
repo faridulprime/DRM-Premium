@@ -30,7 +30,7 @@ async function fetchApi(q,seq){
     if(items.length){const merged=items.map(it=>{const local=Object.values(MOVIES).find(m=>m.title.toLowerCase()===it.title.toLowerCase());return local?Object.assign({},local,{poster:it.poster||local.poster,year:it.year||local.year}):it;});renderSug(merged);}
   }catch(e){/* fallback already shown */}
 }
-function updateTitleWarn(){const w=$("titleWarn");if(!w)return;w.classList.toggle("show",!!baseName()&&!state.titleBadge&&!(state.titleVerified&&state.postersArrived)&&!state.postersPending);}
+function updateTitleWarn(){const w=$("titleWarn");if(!w)return;w.classList.toggle("show",!!baseName()&&!!yearOf()&&!state.titleBadge&&!(state.titleVerified&&state.postersArrived)&&!state.postersPending);}
 let titleCheckTimer=null,titleCheckSeq=0;
 function scheduleTitleCheck(){clearTimeout(titleCheckTimer);titleCheckTimer=setTimeout(checkTitleKnown,900);}
 async function checkTitleKnown(){

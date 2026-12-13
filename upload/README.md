@@ -28,3 +28,11 @@ Upload Studio পেজ (`/upload`)। আগে সব এক ফাইলে �
 
 ## Storyline / Runtime / Cast (2026-12-14)
 - `/api/movie-details` (TMDB) থেকে overview, runtime, top cast (সর্বোচ্চ ৮ জন, নাম+character+photo) auto আসে; publish-এর সময় `storyline`, `runtime`, `cast[]` পাঠানো হয়, API `videos.storyline/runtime/cast_json`-এ save করে (migration `0024_storyline_runtime_cast.sql`)।
+
+## Backfill পুরনো ভিডিওর জন্য (2026-12-14)
+- পুরনো ভিডিওতে storyline/runtime/cast না থাকলে Owner চালাতে পারবেন:
+  `POST /api/admin/videos/<video-id>/backfill` (Owner login/session সহ)।
+- TMDB থেকে শুধু **খালি** field ভরে: storyline, runtime, cast_json, আর খালি থাকলে actor_name/actor_photo। ভরা field ছোঁয় না।
+- Body ঐচ্ছিক: `{"force":true}` দিলে overwrite, `{"title":"...","year":"2026"}` দিলে search override (stored final title থেকে base title+year নিজে বের করে)।
+- Migration `0024` apply না থাকলে 409 ফেরত দেয়। সব ভরা থাকলে `alreadyComplete:true`।
+- Note: `PUT /api/admin/videos/:id`-ও storyline/runtime/cast নেয়, কিন্তু YouTube ID বাধ্যতামূলক বলে link-only ভিডিওতে backfill-ই পথ।
