@@ -12,15 +12,29 @@ window.DRMSearch = {
     return ($("#search")?.value || "").toLowerCase().trim();
   },
   matches(video) {
-    return `${video.title} ${video.category} ${video.description || ""}`
-      .toLowerCase()
-      .includes(window.DRMSearch.query());
+    const q = window.DRMSearch.query();
+    if (!q) return true;
+    const v = video || {};
+    // Genre/country/audio/cast are encoded in description
+    // ("Country: X | Genre: Y | Audio: Z | Cast: W") and also live in
+    // real fields (actor_name, cast[], storyline, release_date).
+    const castNames = (Array.isArray(v.cast) ? v.cast : [])
+      .map((c) => (typeof c === "string" ? c : `${c?.name || ""} ${c?.character || ""}`))
+      .join(" ");
+    const hay = [
+      v.title, v.category, String(v.category_slug || "").replaceAll("-", " "),
+      v.genre, v.actor_name, castNames, v.storyline, v.description,
+      v.language, v.country, v.quality,
+      v.release_date, String(v.release_date || "").slice(0, 4),
+    ].filter(Boolean).join(" ").toLowerCase();
+    // Every word must match somewhere ("sharwanand 2026", "action drama").
+    return q.split(/\s+/).every((word) => hay.includes(word));
   },
   restoreQuery(params) {
-    $("#search").value = params.get("q") || "";
+    const el = $("#search"); if (el) el.value = params.get("q") || "";
   },
   syncQuery(params) {
-    const query = $("#search").value.trim();
+    const query = ($("#search")?.value || "").trim();
     if (query) params.set("q", query);
     else params.delete("q");
   },
