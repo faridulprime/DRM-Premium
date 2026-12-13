@@ -30,15 +30,16 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss] = await Promise.all([asset("/header/header"), asset("/header/header.css")]);
+    const [headerHtml, headerCss, sidebarHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
+    if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-25");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-15");

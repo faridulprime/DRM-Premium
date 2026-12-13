@@ -1,0 +1,11 @@
+/* Sidebar-only rules moved verbatim from homepage/homepage.css (backup Telegram row). */
+.drm-backup-link{display:flex;gap:9px;margin:4px 12px 0;padding:9px 11px;border:1px solid rgba(42,171,238,.4);border-radius:10px;background:rgba(42,171,238,.08);color:#C6D8EA;text-decoration:none;font:600 12.5px/1.45 Inter,Arial,sans-serif}
+.drm-backup-link i{font-size:18px;color:#2AABEE;flex:none}
+.drm-backup-link:hover{border-color:rgba(42,171,238,.8)}
+.drm-backup-copy{display:flex;flex-direction:column;gap:1px}
+.drm-backup-copy strong{font-size:13px;font-weight:700;color:#E4E6EB}
+.drm-backup-copy small{font-size:11.5px;font-weight:500;color:#B0B3B8}
+.drm-backup-copy small{margin-top:6px;}
+.drm-backup-link{align-items:flex-start!important}
+.drm-backup-link i{margin-top:0!important;line-height:1}
+.drm-backup-copy small{margin-left:-34px}

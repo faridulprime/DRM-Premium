@@ -1,8 +1,20 @@
 # Sidebar / সাইডবার
 
-এই component-এর কোড এখনো আলাদা ফাইলে ভাঙা হয়নি — পরে একটা একটা করে এই ফোল্ডারে `html/css/js` আলাদা করা হবে।
-This component is not split into separate files yet; it will be moved here file by file later.
+হোমপেজের সাইডবার এখন এই ফোল্ডারেই থাকে। The homepage sidebar lives here now.
 
-## এখন কোথায় আছে / Where it lives now
+## ফাইল / Files
 
-HTML: `homepage/homepage.html` line ~136 `SECTION: Sidebar`; hidden drawer copy in `upload/upload.html`. CSS: `homepage/homepage.css` + `shared/site-shell.css`. JS: `homepage/homepage.js`.
+- `sidebar.html` — সাইডবারের পুরো markup (backdrop, nav links, You section, Follow Us social icons, Telegram backup link)। `homepage/homepage.html`-এ শুধু `<!--DRM-SIDEBAR-->` placeholder আছে; `functions/_middleware.js` সার্ভ করার সময় এখান থেকে markup বসিয়ে দেয় (server-side injection, build step নেই)।
+- `sidebar.css` — সাইডবারের নিজস্ব backup-link style (আগে `homepage/homepage.css`-এ ছিল, হুবহু সরানো)। homepage.html এটা homepage.css-এর ঠিক পরেই load করে, তাই cascade order আগের মতোই।
+- `sidebar.js` — ছোট init: active link-এ `aria-current` বসায়। homepage.js-এর ঠিক আগে load হয়।
+
+## এখনো অন্য জায়গায় যা আছে / What still lives elsewhere
+
+- Sidebar-এর click wiring (menu toggle, backdrop click, link active state, social icon copy/open) এখনো `homepage/homepage.js`-এ — এগুলো header/profile drawer-এর সঙ্গে জড়িত, আলাদা করলে initialization order ভাঙার ঝুঁকি আছে। পরে ধাপে ধাপে সরানো হবে।
+- সাইডবারের মূল style (`yt-sidebar`, `side-link`, `side-icon`, backdrop) এখনো `shared/theme.css` আর `shared/site-shell.css`-এ — এগুলো সব পেজের shared shell, অন্য পেজের sidebar copy-ও এগুলো ব্যবহার করে।
+- Upload পেজের hidden drawer copy এখনো `upload/upload.html`-এ আছে — পরে এই ফোল্ডারের sidebar ব্যবহারে আনা হবে।
+
+## নিয়ম / Rules
+
+- সাইডবারের markup বদলাতে হলে শুধু `sidebar.html` বদলাও; homepage.html-এ sidebar markup আবার বসিও না।
+- `<!--DRM-SIDEBAR-->` placeholder মুছো না — middleware এটা খুঁজেই injection করে।
