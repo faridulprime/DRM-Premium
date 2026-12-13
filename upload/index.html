@@ -181,7 +181,7 @@ select.inp{appearance:none}
    opens the profile menu. They are NOT permanently visible. ---- */
 /* 64px topbar, exactly like the homepage header: drawers start below it, never over it */
 .up-topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 22px;background:#252728;border-bottom:1px solid #202020}
-.up-topbar .brand{font-family:"Space Grotesk",Arial,sans-serif;font-size:21px;font-weight:700;letter-spacing:-.025em;color:#f1f1f1;text-decoration:none;white-space:nowrap}.up-topbar a.brand:hover{background:transparent}.up-topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}.up-topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.up-topbar #upProfileBtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%}
+.up-topbar .brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap}.up-topbar .brand-word{display:inline-flex;align-items:center;gap:7px;color:#f1f1f1;font-family:"Space Grotesk",Arial,sans-serif;font-size:21px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}.up-topbar .brand-word-main{color:#f1f1f1;font-weight:700}.up-topbar .brand-word-accent{color:#ff1717;font-weight:600}.up-topbar a.brand:hover{background:transparent}.up-topbar .yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}.up-topbar .yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.up-topbar #upProfileBtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%}
 .up-topbar .brand b{color:#ff1717}
 .up-topbar .spacer{flex:1}
 .up-menu,.up-profile{position:fixed;top:64px;bottom:0;z-index:40;overflow-y:auto;background:#0c0d10;padding:22px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
@@ -261,7 +261,7 @@ body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){co
 <div class="up-backdrop" id="upBackdrop" hidden></div>
 <header class="up-topbar">
 <button class="yt-menu-trigger" id="upMenuBtn" data-tip="Menu" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
-<a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage">DRM&ndash; <b>Premium. &lt;/&gt;</b></a>
+<a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><span class="brand-word"><span class="brand-word-main">DRM–</span><span class="brand-word-accent">Premium. &lt;/&gt;</span></span></a>
 <div class="spacer"></div>
 <button class="up-toggle" id="upProfileBtn" type="button" aria-label="Open profile menu"><span id="upToggleInitial">U</span></button>
 </header>
