@@ -13,10 +13,10 @@ export async function onRequest(context) {
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
-    url.pathname = "/public-profile/public-profile.html"; url.search = "?u=" + encodeURIComponent(seg);
+    url.pathname = "/public-profile/public-profile"; url.search = "?u=" + encodeURIComponent(seg);
     return context.env.ASSETS.fetch(new Request(url, context.request));
   }
-  const pages = {"/":"/homepage/homepage.html","/index.html":"/homepage/homepage.html","/upload":"/upload/upload.html","/upload/":"/upload/upload.html","/messages":"/messages/messages.html","/messages/":"/messages/messages.html","/live-users":"/live-users/live-users.html","/profile":"/profile/profile.html","/signup":"/signup/signup.html","/poster-finder":"/poster-finder/poster-finder.html","/ui-customization":"/ui-customization/ui-customization.html","/ui-customization/":"/ui-customization/ui-customization.html"};
+  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/live-users":"/live-users/live-users","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/poster-finder/poster-finder","/ui-customization":"/ui-customization/ui-customization","/ui-customization/":"/ui-customization/ui-customization"};
   let response;
   if (pages[path]) {
     const url = new URL(context.request.url);
