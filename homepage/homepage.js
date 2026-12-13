@@ -98,7 +98,7 @@ function closePlayer(){
  };
  drmDialogClose(dialog,finish);
 }
-/* Movie detail popup moved to movie-detail/movie-detail.js (window.DRMMovieDetail). */
+/* Movie detail popup moved to content-detail/movie-detail.js (window.DRMMovieDetail). */
 /* Cast window moved to cast/cast.js (window.DRMCast). */
 /* Popup scroll rule (2026-12-02): wheel over the popup scrolls only the popup — the page behind never moves. Wheel over the backdrop (outside the popup box) scrolls the page behind instead. */
 /* ================= SECTION: Dialog scroll rule ================= */

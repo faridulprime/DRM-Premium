@@ -23,7 +23,7 @@ One folder per feature, each with its own html/css/js.
 | `ui-customization/` | UI Customizer — html/css/js + studio.js + color-hacker.js | `/ui-customization` |
 | `audio-player/` | Mini audio player — audio-player.js | — |
 | `content-card/` | সব কনটেন্ট কার্ড — movie-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
-| `movie-detail/` | মুভি ডিটেইল ডায়ালগ — movie-detail.html/css/js | — |
+| `content-detail/` | সব কনটেন্ট ডিটেইল উইন্ডো — movie-detail.html/css/js (ভবিষ্যতে anime-detail.*, series-detail.* ইত্যাদিও এখানেই) | — |
 | `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
 | `search/` | সার্চ — search.html/css/js | — |
 | `shared/` | সবার জন্যshared — site-shell, theme, colors, motion, scrollbar, taxonomy | — |
@@ -44,3 +44,4 @@ One folder per feature, each with its own html/css/js.
 3. Migration ফাইলের নাম/ভেতরের লেখা বদলানো যাবে না।
 4. Component আলাদা করার সময় আগে তার ফোল্ডারের README পড়ো — কোড এখন কোথায় আছে লেখা আছে।
 5. সব কনটেন্ট কার্ড `content-card/` ফোল্ডারেই থাকবে — নতুন কার্ড (anime-card, series-card…) মানেই ওই ফোল্ডারে নতুন html/css/js ফাইল, নতুন top-level ফোল্ডার নয়। বিস্তারিত: `content-card/README.md`।
+6. সব কনটেন্ট ডিটেইল উইন্ডো `content-detail/` ফোল্ডারেই থাকবে — নতুন ডিটেইল (anime-detail, series-detail…) মানেই ওই ফোল্ডারে নতুন html/css/js ফাইল, নতুন top-level ফোল্ডার নয়। বিস্তারিত: `content-detail/README.md`।

@@ -1,0 +1,45 @@
+# Content Detail / কনটেন্ট ডিটেইল
+
+## ⚠️ নিয়ম / Rule — আগে এটা পড়ো
+
+**এই `content-detail/` ফোল্ডারেই ওয়েবসাইটের সব ধরনের কনটেন্ট ডিটেইল উইন্ডো থাকবে** (কার্ডে ক্লিক করলে যে বড় window খোলে)।
+**This `content-detail/` folder holds ALL content detail windows on the site** (the large window that opens when a card is clicked).
+
+- এক ধরনের ডিটেইল = এই ফোল্ডারের ভেতরে এক সেট html/css/js ফাইল।
+  One detail type = one set of html/css/js files inside this folder.
+- ভবিষ্যতে নতুন ডিটেইল যোগ হলে **নতুন top-level ফোল্ডার বানানো যাবে না** — ফাইলগুলো এখানেই তৈরি হবে।
+  Future detail types must **never** get a new top-level folder — their files go here.
+- উদাহরণ / Examples:
+  - মুভি ডিটেইল / Movie detail → `movie-detail.html` + `movie-detail.css` + `movie-detail.js` (এখন আছে)
+  - অ্যানিমে ডিটেইল / Anime detail → `anime-detail.html` + `anime-detail.css` + `anime-detail.js`
+  - সিরিজ ডিটেইল / Series detail → `series-detail.html` + `series-detail.css` + `series-detail.js`
+  - যেকোনো নতুন ডিটেইল / Any new detail → `<type>-detail.html` + `<type>-detail.css` + `<type>-detail.js`
+- নতুন ডিটেইল যোগ করার সময়: middleware injection লাগলে `functions/_middleware.js`-এ তার clean path `/content-detail/<type>-detail` যোগ করো, আর এই README-র ফাইল তালিকায় এক লাইন যোগ করো।
+  When adding a detail window: if it needs middleware injection, add its clean path `/content-detail/<type>-detail` in `functions/_middleware.js`, and add one line to the file list below.
+- কার্ডগুলো থাকে `content-card/` ফোল্ডারে, ডিটেইল উইন্ডো থাকে এখানে — দুটো আলাদা।
+  Cards live in `content-card/`, detail windows live here — they are separate.
+
+---
+
+হোমপেজের মুভি ডিটেইল ডায়ালগ — আলাদা ফাইলে ভাঙা হয়েছে।
+The homepage movie detail dialog now lives here, split into its own files.
+
+## ফাইল / Files
+- `movie-detail.html` — `<dialog id="movieDetailDialog">` fragment (close বাটন + খালি `#detailBody`); middleware `<!--DRM-MOVIE-DETAIL-->` placeholder-এ বসায় (ASSETS clean path `/content-detail/movie-detail`, `.html` ছাড়া — `.html` দিলে Cloudflare 308 redirect দেয়, fetch fail করে)।
+- `movie-detail.css` — ডায়ালগের নিজের CSS verbatim `homepage.css` থেকে (hero, grid, poster, chips, player, download বাটন, related grid, overscroll, hover glow, `.dl-backup`), `homepage.css`-এর ঠিক পরে load হয় যাতে cascade order একই থাকে। Site-wide preference override গুলো `shared/theme.css`, `shared/site-shell.css`, `shared/ui-preferences.css`-এই আছে।
+- `movie-detail.js` — detail logic (`detailHTML`, `openMovieDetail`, `closeMovieDetail`, `DL_QUALITIES`, `detailClosing` state, cancel/backdrop/close/download/related click binding), `movie-card.js`-এর পরে ও `homepage.js`-এর ঠিক আগে load হয়।
+
+## Interface
+`window.DRMMovieDetail`:
+- `open(video)` → ডায়ালগ ভরে খোলে, URL-এ `?v=` বসায় (আগের `openMovieDetail`)
+- `close()` → animation সহ বন্ধ করে, `?v=` মুছে দেয় (আগের `closeMovieDetail`)
+- `init()` → cancel/backdrop/close/download/related binding; `homepage.js` ঠিক আগের জায়গাতেই call করে, তাই init order বদলায়নি
+- `html(video)` → detail body-র HTML string (আগের `detailHTML`)
+
+## Dependencies
+`movie-detail.js` homepage.js-এর `$`, `esc()`, `thumb()`, `releaseLabel()`, `drmDialogOpen()`, `drmDialogClose()`, `bindDialogScroll()` আর `videos` array ব্যবহার করে (classic script, call-এর সময় resolve হয়), আর related poster ratio-র জন্য `window.DRMMovieCard.fitAll()`।
+
+## যা এখনো homepage.js-এ আছে / What remains
+- কার্ড click থেকে detail খোলা (`.video-card` delegation, deep-link `?v=`) আর `[data-close]` বাটনের routing — ওগুলো player/cast/moderation-এর সঙ্গে জড়ানো; এখন শুধু `window.DRMMovieDetail.open/close` call করে।
+- `bindDialogScroll()` আর `drmDialogOpen/Close()` — player, cast, section editor-ও ব্যবহার করে, তাই shared হিসেবে homepage.js-এই আছে।
+- Cast window (`castDialog`, `openCastWindow`) আলাদা component — এখনো homepage.html/js/css-এ, পরে ভাঙা যাবে।
