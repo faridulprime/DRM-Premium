@@ -35,7 +35,8 @@ async function loadConversations(){
 async function openThread(peerId){
  currentPeer=peerId;lastThreadKey="";
  const d=await api("messages/thread?with="+encodeURIComponent(peerId));
- $("#msgThreadHead").innerHTML='<span class="msg-avatar">'+esc(d.peer.name.charAt(0).toUpperCase())+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
+ document.body.classList.add("msg-thread-open");
+ $("#msgThreadHead").innerHTML='<button type="button" class="msg-back-btn" id="msgBackBtn" aria-label="Back to inbox">&larr;</button><span class="msg-avatar">'+esc(d.peer.name.charAt(0).toUpperCase())+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
  $("#msgComposer").hidden=false;
  renderThread(d.messages||[]);
  loadConversations();
@@ -74,6 +75,7 @@ async function refresh(){
   await loadConversations();
  }catch{}
 }
+$("#msgThreadHead").addEventListener("click",e=>{if(e.target.closest("#msgBackBtn")){document.body.classList.remove("msg-thread-open");currentPeer=null;loadConversations();}});
 $("#msgConvList").addEventListener("click",e=>{const b=e.target.closest("[data-peer]");if(b)openThread(b.dataset.peer);});
 $("#msgSend").addEventListener("click",sendCurrent);
 $("#msgInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendCurrent();}});

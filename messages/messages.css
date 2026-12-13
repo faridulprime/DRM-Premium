@@ -83,3 +83,21 @@
  .msg-conv{min-height:64px}
  .msg-thread-head button,.msg-convs-head button{min-width:40px;min-height:40px}
 }
+
+/* Mobile Phase C: one pane at a time, no half/half stack or bottom void. */
+.msg-back-btn{display:none}
+@media(max-width:760px){
+ .messages-page{min-height:100dvh}
+ .msg-layout{display:block;padding:74px 10px 12px;max-width:100%}
+ .msg-convs,.msg-thread{height:calc(100dvh - 86px);max-height:none}
+ .msg-conv-list{max-height:none;flex:1}
+ .msg-thread{display:none}
+ body.msg-thread-open .msg-convs{display:none}
+ body.msg-thread-open .msg-thread{display:flex}
+ .msg-thread-body{flex:1;min-height:0;max-height:none}
+ .msg-back-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:transparent;color:#e5e8eb;font-size:22px;cursor:pointer}
+ .msg-thread-head{gap:8px;padding-inline:10px}
+ .msg-thread-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .live-topbar .live-back-link{min-height:44px;padding:0 8px}
+}
+

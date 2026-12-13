@@ -295,3 +295,46 @@ body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){co
  .linkrow{grid-template-columns:56px minmax(0,1fr);gap:8px}
  .cropPrev{width:160px;height:160px}
 }
+
+/* Mobile Phase C (349px): heading first, one logo, no clipping. */
+@media(max-width:760px){
+ header.topbar{padding:0 12px!important;gap:8px}
+ header.topbar .brand{min-width:0;overflow:hidden}
+ header.topbar .drm-logo{height:28px;max-width:52vw}
+ header.topbar .account-controls{margin-left:auto;flex:none}
+ header.topbar #profileMenuToggle{width:40px;height:40px;flex-basis:40px}
+ .up-menu .brand,.rail-brand{display:none}
+ .back{display:none}
+ .studio{display:flex;flex-direction:column;gap:14px}
+ .studio-main{display:contents}
+ .studio-main .head{order:0}
+ .rail{order:1;position:static;padding:12px}
+ .rail nav{display:flex;overflow-x:auto;gap:8px;margin:0;padding-bottom:4px;scrollbar-width:none}
+ .rail nav::-webkit-scrollbar{display:none}
+ .rail nav button{flex:none;min-height:44px;padding:9px 12px;white-space:nowrap}
+ .rail-prog-label{margin-top:10px}
+ .rail-tip{display:none}
+ .studio-main .panel-title{order:2}
+ .studio-main .panel-links{order:3}
+ .studio-main .panel-details{order:4}
+ .studio-main .panel-lang{order:5}
+ .prev-wrap{order:6;position:static;width:100%;max-width:420px;margin:0 auto}
+ .studio-main .final{order:7}
+ .linkrow label{white-space:normal;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+ .sub,.badgenote,.fmtnote,.finalhint,.actorsub,.altnote,.alt-empty,.hint{overflow-wrap:anywhere;white-space:normal}
+ .altrail:empty{display:none}
+ .prev-body{gap:12px}
+ .alt-empty{grid-column:1/-1;text-align:center;padding:14px;border:1px dashed var(--bd);border-radius:12px}
+ .uncut-toggle{display:flex;width:100%;justify-content:center;min-height:44px;align-items:center;margin-top:16px}
+ .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .btnrow .btn-pub{grid-column:1/-1;width:100%}
+ .btnrow .btn-ghost{width:100%;padding-inline:10px}
+ .prev-head{gap:8px;flex-wrap:wrap}
+}
+@media(max-width:420px){
+ .head h2{font-size:28px}
+ .lede{font-size:14px}
+ .prev-wrap{max-width:100%}
+ .poster{max-width:300px;margin:0 auto;width:100%}
+}
+

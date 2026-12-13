@@ -829,3 +829,24 @@ input[type=range]{height:6px}
 
 /* Mobile phase 10: tap targets */
 @media(max-width:760px){.close-button{width:44px!important;height:44px!important}.button{min-height:44px!important;font-size:12px!important}.icon-rail button{min-width:44px;min-height:44px}input,select,textarea{font-size:16px!important}.settings-window{height:calc(100dvh - 20px)!important}}
+
+/* Mobile Phase C: dialog fits 349px, no squeezed columns. */
+@media(max-width:760px){
+ .settings-window{inset:8px!important;left:8px!important;top:8px!important;width:calc(100vw - 16px)!important;height:calc(100dvh - 16px)!important;max-width:calc(100vw - 16px)!important;border-radius:16px;grid-template-columns:46px minmax(0,1fr)!important;overflow:hidden}
+ .settings-sidebar{display:none!important}
+ .main-header{gap:8px;padding-inline:10px!important;min-width:0}
+ .breadcrumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .header-right{flex:none}
+ .page-scroll{padding-inline:12px!important;overflow-x:clip}
+ .feature-control-card{grid-template-columns:minmax(0,1fr)!important}
+ .feature-control-card>*{min-width:0}
+ .action-footer{gap:8px;padding-inline:10px}
+ .footer-note{display:none}
+ .footer-actions{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:420px){
+ .settings-window{grid-template-columns:42px minmax(0,1fr)!important}
+ .page-heading h1{font-size:20px;overflow-wrap:anywhere}
+ .button{min-width:0;padding-inline:10px}
+}
+

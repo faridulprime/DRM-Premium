@@ -279,3 +279,14 @@ body.live-users-page.sidebar-open{padding-left:240px!important}
 
 /* Mobile phase 10 */
 @media(max-width:760px){.live-panel{margin-inline:8px}button{min-height:44px}input{font-size:16px}.live-user-row{min-height:56px}}
+
+/* Mobile Phase C: panel never wider than the phone. */
+@media(max-width:760px){
+ .live-layout{grid-template-columns:minmax(0,1fr)!important;padding:16px 8px 22px!important;max-width:100vw}
+ .live-panel{width:100%!important;max-width:100%!important;margin-inline:0!important;box-sizing:border-box}
+ .live-user-drawer,.live-restrictions-modal,.live-user-dialog{width:min(440px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important;left:50%!important;box-sizing:border-box}
+ .live-title-line h1{overflow-wrap:anywhere}
+ .live-restrictions-tabs{flex-wrap:wrap}
+ .live-restriction-tab{flex:1 1 0;justify-content:center;min-height:44px}
+}
+
