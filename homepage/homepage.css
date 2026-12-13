@@ -643,3 +643,133 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html body.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  html body.home-page header.topbar .account-controls{gap:3px!important}
 }
+
+/* Mobile layout Phase A (2026-12-14, Samsung ~349px): one in-flow stack.
+   Header (brand row / search / audio) -> sticky category pills -> Movies
+   panel -> cards. No fixed-header offsets, no body padding void, no
+   fixed folder dock over posters. Desktop untouched. Selectors are
+   deliberately stronger than theme/site-shell/ui-preferences, which
+   load after this file. */
+@media(max-width:760px){
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page{padding-top:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm[hidden]),
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm:not([hidden])),
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{
+  position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:130!important;
+  display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-rows:auto auto auto auto auto!important;
+  align-items:center!important;column-gap:6px!important;row-gap:0!important;
+  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:8px 8px 10px!important;overflow:visible!important;
+  background:#252728!important;border-bottom:1px solid #3a3c3d!important;box-shadow:none!important;box-sizing:border-box!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar.has-audio-started{min-height:0!important;padding:8px 8px 10px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.yt-menu-trigger{
+  grid-column:1!important;grid-row:1!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important;
+  border-radius:50%!important;background:#3b3d3e!important;border:0!important;box-shadow:none!important;color:#e5e8eb!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.yt-menu-trigger:hover{background:#4f5051!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.brand{
+  grid-column:2!important;grid-row:1!important;min-width:0!important;max-width:100%!important;overflow:visible!important;margin:0!important;justify-self:start!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{
+  display:block!important;width:min(132px,100%)!important;height:auto!important;max-height:28px!important;max-width:100%!important;object-fit:contain!important;object-position:left center!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{
+  grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;
+  width:auto!important;max-width:none!important;margin:0!important;position:static!important;transform:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .header-role-badge{display:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton,#profileMenuToggle){
+  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton)[hidden],
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle[hidden]{display:none!important}
+ /* Search: one boxed row, button inside the box at the right edge. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search.yt-search.global-search{
+  grid-column:1/-1!important;grid-row:2!important;justify-self:stretch!important;display:flex!important;align-items:stretch!important;
+  width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;margin:8px 0 0!important;padding:0!important;gap:0!important;
+  border:1px solid #3a3c3d!important;border-radius:12px!important;background:#1c1c1d!important;overflow:hidden!important;box-shadow:none!important;box-sizing:border-box!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search>#search{
+  display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:42px!important;min-height:42px!important;
+  margin:0!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#e5e8eb!important;
+  font-size:16px!important;line-height:42px!important;box-shadow:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search>#searchSubmit{
+  flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;
+  display:grid!important;place-items:center!important;border:0!important;border-left:1px solid #3a3c3d!important;border-radius:0!important;background:#3b3d3e!important;color:#e5e8eb!important;box-shadow:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search>#searchSubmit span{display:none!important}
+ /* Audio: full-width row, title visible, controls spread to both edges. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player{
+  grid-column:1/-1!important;grid-row:3!important;justify-self:stretch!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;min-width:0!important;max-width:none!important;height:48px!important;min-height:48px!important;margin:8px 0 0!important;padding:0 6px!important;gap:4px!important;
+  border:1px solid #3a3c3d!important;border-radius:999px!important;background:#1c1c1d!important;box-sizing:border-box!important;overflow:visible!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player:not(.is-ready){display:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player .dap-meta{
+  position:static!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player .dap-title{
+  display:block!important;flex:none!important;width:auto!important;height:auto!important;min-width:0!important;overflow:hidden!important;
+  white-space:nowrap!important;text-overflow:ellipsis!important;font-size:12px!important;line-height:1.25!important;color:#e5e8eb!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player .dap-timeline{
+  flex:0 1 72px!important;width:72px!important;min-width:52px!important;max-width:72px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){
+  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;padding:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player .dap-playlist-panel{
+  left:0!important;right:0!important;width:100%!important;max-width:100%!important;top:calc(100% + 8px)!important;z-index:300!important;background:#252728!important}
+ /* Prev/Next tray takes its own row only while expanded; no reserved void. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>#dapTransportTray{
+  grid-column:1/-1!important;grid-row:4!important;position:static!important;justify-self:center!important;transform:none!important;
+  width:auto!important;max-width:100%!important;margin:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>#dapTransportTray.is-expanded{max-height:44px!important;margin-top:8px!important;padding:2px 6px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>#dapTransportTray .dap-transport-button{min-width:72px!important;height:40px!important;min-height:40px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm.yt-account-actions:not([hidden]){
+  grid-column:1/-1!important;grid-row:5!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:44px 44px!important;
+  gap:8px!important;width:100%!important;min-width:0!important;margin:8px 0 0!important;padding:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm[hidden]{display:none!important}
+ /* Category pills: sticky under nothing, solid, fully above the cards. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page>.category-bar.category-bar{
+  position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:120!important;
+  display:flex!important;align-items:center!important;width:100%!important;max-width:100%!important;height:52px!important;min-height:52px!important;
+  margin:0!important;padding:0 8px!important;transform:none!important;background:#1c1c1d!important;background-color:#1c1c1d!important;background-image:none!important;
+  border-bottom:1px solid #3a3c3d!important;box-shadow:none!important;box-sizing:border-box!important;overflow:visible!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page>.category-bar #categoryTabs{
+  display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;height:100%!important;margin:0!important;padding:6px 0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;background:transparent!important;box-sizing:border-box!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #categoryTabs .category-chip{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;min-height:40px!important;height:40px!important;padding:0 16px!important;white-space:nowrap!important}
+ /* Movies panel + folder dock in flow: expanding pushes posters down. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page>#moviesPanel{position:relative!important;z-index:1!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .movies-panel-inner{padding:10px 10px 18px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .dumc-directory-layout{margin:12px 0 8px!important;padding:10px!important;background:#101012!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .dumc-home-toolbar input{height:44px!important;font-size:16px!important;min-width:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page.movies-open #dumcHomeCategories .dufn-tabs{
+  position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;z-index:auto!important;
+  display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;
+  width:100%!important;max-width:100%!important;margin:0!important;padding:6px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  background:#252728!important;border:1px solid #3a3c3d!important;border-radius:12px!important;box-shadow:none!important;box-sizing:border-box!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page.movies-open #dumcHomeCategories .dufn-tab{
+  flex:0 0 auto!important;min-height:40px!important;height:40px!important;padding:0 14px!important;background:transparent!important;color:#e5e8eb!important;border-radius:999px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page.movies-open #dumcHomeCategories .dufn-tab.is-open,
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page.movies-open #dumcHomeCategories .dufn-tab[aria-expanded="true"]{background:#3b3d3e!important;color:#fff!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page.movies-open #dumcHomeCategories .dufn-panel:not([hidden]),
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page.movies-open #dumcHomeCategories .dufn-tab-wrap{
+  position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;z-index:auto!important;
+  width:100%!important;max-width:100%!important;max-height:none!important;margin:8px 0 0!important;padding:12px!important;overflow:visible!important;
+  background:#252728!important;color:#e5e8eb!important;border:1px solid #3a3c3d!important;border-radius:12px!important;box-shadow:none!important;animation:none!important;box-sizing:border-box!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #dumcHomeCategories .dufn-folder-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #dumcHomeCategories .dufn-folder{
+  min-width:0!important;min-height:48px!important;padding:8px 10px!important;background:#1c1c1d!important;color:#e5e8eb!important;border:1px solid #3a3c3d!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #dumcHomeCategories .dufn-folder span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #dumcHomeCategories .dufn-panel-close{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+ /* Headings: keep the word gap visible between silver and accent spans. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .drm-section-title{word-spacing:.22em!important;letter-spacing:0!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page .drm-section-title .dst-accent{margin-left:.18em!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #home{padding:0 10px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page #browse{padding-top:12px!important}
+}
+@media(max-width:420px){
+ /* 349px: hamburger + logo + brush/messenger/notification/profile.
+    Upload leaves the header row (still reachable at /upload); the
+    UI-customization brush stays visible as the owner asked. */
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uploadButton{display:none!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{width:min(118px,100%)!important;max-height:25px!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls{gap:2px!important}
+}
+@media(max-width:360px){
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{width:min(104px,100%)!important}
+ html#drmUIPreferenceRoot[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls{gap:0!important}
+}

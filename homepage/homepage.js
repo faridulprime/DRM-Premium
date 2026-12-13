@@ -461,7 +461,7 @@ function renderMoviesPanel(){
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
  $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join(""):'<p class="empty">'+((window.DRMSearch&&window.DRMSearch.query())?"\u201c"+esc(window.DRMSearch.query())+"\u201d এর জন্য কোনো কন্টেন্ট পাওয়া যায়নি।":folderFilter?esc(folderFilter.label)+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।")+'</p>';
- $("#moviesCount").textContent=all.length?all.length+"টি":"";
+ $("#moviesCount").textContent=all.length?all.length+(all.length===1?" item":" items"):"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
  window.DRMMovieCard.fitAll();
@@ -496,6 +496,12 @@ async function approvePending(id,btn){
    legacy stylesheets kept overriding the dock. */
 function applyAuroraDock(){
  if(!window.__dockKeepAlive){window.__dockKeepAlive=setInterval(()=>{if(document.body.classList.contains("movies-open"))applyAuroraDock();},400);}
+ /* Mobile Phase A: folder tabs/panel stay in flow (homepage.css), so the
+    fixed bottom dock inline styles must never be applied <=760px. */
+ if(window.innerWidth<=760){
+  document.querySelectorAll(".dufn-panel,.dufn-tab-wrap,.dufn-folder-grid").forEach(el=>el.removeAttribute("style"));
+  return;
+ }
  const set=(el,prop,val)=>el.style.setProperty(prop,val,"important");
  if(!document.body.classList.contains("movies-open"))return;
  document.querySelectorAll(".dufn-panel,.dufn-tab-wrap").forEach(panel=>{
