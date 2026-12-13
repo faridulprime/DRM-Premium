@@ -32,7 +32,7 @@ function videoCardHTML(v){
  const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
  const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||(()=>{const m=(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();
  const leadPhoto=v.actor_photo||"";
- const castRow=leadActor?`<button type="button" class="card-cast" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}">${leadPhoto?`<img src="${esc(leadPhoto)}" alt="">`:`<span class="card-cast-init">${esc(leadActor.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<span class="card-cast-name">${esc(leadActor)}</span></button>`:"";
+ const castRow=leadActor?`<button type="button" class="card-cast" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}">${leadPhoto?`<img src="${esc(leadPhoto)}" alt="" loading="lazy" decoding="async">`:`<span class="card-cast-init">${esc(leadActor.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<span class="card-cast-name">${esc(leadActor)}</span></button>`:"";
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";

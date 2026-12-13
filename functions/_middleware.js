@@ -3,8 +3,8 @@
  * API and other non-HTML responses pass through unchanged.
  */
 const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-25">';
-const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-170-10">';
-const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-5"></script>';
+const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-171-12">';
+const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-7"></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-15" defer></script>';
 
 export async function onRequest(context) {
@@ -48,8 +48,8 @@ export async function onRequest(context) {
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-25");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-15");
-  html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-5");
-  html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-170-10");
+  html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-7");
+  html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-171-12");
 
   if (!html.includes("/shared/site-shell.css")) {
     html = html.replace("</head>", SHELL_CSS + "</head>");
