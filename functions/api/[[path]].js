@@ -155,7 +155,11 @@ async function getSession(req,env){const token=cookieToken(req);if(!token)return
 // reliable keys are the account (logged in) and localStorage (guest) on the client.
 async function audioPrefKey(req,env){const u=await getSession(req,env);if(u)return "user:"+u.id;const ip=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"unknown";return "ip:"+(await hexHash(ip))}
 async function newSession(id,env){const token=b64(crypto.getRandomValues(new Uint8Array(32))),now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await hash(token),id,now+SESSION_SECONDS,now).run();return token}
-async function settings(DB){const rows=await DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};for(const r of rows.results||[]){const key=String(r.key||"");if(key!=="ui_customization_config"&&!key.startsWith("dumc_folder_name_override:"))out[key]=r.value}return out}
+// Public settings: never expose secret-like keys (tmdb_api_key, *_key,
+// *_secret, *token*, passwords...). Poster/TMDB lookups run server-side
+// and read the key from env/D1 directly; the frontend only gets a boolean.
+const SECRET_SETTING_KEY=/(^|_)(api_?key|secret|token|password|passwd|credential|private_?key)(_|$)|(_key|_secret)$/i;
+async function settings(env){const rows=await env.DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};let hasTmdbKey=!!env.TMDB_API_KEY;for(const r of rows.results||[]){const key=String(r.key||"");if(key==="tmdb_api_key"&&r.value)hasTmdbKey=true;if(key!=="ui_customization_config"&&!key.startsWith("dumc_folder_name_override:")&&!SECRET_SETTING_KEY.test(key))out[key]=r.value}out.has_tmdb_key=hasTmdbKey;return out}
 function originOK(req){const origin=req.headers.get("Origin");return !!origin&&origin===new URL(req.url).origin}
 async function sendVerificationEmail(env,{to,code,type="user-registration",expiresInMinutes=10,expiresAt,reason}){
  const apiKey=env.RESEND_API_KEY;
@@ -359,7 +363,7 @@ async function handle(req,env){
  }
  if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+rows.map(()=>"?").join(",")+") ORDER BY video_id,sort_order").bind(...rows.map(x=>x.id)).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
  if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
- if(p[0]==="settings"&&m==="GET")return json(await settings(env.DB));
+ if(p[0]==="settings"&&m==="GET")return json(await settings(env));
  if(p[0]==="site-ui-preferences"&&p.length===1&&m==="GET"){
   const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let preferences={...DEFAULT_UI_PREFERENCES};
   try{const config=JSON.parse(row?.value||"null");if(config?.site&&plainObject(config.site))preferences=normalizeUiPreferences(config.site)}catch{}
