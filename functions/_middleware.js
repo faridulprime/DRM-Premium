@@ -9,7 +9,7 @@ const SHELL_SCRIPT = '<script src="/assets/js/pages/site-shell.js?v=site-shell-u
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","live-users","messages","poster-finder","profile","signup","upload","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","live-users","messages","poster-finder","profile","signup","upload","user","movies","ui-customization","assets","audio","public","design-previews","demo-posters","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
