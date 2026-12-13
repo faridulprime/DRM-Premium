@@ -10,11 +10,11 @@ One folder per feature, each with its own html/css/js.
 | Folder | কী / What | URL |
 |---|---|---|
 | `homepage/` | হোমপেজ — homepage.html/css/js, folders, tab editor | `/` |
-| `header/` | হেডার (এখনো homepage-এর ভেতরে, README দেখো) | — |
-| `sidebar/` | সাইডবার (এখনো homepage-এর ভেতরে) | — |
+| `header/` | হেডার — header.html/css/js | — |
+| `sidebar/` | সাইডবার — sidebar.html/css/js | — |
 | `upload/` | Upload Studio — upload.html (সব automation ভেতরে) | `/upload` |
 | `messages/` | Messenger — messages.html/css/js | `/messages` |
-| `notifications/` | নোটিফিকেশন (এখনো homepage-এর ভেতরে) | — |
+| `notifications/` | নোটিফিকেশন — notifications.html/css/js | — |
 | `emoji-picker/` | Emoji picker — css/js + emoji-order.json | — |
 | `profile/` | নিজের প্রোফাইল — profile.html/css/js | `/profile` |
 | `public-profile/` | পাবলিক প্রোফাইল — public-profile.html | `/<username>` |
@@ -23,9 +23,9 @@ One folder per feature, each with its own html/css/js.
 | `poster-finder/` | Poster Finder — poster-finder.html | `/poster-finder` |
 | `ui-customization/` | UI Customizer — html/css/js + studio.js + color-hacker.js | `/ui-customization` |
 | `audio-player/` | Mini audio player — audio-player.js | — |
-| `movie-card/` | মুভি কার্ড (এখনো homepage.js-এ তৈরি হয়) | — |
-| `movie-detail/` | মুভি ডিটেইল ডায়ালগ (এখনো homepage-এর ভেতরে) | — |
-| `search/` | সার্চ (এখনো header/homepage-এর ভেতরে) | — |
+| `movie-card/` | মুভি কার্ড — movie-card.html/css/js | — |
+| `movie-detail/` | মুভি ডিটেইল ডায়ালগ — movie-detail.html/css/js | — |
+| `search/` | সার্চ — search.html/css/js | — |
 | `shared/` | সবার জন্যshared — site-shell, theme, colors, motion, scrollbar, taxonomy | — |
 | `assets/icons/` | Logo + verified badge SVG | — |
 | `assets/fonts/` | Font files (binary) | — |
