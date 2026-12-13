@@ -10,11 +10,11 @@
 </defs>
 
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF3636"/><stop offset="1" stop-color="#E8351E"/></linearGradient></defs>
-<path d="M76 132L126 52H174M824 88L774 168H726" fill="none" stroke="#71818e" stroke-width="1.2"/>
-<path d="M95 146L145 66H194M805 74L755 154H706" fill="none" stroke="url(#g)" stroke-width="2"/>
-<path d="M126 52H250M650 168H774" stroke="#71818e" stroke-width="1"/>
+<path d="M76 132L126 52H174M824 88L774 168H726" fill="none" stroke="#ffffff" stroke-width="1.2"/>
+<path d="M95 146L145 66H194M805 74L755 154H706" fill="none" stroke="#ffffff" stroke-width="2"/>
+<path d="M126 52H250M650 168H774" stroke="#ffffff" stroke-width="1"/>
 <text x="450" y="111" text-anchor="middle" class="word" fill="#f5f7f9">DRM– <tspan fill="url(#g)">Premium. &lt;/&gt;</tspan></text>
-<path d="M245 137H655" stroke="#374754" stroke-width="1"/>
-<path d="M420 137H480" stroke="url(#g)" stroke-width="2.5"/>
+<path d="M245 137H655" stroke="#ffffff" stroke-width="1"/>
+<path d="M420 137H480" stroke="#ffffff" stroke-width="2.5"/>
 
 </svg>
