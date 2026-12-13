@@ -98,34 +98,7 @@ function closePlayer(){
  };
  drmDialogClose(dialog,finish);
 }
-const DL_QUALITIES=["480p","720p","1080p","2K","4K"];
-let detailClosing=false;
-/* ================= SECTION: Movie detail popup ================= */
-function detailHTML(v){
- const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
- const chips=[];
- if(v.type)chips.push(`<span class="chip chip-red">${esc(v.type)}</span>`);
- if(v.release_date)chips.push(`<span class="chip">📅 Released · ${esc(releaseLabel(v.release_date))}</span>`);
- if(v.genre)chips.push(`<span class="chip">${esc(v.genre)}</span>`);
- if(v.language||v.subtitles)chips.push(`<span class="chip">${esc([v.language,v.subtitles].filter(Boolean).join(" · "))}</span>`);
- if(v.quality&&v.resolution)chips.push(`<span class="chip">${esc(v.resolution)} · ${esc(v.quality)}</span>`);
- else if(v.quality)chips.push(`<span class="chip">${esc(v.quality)}</span>`);
- const player=v.youtube_id
-  ?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
-  :`<div class="detail-player-still"><img src="${esc(thumb(v))}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"><button type="button" class="detail-play" aria-label="Play trailer"><span>▶</span></button><div class="detail-progress"><i style="width:32%"></i><b></b></div></div><p class="detail-player-note">ডেমো ভিডিও — এই মুভির কোনো ভিডিও যুক্ত করা হয়নি।</p>`;
- const related=videos.filter(x=>x.demo&&x.id!==v.id).sort((a,b)=>((b.genre===v.genre)-(a.genre===v.genre))).slice(0,6);
- return `<div class="detail-hero"><img class="detail-hero-img" src="${esc(thumb(v))}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"><div class="detail-hero-fade"></div></div>`
-  +`<div class="detail-grid"><div class="detail-col-left"><div class="detail-poster"><img src="${esc(thumb(v))}" alt="" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'"></div>${v.cast?`<h3 class="detail-h detail-h-cast">Cast</h3><p class="detail-cast">${esc(v.cast)}</p>`:""}${v.storyline?`<h3 class="detail-h detail-h-story">Synopsis</h3><p class="detail-story">${esc(v.storyline)}</p>`:""}</div><div class="detail-col-right"><h2 id="detailTitle">${esc(v.title)}${year?" ("+esc(year)+")":""}</h2>${v.rating?`<span class="badge-rating">★ ${esc(String(v.rating))}/10</span>`:""}${chips.length?`<div class="detail-chips">${chips.join("")}</div>`:""}<h3>Watch Trailer</h3><div class="detail-player">${player}</div><div class="detail-downloads"><h3>Downloads</h3><div class="dl-buttons">${DL_QUALITIES.map(q=>`<button type="button" class="dl-btn" data-quality="${q}">Download ${q}</button>`).join("")}</div><div class="dl-backup"><i class="bx bxl-telegram"></i><span>Site ever down? Our backup channel keeps you connected.</span><a href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Join t.me/DRM_Backup</a></div><p id="dlNote" class="dl-note" role="status" hidden></p></div></div></div>`
-  +(related.length?`<div class="detail-related"><h3>Related Movies</h3><div class="detail-related-grid">${related.map(r=>`<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM'">${r.rating?`<span class="rel-rating">★ ${esc(String(r.rating))}</span>`:""}</span><span class="rel-title">${esc(r.title)}</span><span class="rel-sub">${r.release_date?esc(String(r.release_date).slice(0,4)):""}${r.genre?" · "+esc(r.genre):""}</span></button>`).join("")}</div></div>`:"");
-}
-function openMovieDetail(v){
- const dialog=$("#movieDetailDialog");if(!dialog||detailClosing)return;
- const body=$("#detailBody");if(!body)return;
- body.innerHTML=detailHTML(v);
- window.DRMMovieCard.fitAll(body);
- const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
- drmDialogOpen(dialog);
-}
+/* Movie detail popup moved to movie-detail/movie-detail.js (window.DRMMovieDetail). */
 /* ================= SECTION: Cast window (2026-12-12) ================= */
 /* Tap the actor row under a card -> a window with the full cast (TMDB) and the title's description. */
 function castHTML(title,year,poster,overview,cast){
@@ -162,17 +135,6 @@ function bindDialogScroll(dialog){
   const atBottom=dialog.scrollTop+dialog.clientHeight>=dialog.scrollHeight-1;
   if((dy<0&&atTop)||(dy>0&&atBottom))e.preventDefault();
  },{passive:false});
-}
-function closeMovieDetail(){
- const dialog=$("#movieDetailDialog");
- if(!dialog?.open||detailClosing)return;
- detailClosing=true;
- const finish=()=>{
-  const body=$("#detailBody");if(body)body.innerHTML="";
-  const u=new URL(location);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u);}
-  detailClosing=false;
- };
- drmDialogClose(dialog,finish);
 }
 /* ================= SECTION: Settings + brand (applySettings) ================= */
 function applySettings(){
@@ -983,21 +945,12 @@ function syncHomeFilterUrl(){
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
  history.replaceState(null,"",next);
 }
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)openMovieDetail(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)openMovieDetail(video);else play(video);}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
- document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")closeMovieDetail();else document.getElementById(b.dataset.close)?.close();});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video){if(video.approval_status==="pending"||video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();openCastWindow(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video){if(video.demo)window.DRMMovieDetail.open(video);else play(video);}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")window.DRMMovieDetail.close();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});
  $("#playerDialog").addEventListener("click",e=>{if(e.target===$("#playerDialog"))closePlayer();});
  $("#playerDialog").addEventListener("close",()=>{$("#playerFrame").innerHTML="";playerClosing=false;});
- $("#movieDetailDialog")?.addEventListener("cancel",e=>{e.preventDefault();closeMovieDetail();});
- $("#movieDetailDialog")?.addEventListener("click",e=>{if(e.target===$("#movieDetailDialog"))closeMovieDetail();});
- $("#movieDetailDialog")?.addEventListener("close",()=>{const b=$("#detailBody");if(b)b.innerHTML="";detailClosing=false;});
- bindDialogScroll($("#playerDialog"));bindDialogScroll($("#movieDetailDialog"));
- $("#detailBody")?.addEventListener("click",e=>{
-  const dl=e.target.closest(".dl-btn");
-  if(dl){const note=$("#dlNote");if(note){note.hidden=false;note.textContent="এটি একটি ডেমো — এই মুভির কোনো ডাউনলোড ফাইল যুক্ত করা হয়নি।";}return;}
-  const rel=e.target.closest("[data-detail-id]");
-  if(rel){const target=videos.find(x=>x.id===rel.dataset.detailId);if(target)openMovieDetail(target);}
- });
+ bindDialogScroll($("#playerDialog"));window.DRMMovieDetail?.init();
  let apiReady=false;
  try{const [vr,cr,sr,tr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings"),fetch("/api/tabs")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();if(tr.ok){tabs=await tr.json();window.DRMTabs=tabs;}}
  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
@@ -1008,7 +961,7 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
   videos=[...demoMovieList.filter(m=>!seen.has(m.id)),...videos];
   if(!categories.some(c=>c.name==="Movies"))categories.push({name:"Movies"});
  }
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)openMovieDetail(target);else play(target,false);}}
+ applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target){if(target.demo)window.DRMMovieDetail.open(target);else play(target,false);}}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
