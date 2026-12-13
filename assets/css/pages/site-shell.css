@@ -1648,7 +1648,7 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
    measured 15px search-button offset, while the header's natural gap from the
    brand to search is 20px. */
 @media (min-width:1241px){
-  html body.home-page .topbar{column-gap:20px!important}
+  html body.home-page .topbar{column-gap:18px!important}
   html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{
     flex:0 1 360px!important;width:100%!important;max-width:360px!important;margin:0!important
   }
