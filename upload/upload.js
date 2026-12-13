@@ -1,0 +1,222 @@
+/* Upload Studio core: auth, data, render, badges/date/country, publish. Loaded first. Other upload/*.js share this scope. */
+"use strict";
+const $=id=>document.getElementById(id);
+const toastEl=$("toast");let toastT=null;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),2600);}
+
+/* auth gating */
+let myRole="";
+fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).then(me=>{if(!me.authenticated||!me.user||(me.user.role!=="owner"&&me.user.role!=="admin"&&me.user.role!=="moderator"))location.replace("/");else{myRole=me.user.role;fillUpProfile(me.user);refreshUpInbox();setInterval(refreshUpInbox,30000);}}).catch(()=>location.replace("/"));
+function refreshUpInbox(){fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json()).then(d=>{var b=document.getElementById("upInboxBadge");if(!b)return;var n=Number(d.unread||0);b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}).catch(()=>{});}
+function fillUpProfile(user){var labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};var rb=document.getElementById("upRole");if(rb&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="up-role "+user.role;}
+ fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>{var p=d.profile||{};var name=(p.full_name||user.username||"U").trim();document.getElementById("upFullName").textContent=p.full_name||"Profile not completed";document.getElementById("upUsername").textContent=user.username?"@"+user.username:"";document.getElementById("upAvatarInitial").textContent=(name[0]||"U").toUpperCase();document.getElementById("headerProfileInitial").textContent=(name[0]||"U").toUpperCase();if(p.avatar_url){var im=document.createElement("img");im.src=p.avatar_url;im.alt="";document.getElementById("upAvatar").innerHTML="";document.getElementById("upAvatar").appendChild(im);}var tb=document.getElementById("profileMenuToggle");tb.innerHTML="";var tim=im.cloneNode();tb.appendChild(tim);document.getElementById("upBio").textContent=p.bio||"Not added yet";document.getElementById("upDob").textContent=p.date_of_birth||"Not added";document.getElementById("upGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[p.gender]||"Not specified";document.getElementById("upLocation").textContent=p.location||"Not added";document.getElementById("upEmail").textContent=user.email||"\u2014";if(p.full_name)document.getElementById("upViewProfile").firstChild.textContent="View Profile ";}).catch(()=>{});}
+function upToggleDrawer(which,open){var menu=document.querySelector(".up-menu"),prof=document.querySelector(".up-profile"),bd=document.getElementById("upBackdrop");var target=which==="menu"?menu:prof,other=which==="menu"?prof:menu;other.classList.remove("is-open");var willOpen=open!==undefined?open:!target.classList.contains("is-open");target.classList.toggle("is-open",willOpen);document.body.classList.toggle("up-menu-open",menu.classList.contains("is-open"));document.body.classList.toggle("up-profile-open",prof.classList.contains("is-open"));var anyOpen=menu.classList.contains("is-open")||prof.classList.contains("is-open");bd.hidden=!anyOpen;bd.classList.toggle("is-open",anyOpen);}
+document.getElementById("menuToggle").addEventListener("click",function(){upToggleDrawer("menu");});
+document.getElementById("profileMenuToggle").addEventListener("click",function(){upToggleDrawer("profile");});
+document.getElementById("upProfileClose").addEventListener("click",function(){upToggleDrawer("profile",false);});
+document.getElementById("upBackdrop").addEventListener("click",function(){upToggleDrawer("menu",false);upToggleDrawer("profile",false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){upToggleDrawer("menu",false);upToggleDrawer("profile",false);}});
+document.getElementById("upLogout").addEventListener("click",function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).then(function(){location.replace("/");}).catch(function(){location.replace("/");});});
+
+/* data */
+const MOVIES={
+"Magadheera":{title:"Magadheera",year:2009,country:"India",flag:"🇮🇳",genre:"Action, Fantasy, Romance",rating:"7.7",date:"2009-07-31",dateLong:"31 July 2009",dur:"2h 46m",actor:"Ram Charan",quality:"WEB-DL",poster:""},
+"RRR":{title:"RRR",year:2022,country:"India",flag:"🇮🇳",genre:"Action, Drama",rating:"7.8",date:"2022-03-25",dateLong:"25 March 2022",dur:"3h 7m",actor:"Ram Charan",quality:"WEB-DL",poster:""},
+"Dune":{title:"Dune",year:2021,country:"USA",flag:"🇺🇸",genre:"Sci-Fi, Adventure",rating:"8.0",date:"2021-10-22",dateLong:"22 October 2021",dur:"2h 35m",actor:"Timothée Chalamet",quality:"4K WEB-DL",poster:""},
+"Toofan":{title:"Toofan",year:2024,country:"Bangladesh",flag:"🇧🇩",genre:"Action, Crime",rating:"7.5",date:"2024-06-28",dateLong:"28 June 2024",dur:"2h 23m",actor:"Shakib Khan",quality:"WEB-DL",poster:""},
+"Parasite":{title:"Parasite",year:2019,country:"South Korea",flag:"🇰🇷",genre:"Thriller, Drama",rating:"8.5",date:"2019-05-30",dateLong:"30 May 2019",dur:"2h 12m",actor:"Song Kang-ho",quality:"BluRay",poster:""}};
+const ACTORS=["Ram Charan","N. T. Rama Rao Jr.","Prabhas","Allu Arjun","Mahesh Babu","Pawan Kalyan","Vijay","Rajinikanth","Kamal Haasan","Shah Rukh Khan","Salman Khan","Aamir Khan","Ranbir Kapoor","Hrithik Roshan","Akshay Kumar","Ajay Devgn","Ranveer Singh","Ayushmann Khurrana","Vicky Kaushal","Timothée Chalamet","Leonardo DiCaprio","Brad Pitt","Tom Cruise","Robert Downey Jr.","Chris Hemsworth","Song Kang-ho","Lee Jung-jae","Shakib Khan","Chanchal Chowdhury"];
+const LANGS=["Hindi","Telugu","Tamil","Malayalam","Kannada","Bengali","English","Urdu","Punjabi","Marathi","Korean"];
+const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
+const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
+const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
+const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uncut:false};
+let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
+
+function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
+function initials(name){return name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fmtDateLong(iso){const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
+function relAgo(ts){const s=Math.max(0,Math.floor((Date.now()-ts)/1000));if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+" min ago";const h=Math.floor(m/60);if(h<24)return h+"h "+(m%60)+"m ago";return Math.floor(h/24)+"d ago";}
+function renderUploadedNote(){const row=$("uploadedRow"),n=$("uploadedNote"),c=$("queuedContact");if(!row||!n)return;if(!state.uploadedAt){row.hidden=true;n.textContent="";if(c)c.hidden=true;return;}n.textContent=(state.uploadedPending?"Queued ":"Uploaded ")+relAgo(state.uploadedAt)+" · "+new Date(state.uploadedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});row.hidden=false;if(c)c.hidden=!state.uploadedPending;}
+setInterval(()=>{if(state.uploadedAt)renderUploadedNote();},30000);
+
+/* final title + progress + checks */
+function baseName(){const v=$("titleInput").value.trim();return v.replace(/\s*\(\d{4}\)\s*$/,"")||state.movie.title;}
+function yearOf(){const m=$("titleInput").value.match(/\((\d{4})\)/);return m?m[1]:state.movie.year;}
+function buildFinal(){
+  const name=baseName(),year=yearOf(),langs=state.langs,q=$("fQuality").value;
+  if(!name)return "";
+  let t=name+" ("+year+")";
+  if(state.uncut)t+=" UNCUT";
+  if(langs.length===2)t+=" Dual Audio";else if(langs.length>=3)t+=" Multi Audio";
+  if(langs.length){const primary=langs.includes("Hindi")?"Hindi":langs[0];t+=" - "+primary+" "+(state.fmts[primary]||"ORG");}
+  t+=" - "+q;return t;
+}
+function effTitle(){return state.finalOverride||buildFinal();}
+function render(){
+  const fin=effTitle();
+  if(document.activeElement!==$("finalTitle")&&state.finalOverride==null)$("finalTitle").value=fin||"";
+  $("cardTitle").textContent=fin||"Your final title will appear here";
+  $("posterTitle").textContent=baseName()?baseName().toUpperCase():"—";
+  $("posterYear").textContent=yearOf()||"";
+  $("posterDur").textContent=state.movie.dur||"";
+  $("posterQuality").textContent=$("fQuality").value;
+  $("posterRating").textContent=state.movie.rating?"★ "+state.movie.rating:"★ —";
+  const actor=$("fActor").value.trim()||"—";
+  $("actorName").textContent=actor;
+  const flag=$("flagIcon").textContent,country=$("fCountry").value.trim();
+  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML=esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"));}
+  else{$("cardMeta").textContent="Add a title to see the card preview.";}
+  $("langLabel").textContent=state.langs.length?state.langs.join(", "):"Pick languages";
+  /* badges */
+  $("titleBadge").classList.toggle("on",state.titleBadge);
+  $("posterBadge").classList.toggle("on",state.posterBadge);
+  const tn=$("titleNote");
+  if(state.titleBadge){tn.textContent="✓ Title confirmed.";tn.classList.add("on");}else{tn.textContent="Got the right title? Turn on the blue badge beside it.";tn.classList.remove("on");}
+  /* checks */
+  const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
+  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">✓ Ready to upload</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
+  $("publishBtn").disabled=!(state.titleBadge&&state.posterBadge&&hasVideoLink());
+  /* progress: title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 + video link 25 = 100. No free points — 100% needs a video link. */
+  let p=0;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
+  if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
+  if(hasVideoLink())p+=25;
+  $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
+  $("publishBtn").classList.toggle("ready",p===100);
+  $("uncutBtn").classList.toggle("on",!!state.uncut);$("uncutBtn").setAttribute("aria-pressed",String(!!state.uncut));
+  if(state.uploadedAt){$("publishBtn").textContent=state.uploadedPending?"Queued":"Uploaded";$("publishBtn").disabled=true;renderUploadedNote();}
+  else{$("publishBtn").textContent="Upload Now";}
+  /* avatar */
+  const av=$("avatarBtn"),ph=photos[actor]||state.movie.actorPhoto;
+  if(ph){av.innerHTML='<img src="'+esc(ph)+'" alt=""><span class="pen">✎</span>';}
+  else{av.innerHTML='<span id="avatarInit">'+esc(initials(actor))+"</span>"+'<span class="pen">✎</span>';av.style.background=hueFor(actor);}
+  $("cropPh").textContent=initials(actor);
+  /* poster */
+  const box=$("posterBox");
+  let img=box.querySelector("img.posterimg");
+  if(state.poster){if(!img){img=document.createElement("img");img.className="posterimg";box.prepend(img);}img.src=state.poster;$("posterPh").style.display="none";}
+  else{if(img)img.remove();$("posterPh").style.display="grid";$("posterPh").textContent=(baseName()[0]||"M").toUpperCase();box.style.background="linear-gradient(160deg,"+hueFor(baseName())+",#171c24)";}
+}
+function applyMovie(m,poster,verified){
+  state.movie=Object.assign({},state.movie,m);
+  if(poster)state.poster=poster;
+  state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.movie.actorPhoto="";state.movie.tmdbActor="";state.movie.cast=[];state.movie.overview="";state.uncut=false;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
+  state.origDate=m.date;state.origDateLong=m.dateLong;
+  $("titleInput").value=m.title+" ("+m.year+")";
+  $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
+  $("fCountry").value=m.country;$("flagIcon").textContent=m.flag||"🏳️";
+  $("fGenre").value=m.genre;$("fActor").value=m.actor;
+  checkCountry();updateOrigNote();fetchAlts();fetchMovieDetails(m.title,m.year);render();updateTitleWarn();
+}
+let detSeq=0;
+async function fetchMovieDetails(title,year){
+  if(!title)return;const seq=++detSeq;
+  try{
+    const r=await fetch("/api/movie-details?q="+encodeURIComponent(title+(year?" ("+year+")":"")),{credentials:"same-origin"});
+    const d=await r.json();if(seq!==detSeq||!d.found)return;
+    if(d.release_date){$("fDate").value=d.release_date;state.origDate=d.release_date;state.origDateLong=d.dateLong||d.release_date;state.movie.date=d.release_date;state.movie.dateLong=d.dateLong||"";}
+    if(d.country){$("fCountry").value=d.country;if(d.flag)$("flagIcon").textContent=d.flag;state.movie.country=d.country;state.movie.flag=d.flag||"";}
+    if(d.genre){$("fGenre").value=d.genre;state.movie.genre=d.genre;}
+    if(d.runtime)state.movie.dur=Math.floor(d.runtime/60)+"h "+(d.runtime%60)+"m";
+    if(d.imdbRating)state.movie.rating=String(d.imdbRating);
+    if(Array.isArray(d.languages)&&d.languages.length){const known=LANGS.filter(l=>d.languages.some(x=>String(x).toLowerCase()===l.toLowerCase())&&!(state.manualLangOff||{})[l]);if(known.length){let added=false;known.forEach(l=>{if(!state.langs.includes(l)){state.langs.push(l);added=true;}if(!state.fmts[l])state.fmts[l]="ORG";});if(added){renderLangs();$("langPanel").classList.add("open");}}}
+    if(d.actor){if(!$("fActor").value.trim()){$("fActor").value=d.actor;state.movie.actor=d.actor;}if($("fActor").value.trim()===d.actor){state.movie.tmdbActor=d.actor;state.movie.actorPhoto=d.actorPhoto||"";}}
+    if(Array.isArray(d.cast))state.movie.cast=d.cast;
+    if(d.overview)state.movie.overview=d.overview;
+    updateOrigNote();render();
+  }catch(e){}
+}
+
+
+/* badges */
+$("titleBadge").addEventListener("click",()=>{state.titleBadge=!state.titleBadge;if(state.titleBadge){state.titleVerified=true;if(!$("fDate").value||!$("fCountry").value.trim()||!$("fGenre").value.trim())fetchMovieDetails(baseName(),yearOf());}updateTitleWarn();render();});
+$("posterBadge").addEventListener("click",()=>{state.posterBadge=!state.posterBadge;render();});
+
+/* rail nav + Ctrl+K */
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{const el=$(b.dataset.goto);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.focus({preventScroll:true});}));
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();titleInput.focus();titleInput.select();}});
+
+/* date */
+function updateOrigNote(){
+  const changed=$("fDate").value!==state.origDate;
+  $("origText").textContent="Original release: "+state.origDateLong;
+  $("origNote").classList.toggle("show",changed||document.activeElement===$("fDate"));
+}
+$("fDate").addEventListener("input",()=>{updateOrigNote();render();});
+$("fDate").addEventListener("focus",updateOrigNote);
+$("fDate").addEventListener("blur",updateOrigNote);
+$("restoreDate").addEventListener("click",()=>{$("fDate").value=state.origDate;updateOrigNote();render();});
+$("fQuality").addEventListener("change",render);
+$("fGenre").addEventListener("input",render);
+
+/* country */
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function checkCountry(){
+  const v=$("fCountry").value.trim(),hint=$("countryHint");
+  if(!v){$("flagIcon").textContent="🏳️";hint.className="hint";hint.innerHTML="";render();return;}
+  const exact=Object.keys(COUNTRIES).find(k=>k.toLowerCase()===v.toLowerCase());
+  if(exact){$("flagIcon").textContent=COUNTRIES[exact];hint.className="hint";hint.innerHTML="";render();return;}
+  let best=null,bd=99;for(const k of Object.keys(COUNTRIES)){const d=lev(v.toLowerCase(),k.toLowerCase());if(d<bd){bd=d;best=k;}}
+  if(best&&bd<=3){$("flagIcon").textContent="🏳️";hint.className="hint show";hint.innerHTML='Did you mean <button type="button" id="fixCountry">'+COUNTRIES[best]+" "+esc(best)+"</button>?";const fb=$("fixCountry");if(fb)fb.addEventListener("click",()=>{$("fCountry").value=best;$("flagIcon").textContent=COUNTRIES[best];hint.className="hint";hint.innerHTML="";render();});}
+  else{$("flagIcon").textContent="🏳️";hint.className="hint err show";hint.textContent="That country name looks off — check the spelling.";}
+  render();
+}
+$("fCountry").addEventListener("input",checkCountry);
+
+
+/* video links: 7 qualities, vertical list, at least one required */
+const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
+function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
+function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
+LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
+$("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
+
+/* publish / copy / reset */
+$("publishBtn").addEventListener("click",async()=>{
+  if($("publishBtn").disabled)return;
+  if(!effTitle()){toast("Pick a title first.");return;}
+  const btn=$("publishBtn");btn.disabled=true;btn.textContent="Uploading…";
+  try{
+    const genre=$("fGenre").value.trim();
+    const langs=state.langs.map(l=>l+" "+(state.fmts[l]||"ORG")).join(", ");
+    const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim();
+    const r=await fetch("/api/admin/videos",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      title:effTitle(),
+      category:genre.split(",")[0].trim()||"Movies",
+      youtube_id:"",
+      thumbnail_url:state.poster||"",
+      release_date:$("fDate").value||"",
+      rating:parseFloat(state.movie.rating)||null,
+      actor_name:$("fActor").value.trim(),
+      actor_photo:(photos[$("fActor").value.trim()]||state.movie.actorPhoto||""),
+      description:desc,
+      video_links:collectVideoLinks()
+    })});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
+    const pending=d.approval_status==="pending";
+    state.uploadedAt=Date.now();state.uploadedPending=pending;
+    $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
+    $("pubText").textContent=pending
+      ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
+      :"“"+effTitle()+"” is live on the site now.";
+    $("pubModal").classList.add("open");
+    if(pending)toast("Uploaded — pending approval.");
+  }catch(e){
+    $("pubTitle").textContent="Upload failed";
+    $("pubText").textContent=String(e.message||e);
+    $("pubModal").classList.add("open");
+  }
+  btn.textContent="Upload Now";render();
+});
+$("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
+$("uncutBtn").addEventListener("click",()=>{state.uncut=!state.uncut;render();});
+document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;state.uploadedPending=false;render();}},{capture:true});
+$("queuedContactBtn").addEventListener("click",()=>{location.href="/live-users";});
+$("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
+$("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
+$("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});
+$("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
+
