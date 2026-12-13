@@ -124,7 +124,7 @@ function renderPanel(g){
  '<header class="dufn-panel-head"><div class="dufn-panel-count">'+list.length+' Folders</div><button type="button" class="dufn-panel-close" data-close-menu aria-label="Close '+esc(g.title)+' folder list">×</button></header>'+
  '<div class="dufn-folder-grid">'+list.map(n=>{
   const baseLabel=isYear?String(n.year):folderName(n.name),label=folderName(folderNameOverrides[n.id]||baseLabel),selected=isYear?activeYear===String(n.year):activeFolder===n.id,isFutureYear=isYear&&n.year>2026;
-  return '<button type="button" class="dumc-nav-item dufn-folder'+(selected?' active':'')+(isFutureYear?' dufn-future-year':'')+'" data-folder-id="'+esc(n.id)+'" data-folder-label="'+esc(label)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+esc(n.id)+'" data-category-label="'+esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'">'+folderIcon+'<span>'+esc(label)+'</span></button>'
+  return '<button type="button" class="dumc-nav-item dufn-folder'+(selected?' active':'')+(isFutureYear?' dufn-future-year':'')+'" data-folder-id="'+esc(n.id)+'" data-folder-group="'+esc(g.key)+'" data-folder-label="'+esc(label)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+esc(n.id)+'" data-category-label="'+esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'">'+folderIcon+'<span>'+esc(label)+'</span></button>'
  }).join("")+'</div></section>'
 }
 function folderGroupTabIcon(key){
@@ -147,7 +147,7 @@ function renderCategories(){
  ).join('')+'<span class="dumc-home-count" id="dumcHomeCount">'+count().toLocaleString("en-US")+' folders · '+movies.length.toLocaleString("en-US")+' movies</span></div>'+gs.map(renderPanel).join('');
  syncMenuState(true);
 }
-function updateCount(){const el=$("#dumcHomeCount");if(el)el.textContent=count().toLocaleString("en-US")+" folders · "+movies.length.toLocaleString("en-US")+" movies"}
+function updateCount(){const el=$("#dumcHomeCount");if(el)el.textContent=count().toLocaleString("en-US")+" folders · "+(typeof videos!=="undefined"&&Array.isArray(videos)?videos.length:movies.length).toLocaleString("en-US")+" movies"}
 async function loadTaxonomy(){
  try{
   const d=window.DUFS?.loadTaxonomy?await window.DUFS.loadTaxonomy():await (async()=>{const response=await fetch("/shared/taxonomy.json",{cache:"no-cache"});if(!response.ok)throw Error("DUFS taxonomy unavailable");return response.json()})();
@@ -165,16 +165,41 @@ async function loadTaxonomy(){
  }
 }
 function renderMovies(){host.innerHTML=movies.length?movies.map(v=>'<article class="dumc-movie-card" data-movie-id="'+esc(v.id)+'"><button type="button" class="dumc-movie-open" data-movie-id="'+esc(v.id)+'" aria-label="Play '+esc(v.title)+'"><img src="'+esc(thumb(v))+'" alt="" loading="lazy" decoding="async"><span class="dumc-movie-play" aria-hidden="true">▶</span></button><div class="dumc-movie-copy"><h3>'+esc(v.title)+'</h3><p>'+esc(v.description||v.category||"মুভি দেখুন")+'</p>'+(v.release_year?'<small>'+esc(v.release_year)+'</small>':"")+'</div></article>').join(""):'<p class="empty dumc-empty">'+(query?"কোনো মিল পাওয়া যায়নি।":"এই Category ও Year-এ এখনো কোনো প্রকাশিত মুভি নেই।")+'</p>';updateCount();$("#dumcHomeMore").hidden=!hasMore||Boolean(query)}
-async function loadMovies(reset=true){if(loading)return;loading=true;const status=$("#dumcHomeStatus");status.textContent="মুভি লোড হচ্ছে…";if(reset){offset=0;movies=[];host.innerHTML='<p class="empty">মুভি লোড হচ্ছে…</p>'}try{const p=new URLSearchParams({limit:"36",offset:String(offset)});if(activeFolder)p.set("folder_id",activeFolder);if(activeYear)p.set("year",activeYear);if(query)p.set("q",query);const d=window.DUFS?.browse?await window.DUFS.browse({limit:36,offset,folder_id:activeFolder,year:activeYear,q:query}):await (async()=>{const response=await fetch("/api/dufs/browse?"+p.toString(),{credentials:"same-origin",cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok)throw Error(payload.error||"DUFS browse request failed.");return payload})();movies=reset?(d.movies||[]):movies.concat(d.movies||[]);offset+=d.movies?.length||0;hasMore=(d.movies||[]).length===36;renderMovies();status.textContent=""}catch(e){const folderDatabaseMissing=/^DUFS folder database is not installed yet\./i.test(e.message||"");if(folderDatabaseMissing){status.textContent="";host.replaceChildren()}else{status.textContent=e.message;host.innerHTML='<p class="empty dumc-empty">'+esc(e.message)+'</p>'}$("#dumcHomeMore").hidden=true;updateCount()}finally{loading=false}}
+/* Folder filtering is client-side over the real /api/videos array
+   (homepage.js window.DRMFolderFilter) — the DUFS folder database is not
+   installed, so browsing it only ever returned an empty grid. The folder
+   panel design is unchanged; clicking a folder filters the Movies panel
+   cards and the homepage sections, clicking it again clears. */
+let activeGroup="",activeLabel="";
+function applyFolderFilter(){
+ const status=$("#dumcHomeStatus");
+ if(activeLabel){
+  window.DRMFolderFilter?.set({group:activeGroup,label:activeLabel,year:activeYear||undefined});
+  if(status)status.textContent=activeLabel;
+ }else{
+  window.DRMFolderFilter?.clear();
+  if(status)status.textContent="";
+ }
+ host.replaceChildren();
+ $("#dumcHomeMore").hidden=true;
+ renderCategories();
+}
+function clearActiveFolder(){
+ activeFolder="";activeYear="";activeGroup="";activeLabel="";
+ const status=$("#dumcHomeStatus");if(status)status.textContent="";
+ renderCategories();
+}
+window.DRMFolderFilterUI={clearActive:clearActiveFolder};
+async function loadMovies(reset=true){applyFolderFilter();}
 const panelContentObserver=new MutationObserver(()=>scheduleOpenPanelMeasure());
 panelContentObserver.observe(nav,{subtree:true,childList:true,characterData:true});
 window.addEventListener("resize",scheduleOpenPanelMeasure,{passive:true});
 if(document.fonts?.ready)document.fonts.ready.then(scheduleOpenPanelMeasure);
-nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".dufn-tab,.dufn-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){activeFolder=f.dataset.categoryFolder;activeYear="";closeMenu();loadMovies(true);return}const y=e.target.closest("[data-year]");if(y){activeYear=y.dataset.year;activeFolder="";closeMenu();loadMovies(true)}});
+nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".dufn-tab,.dufn-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){if(activeFolder===f.dataset.categoryFolder){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeFolder=f.dataset.categoryFolder;activeGroup=f.dataset.folderGroup||"";activeLabel=f.dataset.folderLabel||"";activeYear="";applyFolderFilter();}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeYear===y.dataset.year){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeYear=y.dataset.year;activeFolder="";activeGroup="year";activeLabel=y.dataset.year;applyFolderFilter();}closeMenu();}});
 document.addEventListener("click",e=>{if(!activeMenu||layout.contains(e.target))return;if(e.target.closest(".topbar .brand")){closeMenu();return}e.preventDefault();e.stopImmediatePropagation();closeMenu()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeMenu){e.preventDefault();closeMenu(true);return}if(e.key==="ArrowDown"&&e.target.matches("[data-category-menu]")){e.preventDefault();openMenu(e.target.dataset.categoryMenu);nav.querySelector("#dufnFolderPanel-"+activeMenu+" .dufn-folder")?.focus()}});
-$("#dumcHomeSearch").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadMovies(true),250)});
+$("#dumcHomeSearch").addEventListener("input",e=>{query=e.target.value.trim();clearTimeout(searchTimer);searchTimer=setTimeout(()=>{const main=$("#search");if(main){main.value=query;main.dispatchEvent(new Event("input",{bubbles:true}));}else window.DRMFolderFilter?.set(activeLabel?{group:activeGroup,label:activeLabel,year:activeYear||undefined}:null);},250)});
 $("#dumcHomeMore").addEventListener("click",()=>loadMovies(false));
 host.addEventListener("click",e=>{const b=e.target.closest("[data-movie-id]");if(!b)return;const m=movies.find(x=>x.id===b.dataset.movieId);if(m&&typeof window.play==="function")window.play(m)});
-loadTaxonomy().finally(()=>loadMovies(true));
+loadTaxonomy();
 })();

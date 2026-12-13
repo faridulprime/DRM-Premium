@@ -365,6 +365,93 @@ function categoryTabIcon(name){
    per-tab edit pens and the "Add Tab" button are rendered by tab-editor.js,
    not here — this function only renders the tabs themselves. */
 
+
+/* ================= SECTION: Folder + category filtering (client-side) =================
+   Movies-tab folders (home-folders.js) and category pills filter the real
+   /api/videos array in the browser — no folder database needed. Folder
+   semantics come from the fields upload actually stores: category /
+   category_slug, release_date, and description composed as
+   "Country: X | Genre: Y | Audio: Z | Cast: W". */
+let folderFilter=null; /* {group,label,year} | null */
+const slugifyCategory=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+function videoMeta(v){
+ const out={};
+ for(const part of String(v?.description||"").split("|")){
+  const i=part.indexOf(":");if(i<0)continue;
+  const k=part.slice(0,i).trim().toLowerCase(),val=part.slice(i+1).trim();
+  if(val&&val!=="—")out[k]=val;
+ }
+ return out;
+}
+function matchesCategory(v,value){
+ if(!value||value==="all")return true;
+ const want=slugifyCategory(value);
+ return want===slugifyCategory(v.category_slug||"")||want===slugifyCategory(v.category||"")||value===v.category;
+}
+const FOLDER_COUNTRIES=["bangladesh","india","united states","united kingdom","south korea","japan","china","hong kong","taiwan","france","germany","italy","spain","turkey","iran","thailand","indonesia","malaysia","australia","canada"];
+function matchesFolder(v,f){
+ if(!f)return true;
+ const meta=videoMeta(v);
+ const title=String(v.title||""),desc=String(v.description||"");
+ const audio=(meta.audio||meta.language||"").toLowerCase();
+ const country=(meta.country||"").toLowerCase();
+ const genre=(meta.genre||v.genre||"").toLowerCase();
+ const hay=(title+" "+desc).toLowerCase();
+ const label=String(f.label||"").trim(),key=label.toLowerCase().replaceAll("_"," ");
+ if(f.group==="year"||f.year)return String(v.release_date||"").slice(0,4)===String(f.year||label);
+ if(f.group==="genre"){
+  const want=key==="science fiction"?"science fiction":key;
+  return genre.split(/[,/]/).map(x=>x.trim()).some(g=>g===want||(want==="science fiction"&&g==="sci-fi"))||slugifyCategory(v.category)===slugifyCategory(label);
+ }
+ if(f.group==="country"){
+  if(key==="other countries")return Boolean(country)&&!FOLDER_COUNTRIES.includes(country);
+  return country===key||country.split(/[,/]/).map(x=>x.trim()).includes(key);
+ }
+ if(f.group==="dubbed-movies"){
+  const dubbed=/\b(dubbed|dual audio|multi audio)\b/.test(hay);
+  if(!dubbed)return false;
+  const lang=key.replace(/\s*dubbed$/,"").trim();
+  if(lang==="other")return !/(bangla|bengali|hindi|english)/.test(audio+" "+hay);
+  return (audio+" "+hay).includes(lang)||(lang==="bangla"&&(audio+" "+hay).includes("bengali"));
+ }
+ if(f.group==="subtitles"){
+  const sub=/(subtitle|subtitles|esub|bsub|subbed)/.test(hay);
+  if(!sub)return false;
+  const lang=key.replace(/\s*subtitles?$/,"").trim();
+  if(lang==="other")return !/(bangla|bengali|english|hindi|arabic|spanish|french)/.test(hay);
+  return hay.includes(lang)||(lang==="bangla"&&hay.includes("bengali"));
+ }
+ if(f.group==="collections"){
+  if(matchesCategory(v,label))return true;
+  if(key.includes("editor"))return Boolean(Number(v.featured));
+  if(key.includes("award"))return (Number(v.rating)||0)>=8.5;
+  if(key.includes("series"))return ["web-series","tv-show"].includes(slugifyCategory(v.category_slug||v.category))||/\b(series|season|episode)\b/.test(hay);
+  if(/franchise|universe|sequel|prequel/.test(key))return hay.includes(key.replace(/s$/,""))||/\b(part|chapter|sequel|prequel)\s*\d*\b/.test(title.toLowerCase());
+  return hay.includes(key);
+ }
+ /* all-movies children are film industries (Bollywood, Telugu Movies…) */
+ const industry={
+  "bangla movies":()=>/(bangla|bengali)/.test(audio+" "+hay)||country==="bangladesh",
+  "bengali movies india":()=>/(bangla|bengali)/.test(audio+" "+hay)&&country==="india",
+  "bollywood":()=>audio.includes("hindi")||(country==="india"&&hay.includes("hindi")),
+  "hollywood":()=>audio.includes("english")||country==="united states",
+  "korean movies":()=>audio.includes("korean")||country==="south korea",
+  "japanese movies":()=>audio.includes("japanese")||country==="japan",
+  "chinese movies":()=>audio.includes("chinese")||["china","hong kong","taiwan"].includes(country)
+ };
+ if(industry[key])return industry[key]();
+ if(key==="other industries")return !Object.values(industry).some(fn=>fn());
+ const lang=key.replace(/\s*movies?$/,"").trim();
+ return Boolean(lang)&&(audio.includes(lang)||hay.includes(lang));
+}
+window.DRMFolderFilter={
+ set(f){folderFilter=f&&f.label?f:null;renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
+ clear(){if(!folderFilter)return;folderFilter=null;render();renderMoviesPanel();},
+ get(){return folderFilter;},
+ matches:(v,f)=>matchesFolder(v,f===undefined?folderFilter:f),
+ matchesCategory
+};
+
 /* Movies expand panel: /movies page deleted (2026-12-09). The Movies tab
    expands this area on the homepage with animation and closes with
    animation; All or any filter tab closes it. */
@@ -372,9 +459,9 @@ let moviesExpanded=false,moviesLimit=24;
 function renderMoviesPanel(){
  const panel=$("#moviesPanel");if(!panel)return;
  const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
- const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>(window.DRMSearch?window.DRMSearch.matches(v):true))
+ const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join(""):'<p class="empty">এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।</p>';
+ $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join(""):'<p class="empty">'+(folderFilter?esc(folderFilter.label)+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।")+'</p>';
  $("#moviesCount").textContent=all.length?all.length+"টি":"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
@@ -455,9 +542,20 @@ function renderCategoryTabs(){
    parts.push('<a class="category-chip'+(linkActive?" active":"")+hidden+'" href="'+esc(href)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="link" data-category="__link__"'+(linkActive?' aria-current="page"':'')+'>'+icon+labelHtml+'</a>');
   }else{
    const cat=String(t.target||"").trim();
-   const active=activeValue===cat;
+   const active=slugifyCategory(activeValue)===slugifyCategory(cat);
    parts.push('<button type="button" class="category-chip'+(active?" active":"")+hidden+'" data-category="'+esc(cat)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="filter" aria-pressed="'+(active?"true":"false")+'">'+icon+labelHtml+'</button>');
   }
+ }
+ /* Auto category pills from /api/categories (Anime, Web Series… appear
+    by themselves; owner filter tabs above already cover their target). */
+ const covered=new Set(custom.filter(t=>t.kind!=="link").map(t=>slugifyCategory(t.target)));
+ const seenCat=new Set();
+ for(const c of (Array.isArray(categories)?categories:[]).slice().sort((a,b)=>((Number(a.sort_order)||0)-(Number(b.sort_order)||0))||String(a.name).localeCompare(String(b.name)))){
+  const name=String(c.name||"").trim(),slug=slugifyCategory(c.slug||name);
+  if(!name||!slug||covered.has(slug)||seenCat.has(slug))continue;
+  seenCat.add(slug);
+  const active=slugifyCategory(activeValue)===slug;
+  parts.push('<button type="button" class="category-chip'+(active?" active":"")+'" data-category="'+esc(slug)+'" data-tab-kind="category" aria-pressed="'+(active?"true":"false")+'">'+categoryTabIcon(name)+'<span class="tab-label">'+esc(name)+'</span></button>');
  }
  parts.push('<button type="button" class="category-chip'+(activeValue==="__movies__"?" active":"")+'" data-category="__movies__" aria-expanded="'+(moviesExpanded?"true":"false")+'" aria-controls="moviesPanel">'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></button>');
  host.innerHTML=parts.join("");
@@ -466,12 +564,23 @@ function renderCategoryTabs(){
 window.DRMTabs=tabs;
 window.DRMCategoryPreview=function(name){
  const key=String(name||"").trim().toLowerCase();
- const list=(videos||[]).filter(v=>String(v.category||"").trim().toLowerCase()===key);
+ const list=(videos||[]).filter(v=>matchesCategory(v,name));
  return {count:list.length,posters:list.slice(0,4).map(v=>({src:v.thumbnail_url||"",title:v.title||""}))};
 };
 /* Re-fetch tabs + categories after a tab is created/edited/deleted/moved, then
    rebuild the strip and the #categoryFilter <select> (so a just-created
    filter tab's category is selectable before the next render()). */
+
+function categoryOptionsHTML(){
+ const seen=new Set(),opts=[];
+ for(const c of (Array.isArray(categories)?categories:[])){
+  const name=String(c.name||"").trim(),slug=slugifyCategory(c.slug||name);
+  if(!name||!slug||seen.has(slug))continue;
+  seen.add(slug);opts.push({name,slug});
+ }
+ opts.sort((a,b)=>a.name.localeCompare(b.name));
+ return {html:'<option value="all">সব ক্যাটাগরি</option>'+opts.map(o=>'<option value="'+esc(o.slug)+'">'+esc(o.name)+'</option>').join(""),slugs:opts.map(o=>o.slug),key:opts.map(o=>o.slug).join("\u0000")};
+}
 async function reloadTabData(){
  try{
   const [tr,cr]=await Promise.all([fetch("/api/tabs",{cache:"no-store"}),fetch("/api/categories",{cache:"no-store"})]);
@@ -481,26 +590,25 @@ async function reloadTabData(){
  renderCategoryTabs();
  const sel=$("#categoryFilter");
  if(sel){
-  const cats=[...new Set(categories.map(c=>c.name).filter(Boolean))].sort();
-  categoryOptionsKey=cats.join("\u0000");
-  const prev=sel.value;
-  sel.innerHTML='<option value="all">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
-  if(prev)sel.value=prev;
+  const opts=categoryOptionsHTML();
+  categoryOptionsKey=opts.key;
+  const prev=slugifyCategory(sel.value);
+  sel.innerHTML=opts.html;
+  sel.value=opts.slugs.includes(prev)?prev:"all";
  }
 }
 window.DRMReloadTabData=reloadTabData;
 function render(append=false){
- const cat=$("#categoryFilter").value;
- const cats=[...new Set(categories.map(c=>c.name).filter(Boolean))].sort();
- const categoryKey=cats.join("\u0000");
- if(categoryOptionsKey!==categoryKey){
-  $("#categoryFilter").innerHTML='<option value="all">সব ক্যাটাগরি</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  categoryOptionsKey=categoryKey;
-  $("#categoryFilter").value=cats.includes(cat)?cat:"all";
+ const cat=slugifyCategory($("#categoryFilter").value);
+ const opts=categoryOptionsHTML();
+ if(categoryOptionsKey!==opts.key){
+  $("#categoryFilter").innerHTML=opts.html;
+  categoryOptionsKey=opts.key;
+  $("#categoryFilter").value=opts.slugs.includes(cat)?cat:"all";
  }
  renderCategoryTabs();
  const activeCategory=$("#categoryFilter").value;
- let filteredAll=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
+ let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
  const featured=videos.find(v=>Number(v.featured))||videos[0];
@@ -513,14 +621,14 @@ function render(append=false){
  // sections if the fetch failed; zero sections shows the empty state.
  if(true){
   $("#videoRows").replaceChildren();
-  const homePool=videos.filter(v=>(activeCategory==="all"||v.category===activeCategory)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
+  const homePool=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
   const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
   const rows=$("#videoRows");
   let renderedSections=0;
   for(const sec of sections){
    if(!sec.visible)continue;
    const cats=Array.isArray(sec.categories)?sec.categories:[];
-   const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.includes(v.category));
+   const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.some(c=>matchesCategory(v,c)));
    const items=sortSectionItems(pool,sec).slice(0,Math.max(1,Math.min(60,Number(sec.card_limit)||30)));
    if(!items.length&&!sectionEditMode)continue;
    const el=document.createElement("section");
@@ -532,7 +640,7 @@ function render(append=false){
    renderedSections++;
   }
   const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0;
-  if(!homePool.length)emptyEl.textContent=videos.length?"কোনো ভিডিও পাওয়া যায়নি।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।";
+  if(!homePool.length)emptyEl.textContent=folderFilter?folderFilter.label+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":videos.length?"কোনো ভিডিও পাওয়া যায়নি।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।";
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   window.DRMMovieCard.fitAll();
   applySectionEditUI();
@@ -897,17 +1005,18 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
   if(!opened||sidebar.contains(e.target)||toggle.contains(e.target))return;
   openAccountMenu(false);
  },true);
- $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;if(chip.dataset.category==="__movies__"){setMoviesExpanded(!moviesExpanded);return;}setMoviesExpanded(false);$("#categoryFilter").value=chip.dataset.category;syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
+ $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;if(chip.dataset.category==="__movies__"){setMoviesExpanded(!moviesExpanded);return;}setMoviesExpanded(false);folderFilter=null;window.DRMFolderFilterUI?.clearActive();$("#categoryFilter").value=chip.dataset.category==="all"?"all":slugifyCategory(chip.dataset.category);syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
 $("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;renderMoviesPanel();});
 
 if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
 function restoreHomeFilters(){
- const params=new URLSearchParams(location.search),cats=[...new Set(categories.map(c=>c.name).filter(Boolean))].sort();
- $("#categoryFilter").innerHTML='<option value="all">সব ক্যাটাগরি</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
- const requested=params.get("category")||"all";
- $("#categoryFilter").value=cats.includes(requested)?requested:"all";
+ const params=new URLSearchParams(location.search),opts=categoryOptionsHTML();
+ $("#categoryFilter").innerHTML=opts.html;
+ categoryOptionsKey=opts.key;
+ const requested=slugifyCategory(params.get("category")||"all");
+ $("#categoryFilter").value=opts.slugs.includes(requested)?requested:"all";
  window.DRMSearch?.restoreQuery(params);
 }
 function syncHomeFilterUrl(){
