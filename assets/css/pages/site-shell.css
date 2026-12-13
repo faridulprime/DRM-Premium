@@ -609,22 +609,11 @@ html[data-theme="dark"] body .dumc-toolbar>.global-search{flex:1 1 280px!importa
 @media(max-width:760px){html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
 html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}
 }
-/* Brand title glow follows the same restrained silver text glow as the navigation. */
-html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
-  transition:text-shadow .18s ease,color .18s ease;
-}
 
-html[data-theme="dark"] body :is(header.topbar a.brand,header.profile-topbar a.profile-brand):is(:hover,:focus-visible) :is(.brand-word-main,.brand-word-accent,.brand-admin-suffix,b){
-  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
-}
 
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
 
-html[data-theme="dark"] body header.profile-topbar a.profile-brand>span{transition:text-shadow .18s ease,color .18s ease}
 
-html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span,html[data-theme="dark"] body header.profile-topbar a.profile-brand:is(:hover,:focus-visible)>span b{
-  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;
-}
 
 html[data-theme="dark"] body.home-page .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
 /* ================= SECTION: Hidden-form fix ================= */
