@@ -43,7 +43,7 @@ $("#searchSubmit")?.addEventListener("click", () =>
   $("#search").dispatchEvent(new Event("input", { bubbles: true }))
 );
 $("#search")?.addEventListener("input", () => {
-  syncHomeFilterUrl();
+  try { syncHomeFilterUrl(); } catch (e) { /* render must still run */ }
   clearTimeout(searchRenderTimer);
   renderLimit = RENDER_BATCH;
   searchRenderTimer = setTimeout(render, 140);

@@ -937,6 +937,21 @@ function initSidebarSocial(){
  });
 }
 
+function restoreHomeFilters(){
+ const params=new URLSearchParams(location.search),opts=categoryOptionsHTML();
+ $("#categoryFilter").innerHTML=opts.html;
+ categoryOptionsKey=opts.key;
+ const requested=slugifyCategory(params.get("category")||"all");
+ $("#categoryFilter").value=opts.slugs.includes(requested)?requested:"all";
+ window.DRMSearch?.restoreQuery(params);
+}
+function syncHomeFilterUrl(){
+ const params=new URLSearchParams(location.search),category=$("#categoryFilter").value;
+ if(category&&category!=="all")params.set("category",category);else params.delete("category");
+ window.DRMSearch?.syncQuery(params);
+ const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
+ history.replaceState(null,"",next);
+}
 async function init(){
  $("#profileBarClose")?.addEventListener("click",hideProfileCompleteBar);
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
@@ -1021,21 +1036,6 @@ $("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;render
 if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
-function restoreHomeFilters(){
- const params=new URLSearchParams(location.search),opts=categoryOptionsHTML();
- $("#categoryFilter").innerHTML=opts.html;
- categoryOptionsKey=opts.key;
- const requested=slugifyCategory(params.get("category")||"all");
- $("#categoryFilter").value=opts.slugs.includes(requested)?requested:"all";
- window.DRMSearch?.restoreQuery(params);
-}
-function syncHomeFilterUrl(){
- const params=new URLSearchParams(location.search),category=$("#categoryFilter").value;
- if(category&&category!=="all")params.set("category",category);else params.delete("category");
- window.DRMSearch?.syncQuery(params);
- const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
- history.replaceState(null,"",next);
-}
 restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")window.DRMMovieDetail.close();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});

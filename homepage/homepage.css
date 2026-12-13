@@ -548,3 +548,11 @@ html body.home-page .cards{justify-items:stretch!important}
  html body.home-page .cards:has(>.video-card:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,300px))!important}
  html body.home-page .cards:has(>.video-card:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,300px))!important}
 }
+
+/* Folder panel (Year list etc.) always site theme: dark panel, light text. */
+html[data-theme="dark"] body.movies-open #dumcHomeCategories .dufn-panel:not([hidden]){background:#252728!important;color:#e5e8eb!important}
+html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder{background:#252728!important;background-image:none!important;color:#e5e8eb!important;border-color:#3a3c3d!important;text-shadow:none!important}
+html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder span{color:#e5e8eb!important}
+html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder:hover,html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder:focus-visible{background:#3b3d3e!important;background-image:none!important;color:#e5e8eb!important}
+html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder.active{background:#3b3d3e!important;background-image:none!important;color:#ffffff!important;border-color:#4f5051!important}
+html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{color:#e5e8eb!important;background:transparent!important;background-image:none!important}
