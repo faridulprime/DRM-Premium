@@ -1,8 +1,12 @@
 # Notifications / নোটিফিকেশন
 
-এই component-এর কোড এখনো আলাদা ফাইলে ভাঙা হয়নি — পরে একটা একটা করে এই ফোল্ডারে `html/css/js` আলাদা করা হবে।
-This component is not split into separate files yet; it will be moved here file by file later.
+Bell panel, polling, moderation approve/reject — আলাদা ফাইলে ভাঙা হয়েছে।
+The bell panel, polling and moderation approve/reject now live here.
 
-## এখন কোথায় আছে / Where it lives now
+## ফাইল / Files
+- `notifications.html` — panel + detail dialog markup (middleware `<!--DRM-NOTIFICATIONS-->` placeholder-এ বসায়)
+- `notifications.css` — panel/detail-এর সব CSS (homepage.css-এর পরে load হয়)
+- `notifications.js` — load/render/poll/approve/reject/options logic (homepage.js-এর পরে load হয়)
 
-Bell button + panel: `homepage/homepage.html` (`#notificationButton`) and `homepage/homepage.js` / `homepage/homepage.css`. API: `functions/api/[[path]].js` (notifications routes), DB: `migrations/0022_notifications.sql`.
+## Dependencies
+`notifications.js` homepage.js-এর `$`, `esc`, `msgPanelOpen`, `msgToast` ব্যবহার করে — তাই homepage.js আগে load হতে হবে। Bell button-টা header-এ (`header/header.html`), তার open-state CSS homepage.css-এ। API: `functions/api/[[path]].js`, DB: `migrations/0022_notifications.sql`।
