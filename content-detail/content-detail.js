@@ -154,7 +154,23 @@ function initContentDetail(){
  bindDialogScroll(dialog);
  $("#detailBody")?.addEventListener("click",async e=>{
   const dl=e.target.closest("a.dl");
-  if(dl){dl.classList.add("active");setTimeout(()=>dl.classList.add("done"),1050);}
+  if(dl){
+   /* Middle / Cmd / Ctrl / Shift / Alt click: browser's normal new-tab
+      behaviour, no delay. Plain click: let everyone see the Neon Ring
+      animation finish (~1050ms to checkmark), wait 300ms more, then open. */
+   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   if(dl.dataset.dlPending)return; /* repeat clicks while animating: ignore */
+   dl.dataset.dlPending="1";
+   dl.classList.remove("active","done");void dl.offsetWidth; /* replay if clicked again later */
+   dl.classList.add("active");
+   setTimeout(()=>{if(dl.isConnected)dl.classList.add("done");},1050);
+   setTimeout(()=>{
+    delete dl.dataset.dlPending;
+    if(dl.isConnected&&dl.href)window.open(dl.href,"_blank","noopener");
+   },1350);
+   return;
+  }
   const share=e.target.closest("[data-share]");
   if(share){
    const url=location.href;
