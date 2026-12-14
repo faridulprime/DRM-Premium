@@ -1,6 +1,6 @@
 /* DRM-Premium content detail dialog.
    Panel #252728 on body #1c1c1d, text #e5e8eb, hover #3b3d3e.
-   High-specificity + !important on buttons: shared ui-preferences
+   High-specificity + !important on buttons: shared site-shell
    generic rules strip plain button styles site-wide. */
 .movie-detail-dialog{padding:0;border:1px solid rgba(255,255,255,.08);outline:0;border-radius:18px;background:#252728;color:#e5e8eb;overflow:auto;width:min(1020px,94vw);max-height:92vh;box-shadow:0 32px 90px rgba(0,0,0,.7);scrollbar-width:none;overscroll-behavior:contain}
 .movie-detail-dialog::-webkit-scrollbar{display:none}

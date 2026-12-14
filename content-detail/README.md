@@ -26,7 +26,7 @@ The homepage movie detail dialog now lives here, split into its own files.
 
 ## ফাইল / Files
 - `movie-detail.html` — `<dialog id="movieDetailDialog">` fragment (close বাটন + খালি `#detailBody`); middleware `<!--DRM-MOVIE-DETAIL-->` placeholder-এ বসায় (ASSETS clean path `/content-detail/movie-detail`, `.html` ছাড়া — `.html` দিলে Cloudflare 308 redirect দেয়, fetch fail করে)।
-- `movie-detail.css` — ডায়ালগের নিজের CSS verbatim `homepage.css` থেকে (hero, grid, poster, chips, player, download বাটন, related grid, overscroll, hover glow, `.dl-backup`), `homepage.css`-এর ঠিক পরে load হয় যাতে cascade order একই থাকে। Site-wide preference override গুলো `shared/theme.css`, `shared/site-shell.css`, `shared/ui-preferences.css`-এই আছে।
+- `movie-detail.css` — ডায়ালগের নিজের CSS verbatim `homepage.css` থেকে (hero, grid, poster, chips, player, download বাটন, related grid, overscroll, hover glow, `.dl-backup`), `homepage.css`-এর ঠিক পরে load হয় যাতে cascade order একই থাকে। Site-wide override গুলো `shared/theme.css`, `shared/site-shell.css`-এই আছে।
 - `movie-detail.js` — detail logic (`detailHTML`, `openMovieDetail`, `closeMovieDetail`, `DL_QUALITIES`, `detailClosing` state, cancel/backdrop/close/download/related click binding), `movie-card.js`-এর পরে ও `homepage.js`-এর ঠিক আগে load হয়।
 
 ## Interface

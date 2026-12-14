@@ -519,14 +519,8 @@ html body.home-page #notificationButton.open,html body.home-page #messengerButto
 html body.home-page #messengerButton.open svg path{fill:#5aa7ff!important}
 html body.home-page #messengerButton.active{background:#243a52!important;color:#5aa7ff!important}
 html body.home-page #messengerButton.active svg path{fill:#5aa7ff!important}
-#uiCustomizationBtn{flex:0 0 auto;width:40px!important;height:40px!important;min-height:0!important;margin-left:9px;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center;padding:0!important;cursor:pointer;white-space:nowrap;box-shadow:none;transition:none!important}
-#uiCustomizationBtn[hidden]{display:none!important}
-#uiCustomizationBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
-#uiCustomizationBtn:hover{background:#4f5051!important;border-radius:50%!important;transform:translateY(-1px)}
-#uiCustomizationBtn:active{transform:translateY(0)}
-#uiCustomizationBtn:focus-visible{outline:2px solid rgba(255,255,255,.62);outline-offset:3px}
-@media(max-width:760px){#uiCustomizationBtn{margin-left:6px}#uiCustomizationBtn svg{width:12px;height:12px}}
-@media(max-width:560px){#uiCustomizationBtn svg{width:16px;height:16px}}
+@media(max-width:760px){}
+@media(max-width:560px){}
 html body.home-page #uploadButton#uploadButton:not([hidden]){width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center!important;padding:0!important;transition:none!important}
 html body.home-page #uploadButton#uploadButton:hover{background:#4f5051!important;border-radius:50%!important}
 
@@ -557,7 +551,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
    - Hover-only Messenger controls (row "...", bubble react/reply, chat-head
      x) are visible on touch screens and >=40px where space allows.
    - Header account icons: tighter gap + smaller logo so the brand is not
-     clipped beside the 5 owner icons; brush hidden <=420 (still in menus).
+     clipped beside the owner icons.
    - Folder dock panel clears the wrapped tab bar. */
 @media(max-width:760px){
  html body.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -634,7 +628,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
    Header (brand row / search / audio) -> sticky category pills -> Movies
    panel -> cards. No fixed-header offsets, no body padding void, no
    fixed folder dock over posters. Desktop untouched. Selectors are
-   deliberately stronger than theme/site-shell/ui-preferences, which
+   deliberately stronger than theme/site-shell, which
    load after this file. */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page{padding-top:0!important}
@@ -661,11 +655,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
   grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;
   width:auto!important;max-width:none!important;margin:0!important;position:static!important;transform:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar #headerRoleBadge#headerRoleBadge{display:none!important}
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton,#profileMenuToggle){
-  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton)[hidden],
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle[hidden]{display:none!important}
- /* Search: one boxed row, button inside the box at the right edge. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>:is( html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>:is( /* Search: one boxed row, button inside the box at the right edge. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search.yt-search.global-search{
   grid-column:1/-1!important;grid-row:2!important;justify-self:stretch!important;display:flex!important;align-items:stretch!important;
   width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;margin:8px 0 0!important;padding:0!important;gap:0!important;
@@ -711,9 +701,9 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html[data-theme][data-theme] body.home-page.home-page #browse{padding-top:12px!important}
 }
 @media(max-width:420px){
- /* 349px: hamburger + logo + brush/messenger/notification/profile.
+ /* 349px: hamburger + logo + upload/messenger/notification/profile.
     Upload leaves the header row (still reachable at /upload); the
-    UI-customization brush stays visible as the owner asked. */
+     */
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uploadButton#uploadButton{display:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{width:min(118px,100%)!important;max-height:25px!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls{gap:2px!important}
@@ -763,16 +753,16 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
 
 /* Mobile header FB-style (2026-12-14, owner screenshot): top row ONLY
    title/logo (left) + search button + profile icon (right), like
-   Facebook mobile. Hamburger, Owner pill, brush, upload, messenger and
+   Facebook mobile. Hamburger, Owner pill, upload, messenger and
    notification leave the mobile header row; they live in the profile
    icon row below the top row instead.
    Search button expands the boxed search row under the header
    (header.mobile-search-open, wired in search/search.js); the x in
    that row clears + collapses. Audio player stays a full-width row
    under the search row; category pills stay sticky below the header.
-   Desktop untouched. Selectors avoid any #drmUIPreferenceRoot
+   Desktop untouched. Selectors avoid any preference-root id
    dependence (that id is not always present) and out-specify
-   header.css / theme.css / site-shell.css / ui-preferences.css, which
+   header.css / theme.css / site-shell.css, which
    load after this file: doubled classes + doubled ids where the
    competing rule is id-based (hdr-signed-in/hdr-staff/hdr-owner
    display:grid!important in header.css). */
@@ -784,11 +774,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
   column-gap:12px!important;padding:8px 10px 10px!important;overflow:visible!important}
  /* Hidden from the mobile header row (reachable via profile drawer). */
  html[data-theme][data-theme] body.home-page.home-page header.topbar #headerRoleBadge#headerRoleBadge,
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uiCustomizationBtn#uiCustomizationBtn,
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uploadButton#uploadButton,
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#messengerButton#messengerButton,
- html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#notificationButton#notificationButton{display:none!important}
- /* Title/logo left, FB-wordmark sized. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls> /* Title/logo left, FB-wordmark sized. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand{
   grid-column:2!important;grid-row:1!important;justify-self:start!important;min-width:0!important;max-width:100%!important;margin:0 0 0 10px!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{
@@ -855,20 +841,12 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{
   grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;
   width:100%!important;margin:8px 0 0!important;padding:8px 10px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton){
-  position:relative!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
-  border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;box-shadow:none!important;cursor:pointer!important;text-decoration:none!important}
- /* Menu moved to the top row; this row is only the right group
-    (brush/upload/messenger/notification), 12px gaps, notification
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is( /* Menu moved to the top row; this row is only the right group
+    (upload/messenger/notification), 12px gaps, notification
     20px from the right edge (header padding 10 + row padding 10). */
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton):hover{background:#4f5051!important}
- /* Role-hidden icons stay hidden (early hdr-* classes still show them
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is( /* Role-hidden icons stay hidden (early hdr-* classes still show them
     pre-JS exactly like desktop). */
- html[data-theme][data-theme]:not(.hdr-owner) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uiCustomizationBtn#uiCustomizationBtn[hidden],
- html[data-theme][data-theme]:not(.hdr-staff) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uploadButton#uploadButton,
- html[data-theme][data-theme]:not(.hdr-signed-in) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton#messengerButton,#notificationButton#notificationButton)[hidden]{display:none!important}
- /* Open/active states preserved in the row. */
+ html[data-theme][data-theme]:not(.hdr-owner) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row> /* Open/active states preserved in the row. */
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){
   background:#243a52!important;color:#5aa7ff!important}
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff!important}

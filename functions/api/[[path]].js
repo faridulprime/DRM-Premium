@@ -1,5 +1,5 @@
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
-const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","header","sidebar","notifications","emoji-picker","public-profile","live-users","poster-finder","drmfinder","ui-customization","drm-audioplayer-v1.0","content-card","movie-card","content-detail","movie-detail","search","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","header","sidebar","notifications","emoji-picker","public-profile","live-users","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","movie-card","content-detail","movie-detail","search","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -15,52 +15,6 @@ function safeBuilderValue(v,depth=0){
  if(Array.isArray(v))return v.length<=100&&v.every(x=>safeBuilderValue(x,depth+1));
  if(!plainObject(v)||Object.keys(v).length>100)return false;
  return Object.entries(v).every(([k,x])=>k.length<=80&&!/^(?:__proto__|prototype|constructor|innerHTML|outerHTML|srcdoc)$/i.test(k)&&safeBuilderValue(x,depth+1));
-}
-const UI_SCHEMA=globalThis.DRMUIPreferenceSchema;
-const UI_CUSTOMIZATION_PAGES=new Set(["appearance","overview","branding","navigation","library","cards","player","typography","studio","advanced","controls"]);
-const DEFAULT_UI_PREFERENCES=UI_SCHEMA.defaults;
-function validUiPreferences(p){
- if(!plainObject(p))return false;
-		const keys=Object.keys(p),current=Object.keys(DEFAULT_UI_PREFERENCES),legacy=Object.keys(UI_SCHEMA.legacyDefaults);
-		const isCurrent=keys.length===current.length&&current.every(k=>Object.hasOwn(p,k));
-		const previous=Object.keys(UI_SCHEMA.previousDefaults);
-		const isPrevious=keys.length===previous.length&&previous.every(k=>Object.hasOwn(p,k));
-		const isLegacy=keys.length===legacy.length&&legacy.every(k=>Object.hasOwn(p,k));
-		const isLegacyWithOldTheme=keys.length===legacy.length+1&&legacy.every(k=>Object.hasOwn(p,k))&&Object.keys(p).every(k=>k==="theme"||legacy.includes(k));
-		if(!isCurrent&&!isPrevious&&!isLegacy&&!isLegacyWithOldTheme)return false;
-		const enums=UI_SCHEMA.baseEnums;
- for(const [k,values] of Object.entries(enums))if(!values.includes(p[k]))return false;
- for(const k of UI_SCHEMA.baseBooleans)if(typeof p[k]!=="boolean")return false;
- for(const k of UI_SCHEMA.baseColors)if(typeof p[k]!=="string"||!/^#[0-9a-f]{6}$/i.test(p[k]))return false;
- if(typeof p.siteName!=="string"||!p.siteName.trim()||p.siteName.length>80)return false;
-	if(isCurrent&&!UI_SCHEMA.controls.every(control=>UI_SCHEMA.validateValue(control,p[control.key])))return false;
-	if(isPrevious&&!UI_SCHEMA.previousControls.every(control=>UI_SCHEMA.validateValue(control,p[control.key])))return false;
- return true;
-}
-function normalizeUiPreferences(p){
- /* Per-key salvage (2026-12-08): one stale, extra or invalid value must never
-    discard the whole saved profile. Valid values are kept; the rest fall back
-    to schema defaults, mirroring the parent's cleanUIPreferences. */
- const clean={...DEFAULT_UI_PREFERENCES};
- if(plainObject(p)){
-  for(const [key,values] of Object.entries(UI_SCHEMA.baseEnums))if(values.includes(p[key]))clean[key]=p[key];
-  for(const key of UI_SCHEMA.baseBooleans)if(typeof p[key]==="boolean")clean[key]=p[key];
-  for(const key of UI_SCHEMA.baseColors)if(typeof p[key]==="string"&&/^#[0-9a-f]{6}$/i.test(p[key]))clean[key]=p[key];
-  if(typeof p.siteName==="string"&&p.siteName.trim()&&p.siteName.length<=80)clean.siteName=p.siteName.trim();
-  for(const control of UI_SCHEMA.controls)if(Object.hasOwn(p,control.key)&&UI_SCHEMA.validateValue(control,p[control.key]))clean[control.key]=p[control.key];
- }
- // Dark-only site (2026-12-08, Maria's call): the page canvas can never be
- // light. A saved light canvas (the old #F2F2F2 default) is forced dark.
- const _canvas=/^#([0-9a-f]{6})$/i.exec(clean.siteCanvas||"");
- if(_canvas){const _n=parseInt(_canvas[1],16),_lum=0.2126*(_n>>16)+0.7152*((_n>>8)&255)+0.0722*(_n&255);if(_lum>90)clean.siteCanvas="#0D0D0D";}
- return clean;
-}
-function validUiCustomizationConfig(c){
-		 if(!plainObject(c)||![1,2,3,4].includes(c.version)||!new Set(["comfortable","compact","spacious"]).has(c.density)||!plainObject(c.pages)||Object.keys(c.pages).length>12||!plainObject(c.site))return false;
- for(const [page,state] of Object.entries(c.pages)){
-  if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state)||Object.keys(state).length!==4||!Array.isArray(state.switches)||state.switches.length>20||!state.switches.every(v=>typeof v==="boolean")||!Array.isArray(state.selects)||state.selects.length>20||!state.selects.every(v=>typeof v==="string"&&v.length<=200)||!Array.isArray(state.choices)||state.choices.length>20||!state.choices.every(v=>Number.isInteger(v)&&v>=-1&&v<=20)||!Array.isArray(state.texts)||state.texts.length>10||!state.texts.every(v=>typeof v==="string"&&v.length<=500))return false;
- }
- try{return new TextEncoder().encode(JSON.stringify(c)).length<=19000}catch{return false}
 }
 function validateBuilderDocument(doc){
  if(!plainObject(doc)||doc.schemaVersion!==1||!Array.isArray(doc.pages)||doc.pages.length<1||doc.pages.length>30||!plainObject(doc.designTokens)||!safeBuilderValue(doc.designTokens))return false;
@@ -83,7 +37,6 @@ const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
 function displayDufsFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";if(label.toUpperCase()==="DUMC")return "DUFS";return label}
 const displayDumcFolderName=displayDufsFolderName;
-import "../../shared/ui-preference-schema.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../src/audio-catalog.js";
 
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -369,11 +322,6 @@ async function handle(req,env){
  if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+rows.map(()=>"?").join(",")+") ORDER BY video_id,sort_order").bind(...rows.map(x=>x.id)).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
  if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
  if(p[0]==="settings"&&m==="GET")return json(await settings(env));
- if(p[0]==="site-ui-preferences"&&p.length===1&&m==="GET"){
-  const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let preferences={...DEFAULT_UI_PREFERENCES};
-  try{const config=JSON.parse(row?.value||"null");if(config?.site&&plainObject(config.site))preferences=normalizeUiPreferences(config.site)}catch{}
-  return json({preferences});
- }
  if(p[0]==="poster-search"&&m==="GET"){const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("শুধু Admin ও Owner পোস্টার খুঁজতে পারবেন।",403);const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("সিনেমার নাম লিখুন।",400);
   const fetchSug=async query=>{try{const r=await fetch("https://v3.sg.media-imdb.com/suggestion/"+encodeURIComponent(query[0].toLowerCase())+"/"+encodeURIComponent(query.toLowerCase())+".json",{headers:{"user-agent":"Mozilla/5.0"}});if(!r.ok)return[];const d=await r.json();return Array.isArray(d?.d)?d.d:[]}catch{return[]}};
   let items=await fetchSug(q);
@@ -515,73 +463,6 @@ async function handle(req,env){
  }
  if(p[0]==="audio-pref"&&m==="GET"){const key=await audioPrefKey(req,env);const row=await env.DB.prepare("SELECT playing,position,volume,track_id FROM audio_prefs WHERE key=?").bind(key).first();return json(row?{playing:row.playing===1,position:Number(row.position)||0,volume:Number(row.volume)||0,track_id:row.track_id||null}:{playing:true,position:0,volume:0.8,track_id:null})}
  if(p[0]==="audio-pref"&&m==="POST"){const d=await readBody(req);if(!d||typeof d!=="object"||Array.isArray(d))return fail("Audio preference object required.",400);if(!(d.playing===true||d.playing===false||d.playing===0||d.playing===1))return fail("playing must be true/false or 0/1.",400);const pos=Number(d.position);if(!Number.isFinite(pos)||pos<0)return fail("position must be a number >= 0.",400);const vol=Number(d.volume);if(!Number.isFinite(vol)||vol<0||vol>1)return fail("volume must be a number between 0 and 1.",400);if(!(d.track_id===null||d.track_id===undefined||(typeof d.track_id==="string"&&d.track_id.length<=120)))return fail("track_id must be a string or null.",400);const key=await audioPrefKey(req,env);await env.DB.prepare("INSERT INTO audio_prefs(key,playing,position,volume,track_id,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET playing=excluded.playing,position=excluded.position,volume=excluded.volume,track_id=excluded.track_id,updated_at=datetime('now')").bind(key,d.playing===true||d.playing===1?1:0,pos,vol,d.track_id||null).run();return json({ok:true})}
- // Color Hacker (2026-12-05): owner-managed live theme. Tokens live in D1
- // site_theme (one row per mode) and theme_presets (saved named themes).
- // GET /api/theme is public (the page paints from it); all writes are owner-only.
- // Defaults below MUST match the live CSS (site-shell.css site-shell-65) and the
- // D1 seed rows; GET falls back to them when a mode has no row.
- const THEME_TOKENS=["accent","accent2","bg","ink","badge_bg","border","success","danger","warning","info","heart_start","heart_end","star_gold","star_silver","star_bronze","hover"];
- const THEME_DEFAULTS={
-  dark:{accent:"#FF1717",accent2:"#FF1742",bg:"#0D0D0D",ink:"#F3F0ED",badge_bg:"rgba(10,10,14,.78)",border:"rgba(235,238,245,.10)",success:"#16a34a",danger:"#ef8383",warning:"#dfbd8d",info:"#3b82f6",heart_start:"#FF4D8D",heart_end:"#E01135",star_gold:"#FFD700",star_silver:"#C0C0C0",star_bronze:"#CD7F32",hover:"#F3F0ED"}
- };
- function themeColorOK(v){
-  if(typeof v!=="string")return false;
-  const s=v.trim();
-  if(/^#[0-9a-f]{3}$/i.test(s)||/^#[0-9a-f]{6}$/i.test(s))return true;
-  const m=/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(0|1|0?\.\d+)\s*)?\)$/i.exec(s);
-  if(!m)return false;
-  return +m[1]<=255&&+m[2]<=255&&+m[3]<=255;
- }
- function themeTokensOK(d){
-  if(!d||typeof d!=="object"||Array.isArray(d))return null;
-  const out={};
-  for(const k of Object.keys(d)){
-   if(!THEME_TOKENS.includes(k)||!themeColorOK(d[k]))return null;
-   out[k]=String(d[k]).trim();
-  }
-  return out;
- }
- function themeParseTokens(v,fb){
-  try{const x=JSON.parse(v);if(!x||typeof x!=="object"||Array.isArray(x))return {...fb};const clean=themeTokensOK(x);return clean?{...fb,...clean}:{...fb}}catch{return {...fb}}
- }
- if(p[0]==="theme"&&p.length===1&&m==="GET"){
-  const row=await env.DB.prepare("SELECT tokens FROM site_theme WHERE mode='dark'").first();
-  return json({dark:themeParseTokens(row?.tokens,THEME_DEFAULTS.dark)});
- }
- if(p[0]==="theme"&&p.length===1&&m==="POST"){
-  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম পরিবর্তন করতে পারবেন।",403);
-  const d=await readBody(req);
-  if(d?.mode!=="dark")return fail("mode 'dark' is required.",400);
-  const clean=themeTokensOK(d?.tokens);
-  if(!clean||!Object.keys(clean).length)return fail("কমপক্ষে একটি সঠিক রং দিন।",400);
-  const row=await env.DB.prepare("SELECT tokens FROM site_theme WHERE mode='dark'").first();
-  const merged={...THEME_DEFAULTS.dark,...themeParseTokens(row?.tokens,THEME_DEFAULTS.dark),...clean};
-  const now=new Date().toISOString();
-  await env.DB.prepare("INSERT INTO site_theme(mode,tokens,updated_at) VALUES('dark',?,?) ON CONFLICT(mode) DO UPDATE SET tokens=excluded.tokens,updated_at=excluded.updated_at").bind(JSON.stringify(merged),now).run();
-  return json({ok:true,mode:"dark",tokens:merged});
- }
- if(p[0]==="theme"&&p[1]==="presets"&&p.length===2&&m==="GET"){
-  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট দেখতে পারবেন।",403);
-  const rows=await env.DB.prepare("SELECT id,name,mode,tokens,created_at FROM theme_presets WHERE mode='dark' ORDER BY name").all();
-  return json({presets:(rows.results||[]).map(r=>({id:r.id,name:r.name,mode:"dark",tokens:themeParseTokens(r.tokens,THEME_DEFAULTS.dark),created_at:r.created_at}))});
- }
- if(p[0]==="theme"&&p[1]==="presets"&&p.length===2&&m==="POST"){
-  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট সেভ করতে পারবেন।",403);
-  const d=await readBody(req);
-  if(!textOK(d?.name,60))return fail("প্রিসেটের নাম ১–৬০ অক্ষরের মধ্যে দিন।",400);
-  if(d?.mode!=="dark")return fail("mode 'dark' is required.",400);
-  const clean=themeTokensOK(d?.tokens);
-  if(!clean||!Object.keys(clean).length)return fail("কমপক্ষে একটি সঠিক রং দিন।",400);
-  const merged={...THEME_DEFAULTS.dark,...clean},id="preset-"+crypto.randomUUID(),now=new Date().toISOString();
-  await env.DB.prepare("INSERT INTO theme_presets(id,name,mode,tokens,created_at) VALUES(?,?,'dark',?,?)").bind(id,d.name.trim(),JSON.stringify(merged),now).run();
-  return json({ok:true,id,name:d.name.trim(),mode:"dark",tokens:merged},201);
- }
- if(p[0]==="theme"&&p[1]==="presets"&&p.length===3&&m==="DELETE"){
-  const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner থিম প্রিসেট ডিলিট করতে পারবেন।",403);
-  const r=await env.DB.prepare("DELETE FROM theme_presets WHERE id=?").bind(p[2]).run();
-  return r.meta.changes?json({ok:true}):fail("প্রিসেট পাওয়া যায়নি।",404);
- }
-
  if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,Math.floor(Date.now()/1000)).run();return json({ok:true},201)}
  if(p[0]==="public-profile"&&p.length===1&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -948,44 +829,6 @@ async function handle(req,env){
  }
  return fail("DUFS route not found.",404);
 }
-
- // Owner-only UI customization settings, stored separately from public site settings.
- if(p[0]==="admin"&&p[1]==="ui-customization"&&p.length===2){
-  const owner=await getSession(req,env);if(!owner||owner.role!=="owner")return fail("শুধু Owner UI settings দেখতে বা সংরক্ষণ করতে পারবেন।",403);
-  if(m==="GET"){
-   const row=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();let config=null;
-   try{const parsed=JSON.parse(row?.value||"null");
-    if(plainObject(parsed)){
-     /* Salvage whatever is recognisable instead of returning null, which made
-        the window treat the profile as absent and risk overwriting it. */
-     const pages={};
-     if(plainObject(parsed.pages))for(const [page,state] of Object.entries(parsed.pages)){
-      if(!UI_CUSTOMIZATION_PAGES.has(page)||!plainObject(state))continue;
-      pages[page]={
-       switches:Array.isArray(state.switches)?state.switches.filter(v=>typeof v==="boolean").slice(0,20):[],
-       selects:Array.isArray(state.selects)?state.selects.filter(v=>typeof v==="string"&&v.length<=200).slice(0,20):[],
-       choices:Array.isArray(state.choices)?state.choices.filter(v=>Number.isInteger(v)&&v>=-1&&v<=20).slice(0,20):[],
-       texts:Array.isArray(state.texts)?state.texts.filter(v=>typeof v==="string"&&v.length<=500).slice(0,20):[]
-      };
-     }
-     const site=normalizeUiPreferences(parsed.site);
-     config={version:4,density:site.density,pages,site};
-    }
-   }catch{}
-   return json({config});
-  }
-  if(m==="PUT"){
-   const d=await readBody(req),raw=d?.config;if(!validUiCustomizationConfig(raw))return fail("UI customization settings are invalid or too large.",400);
-   const site=normalizeUiPreferences(raw.site);
-   const config={version:4,density:site.density,pages:raw.pages,site};
-   const encoded=JSON.stringify(config);
-   if(new TextEncoder().encode(encoded).length>19000)return fail("UI customization settings are invalid or too large.",400);
-   await env.DB.prepare("INSERT INTO settings(key,value) VALUES('ui_customization_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
-   const saved=await env.DB.prepare("SELECT value FROM settings WHERE key='ui_customization_config'").first();if(saved?.value!==encoded)return fail("Settings save verification failed. Please retry.",500);
-   return json({ok:true,saved:true,preferences:site});
-  }
-  return fail("UI customization method not allowed.",405);
- }
 
  // Owner-only website builder APIs.
  if(p[0]==="builder"){

@@ -433,7 +433,7 @@ window.DRMFolderFilter={
 let moviesExpanded=false,moviesLimit=24;
 function renderMoviesPanel(){
  const panel=$("#moviesPanel");if(!panel)return;
- const mode=window.DRMSiteUIPreferences?.defaultSorting||"recent";
+ const mode="recent";
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
  $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join(""):'<p class="empty">'+((window.DRMSearch&&window.DRMSearch.query())?"\u201c"+esc(window.DRMSearch.query())+"\u201d এর জন্য কোনো কন্টেন্ট পাওয়া যায়নি।":folderFilter?esc(folderFilter.label)+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।")+'</p>';
@@ -584,7 +584,6 @@ function render(append=false){
  const more=$("#loadMoreVideos");if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
  window.DRMMovieCard.fitAll();
 }
-window.addEventListener("drm:uipreferenceschange",()=>{if(videos.length&&$("#videoRows")){renderLimit=RENDER_BATCH;render();}});
 
 /* ================= SECTION: Admin dashboard + analytics ================= */
 async function sendTabView(tab){try{await fetch("/api/analytics/event",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({tab})});}catch{}}
@@ -884,14 +883,14 @@ async function init(){
  $("#profileDrawerClose")?.addEventListener("click",closeProfileDrawer);
  $("#profileDrawerBackdrop")?.addEventListener("click",closeProfileDrawer);
  /* Mobile layout (FB-style, owner 2026-12-14): top row = menu + title +
-    search button + profile. Below it an icon row (Brush, Upload,
+    search button + profile. Below it an icon row (Upload,
     Messenger, Notifications) evenly spread like the FB tab bar, then
     the audio player card (stays in the header grid, row 4). The REAL
     icon buttons are relocated (listeners, badges, hidden state and
     open/active classes all keep working) and restored to their exact
     desktop spots above 760px. */
  (()=>{const mq=window.matchMedia("(max-width: 760px)"),row=$("#mobileIconRow"),header=$("header.topbar"),brand=header?.querySelector(".brand"),badge=$("#headerRoleBadge");
-  const icons=["#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].map(sel=>$(sel)).filter(Boolean);
+  const icons=["#uploadButton","#messengerButton","#notificationButton"].map(sel=>$(sel)).filter(Boolean);
   if(!row||!header)return;
   const apply=()=>{
    if(mq.matches){
@@ -900,7 +899,7 @@ async function init(){
    }else{
     const menu=$("#menuToggle");if(menu&&brand&&menu.nextElementSibling!==brand)header.insertBefore(menu,brand);
     let anchor=badge;
-    ["#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].forEach(sel=>{const el=$(sel);if(el&&anchor&&el.previousElementSibling!==anchor)anchor.insertAdjacentElement("afterend",el);if(el)anchor=el;});
+    ["#uploadButton","#messengerButton","#notificationButton"].forEach(sel=>{const el=$(sel);if(el&&anchor&&el.previousElementSibling!==anchor)anchor.insertAdjacentElement("afterend",el);if(el)anchor=el;});
    }
   };
   apply();mq.addEventListener?mq.addEventListener("change",apply):mq.addListener(apply);
@@ -1292,4 +1291,4 @@ document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.clos
 
 
 
-(()=>{const move=()=>{const badge=$("#headerRoleBadge"),brush=$("#uiCustomizationBtn"),up=$("#uploadButton");if(brush?.closest("#mobileIconRow")||up?.closest("#mobileIconRow"))return;if(badge&&brush&&brush.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",brush);if(brush&&up&&up.previousElementSibling!==brush)brush.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();
+(()=>{const move=()=>{const badge=$("#headerRoleBadge"),up=$("#uploadButton");if(up?.closest("#mobileIconRow"))return;if(badge&&up&&up.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();

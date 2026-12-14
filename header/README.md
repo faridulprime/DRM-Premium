@@ -4,14 +4,14 @@
 
 ## ফাইল / Files
 
-- `header.html` — হেডারের পুরো markup (menu button, logo, search, audio player, login form, account controls: brush/upload/messenger/notification/profile icons)। `homepage/homepage.html`-এ শুধু `<!--DRM-HEADER-->` placeholder আছে; `functions/_middleware.js` সার্ভ করার সময় এখান থেকে markup বসিয়ে দেয় (server-side injection, build step নেই)।
+- `header.html` — হেডারের পুরো markup (menu button, logo, search, audio player, login form, account controls: upload/messenger/notification/profile icons)। `homepage/homepage.html`-এ শুধু `<!--DRM-HEADER-->` placeholder আছে; `functions/_middleware.js` সার্ভ করার সময় এখান থেকে markup বসিয়ে দেয় (server-side injection, build step নেই)।
 - `header.css` — হেডারের critical CSS (আগে homepage.html-এর inline `<style id="hdrCritical">`-এ ছিল)। Middleware এটাকে ঠিক আগের জায়গাতেই inline বসায়, তাই cascade order আর first paint/flicker আগের মতোই।
 - `header.js` — হেডারের init: `<head>`-এ signed-in state restore (আগের inline script) আর হেডারের পরে role badge/avatar/initial বসানো (আগের দ্বিতীয় inline script)। homepage.html দুই জায়গাতেই এই ফাইল load করে, ঠিক যেখানে inline script দুটো ছিল।
 
 ## এখনো অন্য জায়গায় যা আছে / What still lives elsewhere
 
 - Header-এর click wiring (menu toggle, messenger/notification panel, profile drawer, header login submit, setSignedIn) এখনো `homepage/homepage.js`-এ — এগুলো sidebar/panel/drawer-এর সঙ্গে গভীরভাবে জড়িত, আলাদা করলে initialization order ভাঙার ঝুঁকি আছে। পরে ধাপে ধাপে সরানো হবে।
-- Upload পেজ (`upload/upload.html`) এখন এই shared header-ই ব্যবহার করে (`<!--DRM-HEADER-->` placeholder + middleware injection, header.js দুই phase-এই load হয়)। Upload-এর আগের look রাখতে homepage-only অংশগুলো (search, audio player, login form, role badge, brush/upload/messenger/notification icon) upload-এর নিজের CSS দিয়ে hidden; দৃশ্যমান থাকে শুধু menu, logo, profile icon — আগের মতোই, একই জায়গায়। Menu/profile click upload-এর নিজের drawer wiring-এই আছে (shared id `menuToggle`/`profileMenuToggle` ব্যবহার করে)।
+- Upload পেজ (`upload/upload.html`) এখন এই shared header-ই ব্যবহার করে (`<!--DRM-HEADER-->` placeholder + middleware injection, header.js দুই phase-এই load হয়)। Upload-এর আগের look রাখতে homepage-only অংশগুলো (search, audio player, login form, role badge, upload/messenger/notification icon) upload-এর নিজের CSS দিয়ে hidden; দৃশ্যমান থাকে শুধু menu, logo, profile icon — আগের মতোই, একই জায়গায়। Menu/profile click upload-এর নিজের drawer wiring-এই আছে (shared id `menuToggle`/`profileMenuToggle` ব্যবহার করে)।
 - বাকি পেজগুলো ইচ্ছা করেই shared header নেয়নি (2026-12-14 audit): messages/live-users/profile/public-profile/drmfinder (Poster Finder)-এর header হলো minimal brand + back/suffix link — full homepage header বসালে look বদলে যেত আর search/audio/login/messenger/notification control-গুলো ওই পেজে unwired (homepage.js নেই) থেকে যেত। Signup-এর topbar দেখতে কাছাকাছি হলেও তার নিজের Sign In button, signupSearch আর signupMenuToggle wiring আছে; shared header বসালে Sign In হারাত আর login form unwired থাকত। UI Customization হলো studio-র নিজের header (settings search/nav), site header নয়। এগুলো বদলাতে হলে আগে ওই পেজগুলোর জন্য header variant + wiring সিদ্ধান্ত লাগবে।
 - Header-এর বাকি style `shared/site-shell.css`-এ আছে (সব পেজের shared shell)।
 

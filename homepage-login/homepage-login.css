@@ -2,7 +2,7 @@
    from DRM-Soft-Capsule.zip): fields in their own capsule background,
    Login/Join button a separate pill outside it (owner 2026-12-14,
    desktop + mobile). Loaded last on the homepage; doubled-id +
-   !important so theme/site-shell/ui-preferences cannot override it. */
+   !important so theme/site-shell cannot override it. */
 #headerLoginForm#headerLoginForm.hlogin{
  display:flex!important;align-items:center!important;gap:8px!important;
  flex:0 1 auto!important;margin:0!important;padding:0!important;

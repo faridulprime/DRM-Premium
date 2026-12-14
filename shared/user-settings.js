@@ -14,9 +14,13 @@ var DEVICE_KEY="drm-device-id";
 var GUEST_PREFIX="drm-settings:guest:";
 var DECIDED_PREFIX="drm-settings:decided:";
 /* Every preference key the site already keeps in localStorage. */
-var PREF_KEYS=["drm_audio_pref","drm-theme","drm-ui-root-snapshot","drm-ui-pinned-controls",
- "drm-ui-fullscreen","drm-ui-window-accent","drm-premium-settings-studio-v2.0",
- "drm-emoji-tone","drm-emoji-recent","drm-ui-recent-movies","drm-upload-actor-photos"];
+var PREF_KEYS=["drm_audio_pref","drm-theme","drm-emoji-tone","drm-emoji-recent",
+ "drm-upload-actor-photos"];
+/* UI Customization deleted 2026-12-15 (owner): drop its saved keys so no
+   stale snapshot can restyle the site. */
+["drm-ui-root-snapshot","drm-ui-pinned-controls","drm-ui-fullscreen",
+ "drm-ui-window-accent","drm-premium-settings-studio-v2.0","drm-ui-recent-movies"]
+ .forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
 var SECRET_RE=/(password|passwd|token|secret|otp|credential|api_?key)/i;
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}

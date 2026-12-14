@@ -2,7 +2,7 @@
    loaded immediately after homepage.css, before theme.css/site-shell.css,
    so cascade order against shared styles is unchanged. Card rules that
    live in shared/theme.css, shared/site-shell.css and
-   shared/ui-preferences.css stay there (site-wide preference overrides). */
+   shared/site-shell.css stay there (site-wide overrides). */
 .video-card{background:#252728;border:1px solid var(--ducs-home-card-border, #e4ddd4);}.card-copy p{color:var(--muted);}
 @media(max-width:760px){
  .card-copy p{font-size:13px}

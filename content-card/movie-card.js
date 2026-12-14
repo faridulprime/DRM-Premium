@@ -6,7 +6,7 @@
    the DOM is parsed.
    Dependencies from homepage.js (classic scripts, shared global scope,
    resolved at call time): esc(), thumb(). Also reads
-   window.DRMSiteUIPreferences and window.__currentUser.
+   window.__currentUser.
    Interface used by homepage.js: window.DRMMovieCard with
    html(video) -> card HTML string, fit(img), fitAll(root?). */
 (function(){
@@ -19,7 +19,7 @@ function fillTemplate(values){
  return templateHTML.replace(/\{\{(\w+)\}\}/g,(m,key)=>key in values?values[key]:m);
 }
 function videoCardHTML(v){
- const prefs=window.DRMSiteUIPreferences||{},info=prefs.cardInformation||"full";
+ const info="full";
  const tags=[];
  if(v.quality&&prefs.showQualityBadges!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-quality">${esc(v.quality)}</span>`);
  if(v.rating&&prefs.showRatingBadge!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-rating">★ ${esc(String(v.rating))}</span>`);

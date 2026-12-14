@@ -21,7 +21,6 @@ One folder per feature, each with its own html/css/js.
 | `public-profile/` | পাবলিক প্রোফাইল — public-profile.html | `/<username>` |
 | `signup/` | Signup/Login — signup.html/css/js | `/signup` |
 | `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
-| `ui-customization/` | UI Customizer — html/css/js + studio.js + color-hacker.js | `/ui-customization` |
 | `DRM-AudioPlayer-v1.0/` | Mini audio player — audio-player.css/js | — |
 | `audio/` | গান — MP3 ফাইল (binary, GitHub দিয়ে যোগ হয়; playlist auto-discover হয়) | `/audio/<file>.mp3` |
 | `src/` | Server helper — audio-catalog.js (API import করে) | — |

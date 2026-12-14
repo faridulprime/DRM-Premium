@@ -4,7 +4,7 @@
    only the button animations (repeat rotate, rank-star hover, hover
    transitions) and the playlist Patel open/close animation (JS) are kept.
    Loaded last on the homepage; selectors are doubled-class + !important so
-   theme/site-shell/ui-preferences cannot override the design. */
+   theme/site-shell cannot override the design. */
 html body header.topbar>.drm-audio-player.drm-audio-player{
  --dap-surface:#252728;--dap-hover:#4f5051;--dap-blue:#55aaff;--dap-blue2:#268cff;
  --dap-text:#f1f3f5;--dap-muted:#aeb4ba;--dap-line:rgba(255,255,255,.12);
@@ -111,15 +111,8 @@ html body header.topbar>.drm-audio-player .dap-rank-star[data-rank="3"] span{col
 html body header.topbar>.drm-audio-player .dap-rank-star.is-current{border-color:#fff!important;box-shadow:0 0 0 2px rgba(85,170,255,.55)!important}
 html body header.topbar>.drm-audio-player .dap-rank-err{margin-top:8px!important;text-align:center!important;font:600 11px/1.4 "Manrope","Hind Siliguri",sans-serif!important;color:#ffb3a8!important}
 /* UI Customizer hooks kept */
-html body header.topbar>#drmAudioPlayer[data-ui-size="small"] .dap-play{transform:scale(.84)!important}
-html body header.topbar>#drmAudioPlayer[data-ui-size="large"] .dap-play{transform:scale(1.16)!important}
-html body header.topbar>#drmAudioPlayer[data-ui-timeline="false"] .dap-timeline{display:none!important}
 html body header.topbar>#drmAudioPlayer.ui-controls-idle :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-timeline,.dap-playlist,.dap-volume-wrap){opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important}
 html body header.topbar>#drmAudioPlayer.ui-controls-idle:hover :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-timeline,.dap-playlist,.dap-volume-wrap),html body header.topbar>#drmAudioPlayer.ui-controls-idle:focus-within :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-timeline,.dap-playlist,.dap-volume-wrap){opacity:1!important;pointer-events:auto!important}
-html body header.topbar>#drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute){width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important}
-html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
-html body header.topbar>#drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
-html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
 /* Header grows to fit the capsule on desktop (body padding already 116px). */
 @media(min-width:761px){
  html body header.topbar:has(>.drm-audio-player.is-ready){height:auto!important;min-height:64px!important;padding-top:8px!important;padding-bottom:0!important}
