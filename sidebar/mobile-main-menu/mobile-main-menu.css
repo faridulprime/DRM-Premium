@@ -96,3 +96,4 @@
     display:block!important;color:#a7adb3!important;font-size:12px!important;font-weight:400!important;
     line-height:1.45!important;margin:0!important}
 }
+@media(max-width:760px){html[data-ui-pref-mobile-menu-width][data-ui-pref-mobile-menu-width] body.home-page.home-page .yt-sidebar#ytSidebar{width:174px!important;min-width:174px!important;max-width:174px!important;flex:0 0 174px!important;right:auto!important}}
