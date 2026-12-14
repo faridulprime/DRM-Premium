@@ -22,6 +22,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
-/* Owner 2026-12-15: drawer width 174px on mobile, inline !important so no
+/* Owner 2026-12-15: drawer width 219px on mobile, inline !important so no
    saved preference or leftover rule can widen it. */
-(function(){var mq=window.matchMedia("(max-width:760px)");function fix(){var s=document.getElementById("ytSidebar");if(!s)return;if(mq.matches){s.style.setProperty("width","174px","important");s.style.setProperty("min-width","174px","important");s.style.setProperty("max-width","174px","important");}else{s.style.removeProperty("width");s.style.removeProperty("min-width");s.style.removeProperty("max-width");}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix();mq.addEventListener&&mq.addEventListener("change",fix);})();
+(function(){var mq=window.matchMedia("(max-width:760px)");function fix(){var s=document.getElementById("ytSidebar");if(!s)return;if(mq.matches){s.style.setProperty("width","219px","important");s.style.setProperty("min-width","219px","important");s.style.setProperty("max-width","219px","important");}else{s.style.removeProperty("width");s.style.removeProperty("min-width");s.style.removeProperty("max-width");}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix();mq.addEventListener&&mq.addEventListener("change",fix);})();
