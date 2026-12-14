@@ -1,5 +1,4 @@
-/* DRM-Premium content card — Design 07 Magazine Cover (2026-12-15,
-   same PC + mobile). Loaded immediately BEFORE homepage.js so
+/* DRM-Premium content card — V2 PC 01 Aurora Glass / mobile 19 Bubble Pop (2026-12-15). Loaded immediately BEFORE homepage.js so
    window.DRMContentCard exists before homepage.js init/render runs;
    template fragment (content-card.html, injected by middleware as
    <!--DRM-CONTENT-CARD-->) is read lazily on first render.
@@ -46,22 +45,26 @@ function videoCardHTML(v){
  const category=String(v.category||"").trim();
  const genre=genreOf(v);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year?String(v.year):"");
- const ratingBadge=v.rating?`<span class="badge b-rating">${STAR}${esc(String(v.rating))}</span>`:"";
- const typeBadge=category?`<span class="badge b-type">${esc(category.toUpperCase())}</span>`:"";
- const coverText=genre||category;
- const coverLine=coverText?`<div class="cover-line">★ এই সপ্তাহের সেরা ${esc(coverText)}</div>`:"";
- const catBadge=genre&&genre.toLowerCase()!==category.toLowerCase()?`<span class="badge b-cat">${esc(genre.toUpperCase())}</span>`:"";
+ const ratingBadge=v.rating?`<span class="bdg b-rate">${STAR}${esc(String(v.rating))}</span>`:"";
+ const typeBadge=category?`<span class="bdg b-type">${esc(category)}</span>`:"";
+ const qm=String(v.title||"").match(/\b(4K|2160p|1080p|720p|480p)\b/i);
+ const qualBadge=(qm||year)?`<span class="bdg b-qual">${esc([qm?qm[1].toUpperCase():"",year].filter(Boolean).join(" • "))}</span>`:"";
+ const catBadge=genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"";
  const views=viewsLabel(v);
- const viewsBadge=views?`<span class="badge b-views">${EYE}${esc(views)} views</span>`:"";
+ const viewsBadge=views?`<span class="bdg b-views">${EYE}${esc(views)}</span>`:"";
+ const rm=String(v.description||"").match(/Runtime:\s*([^|]+)/i);
+ const runtime=v.runtime?( /^\d+$/.test(String(v.runtime).trim())?Math.floor(Number(v.runtime)/60)+"h "+(Number(v.runtime)%60)+"m":String(v.runtime).trim()):(rm?rm[1].trim():"");
+ const metaParts=[year,runtime,genre.split(",")[0].trim()].filter(Boolean);
+ const metaLine=metaParts.length?`<div class="meta">${esc(metaParts.join(" • "))}</div>`:"";
  const lead=leadActor(v);
  const roleLine=[lead.role,year].filter(Boolean).join(" • ");
- const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}"><span class="face">${lead.photo?`<img src="${esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<span class="card-cast-init">${esc(lead.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}</span><span class="who"><span class="name card-cast-name">${esc(lead.name)}</span>${roleLine?`<span class="role">${esc(roleLine)}</span>`:""}</span></button>`:"";
+ const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}"><span class="av">${lead.photo?`<img src="${esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<span class="card-cast-init">${esc(lead.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}</span><span class="who"><span class="an">${esc(lead.name)}</span>${roleLine?`<span class="ar">${esc(roleLine)}</span>`:""}</span></button>`:"";
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
- return fillTemplate({pendingClass:isPending?" pending-card":"",id:esc(v.id),thumb:esc(thumb(v)),ratingBadge,typeBadge,coverLine,catBadge,viewsBadge,title:esc(v.title),year:year?" ("+esc(year)+")":"",actorRow,pendingLine});
+ return fillTemplate({pendingClass:isPending?" pending-card":"",id:esc(v.id),thumb:esc(thumb(v)),ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,title:esc(v.title),metaLine,actorRow,pendingLine});
 }
-/* Fixed 3/4 magazine poster aspect in content-card.css; fit/fitAll
+/* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
    stay as no-ops for interface compat. */
 function fitCardMedia(img){}
 function fitAllCardMedia(root){}
