@@ -28,15 +28,29 @@
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand{
     font-weight:800!important;font-size:16px!important;letter-spacing:.2px!important;white-space:nowrap!important;color:#e5e8eb!important}
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand em{font-style:normal!important;color:#ff3636!important}
-  /* Close button sits in the brand row line, design size 38px */
+  /* Close button: frosted glass disc tucked into the top-right corner
+     (owner 2026-12-15 — prettier, more to the corner). 34px disc at
+     top/right 10px inside the 24px-radius drawer; brand row keeps
+     40px clear on the right so the title never runs under it. */
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand-row{padding-right:40px!important}
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close{
-    position:absolute!important;top:16px!important;right:18px!important;
-    display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
-    min-width:38px!important;min-height:38px!important;margin:0!important;padding:0!important;
-    border:0!important;border-radius:50%!important;background:transparent!important;
-    color:#e5e8eb!important;font-size:20px!important;line-height:1!important;cursor:pointer!important;
-    -webkit-tap-highlight-color:transparent!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close:hover{background:#3b3d3e!important}
+    position:absolute!important;top:10px!important;right:10px!important;z-index:5!important;
+    display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+    min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;
+    aspect-ratio:1/1!important;flex:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
+    border:1px solid rgba(255,255,255,.2)!important;border-radius:50%!important;
+    background:rgba(255,255,255,.12)!important;
+    backdrop-filter:blur(10px) saturate(1.4)!important;-webkit-backdrop-filter:blur(10px) saturate(1.4)!important;
+    box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)!important;
+    color:#fff!important;font-size:19px!important;font-weight:400!important;line-height:1!important;cursor:pointer!important;
+    -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+    transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close:hover{
+    background:rgba(255,255,255,.22)!important;transform:rotate(90deg)!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close:active{
+    background:rgba(255,255,255,.28)!important;transform:rotate(90deg) scale(.9)!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close:focus-visible{
+    outline:2px solid #5aa7ff!important;outline-offset:2px!important}
   /* Sections + pill menu items */
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-primary,
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-section{
