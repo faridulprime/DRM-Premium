@@ -778,13 +778,12 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
    competing rule is id-based (hdr-signed-in/hdr-staff/hdr-owner
    display:grid!important in header.css). */
 @media(max-width:760px){
- /* One in-flow stack: [logo | search btn | profile] / search row
+ /* One in-flow stack: [menu | logo | search btn | profile] / search row
     (only when open) / audio / tray / login. */
  html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{
-  grid-template-columns:minmax(0,1fr) 40px auto!important;grid-template-rows:auto auto auto auto auto!important;
-  column-gap:8px!important;padding:8px 10px 10px!important;overflow:visible!important}
+  grid-template-columns:40px minmax(0,1fr) 40px auto!important;grid-template-rows:auto auto auto auto auto!important;
+  column-gap:12px!important;padding:8px 10px 10px!important;overflow:visible!important}
  /* Hidden from the mobile header row (reachable via profile drawer). */
- html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle,
  html[data-theme][data-theme] body.home-page.home-page header.topbar #headerRoleBadge#headerRoleBadge,
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uiCustomizationBtn#uiCustomizationBtn,
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uploadButton#uploadButton,
@@ -792,16 +791,32 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#notificationButton#notificationButton{display:none!important}
  /* Title/logo left, FB-wordmark sized. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand{
-  grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0!important;max-width:100%!important;margin:0!important}
+  grid-column:2!important;grid-row:1!important;justify-self:start!important;min-width:0!important;max-width:100%!important;margin:0 0 0 10px!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{
   display:block!important;width:auto!important;height:30px!important;max-height:30px!important;max-width:min(190px,58vw)!important;
   object-fit:contain!important;object-position:left center!important}
+ /* Menu button in the top row at far left (owner 2026-12-14): 40px
+    disc like search/profile, left edge 20px from screen (header
+    padding 10 + translateX 10), brand margin-left 10 keeps the
+    visual menu-title gap at the 12px column-gap. Vertically centred
+    with title/search/profile by grid align-items:center. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle{
+  grid-column:1!important;grid-row:1!important;display:grid!important;place-items:center!important;
+  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  inline-size:40px!important;block-size:40px!important;min-inline-size:40px!important;min-block-size:40px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  transform:translateX(10px)!important;
+  background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle:hover{background:#4f5051!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle[aria-expanded="true"]{background:#243a52!important;color:#5aa7ff!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle svg{
+  display:block!important;width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
  /* Search button: round disc like FB, right side next to profile. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle{
-  grid-column:2!important;grid-row:1!important;display:grid!important;place-items:center!important;
+  grid-column:3!important;grid-row:1!important;display:grid!important;place-items:center!important;
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
-  transform:translateX(-14px)!important;
+  transform:translateX(-10px)!important;
   background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle:hover,
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle[aria-expanded="true"]{background:#4f5051!important}
@@ -810,10 +825,10 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  /* Profile icon: right side, only visible account control. Profile
     translateX(-10px): original right edge = header padding 10px,
     shifted 10px left = 20px from screen edge, aligned with
-    notification below. Search translateX(-14px): 4px extra left, so
-    search-profile gap = column-gap 8px + 4px = 12px; title stays. */
+    notification below. Search also translateX(-10px), so the visual
+    search-profile gap stays the 12px column-gap. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{
-  grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  grid-column:4!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
   gap:0!important;width:auto!important;margin:0!important;position:static!important;transform:translateX(-10px)!important;overflow:visible!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
@@ -833,34 +848,34 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
 }
 
 /* Mobile icon row + audio below pills (2026-12-14, owner FB reference):
-   header > icon row (Menu/Brush/Upload/Messenger/Notifications evenly
-   spread, real buttons relocated by homepage.js) > search row when
+   header > icon row (Brush/Upload/Messenger/Notifications right
+   group, real buttons relocated by homepage.js; menu is in the top row) > search row when
    open > category pills > audio player strip > sections. Drawer
    duplicates deleted. Desktop untouched. */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{
-  grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;
+  grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;
   width:100%!important;margin:8px 0 0!important;padding:8px 10px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton){
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton){
   position:relative!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
   border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;box-shadow:none!important;cursor:pointer!important;text-decoration:none!important}
- /* Menu pinned far left (20px from screen edge: header padding 10 + row
-    padding 10); auto margin pushes the rest right as a 12px-gap group,
-    notification staying 20px from the right edge. */
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#menuToggle#menuToggle{margin-right:auto!important}
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton):hover{background:#4f5051!important}
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#menuToggle#menuToggle svg{
-  display:block!important;width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
+ /* Menu moved to the top row; this row is only the right group
+    (brush/upload/messenger/notification), 12px gaps, notification
+    20px from the right edge (header padding 10 + row padding 10). */
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton):hover{background:#4f5051!important}
  /* Role-hidden icons stay hidden (early hdr-* classes still show them
     pre-JS exactly like desktop). */
  html[data-theme][data-theme]:not(.hdr-owner) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uiCustomizationBtn#uiCustomizationBtn[hidden],
  html[data-theme][data-theme]:not(.hdr-staff) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uploadButton#uploadButton,
  html[data-theme][data-theme]:not(.hdr-signed-in) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton#messengerButton,#notificationButton#notificationButton)[hidden]{display:none!important}
  /* Open/active states preserved in the row. */
- html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open,#menuToggle[aria-expanded="true"]){
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){
   background:#243a52!important;color:#5aa7ff!important}
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff!important}
+ /* Guest: every icon in the row is hidden, so the empty row (and its
+    border/padding) disappears instead of leaving a blank strip. */
+ html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row:not(:has(>:not([hidden]))){display:none!important}
  /* Search expands below the icon row; login below that. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar.mobile-search-open>form.yt-search.yt-search.global-search{grid-row:3!important}
 }

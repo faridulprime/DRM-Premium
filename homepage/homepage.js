@@ -883,18 +883,19 @@ async function init(){
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
  $("#profileDrawerClose")?.addEventListener("click",closeProfileDrawer);
  $("#profileDrawerBackdrop")?.addEventListener("click",closeProfileDrawer);
- /* Mobile layout (FB-style, owner 2026-12-14): top row = title +
-    search button + profile. Below it an icon row (Menu, Brush, Upload,
+ /* Mobile layout (FB-style, owner 2026-12-14): top row = menu + title +
+    search button + profile. Below it an icon row (Brush, Upload,
     Messenger, Notifications) evenly spread like the FB tab bar, then
     the audio player card (stays in the header grid, row 4). The REAL
     icon buttons are relocated (listeners, badges, hidden state and
     open/active classes all keep working) and restored to their exact
     desktop spots above 760px. */
  (()=>{const mq=window.matchMedia("(max-width: 760px)"),row=$("#mobileIconRow"),header=$("header.topbar"),brand=header?.querySelector(".brand"),badge=$("#headerRoleBadge");
-  const icons=["#menuToggle","#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].map(sel=>$(sel)).filter(Boolean);
+  const icons=["#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].map(sel=>$(sel)).filter(Boolean);
   if(!row||!header)return;
   const apply=()=>{
    if(mq.matches){
+    const menu=$("#menuToggle");if(menu&&brand&&menu.nextElementSibling!==brand)header.insertBefore(menu,brand);
     icons.forEach(el=>{if(el.parentElement!==row)row.appendChild(el);});
    }else{
     const menu=$("#menuToggle");if(menu&&brand&&menu.nextElementSibling!==brand)header.insertBefore(menu,brand);
