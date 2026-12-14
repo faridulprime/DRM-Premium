@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRM– Homepage. </></title>
+<meta name="theme-color" content="#0D0D0D">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&family=Outfit:wght@700&display=optional" rel="stylesheet">
+<script>document.documentElement.id="drmUIPreferenceRoot";document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
+<style id="hdrCritical"><!--DRM-HEADER-CSS--></style>
+<link rel="stylesheet" href="/search/search.css?v=search-01">
+<script src="/header/header.js?v=header-01"></script>
+<link rel="stylesheet" href="/homepage/homepage.css?v=ducs-home-130">
+<link rel="stylesheet" href="/cast/cast.css?v=cast-01">
+<link rel="stylesheet" href="/content-detail/movie-detail.css?v=movie-detail-06">
+<link rel="stylesheet" href="/content-card/movie-card.css?v=movie-card-04">
+<link rel="stylesheet" href="/notifications/notifications.css?v=notif-03">
+<link rel="stylesheet" href="/sidebar/sidebar.css?v=sidebar-04">
+<link rel="stylesheet" href="/emoji-picker/emoji-picker.css?v=emoji-9">
+<link rel="stylesheet" href="/shared/theme.css?v=ducs-shell-56">
+<link rel="stylesheet" href="/shared/scrollbar.css?v=dusb-03">
+
+<link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-08">
+<link rel="stylesheet" href="/shared/positioning-tokens.css?v=dups-04">
+<link rel="stylesheet" href="/shared/colors/index.css?v=ducs-tabs-34">
+<link rel="stylesheet" href="/shared/touch-targets.css?v=duss-09">
+  <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-4">
+<script src="/shared/theme-mode.js?v=drm-dark-only-2" defer></script>
+<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-31">
+<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-171-13">
+<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-43">
+<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-13">
+<link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
+<link rel="stylesheet" href="/sidebar/mobile-main-menu/mobile-main-menu.css?v=mmm-01">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body class="home-page">
+<!-- ================= SECTION: Visual Editor (owner-only) ================= -->
+<button id="visualEditorToggle" class="visual-editor-toggle" type="button" hidden aria-label="Folder Editing Mode" aria-pressed="false" title="Edit folder names">✎</button>
+<aside id="visualEditorPanel" class="visual-editor-panel" hidden aria-label="Visual Editor"><div class="ve-head"><strong>Website Editor</strong><button id="veClose" type="button" aria-label="বন্ধ করুন">×</button></div><p id="veHelp">সম্পাদনার জন্য পেজের কোনো লেখা নির্বাচন করুন।</p><label for="veText">Text</label><textarea id="veText" rows="3"></textarea><label for="veFontSize">Font size (px)</label><input id="veFontSize" type="number" min="8" max="96" value="16"><label for="veColor">Text color</label><input id="veColor" type="color" value="#183d5c"><label for="veBackground">Text background</label><input id="veBackground" type="color" value="#ffffff"><label for="veShadowColor">Text shadow color</label><input id="veShadowColor" type="color" value="#000000"><div class="ve-grid"><div><label for="veShadowX">Shadow X</label><input id="veShadowX" type="number" min="-20" max="20" value="0"></div><div><label for="veShadowY">Shadow Y</label><input id="veShadowY" type="number" min="-20" max="20" value="0"></div><div><label for="veShadowBlur">Blur</label><input id="veShadowBlur" type="number" min="0" max="30" value="0"></div></div><div class="ve-actions"><button id="veApply" type="button">Apply Preview</button><button id="veSave" type="button">Save Changes</button><button id="veReset" type="button">Reset Selected</button></div><p id="veStatus" role="status" aria-live="polite"></p></aside>
+<!--DRM-HEADER-->
+<script src="/header/header.js?v=header-01"></script>
+<!-- ================= SECTION: Profile complete bar ================= -->
+<div id="profileBarBackdrop" class="profile-bar-backdrop" hidden aria-hidden="true"></div>
+<aside id="profileCompleteBar" class="profile-complete-bar" role="status" aria-live="polite" hidden>
+ <p class="profile-bar-message"><span class="profile-welcome">Welcome to</span> <span class="profile-brand-lockup"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></span><span class="profile-welcome">. Please complete your profile.</span></p>
+ <a class="profile-bar-action" href="/profile">Setup Profile</a>
+ <button id="profileBarClose" class="profile-bar-close" type="button" aria-label="বার্তাটি বন্ধ করুন">×</button>
+</aside>
+<!--DRM-SIDEBAR-->
+<!-- ================= SECTION: Profile drawer ================= -->
+<div id="profileDrawerBackdrop" class="profile-drawer-backdrop" hidden></div>
+<aside id="profileDrawer" class="profile-drawer" role="dialog" aria-modal="false" aria-labelledby="profileDrawerTitle" aria-hidden="true" tabindex="-1" inert>
+ <div class="profile-drawer-head"><span id="profileDrawerTitle" class="profile-drawer-kicker">YOUR ACCOUNT</span><button id="profileDrawerClose" class="profile-drawer-close" type="button" aria-label="Close profile menu">×</button></div>
+ <div class="profile-drawer-identity"><div class="profile-drawer-avatar" id="drawerAvatar"><span id="drawerAvatarInitial">U</span><img id="drawerAvatarImage" alt="" hidden></div><div class="profile-drawer-name"><strong id="drawerFullName">Your profile</strong><span id="drawerUsername">@username</span></div></div>
+ <a id="profileDrawerView" class="profile-drawer-view" href="/profile">Setup Profile <span aria-hidden="true">→</span></a>
+ <a id="profileDrawerInbox" class="profile-drawer-view" href="/messages"><span class="profile-drawer-inbox-label"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> Inbox</span><span id="inboxUnreadBadge" class="inbox-unread-badge" hidden></span></a>
+ <div class="profile-drawer-divider"></div>
+ <section class="profile-drawer-details" aria-label="Profile information">
+  <div class="profile-drawer-detail"><span>ABOUT</span><p id="drawerBio">Not added yet</p></div>
+  <div class="profile-drawer-detail-grid">
+   <div class="profile-drawer-detail"><span>DATE OF BIRTH</span><p id="drawerDob">Not added</p></div>
+   <div class="profile-drawer-detail"><span>GENDER</span><p id="drawerGender">Not specified</p></div>
+  </div>
+  <div class="profile-drawer-detail"><span>LOCATION</span><p id="drawerLocation">Not added</p></div>
+  <div class="profile-drawer-detail"><span>EMAIL</span><p id="drawerEmail">—</p></div>
+ </section>
+ <div class="sidebar-logout-area profile-drawer-logout-area" id="sidebarLogoutArea" hidden>
+  <p class="sidebar-logout-status" id="sidebarLogoutStatus" role="status" aria-live="polite"></p>
+  <button class="sidebar-logout-button profile-drawer-logout-button" id="sidebarLogoutButton" type="button">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+   <span>Logout</span>
+  </button>
+ </div>
+</aside>
+<!-- ================= SECTION: Messenger (Facebook dark-mode style) ================= -->
+<div id="messengerPanel" class="msg-panel" hidden role="dialog" aria-label="Chats">
+ <div class="msg-panel-head"><h2>Chats</h2><div class="msg-panel-actions">
+  <button id="msgPanelOptions" class="msg-icon-btn" type="button" aria-label="Options" data-tip="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  <button id="msgPanelExpand" class="msg-icon-btn" type="button" aria-label="Open Messenger" data-tip="See all in Messenger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button>
+  <button id="msgPanelNew" class="msg-icon-btn" type="button" aria-label="New message" data-tip="New message" data-tip-align="right"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button id="msgPanelClose" class="msg-panel-close" type="button" aria-label="Close chats">×</button>
+ </div></div>
+ <div id="msgPanelOptionsMenu" class="msg-mini-menu" hidden><a href="/messages">Open Inbox</a><a href="/live-users">Find people online</a></div>
+ <div class="msg-panel-searchrow"><button id="msgPanelSearchBack" class="msg-panel-back" type="button" aria-label="Back to chats" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><label class="msg-panel-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="msgPanelSearch" type="search" placeholder="Search Messenger" aria-label="Search Messenger"></label></div>
+ <div id="msgPanelList" class="msg-panel-list"><div class="msg-panel-state">Loading…</div></div>
+ <div class="msg-panel-foot"><a href="/messages">See all in Messenger</a></div>
+ <div id="msgRowMenu" class="msg-row-menu" hidden><button type="button" data-rowact="unread"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Mark as unread</span></button><button type="button" data-rowact="open"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Open in Messenger</span></button><button type="button" data-rowact="mute"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Mute notifications</span></button><button type="button" data-rowact="profile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>View profile</span></button><button type="button" data-rowact="block"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg><span>Block</span></button><button type="button" data-rowact="archive"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Archive chat</span></button><button type="button" data-rowact="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg><span>Delete chat</span></button><button type="button" data-rowact="report"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg><span>Report</span></button></div><div id="msgConfirm" class="msg-confirm" hidden><div class="msg-confirm-card"><h3 id="msgConfirmTitle"></h3><p id="msgConfirmText"></p><div class="msg-confirm-actions"><button type="button" id="msgConfirmCancel">Cancel</button><button type="button" id="msgConfirmOk">Confirm</button></div></div></div>
+</div>
+<div id="dockWindow" class="msg-dock" hidden role="dialog" aria-label="Chat">
+ <div class="msg-dock-head">
+  <span class="msg-dock-avatar" id="dockAvatar" data-tip="" data-tip-pos="above">?</span><button id="dockHeadPeer" class="msg-dock-peer" type="button" aria-label="Chat settings" data-tip="Chat settings" data-tip-pos="above"><span class="msg-dock-name" id="dockName"></span><svg class="msg-dock-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="msg-dock-controls"><button id="dockMin" class="msg-dock-ctl" type="button" aria-label="Minimize" data-tip="Minimize chat" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="dockClose" class="msg-dock-ctl" type="button" aria-label="Close" data-tip="Close chat" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ </div>
+ <div id="dockBody" class="msg-dock-body"></div>
+ <div id="dockReplyChip" class="msg-dock-replychip" hidden><span id="dockReplyText"></span><button id="dockReplyCancel" type="button" aria-label="Cancel reply">×</button></div>
+ <div id="dockReactPop" class="msg-react-pop" hidden><button type="button" data-react="👍">👍</button><button type="button" data-react="❤️">❤️</button><button type="button" data-react="😆">😆</button><button type="button" data-react="😮">😮</button><button type="button" data-react="😢">😢</button><button type="button" data-react="😡">😡</button></div>
+ <div class="msg-dock-composer">
+  <button class="msg-dock-tool" type="button" data-tool="voice" aria-label="Send a voice clip" data-tip="Send a voice clip" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+  <button class="msg-dock-tool" type="button" data-tool="attach" aria-label="Attach a file" data-tip="Attach a file up to 25 MB" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></button>
+  <button class="msg-dock-tool" type="button" data-tool="sticker" aria-label="Choose a sticker" data-tip="Choose a sticker" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v8l-8 8H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M21 13h-6a2 2 0 0 0-2 2v6"/><path d="M8 10h.01M13 10h.01"/><path d="M8.5 13.5c.8.9 2 1.4 3.2 1.3"/></svg></button>
+  <button class="msg-dock-tool" type="button" data-tool="gif" aria-label="Choose a GIF" data-tip="Choose a GIF" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="currentColor" stroke="none"/><text x="12" y="15.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#242526" stroke="none">GIF</text></svg></button>
+  <div class="msg-dock-fieldwrap"><textarea id="dockInput" rows="1" placeholder="Message" aria-label="Message" maxlength="2000"></textarea><button id="dockEmojiBtn" class="msg-dock-emoji" type="button" aria-label="Emoji" data-tip="Choose an emoji" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button></div>
+  <button id="dockSend" class="msg-dock-send" type="button" aria-label="Send" data-tip="Press enter to send" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+ </div>
+</div>
+<div id="dockHead" class="msg-chat-head" hidden>
+ <button id="dockHeadOpen" class="msg-chat-head-avatar" type="button" aria-label="Open chat"><span id="dockHeadAvatar">?</span></button>
+ <span class="msg-chat-head-badge" id="dockHeadBadge" hidden></span>
+ <button id="dockHeadX" class="msg-chat-head-x" type="button" aria-label="Close chat">&times;</button>
+</div>
+<div id="msgDockHeadMenu" class="msg-row-menu" hidden><button type="button" data-rowact="open"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Open in Messenger</span></button><button type="button" data-rowact="profile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>View profile</span></button><div class="msg-menu-divider"></div><button type="button" data-rowact="mute"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Mute notifications</span></button><button type="button" data-rowact="block"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg><span>Block</span></button><div class="msg-menu-divider"></div><button type="button" data-rowact="archive"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Archive chat</span></button><button type="button" data-rowact="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg><span>Delete chat</span></button><button type="button" data-rowact="report"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg><span>Report</span></button></div><div id="msgDockMenu" class="msg-row-menu" hidden><button type="button" data-dockact="copy">Copy message</button><button type="button" data-dockact="open">Open in Messenger</button><button type="button" data-dockact="delete">Delete message</button></div>
+<!-- ================= SECTION: Main content ================= -->
+<section id="moviesPanel" class="movies-panel" hidden aria-label="Movies"><div class="movies-panel-clip"><div class="movies-panel-inner"><div class="movies-panel-head"><h3 class="drm-section-title"><span class="sec-title-main">Movies</span></h3><span id="moviesCount" class="movies-count"></span><button id="moviesClose" class="movies-close" type="button" aria-label="Close Movies panel">&times;</button></div><div class="sec-glow-line" aria-hidden="true"></div><div id="dumcDirectoryLayout" class="dumc-directory-layout"><nav id="dumcHomeCategories" aria-label="Movie folders"></nav><div class="dumc-home-toolbar"><input id="dumcHomeSearch" type="search" placeholder="ফোল্ডারে সিনেমা খুঁজুন…" aria-label="Search movies in folders"><span id="dumcHomeStatus" role="status"></span></div><div id="dumcHomeGrid" class="cards"></div><button id="dumcHomeMore" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button></div><div class="cards" id="moviesCards"></div><button id="moviesMore" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button></div></div></section>
+<main id="home">
+<!-- ---- Hero (HIDDEN: theme.css .hero{display:none}) ---- -->
+<section class="hero" id="hero">
+  <div class="hero-copy">
+    <h1><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></h1>
+    <p class="hero-kicker">VIDEO <span>/</span> STORY <span>/</span> KNOWLEDGE</p>
+    <div class="red-rule"></div>
+    <p class="hero-description" id="heroDescription">A curated platform for insightful videos, compelling stories and meaningful ideas.</p>
+    <div class="hero-buttons"><button id="heroPlay" class="primary" disabled>▶ এখনই দেখুন</button><a href="#browse" class="secondary">আরও দেখুন</a></div>
+  </div>
+  <div class="hero-visual" role="img" aria-label="Minimal architectural composition with a tree"></div>
+  <div class="hero-corner"></div>
+</section>
+
+<!-- ---- Content: Browse / video cards ---- -->
+<section class="content" id="browse">
+  <div class="library-tools"><select id="categoryFilter" aria-label="ক্যাটাগরি"><option value="all">সব ক্যাটাগরি</option></select></div>
+  <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button><p id="emptyState" class="empty" hidden>কোনো ভিডিও পাওয়া যায়নি।</p>
+</section>
+</main>
+<!-- ================= SECTION: Register dialog (in-page) ================= -->
+<dialog id="registerDialog" class="register-dialog" aria-labelledby="registerTitle">
+ <form id="registerForm" class="register-form" novalidate>
+  <button class="register-close" id="registerClose" type="button" aria-label="Close">×</button>
+  <p class="eyebrow"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> ACCOUNT</p><h2 id="registerTitle">Create your account</h2>
+  <p class="register-intro">ইমেইল যাচাই করে নতুন User অ্যাকাউন্ট তৈরি করুন।</p>
+  <label>Email address<input id="registerEmail" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com"></label>
+  <label>Username<input id="registerUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="৩–৩০ অক্ষর; English, number বা _"></label>
+  <label for="registerPassword">Password</label><div class="su-password-wrap"><input id="registerPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="কমপক্ষে ৮ অক্ষর"><button type="button" class="su-password-toggle" data-target="registerPassword" aria-label="Show password"><i class="bx bxs-hide"></i></button></div><label for="registerPasswordRepeat">Password Repeat</label><div class="su-password-wrap"><input id="registerPasswordRepeat" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="আবার পাসওয়ার্ড দিন"><button type="button" class="su-password-toggle" data-target="registerPasswordRepeat" aria-label="Show password"><i class="bx bxs-hide"></i></button></div>
+  <div id="registerOtpGroup" hidden><label>Email verification code<input id="registerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার কোড"></label><p class="register-hint">ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন। কোড ১০ মিনিট কার্যকর থাকবে।</p><p id="registerDeliveryHint" class="register-delivery-hint" role="status" aria-live="polite" hidden>ইমেইলের Primary Inbox-এ OTP না পেলে Spam বা Junk ফোল্ডারটিও চেক করুন। প্রয়োজনে Promotions ফোল্ডারও দেখুন।</p></div>
+  <p id="registerStatus" class="register-status" role="status" aria-live="polite"></p>
+  <div class="register-actions"><button id="registerSendCode" class="register-primary" type="button">Send verification code</button><button id="registerVerify" class="register-primary" type="submit" hidden>Verify & create account</button></div>
+  <p class="register-footnote">for <span class="su-footnote-link" role="link" tabindex="0"><b>Admin Role</b></span> please contact our developer.</p>
+ </form>
+</dialog>
+<!-- ================= SECTION: Section editor dialog (owner) ================= -->
+<dialog id="sectionEditorDialog" class="sec-dialog" aria-labelledby="secEditorTitle">
+ <div class="sec-dialog-card">
+  <button class="sec-close" id="secClose" type="button" aria-label="Close">×</button>
+  <h2 id="secEditorTitle">Edit Section</h2>
+  <p class="sec-sub">Homepage section — title, sort order, categories and cards.</p>
+  <label class="sec-field" for="secTitle">Section title</label>
+  <input id="secTitle" type="text" maxlength="60" required placeholder="e.g. Latest Released" autocomplete="off">
+  <div class="sec-title-preview" id="secTitlePreview" aria-live="polite"></div>
+  <label class="sec-field" for="secSort">Sort by</label>
+  <select id="secSort">
+   <option value="release_date|desc">Release Date — Newest first</option>
+   <option value="release_date|asc">Release Date — Oldest first</option>
+   <option value="rating|desc">Rating — Highest first</option>
+   <option value="rating|asc">Rating — Lowest first</option>
+   <option value="title|asc">Title — A–Z</option>
+   <option value="title|desc">Title — Z–A</option>
+  </select>
+  <p class="sec-sort-hint">Cards are taken from the categories below, sorted this way.</p>
+  <span class="sec-field">Categories</span>
+  <div class="sec-cat-list" id="secCategories"></div>
+  <div class="sec-row">
+   <div class="sec-col">
+    <label class="sec-field" for="secLimit">Cards <span class="sec-optional">(5 lines = 30)</span></label>
+    <input id="secLimit" type="number" min="6" max="60" step="1" value="30">
+   </div>
+   <div class="sec-col" id="secOrderRow">
+    <span class="sec-field">Order</span>
+    <div class="sec-order-row">
+     <button id="secMoveUp" type="button">↑ Move up</button>
+     <button id="secMoveDown" type="button">↓ Move down</button>
+    </div>
+   </div>
+  </div>
+  <label class="sec-visible-row"><input id="secVisible" type="checkbox" checked> Show this section on the homepage</label>
+  <p id="secStatus" class="sec-status" role="status" aria-live="polite"></p>
+  <div class="sec-actions">
+   <button id="secSave" class="sec-primary" type="button">Save</button>
+   <button id="secCancel" class="sec-ghost" type="button">Cancel</button>
+   <button id="secDelete" class="sec-delete" type="button" hidden>Delete</button>
+  </div>
+ </div>
+</dialog>
+<!-- ================= SECTION: Player dialog ================= -->
+<dialog id="playerDialog" class="player-dialog" aria-labelledby="playerTitle"><button class="close" type="button" data-close="playerDialog" aria-label="Close video player">✕</button><div id="playerFrame" class="player-frame"></div><div class="player-info"><h2 id="playerTitle"></h2><p id="playerDescription"></p><p id="playerReleased" class="player-released" hidden></p></div></dialog>
+<!--DRM-MOVIE-DETAIL-->
+<!--DRM-CAST-->
+<!-- ================= SECTION: Site Builder (hidden) ================= -->
+<section id="siteBuilder" class="site-builder" hidden aria-label="Website Builder"><header class="sb-top"><div><strong>DRM PREMIUM BUILDER</strong><small id="sbSaveState">Draft not loaded</small></div><div class="sb-top-actions"><button id="sbUndo" type="button">Undo</button><button id="sbRedo" type="button">Redo</button><button id="sbPreview" type="button">Preview width</button><button id="sbHistory" type="button">History</button><button id="sbSave" class="sb-primary" type="button">Save Draft</button><button id="sbExit" type="button" aria-label="Close builder">×</button></div></header><div class="sb-workspace"><aside class="sb-sidebar"><div class="sb-side-head"><strong>Pages & Layers</strong><select id="sbPage" aria-label="Page"></select></div><div class="sb-add-row"><button id="sbAddSection" type="button">＋ Section</button><button id="sbAddElement" type="button">＋ Element</button></div><div id="sbLayers" class="sb-layers"></div><div class="sb-side-foot"><button id="sbAddPage" type="button">＋ Add page</button><p>Backend, authentication, API ও database এই Builder-এর বাইরে সুরক্ষিত থাকবে।</p></div></aside><main class="sb-stage-wrap"><div class="sb-stage-label"><span>LIVE CANVAS · DRAFT</span><span id="sbViewportLabel">Desktop</span></div><div id="sbCanvas" class="sb-canvas" aria-label="Visual page canvas"><div class="sb-empty">একটি Section যোগ করে শুরু করুন।</div></div></main><aside class="sb-inspector"><div class="sb-inspector-head"><strong>Smart Toolbar</strong><span id="sbSelectedType">Nothing selected</span></div><div id="sbInspectorBody" class="sb-inspector-body"><p>Canvas বা Layers থেকে কোনো element নির্বাচন করুন।</p></div></aside></div><footer class="sb-footer"><span id="sbMessage" role="status">Draft editor · changes are not public until a future publish workflow exists.</span><span>Owner only</span></footer></section><dialog id="sbHistoryDialog" class="sb-dialog" aria-labelledby="sbHistoryDialogTitle"><form method="dialog"><button class="sb-dialog-close" aria-label="Close draft history">×</button><h2 id="sbHistoryDialogTitle">Draft history</h2><div id="sbHistoryList">Loading…</div><p>History থেকে restore এখনো সক্রিয় নয়।</p></form></dialog>
+<section id="accountSuspensionScreen" class="suspension-screen" hidden role="alertdialog" aria-modal="true" aria-labelledby="suspensionTitle">
+ <div class="suspension-grain" aria-hidden="true"></div>
+ <div class="suspension-content">
+  <div class="suspension-brand brand" aria-label="DRM– Premium. &lt;/&gt; Suspended">
+   
+   <img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"><span class="brand-admin-suffix">Suspended</span>
+  </div>
+  <div class="suspension-kicker"><i></i> ACCOUNT ACCESS · TEMPORARILY RESTRICTED</div>
+<!-- ================= SECTION: Suspension screen ================= -->
+  <h1 id="suspensionTitle">Access is on pause.</h1>
+  <p class="suspension-description">Your account has been temporarily suspended. Access will be restored automatically when the countdown ends.</p>
+  <div class="suspension-countdown" aria-label="Time remaining">
+   <div><strong id="suspensionHours">24</strong><span>HOURS</span></div><b>:</b>
+   <div><strong id="suspensionMinutes">00</strong><span>MINUTES</span></div><b>:</b>
+   <div><strong id="suspensionSeconds">00</strong><span>SECONDS</span></div>
+  </div>
+  <div class="suspension-progress"><i id="suspensionProgress"></i></div>
+  <p class="suspension-restore">ACCESS RESTORES <strong id="suspensionRestoreAt">—</strong></p>
+  <div id="suspensionReasonWrap" class="suspension-reason" hidden><span>NOTICE</span><p id="suspensionReason"></p></div>
+  <p class="suspension-footnote">The remaining time is synchronized with the server. You do not need to keep this page open.</p>
+  <button id="suspensionCheckButton" type="button">Check access status</button>
+  <div class="suspension-wordmark"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"> <span>·</span> ACCOUNT SECURITY</div>
+ </div>
+</section>
+<!-- ================= SECTION: Scripts ================= -->
+<script src="/shared/motion.js?v=dume-10" defer></script>
+<script src="/emoji-picker/emoji-picker.js?v=emoji-09" defer></script>
+<script src="/sidebar/sidebar.js?v=sidebar-02" defer></script>
+<script src="/sidebar/mobile-main-menu/mobile-main-menu.js?v=mmm-01" defer></script>
+<!--DRM-MOVIE-CARD-->
+<script src="/content-card/movie-card.js?v=movie-card-04" defer></script>
+<script src="/content-detail/movie-detail.js?v=movie-detail-05" defer></script>
+<script src="/cast/cast.js?v=cast-01" defer></script>
+<script src="/homepage/homepage.js?v=dufs-ui-prefs-83" defer></script>
+<script src="/search/search.js?v=search-04" defer></script>
+<script src="/notifications/notifications.js?v=notif-03" defer></script>
+<script src="/homepage/folder-system.js?v=dufs-03" defer></script>
+<script src="/homepage/home-folders.js?v=dufs-20" defer></script>
+<script src="/shared/scrollbar.js?v=dusb-04" defer></script>
+<script src="/shared/ui-preference-schema.js?v=ui-dark-only-7" defer></script>
+<script src="/shared/site-shell.js?v=site-shell-ui-prefs-17" defer></script>
+<script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-43" defer></script>
+<script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
+<script src="/ui-customization/color-hacker.js?v=ch-dark-only-43" defer></script>
+<!--DRM-NOTIFICATIONS--></body>
+</html>
