@@ -22,11 +22,10 @@ function openSignup(mode){
  setMode(mode||"signup");
  if(dialog.open)return;
  dialog.showModal();
- /* Focus-ring fix (2026-12-03): showModal() auto-focuses the close button,
-    which draws a focus ring around the ×. Move focus to the visible form's
-    first email field instead, so the × has nothing behind it on load. */
- const firstField=(mode||"signup")==="signin"?$("#suLoginEmail"):$("#suRegEmail");
- firstField?.focus({preventScroll:true});
+ /* No autofocus on entry (2026-12-14): focusing an input opens the phone
+    keyboard. Focus the dialog itself instead (no keyboard, no × focus ring);
+    fields get focus only when the user taps them. */
+ dialog.focus({preventScroll:true});
  if(dialog.animate){
   dialog.animate(
    [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
@@ -39,7 +38,7 @@ function openSignupWithHandoff(handoff){
  const email=$("#suRegEmail"),password=$("#suRegPassword"),repeat=$("#suRegPasswordRepeat"),username=$("#suRegUsername");
  if(!email||!password||!repeat||!username){handoff.password="";openSignup("signup");return;}
  email.value=handoff.email;password.value=handoff.password;repeat.value=handoff.password;handoff.password="";
- openSignup("signup");username.focus({preventScroll:true});
+ openSignup("signup");
 }
 function closeSignup(){
  if(!dialog?.open||dialogClosing)return;
