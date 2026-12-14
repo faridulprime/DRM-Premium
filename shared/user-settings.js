@@ -114,80 +114,107 @@ window.fetch=function(input,init){
 };
 function askMerge(accountSettings){
  return new Promise(function(resolve){
-  var selected="account"; /* default: Use my account (design 07 example) */
+  var selected="account"; /* default: Use my account */
+  /* Owner picked two exact example designs (2026-12-14):
+     PC (>760px): #07 Bottom Sheet option cards + Continue, centered
+     small floating. Mobile (<=760px): #05 Frosted Glass, gear icon,
+     pill buttons (tap a pill = choose). CSS values verbatim from the
+     owner's zips, made cascade-proof (!important + doubled classes)
+     because site global button/text rules override plain styles. */
+  var mobile=window.matchMedia&&window.matchMedia("(max-width:760px)").matches;
   var style=document.createElement("style");
-  /* Cascade-proof: site global button/text rules (theme/site-shell/
-     ui-preferences, some !important) were overriding these styles live
-     (cards lost border/bg, Continue rendered black). Every declaration
-     below is !important with doubled specificity. Sheet opacity/transform
-     are NOT declared here so the Patel WAAPI animation can run. */
   style.textContent=
-   ".drm-settings-sheet-backdrop.drm-settings-sheet-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(0,0,0,.55)!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-sheet.drm-settings-sheet{box-sizing:border-box!important;width:min(430px,100%)!important;max-width:430px!important;background:#242526!important;color:#e4e6eb!important;border-radius:22px!important;padding:10px 20px 24px!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important;font-family:Manrope,system-ui,-apple-system,'Segoe UI',sans-serif!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-sheet *{box-sizing:border-box!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-grab.drm-settings-grab{width:44px!important;height:5px!important;border-radius:99px!important;background:#4e4f50!important;margin:4px auto 16px!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-title.drm-settings-title{margin:0!important;font-size:20px!important;line-height:1.25!important;font-weight:700!important;color:#e4e6eb!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-sub.drm-settings-sub{margin:8px 0 16px!important;font-size:14.5px!important;line-height:1.5!important;color:#b0b3b8!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-options.drm-settings-options{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:68px!important;padding:14px 15px!important;border:1.5px solid #3e4042!important;border-radius:14px!important;background-color:#2a2b2c!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;overflow:hidden!important;transform:none!important;will-change:auto!important;-webkit-tap-highlight-color:transparent!important;color:#e4e6eb!important;text-align:left!important;cursor:pointer!important;font:inherit!important;box-shadow:none!important;transition:background-color .18s,border-color .18s!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:hover{background-color:#303132!important;border-radius:14px!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:active{border-radius:14px!important;transform:none!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:focus:not(:focus-visible){outline:none!important;border-radius:14px!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option.is-selected{border-color:#2d88ff!important;background-color:rgba(45,136,255,.09)!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;border-radius:14px!important;overflow:hidden!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-icon.drm-settings-icon{flex:0 0 44px!important;width:44px!important;height:44px!important;border-radius:50%!important;display:grid!important;place-items:center!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-icon svg{width:22px!important;height:22px!important;display:block!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-icon-device.drm-settings-icon-device{background:rgba(45,136,255,.16)!important;color:#5aa7ff!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-icon-account.drm-settings-icon-account{background:rgba(247,185,40,.16)!important;color:#f7c948!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-copy.drm-settings-copy{flex:1!important;min-width:0!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-copy strong{display:block!important;font-size:15.5px!important;line-height:1.3!important;font-weight:650!important;color:#e4e6eb!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-copy span{display:block!important;margin-top:2px!important;font-size:13px!important;line-height:1.35!important;color:#b0b3b8!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-radio.drm-settings-radio{flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:50%!important;border:2px solid #4e4f50!important;display:grid!important;place-items:center!important;background:transparent!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-radio::after{content:''!important;width:12px!important;height:12px!important;border-radius:50%!important;background-color:transparent!important;transition:none!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio{border-color:#2d88ff!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio::after{background-color:#2d88ff!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue{display:block!important;width:100%!important;height:48px!important;margin-top:18px!important;border:0!important;border-radius:12px!important;background:#0866ff!important;color:#fff!important;font:inherit!important;font-size:15.5px!important;font-weight:600!important;cursor:pointer!important;box-shadow:none!important;transition:background .18s,transform .12s!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:hover{background:#075ce0!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:active{transform:scale(.98)!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue.is-saved{background:#1f9d55!important;color:#fff!important;cursor:default!important;transform:none!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue.is-saved:hover{background:#1f9d55!important}";
+   ".drm-settings-backdrop.drm-settings-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(0,0,0,.55)!important}"
+  +".drm-settings-backdrop .drm-settings-dlg.drm-settings-dlg{box-sizing:border-box!important;position:relative!important;color:#e4e6eb!important;text-align:left!important;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif!important;-webkit-font-smoothing:antialiased!important}"
+  +".drm-settings-backdrop .drm-settings-dlg *{box-sizing:border-box!important}"
+  +".drm-settings-backdrop .drm-settings-dlg h3{margin:0!important;font-size:20px!important;font-weight:700!important;line-height:1.25!important;color:#e4e6eb!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:2.25rem!important;font:inherit!important;font-size:15px!important;font-weight:600!important;border:0!important;border-radius:8px!important;padding:0 18px!important;height:40px!important;cursor:pointer!important;white-space:nowrap!important;box-shadow:none!important;transition:background-color .15s,filter .15s,transform .1s!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-btn:active{transform:scale(.98)!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-primary{background-color:#0866ff!important;color:#fff!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-primary:hover{background-color:#075ce0!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-btn.is-saved{background-color:#1f7a3d!important;color:#fff!important;cursor:default!important;transform:none!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-btn.is-saved:hover{background-color:#1f7a3d!important}"
+  +".drm-settings-backdrop .drm-settings-ic.drm-settings-ic{flex:none!important;display:grid!important;place-items:center!important;border-radius:50%!important}"
+  +".drm-settings-backdrop .drm-settings-ic svg{width:22px!important;height:22px!important;display:block!important}"
+  /* ---- PC: #07 Bottom Sheet (centered small floating) ---- */
+  +".drm-settings-backdrop .drm-settings-d7.drm-settings-d7{width:100%!important;max-width:430px!important;background:#242526!important;border-radius:22px!important;padding:10px 20px 24px!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important}"
+  +".drm-settings-backdrop .drm-settings-grab.drm-settings-grab{width:44px!important;height:5px!important;border-radius:99px!important;background:#4e4f50!important;margin:4px auto 16px!important}"
+  +".drm-settings-backdrop .drm-settings-sub.drm-settings-sub{color:#b0b3b8!important;font-size:14.5px!important;line-height:1.5!important;margin:8px 0 16px!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;text-align:left!important;padding:14px 15px!important;border:1.5px solid #3e4042!important;border-radius:14px!important;background-color:#2a2b2c!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;overflow:hidden!important;transform:none!important;will-change:auto!important;-webkit-tap-highlight-color:transparent!important;color:#e4e6eb!important;font:inherit!important;cursor:pointer!important;box-shadow:none!important;min-height:68px!important;transition:border-color .15s,background-color .15s!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card+button.drm-settings-opt-card{margin-top:11px!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card:hover{background-color:#303132!important;border-radius:14px!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card:active{border-radius:14px!important;transform:none!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card:focus:not(:focus-visible){outline:none!important;border-radius:14px!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card.sel{border-color:#2d88ff!important;background-color:rgba(45,136,255,.09)!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;border-radius:14px!important;overflow:hidden!important}"
+  +".drm-settings-backdrop button.drm-settings-opt-card.drm-settings-opt-card:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}"
+  +".drm-settings-backdrop .drm-settings-opt-card .drm-settings-ic{width:44px!important;height:44px!important}"
+  +".drm-settings-backdrop .drm-settings-ic-blue.drm-settings-ic-blue{background:rgba(45,136,255,.16)!important;color:#5aa7ff!important}"
+  +".drm-settings-backdrop .drm-settings-ic-amber.drm-settings-ic-amber{background:rgba(247,185,40,.16)!important;color:#f7c948!important}"
+  +".drm-settings-backdrop .drm-settings-grow.drm-settings-grow{flex:1!important;min-width:0!important}"
+  +".drm-settings-backdrop .drm-settings-t.drm-settings-t{display:block!important;font-size:15.5px!important;font-weight:650!important;color:#e4e6eb!important}"
+  +".drm-settings-backdrop .drm-settings-s.drm-settings-s{display:block!important;font-size:13px!important;color:#b0b3b8!important;margin-top:2px!important;line-height:1.4!important}"
+  +".drm-settings-backdrop .drm-settings-radio.drm-settings-radio{flex:none!important;width:22px!important;height:22px!important;border-radius:50%!important;border:2px solid #6b6e73!important;display:grid!important;place-items:center!important;background:transparent!important;transition:border-color .15s!important}"
+  +".drm-settings-backdrop .drm-settings-radio::after{content:''!important;width:12px!important;height:12px!important;border-radius:50%!important;background:#2d88ff!important;transform:scale(0)!important;transition:transform .16s!important}"
+  +".drm-settings-backdrop .drm-settings-opt-card.sel .drm-settings-radio{border-color:#2d88ff!important}"
+  +".drm-settings-backdrop .drm-settings-opt-card.sel .drm-settings-radio::after{transform:scale(1)!important}"
+  +".drm-settings-backdrop .drm-settings-d7 button.drm-settings-btn.drm-settings-btn{margin-top:18px!important;width:100%!important;height:48px!important;border-radius:12px!important;font-size:15.5px!important}"
+  /* ---- Mobile: #05 Frosted Glass ---- */
+  +".drm-settings-backdrop .drm-settings-d5.drm-settings-d5{width:min(364px,100%)!important;padding:24px 22px 20px!important;border-radius:22px!important;background:rgba(38,39,41,.66)!important;backdrop-filter:blur(22px) saturate(1.3)!important;-webkit-backdrop-filter:blur(22px) saturate(1.3)!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)!important}"
+  +".drm-settings-backdrop .drm-settings-top.drm-settings-top{display:flex!important;align-items:center!important;gap:11px!important;margin-bottom:12px!important}"
+  +".drm-settings-backdrop .drm-settings-top .drm-settings-ic{width:38px!important;height:38px!important;background:rgba(45,136,255,.2)!important;color:#7db8ff!important}"
+  +".drm-settings-backdrop .drm-settings-body-txt.drm-settings-body-txt{margin:0!important;font-size:15px!important;line-height:1.5!important;color:#cfd2d7!important}"
+  +".drm-settings-backdrop .drm-settings-pills.drm-settings-pills{display:flex!important;gap:10px!important;margin-top:20px!important}"
+  +".drm-settings-backdrop .drm-settings-pills button.drm-settings-btn.drm-settings-btn{flex:1!important;border-radius:999px!important;height:44px!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-grey{background-color:rgba(255,255,255,.1)!important;color:#e4e6eb!important}"
+  +".drm-settings-backdrop button.drm-settings-btn.drm-settings-grey:hover{background-color:rgba(255,255,255,.17)!important}"
+  +"@media (max-width:480px){.drm-settings-backdrop .drm-settings-pills.drm-settings-pills{flex-direction:column!important}}"
+  +"@media (prefers-reduced-motion:reduce){.drm-settings-backdrop *{transition:none!important}}";
   var wrap=document.createElement("div");
-  wrap.className="drm-settings-sheet-backdrop";
+  wrap.className="drm-settings-backdrop";
   wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
   wrap.setAttribute("aria-labelledby","drmSettingsTitle");
-  var phone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
-  var userIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>';
-  wrap.innerHTML='<div class="drm-settings-sheet">'
-   +'<div class="drm-settings-grab" aria-hidden="true"></div>'
-   +'<h2 class="drm-settings-title" id="drmSettingsTitle">Your settings</h2>'
-   +'<p class="drm-settings-sub">This device has its own settings, and your account has saved settings too. Which ones should we keep?</p>'
-   +'<div class="drm-settings-options" role="radiogroup" aria-label="Settings to keep">'
-   +'<button type="button" class="drm-settings-option" data-choice="device" role="radio" aria-checked="false">'
-   +'<span class="drm-settings-icon drm-settings-icon-device">'+phone+'</span>'
-   +'<span class="drm-settings-copy"><strong>Use this device</strong><span>Keep the settings saved on this browser</span></span>'
-   +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
-   +'<button type="button" class="drm-settings-option is-selected" data-choice="account" role="radio" aria-checked="true">'
-   +'<span class="drm-settings-icon drm-settings-icon-account">'+userIcon+'</span>'
-   +'<span class="drm-settings-copy"><strong>Use my account</strong><span>Load the settings saved to your account</span></span>'
-   +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
-   +'</div>'
-   +'<button type="button" class="drm-settings-continue">Continue</button>'
-   +'</div>';
+  var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>';
+  if(mobile){
+   var gear='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';
+   wrap.innerHTML='<div class="drm-settings-dlg drm-settings-d5">'
+    +'<div class="drm-settings-top"><span class="drm-settings-ic">'+gear+'</span>'
+    +'<h3 id="drmSettingsTitle">Your settings</h3></div>'
+    +'<p class="drm-settings-body-txt">This device has its own settings, and your account has saved settings too. Which ones should we keep?</p>'
+    +'<div class="drm-settings-pills">'
+    +'<button type="button" class="drm-settings-btn drm-settings-grey" data-choice="device">This device</button>'
+    +'<button type="button" class="drm-settings-btn drm-settings-primary" data-choice="account">My account</button>'
+    +'</div></div>';
+  }else{
+   var phone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg>';
+   var userIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>';
+   wrap.innerHTML='<div class="drm-settings-dlg drm-settings-d7">'
+    +'<div class="drm-settings-grab" aria-hidden="true"></div>'
+    +'<h3 id="drmSettingsTitle">Your settings</h3>'
+    +'<p class="drm-settings-sub">This device has its own settings, and your account has saved settings too. Which ones should we keep?</p>'
+    +'<button type="button" class="drm-settings-opt-card" data-choice="device" aria-pressed="false">'
+    +'<span class="drm-settings-ic drm-settings-ic-blue">'+phone+'</span>'
+    +'<span class="drm-settings-grow"><span class="drm-settings-t">Use this device</span><span class="drm-settings-s">Keep the settings saved on this browser</span></span>'
+    +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
+    +'<button type="button" class="drm-settings-opt-card sel" data-choice="account" aria-pressed="true">'
+    +'<span class="drm-settings-ic drm-settings-ic-amber">'+userIcon+'</span>'
+    +'<span class="drm-settings-grow"><span class="drm-settings-t">Use my account</span><span class="drm-settings-s">Load the settings saved to your account</span></span>'
+    +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
+    +'<button type="button" class="drm-settings-btn drm-settings-primary" data-confirm>Continue</button>'
+    +'</div>';
+  }
   document.head.appendChild(style);
   document.body.appendChild(wrap);
-  var sheet=wrap.querySelector(".drm-settings-sheet");
-  /* Playlist Patel open animation: 700ms cubic-bezier(.16,1,.3,1). */
+  var sheet=wrap.querySelector(".drm-settings-dlg");
+  /* Playlist Patel open animation: 700ms cubic-bezier(.16,1,.3,1).
+     Sheet opacity/transform are not declared in CSS so WAAPI can run. */
   if(sheet.animate)sheet.animate(
    [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
    {duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
   var closing=false;
-  function finish(){
+  function finish(btn){
    if(closing)return;closing=true;
-   /* Design 07 example: Continue turns green "✓ Saved" first, holds
-      ~900ms, only then the close animation runs. */
-   var contBtn=wrap.querySelector(".drm-settings-continue");
-   if(contBtn){contBtn.classList.add("is-saved");contBtn.textContent="\u2713 Saved";contBtn.setAttribute("aria-live","polite");}
+   /* Zip flashSaved: green check "Saved" first, then close. */
+   if(btn){btn.classList.add("is-saved");btn.innerHTML=CHECK+"Saved";btn.setAttribute("aria-live","polite");}
    setTimeout(closeSheet,900);
   }
   function closeSheet(){
@@ -202,20 +229,21 @@ function askMerge(accountSettings){
    }else done();
   }
   wrap.addEventListener("click",function(e){
+   if(closing)return;
+   var confirmBtn=e.target.closest("[data-confirm]");
+   if(confirmBtn){finish(confirmBtn);return;}
    var card=e.target.closest("[data-choice]");
-   if(card&&!closing){ /* Tap selects only; Continue confirms. */
-    selected=card.dataset.choice;
-    wrap.querySelectorAll("[data-choice]").forEach(function(b){
-     var on=b===card;
-     b.classList.toggle("is-selected",on);
-     b.setAttribute("aria-checked",on?"true":"false");
-    });
-    return;
-   }
-   if(e.target.closest(".drm-settings-continue"))finish();
+   if(!card)return;
+   selected=card.dataset.choice;
+   if(mobile){finish(card);return;} /* pill tap = choose + Saved + close */
+   wrap.querySelectorAll("[data-choice]").forEach(function(b){
+    var on=b===card;
+    b.classList.toggle("sel",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+   });
   });
-  var cont=wrap.querySelector(".drm-settings-continue");
-  if(cont)cont.focus();
+  var focusBtn=wrap.querySelector("[data-confirm]")||wrap.querySelector('[data-choice="account"]');
+  if(focusBtn)focusBtn.focus();
  });
 }
 function sameSettings(a,b){
