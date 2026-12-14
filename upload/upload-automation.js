@@ -194,7 +194,7 @@ function parseLinkText(raw,srcLabel){
     if(langs.length)state.langSource=srcLabel;
   }else{
     const extra=langs.filter(l=>!state.langs.includes(l));
-    if(extra.length)toast("Languages already set from "+state.langSource+" link — "+(srcLabel||"this")+" link's "+extra.join(", ")+" ignored. Clear the "+state.langSource+" link to re-detect from another.");
+    if(extra.length)toast("Languages already set from "+state.langSource+" link — "+(srcLabel||"this")+" link's "+extra.join(", ")+" ignored. Clear the "+state.langSource+" link to re-detect from another.","warning");
   }
   let qNote="";
   if(!manualQuality&&!qLocked&&info.quality){if($("fQuality").value!==info.quality){$("fQuality").value=info.quality;qNote=info.quality;}state.qualitySource=srcLabel;}

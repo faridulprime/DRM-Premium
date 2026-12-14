@@ -1,8 +1,7 @@
 /* Upload Studio core: auth, data, render, badges/date/country, publish. Loaded first. Other upload/*.js share this scope. */
 "use strict";
 const $=id=>document.getElementById(id);
-const toastEl=$("toast");let toastT=null;
-function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),2600);}
+function toast(msg,type){if(window.DRMToast)DRMToast.show(msg,type||"success");}
 
 /* auth gating */
 let myRole="";
@@ -187,10 +186,10 @@ $("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
 /* publish / copy / reset */
 $("publishBtn").addEventListener("click",async()=>{
   if(state.uploading||$("publishBtn").disabled)return;
-  if(!effTitle()){toast("Pick a title first.");return;}
-  if(effTitle().length>120){toast("Final title is too long (max 120 characters). Shorten it first.");return;}
-  if(($("fCategory").value.trim()||"Movie").length>50){toast("Category name is too long (max 50 characters).");return;}
-  const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://");return;}
+  if(!effTitle()){toast("Pick a title first.","warning");return;}
+  if(effTitle().length>120){toast("Final title is too long (max 120 characters). Shorten it first.","warning");return;}
+  if(($("fCategory").value.trim()||"Movie").length>50){toast("Category name is too long (max 50 characters).","warning");return;}
+  const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://","warning");return;}
   const btn=$("publishBtn");state.uploading=true;btn.disabled=true;btn.textContent="Uploading…";
   try{
     const genre=$("fGenre").value.trim();

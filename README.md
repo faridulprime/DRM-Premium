@@ -26,6 +26,7 @@ One folder per feature, each with its own html/css/js. To change something, go o
 | `content-card/` | সব কনটেন্ট কার্ড — movie-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
 | `content-detail/` | সব কনটেন্ট ডিটেইল উইন্ডো — movie-detail.html/css/js (ভবিষ্যতে anime-detail.*, series-detail.* ইত্যাদিও এখানেই) | — |
 | `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
+| `toast-popup/` | Toast popup (Design 08 Top Banner) — toast-popup.html/css/js, সাইটের একমাত্র toast | — |
 | `search/` | সার্চ — search.html/css/js | — |
 | `shared/` | সবার জন্য shared — শুধু token আর base: theme.css, site-shell.css/js, theme-mode, motion.js, scrollbar, sizing/positioning tokens, colors (token mapping), taxonomy.json, user-settings.js (Settings Sync) | — |
 | `assets/icons/` | Logo (drm-logo.svg) + verified badge SVG | — |

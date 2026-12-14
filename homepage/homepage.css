@@ -315,16 +315,9 @@ main#home{max-width:none;margin:0;padding:0 var(--duss-page-gutter-home-desktop,
 to{left:calc(100% - 5px)}
 }
 footer#about{padding-bottom:64px!important}
-.drm-copy-toast{position:fixed;top:22px;left:50%;z-index:10000;transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:11px 18px 11px 14px;border-radius:999px;background:rgba(17,17,17,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s}
-.drm-copy-toast.drm-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.drm-copy-toast .drm-copy-check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1}
-.drm-copy-toast .drm-copy-text{display:flex;flex-direction:column;line-height:1.25;text-align:left}
-.drm-copy-toast .drm-copy-title{color:#fff;font:700 13px "Manrope","Hind Siliguri",sans-serif;letter-spacing:.01em}
-.drm-copy-toast .drm-copy-addr{color:rgba(255,255,255,.65);font:500 11.5px "Manrope","Hind Siliguri",sans-serif}
 html[data-theme="dark"] .drm-section-title .dst-accent{background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;}
-html body .drm-copy-toast .drm-copy-check{background:var(--drm-success)!important}
-.dufn-tabs .dufn-chevron{display:none!important}
+html body .dufn-tabs .dufn-chevron{display:none!important}
 .dufn-tabs>.dufn-tab{flex:0 0 auto!important}
 .dufn-tabs>.dufn-tab.is-open,.dufn-tabs>.dufn-tab[aria-expanded="true"]{
   color:#F3F0ED!important;font-weight:500!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;

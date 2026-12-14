@@ -563,44 +563,7 @@ function hideProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$(
 /* Sidebar social icons (2026-12-03): the same Patel-style icons as the signup
    dialog, in the sidebar "Follow Us" section. NO tooltips: hovering shows
    nothing. Facebook/Telegram open their link on click. Email copies the
-   address to the clipboard and shows the premium copy toast. */
-let drmCopyToast=null,drmCopyTimer=null;
-function drmShowCopyToast(addr,anchorEl){
- if(!drmCopyToast){
-  drmCopyToast=document.createElement("div");
-  drmCopyToast.id="drmCopyToast";drmCopyToast.className="drm-copy-toast";
-  drmCopyToast.setAttribute("role","status");drmCopyToast.setAttribute("aria-live","polite");
-  drmCopyToast.innerHTML='<span class="drm-copy-check" aria-hidden="true">✓</span><span class="drm-copy-text"><span class="drm-copy-title">Email copied</span><span class="drm-copy-addr"></span></span>';
-  document.body.appendChild(drmCopyToast);
- }
- const addrEl=drmCopyToast.querySelector(".drm-copy-addr");
- if(addrEl)addrEl.textContent=addr;
- drmCopyToast.hidden=false;
- /* Position: a little BELOW the element that was clicked (not top-centre).
-    Centred on the icon, clamped inside the viewport; if there is no room
-    below, show it just above the icon instead. */
- if(anchorEl){
-  const r=anchorEl.getBoundingClientRect();
-  const gap=10;
-  const tw=drmCopyToast.offsetWidth,th=drmCopyToast.offsetHeight;
-  let cx=r.left+r.width/2;
-  cx=Math.max(tw/2+16,Math.min(cx,window.innerWidth-tw/2-16));
-  let top=r.bottom+gap;
-  if(top+th>window.innerHeight-16)top=r.top-th-gap;
-  top=Math.max(16,top);
-  drmCopyToast.style.left=Math.round(cx)+"px";
-  drmCopyToast.style.top=Math.round(top)+"px";
- }else{
-  drmCopyToast.style.left="50%";
-  drmCopyToast.style.top="22px";
- }
- /* Restart the show animation + the auto-hide timer. */
- drmCopyToast.classList.remove("drm-show");
- void drmCopyToast.offsetWidth;
- drmCopyToast.classList.add("drm-show");
- clearTimeout(drmCopyTimer);
- drmCopyTimer=setTimeout(()=>{drmCopyToast.classList.remove("drm-show");},2600);
-}
+   address to the clipboard and shows the toast-popup Top Banner. */
 async function drmCopyText(text){
  try{await navigator.clipboard.writeText(text);return true;}
  catch(e){
@@ -618,7 +581,7 @@ async function drmCopyText(text){
 async function drmCopyEmail(icon){
  const addr=icon.dataset.copy||"info@drmpremium.bond";
  const ok=await drmCopyText(addr);
- if(ok)drmShowCopyToast(addr,icon);
+ if(ok)window.DRMToast&&DRMToast.show({type:"success",title:"Copy Successfully",sub:addr+" copied to clipboard — ready to share."});
 }
 function drmOpenSocial(icon){
  const href=icon.dataset.href||"";if(!href)return;
@@ -989,7 +952,7 @@ function renderMsgPanel(){const el=$("#msgPanelList");if(!el)return;const q=(($(
 function msgRowMenuClose(){const m=$("#msgRowMenu");if(m)m.hidden=true;const d=$("#msgDockHeadMenu");if(d)d.hidden=true;msgRowMenuPeer=null;}
 function msgRowMenuOpen(peer,btn){const m=$("#msgRowMenu");if(!m)return;msgRowMenuPeer=peer;const c=msgPanelCache.find(x=>x.peer_id===peer)||{};const set=(act,label)=>{const b=m.querySelector('[data-rowact="'+act+'"] span');if(b)b.textContent=label;};set("unread",c.unread?"Mark as read":"Mark as unread");set("mute",c.muted?"Unmute notifications":"Mute notifications");set("block",c.blocked?"Unblock":"Block");set("archive",c.archived?"Unarchive chat":"Archive chat");const r=btn.getBoundingClientRect();m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+"px";m.style.top=Math.max(8,Math.min(r.bottom+6,window.innerHeight-h-8))+"px";}
 function msgConfirm(title,text,okLabel){return new Promise(res=>{const m=$("#msgConfirm");if(!m)return res(false);$("#msgConfirmTitle").textContent=title;$("#msgConfirmText").textContent=text;$("#msgConfirmOk").textContent=okLabel||"Confirm";m.hidden=false;const done=v=>{m.hidden=true;$("#msgConfirmOk").onclick=null;$("#msgConfirmCancel").onclick=null;m.onclick=null;res(v);};$("#msgConfirmOk").onclick=()=>done(true);$("#msgConfirmCancel").onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false);};});}
-function msgToast(text){let n=$("#msgToast");if(!n){n=document.createElement("div");n.id="msgToast";n.className="msg-dock-notice";n.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:320";document.body.appendChild(n);}n.textContent=text;n.hidden=false;clearTimeout(msgNoticeTimer);msgNoticeTimer=setTimeout(()=>{n.hidden=true;},2600);}
+function msgToast(text,type){if(window.DRMToast)DRMToast.show(text,type||(/fail|wrong|error|something went/i.test(text)?"error":"success"));}
 function msgDockOpen(peerId,name,avatar){const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;msgDockPeer=peerId;if(_box)_box.value=msgDrafts[peerId]||"";msgDockName=name;msgDockAvatar=avatar||"";msgDockLastKey="";msgReplyTo=null;const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const _c=msgPanelCache.find(x=>x.peer_id===peerId);$("#dockName").innerHTML=msgEsc(name)+verifiedBadge(_c?_c.peer_role:"");$("#dockAvatar").dataset.tip=name;$("#dockAvatar").innerHTML=msgEsc(name.charAt(0).toUpperCase())+(avatar?'<img src="'+msgEsc(avatar)+'" alt="" onerror="this.remove()">':"");const head=$("#dockHead");if(head)head.hidden=true;if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}const w=$("#dockWindow");w.hidden=false;msgPanelOpen(false);loadMsgDock();if(!msgDockTimer)msgDockTimer=setInterval(loadMsgDock,5000);$("#dockInput")?.focus();}
 async function loadMsgDock(){if(!msgDockPeer)return;try{const d=await msgApi("messages/thread?with="+encodeURIComponent(msgDockPeer));renderMsgDock(d.messages||[]);}catch{}}
 function msgHctl(kind,mid){const tips={react:"React with an emoji",reply:"Reply to this message",more:"More actions"};const svgs={react:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>',reply:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M4 12h9a7 7 0 0 1 7 7v1"/></svg>',more:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>'};return '<button type="button" class="msg-dock-hctl" style="background:#3A3B3C!important;border-radius:50%!important" data-hctl="'+kind+'" data-mid="'+msgEsc(mid)+'" data-tip="'+tips[kind]+'" data-tip-pos="above" aria-label="'+tips[kind]+'">'+svgs[kind]+'</button>';}

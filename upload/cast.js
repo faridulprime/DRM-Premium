@@ -19,7 +19,7 @@ fActor.addEventListener("blur",()=>setTimeout(()=>actorSug.classList.remove("ope
 /* crop modal */
 const cropImg=$("cropImg");let cropPos={x:0,y:0},dragging=false,dragStart=null;
 function layoutCrop(){const z=parseFloat($("cropZoom").value);const s=190*z;cropImg.style.width=s+"px";cropImg.style.height=s+"px";cropImg.style.left=(95-s/2+cropPos.x)+"px";cropImg.style.top=(95-s/2+cropPos.y)+"px";}
-$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim();if(!a){toast("Type an actor name first.");return;}$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";const cur=photos[a]||state.movie.actorPhoto;$("cropRevive").hidden=!(state.movie.actorPhoto&&photos[a]);if(cur){cropImg.src=cur;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
+$("avatarBtn").addEventListener("click",()=>{const a=fActor.value.trim();if(!a){toast("Type an actor name first.","warning");return;}$("cropUrl").value=photos[a]||"";cropPos={x:0,y:0};$("cropZoom").value="1.2";const cur=photos[a]||state.movie.actorPhoto;$("cropRevive").hidden=!(state.movie.actorPhoto&&photos[a]);if(cur){cropImg.src=cur;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}$("cropModal").classList.add("open");});
 $("cropUrl").addEventListener("input",()=>{const u=$("cropUrl").value.trim();if(u){cropImg.src=u;cropImg.style.display="block";$("cropPh").style.display="none";layoutCrop();}else{cropImg.style.display="none";$("cropPh").style.display="grid";}});
 $("cropZoom").addEventListener("input",layoutCrop);
 const cropPrev=$("cropPrev");
@@ -27,7 +27,7 @@ cropPrev.addEventListener("pointerdown",e=>{dragging=true;dragStart={x:e.clientX
 cropPrev.addEventListener("pointermove",e=>{if(!dragging)return;cropPos.x=Math.max(-90,Math.min(90,e.clientX-dragStart.x));cropPos.y=Math.max(-90,Math.min(90,e.clientY-dragStart.y));layoutCrop();});
 cropPrev.addEventListener("pointerup",()=>{dragging=false;});
 $("cropCancel").addEventListener("click",()=>$("cropModal").classList.remove("open"));
-$("cropSave").addEventListener("click",()=>{const a=fActor.value.trim();const u=$("cropUrl").value.trim();if(!a||!u){toast("Add a photo link first.");return;}photos[a]=u;try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Photo saved for "+a+" — it will appear on every card with this name.");});
+$("cropSave").addEventListener("click",()=>{const a=fActor.value.trim();const u=$("cropUrl").value.trim();if(!a||!u){toast("Add a photo link first.","warning");return;}photos[a]=u;try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Photo saved for "+a+" — it will appear on every card with this name.");});
 $("cropRevive").addEventListener("click",()=>{const a=fActor.value.trim();if(!a||!state.movie.actorPhoto)return;delete photos[a];try{localStorage.setItem("drm-upload-actor-photos",JSON.stringify(photos));}catch(e){}$("cropModal").classList.remove("open");render();toast("Back to the TMDB photo for "+a+".");});
 
 /* init: blank form — nothing prefilled */
