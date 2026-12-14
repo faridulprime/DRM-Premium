@@ -527,7 +527,7 @@ html body.home-page #messengerButton.active svg path{fill:#5aa7ff!important}
 #uiCustomizationBtn:focus-visible{outline:2px solid rgba(255,255,255,.62);outline-offset:3px}
 @media(max-width:760px){#uiCustomizationBtn{margin-left:6px}#uiCustomizationBtn svg{width:12px;height:12px}}
 @media(max-width:560px){#uiCustomizationBtn svg{width:16px;height:16px}}
-html body.home-page #uploadButton#uploadButton{width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center!important;padding:0!important;transition:none!important}
+html body.home-page #uploadButton#uploadButton:not([hidden]){width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center!important;padding:0!important;transition:none!important}
 html body.home-page #uploadButton#uploadButton:hover{background:#4f5051!important;border-radius:50%!important}
 
 /* Sparse sections (2026-12-14): with only a few real cards the 6-column
@@ -855,7 +855,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  /* Role-hidden icons stay hidden (early hdr-* classes still show them
     pre-JS exactly like desktop). */
  html[data-theme][data-theme]:not(.hdr-owner) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uiCustomizationBtn#uiCustomizationBtn[hidden],
- html[data-theme][data-theme]:not(.hdr-staff) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uploadButton#uploadButton[hidden],
+ html[data-theme][data-theme]:not(.hdr-staff) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uploadButton#uploadButton,
  html[data-theme][data-theme]:not(.hdr-signed-in) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton#messengerButton,#notificationButton#notificationButton)[hidden]{display:none!important}
  /* Open/active states preserved in the row. */
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open,#menuToggle[aria-expanded="true"]){

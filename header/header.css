@@ -27,6 +27,8 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 html.hdr-signed-in #headerLoginForm{display:none!important}
 html.hdr-signed-in #messengerButton,html.hdr-signed-in #profileMenuToggle{display:grid!important}
 html.hdr-staff #uploadButton{display:grid!important}
+/* Upload is staff-only (Admin/Moderator/Owner): guest/member never see it, no flash. */
+html:not(.hdr-staff) #uploadButton{display:none!important}
 html.hdr-owner #uiCustomizationBtn{display:grid!important}
 html.hdr-signed-in #headerRoleBadge{display:inline-flex!important}
 @media(max-width:760px){body{padding-top:0}.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.brand-word{font-size:18px}.header-role-badge{display:none!important}}
