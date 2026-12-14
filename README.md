@@ -23,7 +23,7 @@ One folder per feature, each with its own html/css/js. To change something, go o
 | `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
 | `DRM-AudioPlayer-v1.0/` | Audio player (Soft Capsule) — audio-player.css/js + audio-catalog.js (গানের তালিকা বানায়, API import করে) | — |
 | `audio/` | গান — MP3 ফাইল (binary, GitHub দিয়ে যোগ হয়; playlist auto-discover হয়) | `/audio/<file>.mp3` |
-| `content-card/` | সব কনটেন্ট কার্ড — movie-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
+| `content-card/` | সব কনটেন্ট কার্ড — content-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
 | `content-detail/` | সব কনটেন্ট ডিটেইল উইন্ডো — movie-detail.html/css/js (ভবিষ্যতে anime-detail.*, series-detail.* ইত্যাদিও এখানেই) | — |
 | `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
 | `toast-popup/` | Toast popup (Design 08 Top Banner) — toast-popup.html/css/js, সাইটের একমাত্র toast | — |

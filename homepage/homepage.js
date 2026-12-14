@@ -216,11 +216,11 @@ function renderMoviesPanel(){
  const mode="recent";
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMMovieCard.html).join(""):'<p class="empty">'+((window.DRMSearch&&window.DRMSearch.query())?"\u201c"+esc(window.DRMSearch.query())+"\u201d এর জন্য কোনো কন্টেন্ট পাওয়া যায়নি।":folderFilter?esc(folderFilter.label)+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।")+'</p>';
+ $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+((window.DRMSearch&&window.DRMSearch.query())?"\u201c"+esc(window.DRMSearch.query())+"\u201d এর জন্য কোনো কন্টেন্ট পাওয়া যায়নি।":folderFilter?esc(folderFilter.label)+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।")+'</p>';
  $("#moviesCount").textContent=all.length?all.length+(all.length===1?" item":" items"):"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
- window.DRMMovieCard.fitAll();
+ window.DRMContentCard.fitAll();
 }
 
 /* Pending approvals (0017): owner, admin and moderator see pending cards
@@ -341,14 +341,14 @@ function render(append=false){
    el.className="video-row home-row";
    el.dataset.sectionId=sec.id;
    el.innerHTML=`<h3 class="drm-section-title">${sectionTitleHTML(sec.title)}</h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
-   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMMovieCard.html).join(""));
+   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
    rows.append(el);
    renderedSections++;
   }
   const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0;
   if(!homePool.length){const sq=window.DRMSearch?window.DRMSearch.query():"";emptyEl.textContent=sq?"\u201c"+sq+"\u201d এর জন্য কোনো কন্টেন্ট পাওয়া যায়নি।":folderFilter?folderFilter.label+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":videos.length?"কোনো ভিডিও পাওয়া যায়নি।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।";}
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
-  window.DRMMovieCard.fitAll();
+  window.DRMContentCard.fitAll();
   return;
  }
  const groups=new Map();
@@ -357,11 +357,11 @@ function render(append=false){
   let section=[...$("#videoRows").children].find(el=>el.dataset.category===name);
   if(!section){section=document.createElement("section");section.className="video-row";section.dataset.category=name;section.innerHTML=`<h3>${esc(name)}</h3><div class="cards"></div>`;$("#videoRows").append(section);}
   const cards=section.querySelector(".cards");
-  cards.insertAdjacentHTML("beforeend",items.map(window.DRMMovieCard.html).join(""));
+  cards.insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
  }
  $("#emptyState").hidden=filteredAll.length>0;
  const more=$("#loadMoreVideos");if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="আরও ভিডিও দেখুন ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
- window.DRMMovieCard.fitAll();
+ window.DRMContentCard.fitAll();
 }
 
 /* ================= SECTION: Admin dashboard + analytics ================= */

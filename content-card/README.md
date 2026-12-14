@@ -10,7 +10,7 @@
 - ভবিষ্যতে নতুন কার্ড যোগ হলে **নতুন top-level ফোল্ডার বানানো যাবে না** — ফাইলগুলো এখানেই তৈরি হবে।
   Future card types must **never** get a new top-level folder — their files go here.
 - উদাহরণ / Examples:
-  - মুভি কার্ড / Movie card → `movie-card.html` + `movie-card.css` + `movie-card.js` (এখন আছে)
+  - মুভি কার্ড / Movie card → `content-card.html` + `content-card.css` + `content-card.js` (এখন আছে)
   - অ্যানিমে কার্ড / Anime card → `anime-card.html` + `anime-card.css` + `anime-card.js`
   - সিরিজ কার্ড / Series card → `series-card.html` + `series-card.css` + `series-card.js`
   - যেকোনো নতুন কার্ড / Any new card → `<type>-card.html` + `<type>-card.css` + `<type>-card.js`
@@ -23,18 +23,18 @@
 The homepage movie card now lives here, split into its own files.
 
 ## ফাইল / Files
-- `movie-card.html` — কার্ডের `<template id="drmMovieCardTemplate">` fragment; middleware `<!--DRM-MOVIE-CARD-->` placeholder-এ বসায় (ASSETS clean path `/content-card/movie-card`)। `{{pendingClass}} {{id}} {{thumb}} {{tags}} {{title}} {{year}} {{description}} {{castRow}} {{pendingLine}}` placeholder গুলো JS ভরে দেয়।
-- `movie-card.css` — কার্ডের নিজের CSS (badge/tag, poster ratio, dense typography, title glow, pending card, actor row, palette override), `homepage.css`-এর ঠিক পরে load হয়। Site-wide override গুলো `shared/theme.css`, `shared/site-shell.css`-এই আছে।
-- `movie-card.js` — কার্ড render logic, `homepage.js`-এর ঠিক আগে load হয়।
+- `content-card.html` — কার্ডের `<template id="drmContentCardTemplate">` fragment; middleware `<!--DRM-CONTENT-CARD-->` placeholder-এ বসায় (ASSETS clean path `/content-card/content-card`)। `{{pendingClass}} {{id}} {{thumb}} {{tags}} {{title}} {{year}} {{description}} {{castRow}} {{pendingLine}}` placeholder গুলো JS ভরে দেয়।
+- `content-card.css` — কার্ডের নিজের CSS (badge/tag, poster ratio, dense typography, title glow, pending card, actor row, palette override), `homepage.css`-এর ঠিক পরে load হয়। Site-wide override গুলো `shared/theme.css`, `shared/site-shell.css`-এই আছে।
+- `content-card.js` — কার্ড render logic, `homepage.js`-এর ঠিক আগে load হয়।
 
 ## Interface
-`window.DRMMovieCard`:
+`window.DRMContentCard`:
 - `html(video)` → কার্ডের HTML string (আগের `videoCardHTML`)
 - `fit(img)` → poster-এর আসল ratio অনুযায়ী `--card-ar` বসায় (আগের `fitCardMedia`)
 - `fitAll(root?)` → সব কার্ড/related thumb-এ `fit` চালায় (আগের `fitAllCardMedia`)
 
 ## Dependencies
-`movie-card.js` homepage.js-এর `esc()` আর `thumb()` ব্যবহার করে (classic script, call-এর সময় resolve হয়), আর পড়ে `window.__currentUser` (pending card-এর Approve বাটনের জন্য)। Template-টা প্রথম render-এ lazy পড়া হয়, তাই middleware injection ছাড়া (সরাসরি file খুললে) কার্ড render হবে না — header/sidebar-এর মতোই।
+`content-card.js` homepage.js-এর `esc()` আর `thumb()` ব্যবহার করে (classic script, call-এর সময় resolve হয়), আর পড়ে `window.__currentUser` (pending card-এর Approve বাটনের জন্য)। Template-টা প্রথম render-এ lazy পড়া হয়, তাই middleware injection ছাড়া (সরাসরি file খুললে) কার্ড render হবে না — header/sidebar-এর মতোই।
 
 কার্ডে click / cast-row / Approve-এর handler এখনো `homepage/homepage.js`-এ (`.video-card`, `.card-cast`, `.pending-approve` delegation), কারণ ওগুলো detail popup, cast window আর moderation-এর সঙ্গে জড়ানো। Upload পেজের live preview কার্ড (`upload/upload.html`) আলাদা — ওটা পরে এক করা যাবে।
 ## Current design (2026-12-15)

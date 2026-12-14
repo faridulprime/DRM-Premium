@@ -113,7 +113,7 @@ function openMovieDetail(v){
  if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
- if(window.DRMMovieCard&&window.DRMMovieCard.fitAll)window.DRMMovieCard.fitAll(body);
+ if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(body);
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  if(dialog.open){dialog.scrollTop=0;}else{drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}
 }

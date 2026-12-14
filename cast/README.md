@@ -19,7 +19,7 @@ The cast window opened from a card's actor row (full TMDB cast + title descripti
 ## যা এখনো homepage.js-এ আছে / What remains
 - কার্ড click থেকে cast খোলা (`.card-cast` delegation) আর `[data-close]` বাটনের routing — ওগুলো player/detail/moderation-এর সঙ্গে জড়ানো; এখন শুধু `window.DRMCast.open` call করে, close আগের মতোই generic `[data-close]` দিয়ে হয়।
 - `bindDialogScroll()` আর `drmDialogOpen/Close()` — player, detail, section editor-ও ব্যবহার করে, তাই shared হিসেবে homepage.js-এই আছে।
-- কার্ডের actor row-র markup/CSS (`card-cast`) content-card/movie-card component-এ আছে।
+- কার্ডের actor row-র markup/CSS (`card-cast`) content-card component-এ আছে।
 
 ## জানা সমস্যা / Known issue
 `openCastWindow`-এ `$( "castDialog" )` / `$( "castBody" )` লেখা আছে `#` ছাড়া, তাই `querySelector` element খুঁজে পায় না আর window খোলে না। Split-এ আচরণ হুবহু রাখা হয়েছে (verbatim move); ঠিক করতে হলে `$("#castDialog")` / `$("#castBody")` করতে হবে।
