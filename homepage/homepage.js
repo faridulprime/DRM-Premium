@@ -750,19 +750,19 @@ async function submitHeaderLogin(e){
  const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;
  const fb=window.DRMLoginFeedback;
  status.classList.remove("error");status.textContent="";
- if(!email||!password){if(fb)fb.error("Fill both");else{status.textContent="Email এবং password প্রয়োজন।";status.classList.add("error");}return;}
- if(fb)fb.checking();else{button.disabled=true;button.textContent="...";}
+ if(!email||!password){if(fb)fb.error();else{status.textContent="Email এবং password প্রয়োজন।";status.classList.add("error");}return;}
+ if(fb)fb.checking();else{button.disabled=true;button.textContent="…";}
  try{
   const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
   const data=await res.json().catch(()=>({}));
   /* Generic failure only: never reveal email-vs-password. */
-  if(!res.ok)throw new Error("Wrong info");
+  if(!res.ok)throw new Error("Wrong");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
-  if(!me.authenticated)throw new Error("Try again");
+  if(!me.authenticated)throw new Error("Wrong");
   form.reset();setSignedIn(me.user);status.textContent="";
   if(fb)fb.success();
  }catch(err){
-  if(fb)fb.error(err.message==="Try again"?"Try again":"Wrong info");
+  if(fb)fb.error();
   else{status.textContent="লগইন করা যায়নি।";status.classList.add("error");button.disabled=false;button.textContent=button.dataset.idleLabel||"Login/Join";}
  }
 }
