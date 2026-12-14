@@ -24,7 +24,8 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-45">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-15">
 <link rel="stylesheet" href="/sidebar/sidebar.css?v=sidebar-07">
-<link rel="stylesheet" href="/signup/signup.css?v=su-38">
+<link rel="stylesheet" href="/signup/signup.css?v=su-39">
+<link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-01"">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 <style>.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}</style>
 </head>
@@ -72,6 +73,7 @@
 <footer id="about"><span id="footerBrand"><img class="drm-logo drm-logo-sm" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="149" height="26"></span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
 <!-- ================= SECTION: Signup dialog ================= -->
 <dialog id="signupDialog" class="signup-dialog" tabindex="-1" aria-label="Sign up or sign in">
+  <div class="su-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- ---- Close button (.su-close) ---- -->
   <span class="su-close" id="suClose" role="button" tabindex="0" aria-label="Close">×</span>
 <!-- ---- Sliding card (.su-container) ---- -->
@@ -79,7 +81,9 @@
     <div class="su-form-container su-sign-up">
 <!-- ---- Register form (4 fields) ---- -->
       <form id="suRegisterForm">
+        <div class="su-mobile-logo" aria-hidden="true">D–</div>
         <h1>Create Account</h1>
+        <p class="su-mobile-sub">One account. Every movie.</p>
         <div class="su-otp-intro" id="suOtpIntro" hidden>
           <h1>Verify your email</h1>
           <p>A 6-digit code was sent to <strong id="suOtpEmail"></strong>.</p>
@@ -128,7 +132,9 @@
     <div class="su-form-container su-sign-in">
 <!-- ---- Login form ---- -->
       <form id="suLoginForm">
+        <div class="su-mobile-logo" aria-hidden="true">D–</div>
         <h1>Sign In</h1>
+        <p class="su-mobile-sub">One account. Every movie.</p>
         <div class="su-social-icons">
           <span class="su-social-icon" data-href="https://www.facebook.com/DRM.Premium" data-tip="Follow Us &amp; Stay Updated!" role="link" tabindex="0" aria-label="Facebook"><i class="bx bxl-facebook"></i></span>
           <span class="su-social-icon su-social-google" data-tip="Coming Soon" role="img" aria-label="Google — Coming Soon"><i class="bx bxl-google"></i></span>
@@ -173,6 +179,7 @@
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/shared/motion.js?v=dume-11"></script>
 <script src="/signup/signup.js?v=su-19"></script>
+<script src="/signup/mobile-signup.js?v=msu-01"></script>
 <script src="/shared/site-shell.js?v=site-shell-20"></script>
 </body>
 </html>

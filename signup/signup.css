@@ -74,19 +74,6 @@ html body.home-page .su-container button.su-password-toggle{position:absolute!im
   .su-container #suLoginButton{transform:translateY(25px)!important}
 }
 
-/* ---- Mobile: no sliding panel — fade between full-width forms, switch links below ---- */
-@media(max-width:700px){
-  .su-container{min-height:620px}
-  .su-toggle-container{display:none}
-  .su-form-container{width:100%!important;left:0!important;height:100%;overflow-y:auto}
-  .su-form-container form{padding:28px;justify-content:flex-start}
-  .su-sign-up{transform:none!important;opacity:0;pointer-events:none}
-  .su-container.su-active .su-sign-up{transform:none!important;opacity:1;pointer-events:auto;z-index:5}
-  .su-container.su-active .su-sign-in{opacity:0;pointer-events:none}
-  .su-switch{display:block}
-  .su-intro{padding:60px 20px 40px}
-}
-
 /* ---- Forced visibility (2026-12-02): plain .su-container button/h1 rules do not render live
    (same unidentified button-style-stripping pattern as the admin login button, .dl-btn and
    .detail-play) — force with the site's high-specificity + !important pattern. ---- */
@@ -171,15 +158,6 @@ html body.home-page .su-container .su-otp-digit.is-error{border-color:#d21f1f!im
 html body.home-page .su-container button.su-resend{display:inline-block!important;margin:4px 0 0!important;padding:5px 12px!important;border:1px solid rgba(229,9,20,.16)!important;border-radius:999px!important;background:rgba(229,9,20,.045)!important;color:#d21f1f!important;font-size:11px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;transition:background .2s ease,transform .2s ease!important}
 html body.home-page .su-container button.su-resend:hover{background:rgba(229,9,20,.1)!important;transform:translateY(-1px)}
 html body.home-page .su-container button.su-resend:focus-visible{outline:2px solid #e50914!important;outline-offset:2px}
-@media(max-width:700px){
- .su-otp-stage{height:76px}
- .su-otp-digits{gap:6px}
- html body.home-page .su-container .su-otp-digit{flex-basis:38px;width:38px!important;height:46px!important}
-}
-@media(max-width:360px){
- .su-otp-digits{gap:4px}
- html body.home-page .su-container .su-otp-digit{flex-basis:35px;width:35px!important;height:44px!important;font-size:18px!important}
-}
 @media(prefers-reduced-motion:reduce){
  .su-otp-stage *{transition-duration:.12s!important}
  .su-otp-orbit{animation-duration:.42s!important;animation-iteration-count:1!important}
@@ -210,10 +188,6 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
  .su-intro p{overflow-wrap:anywhere}
  .su-intro-actions{display:grid;grid-template-columns:1fr;gap:10px}
  .su-intro-primary,.su-intro-secondary{width:100%;min-height:48px;display:grid;place-items:center}
- .signup-dialog{max-width:calc(100vw - 16px);width:calc(100vw - 16px)}
- .su-container{width:100%;border-radius:22px}
- .su-container form{padding:24px 18px}
- .su-container form h1{font-size:24px;text-align:center;overflow-wrap:anywhere}
 }
 
 
