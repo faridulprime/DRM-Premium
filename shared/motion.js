@@ -118,7 +118,7 @@
    requestAnimationFrame(()=>{if(!backdrop.hidden)setImportant(backdrop,"opacity","1");});
   }else if(!backdrop.hidden){backdrop.classList.add("is-closing");setImportant(backdrop,"opacity","0");}
  }
- function setAria(toggle,open){if(toggle){toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"মেনু বন্ধ করুন":"মেনু খুলুন");}}
+ function setAria(toggle,open){if(toggle){toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Close menu":"Open menu");}}
  function drawer(options){
   const {sidebar,backdrop,toggle,open}=options||{};
   if(!sidebar)return;

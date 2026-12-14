@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -32,15 +32,15 @@
 <body class="home-page signup-page">
 <!-- ================= SECTION: Header (.topbar) ================= -->
 <header class="topbar">
-  <button class="yt-menu-trigger" id="signupMenuToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
+  <button class="yt-menu-trigger" id="signupMenuToggle" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
   <a class="brand" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage" data-environment-link="home"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a>
-  <form class="yt-search global-search" id="signupSearchForm" data-global-search="quiet-halo" role="search"><input id="signupSearch" type="search" placeholder="Search" aria-label="কনটেন্ট খুঁজুন"><button type="submit" class="global-search-submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span aria-hidden="true">Search</span></button></form>
+  <form class="yt-search global-search" id="signupSearchForm" data-global-search="quiet-halo" role="search"><input id="signupSearch" type="search" placeholder="Search" aria-label="Search content"><button type="submit" class="global-search-submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span aria-hidden="true">Search</span></button></form>
   <div class="account-controls"></div>
   <button class="yt-login-action" id="headerSigninButton" type="button">Sign In</button>
 </header>
 <!-- ================= SECTION: Sidebar ================= -->
 <div class="sidebar-backdrop" id="signupSidebarBackdrop" hidden></div>
-<aside class="yt-sidebar" id="signupSidebar" aria-label="প্রধান মেনু">
+<aside class="yt-sidebar" id="signupSidebar" aria-label="Main menu">
   <div class="sidebar-primary">
     <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
     <a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a>
@@ -70,7 +70,7 @@
   </section>
 </main>
 <!-- ================= SECTION: Footer ================= -->
-<footer id="about"><span id="footerBrand"><img class="drm-logo drm-logo-sm" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="149" height="26"></span><span id="footerText">একটি ব্যক্তিগত ভিডিও লাইব্রেরি</span></footer>
+<footer id="about"><span id="footerBrand"><img class="drm-logo drm-logo-sm" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="149" height="26"></span><span id="footerText">A personal video library</span></footer>
 <!-- ================= SECTION: Signup dialog ================= -->
 <dialog id="signupDialog" class="signup-dialog" tabindex="-1" aria-label="Sign up or sign in">
 <!-- ---- Close button (.su-close) ---- -->
@@ -105,7 +105,7 @@
         </div>
         <div class="su-otp-group" id="suRegOtpGroup" hidden>
           <div class="su-otp-stage" id="suOtpStage" data-state="idle">
-            <div class="su-otp-digits" id="suOtpDigits" role="group" aria-label="৬ সংখ্যার ইমেইল verification code">
+            <div class="su-otp-digits" id="suOtpDigits" role="group" aria-label="6-digit email verification code">
               <input class="su-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1 of 6">
               <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2 of 6">
               <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3 of 6">
@@ -118,8 +118,8 @@
             <div class="su-otp-success" role="status" aria-live="polite"><span class="su-otp-success-flash" aria-hidden="true"></span><span class="su-otp-confetti-layer" id="suOtpConfetti" aria-hidden="true"></span><span class="su-otp-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 16.5 13.4 23 25 9"/></svg></span><span class="su-otp-success-label">Verified</span></div>
           </div>
           <input id="suRegCode" type="hidden" autocomplete="one-time-code">
-          <p class="su-hint" id="suRegDeliveryHint" hidden>ইমেইলে পাঠানো ৬ সংখ্যার কোডটি দিন। কোড না পেলে Spam ফোল্ডার দেখুন।</p>
-          <button id="suRegResend" class="su-resend" type="button">কোড আবার পাঠান</button>
+          <p class="su-hint" id="suRegDeliveryHint" hidden>Enter the 6-digit code sent to your email. If you do not receive it, check your Spam folder.</p>
+          <button id="suRegResend" class="su-resend" type="button">Resend code</button>
           <button id="suOtpEdit" class="su-otp-edit" type="button">Change account details</button>
         </div>
         <button id="suRegSendCode" class="su-primary" type="button">SIGN UP</button>
@@ -176,8 +176,8 @@
   <div id="suTooltip" class="su-tooltip" role="tooltip" hidden></div>
 </dialog>
 <!-- ================= SECTION: Scripts ================= -->
-<script src="/shared/motion.js?v=dume-11"></script>
-<script src="/signup/signup.js?v=su-19"></script>
+<script src="/shared/motion.js?v=dume-12"></script>
+<script src="/signup/signup.js?v=su-20"></script>
 <script src="/signup/mobile-signup.js?v=msu-02"></script>
 <script src="/shared/site-shell.js?v=site-shell-20"></script>
 </body>

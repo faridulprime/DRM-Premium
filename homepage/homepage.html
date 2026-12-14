@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,7 +48,7 @@
 <aside id="profileCompleteBar" class="profile-complete-bar" role="status" aria-live="polite" hidden>
  <p class="profile-bar-message"><span class="profile-welcome">Welcome to</span> <span class="profile-brand-lockup"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></span><span class="profile-welcome">. Please complete your profile.</span></p>
  <a class="profile-bar-action" href="/profile">Setup Profile</a>
- <button id="profileBarClose" class="profile-bar-close" type="button" aria-label="বার্তাটি বন্ধ করুন">×</button>
+ <button id="profileBarClose" class="profile-bar-close" type="button" aria-label="Close message">×</button>
 </aside>
 <!--DRM-SIDEBAR-->
 <!-- ================= SECTION: Profile drawer ================= -->
@@ -113,7 +113,7 @@
 </div>
 <div id="msgDockHeadMenu" class="msg-row-menu" hidden><button type="button" data-rowact="open"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Open in Messenger</span></button><button type="button" data-rowact="profile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>View profile</span></button><div class="msg-menu-divider"></div><button type="button" data-rowact="mute"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Mute notifications</span></button><button type="button" data-rowact="block"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg><span>Block</span></button><div class="msg-menu-divider"></div><button type="button" data-rowact="archive"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Archive chat</span></button><button type="button" data-rowact="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg><span>Delete chat</span></button><button type="button" data-rowact="report"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg><span>Report</span></button></div><div id="msgDockMenu" class="msg-row-menu" hidden><button type="button" data-dockact="copy">Copy message</button><button type="button" data-dockact="open">Open in Messenger</button><button type="button" data-dockact="delete">Delete message</button></div>
 <!-- ================= SECTION: Main content ================= -->
-<section id="moviesPanel" class="movies-panel" hidden aria-label="Movies"><div class="movies-panel-clip"><div class="movies-panel-inner"><div class="movies-panel-head"><h3 class="drm-section-title"><span class="sec-title-main">Movies</span></h3><span id="moviesCount" class="movies-count"></span><button id="moviesClose" class="movies-close" type="button" aria-label="Close Movies panel">&times;</button></div><div class="sec-glow-line" aria-hidden="true"></div><div id="dumcDirectoryLayout" class="dumc-directory-layout"><nav id="dumcHomeCategories" aria-label="Movie folders"></nav><div class="dumc-home-toolbar"><input id="dumcHomeSearch" type="search" placeholder="ফোল্ডারে সিনেমা খুঁজুন…" aria-label="Search movies in folders"><span id="dumcHomeStatus" role="status"></span></div><div id="dumcHomeGrid" class="cards"></div><button id="dumcHomeMore" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button></div><div class="cards" id="moviesCards"></div><button id="moviesMore" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button></div></div></section>
+<section id="moviesPanel" class="movies-panel" hidden aria-label="Movies"><div class="movies-panel-clip"><div class="movies-panel-inner"><div class="movies-panel-head"><h3 class="drm-section-title"><span class="sec-title-main">Movies</span></h3><span id="moviesCount" class="movies-count"></span><button id="moviesClose" class="movies-close" type="button" aria-label="Close Movies panel">&times;</button></div><div class="sec-glow-line" aria-hidden="true"></div><div id="dumcDirectoryLayout" class="dumc-directory-layout"><nav id="dumcHomeCategories" aria-label="Movie folders"></nav><div class="dumc-home-toolbar"><input id="dumcHomeSearch" type="search" placeholder="Search movies in this folder…" aria-label="Search movies in folders"><span id="dumcHomeStatus" role="status"></span></div><div id="dumcHomeGrid" class="cards"></div><button id="dumcHomeMore" class="secondary load-more-videos" type="button" hidden>Show more videos</button></div><div class="cards" id="moviesCards"></div><button id="moviesMore" class="secondary load-more-videos" type="button" hidden>Show more videos</button></div></div></section>
 <main id="home">
 <!-- ---- Hero (HIDDEN: theme.css .hero{display:none}) ---- -->
 <section class="hero" id="hero">
@@ -122,7 +122,7 @@
     <p class="hero-kicker">VIDEO <span>/</span> STORY <span>/</span> KNOWLEDGE</p>
     <div class="red-rule"></div>
     <p class="hero-description" id="heroDescription">A curated platform for insightful videos, compelling stories and meaningful ideas.</p>
-    <div class="hero-buttons"><button id="heroPlay" class="primary" disabled>▶ এখনই দেখুন</button><a href="#browse" class="secondary">আরও দেখুন</a></div>
+    <div class="hero-buttons"><button id="heroPlay" class="primary" disabled>▶ Watch now</button><a href="#browse" class="secondary">See more</a></div>
   </div>
   <div class="hero-visual" role="img" aria-label="Minimal architectural composition with a tree"></div>
   <div class="hero-corner"></div>
@@ -130,8 +130,8 @@
 
 <!-- ---- Content: Browse / video cards ---- -->
 <section class="content" id="browse">
-  <div class="library-tools"><select id="categoryFilter" aria-label="ক্যাটাগরি"><option value="all">সব ক্যাটাগরি</option></select></div>
-  <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>আরও ভিডিও দেখুন</button><p id="emptyState" class="empty" hidden>কোনো ভিডিও পাওয়া যায়নি।</p>
+  <div class="library-tools"><select id="categoryFilter" aria-label="Category"><option value="all">All categories</option></select></div>
+  <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>Show more videos</button><p id="emptyState" class="empty" hidden>No videos found.</p>
 </section>
 </main>
 <!-- ================= SECTION: Register dialog (in-page) ================= -->
@@ -139,11 +139,11 @@
  <form id="registerForm" class="register-form" novalidate>
   <button class="register-close" id="registerClose" type="button" aria-label="Close">×</button>
   <p class="eyebrow"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> ACCOUNT</p><h2 id="registerTitle">Create your account</h2>
-  <p class="register-intro">ইমেইল যাচাই করে নতুন User অ্যাকাউন্ট তৈরি করুন।</p>
+  <p class="register-intro">Verify your email to create a new user account.</p>
   <label>Email address<input id="registerEmail" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com"></label>
-  <label>Username<input id="registerUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="৩–৩০ অক্ষর; English, number বা _"></label>
-  <label for="registerPassword">Password</label><div class="su-password-wrap"><input id="registerPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="কমপক্ষে ৮ অক্ষর"><button type="button" class="su-password-toggle" data-target="registerPassword" aria-label="Show password"><i class="bx bxs-hide"></i></button></div><label for="registerPasswordRepeat">Password Repeat</label><div class="su-password-wrap"><input id="registerPasswordRepeat" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="আবার পাসওয়ার্ড দিন"><button type="button" class="su-password-toggle" data-target="registerPasswordRepeat" aria-label="Show password"><i class="bx bxs-hide"></i></button></div>
-  <div id="registerOtpGroup" hidden><label>Email verification code<input id="registerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার কোড"></label><p class="register-hint">ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন। কোড ১০ মিনিট কার্যকর থাকবে।</p><p id="registerDeliveryHint" class="register-delivery-hint" role="status" aria-live="polite" hidden>ইমেইলের Primary Inbox-এ OTP না পেলে Spam বা Junk ফোল্ডারটিও চেক করুন। প্রয়োজনে Promotions ফোল্ডারও দেখুন।</p></div>
+  <label>Username<input id="registerUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="3–30 characters; English letters, numbers or _"></label>
+  <label for="registerPassword">Password</label><div class="su-password-wrap"><input id="registerPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="At least 8 characters"><button type="button" class="su-password-toggle" data-target="registerPassword" aria-label="Show password"><i class="bx bxs-hide"></i></button></div><label for="registerPasswordRepeat">Password Repeat</label><div class="su-password-wrap"><input id="registerPasswordRepeat" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="Re-enter password"><button type="button" class="su-password-toggle" data-target="registerPasswordRepeat" aria-label="Show password"><i class="bx bxs-hide"></i></button></div>
+  <div id="registerOtpGroup" hidden><label>Email verification code<input id="registerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code"></label><p class="register-hint">Enter the 6-digit code sent to your email. The code is valid for 10 minutes.</p><p id="registerDeliveryHint" class="register-delivery-hint" role="status" aria-live="polite" hidden>If you do not find the OTP in your primary inbox, also check the Spam or Junk folder, and the Promotions folder if needed.</p></div>
   <p id="registerStatus" class="register-status" role="status" aria-live="polite"></p>
   <div class="register-actions"><button id="registerSendCode" class="register-primary" type="button">Send verification code</button><button id="registerVerify" class="register-primary" type="submit" hidden>Verify & create account</button></div>
   <p class="register-footnote">for <span class="su-footnote-link" role="link" tabindex="0"><b>Admin Role</b></span> please contact our developer.</p>
@@ -154,7 +154,7 @@
 <!--DRM-CONTENT-DETAIL-->
 <!--DRM-CAST-->
 <!-- ================= SECTION: Site Builder (hidden) ================= -->
-<section id="siteBuilder" class="site-builder" hidden aria-label="Website Builder"><header class="sb-top"><div><strong>DRM PREMIUM BUILDER</strong><small id="sbSaveState">Draft not loaded</small></div><div class="sb-top-actions"><button id="sbUndo" type="button">Undo</button><button id="sbRedo" type="button">Redo</button><button id="sbPreview" type="button">Preview width</button><button id="sbHistory" type="button">History</button><button id="sbSave" class="sb-primary" type="button">Save Draft</button><button id="sbExit" type="button" aria-label="Close builder">×</button></div></header><div class="sb-workspace"><aside class="sb-sidebar"><div class="sb-side-head"><strong>Pages & Layers</strong><select id="sbPage" aria-label="Page"></select></div><div class="sb-add-row"><button id="sbAddSection" type="button">＋ Section</button><button id="sbAddElement" type="button">＋ Element</button></div><div id="sbLayers" class="sb-layers"></div><div class="sb-side-foot"><button id="sbAddPage" type="button">＋ Add page</button><p>Backend, authentication, API ও database এই Builder-এর বাইরে সুরক্ষিত থাকবে।</p></div></aside><main class="sb-stage-wrap"><div class="sb-stage-label"><span>LIVE CANVAS · DRAFT</span><span id="sbViewportLabel">Desktop</span></div><div id="sbCanvas" class="sb-canvas" aria-label="Visual page canvas"><div class="sb-empty">একটি Section যোগ করে শুরু করুন।</div></div></main><aside class="sb-inspector"><div class="sb-inspector-head"><strong>Smart Toolbar</strong><span id="sbSelectedType">Nothing selected</span></div><div id="sbInspectorBody" class="sb-inspector-body"><p>Canvas বা Layers থেকে কোনো element নির্বাচন করুন।</p></div></aside></div><footer class="sb-footer"><span id="sbMessage" role="status">Draft editor · changes are not public until a future publish workflow exists.</span><span>Owner only</span></footer></section><dialog id="sbHistoryDialog" class="sb-dialog" aria-labelledby="sbHistoryDialogTitle"><form method="dialog"><button class="sb-dialog-close" aria-label="Close draft history">×</button><h2 id="sbHistoryDialogTitle">Draft history</h2><div id="sbHistoryList">Loading…</div><p>History থেকে restore এখনো সক্রিয় নয়।</p></form></dialog>
+<section id="siteBuilder" class="site-builder" hidden aria-label="Website Builder"><header class="sb-top"><div><strong>DRM PREMIUM BUILDER</strong><small id="sbSaveState">Draft not loaded</small></div><div class="sb-top-actions"><button id="sbUndo" type="button">Undo</button><button id="sbRedo" type="button">Redo</button><button id="sbPreview" type="button">Preview width</button><button id="sbHistory" type="button">History</button><button id="sbSave" class="sb-primary" type="button">Save Draft</button><button id="sbExit" type="button" aria-label="Close builder">×</button></div></header><div class="sb-workspace"><aside class="sb-sidebar"><div class="sb-side-head"><strong>Pages & Layers</strong><select id="sbPage" aria-label="Page"></select></div><div class="sb-add-row"><button id="sbAddSection" type="button">＋ Section</button><button id="sbAddElement" type="button">＋ Element</button></div><div id="sbLayers" class="sb-layers"></div><div class="sb-side-foot"><button id="sbAddPage" type="button">＋ Add page</button><p>The backend, authentication, API and database stay protected outside this Builder.</p></div></aside><main class="sb-stage-wrap"><div class="sb-stage-label"><span>LIVE CANVAS · DRAFT</span><span id="sbViewportLabel">Desktop</span></div><div id="sbCanvas" class="sb-canvas" aria-label="Visual page canvas"><div class="sb-empty">Start by adding a section.</div></div></main><aside class="sb-inspector"><div class="sb-inspector-head"><strong>Smart Toolbar</strong><span id="sbSelectedType">Nothing selected</span></div><div id="sbInspectorBody" class="sb-inspector-body"><p>Select an element from the canvas or layers.</p></div></aside></div><footer class="sb-footer"><span id="sbMessage" role="status">Draft editor · changes are not public until a future publish workflow exists.</span><span>Owner only</span></footer></section><dialog id="sbHistoryDialog" class="sb-dialog" aria-labelledby="sbHistoryDialogTitle"><form method="dialog"><button class="sb-dialog-close" aria-label="Close draft history">×</button><h2 id="sbHistoryDialogTitle">Draft history</h2><div id="sbHistoryList">Loading…</div><p>Restore from history is not active yet.</p></form></dialog>
 <section id="accountSuspensionScreen" class="suspension-screen" hidden role="alertdialog" aria-modal="true" aria-labelledby="suspensionTitle">
  <div class="suspension-grain" aria-hidden="true"></div>
  <div class="suspension-content">
@@ -180,21 +180,21 @@
  </div>
 </section>
 <!-- ================= SECTION: Scripts ================= -->
-<script src="/shared/motion.js?v=dume-11" defer></script>
+<script src="/shared/motion.js?v=dume-12" defer></script>
 <script src="/emoji-picker/emoji-picker.js?v=emoji-09" defer></script>
 <script src="/sidebar/sidebar.js?v=sidebar-03" defer></script>
 <script src="/sidebar/mobile-main-menu/mobile-main-menu.js?v=mmm-16" defer></script>
 <!--DRM-CONTENT-CARD-->
 <script src="/content-card/content-card.js?v=content-card-04" defer></script>
-<script src="/content-detail/content-detail.js?v=content-detail-12" defer></script>
+<script src="/content-detail/content-detail.js?v=content-detail-13" defer></script>
 <script src="/cast/cast.js?v=cast-01" defer></script>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
-<script src="/homepage/homepage.js?v=dufs-89" defer></script>
+<script src="/homepage/homepage.js?v=dufs-90" defer></script>
 <script src="/search/search.js?v=search-04" defer></script>
 <script src="/notifications/notifications.js?v=notif-03" defer></script>
 <script src="/homepage/folder-system.js?v=dufs-03" defer></script>
-<script src="/homepage/home-folders.js?v=dufs-20" defer></script>
+<script src="/homepage/home-folders.js?v=dufs-21" defer></script>
 <script src="/shared/scrollbar.js?v=dusb-04" defer></script>
 <script src="/shared/site-shell.js?v=site-shell-20" defer></script>
 <script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-44" defer></script>

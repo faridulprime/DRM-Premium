@@ -103,7 +103,7 @@ function detailHTML(v){
   ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
   :"";
  const downloads=links.length
-  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — সাইট অফলাইন হলে এখানে পাবেন</a>`
+  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
  const cast=castPeople.length
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'av-fallback\\' aria-hidden=\\'true\\'>${esc((c.name||"?").slice(0,1))}</span>'"></span>`:`<span class="av"><span class="av-fallback" aria-hidden="true">${esc((c.name||"?").slice(0,1))}</span></span>`}<div><div class="pn">${esc(c.name)}</div>${c.character?`<div class="pr">${esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
@@ -147,7 +147,7 @@ function detailHTML(v){
   +(sub?`<div class="sub">${esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
   +story+cast
-  +`<div class="sheet-actions"><button type="button" class="ghost" data-share aria-label="Share this title">${ICON_SHARE}<span>শেয়ার করো</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
+  +`<div class="sheet-actions"><button type="button" class="ghost" data-share aria-label="Share this title">${ICON_SHARE}<span>Share</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
   +trailer+downloads+rel
   +`</div></div>`;
 }

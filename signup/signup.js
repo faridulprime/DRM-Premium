@@ -69,7 +69,7 @@ $("#suClose")?.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e
 dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
 dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
-/* Footnote "এখানে" is a plain span (2026-12-02): the <a> link's hover style never
+/* Footnote "here" is a plain span (2026-12-02): the <a> link's hover style never
    took effect, and the <button> version still faded to pale/white on hover even
    with ALL hover styling removed — so the fade is tied to the interactive
    elements themselves, not to any rule. A span has no native hover behaviour.
@@ -213,9 +213,9 @@ async function requestRegCode(){
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value;
  resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
  status.classList.remove("su-error");status.textContent="";$("#suRegDeliveryHint").hidden=true;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="সঠিক ইমেইল ঠিকানা দিন।";status.classList.add("su-error");return;}
- if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username ৩–৩০ অক্ষরের হতে হবে; শুধু English letter, number ও underscore ব্যবহার করুন।";status.classList.add("su-error");return;}
- if(password.length<8||password.length>200){status.textContent="Password কমপক্ষে ৮ এবং সর্বোচ্চ ২০০ অক্ষরের হতে হবে।";status.classList.add("su-error");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";status.classList.add("su-error");return;}
+ if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username must be 3–30 characters; use only English letters, numbers and underscores.";status.classList.add("su-error");return;}
+ if(password.length<8||password.length>200){status.textContent="Password must be at least 8 and at most 200 characters.";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
  button.disabled=true;button.textContent="Sending…";$("#suRegResend").disabled=true;
  try{
@@ -229,15 +229,15 @@ async function requestRegCode(){
   if(!ownerSetup){
    const res=await fetch("/api/auth/register-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password})});
    data=await res.json().catch(()=>({}));
-   if(!res.ok)throw new Error(data.error||"Verification code পাঠানো যায়নি।");
+   if(!res.ok)throw new Error(data.error||"Could not send the verification code.");
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
-  $("#suRegFootnote").innerHTML=ownerSetup?"এই পরিবেশে প্রথম অ্যাকাউন্ট হিসেবে যাচাই শেষে Owner account তৈরি হবে।":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
+  $("#suRegFootnote").innerHTML=ownerSetup?"After verification, the Owner account will be created as the first account in this environment.":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
   $("#suRegOtpGroup").hidden=false;$("#suOtpIntro").hidden=false;$("#suOtpEmail").textContent=email;container.classList.add("su-otp-mode");
   suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});
   syncOtpCode();setOtpState("idle");
   suRegStep="verify";
-  status.textContent=data.message||(ownerSetup?"Owner verification code ইমেইলে পাঠানো হয়েছে।":"ইমেইলে verification code পাঠানো হয়েছে।");
+  status.textContent=data.message||(ownerSetup?"The Owner verification code has been sent by email.":"A verification code has been sent by email.");
   $("#suRegDeliveryHint").hidden=false;suOtpInputs[0]?.focus();
  }catch(error){
   $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
@@ -248,16 +248,16 @@ async function verifyRegCode(){
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value,code=$("#suRegCode").value.trim();
  if(suOtpVerifying)return;
  status.classList.remove("su-error");status.textContent="";
- if(!/^\d{6}$/.test(code)){status.textContent="ইমেইলে পাওয়া ৬ সংখ্যার কোড দিন।";status.classList.add("su-error");return;}
+ if(!/^\d{6}$/.test(code)){status.textContent="Enter the 6-digit code from your email.";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
  suOtpVerifying=true;$("#suRegResend").disabled=true;button.disabled=true;button.textContent="Verifying…";
  const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify";
  startOtpOrbit(code);
  const verificationPromise=(async()=>{
   const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.error||"অ্যাকাউন্ট তৈরি করা যায়নি।");
+  if(!res.ok)throw new Error(data.error||"Could not create the account.");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
-  if(!me.authenticated)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু Login session শুরু হয়নি। Login করুন।");
+  if(!me.authenticated)throw new Error("Account created, but the login session did not start. Please log in.");
   return data;
  })().then(data=>({data}),error=>({error}));
  try{
@@ -267,7 +267,7 @@ async function verifyRegCode(){
   if(loadingRemaining)await new Promise(resolve=>setTimeout(resolve,loadingRemaining));
   stopOtpProgress();if(result.error)throw result.error;
   const percent=$("#suOtpPercent");if(percent)percent.textContent="100";
-  setOtpState("success");container.classList.add("su-otp-success-tint");spawnOtpConfetti();status.textContent="ইমেইল যাচাই হয়েছে। Homepage-এ নেওয়া হচ্ছে…";
+  setOtpState("success");container.classList.add("su-otp-success-tint");spawnOtpConfetti();status.textContent="Email verified. Taking you to the homepage…";
   await new Promise(resolve=>setTimeout(resolve,SU_OTP_SUCCESS_DURATION));
   /* A verified code takes the user straight to the homepage (2026-12-02). */
   window.location.assign("/");
@@ -297,9 +297,9 @@ async function submitLogin(e){
  try{
   const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
   const data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");
+  if(!res.ok)throw new Error(data.error||"Could not log in.");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
-  if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
+  if(!me.authenticated)throw new Error("Login session was not created. Please try again.");
   form.reset();
   /* Successful login goes straight to the homepage (2026-12-02). */
   window.location.assign("/");

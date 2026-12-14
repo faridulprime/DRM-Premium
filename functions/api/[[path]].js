@@ -31,7 +31,7 @@ function validateBuilderDocument(doc){
  }
  return true;
 }
-const DEFAULT_SETTINGS={site_name:"FRAME",hero_eyebrow:"EDITOR'S PICK",hero_title:"",hero_description:"",library_eyebrow:"DISCOVER",library_title:"ভিডিও লাইব্রেরি",footer_text:"একটি ব্যক্তিগত ভিডিও লাইব্রেরি",hero_image:"",accent_color:"#e50914"};
+const DEFAULT_SETTINGS={site_name:"FRAME",hero_eyebrow:"EDITOR'S PICK",hero_title:"",hero_description:"",library_eyebrow:"DISCOVER",library_title:"Video Library",footer_text:"A personal video library",hero_image:"",accent_color:"#e50914"};
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...headers}});
 const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
@@ -151,9 +151,9 @@ async function handle(req,env){
  if(p[0]==="auth"&&p[1]==="register-otp"&&m==="POST"){
   if(!env.SESSION_SECRET||!env.OWNER_EMAIL||!env.RESEND_API_KEY)return fail("Account registration email service is not configured. Set RESEND_API_KEY in Cloudflare Pages.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),username=String(d?.username||"").trim(),password=d?.password;
-  if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password))return fail("সঠিক ইমেইল, ৩–৩০ অক্ষরের username এবং অন্তত ৮ অক্ষরের password দিন।",400);
+  if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password))return fail("Enter a valid email, a 3–30 character username and a password of at least 8 characters.",400);
   if(RESERVED_USERNAMES.has(username.toLowerCase()))return fail("This username is not available.",409);
-  if(email===String(env.OWNER_EMAIL).trim().toLowerCase())return fail("এই ইমেইলটি সংরক্ষিত Owner অ্যাকাউন্টের জন্য নির্ধারিত।",409);
+  if(email===String(env.OWNER_EMAIL).trim().toLowerCase())return fail("This email is reserved for the Owner account.",409);
   const emailTaken=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   if(emailTaken)return fail("This email is already registered.",409);
   const usernameTaken=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
@@ -161,25 +161,25 @@ async function handle(req,env){
   const now=Math.floor(Date.now()/1000),ip=req.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(ip+env.SESSION_SECRET);
   await env.DB.prepare("DELETE FROM user_registration_otps WHERE created_at<?").bind(now-900).run();
   const recent=await env.DB.prepare("SELECT created_at FROM user_registration_otps WHERE email=?").bind(email).first();
-  if(recent&&now-Number(recent.created_at)<60)return fail("নতুন কোড পাঠানোর আগে ১ মিনিট অপেক্ষা করুন।",429);
+  if(recent&&now-Number(recent.created_at)<60)return fail("Wait 1 minute before requesting a new code.",429);
   const tries=await env.DB.prepare("SELECT COUNT(*) AS n FROM user_registration_otps WHERE ip_hash=? AND created_at>?").bind(ipHash,now-900).first();
-  if(Number(tries?.n||0)>=5)return fail("এই নেটওয়ার্ক থেকে অনেকবার কোড চাওয়া হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।",429);
+  if(Number(tries?.n||0)>=5)return fail("Too many code requests from this network. Try again in 15 minutes.",429);
   const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
   const codeHash=await hash(email+":"+code+":"+env.SESSION_SECRET),passwordHashValue=await makePassword(password);
   await env.DB.prepare("INSERT INTO user_registration_otps(email,username,password_hash,code_hash,ip_hash,expires_at,attempts,created_at) VALUES(?,?,?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET username=excluded.username,password_hash=excluded.password_hash,code_hash=excluded.code_hash,ip_hash=excluded.ip_hash,expires_at=excluded.expires_at,attempts=0,created_at=excluded.created_at").bind(email,username,passwordHashValue,codeHash,ipHash,now+600,now).run();
-  try{await sendVerificationEmail(env,{to:email,code,type:"user-registration",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();console.error("Registration email failed",String(e?.message||e));return fail("Verification email পাঠানো যায়নি। Email service configuration পরীক্ষা করুন।",502)}
-  return json({ok:true,message:"ইমেইলে ৬ সংখ্যার verification code পাঠানো হয়েছে। ১০ মিনিটের মধ্যে কোডটি দিন।"});
+  try{await sendVerificationEmail(env,{to:email,code,type:"user-registration",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();console.error("Registration email failed",String(e?.message||e));return fail("Could not send the verification email. Check the email service configuration.",502)}
+  return json({ok:true,message:"A 6-digit verification code has been sent to your email. Enter it within 10 minutes."});
  }
  if(p[0]==="auth"&&p[1]==="register-verify"&&m==="POST"){
   if(!env.SESSION_SECRET)return fail("Session service is not configured.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),username=String(d?.username||"").trim(),password=d?.password,code=String(d?.code||"").trim();
-  if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password)||!/^[0-9]{6}$/.test(code))return fail("ইমেইল, username, password অথবা verification code সঠিক নয়।",400);
+  if(!emailOK(email)||!/^[a-zA-Z0-9_]{3,30}$/.test(username)||!passwordOK(password)||!/^[0-9]{6}$/.test(code))return fail("Email, username, password or verification code is incorrect.",400);
   const now=Math.floor(Date.now()/1000),pending=await env.DB.prepare("SELECT * FROM user_registration_otps WHERE email=?").bind(email).first();
-  if(!pending||Number(pending.expires_at)<now)return fail("কোডের মেয়াদ শেষ হয়েছে। নতুন কোড নিন।",403);
-  if(Number(pending.attempts)>=5)return fail("ভুল কোড দেওয়ার সর্বোচ্চ চেষ্টা শেষ। নতুন কোড নিন।",403);
-  if(pending.username!==username||pending.password_hash!==await makePasswordForRegistrationCheck(password,pending.password_hash))return fail("Registration তথ্য পরিবর্তিত হয়েছে। নতুন verification code নিন।",400);
+  if(!pending||Number(pending.expires_at)<now)return fail("The code has expired. Request a new code.",403);
+  if(Number(pending.attempts)>=5)return fail("Maximum wrong-code attempts reached. Request a new code.",403);
+  if(pending.username!==username||pending.password_hash!==await makePasswordForRegistrationCheck(password,pending.password_hash))return fail("Registration details have changed. Request a new verification code.",400);
   const expected=await hash(email+":"+code+":"+env.SESSION_SECRET);
-  if(expected!==pending.code_hash){await env.DB.prepare("UPDATE user_registration_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Verification code সঠিক নয়।",403)}
+  if(expected!==pending.code_hash){await env.DB.prepare("UPDATE user_registration_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Verification code is incorrect.",403)}
   const emailTaken=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   if(emailTaken){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This email is already registered.",409)}
   if(RESERVED_USERNAMES.has(username.toLowerCase())){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This username is not available.",409)}
@@ -187,34 +187,34 @@ async function handle(req,env){
   if(usernameTaken){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();return fail("This username is not available.",409)}
   const id=crypto.randomUUID();
   try{await env.DB.prepare("INSERT INTO users(id,email,username,password_hash,role,email_verified,created_at) VALUES(?,?,?,?,'user',1,?)").bind(id,email,username.toLowerCase(),pending.password_hash,now).run();}
-  catch(e){console.error("Public user registration failed",e);return fail("অ্যাকাউন্ট তৈরি করা যায়নি। ইমেইল বা Username আগে থেকেই ব্যবহৃত হতে পারে।",409)}
+  catch(e){console.error("Public user registration failed",e);return fail("Could not create the account. The email or username may already be in use.",409)}
   await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();
-  const token=await newSession(id,env);return json({ok:true,user:{id,email,username,role:"user"},message:"অ্যাকাউন্ট তৈরি হয়েছে।"},201,{"set-cookie":cookie(token)});
+  const token=await newSession(id,env);return json({ok:true,user:{id,email,username,role:"user"},message:"Account created."},201,{"set-cookie":cookie(token)});
  }
  if(p[0]==="auth"&&p[1]==="status"&&m==="GET")return json({configured:await adminsExist(env.DB)});
  if(p[0]==="auth"&&p[1]==="owner-otp"&&m==="POST"){
   if(await adminsExist(env.DB))return fail("Initial setup is already complete.",409);
   if(!env.OWNER_EMAIL||!env.SESSION_SECRET||!env.RESEND_API_KEY)return fail("Owner email verification is not configured. Set OWNER_EMAIL, SESSION_SECRET and RESEND_API_KEY in Cloudflare Pages.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase();
-  if(!emailOK(email)||email!==env.OWNER_EMAIL.toLowerCase())return fail("ইমেইলটি Owner-এর নির্ধারিত ইমেইলের সঙ্গে মিলছে না।",403);
+  if(!emailOK(email)||email!==env.OWNER_EMAIL.toLowerCase())return fail("The email does not match the designated Owner email.",403);
   const now=Math.floor(Date.now()/1000),recent=await env.DB.prepare("SELECT created_at FROM owner_setup_otps ORDER BY created_at DESC LIMIT 1").first();
-  if(recent&&now-Number(recent.created_at)<60)return fail("নতুন কোড পাঠানোর আগে ১ মিনিট অপেক্ষা করুন।",429);
+  if(recent&&now-Number(recent.created_at)<60)return fail("Wait 1 minute before requesting a new code.",429);
   const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
   const codeHash=await hash(email+":"+code+":"+env.SESSION_SECRET);
   await env.DB.prepare("DELETE FROM owner_setup_otps").run();
   await env.DB.prepare("INSERT INTO owner_setup_otps(email,code_hash,expires_at,attempts,created_at) VALUES(?,?,?,0,?)").bind(email,codeHash,now+600,now).run();
-   try{await sendVerificationEmail(env,{to:email,code,type:"owner-verification",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM owner_setup_otps").run();console.error("Owner OTP email failed",String(e?.message||e));return fail("Verification email পাঠানো যায়নি। Email service configuration পরীক্ষা করুন।",502)}
-  return json({ok:true,message:"ইমেইলে verification code পাঠানো হয়েছে।"});
+   try{await sendVerificationEmail(env,{to:email,code,type:"owner-verification",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM owner_setup_otps").run();console.error("Owner OTP email failed",String(e?.message||e));return fail("Could not send the verification email. Check the email service configuration.",502)}
+  return json({ok:true,message:"A verification code has been sent by email."});
  }
  if(p[0]==="auth"&&p[1]==="setup"&&m==="POST"){
   if(await adminsExist(env.DB))return fail("Initial setup is already complete.",409);
   if(!env.SESSION_SECRET)return fail("Cloudflare SESSION_SECRET is not configured.",503);
   const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),otp=String(d?.code||"").trim();
-  if(!emailOK(email)||email!==String(env.OWNER_EMAIL||"").toLowerCase()||!passwordOK(d?.password)||!textOK(d?.username,30)||!/^[a-zA-Z0-9_]{3,30}$/.test(d.username)||!/^\d{6}$/.test(otp))return fail("সঠিক Owner email, ৬ সংখ্যার কোড, username এবং অন্তত ৮ অক্ষরের password দিন।");
+  if(!emailOK(email)||email!==String(env.OWNER_EMAIL||"").toLowerCase()||!passwordOK(d?.password)||!textOK(d?.username,30)||!/^[a-zA-Z0-9_]{3,30}$/.test(d.username)||!/^\d{6}$/.test(otp))return fail("Enter the correct Owner email, 6-digit code, username and a password of at least 8 characters.");
   const now=Math.floor(Date.now()/1000),record=await env.DB.prepare("SELECT * FROM owner_setup_otps WHERE email=?").bind(email).first();
-  if(!record||Number(record.expires_at)<now||Number(record.attempts)>=5)return fail("কোডের মেয়াদ শেষ বা চেষ্টা সীমা অতিক্রম হয়েছে। নতুন কোড নিন।",403);
+  if(!record||Number(record.expires_at)<now||Number(record.attempts)>=5)return fail("The code has expired or the attempt limit was exceeded. Request a new code.",403);
   const expected=await hash(email+":"+otp+":"+env.SESSION_SECRET);
-  if(expected!==record.code_hash){await env.DB.prepare("UPDATE owner_setup_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Verification code সঠিক নয়।",403)}
+  if(expected!==record.code_hash){await env.DB.prepare("UPDATE owner_setup_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Verification code is incorrect.",403)}
   const id=crypto.randomUUID();
   try {
    await env.DB.batch([
@@ -235,15 +235,15 @@ async function handle(req,env){
   const d=await readBody(req),identifier=String(d?.identifier??d?.email??"").trim();
   const isEmail=identifier.includes("@")&&!identifier.startsWith("@");
   const username=identifier.replace(/^@/,"");
-  if(typeof d?.password!=="string"||(isEmail?!emailOK(identifier):!/^[a-zA-Z0-9_]{3,30}$/.test(username)))return fail("Email/Username এবং password প্রয়োজন।");
+  if(typeof d?.password!=="string"||(isEmail?!emailOK(identifier):!/^[a-zA-Z0-9_]{3,30}$/.test(username)))return fail("Email/Username and password are required.");
   const now=Math.floor(Date.now()/1000);
   const user=isEmail
    ?await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE email=? COLLATE NOCASE").bind(identifier.toLowerCase()).first()
    :await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
-  if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("তথ্য সঠিক নয়।",401);}
-  if(user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("তথ্য সঠিক নয়।",401);
+  if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("Incorrect credentials.",401);}
+  if(user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("Incorrect credentials.",401);
   const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
-  if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"এই অ্যাকাউন্ট স্থায়ীভাবে নিষিদ্ধ করা হয়েছে।":("এই অ্যাকাউন্ট সাময়িকভাবে স্থগিত। পুনরায় চেষ্টা করুন: "+until),403)}
+  if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"This account has been permanently banned.":("This account is temporarily suspended. Try again: "+until),403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();
   const token=await newSession(user.id,env);return json({ok:true},200,{"set-cookie":cookie(token)});
  }
@@ -322,7 +322,7 @@ async function handle(req,env){
  if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+rows.map(()=>"?").join(",")+") ORDER BY video_id,sort_order").bind(...rows.map(x=>x.id)).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
  if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
  if(p[0]==="settings"&&m==="GET")return json(await settings(env));
- if(p[0]==="poster-search"&&m==="GET"){const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("শুধু Admin ও Owner পোস্টার খুঁজতে পারবেন।",403);const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("সিনেমার নাম লিখুন।",400);
+ if(p[0]==="poster-search"&&m==="GET"){const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Only Admins and the Owner can search for posters.",403);const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("Enter a movie name.",400);
   const fetchSug=async query=>{try{const r=await fetch("https://v3.sg.media-imdb.com/suggestion/"+encodeURIComponent(query[0].toLowerCase())+"/"+encodeURIComponent(query.toLowerCase())+".json",{headers:{"user-agent":"Mozilla/5.0"}});if(!r.ok)return[];const d=await r.json();return Array.isArray(d?.d)?d.d:[]}catch{return[]}};
   let items=await fetchSug(q);
   const titlesOf=list=>list.filter(x=>typeof x?.id==="string"&&x.id.startsWith("tt"));
@@ -397,9 +397,9 @@ async function handle(req,env){
  // also INSERT OR IGNOREs its category into categories, so videos can be
  // assigned to it in Upload Studio right away.
  if(p[0]==="tabs"&&m==="GET"){const user=await getSession(req,env);const isOwner=Boolean(user&&user.role==="owner");const r=await env.DB.prepare(isOwner?"SELECT id,label,kind,target,icon,sort_order,visible FROM tabs ORDER BY sort_order ASC, id ASC":"SELECT id,label,kind,target,icon,sort_order,visible FROM tabs WHERE visible=1 ORDER BY sort_order ASC, id ASC").all();return json((r.results||[]).map(tabRow))}
- if(p[0]==="tabs"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner ট্যাব তৈরি করতে পারবেন।",403);const d=await readBody(req),v=tabOK(d);if(!v)return fail("ট্যাবের নাম (সর্বোচ্চ ৫০ অক্ষর) এবং সঠিক টার্গেট প্রয়োজন।",400);const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);const order=v.sort_order!==null?v.sort_order:Number((await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM tabs").first()).n)+1;await env.DB.prepare("INSERT INTO tabs(id,label,kind,target,icon,sort_order,visible,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,v.label,v.kind,v.target,v.icon,order,v.visible,now,now).run();if(v.kind==="filter"){await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(crypto.randomUUID(),v.target,user.id,Date.now()).run();}return json({ok:true,id},201)}
- if(p[0]==="tabs"&&p.length===2&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner ট্যাব এডিট করতে পারবেন।",403);const d=await readBody(req),v=tabOK(d);if(!v)return fail("ট্যাবের নাম (সর্বোচ্চ ৫০ অক্ষর) এবং সঠিক টার্গেট প্রয়োজন।",400);const sets=["label=?","kind=?","target=?","icon=?","visible=?"],vals=[v.label,v.kind,v.target,v.icon,v.visible];if(v.sort_order!==null){sets.push("sort_order=?");vals.push(v.sort_order);}sets.push("updated_at=?");vals.push(Math.floor(Date.now()/1000));const r=await env.DB.prepare("UPDATE tabs SET "+sets.join(",")+" WHERE id=?").bind(...vals,p[1]).run();if(!r.meta.changes)return fail("ট্যাব পাওয়া যায়নি।",404);if(v.kind==="filter"){await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(crypto.randomUUID(),v.target,user.id,Date.now()).run();}return json({ok:true})}
- if(p[0]==="tabs"&&p.length===2&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner ট্যাব ডিলিট করতে পারবেন।",403);const r=await env.DB.prepare("DELETE FROM tabs WHERE id=?").bind(p[1]).run();return r.meta.changes?json({ok:true}):fail("ট্যাব পাওয়া যায়নি।",404)}
+ if(p[0]==="tabs"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("Only the Owner can create tabs.",403);const d=await readBody(req),v=tabOK(d);if(!v)return fail("A tab name (max 50 characters) and a valid target are required.",400);const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000);const order=v.sort_order!==null?v.sort_order:Number((await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM tabs").first()).n)+1;await env.DB.prepare("INSERT INTO tabs(id,label,kind,target,icon,sort_order,visible,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,v.label,v.kind,v.target,v.icon,order,v.visible,now,now).run();if(v.kind==="filter"){await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(crypto.randomUUID(),v.target,user.id,Date.now()).run();}return json({ok:true,id},201)}
+ if(p[0]==="tabs"&&p.length===2&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("Only the Owner can edit tabs.",403);const d=await readBody(req),v=tabOK(d);if(!v)return fail("A tab name (max 50 characters) and a valid target are required.",400);const sets=["label=?","kind=?","target=?","icon=?","visible=?"],vals=[v.label,v.kind,v.target,v.icon,v.visible];if(v.sort_order!==null){sets.push("sort_order=?");vals.push(v.sort_order);}sets.push("updated_at=?");vals.push(Math.floor(Date.now()/1000));const r=await env.DB.prepare("UPDATE tabs SET "+sets.join(",")+" WHERE id=?").bind(...vals,p[1]).run();if(!r.meta.changes)return fail("Tab not found.",404);if(v.kind==="filter"){await env.DB.prepare("INSERT OR IGNORE INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(crypto.randomUUID(),v.target,user.id,Date.now()).run();}return json({ok:true})}
+ if(p[0]==="tabs"&&p.length===2&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("Only the Owner can delete tabs.",403);const r=await env.DB.prepare("DELETE FROM tabs WHERE id=?").bind(p[1]).run();return r.meta.changes?json({ok:true}):fail("Tab not found.",404)}
  // Mini audio player (2026-12-04): playlist tracks + remembered play/pause.
  // Owner star ranking (2026-12-04): audio_tracks.rank (NULL = unranked, 1/2/3 =
  // top 3). GET returns play order (rank 1, 2, 3 first, then unranked by
@@ -417,29 +417,29 @@ async function handle(req,env){
  }
  if(p[0]==="audio-tracks"&&p.length===2&&p[1]==="rank"&&m==="POST"){
   const user=await getSession(req,env);
-  if(!user||user.role!=="owner")return fail("শুধু Owner গানের র‍্যাঙ্ক বদলাতে পারবেন।",403);
+  if(!user||user.role!=="owner")return fail("Only the Owner can change track ranks.",403);
   const d=await readBody(req);
-  if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);
+  if(typeof d?.id!=="string"||!d.id)return fail("Track ID is required.",400);
   const rank=d.rank===null?null:(d.rank===1||d.rank===2||d.rank===3?d.rank:null);
-  if(d.rank!==null&&rank===null)return fail("rank 1, 2, 3 অথবা null দিন।",400);
+  if(d.rank!==null&&rank===null)return fail("Provide rank 1, 2, 3 or null.",400);
   let targetId=d.id;
   let row=await env.DB.prepare("SELECT id FROM audio_tracks WHERE id=?").bind(d.id).first();
   if(!row){
    const catalog=await githubAudioCatalog(u.origin);
    const file=catalog.find(track=>track.id===d.id);
-   if(!file)return fail("ট্র্যাক পাওয়া যায়নি।",404);
+   if(!file)return fail("Track not found.",404);
    const existingRows=await env.DB.prepare("SELECT id,url,active FROM audio_tracks").all();
    const path=canonicalAudioPath(file.url,u.origin);
    const matching=(existingRows.results||[]).find(track=>canonicalAudioPath(track.url,u.origin)===path);
    if(matching){
-    if(Number(matching.active)!==1)return fail("ট্র্যাক পাওয়া যায়নি।",404);
+    if(Number(matching.active)!==1)return fail("Track not found.",404);
     targetId=matching.id;
    }else{
     const max=await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM audio_tracks").first();
     const sortOrder=Math.floor(Number(max?.n)||0)+1;
     await env.DB.prepare("INSERT OR IGNORE INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)").bind(file.id,file.title,file.artist,file.url,sortOrder).run();
     row=await env.DB.prepare("SELECT id FROM audio_tracks WHERE id=?").bind(file.id).first();
-    if(!row)return fail("ট্র্যাকটি সংরক্ষণ করা যায়নি।",500);
+    if(!row)return fail("The track could not be saved.",500);
     targetId=file.id;
    }
   }
@@ -447,9 +447,9 @@ async function handle(req,env){
   await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank,targetId).run();
   return json({ok:true});
  }
- if(p[0]==="audio-tracks"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক যোগ করতে পারবেন।",403);const d=await readBody(req);if(!textOK(d?.title,120)||typeof d?.url!=="string"||!d.url.trim()||d.url.length>2000)return fail("ট্র্যাকের টাইটেল এবং URL প্রয়োজন।",400);try{const u2=new URL(d.url.trim());if(!["http:","https:"].includes(u2.protocol))return fail("ট্র্যাক URL সঠিক নয়।",400)}catch{return fail("ট্র্যাক URL সঠিক নয়।",400)}const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)").bind(id,d.title.trim(),String(d.artist||"").trim().slice(0,120),d.url.trim(),Number.isInteger(d.sort_order)?d.sort_order:Math.floor(Date.now()/1000)).run();return json({ok:true,id},201)}
- if(p[0]==="audio-tracks"&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক এডিট করতে পারবেন।",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);const sets=[],vals=[];if(d.title!==undefined){if(!textOK(d.title,120))return fail("টাইটেল ১–১২০ অক্ষরের মধ্যে দিন।",400);sets.push("title=?");vals.push(d.title.trim());}if(d.artist!==undefined){if(typeof d.artist!=="string")return fail("Artist সঠিক নয়।",400);sets.push("artist=?");vals.push(d.artist.slice(0,120));}if(d.url!==undefined){if(typeof d.url!=="string"||!d.url.trim()||d.url.length>2000)return fail("ট্র্যাক URL সঠিক নয়।",400);try{const u2=new URL(d.url.trim());if(!["http:","https:"].includes(u2.protocol))return fail("ট্র্যাক URL সঠিক নয়।",400)}catch{return fail("ট্র্যাক URL সঠিক নয়।",400)}sets.push("url=?");vals.push(d.url.trim());}if(d.sort_order!==undefined){if(!Number.isInteger(d.sort_order))return fail("sort_order সঠিক নয়।",400);sets.push("sort_order=?");vals.push(d.sort_order);}if(d.active!==undefined){sets.push("active=?");vals.push(d.active?1:0);}if(!sets.length)return fail("পরিবর্তনের কিছু নেই।",400);const r=await env.DB.prepare("UPDATE audio_tracks SET "+sets.join(",")+" WHERE id=?").bind(...vals,d.id).run();return r.meta.changes?json({ok:true}):fail("ট্র্যাক পাওয়া যায়নি।",404)}
- if(p[0]==="audio-tracks"&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("শুধু Owner অডিও ট্র্যাক ডিলিট করতে পারবেন।",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("ট্র্যাক ID প্রয়োজন।",400);const r=await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(d.id).run();return r.meta.changes?json({ok:true}):fail("ট্র্যাক পাওয়া যায়নি।",404)}
+ if(p[0]==="audio-tracks"&&m==="POST"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("Only the Owner can add audio tracks.",403);const d=await readBody(req);if(!textOK(d?.title,120)||typeof d?.url!=="string"||!d.url.trim()||d.url.length>2000)return fail("Track title and URL are required.",400);try{const u2=new URL(d.url.trim());if(!["http:","https:"].includes(u2.protocol))return fail("Track URL is invalid.",400)}catch{return fail("Track URL is invalid.",400)}const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)").bind(id,d.title.trim(),String(d.artist||"").trim().slice(0,120),d.url.trim(),Number.isInteger(d.sort_order)?d.sort_order:Math.floor(Date.now()/1000)).run();return json({ok:true,id},201)}
+ if(p[0]==="audio-tracks"&&m==="PUT"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("Only the Owner can edit audio tracks.",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("Track ID is required.",400);const sets=[],vals=[];if(d.title!==undefined){if(!textOK(d.title,120))return fail("Title must be 1–120 characters.",400);sets.push("title=?");vals.push(d.title.trim());}if(d.artist!==undefined){if(typeof d.artist!=="string")return fail("Artist is invalid.",400);sets.push("artist=?");vals.push(d.artist.slice(0,120));}if(d.url!==undefined){if(typeof d.url!=="string"||!d.url.trim()||d.url.length>2000)return fail("Track URL is invalid.",400);try{const u2=new URL(d.url.trim());if(!["http:","https:"].includes(u2.protocol))return fail("Track URL is invalid.",400)}catch{return fail("Track URL is invalid.",400)}sets.push("url=?");vals.push(d.url.trim());}if(d.sort_order!==undefined){if(!Number.isInteger(d.sort_order))return fail("sort_order is invalid.",400);sets.push("sort_order=?");vals.push(d.sort_order);}if(d.active!==undefined){sets.push("active=?");vals.push(d.active?1:0);}if(!sets.length)return fail("Nothing to change.",400);const r=await env.DB.prepare("UPDATE audio_tracks SET "+sets.join(",")+" WHERE id=?").bind(...vals,d.id).run();return r.meta.changes?json({ok:true}):fail("Track not found.",404)}
+ if(p[0]==="audio-tracks"&&m==="DELETE"){const user=await getSession(req,env);if(!user||user.role!=="owner")return fail("Only the Owner can delete audio tracks.",403);const d=await readBody(req);if(typeof d?.id!=="string"||!d.id)return fail("Track ID is required.",400);const r=await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(d.id).run();return r.meta.changes?json({ok:true}):fail("Track not found.",404)}
  // User settings (2026-12-14): logged-in only. Guests keep settings on
  // their own device (localStorage) — no guest server storage/load.
  if(p[0]==="user-settings"&&p.length===1){
@@ -488,20 +488,20 @@ async function handle(req,env){
    const length=Number(req.headers.get("content-length")||0);if(length>2900000)return fail("Profile payload is too large.",413);
    let d;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>2900000)return fail("Profile payload is too large.",413);d=JSON.parse(raw)}catch{return fail("Invalid profile data.",400)}
    const fullName=String(d?.full_name||"").trim(),bio=String(d?.bio||"").trim(),dob=String(d?.date_of_birth||""),gender=String(d?.gender||""),location=String(d?.location||"").trim();
-   if(!fullName||fullName.length>100)return fail("Full name ১–১০০ অক্ষরের মধ্যে দিন।",400);
-   if(bio.length>500||location.length>120)return fail("Bio অথবা Location নির্ধারিত সীমা অতিক্রম করেছে।",400);
-   if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob))return fail("Date of birth সঠিক নয়।",400);
-   if(gender&&!["female","male","non_binary","prefer_not_to_say"].includes(gender))return fail("Gender option সঠিক নয়।",400);
+   if(!fullName||fullName.length>100)return fail("Full name must be 1–100 characters.",400);
+   if(bio.length>500||location.length>120)return fail("Bio or location exceeds the allowed limit.",400);
+   if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob))return fail("Date of birth is invalid.",400);
+   if(gender&&!["female","male","non_binary","prefer_not_to_say"].includes(gender))return fail("Gender option is invalid.",400);
    const now=Math.floor(Date.now()/1000),existing=await env.DB.prepare("SELECT avatar_key,created_at FROM user_profiles WHERE user_id=?").bind(session.id).first();
    let avatarKey=existing?.avatar_key||null;
    if((d?.remove_avatar===true||d?.avatar_data_url)&&!env.PROFILE_ASSETS)return fail("Profile image storage is not configured. Configure the PROFILE_ASSETS R2 binding.",503);
    if(d?.remove_avatar===true)avatarKey=null;
    if(d?.avatar_data_url){
     const match=String(d.avatar_data_url).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
-    if(!match)return fail("Profile picture হিসেবে JPEG, PNG অথবা WebP ফাইল দিন।",400);
+    if(!match)return fail("Provide a JPEG, PNG or WebP file as the profile picture.",400);
     let binary;try{binary=atob(match[2])}catch{return fail("Profile picture data invalid.",400)}
-    if(binary.length>2*1024*1024)return fail("Profile picture সর্বোচ্চ 2 MB হতে পারবে।",413);
-    if(binary.length===0)return fail("Profile picture খালি।",400);
+    if(binary.length>2*1024*1024)return fail("Profile picture must be at most 2 MB.",413);
+    if(binary.length===0)return fail("Profile picture is empty.",400);
     const key="profiles/"+session.id+"/avatar";
     await env.PROFILE_ASSETS.put(key,match[2],{metadata:{contentType:match[1]}});
     avatarKey=key;
@@ -670,14 +670,14 @@ async function handle(req,env){
 
  if(p[0]==="admin"&&p[1]==="dumc"){
   if(p.length===3&&p[2]==="folder-name-overrides"&&m==="PUT"){
-   if(user.role!=="owner")return fail("শুধু Owner Folder-এর নাম পরিবর্তন করতে পারবেন।",403);
+   if(user.role!=="owner")return fail("Only the Owner can rename folders.",403);
    const d=await readBody(req),folderId=String(d?.folder_id||"").trim(),name=displayDumcFolderName(String(d?.name||"").normalize("NFC"));
-   if(!/^[A-Za-z0-9_-]{1,120}$/.test(folderId))return fail("Folder ID সঠিক নয়।",400);
-   if(!textOK(name,100)||Array.from(name).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127))return fail("Folder name ১–১০০ অক্ষরের মধ্যে দিন।",400);
+   if(!/^[A-Za-z0-9_-]{1,120}$/.test(folderId))return fail("Folder ID is invalid.",400);
+   if(!textOK(name,100)||Array.from(name).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127))return fail("Folder name must be 1–100 characters.",400);
    const folder=await env.DB.prepare("SELECT id,parent_id,is_archived FROM dumc_folders WHERE id=?").bind(folderId).first();
    const missingYearParent=folderId==="YEAR_1956"||folderId==="YEAR_1957"||folderId==="YEAR_1958"||folderId==="YEAR_1959"?"YEAR_BEFORE_1960":null;
-   if(!folder&&!missingYearParent)return fail("Folder পাওয়া যায়নি। পৃষ্ঠাটি Refresh করে আবার চেষ্টা করুন।",404);
-   if(folder&&Number(folder.is_archived))return fail("Archived Folder-এর নাম পরিবর্তন করা যাবে না।",404);
+   if(!folder&&!missingYearParent)return fail("Folder not found. Refresh the page and try again.",404);
+   if(folder&&Number(folder.is_archived))return fail("Archived folders cannot be renamed.",404);
    const parentId=folder?.parent_id||missingYearParent;
    if(parentId){
     const siblings=await env.DB.prepare("SELECT f.id,f.name,s.value AS override_name FROM dumc_folders f LEFT JOIN settings s ON s.key=?||f.id WHERE f.parent_id=? AND f.is_archived=0 AND f.id<>?").bind("dumc_folder_name_override:",parentId,folderId).all();
@@ -691,14 +691,14 @@ async function handle(req,env){
     }
     const target=name.toLocaleLowerCase();
     const duplicate=(siblings.results||[]).some(row=>displayName(row.override_name||row.name).toLocaleLowerCase()===target);
-    if(duplicate)return fail("এই Folder-এর মধ্যে একই নামে আরেকটি Folder রয়েছে।",409);
+    if(duplicate)return fail("Another folder with the same name exists in this folder.",409);
    }
    const key="dumc_folder_name_override:"+folderId;
    try{
     await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key,name).run();
     const saved=await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(key).first();
-    if(saved?.value!==name)return fail("Folder name সংরক্ষণ যাচাই করা যায়নি।",500);
-   }catch(e){console.error("DUMC folder rename failed",String(e?.message||e));return fail("Folder name সংরক্ষণ করা যায়নি।",409)}
+    if(saved?.value!==name)return fail("Folder name save could not be verified.",500);
+   }catch(e){console.error("DUMC folder rename failed",String(e?.message||e));return fail("Folder name could not be saved.",409)}
    return json({ok:true,folder_id:folderId,name});
   }
   const canAccessVideo=async(videoId)=>!!(await env.DB.prepare("SELECT id FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(videoId,user.role,user.id).first());
@@ -829,19 +829,19 @@ async function handle(req,env){
 
  // Owner-only website builder APIs.
  if(p[0]==="builder"){
-  if(!user||user.role!=="owner")return fail("শুধু Owner Website Builder ব্যবহার করতে পারবেন।",403);
+  if(!user||user.role!=="owner")return fail("Only the Owner can use the Website Builder.",403);
   if(p.length===2&&p[1]==="style"&&m==="PUT"){
    const d=await readBody(req),cfg=d?.config;
-   if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Style configuration অবৈধ অথবা ১০০টি element সীমা অতিক্রম করেছে।",400);
+   if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Style configuration is invalid or exceeds the 100-element limit.",400);
    for(const item of Object.values(cfg)){
     const s=item?.style,sh=s?.shadow;
-    if(typeof item?.selector!=="string"||!item.selector.length||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||typeof item.replaceText!=="boolean"||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("এক বা একাধিক style value সঠিক নয়।",400);
+    if(typeof item?.selector!=="string"||!item.selector.length||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||typeof item.replaceText!=="boolean"||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("One or more style values are invalid.",400);
    }
    const encoded=JSON.stringify(cfg);
-   if(new TextEncoder().encode(encoded).length>25000)return fail("Style configuration 25 KB সীমা অতিক্রম করেছে।",413);
+   if(new TextEncoder().encode(encoded).length>25000)return fail("Style configuration exceeds the 25 KB limit.",413);
    await env.DB.prepare("INSERT INTO settings(key,value) VALUES('visual_editor_config',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(encoded).run();
    const row=await env.DB.prepare("SELECT value FROM settings WHERE key='visual_editor_config'").first();
-   if(row?.value!==encoded)return fail("D1 read-back verification ব্যর্থ হয়েছে।",500);
+   if(row?.value!==encoded)return fail("D1 read-back verification failed.",500);
    return json({ok:true,saved:true,bytes:new TextEncoder().encode(encoded).length,config:JSON.parse(row.value)});
   }
 
@@ -850,25 +850,25 @@ async function handle(req,env){
    return json({document:row?JSON.parse(row.draft_json):BUILDER_DEFAULT,revision:Number(row?.revision||0),updatedAt:row?.updated_at||null,publishedAt:row?.published_at||null,publishEnabled:false});
   }
   if(p.length===2&&p[1]==="draft"&&m==="PUT"){
-   const d=await readBuilderBody(req);if(!d||!Number.isInteger(d.baseRevision)||d.baseRevision<0||!validateBuilderDocument(d.document))return fail("Draft document বা revision সঠিক নয়।",400);
+   const d=await readBuilderBody(req);if(!d||!Number.isInteger(d.baseRevision)||d.baseRevision<0||!validateBuilderDocument(d.document))return fail("Draft document or revision is invalid.",400);
    const encoded=JSON.stringify(d.document),now=Math.floor(Date.now()/1000);
-   if(new TextEncoder().encode(encoded).length>200000)return fail("Draft 200 KB সীমা অতিক্রম করেছে।",413);
+   if(new TextEncoder().encode(encoded).length>200000)return fail("Draft exceeds the 200 KB limit.",413);
    const current=await env.DB.prepare("SELECT revision FROM site_builder_documents WHERE id='primary'").first();
    if(!current){
-    if(d.baseRevision!==0)return fail("Draft অন্য জায়গায় পরিবর্তিত হয়েছে। Reload করে আবার চেষ্টা করুন।",409);
+    if(d.baseRevision!==0)return fail("The draft was changed elsewhere. Reload and try again.",409);
     try{await env.DB.batch([
      env.DB.prepare("INSERT INTO site_builder_documents(id,draft_json,published_json,revision,updated_at,published_at) VALUES('primary',?,NULL,1,?,NULL)").bind(encoded,now),
      env.DB.prepare("INSERT INTO site_builder_revisions(document_id,revision,snapshot_json,created_at,actor_id,summary) VALUES('primary',1,?,?,?,'Initial draft save')").bind(encoded,now,user.id)
-    ])}catch{return fail("Draft তৈরি করা যায়নি; আবার Load করে চেষ্টা করুন।",409)}
+    ])}catch{return fail("Draft could not be created; load again and retry.",409)}
     return json({ok:true,revision:1,updatedAt:now});
    }
-   if(Number(current.revision)!==d.baseRevision)return fail("Draft অন্য জায়গায় পরিবর্তিত হয়েছে। Reload করে আবার চেষ্টা করুন।",409);
+   if(Number(current.revision)!==d.baseRevision)return fail("The draft was changed elsewhere. Reload and try again.",409);
    const result=await env.DB.batch([
     env.DB.prepare("UPDATE site_builder_documents SET draft_json=?,revision=revision+1,updated_at=? WHERE id='primary' AND revision=?").bind(encoded,now,d.baseRevision),
     env.DB.prepare("INSERT INTO site_builder_revisions(document_id,revision,snapshot_json,created_at,actor_id,summary) SELECT 'primary',revision,draft_json,?,?, 'Draft auto-save' FROM site_builder_documents WHERE id='primary' AND revision=? AND changes()=1").bind(now,user.id,d.baseRevision+1),
     env.DB.prepare("DELETE FROM site_builder_revisions WHERE document_id='primary' AND created_at<?").bind(now-2592000)
    ]);
-   if(!result?.[0]?.meta?.changes)return fail("Draft conflict হয়েছে। সর্বশেষ সংস্করণ Reload করুন।",409);
+   if(!result?.[0]?.meta?.changes)return fail("Draft conflict. Reload the latest version.",409);
    return json({ok:true,revision:d.baseRevision+1,updatedAt:now});
   }
   if(p.length===2&&p[1]==="history"&&m==="GET"){
@@ -887,7 +887,7 @@ async function handle(req,env){
   return new Response(bytes,{headers:{"content-type":object.metadata?.contentType||"image/webp","cache-control":"private, max-age=300","x-content-type-options":"nosniff"}});
  }
  if(p[0]==="admin"&&p[1]==="active-users"&&m==="GET"){
-  if(!["owner","admin","moderator"].includes(user.role))return fail("শুধু Owner ও Admin সক্রিয় ব্যবহারকারীদের তালিকা দেখতে পারবেন।",403);
+  if(!["owner","admin","moderator"].includes(user.role))return fail("Only the Owner and Admins can view the active users list.",403);
   const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM visitor_presence WHERE last_seen<?").bind(now-120).run();
   const rows=await env.DB.prepare("SELECT u.id,u.username,u.email,u.role,up.full_name,up.avatar_key,up.updated_at AS profile_updated_at,p.guest_label,p.last_seen FROM visitor_presence p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN user_profiles up ON up.user_id=u.id WHERE p.last_seen>=? ORDER BY CASE WHEN u.role IN ('owner','admin') THEN 0 WHEN u.id IS NOT NULL THEN 1 ELSE 2 END,p.last_seen DESC").bind(now-90).all();
   const result={admins:[],members:[],guests:[]};for(const row of rows.results||[]){const displayName=String(row.full_name||"").trim()||row.username||row.email,avatar_url=row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.profile_updated_at||0):null;if(row.role==="owner"||row.role==="admin"||row.role==="moderator")result.admins.push({id:row.id,name:displayName,email:row.email,role:row.role,avatar_url,last_seen:Number(row.last_seen)});else if(row.id)result.members.push({id:row.id,name:displayName,email:row.email,role:"user",avatar_url,last_seen:Number(row.last_seen)});else result.guests.push({name:row.guest_label||"Guest",role:"guest",last_seen:Number(row.last_seen)});}
@@ -895,7 +895,7 @@ async function handle(req,env){
   return json({updated_at:now,active_window_seconds:90,total:result.admins.length+result.members.length+result.guests.length,...result});
  }
  if(p[0]==="admin"&&p[1]==="presence"&&m==="POST"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO admin_presence(user_id,last_seen) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_seen=excluded.last_seen").bind(user.id,now).run();await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-120).run();return json({ok:true})}
- if(p[0]==="admin"&&p[1]==="analytics"&&m==="GET"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-120).run();const [online,admins,posts,tabs]=await Promise.all([env.DB.prepare("SELECT COUNT(*) AS n FROM admin_presence p JOIN users u ON u.id=p.user_id WHERE u.role IN ('owner','admin') AND p.last_seen>=?").bind(now-90).first(),env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first(),env.DB.prepare("SELECT u.id,u.email,u.role,u.created_at,COUNT(v.id) AS post_count FROM users u LEFT JOIN videos v ON v.owner_id=u.id WHERE u.role IN ('owner','admin') GROUP BY u.id ORDER BY post_count DESC,u.created_at ASC").all(),env.DB.prepare("SELECT tab,COUNT(*) AS view_count FROM analytics_events GROUP BY tab ORDER BY view_count DESC").all()]);const labels={home:"মূল পৃষ্ঠা",browse:"ভিডিও",references:"রেফারেন্স",articles:"আর্টিকেল",books:"বইপত্র",admin:"এডমিন",overview:"Overview",videos:"Admin Videos",categories:"Categories",site:"Website Settings",admins:"Users & Admins"};const tabRows=(tabs.results||[]).map(x=>({label:labels[x.tab]||x.tab,view_count:Number(x.view_count)}));return json({online_count:Number(online.n),admin_count:Number(admins.n),total_posts:(posts.results||[]).reduce((n,x)=>n+Number(x.post_count),0),total_tab_views:tabRows.reduce((n,x)=>n+x.view_count,0),admins:(posts.results||[]).map(x=>({email:x.email,role:x.role,created_at:x.created_at,post_count:Number(x.post_count)})),tabs:tabRows})}
+ if(p[0]==="admin"&&p[1]==="analytics"&&m==="GET"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-120).run();const [online,admins,posts,tabs]=await Promise.all([env.DB.prepare("SELECT COUNT(*) AS n FROM admin_presence p JOIN users u ON u.id=p.user_id WHERE u.role IN ('owner','admin') AND p.last_seen>=?").bind(now-90).first(),env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first(),env.DB.prepare("SELECT u.id,u.email,u.role,u.created_at,COUNT(v.id) AS post_count FROM users u LEFT JOIN videos v ON v.owner_id=u.id WHERE u.role IN ('owner','admin') GROUP BY u.id ORDER BY post_count DESC,u.created_at ASC").all(),env.DB.prepare("SELECT tab,COUNT(*) AS view_count FROM analytics_events GROUP BY tab ORDER BY view_count DESC").all()]);const labels={home:"Home page",browse:"Videos",references:"References",articles:"Articles",books:"Books",admin:"Admin",overview:"Overview",videos:"Admin Videos",categories:"Categories",site:"Website Settings",admins:"Users & Admins"};const tabRows=(tabs.results||[]).map(x=>({label:labels[x.tab]||x.tab,view_count:Number(x.view_count)}));return json({online_count:Number(online.n),admin_count:Number(admins.n),total_posts:(posts.results||[]).reduce((n,x)=>n+Number(x.post_count),0),total_tab_views:tabRows.reduce((n,x)=>n+x.view_count,0),admins:(posts.results||[]).map(x=>({email:x.email,role:x.role,created_at:x.created_at,post_count:Number(x.post_count)})),tabs:tabRows})}
 
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT * FROM videos WHERE (?='owner' OR ?='moderator' OR owner_id=? OR COALESCE(approval_status,'approved')='pending') ORDER BY created_at DESC").bind(user.role,user.role,user.id).all();const rows=r.results||[];if(rows.length){const ids=rows.map(x=>x.id);try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+ids.map(()=>" ? ").join(",").replace(/ /g,"")+ ") ORDER BY video_id,sort_order").bind(...ids).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url,sort_order:l.sort_order});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="POST"){
@@ -904,7 +904,7 @@ async function handle(req,env){
   const links=[];const rawLinks=(d?.video_links&&typeof d.video_links==="object")?d.video_links:{};
   for(const q of QUALITY_ORDER){const u=typeof rawLinks[q]==="string"?rawLinks[q].trim():"";if(!u)continue;if(!/^https?:\/\//i.test(u)||u.length>1000)return fail("Video link for "+q+" must be a valid http(s) URL.",400);links.push({quality:q,url:u});}
   if(!textOK(d?.title,120)||!textOK(d?.category,50)||(!id&&!links.length))return fail("Title, category and at least one video link (or a YouTube ID) are required.",400);
-  const rd=releaseDateValue(d?.release_date);if(d?.release_date!=null&&d?.release_date!==""&&rd===null)return fail("সঠিক Release Date দিন (YYYY-MM-DD)।");
+  const rd=releaseDateValue(d?.release_date);if(d?.release_date!=null&&d?.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");
   const actorName=textOK(d?.actor_name,100)?String(d.actor_name).trim():"";
   const actorPhoto=(typeof d?.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"";
   const storyline=typeof d?.storyline==="string"?d.storyline.trim().slice(0,2000):"";
@@ -928,17 +928,17 @@ async function handle(req,env){
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO dumc_movies(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("DUMC migration is not applied; movie metadata row will be created on first DUMC edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
   return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
- if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category ও সঠিক YouTube ID প্রয়োজন।");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("সঠিক Release Date দিন (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("এই ক্যাটাগরি আপনার নিয়ন্ত্রণে নেই।",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}if(d&&Object.prototype.hasOwnProperty.call(d,"storyline")){sets.push("storyline=?");vals.push(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"runtime")){sets.push("runtime=?");vals.push(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"cast")){const cl=(Array.isArray(d.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));sets.push("cast_json=?");vals.push(cl.length?JSON.stringify(cl):"");}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("ভিডিও পাওয়া যায়নি।",404)}
+ if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category and a valid YouTube ID are required.");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("This category is not under your control.",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}if(d&&Object.prototype.hasOwnProperty.call(d,"storyline")){sets.push("storyline=?");vals.push(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"runtime")){sets.push("runtime=?");vals.push(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"cast")){const cl=(Array.isArray(d.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));sets.push("cast_json=?");vals.push(cl.length?JSON.stringify(cl):"");}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("Video not found.",404)}
  // Backfill (2026-12-14): owner-only. Fills storyline/runtime/cast_json
  // (and actor_name/actor_photo) from TMDB for an existing video, only where
  // empty. Optional JSON body: {force:true} overwrites, {title,year} override
  // the search when the stored final title is ambiguous.
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===4&&p[3]==="backfill"&&m==="POST"){
-  if(user.role!=="owner")return fail("শুধু Owner backfill চালাতে পারবেন।",403);
+  if(user.role!=="owner")return fail("Only the Owner can run backfill.",403);
   const d=await readBody(req).catch(()=>({}));
   let v;try{v=await env.DB.prepare("SELECT id,title,release_date,actor_name,actor_photo,storyline,runtime,cast_json FROM videos WHERE id=?").bind(p[2]).first();}
   catch(e){if(/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))return fail("Migration 0024 (storyline/runtime/cast) has not been applied yet.",409);throw e;}
-  if(!v)return fail("ভিডিও পাওয়া যায়নি।",404);
+  if(!v)return fail("Video not found.",404);
   const force=d?.force===true;
   const hasCast=(()=>{try{const c=JSON.parse(v.cast_json||"[]");return Array.isArray(c)&&c.length>0;}catch{return false;}})();
   const missing={storyline:!String(v.storyline||"").trim(),runtime:!String(v.runtime||"").trim(),cast:!hasCast,actor_name:!String(v.actor_name||"").trim(),actor_photo:!String(v.actor_photo||"").trim()};
@@ -974,17 +974,17 @@ async function handle(req,env){
   if(sets.length){sets.push("updated_at=?");vals.push(Date.now());await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=?").bind(...vals,v.id).run();}
   return json({ok:true,id:v.id,filled,found:true,matched:{title:det.title||det.name||searchTitle,year:yearOfX(pick),media_type:mediaType}});
  }
- if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){const r=await env.DB.prepare("DELETE FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("ভিডিও পাওয়া যায়নি অথবা এটি আপনার নয়।",404)}
+ if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){const r=await env.DB.prepare("DELETE FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("Video not found or it is not yours.",404)}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories WHERE (?='owner' OR owner_id=?) ORDER BY sort_order,name").bind(user.role,user.id).all();return json(r.results||[])}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="POST"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("ক্যাটাগরির নাম প্রয়োজন।");const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(id,d.name.trim(),user.id,Date.now()).run()}catch{return fail("এই ক্যাটাগরি আগে থেকেই আছে।",409)}return json({ok:true,id},201)}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("ক্যাটাগরির নাম প্রয়োজন।");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("ক্যাটাগরি পাওয়া যায়নি অথবা এটি আপনার নয়।",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=? AND (?='owner' OR owner_id=?)").bind(d.name.trim(),old.name,user.role,user.id)]);}catch{return fail("এই নামে অন্য ক্যাটাগরি আছে।",409)}return json({ok:true})}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="DELETE"){const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE category=(SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)) AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id,user.role,user.id).first();if(Number(n.n)>0)return fail("এই ক্যাটাগরিতে ভিডিও আছে। আগে ভিডিওগুলো অন্য ক্যাটাগরিতে সরান।",409);const r=await env.DB.prepare("DELETE FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("ক্যাটাগরি পাওয়া যায়নি অথবা এটি আপনার নয়।",404)}
- if(p[0]==="admin"&&p[1]==="settings"&&m==="PUT"){if(user.role!=="owner")return fail("শুধু Owner ওয়েবসাইটের সেটিংস পরিবর্তন করতে পারবেন।",403);const d=await readBody(req),keys=["site_name","hero_eyebrow","hero_title","hero_description","library_eyebrow","library_title","footer_text","hero_image","accent_color","show_hero","show_library","visual_editor_config"],stmts=[];for(const k of keys){const maxLength=k==="visual_editor_config"?25000:1000;if(typeof d?.[k]!=="string"||d[k].length>maxLength)continue;if(k==="hero_image"&&d[k]&&!/^https:\/\//i.test(d[k]))return fail("Hero image অবশ্যই HTTPS URL হতে হবে।");if(k==="accent_color"&&!/^#[0-9a-f]{6}$/i.test(d[k]))return fail("Accent color সঠিক নয়।");if(k==="visual_editor_config"){if(d[k].length>25000)return fail("Visual editor configuration is too large.");let cfg;try{cfg=JSON.parse(d[k]);}catch{return fail("Visual editor data is invalid.");}if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Visual editor data is invalid.");for(const item of Object.values(cfg)){const s=item?.style,sh=s?.shadow;if(typeof item?.selector!=="string"||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("Visual editor style values are invalid.");}}stmts.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,d[k]))}if(stmts.length)await env.DB.batch(stmts);return json({ok:true})}
- if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="GET"){if(user.role!=="owner")return fail("শুধু Owner account management করতে পারবেন।",403);const r=await env.DB.prepare("SELECT u.id,u.email,u.username,u.role,u.email_verified,u.created_at,up.full_name AS name,up.avatar_key,up.updated_at AS profile_updated_at,r.restriction_type,r.expires_at AS restriction_expires_at,r.reason AS restriction_reason FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN user_restrictions r ON r.user_id=u.id ORDER BY u.created_at").all();return json((r.results||[]).map(row=>{const {avatar_key,profile_updated_at,...safe}=row;return {...safe,avatar_url:avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(profile_updated_at||0):null}}))}
- if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="activity"&&m==="GET"){if(user.role!=="owner")return fail("শুধু Owner activity history দেখতে পারবেন।",403);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target)return fail("ব্যবহারকারী পাওয়া যায়নি।",404);const rows=await env.DB.prepare("SELECT hour_start,last_seen FROM user_activity_hours WHERE user_id=? AND hour_start>=? ORDER BY hour_start DESC LIMIT 2160").bind(p[2],Math.floor(Date.now()/1000)-7776000).all();return json({hours:rows.results||[],window_days:90})}
- if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="POST"){return fail("প্রথমে ব্যবহারকারীকে ওয়েবসাইটে নিবন্ধন ও ইমেইল যাচাই করতে হবে; তারপর Owner তাকে Admin করতে পারবেন।",405)}
- if(p[0]==="admin"&&p[1]==="users"&&p.length===3&&m==="PATCH"){if(user.role!=="owner")return fail("শুধু Owner account management করতে পারবেন।",403);const d=await readBody(req);if(["suspend_24h","ban_permanent","restore_access"].includes(d?.action)){if(p[2]===user.id)return fail("নিজের Owner account সীমাবদ্ধ করা যাবে না।",400);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target||target.role==="owner")return fail("এই account সুরক্ষিত; পরিবর্তন করা যাবে না।",403);if(d.action==="restore_access"){await env.DB.prepare("DELETE FROM user_restrictions WHERE user_id=?").bind(p[2]).run();return json({ok:true,restored:true})}const now=Math.floor(Date.now()/1000),type=d.action==="ban_permanent"?"ban":"suspend",expires=type==="suspend"?now+86400:null,reason=String(d.reason||"").trim().slice(0,500);await env.DB.prepare("INSERT INTO user_restrictions(user_id,restriction_type,expires_at,reason,created_at,created_by) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET restriction_type=excluded.restriction_type,expires_at=excluded.expires_at,reason=excluded.reason,created_at=excluded.created_at,created_by=excluded.created_by").bind(p[2],type,expires,reason,now,user.id).run();if(type==="suspend"){const recipient=await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(p[2]).first();try{await sendVerificationEmail(env,{to:recipient.email,type:"account-suspended",expiresAt:expires,reason})}catch(e){console.error("Suspension notice email failed",String(e?.message||e));return json({ok:true,restriction:type,expiresAt:expires,emailNotification:"failed"})}}return json({ok:true,restriction:type,expiresAt:expires,emailNotification:type==="suspend"?"sent":"not_applicable"})}if(d?.action==="revoke_sessions"){if(p[2]===user.id)return fail("নিজের Owner session এখান থেকে বাতিল করা যাবে না।",400);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target||target.role==="owner")return fail("এই account-এর session পরিবর্তন করা যাবে না।",403);const result=await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(p[2]).run();return json({ok:true,revokedSessions:Number(result.meta.changes||0)})}if(!["user","admin","moderator"].includes(d?.role))return fail("অনুমোদিত role দিন।");if(p[2]===user.id)return fail("Owner নিজের role পরিবর্তন করতে পারবেন না।",400);const target=await env.DB.prepare("SELECT id,role,email_verified FROM users WHERE id=?").bind(p[2]).first();if(!target)return fail("ব্যবহারকারী পাওয়া যায়নি।",404);if(target.role==="owner")return fail("Owner role পরিবর্তন করা যাবে না।",403);if(target.email_verified!==1)return fail("ইমেইল যাচাই না হওয়া পর্যন্ত role পরিবর্তন করা যাবে না।",403);if(d.role==="user"){await env.DB.batch([env.DB.prepare("UPDATE users SET role='user' WHERE id=?").bind(p[2]),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(p[2])]);}else{await env.DB.prepare("UPDATE users SET role=? WHERE id=?").bind(d.role,p[2]).run()}return json({ok:true})}
- if(p[0]==="admin"&&p[1]==="users"&&p.length===3&&m==="DELETE"){if(user.role!=="owner")return fail("শুধু Owner Admin সরাতে পারবেন।",403);if(p[2]===user.id)return fail("নিজের Owner account নিজে মুছতে পারবেন না।",400);const target=await env.DB.prepare("SELECT role FROM users WHERE id=?").bind(p[2]).first();if(!target||target.role==="owner")return fail("Owner account সরানো যাবে না।",403);await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(p[2]).run();const r=await env.DB.prepare("UPDATE users SET role='user' WHERE id=?").bind(p[2]).run();return r.meta.changes?json({ok:true}):fail("Admin পাওয়া যায়নি。",404)}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="POST"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(id,d.name.trim(),user.id,Date.now()).run()}catch{return fail("This category already exists.",409)}return json({ok:true,id},201)}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("Category not found or it is not yours.",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=? AND (?='owner' OR owner_id=?)").bind(d.name.trim(),old.name,user.role,user.id)]);}catch{return fail("Another category has this name.",409)}return json({ok:true})}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="DELETE"){const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE category=(SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)) AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id,user.role,user.id).first();if(Number(n.n)>0)return fail("This category has videos. Move the videos to another category first.",409);const r=await env.DB.prepare("DELETE FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("Category not found or it is not yours.",404)}
+ if(p[0]==="admin"&&p[1]==="settings"&&m==="PUT"){if(user.role!=="owner")return fail("Only the Owner can change website settings.",403);const d=await readBody(req),keys=["site_name","hero_eyebrow","hero_title","hero_description","library_eyebrow","library_title","footer_text","hero_image","accent_color","show_hero","show_library","visual_editor_config"],stmts=[];for(const k of keys){const maxLength=k==="visual_editor_config"?25000:1000;if(typeof d?.[k]!=="string"||d[k].length>maxLength)continue;if(k==="hero_image"&&d[k]&&!/^https:\/\//i.test(d[k]))return fail("Hero image must be an HTTPS URL.");if(k==="accent_color"&&!/^#[0-9a-f]{6}$/i.test(d[k]))return fail("Accent color is invalid.");if(k==="visual_editor_config"){if(d[k].length>25000)return fail("Visual editor configuration is too large.");let cfg;try{cfg=JSON.parse(d[k]);}catch{return fail("Visual editor data is invalid.");}if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Visual editor data is invalid.");for(const item of Object.values(cfg)){const s=item?.style,sh=s?.shadow;if(typeof item?.selector!=="string"||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("Visual editor style values are invalid.");}}stmts.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,d[k]))}if(stmts.length)await env.DB.batch(stmts);return json({ok:true})}
+ if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can manage accounts.",403);const r=await env.DB.prepare("SELECT u.id,u.email,u.username,u.role,u.email_verified,u.created_at,up.full_name AS name,up.avatar_key,up.updated_at AS profile_updated_at,r.restriction_type,r.expires_at AS restriction_expires_at,r.reason AS restriction_reason FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN user_restrictions r ON r.user_id=u.id ORDER BY u.created_at").all();return json((r.results||[]).map(row=>{const {avatar_key,profile_updated_at,...safe}=row;return {...safe,avatar_url:avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(profile_updated_at||0):null}}))}
+ if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="activity"&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can view activity history.",403);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target)return fail("User not found.",404);const rows=await env.DB.prepare("SELECT hour_start,last_seen FROM user_activity_hours WHERE user_id=? AND hour_start>=? ORDER BY hour_start DESC LIMIT 2160").bind(p[2],Math.floor(Date.now()/1000)-7776000).all();return json({hours:rows.results||[],window_days:90})}
+ if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="POST"){return fail("The user must first register on the website and verify their email; then the Owner can make them an Admin.",405)}
+ if(p[0]==="admin"&&p[1]==="users"&&p.length===3&&m==="PATCH"){if(user.role!=="owner")return fail("Only the Owner can manage accounts.",403);const d=await readBody(req);if(["suspend_24h","ban_permanent","restore_access"].includes(d?.action)){if(p[2]===user.id)return fail("You cannot restrict your own Owner account.",400);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target||target.role==="owner")return fail("This account is protected; it cannot be changed.",403);if(d.action==="restore_access"){await env.DB.prepare("DELETE FROM user_restrictions WHERE user_id=?").bind(p[2]).run();return json({ok:true,restored:true})}const now=Math.floor(Date.now()/1000),type=d.action==="ban_permanent"?"ban":"suspend",expires=type==="suspend"?now+86400:null,reason=String(d.reason||"").trim().slice(0,500);await env.DB.prepare("INSERT INTO user_restrictions(user_id,restriction_type,expires_at,reason,created_at,created_by) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET restriction_type=excluded.restriction_type,expires_at=excluded.expires_at,reason=excluded.reason,created_at=excluded.created_at,created_by=excluded.created_by").bind(p[2],type,expires,reason,now,user.id).run();if(type==="suspend"){const recipient=await env.DB.prepare("SELECT email FROM users WHERE id=?").bind(p[2]).first();try{await sendVerificationEmail(env,{to:recipient.email,type:"account-suspended",expiresAt:expires,reason})}catch(e){console.error("Suspension notice email failed",String(e?.message||e));return json({ok:true,restriction:type,expiresAt:expires,emailNotification:"failed"})}}return json({ok:true,restriction:type,expiresAt:expires,emailNotification:type==="suspend"?"sent":"not_applicable"})}if(d?.action==="revoke_sessions"){if(p[2]===user.id)return fail("You cannot revoke your own Owner session from here.",400);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target||target.role==="owner")return fail("Sessions for this account cannot be changed.",403);const result=await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(p[2]).run();return json({ok:true,revokedSessions:Number(result.meta.changes||0)})}if(!["user","admin","moderator"].includes(d?.role))return fail("Provide an allowed role.");if(p[2]===user.id)return fail("The Owner cannot change their own role.",400);const target=await env.DB.prepare("SELECT id,role,email_verified FROM users WHERE id=?").bind(p[2]).first();if(!target)return fail("User not found.",404);if(target.role==="owner")return fail("The Owner role cannot be changed.",403);if(target.email_verified!==1)return fail("The role cannot be changed until the email is verified.",403);if(d.role==="user"){await env.DB.batch([env.DB.prepare("UPDATE users SET role='user' WHERE id=?").bind(p[2]),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(p[2])]);}else{await env.DB.prepare("UPDATE users SET role=? WHERE id=?").bind(d.role,p[2]).run()}return json({ok:true})}
+ if(p[0]==="admin"&&p[1]==="users"&&p.length===3&&m==="DELETE"){if(user.role!=="owner")return fail("Only the Owner can remove an Admin.",403);if(p[2]===user.id)return fail("You cannot delete your own Owner account.",400);const target=await env.DB.prepare("SELECT role FROM users WHERE id=?").bind(p[2]).first();if(!target||target.role==="owner")return fail("The Owner account cannot be removed.",403);await env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(p[2]).run();const r=await env.DB.prepare("UPDATE users SET role='user' WHERE id=?").bind(p[2]).run();return r.meta.changes?json({ok:true}):fail("Admin not found.",404)}
  return fail("API route not found.",404)
 }
 export async function onRequest({request,env}){try{return await handle(request,env)}catch(e){console.error("FRAME API error",e);return fail("Server error. Check D1 migration and bindings.",500)}}
