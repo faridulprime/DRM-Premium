@@ -839,12 +839,16 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
    duplicates deleted. Desktop untouched. */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{
-  grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;
+  grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;
   width:100%!important;margin:8px 0 0!important;padding:8px 10px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton){
   position:relative!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
   border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;box-shadow:none!important;cursor:pointer!important;text-decoration:none!important}
+ /* Menu pinned far left (20px from screen edge: header padding 10 + row
+    padding 10); auto margin pushes the rest right as a 12px-gap group,
+    notification staying 20px from the right edge. */
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#menuToggle#menuToggle{margin-right:auto!important}
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton):hover{background:#4f5051!important}
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#menuToggle#menuToggle svg{
   display:block!important;width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
