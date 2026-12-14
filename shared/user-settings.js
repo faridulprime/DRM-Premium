@@ -129,9 +129,11 @@ function askMerge(accountSettings){
   +".drm-settings-sheet-backdrop .drm-settings-title.drm-settings-title{margin:0!important;font-size:20px!important;line-height:1.25!important;font-weight:700!important;color:#e4e6eb!important}"
   +".drm-settings-sheet-backdrop .drm-settings-sub.drm-settings-sub{margin:8px 0 16px!important;font-size:14.5px!important;line-height:1.5!important;color:#b0b3b8!important}"
   +".drm-settings-sheet-backdrop .drm-settings-options.drm-settings-options{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:68px!important;padding:14px 15px!important;border:1.5px solid #3e4042!important;border-radius:14px!important;background:#2a2b2c!important;color:#e4e6eb!important;text-align:left!important;cursor:pointer!important;font:inherit!important;box-shadow:none!important;transition:background .18s,border-color .18s!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:hover{background:#303132!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option.is-selected{border-color:#2d88ff!important;background:rgba(45,136,255,.09)!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:68px!important;padding:14px 15px!important;border:1.5px solid #3e4042!important;border-radius:14px!important;background-color:#2a2b2c!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;overflow:hidden!important;transform:none!important;will-change:auto!important;-webkit-tap-highlight-color:transparent!important;color:#e4e6eb!important;text-align:left!important;cursor:pointer!important;font:inherit!important;box-shadow:none!important;transition:background-color .18s,border-color .18s!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:hover{background-color:#303132!important;border-radius:14px!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:active{border-radius:14px!important;transform:none!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:focus:not(:focus-visible){outline:none!important;border-radius:14px!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option.is-selected{border-color:#2d88ff!important;background-color:rgba(45,136,255,.09)!important;background-clip:padding-box!important;-webkit-background-clip:padding-box!important;border-radius:14px!important;overflow:hidden!important}"
   +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}"
   +".drm-settings-sheet-backdrop .drm-settings-icon.drm-settings-icon{flex:0 0 44px!important;width:44px!important;height:44px!important;border-radius:50%!important;display:grid!important;place-items:center!important}"
   +".drm-settings-sheet-backdrop .drm-settings-icon svg{width:22px!important;height:22px!important;display:block!important}"
@@ -141,13 +143,15 @@ function askMerge(accountSettings){
   +".drm-settings-sheet-backdrop .drm-settings-copy strong{display:block!important;font-size:15.5px!important;line-height:1.3!important;font-weight:650!important;color:#e4e6eb!important}"
   +".drm-settings-sheet-backdrop .drm-settings-copy span{display:block!important;margin-top:2px!important;font-size:13px!important;line-height:1.35!important;color:#b0b3b8!important}"
   +".drm-settings-sheet-backdrop .drm-settings-radio.drm-settings-radio{flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:50%!important;border:2px solid #4e4f50!important;display:grid!important;place-items:center!important;background:transparent!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-radio::after{content:''!important;width:12px!important;height:12px!important;border-radius:50%!important;background:transparent!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-radio::after{content:''!important;width:12px!important;height:12px!important;border-radius:50%!important;background-color:transparent!important;transition:none!important}"
   +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio{border-color:#2d88ff!important}"
-  +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio::after{background:#2d88ff!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio::after{background-color:#2d88ff!important}"
   +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue{display:block!important;width:100%!important;height:48px!important;margin-top:18px!important;border:0!important;border-radius:12px!important;background:#0866ff!important;color:#fff!important;font:inherit!important;font-size:15.5px!important;font-weight:600!important;cursor:pointer!important;box-shadow:none!important;transition:background .18s,transform .12s!important}"
   +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:hover{background:#075ce0!important}"
   +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:active{transform:scale(.98)!important}"
-  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}";
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue.is-saved{background:#1f9d55!important;color:#fff!important;cursor:default!important;transform:none!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue.is-saved:hover{background:#1f9d55!important}";
   var wrap=document.createElement("div");
   wrap.className="drm-settings-sheet-backdrop";
   wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
@@ -180,6 +184,13 @@ function askMerge(accountSettings){
   var closing=false;
   function finish(){
    if(closing)return;closing=true;
+   /* Design 07 example: Continue turns green "✓ Saved" first, holds
+      ~900ms, only then the close animation runs. */
+   var contBtn=wrap.querySelector(".drm-settings-continue");
+   if(contBtn){contBtn.classList.add("is-saved");contBtn.textContent="\u2713 Saved";contBtn.setAttribute("aria-live","polite");}
+   setTimeout(closeSheet,900);
+  }
+  function closeSheet(){
    var done=function(){wrap.remove();style.remove();resolve(selected);};
    /* Playlist Patel close animation: 350ms cubic-bezier(.4,0,1,1). */
    if(sheet.animate){
@@ -192,7 +203,7 @@ function askMerge(accountSettings){
   }
   wrap.addEventListener("click",function(e){
    var card=e.target.closest("[data-choice]");
-   if(card){ /* Tap selects only; Continue confirms. */
+   if(card&&!closing){ /* Tap selects only; Continue confirms. */
     selected=card.dataset.choice;
     wrap.querySelectorAll("[data-choice]").forEach(function(b){
      var on=b===card;
