@@ -49,7 +49,9 @@
  html body.home-page #signupDialog .su-container button.su-primary:active{transform:scale(.98)}
  html body.home-page #signupDialog .su-switch{display:block!important;order:11;margin-top:auto!important;padding-top:13px!important;text-align:center!important;color:rgba(255,255,255,.68)!important;font-size:13px!important;font-weight:400!important;line-height:1.4!important;text-transform:none!important;letter-spacing:0!important;background:none!important;border:0!important;cursor:pointer}
  html body.home-page #signupDialog .su-switch-accent{color:#38e1ff;font-weight:800}
- html body.home-page #signupDialog .su-close{top:10px!important;right:10px!important;width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;opacity:1;font-size:19px!important;z-index:4}
+ /* z-index must stay above the active form (.su-sign-up z-index:5) or the
+    form covers the button and swallows its taps (2026-12-15 bug). */
+ html body.home-page #signupDialog .su-close{top:10px!important;right:10px!important;width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;opacity:1;font-size:19px!important;z-index:2001;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  html body.home-page #signupDialog .su-close:hover,html body.home-page #signupDialog .su-close:focus-visible{background:rgba(255,255,255,.08)!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;opacity:1}
  /* OTP inside the orbit card */
  html body.home-page #signupDialog .su-otp-group{order:8}

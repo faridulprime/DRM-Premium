@@ -43,13 +43,18 @@ function openSignupWithHandoff(handoff){
 function closeSignup(){
  if(!dialog?.open||dialogClosing)return;
  dialogClosing=true;
- const finish=()=>{if(dialog.open)dialog.close();dialogClosing=false;};
+ let finished=false;
+ const finish=()=>{if(finished)return;finished=true;if(dialog.open)dialog.close();dialogClosing=false;};
  if(!dialog.animate){finish();return;}
  const animation=dialog.animate(
   [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
   {duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}
  );
  animation.onfinish=finish;
+ animation.oncancel=finish;
+ /* Safety net: if the animation never reports finish/cancel (throttled or
+    interrupted on mobile), still close instead of sticking dialogClosing. */
+ setTimeout(finish,500);
 }
 /* Popup scroll rule (same as the movie dialogs): wheel inside scrolls only the popup;
    wheel over the backdrop scrolls the page behind. */
