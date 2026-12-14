@@ -24,3 +24,4 @@
 .drm-toast.out{transition:.35s ease!important;opacity:0!important;transform:translateY(-110%)!important}
 @keyframes drm-toast-drop{from{transform:translateY(-110%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.drm-toast,.drm-toast .drm-toast-check{animation-duration:.01s!important}}
+@media(max-width:760px){.drm-toast{justify-content:flex-start!important;padding:12px 14px!important;gap:10px!important}.drm-toast .drm-toast-body{flex:1 1 auto!important;min-width:0!important}.drm-toast .drm-toast-icon{width:30px!important;height:30px!important}.drm-toast .drm-toast-sub{overflow-wrap:anywhere!important}}
