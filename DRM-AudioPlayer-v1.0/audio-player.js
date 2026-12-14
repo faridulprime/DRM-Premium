@@ -6,7 +6,7 @@
    Mini audio player (2026-12-04): playlist from GET /api/audio-tracks; starts
    paused on every page load and plays only after an explicit player action.
    Position + volume + current track remembered (logged-in: account via
-   /api/audio-pref; guest: localStorage primary + server IP fallback); saved
+   /api/audio-pref; guest: localStorage only, no server); saved
    position is restored while paused, and saved playing state is never resumed.
    Repeat-one loops the current song, repeat-all cycles the playlist, and off
    stops after the current song; one tab plays at a time via BroadcastChannel.
@@ -108,13 +108,14 @@ function readLocalPref(){
  }catch(e){return null;}
 }
 function prefState(){
- return {playing:!audio.paused,position:Number.isFinite(audio.currentTime)?audio.currentTime:0,volume:audio.volume,track_id:currentTrackId()};
+ return {playing:!audio.paused,position:Number.isFinite(audio.currentTime)?audio.currentTime:0,volume:audio.volume,track_id:currentTrackId(),repeat:repeatMode};
 }
 function saveLocal(){
  try{localStorage.setItem(LS_KEY,JSON.stringify(prefState()));}catch(e){}
  lastLocalSave=Date.now();
 }
 function saveServerNow(){
+ try{if(!localStorage.getItem("drm-header-state"))return;}catch(e){return;} /* guest: device only */
  var body=prefState();
  fetch("/api/audio-pref",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).catch(function(){});
  lastServerSave=Date.now();
@@ -128,6 +129,7 @@ function savePref(kind){
 }
 function saveBeforeUnload(){
  saveLocal();
+ try{if(!localStorage.getItem("drm-header-state"))return;}catch(e){return;}
  try{
   fetch("/api/audio-pref",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(prefState())}).catch(function(){});
  }catch(e){}
@@ -358,7 +360,7 @@ function refreshTracksAfterRank(){
 
 playBtn.addEventListener("click",function(){togglePlay();});
 if(repeatBtn){
- repeatBtn.addEventListener("click",function(){setRepeatMode(repeatMode==="off"?"one":repeatMode==="one"?"all":"off",true);});
+ repeatBtn.addEventListener("click",function(){setRepeatMode(repeatMode==="off"?"one":repeatMode==="one"?"all":"off",true);savePref("state");});
  repeatBtn.addEventListener("animationend",function(ev){if(ev.animationName==="dapRepeatRotate")repeatBtn.classList.remove("is-rotating");});
 }
 if(prevBtn)prevBtn.addEventListener("click",function(){previousTrack(!audio.paused);});
@@ -657,15 +659,11 @@ function loadPref(){
      .then(function(r){return r.ok?r.json():null;})
      .catch(function(){return null;});
    }
-   var local=readLocalPref();
-   if(local)return local;
-   // Guest with no local preference: fall back to the server IP record.
-   return fetch("/api/audio-pref",{credentials:"same-origin"})
-    .then(function(r){return r.ok?r.json():null;})
-    .catch(function(){return null;});
+   /* Guest: device only (owner spec) — no server/IP record. */
+   return readLocalPref();
   })
   .then(function(p){
-   var out={playing:DEFAULT_PREF.playing,position:DEFAULT_PREF.position,volume:DEFAULT_PREF.volume,track_id:DEFAULT_PREF.track_id};
+   var out={playing:DEFAULT_PREF.playing,position:DEFAULT_PREF.position,volume:DEFAULT_PREF.volume,track_id:DEFAULT_PREF.track_id,repeat:"all"};
    if(p&&typeof p==="object"){
     if(p.playing===true||p.playing===false)out.playing=p.playing;
     else if(p.playing===1)out.playing=true;
@@ -673,6 +671,7 @@ function loadPref(){
     if(Number.isFinite(Number(p.position))&&Number(p.position)>=0)out.position=Number(p.position);
     out.volume=clampVolume(p.volume);
     if(typeof p.track_id==="string"&&p.track_id)out.track_id=p.track_id;
+    if(p.repeat==="one"||p.repeat==="all"||p.repeat==="off")out.repeat=p.repeat;
    }
    return out;
   });
@@ -687,7 +686,7 @@ fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
   if(!tracks.length){player.classList.add("is-unavailable");return;}
   tracks.forEach(function(t){if(durations[t.id])return;var probe=new Audio();probe.preload="metadata";probe.src=t.url;probe.addEventListener("loadedmetadata",function(){if(Number.isFinite(probe.duration)&&probe.duration>0){durations[t.id]=probe.duration;updateRowDuration(t.id);}},{once:true});});
   return loadPref().then(function(p){
-   pref=p;
+   pref=p;if(p.repeat)setRepeatMode(p.repeat,false);
    // Saved playback state is never permission to start audio on a fresh page.
    shouldPlay=false;
    restorePosition=pref.position;

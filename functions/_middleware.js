@@ -5,7 +5,8 @@
 const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-27">';
 const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-171-13">';
 const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-7"></script>';
-const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-15" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-01" defer></script>';
+const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-16" defer></script>';
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
@@ -25,7 +26,14 @@ export async function onRequest(context) {
   } else {
     response = await context.next();
   }
-  if (new URL(context.request.url).pathname.startsWith("/ui-customization")) return response;
+  if (new URL(context.request.url).pathname.startsWith("/ui-customization")) {
+    const ct = response.headers.get("content-type") || "";
+    if (!ct.includes("text/html")) return response;
+    let h = await response.text();
+    if (!h.includes("/shared/user-settings.js")) h = h.replace("</body>", SETTINGS_SCRIPT + "</body>");
+    const hd = new Headers(response.headers); hd.delete("content-length"); hd.delete("content-encoding");
+    return new Response(h, { status: response.status, statusText: response.statusText, headers: hd });
+  }
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("text/html")) return response;
 
@@ -47,7 +55,7 @@ export async function onRequest(context) {
     if (castHtml) html = html.replace("<!--DRM-CAST-->", () => castHtml);
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-27");
-  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-15");
+  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-16");
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-7");
   html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-171-13");
 
@@ -69,6 +77,9 @@ export async function onRequest(context) {
   }
   if (!html.includes("/shared/site-shell.js")) {
     html = html.replace("</body>", SHELL_SCRIPT + "</body>");
+  }
+  if (!html.includes("/shared/user-settings.js")) {
+    html = html.replace("</body>", SETTINGS_SCRIPT + "</body>");
   }
 
   const headers = new Headers(response.headers);

@@ -19,3 +19,5 @@ $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const b
  }catch(err){setStatus(err.message,true)}finally{button.disabled=false;button.textContent="Save profile"}
 });
 loadProfile().catch(e=>setStatus(e.message,true));
+
+document.getElementById("resetSettings")?.addEventListener("click",()=>{if(window.DRMSettings)window.DRMSettings.reset();});

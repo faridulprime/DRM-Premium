@@ -320,7 +320,7 @@
         <div class="site-shell-profile-drawer__detail"><span class="site-shell-profile-drawer__label">LOCATION</span><span class="site-shell-profile-drawer__value" data-field="location">Not added</span></div>
         <div class="site-shell-profile-drawer__detail site-shell-profile-drawer__detail--full"><span class="site-shell-profile-drawer__label">EMAIL</span><span class="site-shell-profile-drawer__value" data-field="email">—</span></div>
       </div>
-      <div class="site-shell-profile-drawer__footer"><p role="status" aria-live="polite"></p><button type="button" class="site-shell-profile-drawer__logout"><span aria-hidden="true">↪</span> Logout</button></div>`;
+      <div class="site-shell-profile-drawer__footer"><p role="status" aria-live="polite"></p><button type="button" class="site-shell-profile-drawer__reset-settings">Reset settings</button><button type="button" class="site-shell-profile-drawer__logout"><span aria-hidden="true">↪</span> Logout</button></div>`;
     document.body.append(drawer);
 
     const open = state => {
@@ -336,6 +336,7 @@
     document.addEventListener("pointerdown", event => {
       if (drawer.classList.contains("is-open") && !drawer.contains(event.target) && !toggle.contains(event.target)) open(false);
     }, true);
+    q(".site-shell-profile-drawer__reset-settings", drawer)?.addEventListener("click", () => { if (window.DRMSettings) window.DRMSettings.reset(); });
     q(".site-shell-profile-drawer__logout", drawer).addEventListener("click", async event => {
       const button = event.currentTarget;
       const status = q(".site-shell-profile-drawer__footer p", drawer);
