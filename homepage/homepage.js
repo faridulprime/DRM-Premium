@@ -739,7 +739,7 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
  if(!Array.isArray(videos))videos=[];
  videos=videos.filter(v=>v&&v.id&&v.title);
  if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
- applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
+ applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
@@ -768,6 +768,7 @@ function sbSelectLiveElement(el){
  if(applyButton)applyButton.onclick=()=>sbApplyLiveChanges(false);
  if(saveButton)saveButton.onclick=()=>sbApplyLiveChanges(true);
 }
+function visualSelector(el){if(!el||el===document.body)return "body";if(el.id)return "#"+CSS.escape(el.id);const parts=[];let node=el;while(node&&node!==document.body&&parts.length<4){let part=node.tagName.toLowerCase();const cls=[...node.classList].filter(c=>!/^(is-|has-|open|active|visible)/.test(c)).slice(0,2);if(cls.length)part+="."+cls.map(c=>CSS.escape(c)).join(".");const parent=node.parentElement;if(parent){const sib=[...parent.children].filter(x=>x.tagName===node.tagName);if(sib.length>1)part+=":nth-of-type("+(sib.indexOf(node)+1)+")";}parts.unshift(part);node=parent;}return parts.join(" > ");}
 function rgbToHex(value){const m=String(value).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);return m?"#"+[m[1],m[2],m[3]].map(v=>Number(v).toString(16).padStart(2,"0")).join(""):"#ffffff";}
 function sbAttachLivePreview(frame){
  const wrap=frame.parentElement;
