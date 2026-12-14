@@ -42,7 +42,7 @@ html[data-ui-pref-input-height] body :is(input:not([type="checkbox"]):not([type=
 html[data-ui-pref-input-radius] body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea){border-radius:var(--drm-ui-input-radius)!important}
 html[data-ui-pref-category-gap] body :is(.category-tabs){gap:var(--drm-ui-category-gap)!important}
 html[data-ui-pref-category-pill-padding] body :is(.category-chip){padding-inline:var(--drm-ui-category-pill-padding)!important}
-html[data-ui-pref-sidebar-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-sidebar-width),88vw)!important}
+@media(min-width:761px){html[data-ui-pref-sidebar-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-sidebar-width),88vw)!important}}
 html[data-ui-pref-dialog-radius] body dialog:not(#drmUiCustomizationDialog),html[data-ui-pref-dialog-radius] body [role="dialog"]{border-radius:var(--drm-ui-dialog-radius)!important}
 html[data-ui-pref-poster-ratio] body .video-card .card-media{aspect-ratio:var(--drm-ui-poster-ratio)!important}
 html[data-ui-pref-content-padding-top] body main#home{padding-top:var(--drm-ui-content-padding-top)!important}
