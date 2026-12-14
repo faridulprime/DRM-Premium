@@ -114,22 +114,92 @@ window.fetch=function(input,init){
 };
 function askMerge(accountSettings){
  return new Promise(function(resolve){
-   var wrap=document.createElement("div");
-   wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
-   wrap.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.55)";
-   wrap.innerHTML='<div style="background:#252728;color:#e5e8eb;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px;max-width:400px;width:calc(100vw - 40px);font:15px/1.5 Manrope,system-ui,sans-serif">'
-     +'<h2 style="margin:0 0 8px;font-size:18px">Your settings</h2>'
-     +'<p style="margin:0 0 18px;color:#aeb4ba">This device has its own settings, and your account has saved settings too. Which ones should we keep?</p>'
-     +'<div style="display:flex;gap:10px;flex-wrap:wrap">'
-     +'<button type="button" data-choice="device" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0866ff;color:#fff;font-weight:700;cursor:pointer">Use this device</button>'
-     +'<button type="button" data-choice="account" style="flex:1;padding:11px;border:0;border-radius:10px;background:#3b3d3e;color:#e5e8eb;font-weight:700;cursor:pointer">Use my account</button>'
-     +'</div></div>';
-   wrap.addEventListener("click",function(e){
-     var b=e.target.closest("[data-choice]");
-     if(!b)return;
-     wrap.remove();resolve(b.dataset.choice);
-   });
-   document.body.appendChild(wrap);
+  var selected="account"; /* default: Use my account */
+  var style=document.createElement("style");
+  style.textContent=
+   ".drm-settings-sheet-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}"
+  +".drm-settings-sheet{box-sizing:border-box;width:min(430px,100vw);max-width:430px;background:#242526;color:#e4e6eb;border-radius:22px 22px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 36px rgba(0,0,0,.55);font-family:Manrope,system-ui,-apple-system,'Segoe UI',sans-serif}"
+  +".drm-settings-sheet *{box-sizing:border-box}"
+  +".drm-settings-grab{width:44px;height:5px;border-radius:99px;background:#4e4f50;margin:0 auto 16px}"
+  +".drm-settings-title{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:700;color:#e4e6eb}"
+  +".drm-settings-sub{margin:0 0 18px;font-size:14.5px;line-height:1.45;color:#b0b3b8}"
+  +".drm-settings-options{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}"
+  +".drm-settings-option{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:14px 15px;border:1.5px solid #3e4042;border-radius:14px;background:#2a2b2c;color:#e4e6eb;text-align:left;cursor:pointer;font:inherit;transition:background .18s,border-color .18s}"
+  +".drm-settings-option:hover{background:#303132}"
+  +".drm-settings-option.is-selected{border-color:#2d88ff;background:rgba(45,136,255,.09)}"
+  +".drm-settings-option:focus-visible{outline:2px solid #2d88ff;outline-offset:2px}"
+  +".drm-settings-icon{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}"
+  +".drm-settings-icon svg{width:22px;height:22px;display:block}"
+  +".drm-settings-icon-device{background:rgba(45,136,255,.16);color:#5aa7ff}"
+  +".drm-settings-icon-account{background:rgba(245,166,35,.16);color:#f5a623}"
+  +".drm-settings-copy{flex:1;min-width:0}"
+  +".drm-settings-copy strong{display:block;font-size:15.5px;line-height:1.3;font-weight:650;color:#e4e6eb}"
+  +".drm-settings-copy span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:#b0b3b8}"
+  +".drm-settings-radio{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:2px solid #4e4f50;display:grid;place-items:center}"
+  +".drm-settings-radio::after{content:'';width:12px;height:12px;border-radius:50%;background:transparent}"
+  +".drm-settings-option.is-selected .drm-settings-radio{border-color:#2d88ff}"
+  +".drm-settings-option.is-selected .drm-settings-radio::after{background:#2d88ff}"
+  +".drm-settings-continue{width:100%;height:48px;border:0;border-radius:12px;background:#0866ff;color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:background .18s}"
+  +".drm-settings-continue:hover{background:#075ce0}"
+  +".drm-settings-continue:focus-visible{outline:2px solid #2d88ff;outline-offset:2px}"
+  +"@media (max-width:760px){.drm-settings-sheet{width:100vw;max-width:none}}";
+  var wrap=document.createElement("div");
+  wrap.className="drm-settings-sheet-backdrop";
+  wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
+  wrap.setAttribute("aria-labelledby","drmSettingsTitle");
+  var phone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+  var userIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>';
+  wrap.innerHTML='<div class="drm-settings-sheet">'
+   +'<div class="drm-settings-grab" aria-hidden="true"></div>'
+   +'<h2 class="drm-settings-title" id="drmSettingsTitle">Your settings</h2>'
+   +'<p class="drm-settings-sub">This device has its own settings, and your account has saved settings too. Which ones should we keep?</p>'
+   +'<div class="drm-settings-options" role="radiogroup" aria-label="Settings to keep">'
+   +'<button type="button" class="drm-settings-option" data-choice="device" role="radio" aria-checked="false">'
+   +'<span class="drm-settings-icon drm-settings-icon-device">'+phone+'</span>'
+   +'<span class="drm-settings-copy"><strong>Use this device</strong><span>Keep the settings saved on this device</span></span>'
+   +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
+   +'<button type="button" class="drm-settings-option is-selected" data-choice="account" role="radio" aria-checked="true">'
+   +'<span class="drm-settings-icon drm-settings-icon-account">'+userIcon+'</span>'
+   +'<span class="drm-settings-copy"><strong>Use my account</strong><span>Keep the settings saved to your account</span></span>'
+   +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
+   +'</div>'
+   +'<button type="button" class="drm-settings-continue">Continue</button>'
+   +'</div>';
+  document.head.appendChild(style);
+  document.body.appendChild(wrap);
+  var sheet=wrap.querySelector(".drm-settings-sheet");
+  /* Playlist Patel open animation: 700ms cubic-bezier(.16,1,.3,1). */
+  if(sheet.animate)sheet.animate(
+   [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
+   {duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+  var closing=false;
+  function finish(){
+   if(closing)return;closing=true;
+   var done=function(){wrap.remove();style.remove();resolve(selected);};
+   /* Playlist Patel close animation: 350ms cubic-bezier(.4,0,1,1). */
+   if(sheet.animate){
+    var a=sheet.animate(
+     [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
+     {duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+    if(a&&a.finished&&a.finished.then)a.finished.then(done,done);
+    else setTimeout(done,350);
+   }else done();
+  }
+  wrap.addEventListener("click",function(e){
+   var card=e.target.closest("[data-choice]");
+   if(card){ /* Tap selects only; Continue confirms. */
+    selected=card.dataset.choice;
+    wrap.querySelectorAll("[data-choice]").forEach(function(b){
+     var on=b===card;
+     b.classList.toggle("is-selected",on);
+     b.setAttribute("aria-checked",on?"true":"false");
+    });
+    return;
+   }
+   if(e.target.closest(".drm-settings-continue"))finish();
+  });
+  var cont=wrap.querySelector(".drm-settings-continue");
+  if(cont)cont.focus();
  });
 }
 function sameSettings(a,b){
