@@ -138,3 +138,5 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.d
 @media(prefers-reduced-motion:reduce){
  html body header.topbar>.drm-audio-player .dap-controls button,html body header.topbar>.drm-audio-player .dap-volume-pop{transition:none!important}
 }
+/* Volume active state: global active icon #5aa7ff on #243a52 (same as notification/messenger open) */
+html body header.topbar>.drm-audio-player .dap-volume-wrap.is-open .dap-mute{background:#243a52!important;color:#5aa7ff!important}
