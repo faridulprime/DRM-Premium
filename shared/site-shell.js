@@ -239,6 +239,7 @@
       <div class="sidebar-section">
         <div class="sidebar-heading">You</div>
         <a class="side-link" href="/#about"><span class="side-icon">ⓘ</span><span>About</span></a>
+        <button class="side-link drm-settings-sync-link" type="button" data-settings-sync><span class="side-icon" aria-hidden="true">⚙</span><span>Settings Sync</span></button>
       </div><div class="sidebar-section site-ui-sidebar-feature" data-ui-sidebar-feature hidden></div>`;
     document.body.append(backdrop, sidebar);
 

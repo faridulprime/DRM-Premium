@@ -23,3 +23,6 @@
  html body .yt-sidebar .drm-social-icons .drm-social-icon{width:44px;height:44px;min-width:44px;min-height:44px}
  html body .yt-sidebar .drm-backup-link{margin:2px 12px 0;min-height:44px;box-sizing:border-box}
 }
+
+/* Settings Sync menu button: reset to match .side-link anchors exactly. */
+.yt-sidebar button.side-link.drm-settings-sync-link{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}

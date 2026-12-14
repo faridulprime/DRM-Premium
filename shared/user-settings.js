@@ -112,19 +112,8 @@ window.fetch=function(input,init){
  }
  return p;
 };
-function askMerge(accountSettings){
- return new Promise(function(resolve){
-  var selected="account"; /* default: Use my account */
-  /* Owner picked two exact example designs (2026-12-14):
-     PC (>760px): #07 Bottom Sheet option cards + Continue, centered
-     small floating. Mobile (<=760px): #05 Frosted Glass, gear icon,
-     pill buttons (tap a pill = choose). CSS values verbatim from the
-     owner's zips, made cascade-proof (!important + doubled classes)
-     because site global button/text rules override plain styles. */
-  var mobile=window.matchMedia&&window.matchMedia("(max-width:760px)").matches;
-  var style=document.createElement("style");
-  style.textContent=
-   ".drm-settings-backdrop.drm-settings-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(0,0,0,.55)!important}"
+function dialogCss(){
+ return ".drm-settings-backdrop.drm-settings-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(0,0,0,.55)!important}"
   +".drm-settings-backdrop .drm-settings-dlg.drm-settings-dlg{box-sizing:border-box!important;position:relative!important;color:#e4e6eb!important;text-align:left!important;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif!important;-webkit-font-smoothing:antialiased!important}"
   +".drm-settings-backdrop .drm-settings-dlg *{box-sizing:border-box!important}"
   +".drm-settings-backdrop .drm-settings-dlg h3{margin:0!important;font-size:20px!important;font-weight:700!important;line-height:1.25!important;color:#e4e6eb!important}"
@@ -168,7 +157,22 @@ function askMerge(accountSettings){
   +".drm-settings-backdrop button.drm-settings-btn.drm-settings-grey{background-color:rgba(255,255,255,.1)!important;color:#e4e6eb!important}"
   +".drm-settings-backdrop button.drm-settings-btn.drm-settings-grey:hover{background-color:rgba(255,255,255,.17)!important}"
   +"@media (max-width:480px){.drm-settings-backdrop .drm-settings-pills.drm-settings-pills{flex-direction:column!important}}"
-  +"@media (prefers-reduced-motion:reduce){.drm-settings-backdrop *{transition:none!important}}";
+  +"@media (prefers-reduced-motion:reduce){.drm-settings-backdrop *{transition:none!important}}"
+  +".drm-settings-backdrop .drm-settings-d7 button.drm-settings-btn.drm-settings-btn.drm-settings-notnow{margin-top:11px!important;background-color:#3a3b3c!important;color:#e4e6eb!important}"
+  +".drm-settings-backdrop .drm-settings-d7 button.drm-settings-btn.drm-settings-btn.drm-settings-notnow:hover{background-color:#4e4f50!important}";
+}
+function askMerge(accountSettings){
+ return new Promise(function(resolve){
+  var selected="account"; /* default: Use my account */
+  /* Owner picked two exact example designs (2026-12-14):
+     PC (>760px): #07 Bottom Sheet option cards + Continue, centered
+     small floating. Mobile (<=760px): #05 Frosted Glass, gear icon,
+     pill buttons (tap a pill = choose). CSS values verbatim from the
+     owner's zips, made cascade-proof (!important + doubled classes)
+     because site global button/text rules override plain styles. */
+  var mobile=window.matchMedia&&window.matchMedia("(max-width:760px)").matches;
+  var style=document.createElement("style");
+  style.textContent=dialogCss();
   var wrap=document.createElement("div");
   wrap.className="drm-settings-backdrop";
   wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
@@ -246,6 +250,101 @@ function askMerge(accountSettings){
   if(focusBtn)focusBtn.focus();
  });
 }
+/* Guest "Settings Sync" dialog: same two owner designs, login invitation. */
+function askGuest(){
+ return new Promise(function(resolve){
+  var mobile=window.matchMedia&&window.matchMedia("(max-width:760px)").matches;
+  var style=document.createElement("style");
+  style.textContent=dialogCss();
+  var wrap=document.createElement("div");
+  wrap.className="drm-settings-backdrop";
+  wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
+  wrap.setAttribute("aria-labelledby","drmSettingsTitle");
+  var text="Log in to keep your settings on all your devices. Right now they are saved only on this browser.";
+  if(mobile){
+   var gear='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';
+   wrap.innerHTML='<div class="drm-settings-dlg drm-settings-d5">'
+    +'<div class="drm-settings-top"><span class="drm-settings-ic">'+gear+'</span>'
+    +'<h3 id="drmSettingsTitle">Your settings</h3></div>'
+    +'<p class="drm-settings-body-txt">'+text+'</p>'
+    +'<div class="drm-settings-pills">'
+    +'<button type="button" class="drm-settings-btn drm-settings-grey" data-close>Not now</button>'
+    +'<button type="button" class="drm-settings-btn drm-settings-primary" data-login>Log in</button>'
+    +'</div></div>';
+  }else{
+   wrap.innerHTML='<div class="drm-settings-dlg drm-settings-d7">'
+    +'<div class="drm-settings-grab" aria-hidden="true"></div>'
+    +'<h3 id="drmSettingsTitle">Your settings</h3>'
+    +'<p class="drm-settings-sub">'+text+'</p>'
+    +'<button type="button" class="drm-settings-btn drm-settings-primary" data-login>Log in</button>'
+    +'<button type="button" class="drm-settings-btn drm-settings-notnow" data-close>Not now</button>'
+    +'</div>';
+  }
+  document.head.appendChild(style);
+  document.body.appendChild(wrap);
+  var sheet=wrap.querySelector(".drm-settings-dlg");
+  if(sheet.animate)sheet.animate(
+   [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
+   {duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+  var closing=false;
+  function closeSheet(result){
+   if(closing)return;closing=true;
+   var done=function(){wrap.remove();style.remove();resolve(result);};
+   if(sheet.animate){
+    var a=sheet.animate(
+     [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
+     {duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+    if(a&&a.finished&&a.finished.then)a.finished.then(done,done);
+    else setTimeout(done,350);
+   }else done();
+  }
+  wrap.addEventListener("click",function(e){
+   if(e.target.closest("[data-login]")){location.assign("/signup");return;}
+   if(e.target.closest("[data-close]")||e.target===wrap)closeSheet("close");
+  });
+  document.addEventListener("keydown",function esc(e){
+   if(e.key==="Escape"){document.removeEventListener("keydown",esc);closeSheet("close");}
+  });
+  var loginBtn=wrap.querySelector("[data-login]");
+  if(loginBtn)loginBtn.focus();
+ });
+}
+/* "Settings Sync" menu entry: open the popup in-page, no reload. */
+async function openSettings(){
+ if(document.querySelector(".drm-settings-backdrop"))return;
+ if(!user&&lsGet("drm-header-state")){
+  try{
+   var me=await (await origFetch("/api/auth/me",{credentials:"same-origin"})).json();
+   if(me&&me.authenticated&&me.user)user=me.user;
+  }catch(e){}
+ }
+ if(!user){askGuest();return;}
+ var account=null;
+ try{
+   var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
+   if(r.ok)account=(await r.json()).settings||null;
+ }catch(e){}
+ var choice=await askMerge(account);
+ lsSet(DECIDED_PREFIX+user.id+":"+DEV,"1");
+ if(choice==="account"&&account){
+   applySnapshot(account);
+   if(!sessionStorage.getItem("drm-settings-reloaded")){
+     sessionStorage.setItem("drm-settings-reloaded","1");location.reload();
+   }
+ }else{
+   lastSent="";scheduleSave();           /* device wins -> save to account */
+ }
+}
+document.addEventListener("click",function(e){
+ if(!e.target.closest||!e.target.closest("[data-settings-sync]"))return;
+ /* Close the menu first so the popup floats over the page. */
+ document.body.classList.remove("sidebar-open","drawer-open","site-shell-menu-open");
+ var sb=document.getElementById("ytSidebar");if(sb)sb.classList.remove("mobile-open");
+ ["sidebarBackdrop"].forEach(function(id){var b=document.getElementById(id);if(b)b.hidden=true;});
+ document.querySelectorAll(".site-shell-backdrop").forEach(function(b){b.hidden=true;});
+ var t=document.getElementById("menuToggle");if(t)t.setAttribute("aria-expanded","false");
+ openSettings();
+});
 function sameSettings(a,b){
  return JSON.stringify(a&&a.keys||{})===JSON.stringify(b&&b.keys||{})
      && JSON.stringify(a&&a.extra||{})===JSON.stringify(b&&b.extra||{});
@@ -291,7 +390,8 @@ window.DRMSettings={
    if(user){try{await origFetch("/api/user-settings",{method:"DELETE",credentials:"same-origin"});}catch(e){}}
    location.reload();
  },
- user:function(){return user;}
+ user:function(){return user;},
+ open:openSettings
 };
 function boot(){watchSidebar();applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}initAccount();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);

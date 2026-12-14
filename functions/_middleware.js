@@ -2,11 +2,11 @@
  * Global DRM page shell and shared UI preference assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-27">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-28">';
 const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-171-13">';
 const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-7"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-07" defer></script>';
-const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-16" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-08" defer></script>';
+const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-17" defer></script>';
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
@@ -54,8 +54,8 @@ export async function onRequest(context) {
     if (movieDetailHtml) html = html.replace("<!--DRM-MOVIE-DETAIL-->", () => movieDetailHtml);
     if (castHtml) html = html.replace("<!--DRM-CAST-->", () => castHtml);
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-27");
-  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-16");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-28");
+  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-17");
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-7");
   html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-171-13");
 
