@@ -14,7 +14,7 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 .topbar .drm-audio-player{visibility:hidden}
 .topbar .drm-audio-player.is-ready{visibility:visible}
 .account-controls{display:flex;align-items:center;gap:20px;flex:0 0 auto;margin:0}
-@media(min-width:1101px){.topbar .account-controls{position:absolute;right:43px;top:50%;transform:translateY(-50%);z-index:2}.topbar #headerLoginForm[hidden]{display:flex!important;visibility:hidden}}
+@media(min-width:1101px){.topbar .account-controls{position:absolute;right:38px;top:50%;transform:translateY(-50%);z-index:2}.topbar #headerLoginForm[hidden]{display:flex!important;visibility:hidden}}
 .header-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.035em;white-space:nowrap}
 .role-badge--owner{color:#d7c6e5;background:rgba(85,73,94,.35);border-color:rgba(215,198,229,.5)}
 .role-badge--moderator{color:#ffd97a;background:rgba(255,176,32,.16);border-color:rgba(255,176,32,.45)}
