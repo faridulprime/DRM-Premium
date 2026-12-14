@@ -36,9 +36,9 @@ html[data-theme="dark"] body .content-detail-dialog .close:hover{background:#e50
 .cast .av-fallback{font-weight:800;font-size:16px;color:#e5e8eb}
 .cast .pn{font-size:13.5px;font-weight:750;color:#f2f3f5!important;overflow-wrap:anywhere}
 .cast .pr{font-size:11.5px;color:#a7adb5!important;font-weight:600;overflow-wrap:anywhere}
-.dl-head{display:flex;align-items:baseline;gap:10px;margin:24px 0 12px}
-.dl-head h4{font-size:16px;font-weight:850;margin:0;color:#f2f3f5!important}
-.dl-head span{color:#a7adb5!important;font-size:12.5px;font-weight:600}
+/* Download heading text removed (2026-12-15) — this empty spacer keeps
+   the exact same height/margins so nothing below it moves. */
+.dl-head{height:24px;margin:24px 0 12px}
 .dl-list{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
 html[data-theme="dark"] body .content-detail-dialog .dl{--disc:#26241c;--ring:#4d4630;--ring-on:#ffe600;--icon:#ffe98a;--icon-on:#1a1a10;--lab:#cfc48f;--lab-on:#ffe600;--fillbg:linear-gradient(145deg,#fff176,#ffd600);display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;width:auto;min-width:76px;min-height:76px;padding:4px 2px 2px!important;background:none!important;border:none!important;border-radius:14px!important;box-shadow:none!important;text-align:center!important;text-decoration:none!important;cursor:pointer!important;box-sizing:border-box}
 html[data-theme="dark"] body .content-detail-dialog .dl:hover{transform:none;filter:none}
@@ -87,15 +87,16 @@ html[data-theme="dark"] body .content-detail-dialog .detail-related-card{backgro
 .rel-sub{display:block;font-size:11.5px;color:#a8adb3!important;line-height:1.4;margin-top:2px}
 .content-detail-dialog :is(.ghost,.dl,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
 /* ===== Desktop >760px: wider landscape sheet, poster full height =====
-   The poster column is sticky at the dialog's full height instead of
-   stretching over the whole scroll height (which zoom-cropped the
-   poster). The right body scrolls with the dialog; scrollbar hidden. */
+   The poster card is one dialog-height tall (not stretched over the
+   whole scroll height, which zoom-cropped it) and is NOT sticky:
+   scrolling down carries it up with the rest of the content.
+   Scrollbar hidden, still scrollable. */
 @media(min-width:761px){
  .content-detail-dialog{--detail-h:min(680px,calc(100dvh - 36px));width:min(1180px,calc(100vw - 36px));height:var(--detail-h);max-height:var(--detail-h);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
  .content-detail-dialog::-webkit-scrollbar{display:none;width:0;height:0}
  .detail-body{min-height:calc(var(--detail-h) - 2px)}
  .sheet-grid{grid-template-columns:clamp(320px,34%,400px) minmax(0,1fr);align-items:start;min-height:calc(var(--detail-h) - 2px)}
- .sheet-poster{position:sticky;top:0;height:calc(var(--detail-h) - 2px);min-height:0;box-sizing:border-box;padding:22px 6px 22px 22px;background:radial-gradient(420px 520px at 45% 38%,rgba(255,255,255,.09),transparent 65%)}
+ .sheet-poster{position:relative;height:calc(var(--detail-h) - 2px);min-height:0;box-sizing:border-box;padding:22px 6px 22px 22px;background:radial-gradient(420px 520px at 45% 38%,rgba(255,255,255,.09),transparent 65%)}
  .poster-card{position:relative;inset:auto;height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.24);background:#2b2d2f;box-shadow:0 28px 60px rgba(0,0,0,.62),0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
  .poster-card::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 32%,transparent 52%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 -70px 90px rgba(0,0,0,.28)}
  .poster-card::after{background:linear-gradient(0deg,rgba(0,0,0,.62),transparent 42%)}

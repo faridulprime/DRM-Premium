@@ -94,13 +94,22 @@ function detailHTML(v){
   ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
   :"";
  const downloads=links.length
-  ?`<div class="dl-head"><h4>Download</h4><span>পছন্দের quality বেছে নাও</span></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — সাইট অফলাইন হলে এখানে পাবেন</a>`
+  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — সাইট অফলাইন হলে এখানে পাবেন</a>`
   :"";
  const cast=castPeople.length
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'av-fallback\\' aria-hidden=\\'true\\'>${esc((c.name||"?").slice(0,1))}</span>'"></span>`:`<span class="av"><span class="av-fallback" aria-hidden="true">${esc((c.name||"?").slice(0,1))}</span></span>`}<div><div class="pn">${esc(c.name)}</div>${c.character?`<div class="pr">${esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
   :"";
  const story=storyline?`<p class="syn">${esc(storyline)}</p>`:"";
- const related=videos.filter(x=>x.id!==v.id).sort((a,b)=>(((b.category&&b.category===v.category)||(b.genre&&genre&&b.genre===genre))-((a.category&&a.category===v.category)||(a.genre&&genre&&a.genre===genre)))).slice(0,6);
+ /* Related = Latest Released: newest release_date first (missing dates
+    last, same ordering as the homepage section), current title excluded,
+    up to 30 cards. */
+ const related=videos.filter(x=>x.id!==v.id).sort((a,b)=>{
+  const da=String(a.release_date||""),db=String(b.release_date||"");
+  if(!da&&!db)return 0;
+  if(!da)return 1;
+  if(!db)return -1;
+  return db.localeCompare(da);
+ }).slice(0,30);
  const rel=related.length
   ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(r=>`<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}" aria-label="Open ${esc(r.title)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${r.rating?`<span class="rel-rating">★ ${esc(String(r.rating))}</span>`:""}</span><span class="rel-title">${esc(r.title)}</span><span class="rel-sub">${r.release_date?esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+esc(r.category):""}</span></button>`).join("")}</div></section>`
   :"";
