@@ -89,7 +89,7 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
     can never squeeze into their row (flex-basis:0 let it). */
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field{
   flex:0 0 50%!important;flex-basis:50%!important;width:50%!important;max-width:50%!important;min-width:0!important;order:1!important;
-  min-height:42px!important;height:42px!important;padding:0 4px 0 12px!important;gap:5px!important;
+  min-height:38px!important;height:38px!important;padding:0 4px 0 12px!important;gap:5px!important;
   background:#2a2b2c!important;border-top:1px solid #363738!important;border-bottom:1px solid #363738!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35)!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field:first-of-type{
@@ -104,7 +104,7 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
  #headerLoginForm#headerLoginForm.hlogin .hlogin-eye svg{width:17px!important;height:17px!important}
  /* Small button below the fields row, right-aligned under Password:
     order 2 + fields taking 100% of row 1 forces the wrap. */
- #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{order:2!important;flex:0 0 38%!important;flex-basis:38%!important;width:38%!important;max-width:38%!important;min-height:42px!important;height:42px!important;margin:8px 0 0 auto!important;padding:0 12px!important;border-radius:999px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{order:2!important;flex:0 0 38%!important;flex-basis:38%!important;width:38%!important;max-width:38%!important;min-height:38px!important;height:38px!important;margin:8px 0 0 auto!important;padding:0 12px!important;border-radius:999px!important}
 }
 @media(prefers-reduced-motion:reduce){
  #headerLoginForm#headerLoginForm.hlogin *,#headerLoginForm#headerLoginForm.hlogin{animation:none!important;transition:none!important}
