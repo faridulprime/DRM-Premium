@@ -801,18 +801,19 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
   grid-column:2!important;grid-row:1!important;display:grid!important;place-items:center!important;
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
-  transform:translateX(-42px)!important;
+  transform:translateX(-10px)!important;
   background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle:hover,
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle[aria-expanded="true"]{background:#4f5051!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle svg{
   display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important}
  /* Profile icon: right side, only visible account control. Search
-    button + profile both translateX(-42px) (owner: margin hack did
-    not move them live); title stays put, no clipping. */
+    button + profile both translateX(-10px): original profile right
+    edge = header padding 10px, shifted 10px left = 20px from screen
+    edge, aligned with notification icon below; title stays put. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{
   grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  gap:0!important;width:auto!important;margin:0!important;position:static!important;transform:translateX(-42px)!important;overflow:visible!important}
+  gap:0!important;width:auto!important;margin:0!important;position:static!important;transform:translateX(-10px)!important;overflow:visible!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle[hidden]{display:none!important}
@@ -838,7 +839,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{
   grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
-  width:100%!important;margin:8px 0 0!important;padding:8px 2px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
+  width:100%!important;margin:8px 0 0!important;padding:8px 10px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton){
   position:relative!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
