@@ -47,6 +47,7 @@ var prevBtn=document.getElementById("dapPrev");
 var errorEl=document.getElementById("dapError");
 var volumeWrap=document.getElementById("dapVolumeWrap");
 var volumePctEl=document.getElementById("dapVolumePct");
+var mutePopBtn=document.getElementById("dapMutePop");
 var nextBtn=document.getElementById("dapNext");
 var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
@@ -66,6 +67,7 @@ function setVolumeUI(v){
  var level=pct===0?"muted":pct<=33?"low":pct<=66?"mid":"high";
  volumeEl.setAttribute("data-level",level);
  muteBtn.setAttribute("data-level",level);
+ if(mutePopBtn)mutePopBtn.setAttribute("data-level",level);
  if(pct===0)player.classList.add("is-muted");else player.classList.remove("is-muted");
 }
 function applyVolume(v){
@@ -435,9 +437,9 @@ document.addEventListener("keydown",function(ev){
    hover-then-click) keeps it open and restarts the timer instead of
    toggling it shut; only a deliberate click after it has been open
    longer than 600ms, a click anywhere outside, or Escape closes it
-   immediately. The bar itself is the slider (design 03 iOS Fat Bar):
-   drag it, scroll on it, or use arrow keys; drag to 0 mutes — there
-   is no separate mute button. */
+   immediately. Design 02 Mono White: the white track is the slider
+   (drag it, scroll on the pill, or use arrow keys); the separate
+   mute button below the track mutes / restores the previous volume. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
 var volumeFadeTimer=null,volumePopHover=false,volumeInteracting=false,volumeOpenedAt=0;
 function clearVolumeFade(){if(volumeFadeTimer){clearTimeout(volumeFadeTimer);volumeFadeTimer=null;}}
@@ -495,8 +497,8 @@ if(volumePop){
   scheduleVolumeFade();
  });
 }
-/* iOS Fat Bar: whole bar is the slider. Drag (pointer capture), wheel
-   +-4%, arrow keys +-5%. Real volume + pref save via applyVolume. */
+/* Mono White track slider: drag (pointer capture), wheel +-4% over
+   the pill, arrow keys +-5%. Real volume + pref save via applyVolume. */
 var volumeDrag=false;
 function volumeFromEvent(ev){
  var rect=volumeEl.getBoundingClientRect();
@@ -517,7 +519,7 @@ function endVolumeDrag(){
 }
 volumeEl.addEventListener("pointerup",endVolumeDrag);
 volumeEl.addEventListener("pointercancel",endVolumeDrag);
-volumeEl.addEventListener("wheel",function(ev){
+(volumePop||volumeEl).addEventListener("wheel",function(ev){
  ev.preventDefault();
  clearVolumeFade();scheduleVolumeFade();
  applyVolume(audio.volume+(ev.deltaY<0?0.04:-0.04));
@@ -530,6 +532,11 @@ volumeEl.addEventListener("keydown",function(ev){
  ev.preventDefault();
  clearVolumeFade();scheduleVolumeFade();
  applyVolume(audio.volume+step);
+});
+if(mutePopBtn)mutePopBtn.addEventListener("click",function(){
+ if(audio.volume>0){lastVolume=audio.volume;applyVolume(0);audio.muted=true;}
+ else applyVolume(lastVolume>0?lastVolume:0.8);
+ clearVolumeFade();scheduleVolumeFade();
 });
 var seekDrag=false;
 function seekFromEvent(ev){var rect=progressEl.getBoundingClientRect();if(!rect||rect.width<=0)return;seekToRatio((ev.clientX-rect.left)/rect.width);}
