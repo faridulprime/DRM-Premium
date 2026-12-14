@@ -410,51 +410,92 @@ document.addEventListener("keydown",function(ev){
  else if(rankMenuTrackId)closeRankMenu();
  else if(panelOpen)closePlaylist();
 });
-/* Volume popup state machine (dap-31, after live test: the old 600ms
-   hover-then-click window closed the popup on a normal click):
+/* Volume popup state machine (dap-32):
    - CLOSED --mouse hover icon--> HOVER-OPEN (unpinned)
    - HOVER-OPEN or CLOSED --click/tap icon--> PINNED-OPEN: stays open,
      no 4s fade, until the icon is clicked/tapped again (unpin+close),
      a click lands outside, or Escape is pressed.
    - HOVER-OPEN --mouse leaves icon AND popup--> 4s timer, then the
-     popup slowly fades (CSS .7s). The timer is paused while the mouse
-     is over the icon itself or the popup, and while dragging inside
-     the popup; leaving/ending restarts the full 4s.
+     popup closes. The timer is paused while the mouse is over the
+     icon itself or the popup, and while dragging inside the popup;
+     leaving/ending restarts the full 4s.
    - Touch has no hover: tap is the pin toggle above.
+   Open/close use the SAME Patel animation as the playlist panel
+   (direct element.animate(), bypassing DRMAnim like openPlaylist):
+   open 700ms cubic-bezier(.16,1,.3,1) from translateY(22px)
+   scale(.965), close 350ms cubic-bezier(.4,0,1,1) to
+   translateY(14px) scale(.975) — the 4s auto-close therefore ends
+   with the playlist close animation, not the old plain CSS fade
+   (CSS transitions on the popup were removed so nothing doubles).
+   Keyframes keep translateX(-50%) because the popup is centred
+   under the icon with left:50%.
    Mute lives inside the popup (dapMutePop) since the icon click
    pins/unpins the popup. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
-var volumeFadeTimer=null,volumePinned=false;
+var volumeFadeTimer=null,volumePinned=false,volumeClosing=false;
 var volumeIconHover=false,volumePopHover=false,volumeInteracting=false;
 function volumeIsOpen(){return !!(volumeWrap&&volumeWrap.classList.contains("is-open"));}
 function clearVolumeFade(){if(volumeFadeTimer){clearTimeout(volumeFadeTimer);volumeFadeTimer=null;}}
 function scheduleVolumeFade(){
  clearVolumeFade();
- if(!volumeIsOpen()||volumePinned)return; /* pinned: never auto-fades */
+ if(!volumeIsOpen()||volumeClosing||volumePinned)return; /* pinned: never auto-closes */
  if(volumeIconHover||volumePopHover||volumeInteracting)return; /* paused in use */
  volumeFadeTimer=setTimeout(function(){volumeFadeTimer=null;closeVolume();},4000);
 }
+function cancelVolumeAnimations(){
+ if(volumePop&&volumePop.getAnimations)volumePop.getAnimations().forEach(function(a){try{a.cancel();}catch(e){}});
+}
 function openVolume(pinned){
  if(!volumeWrap)return;
+ var wasOpen=volumeIsOpen()&&!volumeClosing;
  volumePinned=!!pinned;
+ volumeClosing=false;
  volumeWrap.classList.add("is-open");
  volumeWrap.classList.toggle("is-pinned",volumePinned);
  muteBtn.setAttribute("aria-expanded","true");
+ if(!wasOpen&&volumePop){
+  /* Patel open, identical to openPlaylist (700ms
+     cubic-bezier(.16,1,.3,1), fill both), with translateX(-50%)
+     kept so the popup stays centred under the icon. Cancel any
+     running close first; force reflow like the playlist so the
+     first keyframe is not skipped. Pinning an already-open popup
+     (hover then click) does not replay the animation. */
+  cancelVolumeAnimations();
+  void volumePop.offsetHeight;
+  if(!panelReducedMotion()&&volumePop.animate){
+   volumePop.animate([{opacity:0,transform:"translate(-50%,22px) scale(.965)"},{opacity:1,transform:"translate(-50%,0) scale(1)"}],{duration:700,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"});
+  }
+ }
  scheduleVolumeFade(); /* no-op while pinned or hovered */
 }
 function closeVolume(){
- if(!volumeWrap)return;
+ if(!volumeWrap||!volumeIsOpen()||volumeClosing)return;
  volumePinned=false;
- volumeWrap.classList.remove("is-open");
  volumeWrap.classList.remove("is-pinned");
  muteBtn.setAttribute("aria-expanded","false");
  clearVolumeFade();
+ /* Patel close, identical to closePlaylist (350ms
+    cubic-bezier(.4,0,1,1)): is-open (visibility + active icon
+    colour) is removed only when the animation finishes, exactly
+    like panel.hidden in closePlaylist. Re-hovering/clicking during
+    the close reopens cleanly via openVolume cancelling this. */
+ volumeClosing=true;
+ var done=function(){
+  volumeClosing=false;
+  volumeWrap.classList.remove("is-open");
+  cancelVolumeAnimations();
+ };
+ cancelVolumeAnimations();
+ if(volumePop&&!panelReducedMotion()&&volumePop.animate){
+  var a=volumePop.animate([{opacity:1,transform:"translate(-50%,0) scale(1)"},{opacity:0,transform:"translate(-50%,14px) scale(.975)"}],{duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+  a.onfinish=done;
+ }else done();
 }
 muteBtn.addEventListener("pointerenter",function(ev){
  if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: tap pins */
  volumeIconHover=true;
- if(!volumeIsOpen())openVolume(false); /* hover-open, unpinned */
- else clearVolumeFade(); /* hovering the icon pauses the fade */
+ if(!volumeIsOpen()||volumeClosing)openVolume(false); /* hover-open, unpinned */
+ else clearVolumeFade(); /* hovering the icon pauses the auto-close */
 });
 muteBtn.addEventListener("pointerleave",function(ev){
  if(ev.pointerType&&ev.pointerType!=="mouse")return;
