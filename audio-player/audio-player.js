@@ -402,61 +402,68 @@ document.addEventListener("pointerdown",function(ev){
  if(!ev||!ev.target||!ev.target.closest)return;
  if(panelOpen&&!ev.target.closest(".drm-audio-player"))closePlaylist();
  if(rankMenuTrackId&&!ev.target.closest("#dapRankMenu")&&!ev.target.closest(".dap-pl-star"))closeRankMenu();
- if(volumeWrap&&volumeWrap.classList.contains("is-open")&&!ev.target.closest("#dapVolumeWrap"))setVolumeOpen(false);
+ if(volumeWrap&&volumeWrap.classList.contains("is-open")&&!ev.target.closest("#dapVolumeWrap"))closeVolume();
 },true);
 document.addEventListener("keydown",function(ev){
  if(!ev||ev.key!=="Escape")return;
- if(volumeWrap&&volumeWrap.classList.contains("is-open"))setVolumeOpen(false);
+ if(volumeWrap&&volumeWrap.classList.contains("is-open"))closeVolume();
  else if(rankMenuTrackId)closeRankMenu();
  else if(panelOpen)closePlaylist();
 });
-/* Volume popup: hover (mouse) or click on the icon opens it downward;
-   after 4 seconds it slowly fades away on its own (CSS .7s fade).
-   Hovering the popup/slider or interacting pauses the timer — it
-   restarts 4s after leaving the popup or after the interaction ends.
-   A click that lands within 600ms of the popup opening (the usual
-   hover-then-click) keeps it open and restarts the timer instead of
-   toggling it shut; only a deliberate click after it has been open
-   longer than 600ms, a click anywhere outside, or Escape closes it
-   immediately. Mute lives inside the popup (dapMutePop) since the
-   icon click now toggles the popup. */
+/* Volume popup state machine (dap-31, after live test: the old 600ms
+   hover-then-click window closed the popup on a normal click):
+   - CLOSED --mouse hover icon--> HOVER-OPEN (unpinned)
+   - HOVER-OPEN or CLOSED --click/tap icon--> PINNED-OPEN: stays open,
+     no 4s fade, until the icon is clicked/tapped again (unpin+close),
+     a click lands outside, or Escape is pressed.
+   - HOVER-OPEN --mouse leaves icon AND popup--> 4s timer, then the
+     popup slowly fades (CSS .7s). The timer is paused while the mouse
+     is over the icon itself or the popup, and while dragging inside
+     the popup; leaving/ending restarts the full 4s.
+   - Touch has no hover: tap is the pin toggle above.
+   Mute lives inside the popup (dapMutePop) since the icon click
+   pins/unpins the popup. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
-var volumeFadeTimer=null,volumePopHover=false,volumeInteracting=false,volumeOpenedAt=0;
+var volumeFadeTimer=null,volumePinned=false;
+var volumeIconHover=false,volumePopHover=false,volumeInteracting=false;
+function volumeIsOpen(){return !!(volumeWrap&&volumeWrap.classList.contains("is-open"));}
 function clearVolumeFade(){if(volumeFadeTimer){clearTimeout(volumeFadeTimer);volumeFadeTimer=null;}}
 function scheduleVolumeFade(){
  clearVolumeFade();
- if(!volumeWrap||!volumeWrap.classList.contains("is-open"))return;
- if(volumePopHover||volumeInteracting)return; /* paused while in use */
- volumeFadeTimer=setTimeout(function(){volumeFadeTimer=null;setVolumeOpen(false);},4000);
+ if(!volumeIsOpen()||volumePinned)return; /* pinned: never auto-fades */
+ if(volumeIconHover||volumePopHover||volumeInteracting)return; /* paused in use */
+ volumeFadeTimer=setTimeout(function(){volumeFadeTimer=null;closeVolume();},4000);
 }
-function setVolumeOpen(open,markOpened){
+function openVolume(pinned){
  if(!volumeWrap)return;
- var wasOpen=volumeWrap.classList.contains("is-open");
- volumeWrap.classList.toggle("is-open",!!open);
- muteBtn.setAttribute("aria-expanded",open?"true":"false");
- if(open){
-  if(!wasOpen||markOpened)volumeOpenedAt=Date.now();
-  scheduleVolumeFade();
- }else{
-  volumeOpenedAt=0;
-  clearVolumeFade();
- }
+ volumePinned=!!pinned;
+ volumeWrap.classList.add("is-open");
+ volumeWrap.classList.toggle("is-pinned",volumePinned);
+ muteBtn.setAttribute("aria-expanded","true");
+ scheduleVolumeFade(); /* no-op while pinned or hovered */
+}
+function closeVolume(){
+ if(!volumeWrap)return;
+ volumePinned=false;
+ volumeWrap.classList.remove("is-open");
+ volumeWrap.classList.remove("is-pinned");
+ muteBtn.setAttribute("aria-expanded","false");
+ clearVolumeFade();
 }
 muteBtn.addEventListener("pointerenter",function(ev){
- if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: click toggles */
- setVolumeOpen(true,true); /* hover-open; also restarts the 4s timer */
+ if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: tap pins */
+ volumeIconHover=true;
+ if(!volumeIsOpen())openVolume(false); /* hover-open, unpinned */
+ else clearVolumeFade(); /* hovering the icon pauses the fade */
+});
+muteBtn.addEventListener("pointerleave",function(ev){
+ if(ev.pointerType&&ev.pointerType!=="mouse")return;
+ volumeIconHover=false;
+ scheduleVolumeFade();
 });
 muteBtn.addEventListener("click",function(){
- if(!(volumeWrap&&volumeWrap.classList.contains("is-open"))){
-  setVolumeOpen(true,true);
- }else if(Date.now()-volumeOpenedAt<=600){
-  /* Hover just opened it and this click followed immediately:
-     keep it open (do not move volumeOpenedAt, so a later deliberate
-     click still closes) and restart the 4s fade timer. */
-  scheduleVolumeFade();
- }else{
-  setVolumeOpen(false);
- }
+ if(volumePinned)closeVolume(); /* second click: unpin + close */
+ else openVolume(true); /* click pins (from closed or hover-open) */
 });
 if(volumePop){
  volumePop.addEventListener("pointerenter",function(ev){
@@ -472,9 +479,8 @@ if(volumePop){
   if(!volumeInteracting)return;
   volumeInteracting=false;scheduleVolumeFade();
  });
- volumePop.addEventListener("focusin",function(){volumeInteracting=true;clearVolumeFade();});
- volumePop.addEventListener("focusout",function(ev){
-  if(ev.relatedTarget&&volumePop.contains(ev.relatedTarget))return;
+ document.addEventListener("pointercancel",function(){
+  if(!volumeInteracting)return;
   volumeInteracting=false;scheduleVolumeFade();
  });
 }
