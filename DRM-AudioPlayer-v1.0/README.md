@@ -19,3 +19,5 @@ How to add a song:
 Current tracks: the D1 `audio_tracks` table is the source of truth. The first
 seeded row is a temporary placeholder (`track_placeholder`, SoundHelix Song 1)
 so the player can be tested — replace it with Maria's real songs.
+
+Ownership (2026-12-15): this component is styled only from this folder; do not add its rules to shared/header/homepage CSS.

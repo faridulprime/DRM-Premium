@@ -165,3 +165,8 @@ html body header.topbar>.drm-audio-player .dap-mute-pop:active{background-color:
 html body header.topbar>.drm-audio-player .dap-mute-pop:focus-visible{outline:none!important;box-shadow:0 0 0 2px rgba(85,170,255,.75)!important}
 html body header.topbar>.drm-audio-player .dap-pl-star,html body header.topbar>.drm-audio-player .dap-rank-star{background-clip:padding-box!important;outline:none!important}
 html body header.topbar>.drm-audio-player .dap-pl-star:focus-visible,html body header.topbar>.drm-audio-player .dap-rank-star:focus-visible{outline:none!important;box-shadow:0 0 0 2px rgba(85,170,255,.75)!important}
+
+/* Component ownership phase 2 (2026-12-15): moved verbatim from navigation.css/touch-targets.css/header.css; this component is styled only here. */
+.topbar .drm-audio-player{visibility:hidden}
+.topbar .drm-audio-player.is-ready{visibility:visible}
+@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar.has-audio-started{min-height:0!important;padding:8px 8px 10px!important}}

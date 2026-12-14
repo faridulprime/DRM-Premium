@@ -39,3 +39,5 @@ Homepage search now lives in this folder.
   এই component শুধু হোমপেজের।
 - API-তে আলাদা search endpoint নেই; ফিল্টার client-side হয়
   (`functions/api/[[path]].js` অপরিবর্তিত)।
+
+Ownership (2026-12-15): this component is styled only from this folder; do not add its rules to shared/header/homepage CSS.

@@ -109,3 +109,44 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
 @media(prefers-reduced-motion:reduce){
  #headerLoginForm#headerLoginForm.hlogin *,#headerLoginForm#headerLoginForm.hlogin{animation:none!important;transition:none!important}
 }
+
+/* Component ownership phase 2 (2026-12-15): moved verbatim from navigation.css/touch-targets.css/header.css; this component is styled only here. */
+body.home-page:has(#headerLoginForm[hidden]),body.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}
+@media(min-width:1101px){.topbar #headerLoginForm[hidden]{display:flex!important;visibility:hidden}}
+html.hdr-signed-in #headerLoginForm{display:none!important}
+@media(max-width:760px){html body.home-page:has(#headerLoginForm[hidden]){padding-top:0!important}}
+@media(max-width:760px){html body.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}}
+@media(max-width:760px){html body.home-page:has(#headerLoginForm:not([hidden])) header.topbar{min-height:182px!important}}
+@media(max-width:760px){html body.home-page:has(#headerLoginForm:not([hidden])){padding-top:0!important}}
+@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm[hidden]),html[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm:not([hidden])),html[data-theme][data-theme] body.home-page.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}}
+@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm[hidden]{display:none!important}}
+@media (max-width:760px){body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}}
+@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:58px;top:var(--dups-anchor-category-bar-top)}}
+@media(max-width:760px){body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:58px;top:var(--dups-anchor-category-bar-top)}}
+@media(max-width:380px){body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:202px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:152px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]){padding-top:90px!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:88px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .topbar{min-height:128px!important}}
+@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:132px!important}}
+@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:130px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .topbar{min-height:170px!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])){padding-top:174px!important}}
+@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:174px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px!important}}
+@media (max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:90px!important}}
+@media (max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:88px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:88px!important;top:var(--dups-anchor-category-bar-top)!important}}
+@media (max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .topbar{min-height:170px!important}}
+@media (max-width:760px){.home-page:has(#headerLoginForm:not([hidden])){padding-top:174px!important}}
+@media (max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:174px!important;top:var(--dups-anchor-category-bar-top)!important}}
+#headerLoginForm[hidden]{display:none!important}
+.header-login-status{position:absolute;right:var(--dups-offset-0, 0);top:calc(100% + var(--dups-anchor-header-login-status-gap, 8px));z-index:var(--dups-layer-header-status, 110);padding:5px 9px;background:var(--ducs-home-card-bg, #fffdfa);border:1px solid var(--ducs-home-status-border, #cfc7bd);color:#242321;font-size:11px;white-space:nowrap;box-shadow:0 3px 12px #0001}
+.header-login-status:empty{display:none}
+.header-login-status.error{color:#a51d1d;border-color:#d99}
+.topbar .header-login-status{top:calc(100% + 8px);right:var(--dups-offset-0, 0);z-index:var(--dups-layer-header-status, 110);max-width:min(360px,80vw);
+  white-space:normal;background:var(--ducs-shell-status-bg, #272727);border:1px solid var(--ducs-shell-status-border, #444);color:var(--ink);}
+@media (max-width:760px){.home-page .topbar .header-login-status{position:absolute;top:calc(100% + var(--dups-anchor-gap-status, 4px));right:var(--dups-offset-2, 8px);max-width:calc(100vw - 20px)}}
