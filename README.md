@@ -1,6 +1,6 @@
 # DRM– Premium. </>
 
-Premium movie website — https://drmpremium.bond (Cloudflare Pages, no build step).
+Premium contents sharing website — https://drmpremium.bond (Cloudflare Pages, no build step).
 
 ## কোথায় কী আছে / Where everything lives
 
