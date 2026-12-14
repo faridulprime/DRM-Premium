@@ -180,15 +180,7 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
 /* Mobile phase 10 */
 @media(max-width:760px){input,select{font-size:16px!important;min-height:48px}button{min-height:48px}}
 
-/* Mobile Phase C: signed-in heading wraps cleanly at 349px. */
-@media(max-width:760px){
- .su-intro{padding:48px 16px 36px}
- .su-intro h1{font-size:clamp(28px,9vw,40px);line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
- .su-intro h1 .drm-logo{height:30px;max-width:78vw;margin:6px auto 0}
- .su-intro p{overflow-wrap:anywhere}
- .su-intro-actions{display:grid;grid-template-columns:1fr;gap:10px}
- .su-intro-primary,.su-intro-secondary{width:100%;min-height:48px;display:grid;place-items:center}
-}
+/* Mobile landing rules live in mobile-signup.css (ownership). */
 
 
 /* Component ownership phase 3: moved from cross-folder files (44 rules). */
