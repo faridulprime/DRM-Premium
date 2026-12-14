@@ -123,8 +123,22 @@
   const {sidebar,backdrop,toggle,open}=options||{};
   if(!sidebar)return;
   const state=Boolean(open),isMobile=mobile();
-  if(isMobile)instances.set(sidebar,{sidebar,backdrop,toggle});
+  /* variant:"signup" copies the signup dialog window animation exactly
+     (signup/signup.js): open opacity 0 + translateY(22px) scale(.965) ->
+     opacity 1 + translateY(0) scale(1), 700ms cubic-bezier(.16,1,.3,1);
+     close -> opacity 0 + translateY(14px) scale(.975), 350ms
+     cubic-bezier(.4,0,1,1). The variant is remembered per sidebar so
+     close calls that do not pass it (close button, Settings Sync) reuse it.
+     Inline !important values are used because theme/site-shell set
+     transform/opacity !important, which would override WAAPI keyframes. */
+  const variant=options.variant||instances.get(sidebar)?.variant||"slide";
+  const signup=variant==="signup";
+  if(isMobile)instances.set(sidebar,{sidebar,backdrop,toggle,variant});
   else instances.delete(sidebar);
+  /* Already heading the same way (e.g. backdrop click right after the
+     outside-pointerdown close): do not restart the animation. */
+  const existing=jobs.get(sidebar);
+  if(isMobile&&existing&&existing.open===state)return;
   clearJob(sidebar);setAria(toggle,state);
   if(!isMobile){
    sidebar.classList.remove("mobile-open","dume-mobile-drawer");clearInline(sidebar);
@@ -134,28 +148,33 @@
   }
   document.body.classList.remove("sidebar-open");document.body.classList.toggle("drawer-open",state);
   sidebar.classList.add("dume-mobile-drawer");
-  const duration=REDUCED.matches?0:DURATION;
-  setImportant(sidebar,"transition","transform "+duration+"ms "+EASING+", opacity "+Math.min(duration,OPACITY_DURATION)+"ms ease");
+  /* Signup dialog animation ignores prefers-reduced-motion; copy that too. */
+  const duration=signup?(state?700:350):(REDUCED.matches?0:DURATION);
+  const easing=signup?(state?"cubic-bezier(.16,1,.3,1)":"cubic-bezier(.4,0,1,1)"):EASING;
+  setImportant(sidebar,"transition","transform "+duration+"ms "+easing+", opacity "+(signup?duration:Math.min(duration,OPACITY_DURATION))+"ms "+(signup?easing:"ease"));
   /* Disable legacy page keyframes; DUME owns the transition on this element. */
   setImportant(sidebar,"animation","none");
   setImportant(sidebar,"visibility","visible");setImportant(sidebar,"pointer-events",state?"auto":"none");setImportant(sidebar,"will-change","transform,opacity");
   if(state){
    sidebar.classList.add("mobile-open");backdropState(backdrop,true);
-   setImportant(sidebar,"transform","translate3d(-110%,0,0)");setImportant(sidebar,"opacity","0");
+   setImportant(sidebar,"transform",signup?"translateY(22px) scale(.965)":"translate3d(-110%,0,0)");setImportant(sidebar,"opacity","0");
    void sidebar.offsetWidth;
-   requestAnimationFrame(()=>{if(sidebar.classList.contains("mobile-open")){setImportant(sidebar,"transform","translate3d(0,0,0)");setImportant(sidebar,"opacity","1");}});
+   requestAnimationFrame(()=>{if(sidebar.classList.contains("mobile-open")){setImportant(sidebar,"transform",signup?"translateY(0) scale(1)":"translate3d(0,0,0)");setImportant(sidebar,"opacity","1");}});
+   const timer=setTimeout(()=>{jobs.delete(sidebar);},duration+40);
+   jobs.set(sidebar,{timer,open:true});
   }else{
-   const current=getComputedStyle(sidebar).transform;
-   if(current!=="none")setImportant(sidebar,"transform",current);
-   setImportant(sidebar,"opacity","1");void sidebar.offsetWidth;
-   requestAnimationFrame(()=>{setImportant(sidebar,"transform","translate3d(-110%,0,0)");setImportant(sidebar,"opacity","0");});
+   const computed=getComputedStyle(sidebar);
+   if(computed.transform!=="none")setImportant(sidebar,"transform",computed.transform);
+   /* Keep the current opacity (mid-open close must not snap back to 1). */
+   setImportant(sidebar,"opacity",computed.opacity);void sidebar.offsetWidth;
+   requestAnimationFrame(()=>{setImportant(sidebar,"transform",signup?"translateY(14px) scale(.975)":"translate3d(-110%,0,0)");setImportant(sidebar,"opacity","0");});
    backdropState(backdrop,false);
    const timer=setTimeout(()=>{
     sidebar.classList.remove("mobile-open");clearInline(sidebar);sidebar.classList.remove("dume-mobile-drawer");
     if(backdrop){backdrop.hidden=true;backdrop.classList.remove("is-closing","dume-mobile-backdrop");clearInline(backdrop);}
     document.body.classList.remove("drawer-open");jobs.delete(sidebar);instances.delete(sidebar);
    },duration+40);
-   jobs.set(sidebar,{timer});
+   jobs.set(sidebar,{timer,open:false});
   }
  }
  window.DRMMotion=Object.freeze({drawer,dropdown,config:Object.freeze({drawerDuration:DURATION,drawerOpacityDuration:OPACITY_DURATION,drawerEasing:EASING,dropdownDuration:DROPDOWN_DURATION,dropdownEasing:DROPDOWN_EASING,dropdownCloseEasing:DROPDOWN_CLOSE_EASING,dropdownAxis:"height",get reducedMotion(){return REDUCED.matches;}})});

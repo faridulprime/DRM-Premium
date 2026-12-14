@@ -3,7 +3,7 @@
    Open/close/backdrop/link logic stays in homepage.js + sidebar.js. */
 (() => {
   const ICONS = {
-    Home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+    Home: '<path d="M3 10.2 12 2.8 21 10.2V20a1.2 1.2 0 0 1-1.2 1.2h-4.3v-6.4H8.5v6.4H4.2A1.2 1.2 0 0 1 3 20z"/>',
     Movies: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     Videos: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/>',
     References: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',

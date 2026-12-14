@@ -13,10 +13,23 @@
   else sync();
   document.addEventListener("click", (e) => {
     if (e.target?.closest?.("#sidebarClose")) {
-      document.getElementById("ytSidebar")?.classList.remove("mobile-open");
-      document.body.classList.remove("sidebar-open", "drawer-open");
-      const b = document.getElementById("sidebarBackdrop"); if (b) b.hidden = true;
-      document.getElementById("menuToggle")?.setAttribute("aria-expanded", "false");
+      const sidebar = document.getElementById("ytSidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const toggle = document.getElementById("menuToggle");
+      if (sidebar && window.matchMedia("(max-width: 760px)").matches && window.DRMMotion) {
+        /* Same animated close as backdrop/outside click. Removing classes
+           alone left motion.js inline !important transform/opacity in place,
+           so the drawer stayed on screen and outside clicks then saw it as
+           already closed and did nothing. */
+        window.DRMMotion.drawer({ sidebar, backdrop, toggle, open: false });
+      } else {
+        sidebar?.classList.remove("mobile-open");
+        ["transition", "animation", "transform", "opacity", "visibility", "pointer-events", "will-change"]
+          .forEach((prop) => sidebar?.style.removeProperty(prop));
+        document.body.classList.remove("sidebar-open", "drawer-open");
+        if (backdrop) backdrop.hidden = true;
+        toggle?.setAttribute("aria-expanded", "false");
+      }
     }
     if (e.target?.closest?.("#ytSidebar .side-link")) setTimeout(sync, 0);
   });

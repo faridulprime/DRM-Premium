@@ -5,7 +5,7 @@
 const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-31">';
 const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-171-13">';
 const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-7"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-08" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-09" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-17" defer></script>';
 
 export async function onRequest(context) {

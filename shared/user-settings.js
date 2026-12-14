@@ -337,12 +337,20 @@ async function openSettings(){
 }
 document.addEventListener("click",function(e){
  if(!e.target.closest||!e.target.closest("[data-settings-sync]"))return;
- /* Close the menu first so the popup floats over the page. */
- document.body.classList.remove("sidebar-open","drawer-open","site-shell-menu-open");
- var sb=document.getElementById("ytSidebar");if(sb)sb.classList.remove("mobile-open");
- ["sidebarBackdrop"].forEach(function(id){var b=document.getElementById(id);if(b)b.hidden=true;});
+ /* Close the menu first so the popup floats over the page. On mobile route
+    through DRMMotion: stripping classes alone left its inline !important
+    transform/opacity behind and the drawer stayed visible. */
+ var sb=document.getElementById("ytSidebar");
+ var t=document.getElementById("menuToggle");
+ if(sb&&sb.classList.contains("mobile-open")&&window.matchMedia("(max-width: 760px)").matches&&window.DRMMotion){
+  window.DRMMotion.drawer({sidebar:sb,backdrop:document.getElementById("sidebarBackdrop"),toggle:t,open:false});
+ }else{
+  document.body.classList.remove("sidebar-open","drawer-open","site-shell-menu-open");
+  if(sb){sb.classList.remove("mobile-open");["transition","animation","transform","opacity","visibility","pointer-events","will-change"].forEach(function(prop){sb.style.removeProperty(prop);});}
+  ["sidebarBackdrop"].forEach(function(id){var b=document.getElementById(id);if(b)b.hidden=true;});
+  if(t)t.setAttribute("aria-expanded","false");
+ }
  document.querySelectorAll(".site-shell-backdrop").forEach(function(b){b.hidden=true;});
- var t=document.getElementById("menuToggle");if(t)t.setAttribute("aria-expanded","false");
  openSettings();
 });
 function sameSettings(a,b){

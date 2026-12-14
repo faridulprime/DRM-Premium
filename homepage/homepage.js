@@ -657,7 +657,7 @@ function openAccountMenu(open){
  const sidebar=$("#ytSidebar"),backdrop=$("#sidebarBackdrop"),toggle=$("#menuToggle");if(!sidebar||!toggle)return;
  const mobile=window.matchMedia("(max-width: 760px)").matches,state=Boolean(open);
  clearTimeout(accountMenuCloseTimer);
- if(mobile&&window.DRMMotion){window.DRMMotion.drawer({sidebar,backdrop,toggle,open:state});return;}
+ if(mobile&&window.DRMMotion){window.DRMMotion.drawer({sidebar,backdrop,toggle,open:state,variant:"signup"});return;}
  /* Match Admin's state transition: reset to the closed frame, force layout,
     then apply the same sidebar-open trigger before adding the mobile overlay state. */
  sidebar.classList.remove("mobile-open");
@@ -938,7 +938,7 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
   btn.setAttribute("aria-label",show?"Hide password":"Show password");
  });
 });
- $("#menuToggle")?.addEventListener("click",()=>{const sidebar=$("#ytSidebar"),mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?!sidebar?.classList.contains("mobile-open"):!document.body.classList.contains("sidebar-open"));});
+ $("#menuToggle")?.addEventListener("click",e=>{const mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?e.currentTarget.getAttribute("aria-expanded")!=="true":!document.body.classList.contains("sidebar-open"));});
  initSidebarSocial();
  $("#sidebarLogoutButton")?.addEventListener("click",async()=>{
   const button=$("#sidebarLogoutButton"),status=$("#sidebarLogoutStatus");
@@ -974,7 +974,7 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
   const sidebar=$("#ytSidebar"),toggle=$("#menuToggle");
   if(!sidebar||!toggle)return;
   const mobile=window.matchMedia("(max-width: 760px)").matches;
-  const opened=mobile?sidebar.classList.contains("mobile-open"):document.body.classList.contains("sidebar-open");
+  const opened=mobile?toggle.getAttribute("aria-expanded")==="true":document.body.classList.contains("sidebar-open");
   if(!opened||sidebar.contains(e.target)||toggle.contains(e.target))return;
   openAccountMenu(false);
  },true);
