@@ -806,12 +806,12 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle[aria-expanded="true"]{background:#4f5051!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle svg{
   display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important}
- /* Profile icon: right side, only visible account control. The 27px
+ /* Profile icon: right side, only visible account control. The 42px
     right margin shifts profile AND the search button (the 1fr title
-    column absorbs it) 27px left together; title stays put. */
+    column absorbs it) 42px left together; title stays put. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{
   grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  gap:0!important;width:auto!important;margin:0 27px 0 0!important;position:static!important;transform:none!important}
+  gap:0!important;width:auto!important;margin:0 42px 0 0!important;position:static!important;transform:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle[hidden]{display:none!important}
