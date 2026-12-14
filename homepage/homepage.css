@@ -881,3 +881,4 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
 }
 
 /* Audio player (Soft Capsule) mobile placement: /DRM-AudioPlayer-v1.0/audio-player.css */
+@media(max-width:760px){#menuToggle[data-tip]::after{display:none!important;content:none!important}}
