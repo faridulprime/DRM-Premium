@@ -7,7 +7,7 @@
   const menuIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg>';
 
   const UI_SCHEMA = globalThis.DRMUIPreferenceSchema;
-  if (!UI_SCHEMA || UI_SCHEMA.controls.length !== 170) return;
+  if (!UI_SCHEMA || UI_SCHEMA.controls.length !== 169) return;
   const UI_DEFAULTS = UI_SCHEMA.defaults;
   let committedUIPreferences = {...UI_DEFAULTS};
   /* Once the owner previews/commits/restores via the Customizer, the slow
@@ -93,6 +93,13 @@
     const root = document.documentElement;
     if (!root.id) root.id = "drmUIPreferenceRoot";
     preparePublicTextTargets();
+    /* Drop attributes/vars left by controls removed from the schema (e.g.
+       restored from an older root snapshot) so they cannot linger or be
+       re-saved into the snapshot below. */
+    const liveAttrs = new Set(UI_SCHEMA.controls.map(c => "data-ui-pref-" + c.key.replace(/[A-Z]/g, l => "-" + l.toLowerCase())));
+    for (const attr of [...root.attributes]) if (attr.name.startsWith("data-ui-pref-") && !liveAttrs.has(attr.name)) root.removeAttribute(attr.name);
+    const liveVars = new Set([...UI_SCHEMA.controls.map(c => c.cssVar), "--drm-ui-accent", "--drm-ui-brand-accent", "--drm-ui-text-scale-factor", "--drm-ui-line-height-factor"]);
+    for (const name of [...root.style]) if (name.startsWith("--drm-ui-") && !liveVars.has(name)) root.style.removeProperty(name);
     for (const control of UI_SCHEMA.controls) {
       const changed = !Object.is(prefs[control.key], control.defaultValue);
       const attribute = "data-ui-pref-" + control.key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase());

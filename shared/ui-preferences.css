@@ -1,4 +1,4 @@
-/* Public website consumers for the 170 allowlisted UI controls. A preference
+/* Public website consumers for the 168 allowlisted UI controls. A preference
    attribute exists only while that value differs from its inherited default. */
 /* 01 · COLOR GRADING */
 html[data-ui-pref-site-canvas]{background-color:#1c1c1d!important}
@@ -129,7 +129,6 @@ html[data-ui-pref-player-radius] body #drmAudioPlayer{border-radius:var(--drm-ui
 html[data-ui-pref-player-opacity] body #drmAudioPlayer{background-color:rgb(16 17 22 / var(--drm-ui-player-opacity))!important}
 html[data-ui-pref-player-button-scale] body #drmAudioPlayer :is(.dap-play,.dap-repeat,.dap-playlist,.dap-mute){scale:var(--drm-ui-player-button-scale)!important}
 html[data-ui-pref-player-shadow-strength] body #drmAudioPlayer{box-shadow:0 12px 32px rgba(0,0,0,var(--drm-ui-player-shadow-strength))!important}
-@media(max-width:760px){html[data-ui-pref-mobile-menu-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-mobile-menu-width),88vw)!important}}
 @media(prefers-reduced-motion:reduce){html[data-ui-pref-reduced-site-motion="true"] body *{animation:none!important;transition:none!important}}
 
 /* Additional 20 layout/spacing controls. Each rule targets only the named public component. */

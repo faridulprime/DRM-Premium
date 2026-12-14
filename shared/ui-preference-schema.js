@@ -127,7 +127,6 @@
       ["navActiveIndicator", "Active navigation indicator", "Visual language for the current navigation item.", "select", "underline", [["underline", "Underline"], ["pill", "Pill surface"], ["edge", "Edge marker"], ["glow", "Soft glow"]]],
       ["navHoverStyle", "Navigation hover style", "Pointer-hover treatment for navigation links.", "select", "underline", [["underline", "Underline"], ["surface", "Soft surface"], ["lift", "Subtle lift"], ["none", "No animation"]]],
       ["categoryHeight", "Minimum category control height", "Height of category chips and tabs.", "range", 42, 32, 58, 2, "px"],
-      ["mobileMenuWidth", "Mobile menu width", "Drawer width on mobile screens.", "range", 310, 240, 440, 5, "px"],
       ["searchMaxWidth", "Search maximum width", "Maximum width of the global search field.", "range", 360, 220, 680, 10, "px"],
       ["searchRadius", "Search corner radius", "Roundness of the global search field.", "range", 24, 0, 40, 1, "px"],
       ["headerShadow", "Header shadow strength", "Strength of the header separation shadow.", "range", 18, 0, 60, 2, "%"],

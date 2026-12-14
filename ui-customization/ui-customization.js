@@ -1,4 +1,4 @@
-/* UI Customization window app — renders the 170 schema controls, live-previews them
+/* UI Customization window app — renders the 168 schema controls, live-previews them
    to the parent page via postMessage, and saves the profile to /api/admin/ui-customization.
    Revision ui-dark-only-8 (2026-12-09): modern UI/layout update + 50 layout/UI fixes; every slider value and colour hex
    directly typeable; layout fixes (header search when the
@@ -52,7 +52,7 @@
     if (event.target instanceof Element && !event.target.closest(".settings-window")) requestClose();
   });
   const schema = window.DRMUIPreferenceSchema;
-  if (!schema || schema.controls.length !== 170) {
+  if (!schema || schema.controls.length !== 168) {
     if (toast) { toast.textContent = "Customizer controls could not load. Close and reopen to retry."; toast.classList.add("show", "error"); }
     if (pageScroll) pageScroll.inert = true;
     root.querySelectorAll(".settings-sidebar,.icon-rail,.main-header,.action-footer").forEach(el => { el.inert = true; });
@@ -477,7 +477,7 @@
     input.focus();
   }));
 
-  /* Base (non-schema) control rows are searchable too, not just the 170 cards. */
+  /* Base (non-schema) control rows are searchable too, not just the 168 cards. */
   const baseRows = [...root.querySelectorAll(".setting-row, .form-line, .studio-control")].map(row => ({
     row,
     page: row.closest(".settings-page")?.dataset.page,
