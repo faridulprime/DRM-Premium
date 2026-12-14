@@ -46,7 +46,6 @@ var volumeEl=document.getElementById("dapVolume");
 var prevBtn=document.getElementById("dapPrev");
 var errorEl=document.getElementById("dapError");
 var volumeWrap=document.getElementById("dapVolumeWrap");
-var volumePctEl=document.getElementById("dapVolumePct");
 var mutePopBtn=document.getElementById("dapMutePop");
 var nextBtn=document.getElementById("dapNext");
 var topbar=player&&player.closest?player.closest(".topbar"):null;
@@ -59,25 +58,7 @@ var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 
-function setVolumeUI(v){
- var pct=Math.round(clampVolume(v)*100);
- volumeEl.style.setProperty("--volume",pct+"%");
- volumeEl.setAttribute("aria-valuenow",String(pct));
- if(volumePctEl)volumePctEl.textContent=pct+"%";
- var level=pct===0?"muted":pct<=33?"low":pct<=66?"mid":"high";
- volumeEl.setAttribute("data-level",level);
- muteBtn.setAttribute("data-level",level);
- if(mutePopBtn)mutePopBtn.setAttribute("data-level",level);
- if(pct===0)player.classList.add("is-muted");else player.classList.remove("is-muted");
-}
-function applyVolume(v){
- v=clampVolume(v);
- audio.volume=v;
- if(v>0){lastVolume=v;audio.muted=false;}
- setVolumeUI(v);
- if(volumeSaveTimer)clearTimeout(volumeSaveTimer);
- volumeSaveTimer=setTimeout(function(){savePref("state");},500);
-}
+function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--volume",(v*100)+"%");}
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
 function currentTrackId(){var t=currentTrack();return t?t.id:null;}
@@ -437,9 +418,8 @@ document.addEventListener("keydown",function(ev){
    hover-then-click) keeps it open and restarts the timer instead of
    toggling it shut; only a deliberate click after it has been open
    longer than 600ms, a click anywhere outside, or Escape closes it
-   immediately. Design 02 Mono White: the white track is the slider
-   (drag it, scroll on the pill, or use arrow keys); the separate
-   mute button below the track mutes / restores the previous volume. */
+   immediately. Mute lives inside the popup (dapMutePop) since the
+   icon click now toggles the popup. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
 var volumeFadeTimer=null,volumePopHover=false,volumeInteracting=false,volumeOpenedAt=0;
 function clearVolumeFade(){if(volumeFadeTimer){clearTimeout(volumeFadeTimer);volumeFadeTimer=null;}}
@@ -492,51 +472,37 @@ if(volumePop){
   if(!volumeInteracting)return;
   volumeInteracting=false;scheduleVolumeFade();
  });
+ volumePop.addEventListener("focusin",function(){volumeInteracting=true;clearVolumeFade();});
  volumePop.addEventListener("focusout",function(ev){
   if(ev.relatedTarget&&volumePop.contains(ev.relatedTarget))return;
-  scheduleVolumeFade();
+  volumeInteracting=false;scheduleVolumeFade();
  });
 }
-/* Mono White track slider: drag (pointer capture), wheel +-4% over
-   the pill, arrow keys +-5%. Real volume + pref save via applyVolume. */
-var volumeDrag=false;
-function volumeFromEvent(ev){
- var rect=volumeEl.getBoundingClientRect();
- if(!rect||rect.height<=0)return;
- applyVolume(1-(ev.clientY-rect.top)/rect.height);
+function toggleMute(){
+ if(audio.muted||audio.volume===0){
+  audio.muted=false;
+  audio.volume=lastVolume>0?lastVolume:0.8;
+  setVolumeUI(audio.volume);
+  player.classList.remove("is-muted");
+ }else{
+  lastVolume=audio.volume;
+  audio.muted=true;
+  setVolumeUI(0);
+  player.classList.add("is-muted");
+ }
+ var label=(audio.muted||audio.volume===0)?"Unmute":"Mute";
+ if(mutePopBtn){mutePopBtn.setAttribute("aria-label",label);mutePopBtn.title=label;}
 }
-volumeEl.addEventListener("pointerdown",function(ev){
- volumeDrag=true;volumeInteracting=true;clearVolumeFade();
- try{volumeEl.setPointerCapture(ev.pointerId);}catch(e){}
- volumeFromEvent(ev);
- try{volumeEl.focus({preventScroll:true});}catch(e){volumeEl.focus();}
- if(ev.cancelable)ev.preventDefault();
-});
-volumeEl.addEventListener("pointermove",function(ev){if(volumeDrag)volumeFromEvent(ev);});
-function endVolumeDrag(){
- if(!volumeDrag)return;
- volumeDrag=false;volumeInteracting=false;scheduleVolumeFade();
-}
-volumeEl.addEventListener("pointerup",endVolumeDrag);
-volumeEl.addEventListener("pointercancel",endVolumeDrag);
-(volumePop||volumeEl).addEventListener("wheel",function(ev){
- ev.preventDefault();
- clearVolumeFade();scheduleVolumeFade();
- applyVolume(audio.volume+(ev.deltaY<0?0.04:-0.04));
-},{passive:false});
-volumeEl.addEventListener("keydown",function(ev){
- var step=0;
- if(ev.key==="ArrowUp"||ev.key==="ArrowRight")step=0.05;
- else if(ev.key==="ArrowDown"||ev.key==="ArrowLeft")step=-0.05;
- else return;
- ev.preventDefault();
- clearVolumeFade();scheduleVolumeFade();
- applyVolume(audio.volume+step);
-});
-if(mutePopBtn)mutePopBtn.addEventListener("click",function(){
- if(audio.volume>0){lastVolume=audio.volume;applyVolume(0);audio.muted=true;}
- else applyVolume(lastVolume>0?lastVolume:0.8);
- clearVolumeFade();scheduleVolumeFade();
+if(mutePopBtn)mutePopBtn.addEventListener("click",toggleMute);
+volumeEl.addEventListener("input",function(){
+ scheduleVolumeFade();
+ var v=clampVolume(volumeEl.value);
+ audio.volume=v;volumeEl.style.setProperty("--volume",(v*100)+"%");
+ if(v>0)lastVolume=v;
+ if(v>0&&audio.muted)audio.muted=false;
+ if(v===0){player.classList.add("is-muted");}else{player.classList.remove("is-muted");}
+ if(volumeSaveTimer)clearTimeout(volumeSaveTimer);
+ volumeSaveTimer=setTimeout(function(){savePref("state");},500);
 });
 var seekDrag=false;
 function seekFromEvent(ev){var rect=progressEl.getBoundingClientRect();if(!rect||rect.width<=0)return;seekToRatio((ev.clientX-rect.left)/rect.width);}
