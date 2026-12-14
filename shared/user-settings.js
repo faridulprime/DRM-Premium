@@ -114,36 +114,40 @@ window.fetch=function(input,init){
 };
 function askMerge(accountSettings){
  return new Promise(function(resolve){
-  var selected="device"; /* default: Use this device (design 07 screenshot) */
+  var selected="account"; /* default: Use my account (design 07 example) */
   var style=document.createElement("style");
+  /* Cascade-proof: site global button/text rules (theme/site-shell/
+     ui-preferences, some !important) were overriding these styles live
+     (cards lost border/bg, Continue rendered black). Every declaration
+     below is !important with doubled specificity. Sheet opacity/transform
+     are NOT declared here so the Patel WAAPI animation can run. */
   style.textContent=
-   ".drm-settings-sheet-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}"
-  +".drm-settings-sheet{box-sizing:border-box;width:min(430px,100vw);max-width:430px;background:#242526;color:#e4e6eb;border-radius:22px 22px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 36px rgba(0,0,0,.55);font-family:Manrope,system-ui,-apple-system,'Segoe UI',sans-serif}"
-  +".drm-settings-sheet *{box-sizing:border-box}"
-  +".drm-settings-grab{width:44px;height:5px;border-radius:99px;background:#4e4f50;margin:4px auto 16px}"
-  +".drm-settings-title{margin:0;font-size:20px;line-height:1.25;font-weight:700;color:#e4e6eb}"
-  +".drm-settings-sub{margin:8px 0 16px;font-size:14.5px;line-height:1.5;color:#b0b3b8}"
-  +".drm-settings-options{display:flex;flex-direction:column;gap:10px;margin:0}"
-  +".drm-settings-option{display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:14px 15px;border:1.5px solid #3e4042;border-radius:14px;background:#2a2b2c;color:#e4e6eb;text-align:left;cursor:pointer;font:inherit;transition:background .18s,border-color .18s}"
-  +".drm-settings-option:hover{background:#303132}"
-  +".drm-settings-option.is-selected{border-color:#2d88ff;background:rgba(45,136,255,.09)}"
-  +".drm-settings-option:focus-visible{outline:2px solid #2d88ff;outline-offset:2px}"
-  +".drm-settings-icon{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}"
-  +".drm-settings-icon svg{width:22px;height:22px;display:block}"
-  +".drm-settings-icon-device{background:rgba(45,136,255,.16);color:#5aa7ff}"
-  +".drm-settings-icon-account{background:rgba(247,185,40,.16);color:#f7c948}"
-  +".drm-settings-copy{flex:1;min-width:0}"
-  +".drm-settings-copy strong{display:block;font-size:15.5px;line-height:1.3;font-weight:650;color:#e4e6eb}"
-  +".drm-settings-copy span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:#b0b3b8}"
-  +".drm-settings-radio{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:2px solid #4e4f50;display:grid;place-items:center}"
-  +".drm-settings-radio::after{content:'';width:12px;height:12px;border-radius:50%;background:transparent}"
-  +".drm-settings-option.is-selected .drm-settings-radio{border-color:#2d88ff}"
-  +".drm-settings-option.is-selected .drm-settings-radio::after{background:#2d88ff}"
-  +".drm-settings-continue{width:100%;height:48px;margin-top:18px;border:0;border-radius:12px;background:#0866ff;color:#fff;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;transition:background .18s,transform .12s}"
-  +".drm-settings-continue:hover{background:#075ce0}"
-  +".drm-settings-continue:active{transform:scale(.98)}"
-  +".drm-settings-continue:focus-visible{outline:2px solid #2d88ff;outline-offset:2px}"
-  +"@media (max-width:760px){.drm-settings-sheet{width:100vw;max-width:none}}";
+   ".drm-settings-sheet-backdrop.drm-settings-sheet-backdrop{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:16px!important;background:rgba(0,0,0,.55)!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-sheet.drm-settings-sheet{box-sizing:border-box!important;width:min(430px,100%)!important;max-width:430px!important;background:#242526!important;color:#e4e6eb!important;border-radius:22px!important;padding:10px 20px 24px!important;box-shadow:0 24px 60px rgba(0,0,0,.55)!important;font-family:Manrope,system-ui,-apple-system,'Segoe UI',sans-serif!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-sheet *{box-sizing:border-box!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-grab.drm-settings-grab{width:44px!important;height:5px!important;border-radius:99px!important;background:#4e4f50!important;margin:4px auto 16px!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-title.drm-settings-title{margin:0!important;font-size:20px!important;line-height:1.25!important;font-weight:700!important;color:#e4e6eb!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-sub.drm-settings-sub{margin:8px 0 16px!important;font-size:14.5px!important;line-height:1.5!important;color:#b0b3b8!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-options.drm-settings-options{display:flex!important;flex-direction:column!important;gap:10px!important;margin:0!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:68px!important;padding:14px 15px!important;border:1.5px solid #3e4042!important;border-radius:14px!important;background:#2a2b2c!important;color:#e4e6eb!important;text-align:left!important;cursor:pointer!important;font:inherit!important;box-shadow:none!important;transition:background .18s,border-color .18s!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:hover{background:#303132!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option.is-selected{border-color:#2d88ff!important;background:rgba(45,136,255,.09)!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-option.drm-settings-option:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-icon.drm-settings-icon{flex:0 0 44px!important;width:44px!important;height:44px!important;border-radius:50%!important;display:grid!important;place-items:center!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-icon svg{width:22px!important;height:22px!important;display:block!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-icon-device.drm-settings-icon-device{background:rgba(45,136,255,.16)!important;color:#5aa7ff!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-icon-account.drm-settings-icon-account{background:rgba(247,185,40,.16)!important;color:#f7c948!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-copy.drm-settings-copy{flex:1!important;min-width:0!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-copy strong{display:block!important;font-size:15.5px!important;line-height:1.3!important;font-weight:650!important;color:#e4e6eb!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-copy span{display:block!important;margin-top:2px!important;font-size:13px!important;line-height:1.35!important;color:#b0b3b8!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-radio.drm-settings-radio{flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:50%!important;border:2px solid #4e4f50!important;display:grid!important;place-items:center!important;background:transparent!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-radio::after{content:''!important;width:12px!important;height:12px!important;border-radius:50%!important;background:transparent!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio{border-color:#2d88ff!important}"
+  +".drm-settings-sheet-backdrop .drm-settings-option.is-selected .drm-settings-radio::after{background:#2d88ff!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue{display:block!important;width:100%!important;height:48px!important;margin-top:18px!important;border:0!important;border-radius:12px!important;background:#0866ff!important;color:#fff!important;font:inherit!important;font-size:15.5px!important;font-weight:600!important;cursor:pointer!important;box-shadow:none!important;transition:background .18s,transform .12s!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:hover{background:#075ce0!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:active{transform:scale(.98)!important}"
+  +".drm-settings-sheet-backdrop button.drm-settings-continue.drm-settings-continue:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}";
   var wrap=document.createElement("div");
   wrap.className="drm-settings-sheet-backdrop";
   wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
@@ -155,11 +159,11 @@ function askMerge(accountSettings){
    +'<h2 class="drm-settings-title" id="drmSettingsTitle">Your settings</h2>'
    +'<p class="drm-settings-sub">This device has its own settings, and your account has saved settings too. Which ones should we keep?</p>'
    +'<div class="drm-settings-options" role="radiogroup" aria-label="Settings to keep">'
-   +'<button type="button" class="drm-settings-option is-selected" data-choice="device" role="radio" aria-checked="true">'
+   +'<button type="button" class="drm-settings-option" data-choice="device" role="radio" aria-checked="false">'
    +'<span class="drm-settings-icon drm-settings-icon-device">'+phone+'</span>'
    +'<span class="drm-settings-copy"><strong>Use this device</strong><span>Keep the settings saved on this browser</span></span>'
    +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
-   +'<button type="button" class="drm-settings-option" data-choice="account" role="radio" aria-checked="false">'
+   +'<button type="button" class="drm-settings-option is-selected" data-choice="account" role="radio" aria-checked="true">'
    +'<span class="drm-settings-icon drm-settings-icon-account">'+userIcon+'</span>'
    +'<span class="drm-settings-copy"><strong>Use my account</strong><span>Load the settings saved to your account</span></span>'
    +'<span class="drm-settings-radio" aria-hidden="true"></span></button>'
