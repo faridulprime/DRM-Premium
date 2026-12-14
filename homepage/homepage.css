@@ -815,7 +815,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
    title/logo (left) + search button + profile icon (right), like
    Facebook mobile. Hamburger, Owner pill, brush, upload, messenger and
    notification leave the mobile header row; they live in the profile
-   drawer (.profile-drawer-mobile-actions, mobile-only) instead.
+   icon row below the top row instead.
    Search button expands the boxed search row under the header
    (header.mobile-search-open, wired in search/search.js); the x in
    that row clears + collapses. Audio player stays a full-width row
@@ -826,7 +826,6 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
    load after this file: doubled classes + doubled ids where the
    competing rule is id-based (hdr-signed-in/hdr-staff/hdr-owner
    display:grid!important in header.css). */
-.profile-drawer-mobile-actions{display:none!important}
 @media(max-width:760px){
  /* One in-flow stack: [logo | search btn | profile] / search row
     (only when open) / audio / tray / login. */
@@ -872,26 +871,68 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
   margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
   border:0!important;border-left:1px solid #3a3c3d!important;border-radius:0!important;
   background:transparent!important;color:#e5e8eb!important;font-size:22px!important;line-height:1!important;cursor:pointer!important;box-shadow:none!important}
- /* Audio + tray + login keep their rows below the search row. */
+ /* Superseded below: audio/tray move under the pills, login row 4. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player{grid-row:3!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#dapTransportTray{grid-row:4!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm.yt-account-actions:not([hidden]){grid-row:5!important}
- /* Profile drawer: the hidden header icons live here on mobile. */
- html body.home-page .profile-drawer-mobile-actions{
-  display:flex!important;flex-direction:column!important;gap:10px!important;margin:0 0 10px!important}
- html body.home-page .profile-drawer-mobile-action{
-  min-height:48px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
-  width:100%!important;padding:0 14px!important;margin:0!important;box-sizing:border-box!important;
-  border:1px solid #3a3c3d!important;border-radius:12px!important;background:#1c1c1d!important;color:#e5e8eb!important;
-  font:600 15px/1.2 Arial,Helvetica,sans-serif!important;text-align:left!important;text-decoration:none!important;cursor:pointer!important}
- html body.home-page .profile-drawer-mobile-action:hover{background:#3b3d3e!important}
- html body.home-page .profile-drawer-mobile-action[hidden]{display:none!important}
- html body.home-page .profile-drawer-mobile-badge{
-  min-width:20px!important;height:20px!important;padding:0 6px!important;border-radius:99px!important;
-  display:grid!important;place-items:center!important;background:#e41e3f!important;color:#fff!important;
-  font-size:11px!important;font-weight:700!important}
- html body.home-page .profile-drawer-mobile-badge[hidden]{display:none!important}
 }
 @media(max-width:420px){
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{height:28px!important;max-height:28px!important;max-width:min(170px,56vw)!important}
+}
+
+/* Mobile icon row + audio below pills (2026-12-14, owner FB reference):
+   header > icon row (Menu/Brush/Upload/Messenger/Notifications evenly
+   spread, real buttons relocated by homepage.js) > search row when
+   open > category pills > audio player strip > sections. Drawer
+   duplicates deleted. Desktop untouched. */
+@media(max-width:760px){
+ html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{
+  grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;margin:8px 0 0!important;padding:8px 2px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton){
+  position:relative!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;box-shadow:none!important;cursor:pointer!important;text-decoration:none!important}
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#menuToggle,#uiCustomizationBtn,#uploadButton,#messengerButton,#notificationButton):hover{background:#4f5051!important}
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#menuToggle#menuToggle svg{
+  display:block!important;width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
+ /* Role-hidden icons stay hidden (early hdr-* classes still show them
+    pre-JS exactly like desktop). */
+ html[data-theme][data-theme]:not(.hdr-owner) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uiCustomizationBtn#uiCustomizationBtn[hidden],
+ html[data-theme][data-theme]:not(.hdr-staff) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>#uploadButton#uploadButton[hidden],
+ html[data-theme][data-theme]:not(.hdr-signed-in) body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton#messengerButton,#notificationButton#notificationButton)[hidden]{display:none!important}
+ /* Open/active states preserved in the row. */
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open,#menuToggle[aria-expanded="true"]){
+  background:#243a52!important;color:#5aa7ff!important}
+ html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff!important}
+ /* Search expands below the icon row; login below that. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar.mobile-search-open>form.yt-search.yt-search.global-search{grid-row:3!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm.yt-account-actions:not([hidden]){grid-row:4!important}
+ /* Audio player: relocated below the category pills as a strip. */
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:auto!important;min-width:0!important;max-width:none!important;height:48px!important;min-height:48px!important;
+  margin:8px 10px 0!important;padding:0 6px!important;gap:4px!important;
+  border:1px solid #3a3c3d!important;border-radius:999px!important;background:#252728!important;color:#e5e8eb!important;
+  box-sizing:border-box!important;overflow:visible!important;visibility:visible!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player:not(.is-ready){display:none!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player .dap-meta{
+  position:static!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:none!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player .dap-title{
+  display:block!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  font-size:12px!important;line-height:1.25!important;color:#e5e8eb!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player .dap-timeline{
+  flex:0 1 72px!important;width:72px!important;min-width:52px!important;max-width:72px!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){
+  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#e5e8eb!important;cursor:pointer!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player .dap-play{background:#e50914!important;color:#fff!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player .dap-volume{display:none!important}
+ html[data-theme][data-theme] body.home-page.home-page>.drm-audio-player .dap-playlist-panel{
+  left:0!important;right:0!important;width:100%!important;max-width:100%!important;top:calc(100% + 8px)!important;z-index:300!important;background:#252728!important}
+ html[data-theme][data-theme] body.home-page.home-page>#dapTransportTray{
+  position:static!important;transform:none!important;width:auto!important;max-width:100%!important;margin:0 auto!important}
+ html[data-theme][data-theme] body.home-page.home-page>#dapTransportTray.is-expanded{
+  display:flex!important;justify-content:center!important;max-height:44px!important;margin-top:8px!important;padding:2px 6px!important}
+ html[data-theme][data-theme] body.home-page.home-page>#dapTransportTray .dap-transport-button{min-width:72px!important;height:40px!important;min-height:40px!important}
 }

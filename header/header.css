@@ -48,4 +48,4 @@ html.hdr-signed-in #headerRoleBadge{display:inline-flex!important}
 .drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}
 /* Mobile-only search toggle/close (homepage <=760px shows them via
    homepage.css). Hidden everywhere else, incl. desktop + /upload. */
-#mobileSearchToggle.mobile-search-toggle,#mobileSearchClose.mobile-search-close{display:none!important}
+#mobileSearchToggle.mobile-search-toggle,#mobileSearchClose.mobile-search-close,#mobileIconRow.mobile-icon-row{display:none!important}

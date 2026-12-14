@@ -963,33 +963,31 @@ async function init(){
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
  $("#profileDrawerClose")?.addEventListener("click",closeProfileDrawer);
  $("#profileDrawerBackdrop")?.addEventListener("click",closeProfileDrawer);
- /* Mobile header (FB-style): hamburger/brush/upload/messenger/
-    notification leave the header row <=760px and live in the profile
-    drawer instead. Sync which rows show (staff/owner only where the
-    header button is) + unread badges, then trigger the real buttons. */
- const syncMobileDrawerActions=()=>{
-  const map={messenger:"#messengerButton",notifications:"#notificationButton",upload:"#uploadButton",brush:"#uiCustomizationBtn"};
-  document.querySelectorAll("[data-mobile-action]").forEach(el=>{
-   const src=map[el.dataset.mobileAction]&&$(map[el.dataset.mobileAction]);
-   if(src)el.hidden=!!src.hidden;
-  });
-  const badges={messenger:"#messengerUnreadBadge",notifications:"#notificationBadge"};
-  document.querySelectorAll("[data-mobile-badge]").forEach(el=>{
-   const src=$(badges[el.dataset.mobileBadge]||"");
-   const n=src&&!src.hidden?src.textContent.trim():"";
-   el.hidden=!n;el.textContent=n;
-  });
- };
- $("#profileMenuToggle")?.addEventListener("click",syncMobileDrawerActions);
- document.querySelectorAll("[data-mobile-action]").forEach(el=>{
-  if(el.tagName==="A")return;
-  el.addEventListener("click",()=>{
-   const targets={menu:"#menuToggle",messenger:"#messengerButton",notifications:"#notificationButton",brush:"#uiCustomizationBtn"};
-   const target=$(targets[el.dataset.mobileAction]||"");
-   closeProfileDrawer();
-   if(target)setTimeout(()=>target.click(),60);
-  });
- });
+ /* Mobile layout (FB-style, owner 2026-12-14): top row = title +
+    search button + profile. Below it an icon row (Menu, Brush, Upload,
+    Messenger, Notifications) evenly spread like the FB tab bar, then
+    category pills, then the audio player further down. The REAL
+    buttons/player are relocated (listeners, badges, hidden state and
+    open/active classes all keep working) and restored to their exact
+    desktop spots above 760px. */
+ (()=>{const mq=window.matchMedia("(max-width: 760px)"),row=$("#mobileIconRow"),header=$("header.topbar"),brand=header?.querySelector(".brand"),badge=$("#headerRoleBadge"),audio=$("#drmAudioPlayer"),tray=$("#dapTransportTray"),login=$("#headerLoginForm"),pills=document.querySelector(".category-bar");
+  const icons=["#menuToggle","#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].map(sel=>$(sel)).filter(Boolean);
+  if(!row||!header)return;
+  const apply=()=>{
+   if(mq.matches){
+    icons.forEach(el=>{if(el.parentElement!==row)row.appendChild(el);});
+    if(audio&&pills&&audio.previousElementSibling!==pills)pills.insertAdjacentElement("afterend",audio);
+    if(tray&&audio&&tray.previousElementSibling!==audio)audio.insertAdjacentElement("afterend",tray);
+   }else{
+    const menu=$("#menuToggle");if(menu&&brand&&menu.nextElementSibling!==brand)header.insertBefore(menu,brand);
+    let anchor=badge;
+    ["#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].forEach(sel=>{const el=$(sel);if(el&&anchor&&el.previousElementSibling!==anchor)anchor.insertAdjacentElement("afterend",el);if(el)anchor=el;});
+    if(tray&&login&&tray.nextElementSibling!==login)header.insertBefore(tray,login);
+    if(audio&&tray&&audio.nextElementSibling!==tray)header.insertBefore(audio,tray);
+   }
+  };
+  apply();mq.addEventListener?mq.addEventListener("change",apply):mq.addListener(apply);
+ })();
  document.addEventListener("keydown",e=>{
  if(!$("#profileDrawer")?.classList.contains("is-open"))return;
  if(e.key==="Escape"){e.preventDefault();closeProfileDrawer();return;}
@@ -1376,4 +1374,4 @@ document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.clos
 
 
 
-(()=>{const move=()=>{const badge=$("#headerRoleBadge"),brush=$("#uiCustomizationBtn"),up=$("#uploadButton");if(badge&&brush&&brush.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",brush);if(brush&&up&&up.previousElementSibling!==brush)brush.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();
+(()=>{const move=()=>{const badge=$("#headerRoleBadge"),brush=$("#uiCustomizationBtn"),up=$("#uploadButton");if(brush?.closest("#mobileIconRow")||up?.closest("#mobileIconRow"))return;if(badge&&brush&&brush.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",brush);if(brush&&up&&up.previousElementSibling!==brush)brush.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();

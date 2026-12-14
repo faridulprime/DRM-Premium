@@ -374,6 +374,8 @@
       uiCustomizationBtn.setAttribute("data-tip","UI Customization");uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-8 8H7v-5l8-8zM5 19c-1 1-2 1-2 1s0-1 1-2"/></svg>';
       if(!uiCustomizationBtn.dataset.bound){uiCustomizationBtn.dataset.bound="1";uiCustomizationBtn.addEventListener("click", openUiCustomization);}
     }
+    /* Mobile homepage: brush lives in the icon row; never yank it out. */
+    if(uiCustomizationBtn.closest && uiCustomizationBtn.closest("#mobileIconRow")){ uiCustomizationBtn.hidden = false; return; }
     const player = $("#headerRoleBadge") || $("#drmAudioPlayer");
     const anchor = player || headerSearchForm();
     if(!anchor) return; /* Header is still rendering; auth/DOM observers retry. */
