@@ -4,9 +4,10 @@
    <!--DRM-CONTENT-CARD-->) is read lazily on first render.
    Dependencies (classic scripts, shared global scope, resolved at
    call time): esc(), thumb(). Reads window.__currentUser.
-   Real data only: rating, quality type (top-right badge, from the
-   quality field / description / title), category (type badge under
-   it), genre parsed from description (category badge), views only when the
+   Real data only: rating (top-left), quality type (top-right badge,
+   from the quality field / description / title), category (type badge,
+   bottom-left — no two badges share a corner), genre parsed from
+   description (category badge, bottom-right), views only when the
    API provides views/view_count, lead actor from cast[0] or
    actor_name/actor_photo. Missing data renders nothing. */
 (function(){
@@ -61,15 +62,15 @@ function videoCardHTML(v){
  const genre=genreOf(v);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year?String(v.year):"");
  const ratingBadge=v.rating?`<span class="bdg b-rate">${STAR}${esc(String(v.rating))}</span>`:"";
- /* Quality type owns the top-right corner; the content-type badge
-    stacks directly under it (or takes the corner when no quality
-    data exists), so it never overlaps the top-left rating. */
+ /* One badge per corner: rating top-left, quality top-right,
+    content type bottom-left, category bottom-right. Views stack
+    above the type badge when both exist. */
  const quality=qualityTypeOf(v);
  const qualBadge=quality?`<span class="bdg b-qual">${esc(quality)}</span>`:"";
- const typeBadge=category?`<span class="bdg b-type${quality?" b-type-sub":""}">${esc(category)}</span>`:"";
+ const typeBadge=category?`<span class="bdg b-type">${esc(category)}</span>`:"";
  const catBadge=genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"";
  const views=viewsLabel(v);
- const viewsBadge=views?`<span class="bdg b-views">${EYE}${esc(views)}</span>`:"";
+ const viewsBadge=views?`<span class="bdg b-views${category?" b-views-sub":""}">${EYE}${esc(views)}</span>`:"";
  const rm=String(v.description||"").match(/Runtime:\s*([^|]+)/i);
  const runtime=v.runtime?( /^\d+$/.test(String(v.runtime).trim())?Math.floor(Number(v.runtime)/60)+"h "+(Number(v.runtime)%60)+"m":String(v.runtime).trim()):(rm?rm[1].trim():"");
  const metaParts=[year,runtime,genre.split(",")[0].trim()].filter(Boolean);

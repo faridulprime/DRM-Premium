@@ -35,9 +35,18 @@ function parseDesc(v){
  }
  return out;
 }
-function qualityFromTitle(t){
- const m=String(t||"").match(/\b(4K WEB-DL|WEB-DL|WEBRip|BluRay|BDRip|HDRip|HDTC|HDCAM|CAMRip|HDTV|DVDRip|IMAX|Hall Print)\b/i);
- return m?m[1].toUpperCase().replace("WEB-DL","WEB-DL"):"";
+/* Quality type for the poster card's top-right badge (same logic as
+   content-card): explicit quality field / description "Quality:"
+   first, then the title, then a bare resolution. No data -> no badge. */
+const QUALITY_TYPES={"4k web-dl":"4K WEB-DL","web-dl":"WEB-DL","web dl":"WEB-DL","webrip":"WEBRip","web rip":"WEBRip","bluray":"BluRay","blu-ray":"BluRay","bdrip":"BDRip","hdrip":"HDRip","hdtc":"HDTC","hdcam":"HDCAM","camrip":"CAMRip","hdtv":"HDTV","dvdrip":"DVDRip","imax":"IMAX","hall print":"Hall Print"};
+function qualityTypeOf(v,meta){
+ const explicit=String(v.quality||"").trim()||String(meta.quality||"").trim();
+ if(explicit)return QUALITY_TYPES[explicit.toLowerCase()]||(explicit.length<=18?explicit.toUpperCase():"");
+ const title=String(v.title||"");
+ const m=title.match(/\b(4K WEB-DL|WEB-DL|WEB DL|WEBRip|WEB Rip|BluRay|Blu-ray|BDRip|HDRip|HDTC|HDCAM|CAMRip|HDTV|DVDRip|IMAX|Hall Print)\b/i);
+ if(m)return QUALITY_TYPES[m[1].toLowerCase()]||m[1].toUpperCase();
+ const r=title.match(/\b(4K|2160p|1080p|720p|480p)\b/i);
+ return r?r[1].toUpperCase():"";
 }
 function runtimeLabel(r){
  const t=String(r||"").trim();if(!t)return "";
@@ -76,7 +85,7 @@ function detailHTML(v){
  const category=v.category||"";
  const storyline=v.storyline||v.overview||meta.storyline||"";
  const castPeople=castList(v,meta);
- const quality=v.quality||meta.quality||qualityFromTitle(v.title);
+ const quality=qualityTypeOf(v,meta);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
  const links=Array.isArray(v.video_links)?v.video_links.filter(l=>l&&/^https?:\/\//i.test(l.url||"")):[];
  const chips=[];
@@ -115,7 +124,8 @@ function detailHTML(v){
   :"";
  const sub=[genre,category].filter(Boolean).join(" • ");
  const spBadges=[v.rating?`<span class="bdg">${ICON_STAR} ${esc(String(v.rating))}</span>`:"",genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"",views?`<span class="bdg">${ICON_EYE} ${esc(views)} views</span>`:""].filter(Boolean).join("");
- return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges?`<div class="sp-badges">${spBadges}</div>`:""}</div></div>`
+ const qualBadge=quality?`<span class="bdg sp-qual">${esc(quality)}</span>`:"";
+ return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${qualBadge}${spBadges?`<div class="sp-badges">${spBadges}</div>`:""}</div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${esc(v.title)}</h3>`
   +(sub?`<div class="sub">${esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
