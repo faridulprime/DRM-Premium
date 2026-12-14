@@ -6,7 +6,7 @@
    Loaded last on the homepage; selectors are doubled-class + !important so
    theme/site-shell/ui-preferences cannot override the design. */
 html body header.topbar>.drm-audio-player.drm-audio-player{
- --dap-surface:#3b3d3e;--dap-hover:#4f5051;--dap-blue:#55aaff;--dap-blue2:#268cff;
+ --dap-surface:#252728;--dap-hover:#4f5051;--dap-blue:#55aaff;--dap-blue2:#268cff;
  --dap-text:#f1f3f5;--dap-muted:#aeb4ba;--dap-line:rgba(255,255,255,.12);
  position:relative!important;display:flex!important;flex-direction:column!important;
  justify-content:center!important;gap:10px!important;box-sizing:border-box!important;
