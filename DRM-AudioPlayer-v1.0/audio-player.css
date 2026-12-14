@@ -9,7 +9,7 @@ html body header.topbar>.drm-audio-player.drm-audio-player{
  --dap-surface:#252728;--dap-hover:#4f5051;--dap-blue:#55aaff;--dap-blue2:#268cff;
  --dap-text:#f1f3f5;--dap-muted:#aeb4ba;--dap-line:rgba(255,255,255,.12);
  position:relative!important;display:flex!important;flex-direction:column!important;
- justify-content:center!important;gap:10px!important;box-sizing:border-box!important;
+ justify-content:center!important;gap:3px!important;box-sizing:border-box!important;
  width:min(430px,38vw)!important;min-width:320px!important;min-height:0!important;height:auto!important;
  margin:0!important;padding:0!important;border:0!important;
  border-radius:0!important;background:var(--dap-surface)!important;color:var(--dap-text)!important;
@@ -122,7 +122,7 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.d
 html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
 /* Header grows to fit the capsule on desktop (body padding already 116px). */
 @media(min-width:761px){
- html body header.topbar:has(>.drm-audio-player.is-ready){height:auto!important;min-height:64px!important;padding-top:8px!important;padding-bottom:8px!important}
+ html body header.topbar:has(>.drm-audio-player.is-ready){height:auto!important;min-height:64px!important;padding-top:8px!important;padding-bottom:0!important}
 }
 /* Narrow desktop: capsule shrinks, volume popup dropped (as before). */
 @media(min-width:761px) and (max-width:1240px){
