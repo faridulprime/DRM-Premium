@@ -69,7 +69,7 @@
     host.hidden = feature === "hidden";
     if (host.hidden) return;
     if (feature === "quick-access") {
-      host.innerHTML = '<div class="sidebar-heading">Quick access</div><a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a><a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a><a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>';
+      host.innerHTML = '<div class="sidebar-heading">Quick access</div><a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a><a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a>';
       return;
     }
     let recent = [];
@@ -231,14 +231,8 @@
       <div class="sidebar-primary">
         <a class="side-link" href="/"><span class="side-icon">⌂</span><span>Home</span></a>
         <a class="side-link" href="/#movies"><span class="side-icon">▣</span><span>Movies</span></a>
-        <a class="side-link" href="/#browse"><span class="side-icon">▶</span><span>Videos</span></a>
-        <a class="side-link" href="/#references"><span class="side-icon">▤</span><span>References</span></a>
-        <a class="side-link" href="/#articles"><span class="side-icon">▧</span><span>Articles</span></a>
-        <a class="side-link" href="/#books"><span class="side-icon">▣</span><span>Books</span></a>
       </div>
       <div class="sidebar-section">
-        <div class="sidebar-heading">You</div>
-        <a class="side-link" href="/#about"><span class="side-icon">ⓘ</span><span>About</span></a>
         <button class="side-link drm-settings-sync-link" type="button" data-settings-sync><span class="side-icon" aria-hidden="true">⚙</span><span>Settings Sync</span></button>
       </div><div class="sidebar-section site-ui-sidebar-feature" data-ui-sidebar-feature hidden></div>`;
     document.body.append(backdrop, sidebar);
