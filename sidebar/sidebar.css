@@ -15,3 +15,194 @@
 
 /* Settings Sync menu button: reset to match .side-link anchors exactly. */
 .yt-sidebar button.side-link.drm-settings-sync-link{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}
+
+/* Component ownership phase 1 (2026-12-15): ALL sidebar/drawer rules live in sidebar/ only (desktop here, mobile drawer in mobile-main-menu/mobile-main-menu-v2.css). Moved verbatim from homepage.css, theme.css, touch-targets.css and site-shell.css; do not style the sidebar from any other folder. */
+/* moved from homepage/homepage.css (component ownership phase 1) */
+html[data-theme="dark"] body.home-page :is(.yt-sidebar,.site-shell-sidebar){background-image:none!important}
+html body.home-page :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover{background:#3A3B3C!important}
+html[data-theme="dark"] body.home-page :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;background-color:#1c1c1d!important}
+html[data-theme="dark"] body.home-page :is(a,button,[role="tab"],.side-link,.video-title):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
+html[data-theme][data-theme] body.home-page.home-page .side-link.side-link:hover{background:#3b3d3e!important;border-radius:8px!important;transition:none!important}
+/* moved from homepage/homepage.css (component ownership phase 1) */
+@media(max-width:760px){
+html body.home-page .side-link{min-height:48px!important}
+}
+/* moved from shared/theme.css (component ownership phase 1) */
+.yt-sidebar{position:fixed;z-index:var(--dups-layer-sidebar, 95);top:var(--duss-header-height-desktop, 64px);bottom:var(--dups-offset-0, 0);left:var(--dups-offset-0, 0);width:var(--duss-sidebar-width, 240px);
+  overflow-y:auto;padding:8px 12px 24px;background:var(--ducs-shell-sidebar-bg, #0f0f0f);
+  border:0;scrollbar-width:thin;}
+body.sidebar-open .yt-sidebar{transform:translateX(0);visibility:visible;pointer-events:auto;}
+.sidebar-primary,.sidebar-section{padding:4px 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.side-link{height:var(--duss-nav-item-height, 42px);display:flex;align-items:center;gap:var(--duss-nav-item-gap, 20px);padding:0 12px;
+  border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap;}
+.side-link:hover,.side-link.active{background:var(--ducs-shell-sidebar-link-hover-bg, #272727)}
+.side-link.active{font-weight:700}
+.side-icon{width:var(--duss-nav-icon-size, 24px);flex:0 0 var(--duss-nav-icon-size, 24px);text-align:center;font-size:var(--duss-icon-size-sidebar-glyph, 20px);color:var(--ink)}
+.sidebar-heading{padding:8px 12px 10px;font-weight:700}
+.sidebar-backdrop{display:none}
+/* moved from shared/theme.css (component ownership phase 1) */
+@media(max-width:1100px) and (min-width:761px){
+body.sidebar-open .yt-sidebar{width:var(--duss-sidebar-width, 240px);padding:8px 12px}
+}
+/* moved from shared/theme.css (component ownership phase 1) */
+@media(max-width:760px){
+body.sidebar-open{padding:var(--duss-home-shell-offset-mobile, 108px) 0 0!important}
+.yt-sidebar{z-index:var(--dups-layer-sidebar-mobile, 120);top:var(--dups-offset-0, 0);bottom:var(--dups-offset-0, 0);padding:18px 12px}
+.yt-sidebar.mobile-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+.sidebar-backdrop:not([hidden]){display:block;position:fixed;z-index:var(--dups-layer-sidebar-backdrop, 110);inset:var(--dups-offset-0, 0);background:rgba(0,0,0,.58);}
+}
+/* moved from shared/theme.css (component ownership phase 1) */
+.yt-sidebar{display:flex!important;flex-direction:column!important}
+.sidebar-primary,.sidebar-section{flex:0 0 auto}
+.sidebar-logout-area{flex:0 0 auto;margin-top:auto;padding:14px 4px 8px;border-top:1px solid var(--ducs-shell-logout-divider, #303030)}
+.sidebar-logout-area[hidden]{display:none!important}
+.sidebar-logout-status{margin:0 8px 7px;color:var(--ducs-shell-logout-error, #ff8b8b);font-size:12px;line-height:1.4}
+.sidebar-logout-button{appearance:none!important;-webkit-appearance:none!important;
+  width:100%!important;min-height:44px!important;display:flex!important;align-items:center!important;gap:18px!important;
+  padding:0 12px!important;border:0!important;border-radius:10px!important;
+  background:transparent!important;color:var(--ducs-shell-brand-text, #f1f1f1)!important;
+  font:500 14px Arial,Helvetica,sans-serif!important;text-align:left!important;
+  cursor:pointer!important;box-shadow:none!important;transform:none!important;}
+.sidebar-logout-button:hover{background:var(--ducs-shell-logout-hover-bg, #272727)!important}
+.sidebar-logout-button:focus-visible{outline:2px solid var(--ducs-shell-focus-ring, #8ab4f8)!important;outline-offset:2px!important}
+.sidebar-logout-button svg{width:var(--duss-icon-size-sidebar-logout, 22px)!important;height:var(--duss-icon-size-sidebar-logout, 22px)!important;flex:0 0 var(--duss-icon-size-sidebar-logout, 22px)!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.sidebar-logout-button:disabled{opacity:.6!important;cursor:wait!important}
+/* moved from shared/theme.css (component ownership phase 1) */
+@media(max-width:1100px) and (min-width:761px){
+body:not(.sidebar-open) .sidebar-logout-area{display:none!important}
+body.sidebar-open .sidebar-logout-button{height:44px!important;flex-direction:row!important;justify-content:flex-start!important;font-size:14px!important}
+}
+/* moved from shared/theme.css (component ownership phase 1) */
+.yt-sidebar{opacity:0;
+  transform:translateX(-110%);
+  visibility:hidden;
+  pointer-events:none;
+  will-change:transform,opacity;
+  transition:
+    transform 350ms cubic-bezier(.4,0,1,1),
+    opacity 350ms cubic-bezier(.4,0,1,1),
+    visibility 0s linear 350ms !important;}
+body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-open{opacity:1;
+  transform:translateX(0);
+  visibility:visible;
+  pointer-events:auto;
+  transition:
+    transform 700ms cubic-bezier(.16,1,.3,1),
+    opacity 520ms ease,
+    visibility 0s linear 0s !important;}
+.sidebar-backdrop:not([hidden]){opacity:1;transition:opacity 700ms cubic-bezier(.16,1,.3,1)}
+.sidebar-backdrop.is-closing{opacity:0;pointer-events:none;animation:none;transition:opacity 350ms cubic-bezier(.4,0,1,1)}
+.yt-sidebar .side-link{transition:background-color 220ms ease,color 220ms ease,transform 260ms ease}
+.yt-sidebar .side-link:hover{transform:translateX(3px)}
+.side-link{font-size:14px}
+.sidebar-heading{font-size:16px}
+/* moved from shared/theme.css (component ownership phase 1) */
+@media(max-width:760px){
+.side-link{font-size:14px}
+body.home-page.drawer-open .yt-sidebar,body.home-page .yt-sidebar.mobile-open{z-index:var(--dups-layer-home-sidebar-mobile, 300)!important}
+body.home-page.drawer-open .sidebar-backdrop:not([hidden]){z-index:var(--dups-layer-home-sidebar-backdrop, 290)!important}
+.home-page .yt-sidebar{z-index:var(--dups-layer-home-sidebar-mobile, 300);top:var(--dups-offset-0, 0);padding:14px 12px 18px}
+.home-page .side-link{min-height:46px;height:auto;padding:10px 12px;gap:16px;font-size:14px}
+.home-page .side-icon{width:var(--duss-nav-icon-size, 24px);flex-basis:var(--duss-nav-icon-size, 24px);font-size:var(--duss-icon-size-sidebar-glyph-mobile, 19px)}
+.home-page .sidebar-heading{font-size:15px}
+.home-page.drawer-open .sidebar-backdrop:not([hidden]){z-index:var(--dups-layer-home-sidebar-backdrop, 290)!important}
+.yt-sidebar{width:min(205px,72vw)!important;
+  max-width:min(205px,72vw)!important;}
+.yt-sidebar.mobile-open{animation:mobileUniversalDrawerEnter 700ms cubic-bezier(.16,1,.3,1) both!important;
+  will-change:transform,opacity;}
+body.drawer-open .yt-sidebar,body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-open{animation:mobileUniversalDrawerEnter 700ms cubic-bezier(.16,1,.3,1) both!important;
+  will-change:transform,opacity;}
+.home-page #ytSidebar{transform:translateX(-110%)!important;opacity:0!important;
+  visibility:hidden!important;pointer-events:none!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 700ms!important;
+  animation:none!important;}
+.home-page #ytSidebar.mobile-open,.home-page.drawer-open #ytSidebar{transform:translateX(0)!important;opacity:1!important;
+  visibility:visible!important;pointer-events:auto!important;
+  /* !important is required here too: the closed-state transition is !important.
+     Without it, visibility waits 700ms and the opening motion is never seen. */
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s!important;}
+}
+/* moved from shared/theme.css (component ownership phase 1) */
+@media (max-width:760px){
+.home-page #ytSidebar,.home-page #ytSidebar:not(.mobile-open){opacity:0!important;transform:translateX(-110%)!important;
+  visibility:hidden!important;pointer-events:none!important;
+  will-change:transform,opacity;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 700ms!important;}
+.home-page.sidebar-open #ytSidebar,.home-page #ytSidebar.mobile-open{opacity:1!important;transform:translateX(0)!important;
+  visibility:visible!important;pointer-events:auto!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s!important;
+  /* The earlier broad homepage rule sets animation:none!important.
+     Re-enable the entrance animation on the actual open state. */
+  animation:mobileUniversalDrawerEnter 700ms cubic-bezier(.16,1,.3,1) both!important;
+  animation-fill-mode:both!important;}
+}
+/* moved from shared/theme.css (component ownership phase 1) */
+.profile-drawer .profile-drawer-logout-area .sidebar-logout-status{margin:0 2px;
+ color:#f0a0a0;
+ font:500 11px/1.45 'Space Grotesk','Hind Siliguri',sans-serif;}
+html[data-theme="dark"] body :is(a,button,[role="tab"],.side-link):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
+/* moved from shared/touch-targets.css (component ownership phase 1) */
+.side-link{min-block-size:var(--duss-touch-target-min, 44px)!important;}
+/* moved from shared/site-shell.css (component ownership phase 1) */
+.site-shell-sidebar{position:fixed;z-index:95;top:var(--duss-header-height-desktop,64px);bottom:0;left:0;
+ width:var(--duss-sidebar-width,240px);padding:8px 12px 24px;box-sizing:border-box;
+ overflow-y:auto;background:#1c1c1d;border-right:1px solid rgba(255,255,255,.06);
+ transform:translateX(-110%);visibility:hidden;pointer-events:none;
+ /* Patel motion: the transition lives on the BASE so BOTH open and close animate.
+    Close = 350ms ease-in (this rule); open = 700ms expo-out (the .site-shell-menu-open rule below). */
+ transition:transform 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms;}
+body.site-shell-menu-open .site-shell-sidebar{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s}
+.site-shell-sidebar .side-link{display:flex;align-items:center;gap:16px;min-height:42px;padding:0 12px;color:var(--ink,#f5f5f5);text-decoration:none;border-radius:10px}
+.site-shell-sidebar .side-link:hover{background:rgba(255,255,255,.07)}
+.site-shell-sidebar .side-icon{width:22px;text-align:center}
+/* moved from shared/site-shell.css (component ownership phase 1) */
+@media(max-width:760px){
+.site-shell-sidebar{top:0;width:min(280px,82vw);padding-top:18px}
+}
+/* moved from shared/site-shell.css (component ownership phase 1) */
+@media(min-width:761px){
+html body.sidebar-open.sidebar-open{padding-top:0!important;padding-left:0!important;padding-right:0!important;transition:none!important;}
+html body.sidebar-open.sidebar-open main{margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
+  margin-right:0!important;}
+html body.sidebar-open.sidebar-open>.category-bar.category-bar{margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;margin-right:0!important;}
+html body.sidebar-open.sidebar-open main{transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;}
+html body.sidebar-open.sidebar-open>.category-bar.category-bar{transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)!important;}
+html body.sidebar-open.sidebar-open.profile-drawer-open main{margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
+  margin-right:var(--duss-profile-drawer-width,240px)!important;}
+html body.sidebar-open.sidebar-open.profile-drawer-open>.category-bar.category-bar{margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
+  margin-right:var(--duss-profile-drawer-width,240px)!important;}
+html body.profile-page.sidebar-open.sidebar-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
+  --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
+  width:var(--shell-open-width)!important;max-width:760px!important;
+  margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)))!important;
+  margin-right:0!important;}
+html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
+  --shell-right-offset:var(--duss-profile-drawer-width,240px);
+  --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - var(--shell-right-offset) - 32px));
+  width:var(--shell-open-width)!important;max-width:760px!important;
+  margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-right-offset) - var(--shell-open-width))/2)))!important;
+  margin-right:var(--shell-right-offset)!important;}
+}
+/* moved from shared/site-shell.css (component ownership phase 1) */
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;border:0!important;box-shadow:none!important;}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{border:0!important;border-radius:0!important;background:transparent!important;
+  color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  transition:color .22s ease,text-shadow .22s ease!important;}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{border:0!important;border-radius:0!important;background:transparent!important;
+  color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) :is(.side-icon,.sidebar-heading){color:#E2E5EB!important}
+.drm-social-icons{display:flex;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
+.drm-social-icons .drm-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:0;background:none;color:#333;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
+.drm-social-icons .drm-social-icon i{font-size:22px;line-height:1}
+.drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
+html[data-theme="dark"] .drm-social-icons .drm-social-icon{color:#E8EDF5!important}
+html[data-theme="dark"] .drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
+html body .yt-sidebar.yt-sidebar{transform:translateX(-110%)!important;
+  opacity:0!important;
+  transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important;}
+html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{transform:translateX(0)!important;
+  opacity:1!important;
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 700ms cubic-bezier(.16,1,.3,1),visibility 0s linear 0s!important;}
+html[data-theme="dark"] body .yt-sidebar{background:#1c1c1d!important;background-image:none!important}
+html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;background-color:#1c1c1d!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.yt-sidebar button.side-link.drm-settings-sync-link{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}

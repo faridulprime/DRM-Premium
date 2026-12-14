@@ -5,13 +5,12 @@
 ## ফাইল / Files
 
 - `sidebar.html` — সাইডবারের পুরো markup (backdrop, nav links, You section, Follow Us social icons, Telegram backup link)। `homepage/homepage.html`-এ শুধু `<!--DRM-SIDEBAR-->` placeholder আছে; `functions/_middleware.js` সার্ভ করার সময় এখান থেকে markup বসিয়ে দেয় (server-side injection, build step নেই)।
-- `sidebar.css` — সাইডবারের নিজস্ব backup-link style (আগে `homepage/homepage.css`-এ ছিল, হুবহু সরানো)। homepage.html এটা homepage.css-এর ঠিক পরেই load করে, তাই cascade order আগের মতোই।
+- `sidebar.css` — সাইডবারের সব style (desktop drawer, side-link, backdrop, social, backup)। Component ownership phase 1 (2026-12-15): homepage/theme/touch-targets/site-shell থেকে সব sidebar নিয়ম এখানে সরানো হয়েছে; অন্য কোনো folder sidebar style করবে না।
 - `sidebar.js` — ছোট init: active link-এ `aria-current` বসায়। homepage.js-এর ঠিক আগে load হয়।
 
 ## এখনো অন্য জায়গায় যা আছে / What still lives elsewhere
 
 - Sidebar-এর click wiring (menu toggle, backdrop click, link active state, social icon copy/open) এখনো `homepage/homepage.js`-এ — এগুলো header/profile drawer-এর সঙ্গে জড়িত, আলাদা করলে initialization order ভাঙার ঝুঁকি আছে। পরে ধাপে ধাপে সরানো হবে।
-- সাইডবারের মূল style (`yt-sidebar`, `side-link`, `side-icon`, backdrop) এখনো `shared/theme.css` আর `shared/site-shell.css`-এ — এগুলো সব পেজের shared shell, অন্য পেজের sidebar copy-ও এগুলো ব্যবহার করে।
 - Upload পেজের hidden drawer copy এখনো `upload/upload.html`-এ আছে — পরে এই ফোল্ডারের sidebar ব্যবহারে আনা হবে।
 
 ## নিয়ম / Rules
@@ -21,4 +20,8 @@
 
 ## Mobile main menu / মোবাইল মেইন মেনু
 
-- `mobile-main-menu/mobile-main-menu.html|css|js` — mobile (<=760px) main menu drawer, Design 02 Frosted Glass (floating, 244px + 10px inset). Named by what a newcomer searches for: it is the main menu, on mobile — inside the `sidebar/` feature folder because it is the same drawer, restyled for mobile; desktop sidebar unchanged. Markup header fragment is injected by middleware at `<!--DRM-MOBILE-MAIN-MENU-->` in `sidebar.html`; open/close/backdrop logic stays in homepage.js + sidebar.js.
+- `mobile-main-menu/mobile-main-menu.html` + `mobile-main-menu-v2.css` (cache-bust filename, keep) + `mobile-main-menu.js` — mobile (<=760px) main menu drawer, Design 02 Frosted Glass (floating, 195px wide, top:58px below menu button). Named by what a newcomer searches for: it is the main menu, on mobile — inside the `sidebar/` feature folder because it is the same drawer, restyled for mobile; desktop sidebar unchanged. Markup header fragment is injected by middleware at `<!--DRM-MOBILE-MAIN-MENU-->` in `sidebar.html`; open/close/backdrop logic stays in homepage.js + sidebar.js.
+
+## Component ownership rule
+
+এক component = এক folder। Sidebar/drawer-এর CSS শুধু `sidebar/`-তে থাকবে; `shared/`, `homepage/` বা অন্য folder থেকে `.yt-sidebar`/`.side-link`/backdrop style করা নিষেধ। Shared ফাইলে শুধু token (রঙ/মাপ variable) থাকতে পারে।

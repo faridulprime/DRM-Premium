@@ -5,7 +5,7 @@
    (owner 2026-12-14): header padding-top 8px + 40px menu disc = menu
    bottom at 48px, plus a 10px gap = top:58px.
    Mobile only (<=760px); desktop sidebar unchanged.
-   Loaded last on the homepage so it wins over theme/site-shell drawer rules. */
+   Component ownership phase 1: mobile drawer rules live only here + sidebar.css; no other folder styles the drawer. */
 .mmm-head{display:none}
 @media(max-width:760px){
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar{

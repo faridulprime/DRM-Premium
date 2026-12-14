@@ -48,3 +48,7 @@ One folder per feature, each with its own html/css/js.
 4. Component আলাদা করার সময় আগে তার ফোল্ডারের README পড়ো — কোড এখন কোথায় আছে লেখা আছে।
 5. সব কনটেন্ট কার্ড `content-card/` ফোল্ডারেই থাকবে — নতুন কার্ড (anime-card, series-card…) মানেই ওই ফোল্ডারে নতুন html/css/js ফাইল, নতুন top-level ফোল্ডার নয়। বিস্তারিত: `content-card/README.md`।
 6. সব কনটেন্ট ডিটেইল উইন্ডো `content-detail/` ফোল্ডারেই থাকবে — নতুন ডিটেইল (anime-detail, series-detail…) মানেই ওই ফোল্ডারে নতুন html/css/js ফাইল, নতুন top-level ফোল্ডার নয়। বিস্তারিত: `content-detail/README.md`।
+
+## Component ownership (2026-12-15)
+
+এক component = এক folder: component-এর CSS শুধু তার নিজের folder-এ থাকবে, অন্য folder থেকে style করা যাবে না। Phase 1: header (`header/header.css`) + sidebar/drawer (`sidebar/sidebar.css`, `sidebar/mobile-main-menu/mobile-main-menu-v2.css`) সম্পন্ন। Shared ফাইলে শুধু token (রঙ/মাপ variable) থাকবে।

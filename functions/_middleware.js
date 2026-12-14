@@ -2,7 +2,7 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-33">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-34">';
 const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-10" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
 
@@ -36,7 +36,7 @@ export async function onRequest(context) {
     };
     const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/movie-card"), asset("/content-detail/movie-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
-    if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
+    if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss.split("/* Component ownership phase 1")[0]);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
     if (mobileMenuHtml) html = html.replace("<!--DRM-MOBILE-MAIN-MENU-->", () => mobileMenuHtml);
     if (notifHtml) html = html.replace("<!--DRM-NOTIFICATIONS-->", () => notifHtml);
@@ -46,7 +46,7 @@ export async function onRequest(context) {
     if (castHtml) html = html.replace("<!--DRM-CAST-->", () => castHtml);
     if (homepageLoginHtml) html = html.replace("<!--DRM-HOMEPAGE-LOGIN-->", () => homepageLoginHtml);
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-33");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-34");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");
 
   if (!html.includes("/shared/site-shell.css")) {
