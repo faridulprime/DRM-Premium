@@ -1,14 +1,14 @@
-/* DRM-Premium movie card. Moved from homepage/homepage.js (Cards section).
-   Loaded immediately BEFORE homepage.js (see homepage/homepage.html) so
-   window.DRMMovieCard exists before homepage.js init/render runs; the
+/* DRM-Premium content card — Design 07 Magazine Cover (2026-12-15,
+   same PC + mobile). Loaded immediately BEFORE homepage.js so
+   window.DRMMovieCard exists before homepage.js init/render runs;
    template fragment (movie-card.html, injected by middleware as
-   <!--DRM-MOVIE-CARD-->) is read lazily on first render, by which time
-   the DOM is parsed.
-   Dependencies from homepage.js (classic scripts, shared global scope,
-   resolved at call time): esc(), thumb(). Also reads
-   window.__currentUser.
-   Interface used by homepage.js: window.DRMMovieCard with
-   html(video) -> card HTML string, fit(img), fitAll(root?). */
+   <!--DRM-MOVIE-CARD-->) is read lazily on first render.
+   Dependencies (classic scripts, shared global scope, resolved at
+   call time): esc(), thumb(). Reads window.__currentUser.
+   Real data only: rating, category (type badge), genre parsed from
+   description (category badge / cover line), views only when the
+   API provides views/view_count, lead actor from cast[0] or
+   actor_name/actor_photo. Missing data renders nothing. */
 (function(){
 let templateHTML=null;
 function fillTemplate(values){
@@ -18,29 +18,51 @@ function fillTemplate(values){
  }
  return templateHTML.replace(/\{\{(\w+)\}\}/g,(m,key)=>key in values?values[key]:m);
 }
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
+function genreOf(v){
+ if(v.genre)return String(v.genre).trim();
+ const m=String(v.description||"").match(/Genre:\s*([^|]+)/i);
+ return m?m[1].trim():"";
+}
+function viewsLabel(v){
+ const raw=v.views??v.view_count;
+ if(raw===undefined||raw===null||raw==="")return "";
+ const n=Number(raw);
+ if(!Number.isFinite(n)||n<=0)return "";
+ if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,"")+"M";
+ if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,"")+"K";
+ return String(Math.round(n));
+}
+function leadActor(v){
+ let cast=Array.isArray(v.cast)?v.cast:[];
+ if(!cast.length&&v.cast_json){try{const p=JSON.parse(v.cast_json);if(Array.isArray(p))cast=p;}catch(e){}}
+ const first=cast.find(c=>c&&c.name);
+ if(first)return{name:String(first.name),photo:first.photo||"",role:first.character||""};
+ const name=v.actor_name||(v.cast&&typeof v.cast==="string"?v.cast.split(",")[0].trim():"")||(()=>{const m=String(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();
+ return{name:name||"",photo:v.actor_photo||"",role:""};
+}
 function videoCardHTML(v){
- const info="full";
- const tags=[];
- if(v.quality&&prefs.showQualityBadges!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-quality">${esc(v.quality)}</span>`);
- if(v.rating&&prefs.showRatingBadge!==false&&info!=="title-only")tags.push(`<span class="card-tag tag-rating">★ ${esc(String(v.rating))}</span>`);
- const subs=[];
- if(info==="full"&&v.language)subs.push(esc(v.language));
- if(info==="full"&&v.subtitles)subs.push(esc(v.subtitles));
- if(subs.length)tags.push(`<span class="card-tag tag-lang">${subs.join(" · ")}</span>`);
- if(info==="full"&&(v.type||v.category))tags.push(`<span class="card-tag tag-type">${esc(v.type||v.category)}</span>`);
- const year=prefs.showReleaseYear!==false&&info!=="title-only"&&v.release_date?" ("+esc(String(v.release_date).slice(0,4))+")":"";
- const description=info==="full"?`<p>${esc(v.description||"ভিডিও দেখুন")}</p>`:"";
- const leadActor=v.actor_name||(v.cast?String(v.cast).split(",")[0].trim():"")||(()=>{const m=(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();
- const leadPhoto=v.actor_photo||"";
- const castRow=leadActor?`<button type="button" class="card-cast" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}">${leadPhoto?`<img src="${esc(leadPhoto)}" alt="" loading="lazy" decoding="async">`:`<span class="card-cast-init">${esc(leadActor.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<span class="card-cast-name">${esc(leadActor)}</span></button>`:"";
+ const category=String(v.category||"").trim();
+ const genre=genreOf(v);
+ const year=v.release_date?String(v.release_date).slice(0,4):(v.year?String(v.year):"");
+ const ratingBadge=v.rating?`<span class="badge b-rating">${STAR}${esc(String(v.rating))}</span>`:"";
+ const typeBadge=category?`<span class="badge b-type">${esc(category.toUpperCase())}</span>`:"";
+ const coverText=genre||category;
+ const coverLine=coverText?`<div class="cover-line">★ এই সপ্তাহের সেরা ${esc(coverText)}</div>`:"";
+ const catBadge=genre&&genre.toLowerCase()!==category.toLowerCase()?`<span class="badge b-cat">${esc(genre.toUpperCase())}</span>`:"";
+ const views=viewsLabel(v);
+ const viewsBadge=views?`<span class="badge b-views">${EYE}${esc(views)} views</span>`:"";
+ const lead=leadActor(v);
+ const roleLine=[lead.role,year].filter(Boolean).join(" • ");
+ const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}"><span class="face">${lead.photo?`<img src="${esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<span class="card-cast-init">${esc(lead.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}</span><span class="who"><span class="name card-cast-name">${esc(lead.name)}</span>${roleLine?`<span class="role">${esc(roleLine)}</span>`:""}</span></button>`:"";
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
- return fillTemplate({pendingClass:isPending?" pending-card":"",id:esc(v.id),thumb:esc(thumb(v)),tags:tags.join(""),title:esc(v.title),year,description,castRow,pendingLine});
+ return fillTemplate({pendingClass:isPending?" pending-card":"",id:esc(v.id),thumb:esc(thumb(v)),ratingBadge,typeBadge,coverLine,catBadge,viewsBadge,title:esc(v.title),year:year?" ("+esc(year)+")":"",actorRow,pendingLine});
 }
-/* Fixed 2/3 poster aspect in movie-card.css (2026-12-14): posters fill
-   the card consistently via object-fit cover, so no per-image aspect
-   fitting is needed. fit/fitAll stay as no-ops for interface compat. */
+/* Fixed 3/4 magazine poster aspect in movie-card.css; fit/fitAll
+   stay as no-ops for interface compat. */
 function fitCardMedia(img){}
 function fitAllCardMedia(root){}
 

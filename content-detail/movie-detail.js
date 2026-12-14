@@ -1,4 +1,6 @@
-/* DRM-Premium movie detail dialog.
+/* DRM-Premium content detail — Design 10 Holo Foil details window
+   (picked 2026-12-15, same PC + mobile; window + db10 download
+   buttons exact from content-card-designs artifact).
    Interface: window.DRMMovieDetail {open,close,init,html}.
    Dependencies (classic scripts, shared global scope, resolved at call
    time): $, esc(), thumb(), releaseLabel(), drmDialogOpen(),
@@ -48,6 +50,22 @@ function castList(v,meta){
  if(!list.length&&(v.actor_name||meta.cast||v.actor_photo))list=[{name:v.actor_name||meta.cast||"",character:"",photo:v.actor_photo||""}];
  return list;
 }
+const ICON_STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
+const ICON_CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+const ICON_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const ICON_DL='<svg class="dic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>';
+const ICON_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>';
+const ICON_SEND='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2c-.9.35-.85 1.65.1 1.95l4.6 1.45 1.8 5.6c.28.85 1.4 1.05 2 .35l2.5-2.9 4.9 3.6c.75.55 1.85.15 2.05-.75l2.3-15.3c.16-1.05-.9-1.85-1.85-1.5zM8.6 12.6l9.7-6.1c.25-.16.5.22.28.42l-8.2 7.4-.35 3.1z"/></svg>';
+function viewsLabel(v){
+ const raw=v.views??v.view_count;
+ if(raw===undefined||raw===null||raw==="")return "";
+ const n=Number(raw);
+ if(!Number.isFinite(n)||n<=0)return "";
+ if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,"")+"M";
+ if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,"")+"K";
+ return String(Math.round(n));
+}
 function detailHTML(v){
  const meta=parseDesc(v);
  const genre=v.genre||meta.genre||"";
@@ -56,37 +74,39 @@ function detailHTML(v){
  const quality=v.quality||meta.quality||qualityFromTitle(v.title);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
  const links=Array.isArray(v.video_links)?v.video_links.filter(l=>l&&/^https?:\/\//i.test(l.url||"")):[];
- const pills=[];
- if(v.rating)pills.push(`<span class="dpill dpill-rating">★ ${esc(String(v.rating))}<small>/10</small></span>`);
- if(year)pills.push(`<span class="dpill">${esc(year)}</span>`);
- if(v.category&&!(genre&&genre.toLowerCase().includes(v.category.toLowerCase())))pills.push(`<span class="dpill dpill-cat">${esc(v.category)}</span>`);
- if(genre&&genre!==v.category)pills.push(`<span class="dpill">${esc(genre)}</span>`);
- const runtime=runtimeLabel(v.runtime||meta.runtime);if(runtime)pills.push(`<span class="dpill" aria-label="Runtime ${esc(runtime)}">${esc(runtime)}</span>`);
- if(quality)pills.push(`<span class="dpill">${esc(quality)}</span>`);
- if(meta.audio)pills.push(`<span class="dpill">${esc(meta.audio)}</span>`);
- if(meta.country)pills.push(`<span class="dpill">${esc(meta.country)}</span>`);
- if(v.release_date)pills.push(`<span class="dpill dpill-soft">Released ${esc(releaseLabel(v.release_date))}</span>`);
+ const chips=[];
+ if(v.rating)chips.push(`<span class="gold">${ICON_STAR}${esc(String(v.rating))} / 10</span>`);
+ if(v.category)chips.push(`<span>${esc(String(v.category).toUpperCase())}</span>`);
+ if(genre&&genre.toLowerCase()!==String(v.category||"").toLowerCase())chips.push(`<span>${esc(genre)}</span>`);
+ const views=viewsLabel(v);if(views)chips.push(`<span>${ICON_EYE}${esc(views)} views</span>`);
+ if(year)chips.push(`<span>${ICON_CAL}${esc(year)}</span>`);
+ const runtime=runtimeLabel(v.runtime||meta.runtime);if(runtime)chips.push(`<span>${ICON_CLOCK}${esc(runtime)}</span>`);
+ if(quality)chips.push(`<span>${esc(quality)}</span>`);
+ if(meta.audio)chips.push(`<span>${esc(meta.audio)}</span>`);
+ if(meta.country)chips.push(`<span>${esc(meta.country)}</span>`);
+ if(v.release_date)chips.push(`<span>Released ${esc(releaseLabel(v.release_date))}</span>`);
  const trailer=v.youtube_id
   ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
   :"";
  const downloads=links.length
-  ?`<section class="dsec"><h3>Download</h3><div class="dl-buttons">${links.map(l=>`<a class="dl-btn" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}${quality?" "+esc(quality):""}"><span class="dl-ico" aria-hidden="true">↓</span><span class="dl-q">${esc(l.quality||"Download")}</span>${quality?`<span class="dl-src">${esc(quality)}</span>`:""}</a>`).join("")}</div><p class="dl-backup">Site ever down? Our backup channel keeps you connected. <a href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Join t.me/DRM_Backup</a></p></section>`
+  ?`<div class="dl-head"><h4>Download</h4><span>${links.length} quality available</span></div><div class="dl-wrap">${links.map(l=>`<a class="dl-btn db10" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}${quality?" "+esc(quality):""}">${ICON_DL}<span><span class="q">${esc(l.quality||"Download")}</span> Download</span>${quality?`<span class="sz">${esc(quality)}</span>`:""}<span class="bar"></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — সাইট অফলাইন হলে এখানে পাবেন</a>`
   :"";
  const cast=castPeople.length
-  ?`<section class="dsec"><h3>Cast</h3><div class="dcast-row">${castPeople.map(c=>`<div class="dcast">${c.photo?`<img class="dcast-photo" src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<span class=\'dcast-photo dcast-fallback\' aria-hidden=\'true\'>${esc((c.name||"?").slice(0,1))}</span>'">`:`<span class="dcast-photo dcast-fallback" aria-hidden="true">${esc((c.name||"?").slice(0,1))}</span>`}<span class="dcast-name">${esc(c.name)}</span>${c.character?`<span class="dcast-char">${esc(c.character)}</span>`:""}</div>`).join("")}</div></section>`
+  ?`<div class="win-cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="face"><img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'face-fallback\\' aria-hidden=\\'true\\'>${esc((c.name||"?").slice(0,1))}</span>'"></span>`:`<span class="face"><span class="face-fallback" aria-hidden="true">${esc((c.name||"?").slice(0,1))}</span></span>`}<div><div class="p-name">${esc(c.name)}</div>${c.character?`<div class="p-role">${esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
   :"";
- const story=storyline?`<section class="dsec"><h3>Storyline</h3><p class="detail-story">${esc(storyline)}</p></section>`:"";
+ const story=storyline?`<p class="win-syn">${esc(storyline)}</p>`:"";
  const related=videos.filter(x=>x.id!==v.id).sort((a,b)=>(((b.category&&b.category===v.category)||(b.genre&&genre&&b.genre===genre))-((a.category&&a.category===v.category)||(a.genre&&genre&&a.genre===genre)))).slice(0,6);
  const rel=related.length
   ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(r=>`<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}" aria-label="Open ${esc(r.title)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${r.rating?`<span class="rel-rating">★ ${esc(String(r.rating))}</span>`:""}</span><span class="rel-title">${esc(r.title)}</span><span class="rel-sub">${r.release_date?esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+esc(r.category):""}</span></button>`).join("")}</div></section>`
   :"";
- return `<div class="detail-hero"><img class="detail-hero-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()"><div class="detail-hero-fade"></div></div>`
-  +`<div class="detail-grid"><div class="detail-col-left"><div class="detail-poster"><img src="${esc(thumb(v))}" alt="${esc(v.title)} poster" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'"></div></div>`
-  +`<div class="detail-col-right"><h2 id="detailTitle">${esc(v.title)}</h2>`
-  +(pills.length?`<div class="detail-pills">${pills.join("")}</div>`:"")
-  +`<div class="detail-actions"><button type="button" class="dshare" data-share aria-label="Share this title">Share</button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
-  +story+cast+trailer+downloads
-  +`</div></div>`+rel;
+ return `<div class="win-hero"><img class="win-hero-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">`
+  +`<div class="win-titlebox"><h2 id="detailTitle">${esc(v.title)}</h2>`
+  +(chips.length?`<div class="win-chips">${chips.join("")}</div>`:"")
+  +`</div></div>`
+  +`<div class="win-body">`+story+cast
+  +`<div class="win-actions"><button type="button" data-share aria-label="Share this title">${ICON_SHARE}<span>Share</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
+  +trailer+downloads+rel
+  +`</div>`;
 }
 function openMovieDetail(v){
  const dialog=$("#movieDetailDialog");if(!dialog||detailClosing)return;

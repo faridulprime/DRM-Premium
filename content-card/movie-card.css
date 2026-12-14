@@ -1,74 +1,8 @@
-/* DRM-Premium movie card styles. Moved verbatim from homepage/homepage.css;
-   loaded immediately after homepage.css, before theme.css/site-shell.css,
-   so cascade order against shared styles is unchanged. Card rules that
-   live in shared/theme.css, shared/site-shell.css and
-   shared/site-shell.css stay there (site-wide overrides). */
-.video-card{background:#252728;border:1px solid var(--ducs-home-card-border, #e4ddd4);}.card-copy p{color:var(--muted);}
-@media(max-width:760px){
- .card-copy p{font-size:13px}
-}
-.card-media{position:relative}
-.card-tag{position:absolute;z-index:2;padding:3px 8px;border-radius:3px;background:#252728;color:#F3F0ED;font:700 11px/1.4 Inter,Arial,sans-serif;letter-spacing:.02em;pointer-events:none}
-.tag-quality{top:8px;left:8px}
-.tag-rating{top:8px;right:8px;color:#FFD166}
-.tag-lang{bottom:8px;left:8px}
-.tag-type{bottom:8px;right:8px}
-.cards{align-items:start}
-.card-media{aspect-ratio:var(--card-ar,16/9);max-height:380px;overflow:hidden}
-.card-media .thumb{aspect-ratio:auto;height:100%}
-@media(max-width:760px){
- .card-media{max-height:300px}
-}
-@media(min-width:761px){
- .video-card .card-copy{padding:10px}
- .video-card .card-copy h4{font-size:14px}
- .video-card .card-copy p{display:none}
-}
-.video-card .card-copy h4{transition:text-shadow .3s ease}
-.video-card .card-copy h4:hover{text-shadow:0 0 12px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.45)}
-/* Pending approval cards (0017): faded, visible only to owner/admin/moderator */
-.video-card.pending-card{opacity:.55;filter:saturate(.55)}
-.video-card.pending-card:hover{box-shadow:0 12px 28px #24190d18}
-.pending-note{font-size:13px;color:#ffb020;font-weight:700;margin:8px 0 0}
-.pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
-.pending-approve:disabled{opacity:.5;cursor:default}
-/* Card actor row (2026-12-12): tap the name/photo to open the cast window. */
-.video-card .card-cast{display:flex!important;align-items:center!important;gap:8px!important;margin-top:10px!important;padding:0!important;background:none!important;border:0!important;appearance:none!important;cursor:pointer!important;color:#E9EDF5!important;font:600 13px Inter,Arial,sans-serif!important;text-align:left!important}
-.video-card .card-cast img,.video-card .card-cast-init{width:30px!important;height:30px!important;border-radius:50%!important;object-fit:cover!important;flex:none!important;display:grid!important;place-items:center!important;background:#2a2f3a!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
-.video-card .card-cast:hover .card-cast-name{text-decoration:underline!important}
-html body.home-page .video-card{border-color:#3E4042!important}
-html[data-theme="dark"] body.home-page .video-card{background:#252728!important}
-html[data-theme="dark"] body.home-page .video-card:hover{background-color:transparent!important}
-
-/* Fixed poster aspect (2026-12-14): every card poster fills the same
-   2/3 box with object-fit cover — no narrow strip beside portrait
-   posters, no variable heights. High specificity + !important:
-   theme.css loads after this file and sets 16/9 on .thumb. */
-html body .video-card{width:100%;min-width:0}
-html body .video-card .card-media{aspect-ratio:2/3!important;max-height:none!important;overflow:hidden}
-html body .video-card .card-media .thumb{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;display:block}
-html body .video-card .card-copy h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;overflow-wrap:anywhere}
-
-/* Mobile audit (2026-12-14): card cast row + pending approve tap >=40px. */
-@media(max-width:760px){
- .video-card .card-cast{min-height:40px!important;padding:5px 0!important}
- .pending-approve{min-height:40px;padding:10px 16px}
-}
-
-/* Mobile layout Phase B (2026-12-14, 349px): readable card meta,
-   clean 2-line title, cast wraps, no excess bottom padding. */
-@media(max-width:760px){
- html body .video-card .card-copy{padding:8px 2px 2px!important}
- html body .video-card .card-copy h4{font-size:14px!important;line-height:1.35!important;min-height:0!important;margin:0 0 4px!important;overflow-wrap:break-word;word-break:normal}
- html body .video-card .card-copy p{font-size:12.5px!important;line-height:1.45!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- html body .video-card .card-tag{font-size:12px;padding:4px 8px}
- html body .video-card .card-cast{flex-wrap:wrap;gap:6px 8px!important;margin-top:6px!important;font-size:13px!important;max-width:100%}
- html body .video-card .card-cast-name{min-width:0;overflow-wrap:anywhere;line-height:1.3}
- html body .video-card .pending-note{font-size:12.5px;margin-top:6px}
-}
-
-/* Component ownership phase 3: moved from cross-folder files (30 rules). */
-/* from homepage/homepage.css */
+/* DRM-Premium content card — Design 07 Magazine Cover (picked
+   2026-12-15, same PC + mobile; exact values from
+   content-card-designs artifact .d7 + card base).
+   Ownership: card rules live ONLY in content-card/. */
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px;align-items:start}
 .movies-panel .cards{margin-top:18px}
 html body.home-page .cards{justify-items:stretch!important}
 @media(min-width:761px){html body.home-page .cards:has(>.video-card:only-child){grid-template-columns:minmax(0,300px)!important}}
@@ -79,31 +13,66 @@ html body.home-page .cards{justify-items:stretch!important}
 @media(max-width:760px){html body.home-page .cards{gap:18px 10px!important}}
 @media(max-width:420px){html body.home-page .cards{gap:16px 8px!important}}
 @media(max-width:360px){html body.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-/* from shared/theme.css */
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px!important;justify-items:center!important}
-.video-card{min-width:0;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;
-  background:transparent!important;color:var(--ink)!important;box-shadow:none!important;
-  filter:none!important;transform:none!important;transition:none!important;cursor:pointer;}
-.video-card:hover{transform:none!important;box-shadow:none!important;border-color:transparent!important}
-.card-media{border-radius:12px}
-.card-copy{padding:10px 2px!important}
-.card-copy h4{margin:0 0 6px;color:var(--ink)!important;font-size:14px;font-weight:600;line-height:1.45}
-.card-copy p{margin:0;color:#aaa!important;font-size:12px;line-height:1.5}
 @media(max-width:1100px) and (min-width:761px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px!important}}
-@media(max-width:760px){.card-copy{padding:8px 1px!important}}
-@media(max-width:760px){.card-copy h4{font-size:13px}}
 @media(max-width:520px){.cards{grid-template-columns:1fr}}
-.video-card:hover .thumb,.video-card:focus-within .thumb{animation:thumbZoomIn .6s cubic-bezier(.16,1,.3,1) forwards;}
 @media (max-width:760px){.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.home-page .cards{grid-template-columns:1fr}}
 @media(max-width:760px){.home-page .cards{gap:20px 12px!important}}
-@media(max-width:760px){.home-page .card-copy{padding:9px 1px!important}}
-@media(max-width:760px){.home-page .card-copy h4{font-size:14px;line-height:1.4}}
-@media(max-width:760px){.home-page .card-copy p{font-size:13px;line-height:1.55}}
-/* from shared/site-shell.css */
-html[data-theme="dark"] body .card-tag{background:var(--drm-badge-bg)!important;
-  background-color:var(--drm-badge-bg)!important;}
-
-/* Component ownership phase 3: split from header/header.css */
-html[data-theme="dark"] body .video-card:hover{background-color:transparent!important}
+html body .video-card.magazine-card{width:100%;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;color:#e5e8eb!important}
+.video-card.magazine-card:focus-visible .poster{box-shadow:0 0 0 3px #f5c518}
+html body .video-card.magazine-card .poster{position:relative;overflow:hidden;aspect-ratio:3/4;max-height:none;border-radius:6px;background:#2b2b2e;box-shadow:0 20px 44px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s}
+.video-card.magazine-card:hover .poster{transform:translateY(-5px)}
+html body .video-card.magazine-card .poster .thumb{position:absolute;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;display:block}
+.video-card.magazine-card .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 30%,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
+.video-card.magazine-card .shine{position:absolute;inset:0;z-index:3;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 62%);transform:translateX(-120%);transition:transform .8s ease;pointer-events:none}
+.video-card.magazine-card:hover .shine{transform:translateX(120%)}
+.video-card.magazine-card .badge{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.3px;color:#fff!important;background:rgba(10,10,12,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);line-height:1.25;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.video-card.magazine-card .badge svg{width:11px;height:11px;flex:none}
+.video-card.magazine-card .b-rating{top:40px;left:12px;background:#e50914;border:none;transform:rotate(-4deg);font-size:12.5px;padding:5px 10px}
+.video-card.magazine-card .b-rating svg{color:#fff}
+.video-card.magazine-card .b-type{top:40px;right:12px;background:#fff;color:#111!important;border:none;transform:rotate(3deg);letter-spacing:1px;font-size:9.5px}
+.video-card.magazine-card .b-cat{bottom:12px;left:12px;background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;letter-spacing:1.5px;font-size:10px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.video-card.magazine-card .b-views{bottom:12px;right:12px;background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;color:#e6e6e9!important;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.video-card.magazine-card .masthead{position:absolute;z-index:4;top:12px;left:0;right:0;text-align:center;font-weight:900;letter-spacing:3px;font-size:13px;color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none}
+.video-card.magazine-card .masthead b{color:#e50914!important}
+.video-card.magazine-card .poster-title{position:absolute;z-index:4;left:14px;right:14px;bottom:64px;font-weight:900;font-size:27px;line-height:1.12;letter-spacing:.5px;text-transform:uppercase;color:#fff!important;text-shadow:0 3px 14px rgba(0,0,0,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none}
+.video-card.magazine-card .cover-line{position:absolute;z-index:4;left:14px;right:14px;bottom:40px;font-size:11px;font-weight:800;letter-spacing:.6px;color:#ffd94d!important;text-shadow:0 2px 8px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.video-card.magazine-card .play{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);width:54px;height:54px;border-radius:50%;background:rgba(229,9,20,.92);display:grid;place-items:center;color:#fff;opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(229,9,20,.5);pointer-events:none}
+.video-card.magazine-card:hover .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.video-card.magazine-card .play svg{width:20px;height:20px;margin-left:3px}
+html body .video-card.magazine-card .meta{padding:13px 3px 0!important}
+html body .video-card.magazine-card .title{margin:0;font-family:Georgia,serif;font-size:18px;font-weight:800;line-height:1.3;letter-spacing:.1px;color:#e5e8eb!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.video-card.magazine-card:hover .title{color:#fff!important;text-decoration:underline;text-decoration-color:#e50914;text-decoration-thickness:2px;text-underline-offset:4px}
+html body .video-card.magazine-card .actor{display:flex!important;align-items:center!important;gap:9px!important;margin-top:9px!important;padding:0!important;background:none!important;border:0!important;appearance:none!important;cursor:pointer!important;color:#e5e8eb!important;font:inherit!important;text-align:left!important;max-width:100%}
+.video-card.magazine-card .actor .face{width:34px;height:34px;border-radius:6px;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.22);display:grid;place-items:center;background:#2a2f3a;color:#fff;font-size:11px;font-weight:800}
+.video-card.magazine-card .actor .face img{width:100%;height:100%;object-fit:cover;display:block}
+.video-card.magazine-card .actor .who{min-width:0;display:flex;flex-direction:column}
+.video-card.magazine-card .actor .name{font-size:13.5px;font-weight:700;line-height:1.25;color:#e5e8eb!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-card.magazine-card .actor:hover .name{text-decoration:underline}
+.video-card.magazine-card .actor .role{font-size:11.5px;color:#9a9da2!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Pending approval cards: faded, owner/admin/moderator only */
+.video-card.magazine-card.pending-card{opacity:.55;filter:saturate(.55)}
+.pending-note{font-size:13px;color:#ffb020!important;font-weight:700;margin:8px 0 0}
+.pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02!important;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
+.pending-approve:disabled{opacity:.5;cursor:default}
+@media(max-width:1100px) and (min-width:761px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){
+ .video-card.magazine-card .masthead{font-size:10px;letter-spacing:2px;top:9px}
+ .video-card.magazine-card .b-rating{top:32px;left:9px;font-size:11px;padding:4px 8px}
+ .video-card.magazine-card .b-type{top:32px;right:9px;font-size:8.5px}
+ .video-card.magazine-card .poster-title{font-size:19px;bottom:52px;left:11px;right:11px}
+ .video-card.magazine-card .cover-line{font-size:9.5px;bottom:34px;left:11px;right:11px}
+ .video-card.magazine-card .b-cat{bottom:10px;left:11px;font-size:9px}
+ .video-card.magazine-card .b-views{bottom:10px;right:11px;font-size:10px}
+ .video-card.magazine-card .play{width:44px;height:44px}
+ html body .video-card.magazine-card .meta{padding:10px 2px 0!important}
+ html body .video-card.magazine-card .title{font-size:15.5px}
+ .video-card.magazine-card .actor .face{width:30px;height:30px}
+ .video-card.magazine-card .actor .name{font-size:12.5px}
+ .video-card.magazine-card .actor .role{font-size:11px}
+ html body .video-card.magazine-card .actor{min-height:40px!important}
+ .pending-approve{min-height:40px;padding:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){.video-card.magazine-card .poster,.video-card.magazine-card .shine,.video-card.magazine-card .play{transition:none}}

@@ -37,3 +37,5 @@ The homepage movie card now lives here, split into its own files.
 `movie-card.js` homepage.js-এর `esc()` আর `thumb()` ব্যবহার করে (classic script, call-এর সময় resolve হয়), আর পড়ে `window.__currentUser` (pending card-এর Approve বাটনের জন্য)। Template-টা প্রথম render-এ lazy পড়া হয়, তাই middleware injection ছাড়া (সরাসরি file খুললে) কার্ড render হবে না — header/sidebar-এর মতোই।
 
 কার্ডে click / cast-row / Approve-এর handler এখনো `homepage/homepage.js`-এ (`.video-card`, `.card-cast`, `.pending-approve` delegation), কারণ ওগুলো detail popup, cast window আর moderation-এর সঙ্গে জড়ানো। Upload পেজের live preview কার্ড (`upload/upload.html`) আলাদা — ওটা পরে এক করা যাবে।
+## Current design (2026-12-15)
+Design 07 Magazine Cover, same PC + mobile. Rating/type badges rotated, masthead, poster title, cover line, category/views bottom, title + lead actor photo/name below. Views shown only when API provides views/view_count.
