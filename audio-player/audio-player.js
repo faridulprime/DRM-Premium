@@ -414,11 +414,14 @@ document.addEventListener("keydown",function(ev){
    after 4 seconds it slowly fades away on its own (CSS .7s fade).
    Hovering the popup/slider or interacting pauses the timer — it
    restarts 4s after leaving the popup or after the interaction ends.
-   Clicking the icon again, clicking anywhere outside, or Escape
-   closes it immediately. Mute lives inside the popup (dapMutePop)
-   since the icon click now toggles the popup. */
+   A click that lands within 600ms of the popup opening (the usual
+   hover-then-click) keeps it open and restarts the timer instead of
+   toggling it shut; only a deliberate click after it has been open
+   longer than 600ms, a click anywhere outside, or Escape closes it
+   immediately. Mute lives inside the popup (dapMutePop) since the
+   icon click now toggles the popup. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
-var volumeFadeTimer=null,volumePopHover=false,volumeInteracting=false;
+var volumeFadeTimer=null,volumePopHover=false,volumeInteracting=false,volumeOpenedAt=0;
 function clearVolumeFade(){if(volumeFadeTimer){clearTimeout(volumeFadeTimer);volumeFadeTimer=null;}}
 function scheduleVolumeFade(){
  clearVolumeFade();
@@ -426,18 +429,34 @@ function scheduleVolumeFade(){
  if(volumePopHover||volumeInteracting)return; /* paused while in use */
  volumeFadeTimer=setTimeout(function(){volumeFadeTimer=null;setVolumeOpen(false);},4000);
 }
-function setVolumeOpen(open){
+function setVolumeOpen(open,markOpened){
  if(!volumeWrap)return;
+ var wasOpen=volumeWrap.classList.contains("is-open");
  volumeWrap.classList.toggle("is-open",!!open);
  muteBtn.setAttribute("aria-expanded",open?"true":"false");
- if(open)scheduleVolumeFade();else clearVolumeFade();
+ if(open){
+  if(!wasOpen||markOpened)volumeOpenedAt=Date.now();
+  scheduleVolumeFade();
+ }else{
+  volumeOpenedAt=0;
+  clearVolumeFade();
+ }
 }
 muteBtn.addEventListener("pointerenter",function(ev){
  if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: click toggles */
- setVolumeOpen(true); /* also restarts the 4s timer if already open */
+ setVolumeOpen(true,true); /* hover-open; also restarts the 4s timer */
 });
 muteBtn.addEventListener("click",function(){
- setVolumeOpen(!(volumeWrap&&volumeWrap.classList.contains("is-open")));
+ if(!(volumeWrap&&volumeWrap.classList.contains("is-open"))){
+  setVolumeOpen(true,true);
+ }else if(Date.now()-volumeOpenedAt<=600){
+  /* Hover just opened it and this click followed immediately:
+     keep it open (do not move volumeOpenedAt, so a later deliberate
+     click still closes) and restart the 4s fade timer. */
+  scheduleVolumeFade();
+ }else{
+  setVolumeOpen(false);
+ }
 });
 if(volumePop){
  volumePop.addEventListener("pointerenter",function(ev){
