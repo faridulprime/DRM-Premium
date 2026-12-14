@@ -50,14 +50,21 @@ html body header.topbar>.drm-audio-player .dap-repeat.is-rotating svg{animation:
 html body header.topbar>.drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(85,170,255,.16)!important;color:var(--dap-blue)!important}
 /* Volume popup (vertical, Soft Capsule) */
 html body header.topbar>.drm-audio-player .dap-volume-wrap{position:relative!important;display:flex!important;align-items:center!important}
-html body header.topbar>.drm-audio-player .dap-volume-pop{position:absolute!important;z-index:70!important;top:43px!important;bottom:auto!important;left:50%!important;transform:translate(-50%,0)!important;transform-origin:50% 0!important;width:46px!important;height:auto!important;flex-direction:column!important;gap:6px!important;background:#222528!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;opacity:0!important;visibility:hidden!important;padding:10px 6px 8px!important}
+html body header.topbar>.drm-audio-player .dap-volume-pop{position:absolute!important;z-index:70!important;top:43px!important;bottom:auto!important;left:50%!important;transform:translate(-50%,0);transform-origin:50% 0!important;width:46px!important;height:auto!important;flex-direction:column!important;gap:6px!important;background:#222528!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;opacity:0;visibility:hidden!important;padding:10px 6px 8px!important}
 /* Hover opens (.is-open via JS); click pins it open (.is-pinned, no
    auto-close) until clicked again / outside click / Escape. Hover-only:
    4s after the mouse leaves icon+popup it closes; timer paused while
    hovering icon/popup or dragging. Open/close motion is the playlist
    Patel animation via element.animate() in JS (700ms/350ms) — no CSS
-   transition here, so the two never double up. */
-html body header.topbar>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important}
+   transition here, so the two never double up. IMPORTANT (dap-33):
+   opacity/transform on .dap-volume-pop must NOT be !important —
+   author !important beats the CSS Animations origin, so it silently
+   overrode element.animate(): open snapped instantly (opacity:1
+   !important) and close stayed fully visible for 350ms then vanished.
+   The playlist panel animates precisely because its rule has no
+   opacity/transform at all. No other sheet targets .dap-volume-pop,
+   so normal declarations here are cascade-safe. */
+html body header.topbar>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{opacity:1;visibility:visible!important;transform:translate(-50%,0)}
 html body header.topbar>.drm-audio-player .dap-volume-track{height:96px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important}
 html body header.topbar>.drm-audio-player .dap-mute-pop{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;border-radius:50%!important}
 html body header.topbar>.drm-audio-player .dap-mute-pop svg{width:16px!important;height:16px!important}

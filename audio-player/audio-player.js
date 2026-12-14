@@ -410,7 +410,7 @@ document.addEventListener("keydown",function(ev){
  else if(rankMenuTrackId)closeRankMenu();
  else if(panelOpen)closePlaylist();
 });
-/* Volume popup state machine (dap-32):
+/* Volume popup state machine (dap-33):
    - CLOSED --mouse hover icon--> HOVER-OPEN (unpinned)
    - HOVER-OPEN or CLOSED --click/tap icon--> PINNED-OPEN: stays open,
      no 4s fade, until the icon is clicked/tapped again (unpin+close),
