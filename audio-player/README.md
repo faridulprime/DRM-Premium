@@ -13,7 +13,7 @@ How to add a song:
    `POST /api/audio-tracks`):
    `id` (any unique text id), `title`, `artist`, `url`
    (`https://drmpremium.bond/audio/my-song.mp3`), `sort_order`, `active=1`.
-3. The header mini player (`audio-player.js`) fetches the playlist from
+3. The header Soft Capsule player (`audio-player.js` + `audio-player.css`, design 07 V1.0) fetches the playlist from
    `GET /api/audio-tracks` and plays the tracks in `sort_order`.
 
 Current tracks: the D1 `audio_tracks` table is the source of truth. The first

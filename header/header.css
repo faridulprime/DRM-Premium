@@ -10,25 +10,9 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 .brand-word{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
 .brand-word-main.w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-word-accent.w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
-.topbar .drm-audio-player{position:relative;display:flex;visibility:hidden;align-items:center;gap:6px;height:44px;padding:0 10px;border:1px solid rgba(235,238,245,.12);border-radius:999px;background:rgba(255,255,255,.05);color:#F3F0ED}
+/* Audio player design: /audio-player/audio-player.css (homepage). Hidden until ready on other pages. */
+.topbar .drm-audio-player{visibility:hidden}
 .topbar .drm-audio-player.is-ready{visibility:visible}
-.topbar .drm-audio-player button{display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#F3F0ED;cursor:pointer}
-.topbar .drm-audio-player .dap-play{width:30px;height:30px;background:#e50914;color:#fff}
-.topbar .drm-audio-player .dap-repeat,.topbar .drm-audio-player .dap-playlist,.topbar .drm-audio-player .dap-mute{width:28px;height:28px}
-.topbar .drm-audio-player svg{width:17px;height:17px;display:block}
-.topbar .drm-audio-player .dap-meta{display:flex;align-items:center;min-width:0}
-.topbar .drm-audio-player .dap-title{white-space:nowrap;font:600 11.5px/1.2 "Manrope",sans-serif}
-.topbar .drm-audio-player .dap-timeline{display:flex;align-items:center}
-.topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;width:60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18)}
-.topbar .drm-audio-player .dap-volume{width:56px;height:14px}
-.topbar .drm-audio-player .dap-cover{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#2a2c2e 0 18%,#17181a 19% 58%,#e50914 59% 100%);color:#fff}
-.topbar .drm-audio-player .dap-cover svg{width:15px;height:15px}
-.topbar .drm-audio-player .dap-meta{flex-direction:column;align-items:flex-start;justify-content:center}
-.topbar .drm-audio-player .dap-artist{display:none}
-.topbar .drm-audio-player .dap-timeline{gap:6px}
-.topbar .drm-audio-player .dap-time{display:none}
-.topbar .drm-audio-player .dap-controls{display:flex;align-items:center;gap:2px}
-.topbar .drm-audio-player .dap-prev,.topbar .drm-audio-player .dap-next{width:28px;height:28px}
 .topbar #headerLoginForm{display:flex;align-items:center;gap:8px;flex:0 1 auto;margin:0}
 .topbar .yt-auth-field{display:flex;align-items:center;gap:8px;flex:0 1 120px;width:clamp(98px,6.5vw,120px);min-width:92px;height:44px;padding:0 3px;border-bottom:1px solid rgba(210,214,224,.27)}
 .topbar .yt-auth-field svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:#A6A9B0;stroke-width:1.7}

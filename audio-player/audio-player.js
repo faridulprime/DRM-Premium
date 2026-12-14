@@ -1,5 +1,9 @@
-/* ================= SECTION: Mini audio player (header) ================= */
-/* Mini audio player (2026-12-04): playlist from GET /api/audio-tracks; starts
+/* ================= SECTION: Audio player — Soft Capsule (header) ================= */
+/* Soft Capsule design V1.0 (2026-12-14, owner zip): seek row + capsule
+   controls, surface #3b3d3e / hover #4f5051 (audio-player.css). From the
+   previous player only the button animations and the playlist Patel
+   animation were kept. Engine unchanged:
+   Mini audio player (2026-12-04): playlist from GET /api/audio-tracks; starts
    paused on every page load and plays only after an explicit player action.
    Position + volume + current track remembered (logged-in: account via
    /api/audio-pref; guest: localStorage primary + server IP fallback); saved
@@ -40,8 +44,9 @@ var rankErr=document.getElementById("dapRankErr");
 var muteBtn=document.getElementById("dapMute");
 var volumeEl=document.getElementById("dapVolume");
 var prevBtn=document.getElementById("dapPrev");
+var errorEl=document.getElementById("dapError");
+var volumeWrap=document.getElementById("dapVolumeWrap");
 var nextBtn=document.getElementById("dapNext");
-var searchBtn=document.getElementById("searchSubmit");
 var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
 
@@ -52,12 +57,14 @@ var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 
+function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--volume",(v*100)+"%");}
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
 function currentTrackId(){var t=currentTrack();return t?t.id:null;}
 function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DUFSOwner===true);}
 function fmtDur(sec){if(!Number.isFinite(sec)||sec<=0)return "";sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
 function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function showError(msg){if(errorEl){errorEl.textContent=msg||"";errorEl.hidden=!msg;}}
 function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";if(artistEl){artistEl.textContent=t&&t.artist?t.artist:"";artistEl.hidden=!(t&&t.artist);}}
 function setRepeatMode(mode,animate){
  repeatMode=mode==="one"||mode==="all"?mode:"off";
@@ -70,17 +77,7 @@ function setRepeatMode(mode,animate){
  repeatBtn.title=label;
  if(animate){repeatBtn.classList.remove("is-rotating");void repeatBtn.offsetWidth;repeatBtn.classList.add("is-rotating");}
 }
-function positionPlayerNearSearch(){
- if(!player)return;
- if(!searchBtn||!topbar||window.innerWidth<=760){player.style.left="";return;}
- var searchRect=searchBtn.getBoundingClientRect(),playerRect=player.getBoundingClientRect();
- if(!searchRect.width||!playerRect.width){player.style.left="";return;}
- var currentOffset=parseFloat(player.style.left)||0;
- var naturalLeft=playerRect.left-currentOffset;
- player.style.left=(searchRect.right+15-naturalLeft)+"px";
-}
 setRepeatMode(repeatMode,false);
-positionPlayerNearSearch();
 function setPlayingUI(playing){
  var active=!!playing;
  if(active){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
@@ -140,7 +137,7 @@ function setTrack(index,autoplay){
  currentIndex=((index%tracks.length)+tracks.length)%tracks.length;
  var t=currentTrack();
  if(!t)return;
- setTitle(t);
+ setTitle(t);showError("");
  restorePosition=0;
  if(audio.getAttribute("src")!==t.url){
   // New track: setting audio.src ALREADY starts loading the new resource
@@ -229,7 +226,7 @@ function renderPlaylist(){
   if(owner){
    star='<button type="button" class="dap-pl-star'+(rank?(" rank-"+rank):"")+'" data-id="'+escHtml(t.id)+'" aria-label="Rank song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span class="dap-pl-rank-num">'+(rank||"")+'</span></button>';
   }
-  var dur=durations[t.id]?fmtDur(durations[t.id]):"";
+  var dur=durations[t.id]?fmtDur(durations[t.id]):"--:--";
   html+='<div class="dap-pl-row'+(i===currentIndex?" is-playing":"")+'" role="option" data-id="'+escHtml(t.id)+'" data-index="'+i+'">'
    +star
    +'<div class="dap-pl-meta"><span class="dap-pl-title">'+escHtml(t.title)+'</span>'
@@ -404,6 +401,7 @@ document.addEventListener("pointerdown",function(ev){
  if(!ev||!ev.target||!ev.target.closest)return;
  if(panelOpen&&!ev.target.closest(".drm-audio-player")){closePlaylist();return;}
  if(rankMenuTrackId&&!ev.target.closest("#dapRankMenu")&&!ev.target.closest(".dap-pl-star"))closeRankMenu();
+ if(volumeWrap&&!ev.target.closest("#dapVolumeWrap"))volumeWrap.classList.remove("is-open");
 },true);
 document.addEventListener("keydown",function(ev){
  if(!ev||ev.key!=="Escape")return;
@@ -414,28 +412,29 @@ muteBtn.addEventListener("click",function(){
  if(audio.muted){
   audio.muted=false;
   audio.volume=lastVolume;
-  volumeEl.value=String(lastVolume);
+  setVolumeUI(lastVolume);
   player.classList.remove("is-muted");
  }else{
   lastVolume=audio.volume>0?audio.volume:0.8;
   audio.muted=true;
-  volumeEl.value="0";
+  setVolumeUI(0);
   player.classList.add("is-muted");
  }
 });
 volumeEl.addEventListener("input",function(){
  var v=clampVolume(volumeEl.value);
- audio.volume=v;
+ audio.volume=v;volumeEl.style.setProperty("--volume",(v*100)+"%");
  if(v>0&&audio.muted)audio.muted=false;
  if(v===0){player.classList.add("is-muted");}else{player.classList.remove("is-muted");}
  if(volumeSaveTimer)clearTimeout(volumeSaveTimer);
  volumeSaveTimer=setTimeout(function(){savePref("state");},500);
 });
-progressEl.addEventListener("click",function(ev){
- var rect=progressEl.getBoundingClientRect();
- if(!rect||rect.width<=0)return;
- seekToRatio((ev.clientX-rect.left)/rect.width);
-});
+var seekDrag=false;
+function seekFromEvent(ev){var rect=progressEl.getBoundingClientRect();if(!rect||rect.width<=0)return;seekToRatio((ev.clientX-rect.left)/rect.width);}
+progressEl.addEventListener("pointerdown",function(ev){seekDrag=true;try{progressEl.setPointerCapture(ev.pointerId);}catch(e){}seekFromEvent(ev);});
+progressEl.addEventListener("pointermove",function(ev){if(seekDrag)seekFromEvent(ev);});
+progressEl.addEventListener("pointerup",function(){seekDrag=false;});
+progressEl.addEventListener("pointercancel",function(){seekDrag=false;});
 progressEl.addEventListener("keydown",function(ev){
  var d=audio.duration;
  if(!Number.isFinite(d)||d<=0)return;
@@ -498,18 +497,9 @@ audio.addEventListener("error",function(){
  var failedCount=0;
  for(var k in failedIds){if(failedIds[k])failedCount++;}
  if(tracks.length&&failedCount<tracks.length){nextTrack(shouldPlay);}
- else{setPlayingUI(false);}
+ else{setPlayingUI(false);showError("Unable to play this track. Check your connection or try another track.");}
 });
 window.addEventListener("beforeunload",saveBeforeUnload);
-function positionAudioLayout(){positionPlayerNearSearch();}
-window.addEventListener("resize",positionAudioLayout,{passive:true});
-if(topbar&&window.ResizeObserver){
- var transportObserver=new ResizeObserver(positionAudioLayout);
- transportObserver.observe(topbar);
- transportObserver.observe(player);
- if(searchBtn)transportObserver.observe(searchBtn);
-}
-
 if("BroadcastChannel" in window){
  try{
   bc=new BroadcastChannel(BC_NAME);
@@ -573,6 +563,7 @@ fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
   var list=(data&&Array.isArray(data.tracks))?data.tracks:[];
   tracks=list.filter(function(t){return t&&typeof t.id==="string"&&typeof t.url==="string"&&t.url;});
   if(!tracks.length){player.classList.add("is-unavailable");return;}
+  tracks.forEach(function(t){if(durations[t.id])return;var probe=new Audio();probe.preload="metadata";probe.src=t.url;probe.addEventListener("loadedmetadata",function(){if(Number.isFinite(probe.duration)&&probe.duration>0){durations[t.id]=probe.duration;updateRowDuration(t.id);}},{once:true});});
   return loadPref().then(function(p){
    pref=p;
    // Saved playback state is never permission to start audio on a fresh page.
@@ -586,7 +577,7 @@ fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
    var t=currentTrack();
    setTitle(t);
    audio.volume=clampVolume(pref.volume);
-   volumeEl.value=String(audio.volume);
+   setVolumeUI(audio.volume);
    lastVolume=audio.volume>0?audio.volume:0.8;
    if(audio.volume===0)player.classList.add("is-muted");
    audio.src=t.url;

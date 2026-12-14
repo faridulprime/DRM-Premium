@@ -3,10 +3,9 @@
   <button class="yt-menu-trigger" id="menuToggle" data-tip="Menu" type="button" aria-label="মেনু খুলুন" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>
   <a class="brand" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage" data-environment-link="home"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a>
   <!--DRM-SEARCH-->
-  <!-- ================= SECTION: Mini audio player ================= -->
+  <!-- ================= SECTION: Audio player (Soft Capsule) ================= -->
   <div class="drm-audio-player" id="drmAudioPlayer" role="region" aria-label="Audio player">
     <audio id="drmAudio" preload="metadata"></audio>
-    <div class="dap-cover" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.8" fill="currentColor"/></svg></div>
     <div class="dap-meta"><span class="dap-title" id="dapTitle">Loading&hellip;</span><span class="dap-artist" id="dapArtist"></span></div>
     <div class="dap-timeline">
       <span class="dap-time" id="dapTimeCurrent">0:00</span>
@@ -18,10 +17,13 @@
       <button class="dap-prev" id="dapPrev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.2v14H6zM19.5 6.2v11.6L10 12z" fill="currentColor"/></svg></button>
       <button class="dap-play" id="dapPlay" type="button" aria-label="Play"><svg class="dap-ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="dap-ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" fill="currentColor"/></svg></button>
       <button class="dap-next" id="dapNext" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM4.5 6.2v11.6L14 12z" fill="currentColor"/></svg></button>
-      <button class="dap-playlist" id="dapPlaylist" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="dapPlaylistPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h11M4 12h11M4 17.5h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg></button>
+      <div class="dap-volume-wrap" id="dapVolumeWrap">
       <button class="dap-mute" id="dapMute" type="button" aria-label="Mute"><svg class="dap-ic-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9.2a4.4 4.4 0 0 1 0 5.6M18 6.8a8 8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="dap-ic-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <input class="dap-volume" id="dapVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+        <div class="dap-volume-pop"><input class="dap-volume" id="dapVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></div>
+      </div>
+      <button class="dap-playlist" id="dapPlaylist" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="dapPlaylistPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h11M4 12h11M4 17.5h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 9.5l4 2.5-4 2.5z" fill="currentColor"/></svg></button>
     </div>
+    <div class="dap-error" id="dapError" role="status" hidden></div>
     <div class="dap-playlist-panel" id="dapPlaylistPanel" hidden>
       <div class="dap-pl-head"><span class="dap-pl-title">Playlist</span><span class="dap-pl-count" id="dapPlCount"></span></div>
       <div class="dap-pl-list" id="dapPlList" role="listbox" aria-label="Songs"></div>

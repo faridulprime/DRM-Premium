@@ -118,7 +118,7 @@ html[data-ui-pref-focus-ring-width] body :focus-visible{outline-width:var(--drm-
 html[data-ui-pref-focus-ring-offset] body :focus-visible{outline-offset:var(--drm-ui-focus-ring-offset)!important}
 html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *,html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *::before,html#drmUIPreferenceRoot[data-ui-pref-reduced-site-motion="true"] body *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scrollbar-behavior:auto!important}
 html[data-ui-pref-high-contrast-controls="true"] body :is(button,a,input,select,textarea,[role="button"],[tabindex]):not([tabindex="-1"]){outline-color:currentColor;border-color:currentColor!important}
-html[data-ui-pref-tap-target-size] body :is(button:not(.category-chip),a:not(.side-link):not(.category-chip),.dap-play,.dap-repeat,.dap-playlist,.dap-mute){min-height:max(var(--drm-ui-tap-target-size),var(--drm-ui-button-height,0px))!important}
+html[data-ui-pref-tap-target-size] body :is(button:not(.category-chip),a:not(.side-link):not(.category-chip)){min-height:max(var(--drm-ui-tap-target-size),var(--drm-ui-button-height,0px))!important}
 html[data-ui-pref-site-scrollbar="thin"]{scrollbar-width:thin}
 html[data-ui-pref-site-scrollbar="thin"] body *{scrollbar-width:thin}
 html[data-ui-pref-site-scrollbar="hidden"]{scrollbar-width:none}
@@ -127,7 +127,6 @@ html[data-ui-pref-site-scrollbar="hidden"] body::-webkit-scrollbar,html[data-ui-
 html[data-ui-pref-scrollbar-tint] body,html[data-ui-pref-scrollbar-tint] body *{scrollbar-color:var(--drm-ui-scrollbar-tint) transparent}
 html[data-ui-pref-player-radius] body #drmAudioPlayer{border-radius:var(--drm-ui-player-radius)!important}
 html[data-ui-pref-player-opacity] body #drmAudioPlayer{background-color:rgb(16 17 22 / var(--drm-ui-player-opacity))!important}
-html[data-ui-pref-player-timeline-height] body #drmAudioPlayer .dap-progress{height:var(--drm-ui-player-timeline-height)!important}
 html[data-ui-pref-player-button-scale] body #drmAudioPlayer :is(.dap-play,.dap-repeat,.dap-playlist,.dap-mute){scale:var(--drm-ui-player-button-scale)!important}
 html[data-ui-pref-player-shadow-strength] body #drmAudioPlayer{box-shadow:0 12px 32px rgba(0,0,0,var(--drm-ui-player-shadow-strength))!important}
 @media(max-width:760px){html[data-ui-pref-mobile-menu-width] body :is(.yt-sidebar,.site-shell-sidebar){width:min(var(--drm-ui-mobile-menu-width),88vw)!important}}
