@@ -136,7 +136,7 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.d
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player{
   grid-column:1/-1!important;grid-row:4!important;justify-self:stretch!important;
   width:100%!important;min-width:0!important;max-width:none!important;
-  margin:10px 0 0!important;padding:0!important;gap:3px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+  margin:20px 0 0!important;padding:0!important;gap:3px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player:not(.is-ready),
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player.is-unavailable{display:none!important}
  html body header.topbar>.drm-audio-player .dap-timeline{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:9px!important}
