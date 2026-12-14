@@ -782,7 +782,7 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
     (only when open) / audio / tray / login. */
  html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{
   grid-template-columns:minmax(0,1fr) 40px auto!important;grid-template-rows:auto auto auto auto auto!important;
-  column-gap:8px!important;padding:8px 10px 10px!important}
+  column-gap:8px!important;padding:8px 10px 10px!important;overflow:visible!important}
  /* Hidden from the mobile header row (reachable via profile drawer). */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle,
  html[data-theme][data-theme] body.home-page.home-page header.topbar #headerRoleBadge#headerRoleBadge,
@@ -801,17 +801,18 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
   grid-column:2!important;grid-row:1!important;display:grid!important;place-items:center!important;
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  transform:translateX(-42px)!important;
   background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle:hover,
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle[aria-expanded="true"]{background:#4f5051!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle svg{
   display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important}
- /* Profile icon: right side, only visible account control. The 42px
-    right margin shifts profile AND the search button (the 1fr title
-    column absorbs it) 42px left together; title stays put. */
+ /* Profile icon: right side, only visible account control. Search
+    button + profile both translateX(-42px) (owner: margin hack did
+    not move them live); title stays put, no clipping. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{
   grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  gap:0!important;width:auto!important;margin:0 42px 0 0!important;position:static!important;transform:none!important}
+  gap:0!important;width:auto!important;margin:0!important;position:static!important;transform:translateX(-42px)!important;overflow:visible!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle[hidden]{display:none!important}
