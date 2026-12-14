@@ -48,19 +48,27 @@ html body header.topbar>.drm-audio-player .dap-repeat[data-repeat-mode="one"],ht
 html body header.topbar>.drm-audio-player .dap-repeat.is-rotating{animation:dapRepeatRotate .38s cubic-bezier(.2,.8,.2,1)!important}
 @keyframes dapRepeatRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 html body header.topbar>.drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(85,170,255,.16)!important;color:var(--dap-blue)!important}
-/* Volume popup (vertical, Soft Capsule) */
+/* Volume popup — design 03 iOS Fat Bar (owner pick 2026-12-14): the whole
+   52x168 bar is the slider; red fill anchored to the bottom, % label and
+   speaker glyph in mix-blend difference. No thumb, no mute button —
+   drag to 0 mutes. */
 html body header.topbar>.drm-audio-player .dap-volume-wrap{position:relative!important;display:flex!important;align-items:center!important}
-html body header.topbar>.drm-audio-player .dap-volume-pop{position:absolute!important;z-index:70!important;top:43px!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-5px)!important;width:46px!important;height:auto!important;flex-direction:column!important;gap:6px!important;background:#222528!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;opacity:0!important;visibility:hidden!important;transition:opacity .7s ease!important,transform .7s ease!important,visibility 0s linear .7s!important;padding:10px 6px 8px!important}
+html body header.topbar>.drm-audio-player .dap-volume-pop{position:absolute!important;z-index:70!important;top:43px!important;bottom:auto!important;left:50%!important;transform:translate(-50%,-5px)!important;width:52px!important;height:168px!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:26px!important;box-shadow:0 18px 40px rgba(0,0,0,.5)!important;overflow:hidden!important;cursor:pointer!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;opacity:0!important;visibility:hidden!important;transition:opacity .7s ease!important,transform .7s ease!important,visibility 0s linear .7s!important;padding:0!important;margin:0!important}
 /* Opens on hover/click (.is-open via JS), then slowly fades away after
-   4s (JS timer; paused while hovering/interacting with the popup).
-   Icon click, outside click, or Escape closes it immediately. */
+   4s (JS timer; paused while hovering/dragging the bar).
+   Second click, outside click, or Escape closes it immediately. */
 html body header.topbar>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important;transition:opacity .25s ease!important,transform .25s ease!important,visibility 0s!important}
-html body header.topbar>.drm-audio-player .dap-volume-track{height:96px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important}
-html body header.topbar>.drm-audio-player .dap-mute-pop{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;border-radius:50%!important}
-html body header.topbar>.drm-audio-player .dap-mute-pop svg{width:16px!important;height:16px!important}
-html body header.topbar>.drm-audio-player .dap-volume{appearance:none!important;-webkit-appearance:none!important;width:92px!important;height:4px!important;min-height:4px!important;transform:rotate(-90deg)!important;background:linear-gradient(90deg,var(--dap-blue) 0%,var(--dap-blue) var(--volume,80%),rgba(255,255,255,.2) var(--volume,80%))!important;border:0!important;border-radius:20px!important;cursor:pointer!important}
-html body header.topbar>.drm-audio-player .dap-volume::-webkit-slider-thumb{appearance:none!important;-webkit-appearance:none!important;width:11px!important;height:11px!important;border:0!important;border-radius:50%!important;background:#e6f3ff!important;box-shadow:0 0 9px var(--dap-blue)!important}
-html body header.topbar>.drm-audio-player .dap-volume::-moz-range-thumb{width:11px!important;height:11px!important;border:0!important;border-radius:50%!important;background:#e6f3ff!important;box-shadow:0 0 9px var(--dap-blue)!important}
+html body header.topbar>.drm-audio-player .dap-volume-pop:focus-visible{outline:2px solid rgba(255,255,255,.7)!important;outline-offset:2px!important}
+html body header.topbar>.drm-audio-player .dap-volume-fill{position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:var(--volume,80%)!important;background:linear-gradient(180deg,#ff5a4d,#e8351e)!important;pointer-events:none!important}
+html body header.topbar>.drm-audio-player .dap-volume-pct{position:absolute!important;top:12px!important;left:0!important;right:0!important;text-align:center!important;color:#fff!important;mix-blend-mode:difference!important;pointer-events:none!important;font:700 13px/1 "Manrope","Hind Siliguri",sans-serif!important;font-variant-numeric:tabular-nums!important}
+html body header.topbar>.drm-audio-player .dap-volume-glyph{position:absolute!important;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important;width:20px!important;height:20px!important;color:#fff!important;mix-blend-mode:difference!important;pointer-events:none!important;display:block!important}
+html body header.topbar>.drm-audio-player .dap-volume-glyph svg{width:20px!important;height:20px!important;display:block!important}
+html body header.topbar>.drm-audio-player .dap-volume-glyph .dap-ic-muted{display:none!important}
+html body header.topbar>.drm-audio-player.is-muted .dap-volume-glyph .dap-ic-vol{display:none!important}
+html body header.topbar>.drm-audio-player.is-muted .dap-volume-glyph .dap-ic-muted{display:block!important}
+/* Speaker icon state by level (header button + bar glyph): low = no arcs,
+   mid = inner arc, high = both arcs. */
+html body header.topbar>.drm-audio-player [data-level="low"] .dap-arc,html body header.topbar>.drm-audio-player [data-level="mid"] .dap-arc-2{display:none!important}
 html body header.topbar>.drm-audio-player .dap-error{display:none!important;font-size:11px!important;color:#ffb3a8!important;text-align:center!important}
 html body header.topbar>.drm-audio-player .dap-error:not([hidden]){display:block!important}
 /* Playlist popup (Soft Capsule surface; Patel open/close animation in JS) */
