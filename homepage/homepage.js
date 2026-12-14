@@ -764,9 +764,9 @@ async function submitHeaderLogin(e){
  if(!email||!password){if(fb)fb.error();else{status.textContent="Email এবং password প্রয়োজন।";status.classList.add("error");}return;}
  if(fb)fb.checking();else{button.disabled=true;button.textContent="…";}
  try{
-  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
+  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({identifier:email,password})});
   const data=await res.json().catch(()=>({}));
-  /* Generic failure only: never reveal email-vs-password. */
+  /* Generic failure only: never reveal identifier-vs-password. */
   if(!res.ok)throw new Error("Wrong");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
   if(!me.authenticated)throw new Error("Wrong");

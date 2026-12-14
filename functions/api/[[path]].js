@@ -279,11 +279,16 @@ async function handle(req,env){
  }
  if(p[0]==="auth"&&p[1]==="login"&&m==="POST"){
   if(!env.SESSION_SECRET)return fail("Cloudflare SESSION_SECRET is not configured.",503);
-  const d=await readBody(req);if(!emailOK(d?.email)||typeof d?.password!=="string")return fail("Email এবং password প্রয়োজন।");
+  const d=await readBody(req),identifier=String(d?.identifier??d?.email??"").trim();
+  const isEmail=identifier.includes("@")&&!identifier.startsWith("@");
+  const username=identifier.replace(/^@/,"");
+  if(typeof d?.password!=="string"||(isEmail?!emailOK(identifier):!/^[a-zA-Z0-9_]{3,30}$/.test(username)))return fail("Email/Username এবং password প্রয়োজন।");
   const now=Math.floor(Date.now()/1000);
-  const user=await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE email=?").bind(d.email.toLowerCase()).first();
-  if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("Email অথবা password সঠিক নয়।",401);}
-  if(user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("Email অথবা password সঠিক নয়।",401);
+  const user=isEmail
+   ?await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE email=? COLLATE NOCASE").bind(identifier.toLowerCase()).first()
+   :await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
+  if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("তথ্য সঠিক নয়।",401);}
+  if(user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("তথ্য সঠিক নয়।",401);
   const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
   if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"এই অ্যাকাউন্ট স্থায়ীভাবে নিষিদ্ধ করা হয়েছে।":("এই অ্যাকাউন্ট সাময়িকভাবে স্থগিত। পুনরায় চেষ্টা করুন: "+until),403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();
