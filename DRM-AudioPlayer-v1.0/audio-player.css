@@ -30,7 +30,7 @@ html body header.topbar>.drm-audio-player .dap-progress-fill::after{content:""!i
 html body header.topbar>.drm-audio-player .dap-progress:focus-visible{outline:2px solid var(--dap-blue)!important;outline-offset:2px!important}
 /* Capsule control group */
 html body header.topbar>.drm-audio-player .dap-controls{display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(10px,1.4vw,20px)!important;width:max-content!important;max-width:100%!important;min-height:38px!important;margin:0 auto!important;padding:2px 15px!important;border:1px solid var(--dap-line)!important;border-radius:40px!important;background:rgba(0,0,0,.09)!important}
-html body header.topbar>.drm-audio-player .dap-controls button{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:#d7dce0!important;cursor:pointer!important;box-shadow:none!important;opacity:1!important;transition:background .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s!important}
+html body header.topbar>.drm-audio-player .dap-controls button{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:#d7dce0!important;cursor:pointer!important;box-shadow:none!important;opacity:1!important;transition:background-color .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s!important}
 html body header.topbar>.drm-audio-player .dap-controls button:hover,html body header.topbar>.drm-audio-player .dap-controls button:focus-visible{background:var(--dap-hover)!important;color:#fff!important;outline:none!important}
 html body header.topbar>.drm-audio-player .dap-controls button svg{width:17px!important;height:17px!important;display:block!important}
 html body header.topbar>.drm-audio-player .dap-play{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;border-radius:50%!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important}
@@ -151,3 +151,24 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.d
 }
 /* Volume active state: global active icon #5aa7ff on #243a52 (same as notification/messenger open) */
 html body header.topbar>.drm-audio-player .dap-volume-wrap.is-open>.dap-mute{background:#243a52!important;color:#5aa7ff!important}
+
+/* Tap/focus glow must follow the button shape (dap-43): kill the
+   browser's square blue tap highlight, keep active/hover backgrounds
+   clipped to each button's own border-radius (8px controls, 50% play),
+   and use a rounded box-shadow ring instead of a square outline. */
+html body header.topbar>.drm-audio-player.drm-audio-player,
+html body header.topbar>.drm-audio-player.drm-audio-player button,
+html body header.topbar>.drm-audio-player.drm-audio-player .dap-progress,
+html body header.topbar>.drm-audio-player.drm-audio-player .dap-pl-row{-webkit-tap-highlight-color:transparent!important}
+html body header.topbar>.drm-audio-player .dap-controls button{border-radius:8px!important;background-clip:padding-box!important;outline:none!important;-webkit-tap-highlight-color:transparent!important}
+html body header.topbar>.drm-audio-player .dap-controls button.dap-play{border-radius:50%!important}
+html body header.topbar>.drm-audio-player .dap-controls button:active{background-color:var(--dap-hover)!important;color:#fff!important;outline:none!important}
+html body header.topbar>.drm-audio-player .dap-controls button.dap-play:active{background-color:var(--dap-blue2)!important;box-shadow:0 0 18px rgba(38,140,255,.28)!important}
+html body header.topbar>.drm-audio-player .dap-controls button:focus{outline:none!important}
+html body header.topbar>.drm-audio-player .dap-controls button:focus-visible{outline:none!important;box-shadow:0 0 0 2px rgba(85,170,255,.75)!important}
+html body header.topbar>.drm-audio-player .dap-controls button.dap-play:focus-visible{box-shadow:0 0 0 2px rgba(85,170,255,.75),0 0 18px rgba(38,140,255,.28)!important}
+html body header.topbar>.drm-audio-player .dap-mute-pop{border-radius:50%!important;background-clip:padding-box!important;outline:none!important}
+html body header.topbar>.drm-audio-player .dap-mute-pop:active{background-color:var(--dap-hover)!important}
+html body header.topbar>.drm-audio-player .dap-mute-pop:focus-visible{outline:none!important;box-shadow:0 0 0 2px rgba(85,170,255,.75)!important}
+html body header.topbar>.drm-audio-player .dap-pl-star,html body header.topbar>.drm-audio-player .dap-rank-star{background-clip:padding-box!important;outline:none!important}
+html body header.topbar>.drm-audio-player .dap-pl-star:focus-visible,html body header.topbar>.drm-audio-player .dap-rank-star:focus-visible{outline:none!important;box-shadow:0 0 0 2px rgba(85,170,255,.75)!important}
