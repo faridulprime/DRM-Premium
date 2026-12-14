@@ -18,7 +18,7 @@ One folder per feature, each with its own html/css/js.
 | `notifications/` | নোটিফিকেশন — notifications.html/css/js | — |
 | `emoji-picker/` | Emoji picker — css/js + emoji-order.json | — |
 | `profile/` | নিজের প্রোফাইল — profile.html/css/js | `/profile` |
-| `public-profile/` | পাবলিক প্রোফাইল — public-profile.html | `/<username>` |
+| `public-profile/` | পাবলিক প্রোফাইল — public-profile.html/css | `/<username>` |
 | `signup/` | Signup/Login — signup.html/css/js | `/signup` |
 | `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
 | `DRM-AudioPlayer-v1.0/` | Mini audio player — audio-player.css/js | — |
@@ -51,4 +51,4 @@ One folder per feature, each with its own html/css/js.
 
 ## Component ownership (2026-12-15)
 
-এক component = এক folder: component-এর CSS শুধু তার নিজের folder-এ থাকবে, অন্য folder থেকে style করা যাবে না। Phase 1: header (`header/header.css`) + sidebar/drawer (`sidebar/sidebar.css`, `sidebar/mobile-main-menu/mobile-main-menu-v2.css`) সম্পন্ন। Shared ফাইলে শুধু token (রঙ/মাপ variable) থাকবে।
+এক component = এক folder: component-এর CSS শুধু তার নিজের folder-এ থাকবে, অন্য folder থেকে style করা যাবে না। Phase 1: header + sidebar/drawer, Phase 2: search/login/audio/notifications/emoji, Phase 3: content-card/content-detail/messages/profile/public-profile/cast/signup/live-users/upload সম্পন্ন। Shared ফাইলে শুধু token (রঙ/মাপ variable) থাকবে।

@@ -126,3 +126,23 @@ html[data-theme="dark"] body .movie-detail-dialog .detail-related-card{backgroun
  .detail-poster{width:112px}
  .detail-related{padding:0 14px 18px}
 }
+
+/* Component ownership phase 3: moved from cross-folder files (13 rules). */
+/* from homepage/homepage.css */
+.player-dialog{background:#252728;color:var(--ink);border:1px solid var(--ducs-home-modal-border, #aaa);}
+.player-dialog::backdrop{background:var(--ducs-home-modal-backdrop, #000b)}
+.player-dialog{overscroll-behavior:contain}
+@media(max-width:760px){.player-dialog .close{width:40px;height:40px}}
+/* from shared/theme.css */
+.player-dialog{width:min(900px,94vw);max-height:90vh;overflow:auto;padding:24px;
+  border:1px solid #444;border-radius:14px;background:#181818;color:var(--ink);}
+.player-dialog::backdrop{background:#000b}
+.player-frame{clear:both;aspect-ratio:16/9;margin-top:18px;background:#000}
+.player-frame iframe{width:100%;height:100%;border:0}
+.player-info h2{margin-bottom:5px}
+.player-info p{color:#aaa;line-height:1.6}
+.player-dialog[open]::backdrop{animation:premiumBackdropIn 360ms ease both;}
+@media(prefers-reduced-motion:reduce){.player-dialog[open]::backdrop{animation:none !important;}}
+/* from shared/site-shell.css */
+html[data-theme="dark"] body .detail-related-card .rel-rating{background:var(--drm-badge-bg)!important;
+  background-color:var(--drm-badge-bg)!important;}

@@ -173,11 +173,10 @@ html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.to
 .home-page .topbar .brand #brandName{display:inline-flex!important;font-size:15px!important;letter-spacing:-.025em!important}
 .home-page .topbar .account-controls{grid-column:1/-1;grid-row:3;justify-self:end;align-self:center}}
 @media(max-width:380px){.home-page .topbar{padding-inline:8px!important}}
-@media(max-width:760px){.live-topbar{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
-  height:58px!important;min-height:58px!important;padding:0 10px!important;gap:8px!important;}
-.live-topbar>.yt-menu-trigger{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;}
-.live-topbar>.brand{min-width:0;gap:6px}
-.live-topbar .brand-word{font-size:15px!important}
+@media(max-width:760px){
+
+
+
 .home-page .topbar .account-controls:has(#profileMenuToggle:not([hidden])){display:flex!important;grid-column:1/-1;justify-self:end;align-self:center}
 .home-page .topbar{grid-template-rows:44px 32px auto!important;
   gap:5px 8px!important;
@@ -216,19 +215,15 @@ body.admin-dashboard-state .admin-topbar .brand #adminBrandRole.brand-admin-suff
  -webkit-text-fill-color:#d8b4fe!important;
  background:rgba(168,85,247,.14)!important;
  border:1px solid rgba(192,132,252,.42)!important;}
-html[data-theme="dark"] body :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger,.video-card):hover{background-color:transparent!important}
+html[data-theme="dark"] body :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger):hover{background-color:transparent!important}
 @media(max-width:760px){#mobileIconRow{scrollbar-width:none!important}
 #mobileIconRow::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}}
-.topbar>.yt-menu-trigger,.live-topbar>.yt-menu-trigger,.studio-global-topbar>.yt-menu-trigger{min-inline-size:var(--duss-touch-target-min, 44px)!important;
+.topbar>.yt-menu-trigger,.studio-global-topbar>.yt-menu-trigger{min-inline-size:var(--duss-touch-target-min, 44px)!important;
   min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.topbar a.brand,.live-topbar a.brand,.studio-global-topbar a.brand,.profile-topbar a.profile-brand{min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.profile-topbar .profile-back{display:inline-flex!important;
-  align-items:center;
-  min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.live-back-link{display:inline-flex!important;
-  align-items:center;
-  min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.topbar>.yt-menu-trigger,.admin-topbar>.yt-menu-trigger,.live-topbar>.yt-menu-trigger,.studio-global-topbar>.yt-menu-trigger{inline-size:var(--duss-touch-target-min, 44px)!important;
+.topbar a.brand,.studio-global-topbar a.brand{min-block-size:var(--duss-touch-target-min, 44px)!important;}
+
+
+.topbar>.yt-menu-trigger,.admin-topbar>.yt-menu-trigger,.studio-global-topbar>.yt-menu-trigger{inline-size:var(--duss-touch-target-min, 44px)!important;
   block-size:var(--duss-touch-target-min, 44px)!important;
   min-inline-size:var(--duss-touch-target-min, 44px)!important;
   min-block-size:var(--duss-touch-target-min, 44px)!important;
@@ -242,20 +237,19 @@ html[data-theme="dark"] body :is(.brand,#messengerButton,#profileMenuToggle,.yt-
   block-size:var(--duss-touch-target-min, 44px)!important;
   min-inline-size:var(--duss-touch-target-min, 44px)!important;
   min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.site-shell-menu-toggle,.site-shell-profile-toggle{appearance:none;border:0;background:transparent;color:var(--ink,#f5f5f5);cursor:pointer;
+.site-shell-menu-toggle{appearance:none;border:0;background:transparent;color:var(--ink,#f5f5f5);cursor:pointer;
  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;}
-.site-shell-menu-toggle:hover,.site-shell-profile-toggle:hover{background:rgba(255,255,255,.08)}
+.site-shell-menu-toggle:hover{background:rgba(255,255,255,.08)}
 .site-shell-menu-toggle svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.site-shell-profile-toggle{font:700 15px/1 Arial,sans-serif;border:1px solid rgba(255,255,255,.14)}
-.site-shell-profile-toggle img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-html body>header.topbar.topbar,html body>header.admin-topbar.admin-topbar,html body>header.live-topbar.live-topbar,html body>header.profile-topbar.profile-topbar{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+
+
+html body>header.topbar.topbar,html body>header.admin-topbar.admin-topbar{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
  width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
  transform:none!important;translate:none!important;animation:none!important;transition:none!important;}
-html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){color:#F3F0ED!important;
-  border-bottom:1px solid rgba(235,238,245,.08)!important;}
-html[data-theme="dark"] body>header.profile-topbar{min-height:64px!important;height:64px!important;padding:0 clamp(18px,4vw,56px)!important;}
-html[data-theme="dark"] body :is(.brand-word-main,.profile-brand){color:#F3F0ED!important}
-html[data-theme="dark"] body :is(.brand-word-accent,.profile-brand b){color:#9DC8FF!important}
+
+
+
+
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle){appearance:none!important;-webkit-appearance:none!important;
   box-sizing:border-box!important;display:grid!important;place-items:center!important;
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
@@ -288,7 +282,7 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
     z-index:2!important;}}
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;}
-html[data-theme="dark"] body>header:is(.topbar,.profile-topbar){background:#252728!important;box-shadow:none!important}
+
 html body .topbar .brand .icon{background:linear-gradient(140deg,var(--drm-heart-start),var(--drm-heart-end))!important;}
 @media (min-width:1241px){html body.home-page .topbar{column-gap:18px!important}}
 html body .brand-word-accent{color:#ff1717!important}

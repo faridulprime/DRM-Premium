@@ -2,7 +2,7 @@
  * Semantic sizing tokens are introduced incrementally. Component geometry
  * remains unchanged unless an audited selector explicitly consumes a token.
  */
-:root {
+:root{
   /* Typography */
   --duss-font-size-micro: 0.625rem;
   --duss-font-size-xs: 0.75rem;
@@ -108,20 +108,20 @@
   --duss-density-control-factor: 1;
 }
 
-@media (max-width: 760px) {
-  :root { --duss-page-gutter: var(--duss-page-gutter-mobile); }
+@media (max-width: 760px){
+  :root{ --duss-page-gutter: var(--duss-page-gutter-mobile); }
 }
-@media (min-width: 761px) and (max-width: 1023px) {
-  :root { --duss-page-gutter: var(--duss-page-gutter-tablet); }
+@media (min-width: 761px) and (max-width: 1023px){
+  :root{ --duss-page-gutter: var(--duss-page-gutter-tablet); }
 }
-@media (min-width: 1024px) {
-  :root { --duss-page-gutter: var(--duss-page-gutter-desktop); }
+@media (min-width: 1024px){
+  :root{ --duss-page-gutter: var(--duss-page-gutter-desktop); }
 }
 
 
 /* DUSS v0.2 — semantic component aliases and first migration layer.
    Keep page composition local; centralize reusable sizing decisions here. */
-:root {
+:root{
   /* Semantic typography */
   --duss-text-micro: var(--duss-font-size-micro);
   --duss-text-caption: var(--duss-font-size-xs);
@@ -168,63 +168,41 @@
 
 /* First migration: shared form controls use semantic typography and geometry.
    Component-specific widths, colors, and layout remain owned by page styles. */
-:where(.admin-main, .profile-page)
-:where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea) {
-  font-size: var(--duss-text-body);
-}
+
 
 :where(.admin-main) .panel
-:where(input:not([type="checkbox"]), select) {
+:where(input:not([type="checkbox"]), select){
   min-height: var(--duss-control-height-field);
 }
 
-.profile-field input,
-.profile-field select {
-  min-height: var(--duss-control-height-field);
-}
 
-.profile-field textarea {
-  font-size: var(--duss-text-body);
-}
 
-.profile-card {
-  padding: var(--duss-card-padding-lg);
-}
 
-.avatar-preview {
-  width: var(--duss-profile-avatar-size);
-  height: var(--duss-profile-avatar-size);
-}
 
-.profile-field {
-  gap: var(--duss-field-gap);
-}
 
-.profile-fields {
-  row-gap: var(--duss-form-row-gap);
-}
 
-@media (max-width: 760px) {
+
+
+
+
+
+
+@media (max-width: 760px){
   :where(.admin-main) .panel
-  :where(input:not([type="checkbox"]), select) {
+  :where(input:not([type="checkbox"]), select){
     min-height: var(--duss-control-height-field-mobile);
   }
 
-  .profile-card {
-    padding: var(--duss-space-4) var(--duss-space-3);
-  }
+  
 
-  .avatar-preview {
-    width: var(--duss-profile-avatar-size-mobile);
-    height: var(--duss-profile-avatar-size-mobile);
-  }
+  
 }
 
 
 /* DUSS v0.3 — shared site shell geometry.
    Values mirror the audited legacy dimensions; this layer centralizes them
    without changing the rendered sizes. */
-:root {
+:root{
   --duss-header-height-desktop: 4rem;
   --duss-header-height-mobile: 3.625rem;
   --duss-category-bar-height-desktop: 3.25rem;
@@ -252,7 +230,7 @@
 /* DUSS v0.4 — semantic role-badge geometry.
    Token values map exactly to the current role-badge cascade. This is a
    source-level migration only; it does not intentionally alter rendered sizes. */
-:root {
+:root{
   --duss-role-badge-gap: 0.375rem;
   --duss-role-badge-padding-y: 0.25rem;
   --duss-role-badge-padding-x: 0.5rem;
@@ -287,7 +265,7 @@
 
 /* DUSS v0.5 — Admin action-button geometry.
    Values mirror the audited Admin action and row-action cascade. */
-:root {
+:root{
   --duss-button-admin-padding-y: 0.625rem;
   --duss-button-admin-padding-x: 1rem;
   --duss-button-admin-radius: 999px;
@@ -305,7 +283,7 @@
 
 /* DUSS v0.6 — audited icon geometry.
    Semantic variants preserve the existing source dimensions exactly. */
-:root {
+:root{
   --duss-icon-size-nav-menu: 1.5rem;
   --duss-icon-size-search-default: 1.3125rem;
   --duss-icon-size-auth-field: 1rem;

@@ -137,9 +137,7 @@ body.drawer-open .yt-sidebar,body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-op
   animation-fill-mode:both!important;}
 }
 /* moved from shared/theme.css (component ownership phase 1) */
-.profile-drawer .profile-drawer-logout-area .sidebar-logout-status{margin:0 2px;
- color:#f0a0a0;
- font:500 11px/1.45 'Space Grotesk','Hind Siliguri',sans-serif;}
+
 html[data-theme="dark"] body :is(a,button,[role="tab"],.side-link):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
 /* moved from shared/touch-targets.css (component ownership phase 1) */
 .side-link{min-block-size:var(--duss-touch-target-min, 44px)!important;}
@@ -171,11 +169,7 @@ html body.sidebar-open.sidebar-open.profile-drawer-open main{margin-left:var(--d
   margin-right:var(--duss-profile-drawer-width,240px)!important;}
 html body.sidebar-open.sidebar-open.profile-drawer-open>.category-bar.category-bar{margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px))!important;
   margin-right:var(--duss-profile-drawer-width,240px)!important;}
-html body.profile-page.sidebar-open.sidebar-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
-  --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
-  width:var(--shell-open-width)!important;max-width:760px!important;
-  margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)))!important;
-  margin-right:0!important;}
+
 html body.profile-page.sidebar-open.sidebar-open.profile-drawer-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
   --shell-right-offset:var(--duss-profile-drawer-width,240px);
   --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - var(--shell-right-offset) - 32px));

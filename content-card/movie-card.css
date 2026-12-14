@@ -66,3 +66,44 @@ html body .video-card .card-copy h4{display:-webkit-box;-webkit-line-clamp:2;-we
  html body .video-card .card-cast-name{min-width:0;overflow-wrap:anywhere;line-height:1.3}
  html body .video-card .pending-note{font-size:12.5px;margin-top:6px}
 }
+
+/* Component ownership phase 3: moved from cross-folder files (30 rules). */
+/* from homepage/homepage.css */
+.movies-panel .cards{margin-top:18px}
+html body.home-page .cards{justify-items:stretch!important}
+@media(min-width:761px){html body.home-page .cards:has(>.video-card:only-child){grid-template-columns:minmax(0,300px)!important}}
+@media(min-width:761px){html body.home-page .cards:has(>.video-card:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,300px))!important}}
+@media(min-width:761px){html body.home-page .cards:has(>.video-card:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,300px))!important}}
+@media(min-width:761px){html body.home-page .cards:has(>.video-card:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,300px))!important}}
+@media(max-width:760px){html body.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){html body.home-page .cards{gap:18px 10px!important}}
+@media(max-width:420px){html body.home-page .cards{gap:16px 8px!important}}
+@media(max-width:360px){html body.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* from shared/theme.css */
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px!important;justify-items:center!important}
+.video-card{min-width:0;overflow:hidden!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:var(--ink)!important;box-shadow:none!important;
+  filter:none!important;transform:none!important;transition:none!important;cursor:pointer;}
+.video-card:hover{transform:none!important;box-shadow:none!important;border-color:transparent!important}
+.card-media{border-radius:12px}
+.card-copy{padding:10px 2px!important}
+.card-copy h4{margin:0 0 6px;color:var(--ink)!important;font-size:14px;font-weight:600;line-height:1.45}
+.card-copy p{margin:0;color:#aaa!important;font-size:12px;line-height:1.5}
+@media(max-width:1100px) and (min-width:761px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px!important}}
+@media(max-width:760px){.card-copy{padding:8px 1px!important}}
+@media(max-width:760px){.card-copy h4{font-size:13px}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+.video-card:hover .thumb,.video-card:focus-within .thumb{animation:thumbZoomIn .6s cubic-bezier(.16,1,.3,1) forwards;}
+@media (max-width:760px){.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.home-page .cards{grid-template-columns:1fr}}
+@media(max-width:760px){.home-page .cards{gap:20px 12px!important}}
+@media(max-width:760px){.home-page .card-copy{padding:9px 1px!important}}
+@media(max-width:760px){.home-page .card-copy h4{font-size:14px;line-height:1.4}}
+@media(max-width:760px){.home-page .card-copy p{font-size:13px;line-height:1.55}}
+/* from shared/site-shell.css */
+html[data-theme="dark"] body .card-tag{background:var(--drm-badge-bg)!important;
+  background-color:var(--drm-badge-bg)!important;}
+
+/* Component ownership phase 3: split from header/header.css */
+html[data-theme="dark"] body .video-card:hover{background-color:transparent!important}
