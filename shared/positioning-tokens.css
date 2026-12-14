@@ -55,12 +55,6 @@
   --dups-anchor-profile-backdrop-inset: var(--dups-offset-0);
 
   /* Visual editor fixed anchors; preserve existing desktop/mobile coordinates. */
-  --dups-anchor-visual-editor-legacy-top: var(--dups-offset-3);
-  --dups-anchor-visual-editor-legacy-left: var(--dups-offset-3);
-  --dups-anchor-visual-editor-panel-top: 3.5rem;
-  --dups-anchor-visual-editor-panel-left: var(--dups-offset-3);
-  --dups-anchor-visual-editor-edge: 0.875rem;
-  --dups-anchor-visual-editor-edge-compact: var(--dups-offset-3);
 
   /* Live Users presence indicator micro-anchor. */
   --dups-anchor-live-presence-edge: -1px;
@@ -117,10 +111,6 @@
   --dups-layer-live-effect: 5;
   --dups-layer-live-effect-base: 4;
   --dups-layer-live-effect-top: 6;
-  --dups-layer-visual-editor: 990;
-  --dups-layer-visual-editor-legacy: 90;
-  --dups-layer-visual-editor-panel-legacy: 91;
-  --dups-layer-visual-editor-panel: 991;
   --dups-layer-site-builder: 1000;
   --dups-layer-register-dialog: 1001;
   --dups-layer-suspension-screen: 100000;

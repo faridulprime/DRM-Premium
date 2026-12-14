@@ -12,18 +12,16 @@ let videos=[],categories=[],settings={};
 let categoryOptionsKey="";
 let renderLimit=24;
 const RENDER_BATCH=24;
-/* Homepage sections (owner-editable, D1 home_sections). Fetched once per page
-   load; refetched after any save/delete. null = fetch failed or not tried yet
+/* Homepage sections (D1 home_sections), fetched once per page load.
    (render falls back to the two built-in sections); [] = owner deleted all. */
 let homeSections=null,homeSectionsPromise=null;
-let sectionEditMode=false,editingSection=null;
 const FALLBACK_SECTIONS=[
  {id:"sec_latest",title:"Latest Released",sort_by:"release_date",sort_dir:"desc",categories:["all"],card_limit:30,sort_order:1,visible:1},
  {id:"sec_toprated",title:"Top Rated",sort_by:"rating",sort_dir:"desc",categories:["all"],card_limit:30,sort_order:2,visible:1}
 ];
 const bn=n=>Number(n||0).toLocaleString("bn-BD");
 let adminHeartbeat=null;
-let visualConfig={},visualSelected=null,visualMode=false;
+let builderStyleConfig={};
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`;}
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -119,228 +117,10 @@ function applySettings(){
  document.title="DRM– Homepage. </>";
 }
 
-function visualSelector(el){
- const doc=el.ownerDocument||document,root=doc.body;if(el.id)return "#"+CSS.escape(el.id);
- const parts=[];let node=el;while(node&&node!==root){let part=node.tagName.toLowerCase();if(node.parentElement){const siblings=[...node.parentElement.children].filter(x=>x.tagName===node.tagName);if(siblings.length>1)part+=":nth-of-type("+(siblings.indexOf(node)+1)+")";}parts.unshift(part);node=node.parentElement;}return "body>"+parts.join(">");
-}
-function applyVisualConfig(){
- for(const item of Object.values(visualConfig)){if(!item||typeof item.selector!=="string")continue;let el;try{el=document.querySelector(item.selector)}catch{}if(!el)continue;if(typeof item.text==="string"&&item.replaceText===true&&el.children.length===0)el.textContent=item.text;const s=item.style||{};if(Number.isFinite(s.fontSize))el.style.fontSize=s.fontSize+"px";if(/^#[0-9a-f]{6}$/i.test(s.color||""))el.style.color=s.color;if(/^#[0-9a-f]{6}$/i.test(s.background||""))el.style.backgroundColor=s.background;if(s.shadow&&/^#[0-9a-f]{6}$/i.test(s.shadow.color||""))el.style.textShadow=(s.shadow.x||0)+"px "+(s.shadow.y||0)+"px "+(s.shadow.blur||0)+"px "+s.shadow.color;}
-}
-function setVisualEditor(user){
- const toggle=$("#visualEditorToggle");if(!toggle)return;
- const isOwner=Boolean(user&&user.role==="owner");
- toggle.hidden=Boolean(new URLSearchParams(location.search).has("builderPreview"))||!isOwner;
- toggle.dataset.owner=isOwner?"true":"false";
- window.DUFSOwner=isOwner;
- window.DULM?.setOwner(isOwner);
-}
-function selectVisualElement(el){
- visualSelected=el;const id=visualSelector(el),saved=visualConfig[id]||{};$("#veText").value=el.textContent;$("#veFontSize").value=parseFloat(getComputedStyle(el).fontSize)||16;$("#veColor").value=saved.style?.color||"#183d5c";$("#veBackground").value=saved.style?.background||"#ffffff";$("#veShadowColor").value=saved.style?.shadow?.color||"#000000";$("#veShadowX").value=saved.style?.shadow?.x||0;$("#veShadowY").value=saved.style?.shadow?.y||0;$("#veShadowBlur").value=saved.style?.shadow?.blur||0;$("#veHelp").textContent="নির্বাচিত: "+el.tagName.toLowerCase()+(el.id?"#"+el.id:"");
-}
-function visualDraft(){
- if(!visualSelected)return null;const selector=visualSelector(visualSelected);
- return {selector,text:$("#veText").value.slice(0,2000),replaceText:true,style:{fontSize:Math.min(96,Math.max(8,Number($("#veFontSize").value)||16)),color:$("#veColor").value,background:$("#veBackground").value,shadow:{color:$("#veShadowColor").value,x:Math.min(20,Math.max(-20,Number($("#veShadowX").value)||0)),y:Math.min(20,Math.max(-20,Number($("#veShadowY").value)||0)),blur:Math.min(30,Math.max(0,Number($("#veShadowBlur").value)||0))}}};
-}
-function applyVisualDraft(item){
- if(!item||!visualSelected)return;visualSelected.textContent=item.text;const s=item.style;visualSelected.style.fontSize=s.fontSize+"px";visualSelected.style.color=s.color;visualSelected.style.backgroundColor=s.background;visualSelected.style.textShadow=s.shadow.x+"px "+s.shadow.y+"px "+s.shadow.blur+"px "+s.shadow.color;
-}
-function initVisualEditor(){
- const toggle=$("#visualEditorToggle"),panel=$("#visualEditorPanel");
- // The floating Owner pencil is now the DULM Folder Editing Mode toggle.
- $("#veClose").onclick=()=>{visualMode=false;document.body.classList.remove("visual-editor-active");toggle.classList.remove("active");if(window.DRMAnim&&panel&&!panel.hidden)window.DRMAnim.popClose(panel,()=>{panel.hidden=true;});else panel.hidden=true;};
- document.addEventListener("click",e=>{if(!visualMode||panel.contains(e.target)||e.target===toggle)return;const el=e.target.closest("h1,h2,h3,h4,p,a,button,label,span,small,strong,li");if(!el||el.closest("#visualEditorPanel")||el.children.length)return;e.preventDefault();e.stopPropagation();selectVisualElement(el);},{capture:true});
- $("#veApply").onclick=()=>{const item=visualDraft();if(!item){$("#veStatus").textContent="আগে একটি লেখা নির্বাচন করুন।";return;}applyVisualDraft(item);visualConfig[item.selector]=item;$("#veStatus").textContent="Preview প্রয়োগ হয়েছে। Save Changes চাপলে স্থায়ী হবে।";};
- $("#veSave").onclick=async()=>{const item=visualDraft();if(!item){$("#veStatus").textContent="আগে একটি লেখা নির্বাচন করুন।";return;}if(!confirm("এই style পরিবর্তন বর্তমান environment-এর public website-এ প্রয়োগ হবে। Save করবেন?"))return;applyVisualDraft(item);visualConfig[item.selector]=item;const button=$("#veSave");button.disabled=true;$("#veStatus").textContent="সংরক্ষণ হচ্ছে…";try{const r=await fetch("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({visual_editor_config:JSON.stringify(visualConfig)})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Save করা যায়নি।");$("#veStatus").textContent="Public website style সংরক্ষিত হয়েছে; পরবর্তী page load-এ দেখা যাবে।";}catch(err){$("#veStatus").textContent=err.message;}finally{button.disabled=false;}};
- $("#veReset").onclick=()=>{if(!visualSelected)return;if(!confirm("নির্বাচিত element-এর saved style বর্তমান public website থেকে reset হবে। Continue?"))return;const id=visualSelector(visualSelected);delete visualConfig[id];visualSelected.removeAttribute("style");fetch("/api/admin/settings",{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({visual_editor_config:JSON.stringify(visualConfig)})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Reset save failed");$("#veStatus").textContent="নির্বাচিত public website style reset ও সংরক্ষণ হয়েছে।";}).catch(e=>$("#veStatus").textContent=e.message);};
+function applyBuilderStyleConfig(){
+ for(const item of Object.values(builderStyleConfig)){if(!item||typeof item.selector!=="string")continue;let el;try{el=document.querySelector(item.selector)}catch{}if(!el)continue;if(typeof item.text==="string"&&item.replaceText===true&&el.children.length===0)el.textContent=item.text;const s=item.style||{};if(Number.isFinite(s.fontSize))el.style.fontSize=s.fontSize+"px";if(/^#[0-9a-f]{6}$/i.test(s.color||""))el.style.color=s.color;if(/^#[0-9a-f]{6}$/i.test(s.background||""))el.style.backgroundColor=s.background;if(s.shadow&&/^#[0-9a-f]{6}$/i.test(s.shadow.color||""))el.style.textShadow=(s.shadow.x||0)+"px "+(s.shadow.y||0)+"px "+(s.shadow.blur||0)+"px "+s.shadow.color;}
 }
 
-/* ================= SECTION: Homepage sections editor (owner) ================= */
-/* The floating owner pen (#visualEditorToggle) is inert on the homepage — the
-   DULM folder editor only starts on /movies (it needs #dumcHomeCategories) —
-   so this wires the toggle directly: clicking it toggles section-edit mode,
-   which puts a small pen at the end of every section title plus a
-   "+ New Section" button. On /movies the toggle is DULM's; this stays out. */
-function isHomePage(){return true;}
-function applySectionEditUI(){
- document.querySelectorAll(".sec-edit-pen,.sec-add-btn").forEach(el=>el.remove());
- if(!sectionEditMode||!isHomePage())return;
- document.querySelectorAll("#videoRows .home-row h3.drm-section-title").forEach(h3=>{
-  const secEl=h3.closest("[data-section-id]");if(!secEl)return;
-  const pen=document.createElement("button");
-  pen.type="button";pen.className="sec-edit-pen";pen.dataset.sectionId=secEl.dataset.sectionId;
-  pen.setAttribute("aria-label","Edit section");pen.textContent="✎";
-  h3.append(pen);
- });
- const rows=$("#videoRows");if(!rows)return;
- const add=document.createElement("button");
- add.type="button";add.id="secAddBtn";add.className="sec-add-btn";
- add.textContent="+ New Section";
- rows.append(add);
-}
-function syncSectionEditMode(){
- const on=sectionEditMode&&isHomePage();
- document.body.classList.toggle("section-editing",on);
- const toggle=$("#visualEditorToggle");
- if(toggle){toggle.classList.toggle("active",on);toggle.setAttribute("aria-pressed",on?"true":"false");}
- applySectionEditUI();
-}
-function exitSectionEditMode(){
- if(!sectionEditMode)return;
- sectionEditMode=false;syncSectionEditMode();
-}
-function secCategoryNames(){
- const names=[...new Set([...categories.map(c=>c.name),...videos.map(v=>v.category)].filter(Boolean))];
- return names.sort((a,b)=>String(a).localeCompare(String(b)));
-}
-function buildSecCategoryList(selected){
- const host=$("#secCategories");if(!host)return;
- const names=secCategoryNames();
- const sel=new Set(Array.isArray(selected)?selected:[]);
- const allOn=!sel.size||sel.has("all");
- host.innerHTML='<label class="sec-cat-all"><input type="checkbox" data-sec-cat="all"'+(allOn?" checked":"")+'> All</label>'
-  +names.map(n=>'<label><input type="checkbox" data-sec-cat="'+esc(n)+'"'+(allOn||sel.has(n)?" checked":"")+'> '+esc(n)+'</label>').join("");
- const allBox=host.querySelector('[data-sec-cat="all"]');
- host.querySelectorAll("input[data-sec-cat]").forEach(box=>{
-  box.addEventListener("change",()=>{
-   if(box===allBox){
-    host.querySelectorAll('input[data-sec-cat]:not([data-sec-cat="all"])').forEach(b=>{b.checked=allBox.checked;});
-   }else if(!box.checked){
-    allBox.checked=false;
-   }else if([...host.querySelectorAll('input[data-sec-cat]:not([data-sec-cat="all"])')].every(b=>b.checked)){
-    allBox.checked=true;
-   }
-  });
- });
-}
-function secFormValues(){
- const title=$("#secTitle").value.trim();
- const sortVal=$("#secSort").value.split("|");
- const boxes=[...document.querySelectorAll('#secCategories input[data-sec-cat]:not([data-sec-cat="all"])')];
- const allChecked=$("#secCategories input[data-sec-cat=\"all\"]")?.checked;
- const chosen=allChecked||boxes.every(b=>b.checked)?["all"]:boxes.filter(b=>b.checked).map(b=>b.dataset.secCat);
- const limit=Math.max(6,Math.min(60,Math.floor(Number($("#secLimit").value)||30)));
- return {title,sort_by:sortVal[0]||"release_date",sort_dir:sortVal[1]==="asc"?"asc":"desc",categories:chosen.length?chosen:["all"],card_limit:limit,visible:$("#secVisible").checked?1:0};
-}
-function updateSecTitlePreview(){
- const preview=$("#secTitlePreview");if(!preview)return;
- const value=$("#secTitle").value.trim();
- preview.innerHTML='<span class="sec-preview-label">Preview</span><span class="drm-section-title">'+sectionTitleHTML(value||"Section title")+"</span>";
-}
-function refreshSecOrderButtons(){
- const up=$("#secMoveUp"),down=$("#secMoveDown"),orderRow=$("#secOrderRow");
- if(!up||!down)return;
- if(!editingSection){if(orderRow)orderRow.hidden=true;return;}
- if(orderRow)orderRow.hidden=false;
- const list=[...(homeSections||[])].filter(s=>s.visible!==0).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
- const idx=list.findIndex(s=>s.id===editingSection.id);
- up.disabled=idx<=0;down.disabled=idx<0||idx>=list.length-1;
-}
-function openSectionEditor(sec){
- const dialog=$("#sectionEditorDialog");if(!dialog)return;
- editingSection=sec||null;
- const isNew=!sec;
- $("#secEditorTitle").textContent=isNew?"New Section":"Edit Section";
- $("#secTitle").value=sec?sec.title:"";
- $("#secSort").value=(sec?sec.sort_by:"release_date")+"|"+(sec?sec.sort_dir:"desc");
- $("#secLimit").value=sec?sec.card_limit:30;
- $("#secVisible").checked=sec?!!sec.visible:true;
- buildSecCategoryList(sec?sec.categories:["all"]);
- $("#secDelete").hidden=isNew;
- $("#secStatus").textContent="";
- refreshSecOrderButtons();
- updateSecTitlePreview();
- drmDialogOpen(dialog);
- $("#secTitle").focus();
-}
-async function saveSectionEditor(){
- const status=$("#secStatus");if(status)status.textContent="";
- const v=secFormValues();
- if(!v.title){if(status)status.textContent="সেকশনের টাইটেল দিন।";$("#secTitle").focus();return;}
- const saveBtn=$("#secSave");saveBtn.disabled=true;
- try{
-  const isNew=!editingSection;
-  const url=isNew?"/api/home-sections":"/api/home-sections/"+encodeURIComponent(editingSection.id);
-  const r=await fetch(url,{method:isNew?"POST":"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(v)});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===403?"শুধু Owner এই কাজটি করতে পারবেন।":(d.error||"সংরক্ষণ করা যায়নি।"));
-  await fetchHomeSections(true);
-  render();
-  drmDialogClose($("#sectionEditorDialog"));
- }catch(e){
-  if(status)status.textContent=e.message||"সংরক্ষণ করা যায়নি।";
- }finally{saveBtn.disabled=false;}
-}
-async function deleteSectionEditor(){
- if(!editingSection)return;
- if(!confirm("এই সেকশনটি ডিলিট করবেন?"))return;
- const status=$("#secStatus");if(status)status.textContent="";
- try{
-  const r=await fetch("/api/home-sections/"+encodeURIComponent(editingSection.id),{method:"DELETE",credentials:"same-origin"});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===403?"শুধু Owner এই কাজটি করতে পারবেন।":(d.error||"ডিলিট করা যায়নি।"));
-  await fetchHomeSections(true);
-  render();
-  drmDialogClose($("#sectionEditorDialog"));
- }catch(e){if(status)status.textContent=e.message||"ডিলিট করা যায়নি।";}
-}
-async function moveSectionEditor(dir){
- if(!editingSection)return;
- const list=[...(homeSections||[])].filter(s=>s.visible!==0).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
- const idx=list.findIndex(s=>s.id===editingSection.id);
- const other=list[idx+dir];
- if(!other)return;
- const status=$("#secStatus");if(status)status.textContent="";
- try{
-  const a=await fetch("/api/home-sections/"+encodeURIComponent(editingSection.id),{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({...editingSection,sort_order:other.sort_order})});
-  if(!a.ok)throw new Error("সরানো যায়নি।");
-  const b=await fetch("/api/home-sections/"+encodeURIComponent(other.id),{method:"PUT",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({...other,sort_order:editingSection.sort_order})});
-  if(!b.ok)throw new Error("সরানো যায়নি।");
-  await fetchHomeSections(true);
-  editingSection=(homeSections||[]).find(s=>s.id===editingSection.id)||editingSection;
-  render();
-  refreshSecOrderButtons();
- }catch(e){if(status)status.textContent=e.message||"সরানো যায়নি।";}
-}
-function initSectionEditor(){
- const toggle=$("#visualEditorToggle");
- if(toggle)toggle.addEventListener("click",()=>{
-  if(!isHomePage())return;
-  sectionEditMode=!sectionEditMode;
-  syncSectionEditMode();render();
- });
- const veClose=$("#veClose");
- if(veClose)veClose.addEventListener("click",exitSectionEditMode);
- document.addEventListener("keydown",e=>{
-  if(e.key!=="Escape"||!sectionEditMode)return;
-  if($("#sectionEditorDialog")?.open)return;
-  exitSectionEditMode();
- });
- const rows=$("#videoRows");
- if(rows)rows.addEventListener("click",e=>{
-  const pen=e.target.closest(".sec-edit-pen");
-  if(pen){
-   const id=pen.dataset.sectionId;
-   const sec=(homeSections||[]).find(s=>s.id===id)||FALLBACK_SECTIONS.find(s=>s.id===id);
-   if(sec)openSectionEditor(sec);
-   return;
-  }
-  if(e.target.closest("#secAddBtn"))openSectionEditor(null);
- });
- const dialog=$("#sectionEditorDialog");
- if(dialog){
-  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
-  $("#secClose")?.addEventListener("click",()=>dialog.close());
-  $("#secCancel")?.addEventListener("click",()=>dialog.close());
-  $("#secTitle")?.addEventListener("input",updateSecTitlePreview);
-  $("#secSave")?.addEventListener("click",saveSectionEditor);
-  $("#secDelete")?.addEventListener("click",deleteSectionEditor);
-  $("#secMoveUp")?.addEventListener("click",()=>moveSectionEditor(-1));
-  $("#secMoveDown")?.addEventListener("click",()=>moveSectionEditor(1));
-  bindDialogScroll(dialog);
- }
-}
-
-/* Movie cards: rendering moved to content-card/movie-card.js (window.DRMMovieCard). */
 /* ================= SECTION: Folder + category filtering (client-side) =================
    Movies-panel folders (home-folders.js) filter the real
    /api/videos array in the browser — no folder database needed. Folder
@@ -556,7 +336,7 @@ function render(append=false){
    const cats=Array.isArray(sec.categories)?sec.categories:[];
    const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.some(c=>matchesCategory(v,c)));
    const items=sortSectionItems(pool,sec).slice(0,Math.max(1,Math.min(60,Number(sec.card_limit)||30)));
-   if(!items.length&&!sectionEditMode)continue;
+   if(!items.length)continue;
    const el=document.createElement("section");
    el.className="video-row home-row";
    el.dataset.sectionId=sec.id;
@@ -569,7 +349,6 @@ function render(append=false){
   if(!homePool.length){const sq=window.DRMSearch?window.DRMSearch.query():"";emptyEl.textContent=sq?"\u201c"+sq+"\u201d এর জন্য কোনো কন্টেন্ট পাওয়া যায়নি।":folderFilter?folderFilter.label+" ফোল্ডারে এখনো কোনো কন্টেন্ট নেই।":videos.length?"কোনো ভিডিও পাওয়া যায়নি।":"এখনো কোনো কন্টেন্ট যোগ করা হয়নি। শিগগিরই আসছে।";}
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   window.DRMMovieCard.fitAll();
-  applySectionEditUI();
   return;
  }
  const groups=new Map();
@@ -592,7 +371,7 @@ function renderAdminActivity(items){const el=$("#adminActivity");if(!el)return;i
 function renderBars(el,items,labelKey,valueKey){if(!items.length){el.innerHTML='<p class="admin-empty">এখনো কোনো তথ্য নেই।</p>';return;}const max=Math.max(1,...items.map(x=>Number(x[valueKey]||0)));el.innerHTML=items.map(x=>{const n=Number(x[valueKey]||0),w=Math.max(2,Math.round(n/max*100));return '<div class="report-row"><div class="report-label"><span>'+esc(x[labelKey]||"অন্যান্য")+'</span><strong>'+bn(n)+'</strong></div><div class="report-track"><i style="width:'+w+'%"></i></div></div>';}).join("");}
 async function startAdminPresence(){const beat=()=>fetch("/api/presence",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:"{}"}).catch(()=>{});beat();if(adminHeartbeat)clearInterval(adminHeartbeat);adminHeartbeat=setInterval(beat,30000);}
 
-function setSignedIn(user){window.__currentUser=user||null;const root=document.documentElement;root.classList.toggle("hdr-signed-in",!!user);root.classList.toggle("hdr-staff",!!(user&&["owner","admin","moderator"].includes(user.role)));root.classList.toggle("hdr-owner",!!(user&&user.role==="owner"));if(user)root.dataset.hdrRole=user.role;else delete root.dataset.hdrRole;try{if(user)localStorage.setItem("drm-header-state",JSON.stringify({role:user.role,initial:(String(user.username||"U").trim()[0]||"U").toUpperCase(),avatar:(JSON.parse(localStorage.getItem("drm-header-state")||"null")||{}).avatar||""}));else localStorage.removeItem("drm-header-state");}catch(e){}setVisualEditor(user);const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle"),logoutArea=$("#sidebarLogoutArea");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;const mb=$("#messengerButton");if(mb)mb.hidden=!user;const nb=$("#notificationButton");if(nb)nb.hidden=!user;if(user)window.loadNotifications?.();const rb=$("#headerRoleBadge");if(rb){const labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};if(user&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="role-badge header-role-badge role-badge--"+(user.role==="user"?"member":user.role);}else rb.hidden=true;}if(!user){closeProfileDrawer();renderAccountProfile(null,null);msgPanelOpen(false);msgDockClose();}else loadAccountProfile(user);const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));if(logoutArea)logoutArea.hidden=!user;startAdminPresence();if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}if(user&&!inboxPoll){refreshInboxBadge();inboxPoll=setInterval(refreshInboxBadge,5000);}else if(!user&&inboxPoll){clearInterval(inboxPoll);inboxPoll=null;}}
+function setSignedIn(user){window.__currentUser=user||null;const root=document.documentElement;root.classList.toggle("hdr-signed-in",!!user);root.classList.toggle("hdr-staff",!!(user&&["owner","admin","moderator"].includes(user.role)));root.classList.toggle("hdr-owner",!!(user&&user.role==="owner"));if(user)root.dataset.hdrRole=user.role;else delete root.dataset.hdrRole;try{if(user)localStorage.setItem("drm-header-state",JSON.stringify({role:user.role,initial:(String(user.username||"U").trim()[0]||"U").toUpperCase(),avatar:(JSON.parse(localStorage.getItem("drm-header-state")||"null")||{}).avatar||""}));else localStorage.removeItem("drm-header-state");}catch(e){}const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle"),logoutArea=$("#sidebarLogoutArea");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;const mb=$("#messengerButton");if(mb)mb.hidden=!user;const nb=$("#notificationButton");if(nb)nb.hidden=!user;if(user)window.loadNotifications?.();const rb=$("#headerRoleBadge");if(rb){const labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};if(user&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="role-badge header-role-badge role-badge--"+(user.role==="user"?"member":user.role);}else rb.hidden=true;}if(!user){closeProfileDrawer();renderAccountProfile(null,null);msgPanelOpen(false);msgDockClose();}else loadAccountProfile(user);const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));if(logoutArea)logoutArea.hidden=!user;startAdminPresence();if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}if(user&&!inboxPoll){refreshInboxBadge();inboxPoll=setInterval(refreshInboxBadge,5000);}else if(!user&&inboxPoll){clearInterval(inboxPoll);inboxPoll=null;}}
 let accountProfileData=null;
 function renderAccountProfile(user,profile){accountProfileData={user,profile};const profileComplete=Boolean(String(profile?.full_name||"").trim());const profileLink=$("#profileDrawerView");if(profileLink){profileLink.href=profileComplete&&user?.username?"/"+encodeURIComponent(user.username):"/profile";profileLink.innerHTML=(profileComplete?"View Profile":"Setup Profile")+' <span aria-hidden="true">→</span>';}const initial=(String(profile?.full_name||user?.username||"U").trim()[0]||"U").toUpperCase(),avatar=profile?.avatar_url||"";const headerImg=$("#headerProfileAvatar"),headerInitial=$("#headerProfileInitial"),drawerImg=$("#drawerAvatarImage"),drawerInitial=$("#drawerAvatarInitial");if(headerImg){headerImg.hidden=!avatar;headerImg.src=avatar||"";}if(headerInitial){headerInitial.hidden=!!avatar;headerInitial.textContent=initial;}try{const _s=JSON.parse(localStorage.getItem("drm-header-state")||"null");if(_s&&user){_s.initial=initial;_s.avatar=avatar||"";localStorage.setItem("drm-header-state",JSON.stringify(_s));}}catch(e){}if(drawerImg){drawerImg.hidden=!avatar;drawerImg.src=avatar||"";}if(drawerInitial){drawerInitial.hidden=!!avatar;drawerInitial.textContent=initial;}$("#drawerFullName").textContent=profile?.full_name||"Profile not completed";$("#drawerUsername").textContent=user?.username?"@"+user.username:"";$("#drawerBio").textContent=profile?.bio||"Not added yet";$("#drawerDob").textContent=profile?.date_of_birth||"Not added";$("#drawerGender").textContent=({female:"Female",male:"Male",non_binary:"Non-binary",prefer_not_to_say:"Prefer not to say"})[profile?.gender]||"Not specified";$("#drawerLocation").textContent=profile?.location||"Not added";$("#drawerEmail").textContent=user?.email||"—";}
 async function loadAccountProfile(user){try{const response=await fetch("/api/profile",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Profile unavailable");const data=await response.json();renderAccountProfile(user,data.profile||{});}catch{renderAccountProfile(user,null);}}
@@ -997,7 +776,7 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
  if(!Array.isArray(videos))videos=[];
  videos=videos.filter(v=>v&&v.id&&v.title);
  if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
- applySettings();restoreHomeFilters();visualConfig={};try{visualConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyVisualConfig();initVisualEditor();initSectionEditor();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMMovieDetail.open(target);}
+ applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMMovieDetail.open(target);}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
@@ -1104,7 +883,7 @@ function sbApplyLiveChanges(save){
  if(!confirm("এই website style পরিবর্তন বর্তমান environment-এর public website-এ প্রয়োগ হবে। Continue?"))return;
  const selector=visualSelector(el);
  const item={selector,text:el.children.length===0?(el.innerText||el.textContent||"").slice(0,2000):"",replaceText:el.children.length===0,style:{fontSize:font,color,background:bg,shadow:{color:"#000000",x:0,y:0,blur:0}}};
- const config={...visualConfig,[selector]:item},encoded=JSON.stringify(config);
+ const config={...builderStyleConfig,[selector]:item},encoded=JSON.stringify(config);
  if(Object.keys(config).length>100){$("#sbMessage").textContent="সর্বোচ্চ ১০০টি website style সংরক্ষণ করা যাবে।";return;}
  if(encoded.length>25000){$("#sbMessage").textContent="Style configuration 25 KB সীমা অতিক্রম করেছে।";return;}
  const applyButton=host.querySelector("#sbApplyLive"),saveButton=host.querySelector("#sbSaveLive");
@@ -1116,7 +895,7 @@ function sbApplyLiveChanges(save){
   if(!response.ok)throw new Error(body.error||("HTTP "+response.status));
   if(body.ok!==true||body.saved!==true)throw new Error(body.error||"API save confirmation পাওয়া যায়নি।");
   if(JSON.stringify(body.config)!==encoded)throw new Error("D1-এ সংরক্ষিত configuration মিলেনি।");
-  visualConfig=body.config;
+  builderStyleConfig=body.config;
   $("#sbMessage").textContent="সফল: Style Cloudflare D1-এ সংরক্ষিত ও যাচাই হয়েছে; public website-এ এটি পরবর্তী page load-এ প্রয়োগ হবে।";
  })
  .catch(error=>{$("#sbMessage").textContent="Save failed: "+(error?.message||String(error));})

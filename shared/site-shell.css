@@ -539,8 +539,6 @@ html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-
 .drm-section-title .dst-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 .drm-section-title .dst-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 
-/* In edit mode the heading becomes a flex row so the small pen sits at the end of the text. */
-body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}
 /* ================= SECTION: Home-section divider (Design 05 — Traveling Dot) ================= */
 /* Maria refined Design 05 (2026-12-04): exactly the gallery example, but NO glow — the red */
 /* diamond (dot) now travels from one end of the line to the other and back, forever. */
@@ -549,51 +547,6 @@ body.section-editing.home-page .video-row.home-row h3.drm-section-title{display:
 @keyframes secDotTravel{from{left:5px}
 to{left:calc(100% - 5px)}
 }
-/* ================= SECTION: Homepage section editing (owner pen icons) ================= */
-/* Small pen at the end of each section title — only ever inserted while the
-   owner is in section-edit mode (app.js applySectionEditUI). */
-.sec-edit-pen{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;padding:0;border:1px solid #444;border-radius:50%;background:#272727;color:#f1f1f1;font-size:13px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
-.sec-edit-pen:hover{background:#e50914;border-color:#e50914;color:#fff}
-.sec-add-btn{display:block;margin:20px auto 6px;padding:11px 26px;border:1.5px dashed #e50914;border-radius:999px;background:transparent;color:#ff6b6b;font-size:14px;font-weight:700;letter-spacing:.02em;cursor:pointer}
-.sec-add-btn:hover{background:rgba(229,9,20,.12);color:#ff8585}
-/* ================= SECTION: Section editor dialog (Patel-style card) ================= */
-/* Same dialog shape as the signup sliding card (rounded 30px, blurred
-   backdrop, red pill buttons) but a dark card to match the site theme. */
-.sec-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
-.sec-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
-.sec-dialog-card{position:relative;background:#252728;color:#eee;border:1px solid #333;border-radius:30px;box-shadow:0 0 50px rgba(229,9,20,.28),0 25px 70px rgba(0,0,0,.5);width:560px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 32px 26px;font-family:"Montserrat","Hind Siliguri",sans-serif}
-.sec-dialog-card h2{font-size:22px;margin:0 0 4px;color:#fff}
-.sec-dialog-card .sec-sub{font-size:13px;color:#9aa7b8;margin:0 0 16px}
-.sec-close{position:absolute;top:14px;right:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#aaa;font-size:22px;line-height:1;cursor:pointer}
-.sec-close:hover{color:#fff}
-.sec-field{display:block;margin:14px 0 4px;font-size:13px;font-weight:700;color:#ddd}
-.sec-field .sec-optional{font-weight:400;color:#888}
-.sec-dialog-card input[type=text],.sec-dialog-card input[type=number],.sec-dialog-card select{width:100%;box-sizing:border-box;padding:10px 15px;font-size:14px;border:1px solid #444;border-radius:8px;background:#0f0f0f;color:#eee;outline:none}
-.sec-dialog-card input:focus,.sec-dialog-card select:focus{border-color:#e50914}
-.sec-title-preview{margin:12px 0 4px;padding:12px 16px;border:1px dashed #444;border-radius:12px;background:#252728}
-.sec-title-preview .sec-preview-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:6px}
-.sec-sort-hint{font-size:12px;color:#888;margin:4px 0 0}
-.sec-cat-list{display:grid;gap:6px;margin:10px 0 4px;padding:10px 12px;border:1px solid #333;border-radius:12px;background:#252728;max-height:180px;overflow:auto}
-.sec-cat-list label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:14px;color:#ddd;cursor:pointer}
-.sec-cat-list label:hover{background:#1e1e1e}
-.sec-cat-list label.sec-cat-all{font-weight:700;color:#fff;border-bottom:1px solid #2a2a2a}
-.sec-cat-list input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#e50914;cursor:pointer}
-.sec-row{display:flex;gap:12px;align-items:flex-end}
-.sec-row .sec-col{flex:1}
-.sec-order-row{display:flex;gap:8px;margin-top:6px}
-.sec-order-row button{flex:1;padding:9px 10px;border:1px solid #444;border-radius:999px;background:#222;color:#ddd;font-size:13px;font-weight:600;cursor:pointer}
-.sec-order-row button:hover:not(:disabled){border-color:#e50914;color:#fff}
-.sec-order-row button:disabled{opacity:.4;cursor:default}
-.sec-visible-row{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:14px;font-weight:600;color:#ddd;cursor:pointer}
-.sec-visible-row input[type=checkbox]{width:18px;height:18px;accent-color:#e50914;cursor:pointer}
-.sec-status{font-size:13px;line-height:1.5;color:#ff8585;min-height:20px;margin:10px 0 0}
-.sec-actions{display:flex;gap:10px;align-items:center;margin-top:14px}
-.sec-primary{background:rgb(255,13,13);color:#fff;font-size:12px;padding:11px 34px;border:1px solid transparent;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
-.sec-primary:disabled{opacity:.65;cursor:default}
-.sec-ghost{background:transparent;color:#ddd;font-size:12px;padding:11px 24px;border:1px solid #555;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
-.sec-ghost:hover{border-color:#999;color:#fff}
-.sec-delete{margin-left:auto;background:transparent;color:#ff6b6b;font-size:12px;padding:11px 20px;border:1px solid #7a2b2b;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer}
-.sec-delete:hover{background:rgba(229,9,20,.14);border-color:#e50914;color:#ff8585}
 /* Footer brand must clear the floating bottom button (it covered the brand on the homepage). */
 /* ================= SECTION: Footer + theme pill position ================= */
 footer#about{padding-bottom:64px!important}
@@ -901,10 +854,6 @@ html body .topbar .brand .icon{
 /* ================= SECTION: Pen icon — rebuilt fresh (2026-12-05, Maria; site-shell-69) ================= */
 
 /* Dark mode — white glyph on dark circle. */
-html[data-theme="dark"] body .visual-editor-toggle{background-color:#272727!important;background-image:none!important;color:#FFFFFF!important;border-color:#272727!important;box-shadow:none!important}
-html[data-theme="dark"] body .visual-editor-toggle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#272727;z-index:-1;pointer-events:none}
-html[data-theme="dark"] body .visual-editor-toggle.active{background-color:#000000!important;border-color:#000000!important}
-html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#000000}
 
 /* Replace the stale dark DULM dialog/list palette; retain the page surface and neutral ink. */
 
@@ -912,99 +861,12 @@ html[data-theme="dark"] body .visual-editor-toggle.active::before{background:#00
 
 /* --- Hover: NO glow, only darker (2026-12-05, Maria; site-shell-70). --- */
 
-html[data-theme="dark"] body .visual-editor-toggle:hover{background-color:#000000!important;border-color:#000000!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
-html[data-theme="dark"] body .visual-editor-toggle:hover::before{background:#000000}
 
 /* The DUFS category rail has a separate high-specificity theme gradient; flatten it too. */
 
 /* --- Top area: one shared flat page background, with no shadow band. --- */
 
-/* --- Add Tab: owner-only strip tab editor (2026-12-05; Maria's call; site-shell-76). --- */
-
-/* The strip chips are the positioning context for the small tab pens (and the
-   active underline ::after, which already assumes it). */
 #categoryTabs .category-chip{position:relative!important;}
-
-/* "Add Tab" button — dark mode. */
-html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn{
-  background:#272727!important;
-  background-color:#272727!important;
-  background-image:none!important;
-  color:#FFFFFF!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
-}
-html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:hover,html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:focus-visible,html[data-theme="dark"] body #categoryTabs .category-chip.tab-add-btn:active{
-  background:#000000!important;
-  background-color:#000000!important;
-  background-image:none!important;
-  color:#FFFFFF!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  text-shadow:none!important;
-  filter:none!important;
-}
-#categoryTabs .category-chip.tab-add-btn .tab-add-pen{
-  display:inline-flex;align-items:center;justify-content:center;
-  font-size:14px;line-height:1;margin-right:6px;
-}
-/* Small pen on each custom tab (edit mode only). A 20px circle at the chip's
-   top-right corner, same colours as the floating pen. tab-editor.js only adds
-   them in edit mode; the display rule below is a second guard. */
-#categoryTabs .category-chip .tab-pen{
-  display:none;
-  position:absolute;top:-8px;right:-10px;z-index:2;
-  width:20px;height:20px;border-radius:50%;
-  align-items:center;justify-content:center;
-  font-size:11px;line-height:1;cursor:pointer;
-  background:#272727;color:#FFFFFF;border:1px solid #444;
-  box-shadow:0 2px 8px rgba(0,0,0,.45);
-}
-
-body.section-editing #categoryTabs .category-chip .tab-pen,body.dulm-editing #categoryTabs .category-chip .tab-pen{
-  display:inline-flex;
-}
-#categoryTabs .category-chip .tab-pen:hover,#categoryTabs .category-chip .tab-pen:focus-visible{
-  background:#000000!important;color:#FFFFFF!important;border-color:#000000!important;
-  box-shadow:none!important;text-shadow:none!important;filter:none!important;
-}
-
-/* Hidden tabs (owner only — the API returns them only for the owner) render
-   dimmed in the strip so the owner can tell they are hidden, and edit/unhide
-   them via their pen. */
-#categoryTabs .category-chip.is-hidden{opacity:.55!important;}
-/* Add Tab dialog — tab-specific parts only (the card itself is .sec-dialog-card). */
-.tab-chip-preview{margin:12px 0 2px;}
-#tabEditorDialog .tab-preview-chip{
-  background:#272727!important;color:#eee!important;border-color:transparent!important;
-  box-shadow:none!important;text-shadow:none!important;cursor:default;
-}
-.tab-type-row{display:flex;gap:8px;margin-top:6px;}
-.tab-type{
-  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:10px 12px;border:1px solid #444;border-radius:999px;
-  background:#222;color:#ddd;font-size:13px;font-weight:600;cursor:pointer;
-  text-align:center;
-}
-.tab-type input{position:absolute;opacity:0;pointer-events:none;}
-.tab-type.is-selected{border-color:#e50914;background:rgba(229,9,20,.14);color:#fff;}
-.tab-preview{margin-top:10px;}
-.tab-preview .tab-count{font-size:13px;line-height:1.5;color:#9aa7b8;}
-.tab-preview .tab-warn{font-size:13px;line-height:1.5;color:#ff9d9d;}
-.tab-posters{display:flex;gap:6px;margin-top:8px;}
-.tab-posters img{width:44px;height:66px;object-fit:cover;border-radius:6px;border:1px solid #333;}
-.tab-icon-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
-.tab-icon-opt{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:7px 11px;border:1px solid #444;border-radius:999px;
-  background:#222;color:#ddd;font-size:12px;font-weight:600;cursor:pointer;
-}
-.tab-icon-opt:hover{border-color:#e50914;color:#fff;}
-.tab-icon-opt.is-selected{border-color:#e50914;background:rgba(229,9,20,.14);color:#fff;}
-.tab-icon-opt .tab-icon{display:inline-flex;align-items:center;}
-.tab-icon-opt .tab-icon svg{width:16px;height:16px;}
-
 /* --- Profile drawer X size = sidebar X size (2026-12-05; Maria's call; site-shell-77). --- */
 
 /* The live drawer is .profile-drawer (theme.css:616, width min(390px,100vw)); this overrides
