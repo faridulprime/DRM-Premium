@@ -1,5 +1,5 @@
 /* Mobile main menu — Design 02 Frosted Glass (owner pick, 2026-12-14).
-   Floating frosted drawer: left/bottom 10px inset, 195px wide (right edge
+   Floating frosted drawer: left/bottom 10px inset, 205px wide (right edge
    at 229px on a 360px screen), radius 24, backdrop blur, pill items,
    blue active state. Top edge sits below the top-row menu button
    (owner 2026-12-14): header padding-top 8px + 40px menu disc = menu
@@ -10,7 +10,7 @@
 @media(max-width:760px){
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar{
     left:10px!important;top:58px!important;bottom:10px!important;
-    width:min(195px,calc(100vw - 20px))!important;min-width:min(195px,calc(100vw - 20px))!important;max-width:min(195px,calc(100vw - 20px))!important;flex:0 0 auto!important;right:auto!important;
+    width:min(205px,calc(100vw - 20px))!important;min-width:min(205px,calc(100vw - 20px))!important;max-width:min(205px,calc(100vw - 20px))!important;flex:0 0 auto!important;right:auto!important;
     height:auto!important;max-height:none!important;
     padding:18px 8px 20px!important;box-sizing:border-box!important;border-radius:24px!important;
     background:rgba(37,39,40,.55)!important;background-color:rgba(37,39,40,.55)!important;background-image:none!important;
