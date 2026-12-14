@@ -613,7 +613,6 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  /* Owner visual-editor pen 27px -> 44px hit area, glyph unchanged */
  html body.home-page .visual-editor-toggle{width:44px!important;height:44px!important;display:grid!important;place-items:center}
  /* Sidebar drawer: readable width, full height */
- html body.home-page .yt-sidebar{width:min(300px,86vw)!important;max-width:min(300px,86vw)!important;top:0!important;height:100dvh!important;padding-top:14px!important}
  html body.home-page .side-link{min-height:48px!important}
  /* Cards/sections/folders */
  html body.home-page .cards{gap:18px 10px!important}
