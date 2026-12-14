@@ -2,7 +2,7 @@
  * Global DRM page shell and shared UI preference assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-28">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-ui-prefs-29">';
 const PREF_CSS = '<link rel="stylesheet" href="/shared/ui-preferences.css?v=ui-controls-171-13">';
 const PREF_SCHEMA = '<script src="/shared/ui-preference-schema.js?v=ui-dark-only-7"></script>';
 const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-08" defer></script>';
@@ -10,7 +10,7 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-ui-prefs-1
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","ui-customization","DRM-AudioPlayer-v1.0","content-card","movie-card","content-detail","movie-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","homepage-login","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","ui-customization","DRM-AudioPlayer-v1.0","content-card","movie-card","content-detail","movie-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     const url = new URL(context.request.url);
@@ -38,13 +38,13 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-MOVIE-CARD-->") || html.includes("<!--DRM-MOVIE-DETAIL-->") || html.includes("<!--DRM-CAST-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-MOVIE-CARD-->") || html.includes("<!--DRM-MOVIE-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/movie-card"), asset("/content-detail/movie-detail"), asset("/cast/cast")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml, homepageLoginHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/movie-card"), asset("/content-detail/movie-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
@@ -53,8 +53,9 @@ export async function onRequest(context) {
     if (movieCardHtml) html = html.replace("<!--DRM-MOVIE-CARD-->", () => movieCardHtml);
     if (movieDetailHtml) html = html.replace("<!--DRM-MOVIE-DETAIL-->", () => movieDetailHtml);
     if (castHtml) html = html.replace("<!--DRM-CAST-->", () => castHtml);
+    if (homepageLoginHtml) html = html.replace("<!--DRM-HOMEPAGE-LOGIN-->", () => homepageLoginHtml);
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-28");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-29");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-ui-prefs-17");
   html = html.replace(/(ui-preference-schema\.js\?v=)[^"'\s>]*/g, "$1ui-dark-only-7");
   html = html.replace(/(ui-preferences\.css\?v=)[^"'\s>]*/g, "$1ui-controls-171-13");

@@ -11,6 +11,7 @@ One folder per feature, each with its own html/css/js.
 |---|---|---|
 | `homepage/` | হোমপেজ — homepage.html/css/js, folders, tab editor | `/` |
 | `header/` | হেডার — header.html/css/js | — |
+| `homepage-login/` | হোমপেজ Login (Soft Capsule) — homepage-login.html/css/js, হেডারে বসে | — |
 | `sidebar/` | সাইডবার — sidebar.html/css/js | — |
 | `upload/` | Upload Studio — upload.html/css/js + automation; Poster Finder — drmfinder.html/css/js | `/upload`, `/drmfinder` (পুরনো `/poster-finder` URL-ও চলে) |
 | `messages/` | Messenger — messages.html/css/js | `/messages` |

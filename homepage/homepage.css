@@ -7,7 +7,7 @@
 nav{display:flex;align-items:center;gap:clamp(13px,1.8vw,28px);margin-left:auto;white-space:nowrap}
 nav a{position:relative;color:#292725;text-decoration:none;font-size:13px;font-weight:600;padding:12px 0}
 nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--red)}
-.top-actions{display:flex;align-items:center;gap:12px;position:relative}.header-field{height:36px;width:clamp(108px,9.5vw,140px);display:flex;align-items:center;gap:8px;border:0;border-bottom:1.5px solid var(--ducs-home-header-field-border, #242321);border-radius:0;background:transparent;padding:0 4px;transition:border-color .18s}.header-field:focus-within{border-bottom-color:var(--red)}.header-field input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:500 12px Inter,sans-serif}.header-field input::placeholder{color:var(--ducs-home-header-field-placeholder, #393633);opacity:1}
+.top-actions{display:flex;align-items:center;gap:12px;position:relative}
 .header-login-status{position:absolute;right:var(--dups-offset-0, 0);top:calc(100% + var(--dups-anchor-header-login-status-gap, 8px));z-index:var(--dups-layer-header-status, 110);padding:5px 9px;background:var(--ducs-home-card-bg, #fffdfa);border:1px solid var(--ducs-home-status-border, #cfc7bd);color:#242321;font-size:11px;white-space:nowrap;box-shadow:0 3px 12px #0001}.header-login-status:empty{display:none}.header-login-status.error{color:#a51d1d;border-color:#d99}
 /* ================= SECTION: Hero (hidden on the live site) ================= */
 .hero{position:relative;grid-template-columns:1fr 1fr;min-height:560px;margin:0 clamp(24px,5vw,84px);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:var(--ducs-home-hero-bg, #f8f3ec)}
@@ -20,7 +20,7 @@ footer{border-top:1px solid var(--line);color:var(--ducs-home-footer-text, #5f5a
 /* ================= SECTION: Player dialog ================= */
 .player-dialog{background:#252728;color:var(--ink);border:1px solid var(--ducs-home-modal-border, #aaa);}.player-dialog::backdrop{background:var(--ducs-home-modal-backdrop, #000b)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:1100px){nav{order:3;margin:0;flex:1}.hero{margin:0 24px}.hero-copy{padding:45px 28px}}
-@media(max-width:760px){nav{order:2;width:100%;overflow:auto;gap:22px}.top-actions{order:3;width:100%;margin:0;display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px}.header-field{width:100%;padding:0 4px}.hero{grid-template-columns:1fr;margin:0 4vw;min-height:0}.hero-copy{min-height:390px;padding:50px 7vw}.hero h1{font-size:clamp(76px,17vw,116px)}.hero-kicker{letter-spacing:.25em}.hero-visual{min-height:300px}.hero-corner{width:48px;height:48px}.content{padding:38px 4vw 55px}}
+@media(max-width:760px){nav{order:2;width:100%;overflow:auto;gap:22px}.top-actions{order:3;width:100%;margin:0;display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px}.hero{grid-template-columns:1fr;margin:0 4vw;min-height:0}.hero-copy{min-height:390px;padding:50px 7vw}.hero h1{font-size:clamp(76px,17vw,116px)}.hero-kicker{letter-spacing:.25em}.hero-visual{min-height:300px}.hero-corner{width:48px;height:48px}.content{padding:38px 4vw 55px}}
 @media(max-width:420px){.top-actions{grid-template-columns:1fr 1fr}.hero-kicker{letter-spacing:.15em}.hero-kicker span{padding:0 4px}}.report-track i{background:var(--red)}.admin-empty{font-size:12px;color:var(--muted)}
 
 /* Owner-only visual editor panel */
@@ -134,17 +134,12 @@ body.account-suspended{overflow:hidden}
 /* Typography audit · homepage readability refinements */
 @media (min-width:761px){
  nav a{font-size:14px}
- .header-field input{font-size:14px}
 }
 .eyebrow{font-size:12px}
 @media(max-width:760px){
  nav a{font-size:14px}
- .header-field input{font-size:14px}
  .hero-kicker{font-size:12px}
 }
-
-/* Final typography pass: remaining homepage, signup and builder microcopy */
-.header-login-status,.eyebrow,.header-field input{font-size:13px}
 .hero-kicker{font-size:12px}
 .sb-top small,.sb-muted,.sb-inspector-head span,.sb-field,.sb-top-actions button,.sb-sidebar,.sb-live-preview-head,.register-delivery-hint,.suspension-footnote,.profile-bar-action,.profile-brand-lockup{font-size:12px}
 .sb-layer small,.sb-side-foot p,.sb-stage-label,.sb-footer,.sb-live-preview-head span,.sb-draft-area-head span,.register-footnote,.profile-bar-message{font-size:12px}
@@ -684,9 +679,6 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
   flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;
   display:grid!important;place-items:center!important;border:0!important;border-left:1px solid #3a3c3d!important;border-radius:0!important;background:#3b3d3e!important;color:#e5e8eb!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search>#searchSubmit span{display:none!important}
- html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm.yt-account-actions:not([hidden]){
-  grid-column:1/-1!important;grid-row:5!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:44px 44px!important;
-  gap:8px!important;width:100%!important;min-width:0!important;margin:8px 0 0!important;padding:0!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm[hidden]{display:none!important}
  /* Movies panel + folder dock in flow: expanding pushes posters down. */
  html[data-theme][data-theme] body.home-page.home-page>#moviesPanel{position:relative!important;z-index:1!important}
@@ -862,7 +854,6 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff!important}
  /* Search expands below the icon row; login below that. */
  html[data-theme][data-theme] body.home-page.home-page header.topbar.mobile-search-open>form.yt-search.yt-search.global-search{grid-row:3!important}
- html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm.yt-account-actions:not([hidden]){grid-row:5!important}
 }
 
 /* Audio player (Soft Capsule) mobile placement: /DRM-AudioPlayer-v1.0/audio-player.css */

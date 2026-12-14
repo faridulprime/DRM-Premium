@@ -64,36 +64,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 }
 .yt-search button:hover{background:var(--ducs-shell-search-button-hover-bg, #303030)}
 .yt-search svg{width:var(--duss-icon-size-search-default, 21px);height:var(--duss-icon-size-search-default, 21px);fill:none;stroke:currentColor;stroke-width:2}
-.topbar .yt-account-actions{
-  display:flex!important;align-items:center;gap:8px!important;flex:0 0 auto;margin:0!important;
-}
-.topbar .yt-auth-field{
-  box-sizing:border-box;width:clamp(112px,9vw,148px);height:38px;min-height:38px;
-  display:flex;align-items:center;gap:8px;padding:0 11px;
-  border:1px solid var(--ducs-shell-auth-field-border, #3f3f3f);border-radius:22px;background:var(--ducs-shell-auth-field-bg, #121212);
-  transition:border-color .15s ease,background .15s ease;
-}
-.topbar .yt-auth-field:focus-within{border-color:var(--ducs-shell-auth-field-focus-border, #8ab4f8);background:var(--ducs-shell-auth-field-focus-bg, #161616)}
-.topbar .yt-auth-field svg{
-  width:var(--duss-icon-size-auth-field, 16px);height:var(--duss-icon-size-auth-field, 16px);flex:0 0 var(--duss-icon-size-auth-field, 16px);fill:none;stroke:var(--ducs-shell-auth-field-icon, #aaa);
-  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
-}
-.topbar .yt-auth-field:focus-within svg{stroke:var(--ducs-shell-auth-field-focus-border, #8ab4f8)}
-.topbar .yt-auth-field input{
-  min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;
-  background:transparent;color:var(--ink);font:400 12px Arial,sans-serif;
-}
-.topbar .yt-auth-field input::placeholder{color:var(--ducs-shell-auth-placeholder, #aaa);opacity:1}
-.topbar>#headerLoginForm>.yt-login-action{
-  appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;
-  flex:0 0 auto;min-width:76px;height:38px;min-height:38px;margin:0;padding:0 18px;
-  border:1px solid var(--ducs-shell-auth-field-border, #3f3f3f);border-radius:999px;background:var(--ducs-shell-auth-button-bg, #272727);color:var(--ink);
-  box-shadow:none;transform:none;font:600 13px/1 Arial,Helvetica,sans-serif;
-  letter-spacing:0;text-shadow:none;cursor:pointer;transition:background .15s ease,border-color .15s ease;
-}
-.topbar>#headerLoginForm>.yt-login-action:hover{background:var(--ducs-shell-auth-button-hover-bg, #3f3f3f);border-color:var(--ducs-admin-button-hover-border, #555)}
-.topbar>#headerLoginForm>.yt-login-action:active{background:var(--ducs-shell-auth-button-active-bg, #505050);transform:scale(.98)}
-.topbar>#headerLoginForm>.yt-login-action:disabled{opacity:.55;cursor:wait}
 .topbar .header-login-status{
   top:calc(100% + 8px);right:var(--dups-offset-0, 0);z-index:var(--dups-layer-header-status, 110);max-width:min(360px,80vw);
   white-space:normal;background:var(--ducs-shell-status-bg, #272727);border:1px solid var(--ducs-shell-status-border, #444);color:var(--ink);
@@ -211,13 +181,11 @@ footer span+span{margin-left:12px;font-size:13px;font-weight:400}
 .visual-editor-panel input,.visual-editor-panel textarea{background:#0f0f0f!important;color:#eee!important;border-color:#444!important}
 @media(max-width:1100px){
   .topbar{gap:12px!important;padding:0 14px!important}
-  .topbar .yt-auth-field{width:108px}
   .yt-search{margin:0 8px;max-width:460px}
   .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
   body.sidebar-open .yt-sidebar{width:var(--duss-sidebar-width, 240px);padding:8px 12px}
 }
 @media(max-width:980px) and (min-width:761px){
-  .topbar .yt-auth-field{width:86px}
   .yt-search{max-width:300px;margin:0 4px}
 }
 @media(max-width:760px){
@@ -229,7 +197,6 @@ footer span+span{margin-left:12px;font-size:13px;font-weight:400}
   .yt-search{height:36px;min-width:80px;margin:0 0 0 auto}
   .yt-search input{padding:0 10px;font-size:13px}
   .yt-search button{flex-basis:42px;width:42px}
-  .topbar .yt-account-actions,.topbar .account-controls{display:none!important}
    .category-bar{top:var(--dups-anchor-category-bar-top, var(--duss-header-height-mobile, 58px));left:var(--dups-offset-0, 0)!important;height:var(--duss-category-bar-height-mobile, 50px);padding:0 10px}
    .yt-sidebar{z-index:var(--dups-layer-sidebar-mobile, 120);top:var(--dups-offset-0, 0);bottom:var(--dups-offset-0, 0);width:min(var(--duss-sidebar-width-mobile-max, 280px),82vw);padding:18px 12px}
   .yt-sidebar.mobile-open{transform:translateX(0);visibility:visible;pointer-events:auto}
@@ -280,15 +247,6 @@ footer span+span{margin-left:12px;font-size:13px;font-weight:400}
  body.sidebar-open .sidebar-logout-button{height:44px!important;flex-direction:row!important;justify-content:flex-start!important;font-size:14px!important}
 }
 
-/* The login form is controlled by the HTML hidden state set by setSignedIn().
-   Override the header's flex layout so authenticated users never see login controls. */
-.topbar .yt-account-actions[hidden]{
-  display:none!important;
-}
-.topbar .yt-account-actions:not([hidden]){
-  display:flex!important;
-}
-
 /* Slow, clearly visible premium drawer motion. */
 .yt-sidebar{
   opacity:0;
@@ -318,16 +276,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 .yt-sidebar .side-link{transition:background-color 220ms ease,color 220ms ease,transform 260ms ease}
 .yt-sidebar .side-link:hover{transform:translateX(3px)}
 @keyframes drawerBackdropFade{from{opacity:0}to{opacity:1}}
-
-/* Premium micro-interactions — restrained motion across shared UI. */
-.category-chip,.yt-search button,.topbar>.yt-menu-trigger,.topbar>#headerLoginForm>.yt-login-action,.close{
-  transition:
-    background-color 260ms ease,
-    border-color 260ms ease,
-    color 260ms ease,
-    transform 260ms cubic-bezier(.2,.8,.2,1),
-    opacity 260ms ease !important;
-}
 .category-chip:active,.yt-search button:active{
   transform:scale(.97);
 }
@@ -381,9 +329,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 }
 
 @media(prefers-reduced-motion:reduce){
-  .thumb,.category-chip,.yt-search button,.topbar>.yt-menu-trigger,.topbar>#headerLoginForm>.yt-login-action,.close{
-    transition-duration:0.01ms !important;
-  }
   .sb-dialog[open],.player-dialog[open]::backdrop,.sb-dialog[open]::backdrop,#setup:not([hidden]),#login:not([hidden]),#dashboard:not([hidden]),.tab-panel:not([hidden]),.editor:not([hidden]),.notice:not(:empty){
     animation:none !important;
   }
@@ -483,17 +428,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  .home-page .topbar>.brand #brandName{display:inline-flex!important}
  .home-page .yt-search input{display:none}
  .home-page .yt-search button{border:0;background:#202020}
- .home-page .topbar .yt-account-actions[hidden]{display:none!important}
- .home-page .topbar .yt-account-actions:not([hidden]){
-  grid-column:1/-1;grid-row:2;display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  grid-template-rows:38px 38px;gap:7px!important;
-  width:100%;min-width:0;margin:0!important;padding:0 1px;
-  box-sizing:border-box;align-items:stretch
- }
- .home-page .topbar .yt-auth-field{width:100%;min-width:0;height:38px;min-height:38px;padding:0 9px;gap:7px}
- .home-page .topbar .yt-auth-field input{font-size:13px}
- .home-page .topbar>#headerLoginForm>.yt-login-action{width:100%;min-width:0;height:38px;min-height:38px;padding:0 10px;font-size:13px}
  .home-page .topbar .header-login-status{position:absolute;top:calc(100% + var(--dups-anchor-gap-status, 4px));right:var(--dups-offset-2, 8px);max-width:calc(100vw - 20px)}
   .home-page .category-bar{--dups-anchor-category-bar-top:150px;top:var(--dups-anchor-category-bar-top);left:var(--dups-offset-0, 0)!important;right:var(--dups-offset-0, 0);height:50px;padding:0 10px}
  .home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:58px;top:var(--dups-anchor-category-bar-top)}
@@ -504,10 +438,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
 @media(max-width:360px){
  .home-page .topbar{grid-template-columns:36px minmax(0,1fr) 40px;gap:0 6px!important;padding-inline:8px!important}
  .home-page .topbar .brand #brandName{font-size:14px!important}
- .home-page .topbar .yt-auth-field{padding:0 7px}
- .home-page .topbar .yt-auth-field svg{width:var(--duss-icon-size-auth-field-compact, 14px);height:var(--duss-icon-size-auth-field-compact, 14px);flex-basis:var(--duss-icon-size-auth-field-compact, 14px)}
- .home-page .topbar .yt-auth-field input{font-size:12px}
- .home-page .topbar>#headerLoginForm>.yt-login-action{font-size:12px}
  .home-page .cards{grid-template-columns:1fr}
 }
 
@@ -571,9 +501,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  body.home-page{padding-top:214px!important}
  body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}
  .home-page .topbar{gap:0 6px!important;}
- .home-page .topbar .yt-auth-field{padding:0 8px;gap:6px}
- .home-page .topbar .yt-auth-field input{font-size:13px}
- .home-page .topbar>#headerLoginForm>.yt-login-action{font-size:13px;padding-inline:7px}
  .home-page .category-chip{font-size:12px;padding-inline:10px}
 }
 /* (2026-12-04) Reduced-motion gate for the sidebar/backdrop removed: the owner
@@ -633,14 +560,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  .home-page .yt-search input{display:block!important;flex:1 1 auto;min-width:0;width:100%;}
  .home-page .yt-search button{display:grid!important;place-items:center;flex:0 0 40px!important;border:0;border-left:1px solid var(--ducs-shell-home-search-border);background:var(--ducs-shell-home-search-button-bg)}
  .home-page .yt-search svg{width:var(--duss-icon-size-home-search-mobile, 17px);height:var(--duss-icon-size-home-search-mobile, 17px)}
- .home-page .topbar .yt-account-actions[hidden]{display:none!important}
- .home-page .topbar .yt-account-actions:not([hidden]){
-  grid-column:1/-1;display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  width:100%;min-width:0;margin:0!important;padding:0 1px;box-sizing:border-box;
- }
- .home-page .topbar .yt-auth-field input{font-size:14px}
- .home-page .topbar>#headerLoginForm>.yt-login-action{font-size:13px}
  .home-page .topbar .account-controls{grid-column:1/-1;grid-row:3;justify-self:end;align-self:center}
  .home-page .category-bar{--dups-anchor-category-bar-top:106px!important;top:var(--dups-anchor-category-bar-top)!important}
  .home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:202px!important;top:var(--dups-anchor-category-bar-top)!important}
@@ -682,9 +601,6 @@ body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms 
  .home-page .yt-search input{font-size:12px!important;padding:0 9px!important}
  .home-page .yt-search button{width:32px!important;min-width:32px!important;flex-basis:32px!important;height:30px!important;border-radius:0 8px 8px 0!important}
  .home-page .yt-search svg{width:var(--duss-icon-size-home-search-compact, 15px)!important;height:var(--duss-icon-size-home-search-compact, 15px)!important}
- .home-page .topbar .yt-account-actions:not([hidden]){grid-row:3;grid-template-rows:36px 36px;gap:5px!important}
- .home-page .topbar .yt-auth-field{height:36px;min-height:36px;border-radius:9px;padding:0 8px}
- .home-page .topbar>#headerLoginForm>.yt-login-action{height:36px;min-height:36px;border-radius:9px}
  .home-page .topbar .account-controls:has(#profileMenuToggle:not([hidden])){grid-row:3}
  .home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px!important}
  .home-page:has(#headerLoginForm[hidden]){padding-top:90px!important}

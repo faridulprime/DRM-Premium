@@ -355,58 +355,10 @@ html[data-theme] body .topbar .yt-search.yt-search>button svg{
   width:20px!important;height:20px!important;fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;
   filter:drop-shadow(0 0 5px rgba(225,233,247,.42))!important;
 }
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions{
-  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{
-  box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:8px!important;
-  flex:0 1 136px!important;width:clamp(104px,8vw,136px)!important;min-width:92px!important;height:38px!important;min-height:38px!important;
-  padding:0 3px!important;border:0!important;border-bottom:1px solid rgba(210,214,224,.27)!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  transition:border-color .18s ease,box-shadow .18s ease!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:hover,html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within{
-  border-bottom-color:rgba(235,239,248,.78)!important;
-  box-shadow:0 8px 16px -13px rgba(228,235,250,.82)!important;
-  background:transparent!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field svg{
-  width:15px!important;height:15px!important;flex:0 0 15px!important;stroke:#A6A9B0!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field:focus-within svg{stroke:#E9EDF5!important}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input{
-  min-width:0!important;width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;
-  outline:0!important;background:transparent!important;color:var(--ink)!important;font:400 14px Arial,Helvetica,sans-serif!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field input::placeholder{color:#A6A4A6!important;opacity:1!important}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-login-action,html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-create-button{
-  appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  flex:0 0 auto!important;min-width:0!important;width:auto!important;height:38px!important;min-height:38px!important;
-  margin:0!important;padding:0 5px!important;border:0!important;border-radius:0!important;
-  background:transparent!important;background-image:none!important;box-shadow:none!important;
-  font:600 14px Arial,Helvetica,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
-  transition:color .18s ease,text-shadow .18s ease!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-login-action{color:#C6D8EA!important}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-create-button{color:#D6B779!important}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-login-action:hover:not(:disabled){
-  color:#C6D8EA!important;text-shadow:0 0 7px rgba(235,243,252,.72),0 0 18px rgba(150,190,235,.38)!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-create-button:hover:not(:disabled){
-  color:#D6B779!important;text-shadow:0 0 7px rgba(255,248,226,.68),0 0 18px rgba(214,183,121,.4)!important;
-}
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-login-action:disabled{opacity:.55!important;cursor:wait!important}
 @media(min-width:761px) and (max-width:1100px){
   html[data-theme] body .topbar .yt-search.yt-search{flex-basis:260px!important;width:260px!important;max-width:260px!important;min-width:150px!important}
-  html[data-theme] body .topbar #headerLoginForm.yt-account-actions{gap:8px!important}
-  html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-auth-field{flex-basis:104px!important;width:104px!important;min-width:86px!important}
-  html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-login-action,html[data-theme] body .topbar #headerLoginForm.yt-account-actions>.yt-create-button{font-size:13px!important}
 }
 @media(max-width:760px){
   html[data-theme] body .topbar .yt-search.yt-search{flex:1 1 160px!important;width:auto!important;max-width:320px!important;min-width:80px!important;height:40px!important;gap:7px!important}
   html[data-theme] body .topbar .yt-search.yt-search>button{flex-basis:38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
 }
-
-/* Respect auth visibility after sign-in despite the flex layout above. */
-html[data-theme] body .topbar #headerLoginForm.yt-account-actions[hidden]{display:none!important}
