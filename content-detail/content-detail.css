@@ -137,19 +137,20 @@ html[data-theme="dark"] body .content-detail-dialog .detail-related-card{backgro
 @media(max-width:760px){
  .content-detail-dialog{--acc:#ff5c7a;width:100vw;max-width:100vw;max-height:94dvh;border-radius:34px 34px 0 0;border-bottom:none;background:linear-gradient(160deg,#33363b,#232527);margin:auto auto 0}
  .sheet-grid{grid-template-columns:1fr}
- /* Poster as a premium card like desktop: inset from the sheet edges,
-    rounded glass border/shine, deep shadow (Bubble Pop corner). */
- .sheet-poster{min-height:0;aspect-ratio:16/11;box-sizing:border-box;padding:16px 16px 2px;background:radial-gradient(340px 260px at 50% 30%,rgba(255,92,122,.16),transparent 65%)}
- .poster-card{position:relative;inset:auto;height:100%;border-radius:26px 26px 26px 10px;border:1px solid rgba(255,255,255,.24);background:#2b2d2f;box-shadow:0 22px 44px rgba(0,0,0,.58),0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28)}
+ /* Poster as a tall portrait premium card (owner screenshot): starts
+    below the close button (14px top + 42px button + 8px gap = 64px),
+    centered at ~70% width, 2/3 aspect, Bubble Pop corner. */
+ .sheet-poster{min-height:0;box-sizing:border-box;padding:64px 0 2px;background:radial-gradient(340px 420px at 50% 42%,rgba(255,92,122,.16),transparent 65%)}
+ .poster-card{position:relative;inset:auto;width:min(70%,280px);aspect-ratio:2/3;height:auto;margin:0 auto;border-radius:26px 26px 26px 10px;border:1px solid rgba(255,255,255,.24);background:#2b2d2f;box-shadow:0 22px 44px rgba(0,0,0,.58),0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28)}
  .poster-card::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 32%,transparent 52%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 -56px 72px rgba(0,0,0,.28)}
  .poster-card::after{background:linear-gradient(0deg,rgba(0,0,0,.58),transparent 46%)}
  .sheet-poster-img{object-position:center 20%}
- /* Bubble Pop white pills, one per corner. Quality stays top-right but
-    offset left so it clears the sticky close button (42px at right:14px;
-    card inset 16px, so 52px keeps a clear gap). */
+ /* Bubble Pop white pills, one per corner inside the card. The card
+    starts below the close button, so quality sits in its own top-right
+    corner with no offset needed. */
  .poster-card .bdg{background:#fff;color:#222!important;border:none;box-shadow:0 5px 12px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:10.5px;padding:5px 9px}
  .poster-card .sp-rate{top:12px;left:12px;color:#e07b00!important}
- .poster-card .sp-qual{top:12px;right:52px;color:#d81b60!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);max-width:calc(100% - 118px)}
+ .poster-card .sp-qual{top:12px;right:12px;color:#d81b60!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);max-width:calc(100% - 78px)}
  .poster-card .sp-type{bottom:12px;left:12px}
  .poster-card .sp-views{bottom:12px;left:12px}
  .poster-card .sp-views-sub{bottom:38px}
