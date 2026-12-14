@@ -44,10 +44,11 @@ export async function onRequest(context) {
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml, homepageLoginHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/movie-card"), asset("/content-detail/movie-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, movieCardHtml, movieDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/movie-card"), asset("/content-detail/movie-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
+    if (mobileMenuHtml) html = html.replace("<!--DRM-MOBILE-MAIN-MENU-->", () => mobileMenuHtml);
     if (notifHtml) html = html.replace("<!--DRM-NOTIFICATIONS-->", () => notifHtml);
     if (searchHtml) html = html.replace("<!--DRM-SEARCH-->", () => searchHtml);
     if (movieCardHtml) html = html.replace("<!--DRM-MOVIE-CARD-->", () => movieCardHtml);

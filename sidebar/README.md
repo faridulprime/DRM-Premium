@@ -18,3 +18,7 @@
 
 - সাইডবারের markup বদলাতে হলে শুধু `sidebar.html` বদলাও; homepage.html-এ sidebar markup আবার বসিও না।
 - `<!--DRM-SIDEBAR-->` placeholder মুছো না — middleware এটা খুঁজেই injection করে।
+
+## Mobile main menu / মোবাইল মেইন মেনু
+
+- `mobile-main-menu/mobile-main-menu.html|css|js` — mobile (<=760px) main menu drawer, Design 02 Frosted Glass (floating, 244px + 10px inset). Named by what a newcomer searches for: it is the main menu, on mobile — inside the `sidebar/` feature folder because it is the same drawer, restyled for mobile; desktop sidebar unchanged. Markup header fragment is injected by middleware at `<!--DRM-MOBILE-MAIN-MENU-->` in `sidebar.html`; open/close/backdrop logic stays in homepage.js + sidebar.js.

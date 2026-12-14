@@ -10,19 +10,8 @@
 .drm-backup-link i{margin-top:0!important;line-height:1}
 .drm-backup-copy small{margin-left:-34px}
 
-/* Mobile layout Phase B (2026-12-14): visible close, tighter sections,
-   YOU heading, 44px social icons, no bottom void. */
+/* Mobile drawer design lives in sidebar/mobile-main-menu/ (Design 02 Frosted Glass). */
 .sidebar-close{display:none}
-@media(max-width:760px){
- html body .yt-sidebar{overflow-y:auto!important;padding:10px 12px 16px!important;justify-content:flex-start!important}
- html body .yt-sidebar .sidebar-close{display:grid!important;place-items:center;align-self:flex-end;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;margin:0 0 4px auto;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e5e8eb;font-size:20px;line-height:1;cursor:pointer}
- html body .yt-sidebar .sidebar-primary,html body .yt-sidebar .sidebar-section{padding:2px 0 10px!important;margin:0 0 10px!important}
- html body .yt-sidebar .sidebar-social{margin-bottom:0!important;border-bottom:0!important;padding-bottom:0!important}
- html body .yt-sidebar .sidebar-heading{padding:6px 12px 8px!important;font-size:13px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a8adb3}
- html body .yt-sidebar .drm-social-icons{gap:8px;padding:0 12px;margin:2px 0 10px}
- html body .yt-sidebar .drm-social-icons .drm-social-icon{width:44px;height:44px;min-width:44px;min-height:44px}
- html body .yt-sidebar .drm-backup-link{margin:2px 12px 0;min-height:44px;box-sizing:border-box}
-}
 
 /* Settings Sync menu button: reset to match .side-link anchors exactly. */
 .yt-sidebar button.side-link.drm-settings-sync-link{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}

@@ -1,0 +1,95 @@
+/* Mobile main menu — Design 02 Frosted Glass (owner pick, 2026-12-14).
+   Floating frosted drawer: 10px inset, 244px wide (right edge at 254px on a
+   360px screen, the marked size), radius 24, backdrop blur, pill items,
+   blue active state. Mobile only (<=760px); desktop sidebar unchanged.
+   Loaded last on the homepage so it wins over theme/site-shell drawer rules. */
+.mmm-head{display:none}
+@media(max-width:760px){
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar{
+    left:10px!important;top:10px!important;bottom:10px!important;
+    width:min(244px,calc(100vw - 20px))!important;max-width:min(244px,calc(100vw - 20px))!important;
+    height:auto!important;max-height:none!important;
+    padding:18px 14px 20px!important;border-radius:24px!important;
+    background:rgba(37,39,40,.55)!important;background-color:rgba(37,39,40,.55)!important;background-image:none!important;
+    backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;
+    border:1px solid rgba(255,255,255,.14)!important;
+    box-shadow:24px 0 48px rgba(0,0,0,.5)!important;
+    overflow-y:auto!important;scrollbar-width:none!important;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;
+    color:#e5e8eb!important;justify-content:flex-start!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar::-webkit-scrollbar{display:none!important}
+  /* Brand + profile header (mobile-main-menu.html) */
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-head{display:block!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand-row{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:2px 4px 16px!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand{
+    font-weight:800!important;font-size:16px!important;letter-spacing:.2px!important;white-space:nowrap!important;color:#e5e8eb!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand em{font-style:normal!important;color:#ff3636!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-row{
+    display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;
+    padding:10px 8px 14px!important;margin:0 0 12px!important;border:0!important;
+    border-bottom:1px solid rgba(255,255,255,.14)!important;background:transparent!important;
+    color:#e5e8eb!important;font:inherit!important;text-align:left!important;cursor:pointer!important;
+    -webkit-tap-highlight-color:transparent!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-avatar{
+    width:46px!important;height:46px!important;border-radius:50%!important;flex:none!important;
+    display:grid!important;place-items:center!important;overflow:hidden!important;
+    font-weight:800!important;font-size:18px!important;color:#fff!important;
+    background:linear-gradient(135deg,#2d88ff,#243a52)!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-text{
+    flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-text strong{font-size:15.5px!important;color:#e5e8eb!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-text small{color:#a7adb3!important;font-size:12.5px!important}
+  /* Close button sits in the brand row line, design size 38px */
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close{
+    position:absolute!important;top:16px!important;right:18px!important;
+    display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
+    min-width:38px!important;min-height:38px!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:50%!important;background:transparent!important;
+    color:#e5e8eb!important;font-size:20px!important;line-height:1!important;cursor:pointer!important;
+    -webkit-tap-highlight-color:transparent!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close:hover{background:#3b3d3e!important}
+  /* Sections + pill menu items */
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-primary,
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-section{
+    padding:0!important;margin:0!important;border:0!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-heading{
+    margin:18px 8px 8px!important;padding:0!important;font-size:11.5px!important;font-weight:700!important;
+    letter-spacing:1.6px!important;text-transform:uppercase!important;color:#a7adb3!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .side-link{
+    display:flex!important;align-items:center!important;gap:14px!important;width:100%!important;
+    min-height:48px!important;padding:8px 10px!important;margin:0!important;border:0!important;
+    border-radius:999px!important;background:transparent!important;color:#e5e8eb!important;
+    font-size:15.5px!important;font-weight:550!important;text-align:left!important;
+    text-decoration:none!important;transform:none!important;box-shadow:none!important;
+    -webkit-tap-highlight-color:transparent!important;transition:background-color .15s!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .side-link:hover{background:#3b3d3e!important;transform:none!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .side-link.active{
+    background:#243a52!important;color:#5aa7ff!important;box-shadow:none!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .side-icon{
+    display:grid!important;place-items:center!important;flex:none!important;width:20px!important;height:20px!important;color:inherit!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .side-icon svg{width:20px!important;height:20px!important;display:block!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .side-link.active .side-icon{color:#5aa7ff!important}
+  /* Follow Us + backup, glass style */
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-social-icons{
+    display:flex!important;gap:10px!important;padding:2px 8px 4px!important;margin:0!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-social-icon{
+    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+    border-radius:50%!important;background:rgba(255,255,255,.1)!important;color:#e5e8eb!important;
+    display:grid!important;place-items:center!important;-webkit-tap-highlight-color:transparent!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-social-icon:hover{background:#3b3d3e!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-backup-link{
+    display:flex!important;gap:11px!important;margin:16px 0 0!important;padding:13px!important;
+    border:0!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;
+    color:#e5e8eb!important;text-decoration:none!important;align-items:flex-start!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-backup-link i{
+    font-size:20px!important;color:#37aee2!important;flex:none!important;margin:1px 0 0!important;line-height:1!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-backup-copy{
+    display:flex!important;flex-direction:column!important;gap:3px!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-backup-copy strong{
+    display:block!important;font-size:14px!important;font-weight:700!important;color:#e5e8eb!important}
+  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .drm-backup-copy small{
+    display:block!important;color:#a7adb3!important;font-size:12px!important;font-weight:400!important;
+    line-height:1.45!important;margin:0!important}
+}
