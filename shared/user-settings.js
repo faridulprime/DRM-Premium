@@ -249,7 +249,7 @@ window.DRMSettings={
  },
  user:function(){return user;}
 };
-function boot(){watchSidebar();applyExtra();initAccount();}
+function boot(){watchSidebar();applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}initAccount();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
 else boot();
 })();
