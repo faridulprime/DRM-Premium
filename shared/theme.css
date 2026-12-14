@@ -1165,3 +1165,13 @@ html::-webkit-scrollbar-thumb:hover{
 html[data-theme="dark"] body,html[data-theme="dark"] body :is(p,span,a,button,h1,h2,h3,h4,h5,h6,li,td,th,label,input,textarea,select,div){color:#e5e8eb!important}
 html[data-theme="dark"] body :is(a,button,[role="tab"],.side-link):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
 html[data-theme="dark"] body :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger,.video-card):hover{background-color:transparent!important}
+
+/* Mobile: no visible page scrollbar (2026-12-14, owner circled the white
+   thumb at the right edge of the Samsung view). Scrolling still works;
+   only the bar chrome is hidden, like Facebook mobile. */
+@media(max-width:760px){
+ html[data-theme][data-theme]{scrollbar-width:none!important;scrollbar-color:transparent transparent!important;scrollbar-gutter:auto!important}
+ html[data-theme][data-theme]::-webkit-scrollbar,html[data-theme][data-theme] body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+ #mobileIconRow{scrollbar-width:none!important}
+ #mobileIconRow::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+}

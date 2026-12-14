@@ -734,8 +734,20 @@ html body .topbar .drm-audio-player .dap-play svg{width:16px;height:16px;display
 html body .topbar .drm-audio-player .dap-play .dap-ic-pause{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
 html body .topbar .drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
-html body .topbar .drm-audio-player .dap-meta{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;}
-html body .topbar .drm-audio-player .dap-title{white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.2 "Manrope","Hind Siliguri",sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-meta{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;flex:1 1 auto;min-width:0;overflow:hidden}
+html body .topbar .drm-audio-player .dap-title{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 11.5px/1.25 "Manrope","Hind Siliguri",sans-serif;color:var(--ink,#F3F0ED)}
+html body .topbar .drm-audio-player .dap-artist{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 10px/1.25 "Manrope","Hind Siliguri",sans-serif;color:rgba(243,240,237,.55)}
+html body .topbar .drm-audio-player .dap-artist[hidden]{display:none}
+html body .topbar .drm-audio-player .dap-cover{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 50% 50%,#33363a 0 16%,#17181a 17% 55%,#3a3c3d 56% 62%,#e50914 63% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html body .topbar .drm-audio-player .dap-cover svg{width:15px;height:15px;display:block}
+html body .topbar .drm-audio-player.is-playing .dap-cover{animation:dapDiscSpin 7s linear infinite}
+@keyframes dapDiscSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+html body .topbar .drm-audio-player .dap-controls{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+html body .topbar .drm-audio-player .dap-timeline{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
+html body .topbar .drm-audio-player .dap-time{display:none}
+html body .topbar .drm-audio-player .dap-prev,html body .topbar .drm-audio-player .dap-next{flex:0 0 auto;display:grid!important;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink,#F3F0ED);cursor:pointer}
+html body .topbar .drm-audio-player .dap-prev:hover,html body .topbar .drm-audio-player .dap-next:hover{background:rgba(255,255,255,.1)}
+html body .topbar .drm-audio-player .dap-prev svg,html body .topbar .drm-audio-player .dap-next svg{width:17px;height:17px;display:block}
 html body .topbar .drm-audio-player .dap-progress{position:relative;flex:0 0 60px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);cursor:pointer}
 html body .topbar .drm-audio-player .dap-progress:hover{height:6px}
 html body .topbar .drm-audio-player .dap-progress-fill{position:absolute;left:0;top:0;height:100%;width:0%;border-radius:999px;background:#ff1742}
@@ -1532,40 +1544,6 @@ html[data-theme] body.home-page .topbar #headerLoginForm.yt-account-actions>#hea
   opacity:.58!important;cursor:wait!important;filter:none!important;transform:none!important;
 }
 
-/* ================= SECTION: External Previous / Next tray (2026-12-07) ================= */
-html body .topbar #dapTransportTray{
-  position:absolute!important;left:8px;top:0;z-index:260;display:flex!important;align-items:center;justify-content:center;gap:4px;
-  width:max-content;max-width:calc(100vw - 16px);max-height:0;margin:0;padding:0 6px;overflow:hidden;box-sizing:border-box;
-  border:0 solid rgba(255,255,255,.14);border-radius:999px;background:#252728;color:#F3F0ED;
-  box-shadow:0 9px 22px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.06);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-7px) scale(.96);
-  transition:max-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,
-    opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s;
-}
-html body .topbar #dapTransportTray.is-expanded{
-  max-height:34px;padding:3px 6px;border-width:1px;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
-  transition:max-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,
-    opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s;
-}
-html body .topbar #dapTransportTray .dap-transport-button{
-  appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
-  flex:0 0 auto;min-width:49px;width:auto;height:26px;min-height:26px;margin:0;padding:0 7px;
-  border:1px solid rgba(255,255,255,.11);border-radius:999px;background:rgba(255,255,255,.055);color:inherit;
-  font:800 8px/1 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.09em;white-space:nowrap;cursor:pointer;
-  transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
-}
-html body .topbar #dapTransportTray .dap-transport-button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.24)}
-html body .topbar #dapTransportTray .dap-transport-button:active{transform:scale(.96)}
-html body .topbar #dapTransportTray .dap-transport-button:focus-visible{outline:2px solid var(--drm-accent2,#ff1742);outline-offset:2px}
-html body .topbar #dapTransportTray .dap-transport-button svg{display:block;flex:0 0 11px;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-@media(min-width:761px){
-  html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
-  html body .topbar.has-audio-started{
-    min-height:98px!important;padding-top:10px!important;padding-bottom:42px!important;align-items:flex-start!important;
-  }
-}
 /* Repeat control: off → repeat one → repeat all, with an explicit click rotation. */
 html body .topbar .drm-audio-player .dap-repeat{
   appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;
@@ -1586,12 +1564,6 @@ html body .topbar .drm-audio-player .dap-repeat.is-rotating{animation:dapRepeatR
 /* Hide only the playlist scrollbar chrome; keep the panel's native touch, wheel and keyboard scrolling. */
 html body .topbar .drm-audio-player .dap-playlist-panel{overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
 html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-@media(max-width:760px){
-  html body .topbar{transition:min-height .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1)}
-  html body .topbar.has-audio-started{
-    min-height:var(--dap-transport-reserved-height,180px)!important;
-  }
-}
 
 /* Responsive header for the Search-adjacent audio player (2026-12-07).
    Keep the player 15px after Search on medium desktop widths while reserving a
@@ -1626,17 +1598,11 @@ html body .topbar .drm-audio-player .dap-playlist-panel::-webkit-scrollbar{displ
     grid-column:2/-1!important;grid-row:2!important;justify-self:end!important;align-self:center!important;
     position:static!important;inset:auto!important;transform:none!important;margin:0!important;max-width:100%!important;
   }
-  html body.home-page .topbar.has-audio-started{
-    grid-template-rows:44px 36px auto!important;min-height:64px!important;
-    padding:10px 14px!important;align-items:start!important;
-  }
-  html body.home-page .topbar.has-audio-started>#headerLoginForm.yt-account-actions:not([hidden]),html body.home-page .topbar.has-audio-started>.account-controls{grid-row:3!important}
   /* Owner launchers get an explicit row-2 slot; auto-placement dropped them
      into the 44px menu column where they overflowed (2026-12-08). */
   html body.home-page .topbar>#uiCustomizationBtn,html body.home-page .topbar>#colorHackerBtn{
     grid-column:1/-1;grid-row:2;justify-self:start;width:max-content;margin-left:0;
   }
-  html body.home-page .topbar.has-audio-started>#uiCustomizationBtn,html body.home-page .topbar.has-audio-started>#colorHackerBtn{grid-row:2}
 }
 
 /* Brand-adjacent search/player group on wide desktops; the player keeps its
@@ -1713,12 +1679,12 @@ html body #drmAudioPlayer[data-ui-theme="high-contrast"]{background:#000!importa
 html body #drmAudioPlayer[data-ui-size="small"] .dap-play{transform:scale(.84)}
 html body #drmAudioPlayer[data-ui-size="large"] .dap-play{transform:scale(1.16)}
 html body #drmAudioPlayer[data-ui-timeline="false"] .dap-timeline{display:none!important}
-html body #drmAudioPlayer.ui-controls-idle :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important}
-html body #drmAudioPlayer.ui-controls-idle:hover :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume),html body #drmAudioPlayer.ui-controls-idle:focus-within :is(.dap-repeat,.dap-play,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:1!important;pointer-events:auto!important}
-html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:30px!important;height:30px!important}
-html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute){width:44px!important;height:44px!important}
-html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
-html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-play,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
+html body #drmAudioPlayer.ui-controls-idle :is(.dap-cover,.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important}
+html body #drmAudioPlayer.ui-controls-idle:hover :is(.dap-cover,.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume),html body #drmAudioPlayer.ui-controls-idle:focus-within :is(.dap-cover,.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-meta,.dap-timeline,.dap-playlist,.dap-mute,.dap-volume){opacity:1!important;pointer-events:auto!important}
+html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute){width:30px!important;height:30px!important}
+html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute){width:44px!important;height:44px!important}
+html body #drmAudioPlayer[data-ui-size="small"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute) svg{width:16px!important;height:16px!important}
+html body #drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-playlist,.dap-mute) svg{width:23px!important;height:23px!important}
 /* The core canvas remains solid where a floating sidebar overlaps page content. */
 
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;background-color:#1c1c1d!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -1730,3 +1696,11 @@ html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c
 /* Main menu button site-wide: no background, light shadow only */
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle){background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle):hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
+
+/* Narrow desktop player (761-1240px): title + prev/play/next/playlist only. */
+@media(min-width:761px) and (max-width:1240px){
+ html body .topbar .drm-audio-player .dap-cover,
+ html body .topbar .drm-audio-player .dap-repeat,
+ html body .topbar .drm-audio-player .dap-timeline,
+ html body .topbar .drm-audio-player .dap-artist{display:none!important}
+}

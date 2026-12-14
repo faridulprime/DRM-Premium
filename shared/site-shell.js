@@ -115,8 +115,6 @@
     root.dataset.uiSticky = String(prefs.stickyNavigation); root.dataset.uiSidebarTransparent = String(prefs.sidebarTransparent); root.dataset.uiPrefsHover = String(prefs.hoverAnimation);
     root.style.setProperty("--drm-ui-accent", prefs.accentColor); root.style.setProperty("--drm-ui-brand-accent", prefs.brandAccent);
     document.body?.setAttribute("data-ui-logo", prefs.logoPresentation);
-    const categoryBar = q(".category-bar"); if (categoryBar) categoryBar.hidden = !prefs.showCategoryTabs;
-    const categories = q("#categoryTabs"); if (categories) categories.style.justifyContent = prefs.menuAlignment === "left" ? "flex-start" : prefs.menuAlignment === "right" ? "flex-end" : "center";
     const brand = q("#brandName") || q("header a.brand .brand-word,header a.profile-brand .brand-word");
     if (brand) {
       const first = q(".brand-word-main", brand), second = q(".brand-word-accent", brand);

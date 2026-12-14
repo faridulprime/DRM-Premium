@@ -7,7 +7,7 @@
    Repeat-one loops the current song, repeat-all cycles the playlist, and off
    stops after the current song; one tab plays at a time via BroadcastChannel.
    The player stays hidden until tracks load.
-   Playlist control; external Previous/Next controls expand only while audio is active.
+   Playlist control; Previous/Next live inside the player (2026-12-14).
    The playlist panel opens with the Patel animation (direct panel.animate()
    with the Patel keyframes — NOT window.DRMAnim, whose reduced-motion gate
    made the panel snap; see
@@ -26,6 +26,9 @@ var audio=document.getElementById("drmAudio");
 var playBtn=document.getElementById("dapPlay");
 var repeatBtn=document.getElementById("dapRepeat");
 var titleEl=document.getElementById("dapTitle");
+var artistEl=document.getElementById("dapArtist");
+var timeCurrentEl=document.getElementById("dapTimeCurrent");
+var timeDurationEl=document.getElementById("dapTimeDuration");
 var progressEl=document.getElementById("dapProgress");
 var progressFill=document.getElementById("dapProgressFill");
 var playlistBtn=document.getElementById("dapPlaylist");
@@ -36,7 +39,6 @@ var rankMenu=document.getElementById("dapRankMenu");
 var rankErr=document.getElementById("dapRankErr");
 var muteBtn=document.getElementById("dapMute");
 var volumeEl=document.getElementById("dapVolume");
-var transportTray=document.getElementById("dapTransportTray");
 var prevBtn=document.getElementById("dapPrev");
 var nextBtn=document.getElementById("dapNext");
 var searchBtn=document.getElementById("searchSubmit");
@@ -56,7 +58,7 @@ function currentTrackId(){var t=currentTrack();return t?t.id:null;}
 function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DUFSOwner===true);}
 function fmtDur(sec){if(!Number.isFinite(sec)||sec<=0)return "";sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
 function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";}
+function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";if(artistEl){artistEl.textContent=t&&t.artist?t.artist:"";artistEl.hidden=!(t&&t.artist);}}
 function setRepeatMode(mode,animate){
  repeatMode=mode==="one"||mode==="all"?mode:"off";
  audio.loop=repeatMode==="one";
@@ -79,35 +81,20 @@ function positionPlayerNearSearch(){
 }
 setRepeatMode(repeatMode,false);
 positionPlayerNearSearch();
-function positionTransportTray(){
- if(!player||!transportTray||!topbar)return;
- var playerRect=player.getBoundingClientRect(),headerRect=topbar.getBoundingClientRect(),trayRect=transportTray.getBoundingClientRect();
- if(!playerRect.width||!headerRect.width||!trayRect.width)return;
- var minLeft=8,maxLeft=Math.max(minLeft,headerRect.width-trayRect.width-8);
- var left=playerRect.left-headerRect.left+(playerRect.width-trayRect.width)/2;
- var trayTop=playerRect.bottom-headerRect.top+6;
- transportTray.style.left=Math.min(maxLeft,Math.max(minLeft,left))+"px";
- transportTray.style.top=trayTop+"px";
- topbar.style.setProperty("--dap-transport-reserved-height",Math.ceil(trayTop+34+10)+"px");
-}
 function setPlayingUI(playing){
  var active=!!playing;
  if(active){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
  else{player.classList.remove("is-playing");playBtn.setAttribute("aria-label","Play");}
  if(active&&topbar)topbar.classList.add("has-audio-started");
  if(topbar)topbar.classList.toggle("is-audio-playing",active);
- if(transportTray){
-  transportTray.classList.toggle("is-expanded",active);
-  transportTray.setAttribute("aria-hidden",active?"false":"true");
-  transportTray.inert=!active;
-  if(active)positionTransportTray();
- }
 }
 function setProgressUI(){
  var d=audio.duration,pct=0;
  if(Number.isFinite(d)&&d>0)pct=Math.min(100,Math.max(0,(audio.currentTime/d)*100));
  if(progressFill)progressFill.style.width=pct+"%";
  if(progressEl)progressEl.setAttribute("aria-valuenow",String(Math.round(pct)));
+ if(timeCurrentEl)timeCurrentEl.textContent=fmtDur(audio.currentTime)||"0:00";
+ if(timeDurationEl)timeDurationEl.textContent=fmtDur(d)||"0:00";
 }
 function broadcast(type){
  if(!bc)return;
@@ -514,13 +501,12 @@ audio.addEventListener("error",function(){
  else{setPlayingUI(false);}
 });
 window.addEventListener("beforeunload",saveBeforeUnload);
-function positionAudioLayout(){positionPlayerNearSearch();positionTransportTray();}
+function positionAudioLayout(){positionPlayerNearSearch();}
 window.addEventListener("resize",positionAudioLayout,{passive:true});
 if(topbar&&window.ResizeObserver){
  var transportObserver=new ResizeObserver(positionAudioLayout);
  transportObserver.observe(topbar);
  transportObserver.observe(player);
- if(transportTray)transportObserver.observe(transportTray);
  if(searchBtn)transportObserver.observe(searchBtn);
 }
 

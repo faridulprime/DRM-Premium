@@ -8,7 +8,7 @@ function drmDialogClose(d,done){if(window.DRMAnim){window.DRMAnim.dialogClose(d,
 /* Real content only: cards come from GET /api/videos (approved, published).
    There is no example/placeholder card data anywhere on the site. */
 /* ================= SECTION: State ================= */
-let videos=[],categories=[],settings={},tabs=[];
+let videos=[],categories=[],settings={};
 let categoryOptionsKey="";
 let renderLimit=24;
 const RENDER_BATCH=24;
@@ -341,32 +341,8 @@ function initSectionEditor(){
 }
 
 /* Movie cards: rendering moved to content-card/movie-card.js (window.DRMMovieCard). */
-function categoryTabIcon(name){
- const value=String(name||"").trim().toLowerCase();
- let path;
- if(value==="all"||value==="all movies")path='<path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/>';
- else if(value==="movies"||/\bmovie|film\b/.test(value))path='<path d="M4 4h16v16H4z"/><path d="m4 8 16 0M8 4l2 4m4-4 2 4M8 8v12m8-12v12"/>';
- else if(/video/.test(value))path='<path d="m7 4 13 8-13 8V4Z"/>';
- else if(/reference/.test(value))path='<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>';
- else if(/book/.test(value))path='<path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H12v19H6.5A3.5 3.5 0 0 0 3 24.5z"/><path d="M21 5.5A3.5 3.5 0 0 0 17.5 2H12v19h5.5a3.5 3.5 0 0 1 3.5 3.5z"/>';
- else if(/journal|paper|research|scientific|science/.test(value))path='<path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/>';
- else if(/folder|collection/.test(value))path='<path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2h6.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>';
- else path='<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 7h16M8 11h8M8 15h6"/>';
- return '<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+path+'</svg></span>';
-}
-/* ================= SECTION: Tabs + render ================= */
-/* Tabs are DATA now (Add Tab, tab-01): custom tabs come from GET /api/tabs
-   (D1 `tabs`), rendered between the permanent "All" and "Movies" in
-   sort_order. A filter tab is a <button data-category="<category name>"> (same
-   as the old category tabs); a link tab is an <a href="<url>"> (same pattern
-   as __movies__). Hidden tabs are returned by the API for the owner only and
-   render dimmed (class is-hidden) so the owner can edit/unhide them. The
-   per-tab edit pens and the "Add Tab" button are rendered by tab-editor.js,
-   not here — this function only renders the tabs themselves. */
-
-
 /* ================= SECTION: Folder + category filtering (client-side) =================
-   Movies-tab folders (home-folders.js) and category pills filter the real
+   Movies-panel folders (home-folders.js) filter the real
    /api/videos array in the browser — no folder database needed. Folder
    semantics come from the fields upload actually stores: category /
    category_slug, release_date, and description composed as
@@ -451,9 +427,9 @@ window.DRMFolderFilter={
  matchesCategory
 };
 
-/* Movies expand panel: /movies page deleted (2026-12-09). The Movies tab
-   expands this area on the homepage with animation and closes with
-   animation; All or any filter tab closes it. */
+/* Movies expand panel: /movies page deleted (2026-12-09). Sidebar
+   Movies (/#movies) expands this area on the homepage with animation;
+   the panel x closes it. Category pill row removed 2026-12-14 (owner). */
 let moviesExpanded=false,moviesLimit=24;
 function renderMoviesPanel(){
  const panel=$("#moviesPanel");if(!panel)return;
@@ -527,55 +503,7 @@ function setMoviesExpanded(open){
   requestAnimationFrame(()=>requestAnimationFrame(()=>panel.classList.add("open")));}
  else{panel.classList.add("closing");panel.classList.remove("open");
   setTimeout(()=>{if(!moviesExpanded){panel.hidden=true;panel.classList.remove("closing");}},360);}
- renderCategoryTabs();
 }
-function renderCategoryTabs(){
- const host=$("#categoryTabs");if(!host)return;
- const custom=(Array.isArray(tabs)?tabs:[]).slice().sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
- const activeValue=moviesExpanded?"__movies__":($("#categoryFilter")?.value||"all");
- const parts=[];
- parts.push('<button type="button" class="category-chip'+(activeValue==="all"?" active":"")+'" data-category="all" aria-pressed="'+(activeValue==="all"?"true":"false")+'">'+categoryTabIcon("All")+'<span class="tab-label">All</span></button>');
- for(const t of custom){
-  const label=String(t.label||"").trim();if(!label)continue;
-  const icon=categoryTabIcon(t.icon||label);
-  const labelHtml='<span class="tab-label">'+esc(label)+'</span>';
-  const hidden=Number(t.visible)===0?" is-hidden":"";
-  if(t.kind==="link"){
-   const href=String(t.target||"").trim();
-   let linkActive=false;
-   try{linkActive=new URL(href,location.origin).pathname.replace(/\/+$/,"")===location.pathname.replace(/\/+$/,"");}catch(e){}
-   parts.push('<a class="category-chip'+(linkActive?" active":"")+hidden+'" href="'+esc(href)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="link" data-category="__link__"'+(linkActive?' aria-current="page"':'')+'>'+icon+labelHtml+'</a>');
-  }else{
-   const cat=String(t.target||"").trim();
-   const active=slugifyCategory(activeValue)===slugifyCategory(cat);
-   parts.push('<button type="button" class="category-chip'+(active?" active":"")+hidden+'" data-category="'+esc(cat)+'" data-tab-id="'+esc(t.id)+'" data-tab-kind="filter" aria-pressed="'+(active?"true":"false")+'">'+icon+labelHtml+'</button>');
-  }
- }
- /* Auto category pills from /api/categories (Anime, Web Series… appear
-    by themselves; owner filter tabs above already cover their target). */
- const covered=new Set(custom.filter(t=>t.kind!=="link").map(t=>slugifyCategory(t.target)));
- const seenCat=new Set();
- for(const c of (Array.isArray(categories)?categories:[]).slice().sort((a,b)=>((Number(a.sort_order)||0)-(Number(b.sort_order)||0))||String(a.name).localeCompare(String(b.name)))){
-  const name=String(c.name||"").trim(),slug=slugifyCategory(c.slug||name);
-  if(!name||!slug||covered.has(slug)||seenCat.has(slug))continue;
-  seenCat.add(slug);
-  const active=slugifyCategory(activeValue)===slug;
-  parts.push('<button type="button" class="category-chip'+(active?" active":"")+'" data-category="'+esc(slug)+'" data-tab-kind="category" aria-pressed="'+(active?"true":"false")+'">'+categoryTabIcon(name)+'<span class="tab-label">'+esc(name)+'</span></button>');
- }
- parts.push('<button type="button" class="category-chip'+(activeValue==="__movies__"?" active":"")+'" data-category="__movies__" aria-expanded="'+(moviesExpanded?"true":"false")+'" aria-controls="moviesPanel">'+categoryTabIcon("Movies")+'<span class="tab-label">Movies</span></button>');
- host.innerHTML=parts.join("");
-}
-/* Add Tab (tab-01) helpers, exposed for tab-editor.js. */
-window.DRMTabs=tabs;
-window.DRMCategoryPreview=function(name){
- const key=String(name||"").trim().toLowerCase();
- const list=(videos||[]).filter(v=>matchesCategory(v,name));
- return {count:list.length,posters:list.slice(0,4).map(v=>({src:v.thumbnail_url||"",title:v.title||""}))};
-};
-/* Re-fetch tabs + categories after a tab is created/edited/deleted/moved, then
-   rebuild the strip and the #categoryFilter <select> (so a just-created
-   filter tab's category is selectable before the next render()). */
-
 function categoryOptionsHTML(){
  const seen=new Set(),opts=[];
  for(const c of (Array.isArray(categories)?categories:[])){
@@ -586,23 +514,6 @@ function categoryOptionsHTML(){
  opts.sort((a,b)=>a.name.localeCompare(b.name));
  return {html:'<option value="all">সব ক্যাটাগরি</option>'+opts.map(o=>'<option value="'+esc(o.slug)+'">'+esc(o.name)+'</option>').join(""),slugs:opts.map(o=>o.slug),key:opts.map(o=>o.slug).join("\u0000")};
 }
-async function reloadTabData(){
- try{
-  const [tr,cr]=await Promise.all([fetch("/api/tabs",{cache:"no-store"}),fetch("/api/categories",{cache:"no-store"})]);
-  if(tr.ok){tabs=await tr.json();window.DRMTabs=tabs;}
-  if(cr.ok){categories=await cr.json();}
- }catch(e){/* keep the last good lists; the strip still renders */}
- renderCategoryTabs();
- const sel=$("#categoryFilter");
- if(sel){
-  const opts=categoryOptionsHTML();
-  categoryOptionsKey=opts.key;
-  const prev=slugifyCategory(sel.value);
-  sel.innerHTML=opts.html;
-  sel.value=opts.slugs.includes(prev)?prev:"all";
- }
-}
-window.DRMReloadTabData=reloadTabData;
 function render(append=false){
  const cat=slugifyCategory($("#categoryFilter").value);
  const opts=categoryOptionsHTML();
@@ -611,7 +522,6 @@ function render(append=false){
   categoryOptionsKey=opts.key;
   $("#categoryFilter").value=opts.slugs.includes(cat)?cat:"all";
  }
- renderCategoryTabs();
  const activeCategory=$("#categoryFilter").value;
  let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
@@ -966,24 +876,20 @@ async function init(){
  /* Mobile layout (FB-style, owner 2026-12-14): top row = title +
     search button + profile. Below it an icon row (Menu, Brush, Upload,
     Messenger, Notifications) evenly spread like the FB tab bar, then
-    category pills, then the audio player further down. The REAL
-    buttons/player are relocated (listeners, badges, hidden state and
+    the audio player card (stays in the header grid, row 4). The REAL
+    icon buttons are relocated (listeners, badges, hidden state and
     open/active classes all keep working) and restored to their exact
     desktop spots above 760px. */
- (()=>{const mq=window.matchMedia("(max-width: 760px)"),row=$("#mobileIconRow"),header=$("header.topbar"),brand=header?.querySelector(".brand"),badge=$("#headerRoleBadge"),audio=$("#drmAudioPlayer"),tray=$("#dapTransportTray"),login=$("#headerLoginForm"),pills=document.querySelector(".category-bar");
+ (()=>{const mq=window.matchMedia("(max-width: 760px)"),row=$("#mobileIconRow"),header=$("header.topbar"),brand=header?.querySelector(".brand"),badge=$("#headerRoleBadge");
   const icons=["#menuToggle","#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].map(sel=>$(sel)).filter(Boolean);
   if(!row||!header)return;
   const apply=()=>{
    if(mq.matches){
     icons.forEach(el=>{if(el.parentElement!==row)row.appendChild(el);});
-    if(audio&&pills&&audio.previousElementSibling!==pills)pills.insertAdjacentElement("afterend",audio);
-    if(tray&&audio&&tray.previousElementSibling!==audio)audio.insertAdjacentElement("afterend",tray);
    }else{
     const menu=$("#menuToggle");if(menu&&brand&&menu.nextElementSibling!==brand)header.insertBefore(menu,brand);
     let anchor=badge;
     ["#uiCustomizationBtn","#uploadButton","#messengerButton","#notificationButton"].forEach(sel=>{const el=$(sel);if(el&&anchor&&el.previousElementSibling!==anchor)anchor.insertAdjacentElement("afterend",el);if(el)anchor=el;});
-    if(tray&&login&&tray.nextElementSibling!==login)header.insertBefore(tray,login);
-    if(audio&&tray&&audio.nextElementSibling!==tray)header.insertBefore(audio,tray);
    }
   };
   apply();mq.addEventListener?mq.addEventListener("change",apply):mq.addListener(apply);
@@ -1061,10 +967,11 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
   if(!opened||sidebar.contains(e.target)||toggle.contains(e.target))return;
   openAccountMenu(false);
  },true);
- $("#categoryTabs")?.addEventListener("click",e=>{const chip=e.target.closest("[data-category]");if(!chip)return;window.DRMCreateTabRipple?.(chip,e);if(chip.tagName==="A")return;if(chip.dataset.category==="__movies__"){setMoviesExpanded(!moviesExpanded);return;}setMoviesExpanded(false);folderFilter=null;window.DRMFolderFilterUI?.clearActive();$("#categoryFilter").value=chip.dataset.category==="all"?"all":slugifyCategory(chip.dataset.category);syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();window.DRMCreateTabRipple?.($("#categoryTabs .category-chip.active")||chip,null);});
+$("#moviesClose")?.addEventListener("click",()=>{setMoviesExpanded(false);if(location.hash==="#movies")history.replaceState(null,"",location.pathname+location.search);});
 $("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;renderMoviesPanel();});
 
 if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
+ window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
 restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
@@ -1074,7 +981,7 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
  $("#playerDialog").addEventListener("close",()=>{$("#playerFrame").innerHTML="";playerClosing=false;});
  bindDialogScroll($("#playerDialog"));window.DRMMovieDetail?.init();
  let apiReady=false;
- try{const [vr,cr,sr,tr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings"),fetch("/api/tabs")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();if(tr.ok){tabs=await tr.json();window.DRMTabs=tabs;}}
+ try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
  if(!apiReady)videos=[];
  if(!Array.isArray(videos))videos=[];
@@ -1369,8 +1276,8 @@ $("#dockReactPop")?.addEventListener("click",async e=>{const b=e.target.closest(
 $("#msgDockMenu")?.addEventListener("click",async e=>{const b=e.target.closest("[data-dockact]");if(!b||!msgDockMenuMsg)return;const mid=msgDockMenuMsg,m=msgDockById[mid];msgDockMenuClose();if(!m)return;if(b.dataset.dockact==="copy"){msgCopyText(m.body);return;}if(b.dataset.dockact==="open"){if(msgDockPeer)location.href="/messages?with="+encodeURIComponent(msgDockPeer);return;}if(b.dataset.dockact==="delete"){try{await msgApi("messages/"+encodeURIComponent(mid),{method:"DELETE"});msgDockLastKey="";await loadMsgDock();loadMsgPanel();}catch(err){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){msgRowMenuClose();msgDockMenuClose();}});
 document.addEventListener("click",e=>{const m=$("#msgPanelOptionsMenu");if(m&&!m.hidden&&!e.target.closest("#msgPanelOptions")&&!e.target.closest("#msgPanelOptionsMenu"))m.hidden=true;if(!e.target.closest("#msgRowMenu")&&!e.target.closest("#msgDockHeadMenu")&&!e.target.closest(".msg-panel-rowmenu")&&!e.target.closest("#dockHeadPeer"))msgRowMenuClose();if(!e.target.closest("#msgDockMenu")&&!e.target.closest('[data-hctl="more"]'))msgDockMenuClose();if(!e.target.closest("#dockReactPop")&&!e.target.closest('[data-hctl="react"]'))msgReactPopClose();if(!e.target.closest("#messengerPanel")&&!e.target.closest("#messengerButton"))msgPanelOpen(false);});
-document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".category-chip,.side-link");if(c)c.style.setProperty("background","#3b3d3e","important");c.style.setProperty("border-radius","8px","important");});
-document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".category-chip,.side-link");if(c&&!c.contains(e.relatedTarget))c.style.removeProperty("background");});
+document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".side-link");if(c)c.style.setProperty("background","#3b3d3e","important");c.style.setProperty("border-radius","8px","important");});
+document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".side-link");if(c&&!c.contains(e.relatedTarget))c.style.removeProperty("background");});
 
 
 
