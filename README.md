@@ -1,6 +1,6 @@
 # DRM– Premium. </>
 
-Premium contents sharing website — https://drmpremium.bond (Cloudflare Pages, no build step).
+Premium movie website — https://drmpremium.bond (Cloudflare Pages, no build step).
 
 ## কোথায় কী আছে / Where everything lives
 
@@ -51,4 +51,4 @@ One folder per feature, each with its own html/css/js.
 
 ## Component ownership (2026-12-15)
 
-এক component = এক folder: component-এর CSS শুধু তার নিজের folder-এ থাকবে, অন্য folder থেকে style করা যাবে না। Phase 1: header + sidebar/drawer, Phase 2: search/login/audio/notifications/emoji, Phase 3: content-card/content-detail/messages/profile/public-profile/cast/signup/live-users/upload সম্পন্ন। Shared ফাইলে শুধু token (রঙ/মাপ variable) থাকবে।
+এক component = এক folder: component-এর CSS শুধু তার নিজের folder-এ থাকবে, অন্য folder থেকে style করা যাবে না। Phase 1: header + sidebar/drawer, Phase 2: search/login/audio/notifications/emoji, Phase 3: content-card/content-detail/messages/profile/public-profile/cast/signup/live-users/upload, Final phase: shared/global ফাইল audit সম্পন্ন — theme/site-shell-এ শুধু base (html/body/footer/role-badge/drm-name) + token, colors-এ শুধু token mapping, touch-targets/navigation/tabs ফাইল deleted।

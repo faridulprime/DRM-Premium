@@ -1,4 +1,2 @@
-/* DRM Universal Color System (DUCS) — component aliases. Only files that exist are imported. */
-@import url("./components/tabs.css?v=ducs-tabs-13");
+/* DUCS tokens only. Component rules live in owner folders. */
 @import url("./themes/page-mapping.css?v=ducs-bg-02");
-@import url("./components/navigation.css?v=ducs-navigation-22");

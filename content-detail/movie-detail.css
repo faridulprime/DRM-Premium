@@ -146,3 +146,6 @@ html[data-theme="dark"] body .movie-detail-dialog .detail-related-card{backgroun
 /* from shared/site-shell.css */
 html[data-theme="dark"] body .detail-related-card .rel-rating{background:var(--drm-badge-bg)!important;
   background-color:var(--drm-badge-bg)!important;}
+
+/* Component ownership final phase: moved from shared/global files. */
+.close{float:right;width:34px;height:34px;border:0;border-radius:50%;background:#303030;color:#fff;font-size:17px}

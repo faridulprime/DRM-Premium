@@ -288,3 +288,14 @@ html body .topbar .brand .icon{background:linear-gradient(140deg,var(--drm-heart
 html body .brand-word-accent{color:#ff1717!important}
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle){background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle):hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
+
+/* Component ownership final phase: moved from shared/global files. */
+body.home-page .topbar,body .topbar{
+  position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;z-index:auto!important;
+}
+body .topbar{
+  background:#111216!important;background-image:none!important;
+  border-bottom-color:rgba(255,255,255,.055)!important;
+}
+.header-role-badge{align-self:center;font-size:11px!important;padding:5px 10px!important;}
+@media(max-width:760px){.header-role-badge{display:none}}

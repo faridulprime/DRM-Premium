@@ -200,3 +200,4 @@ html body.sidebar-open.sidebar-open .yt-sidebar.yt-sidebar{transform:translateX(
 html[data-theme="dark"] body .yt-sidebar{background:#1c1c1d!important;background-image:none!important}
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;background-color:#1c1c1d!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .yt-sidebar button.side-link.drm-settings-sync-link{width:100%;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer}
+

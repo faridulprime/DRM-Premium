@@ -265,3 +265,6 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
 /* from shared/site-shell.css */
 #signupDialog .su-toggle-panel .drm-name{filter:none!important}
 #signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
+
+/* Component ownership final phase: moved from shared/global files. */
+#suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}

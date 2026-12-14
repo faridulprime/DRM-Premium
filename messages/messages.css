@@ -343,3 +343,9 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 
 /* Component ownership phase 3: moved from emoji-picker/emoji-picker.css */
 .msg-composer{position:relative}
+
+/* Component ownership final phase: moved from shared/global files. */
+#dockHeadOpen{background:#3A3B3C!important}
+#dockHeadOpen{border-radius:50%!important}
+#dockHeadPeer:hover{background:#3A3B3C!important;}
+#dockHeadPeer:hover{border-radius:4px!important}
