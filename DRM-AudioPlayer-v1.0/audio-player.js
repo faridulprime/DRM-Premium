@@ -52,7 +52,7 @@ var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
 
 var tracks=[],currentIndex=0,pref={playing:false,position:0,volume:0.8,track_id:null};
-var repeatMode="off";
+var repeatMode="all";
 var failedIds={},bc=null,silentPause=false;
 var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
