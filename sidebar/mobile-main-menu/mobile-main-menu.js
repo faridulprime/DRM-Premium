@@ -1,6 +1,5 @@
 /* Mobile main menu (Design 02 Frosted Glass).
    - Swaps the sidebar's unicode glyphs for the design's SVG icons.
-   - Fills the profile row from the signed-in header state.
    Open/close/backdrop/link logic stays in homepage.js + sidebar.js. */
 (() => {
   const ICONS = {
@@ -23,31 +22,6 @@
       const label = link.textContent.trim();
       const icon = link.querySelector(".side-icon");
       if (icon && ICONS[label]) icon.innerHTML = svg(ICONS[label]);
-    });
-
-    const row = document.getElementById("mmmProfileRow");
-    if (!row) return;
-    const root = document.documentElement;
-    const signedIn = root.classList.contains("hdr-signed-in");
-    const avatar = document.getElementById("mmmAvatar");
-    const sub = document.getElementById("mmmProfileSub");
-    if (signedIn) {
-      const role = root.dataset.hdrRole || "";
-      sub.textContent = role ? role.charAt(0).toUpperCase() + role.slice(1) + " account" : "Signed in";
-      if (root.dataset.hdrAvatar) {
-        avatar.innerHTML = "";
-        const img = document.createElement("img");
-        img.src = root.dataset.hdrAvatar;
-        img.alt = "";
-        avatar.appendChild(img);
-      } else if (root.dataset.hdrInitial) {
-        avatar.textContent = root.dataset.hdrInitial;
-      }
-    }
-    row.addEventListener("click", () => {
-      document.getElementById("sidebarClose")?.click();
-      if (signedIn) document.getElementById("profileMenuToggle")?.click();
-      else location.href = "/signup";
     });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

@@ -18,29 +18,13 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;
     color:#e5e8eb!important;justify-content:flex-start!important}
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar::-webkit-scrollbar{display:none!important}
-  /* Brand + profile header (mobile-main-menu.html) */
+  /* Brand header (mobile-main-menu.html) */
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-head{display:block!important}
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand-row{
     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:2px 4px 16px!important}
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand{
     font-weight:800!important;font-size:16px!important;letter-spacing:.2px!important;white-space:nowrap!important;color:#e5e8eb!important}
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-brand em{font-style:normal!important;color:#ff3636!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-row{
-    display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;
-    padding:10px 8px 14px!important;margin:0 0 12px!important;border:0!important;
-    border-bottom:1px solid rgba(255,255,255,.14)!important;background:transparent!important;
-    color:#e5e8eb!important;font:inherit!important;text-align:left!important;cursor:pointer!important;
-    -webkit-tap-highlight-color:transparent!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-avatar{
-    width:46px!important;height:46px!important;border-radius:50%!important;flex:none!important;
-    display:grid!important;place-items:center!important;overflow:hidden!important;
-    font-weight:800!important;font-size:18px!important;color:#fff!important;
-    background:linear-gradient(135deg,#2d88ff,#243a52)!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-text{
-    flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-text strong{font-size:15.5px!important;color:#e5e8eb!important}
-  html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .mmm-profile-text small{color:#a7adb3!important;font-size:12.5px!important}
   /* Close button sits in the brand row line, design size 38px */
   html[data-theme][data-theme] body.home-page.home-page .yt-sidebar#ytSidebar .sidebar-close{
     position:absolute!important;top:16px!important;right:18px!important;
