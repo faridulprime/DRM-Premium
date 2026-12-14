@@ -10,7 +10,7 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 .brand-word{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
 .brand-word-main.w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-word-accent.w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
-/* Audio player design: /audio-player/audio-player.css (homepage). Hidden until ready on other pages. */
+/* Audio player design: /DRM-AudioPlayer-v1.0/audio-player.css (homepage). Hidden until ready on other pages. */
 .topbar .drm-audio-player{visibility:hidden}
 .topbar .drm-audio-player.is-ready{visibility:visible}
 .topbar #headerLoginForm{display:flex;align-items:center;gap:8px;flex:0 1 auto;margin:0}
