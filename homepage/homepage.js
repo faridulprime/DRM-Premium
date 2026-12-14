@@ -748,24 +748,23 @@ async function submitRegistration(e){
 async function submitHeaderLogin(e){
  e.preventDefault();
  const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;
- let navigatingToSignup=false;
- status.classList.remove("error");status.textContent="";button.disabled=true;button.textContent="...";
+ const fb=window.DRMLoginFeedback;
+ status.classList.remove("error");status.textContent="";
+ if(!email||!password){if(fb)fb.error("Fill both");else{status.textContent="Email এবং password প্রয়োজন।";status.classList.add("error");}return;}
+ if(fb)fb.checking();else{button.disabled=true;button.textContent="...";}
  try{
   const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
   const data=await res.json().catch(()=>({}));
-  if(!res.ok&&res.status===404&&data.code==="ACCOUNT_NOT_FOUND"){
-   try{
-    sessionStorage.removeItem("drm.signup.handoff.v1");
-    sessionStorage.setItem("drm.signup.handoff.v1",JSON.stringify({email,password,createdAt:Date.now()}));
-   }catch{throw new Error("Signup page-এ তথ্য নিরাপদে পাঠানো যায়নি। আবার চেষ্টা করুন।");}
-   form.reset();navigatingToSignup=true;window.location.assign("/signup");return;
-  }
-  if(!res.ok)throw new Error(data.error||"লগইন করা যায়নি।");
+  /* Generic failure only: never reveal email-vs-password. */
+  if(!res.ok)throw new Error("Wrong info");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
-  if(!me.authenticated)throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
+  if(!me.authenticated)throw new Error("Try again");
   form.reset();setSignedIn(me.user);status.textContent="";
- }catch(err){status.textContent=err.message;status.classList.add("error");}
- finally{if(!navigatingToSignup){button.disabled=false;button.textContent=button.dataset.idleLabel||"Login/Join";}}
+  if(fb)fb.success();
+ }catch(err){
+  if(fb)fb.error(err.message==="Try again"?"Try again":"Wrong info");
+  else{status.textContent="লগইন করা যায়নি।";status.classList.add("error");button.disabled=false;button.textContent=button.dataset.idleLabel||"Login/Join";}
+ }
 }
 /* ---- Profile complete bar ---- */
 function showProfileCompleteBar(){const bar=$("#profileCompleteBar"),backdrop=$("#profileBarBackdrop");if(!bar)return;if(backdrop)backdrop.hidden=false;bar.hidden=false;bar.classList.remove("is-hiding");requestAnimationFrame(()=>{backdrop?.classList.add("is-visible");bar.classList.add("is-visible");});}

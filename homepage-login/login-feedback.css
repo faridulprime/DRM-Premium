@@ -1,0 +1,38 @@
+/* Homepage Login feedback — Micro Capsule (owner-extracted
+   DRM-Micro-Capsule.zip): compact pill button, feedback shown
+   INSIDE the button. Loaded after homepage-login.css.
+   SECURITY: one generic error for every failure — never reveals
+   whether the email or the password was wrong. */
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn .hlogin-btn-icon{
+ display:none!important;width:16px!important;height:16px!important;flex:none!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:2.6!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-checking .hlogin-btn-icon,
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-error .hlogin-btn-icon,
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-success .hlogin-btn-icon{display:block!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-checking{
+ background:#0657d6!important;background-color:#0657d6!important;opacity:1!important;cursor:wait!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-checking .hlogin-btn-icon{
+ border:2px solid rgba(255,255,255,.35)!important;border-top-color:#fff!important;
+ border-radius:50%!important;animation:hlogin-feedback-spin .7s linear infinite!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-checking .hlogin-btn-icon path{display:none!important}
+@keyframes hlogin-feedback-spin{to{transform:rotate(360deg)}}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-error{
+ background:#d92d20!important;background-color:#d92d20!important;opacity:1!important;
+ box-shadow:0 5px 15px rgba(217,45,32,.35)!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-success{
+ background:#1f7a3d!important;background-color:#1f7a3d!important;opacity:1!important;
+ box-shadow:0 5px 15px rgba(31,122,61,.35)!important}
+#headerLoginForm#headerLoginForm.hlogin.is-shaking{animation:hlogin-feedback-shake .36s!important}
+@keyframes hlogin-feedback-shake{
+ 20%{transform:translateX(-5px)}40%{transform:translateX(5px)}
+ 60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+/* Old red status line under the button: gone visually. The element
+   stays as a screen-reader-only live region. */
+#headerLoginForm#headerLoginForm.hlogin .hlogin-status{
+ position:absolute!important;width:1px!important;height:1px!important;
+ overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;
+ color:transparent!important}
+@media(prefers-reduced-motion:reduce){
+ #headerLoginForm#headerLoginForm.hlogin.is-shaking{animation:none!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-checking .hlogin-btn-icon{animation:none!important}}
