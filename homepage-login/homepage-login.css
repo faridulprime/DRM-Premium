@@ -62,22 +62,31 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field{flex-basis:120px!important;width:120px!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{padding:0 18px!important}
 }
-/* Mobile: capsule below the audio player — Email and Password side by
-   side in one row (each ~50%, vertical divider between them),
-   Login/Join full width below. */
+/* Mobile: below the audio player — Email and Password side by side
+   inside their own capsule background; Login/Join button separate
+   below, outside that background, as its own pill. */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm#headerLoginForm.hlogin:not([hidden]){
   grid-column:1/-1!important;grid-row:5!important;justify-self:stretch!important;
   width:100%!important;max-width:none!important;margin:8px 0 0!important}
+ /* Form itself transparent: fields row is its own capsule, button sits
+    outside that background, separate below. */
  #headerLoginForm#headerLoginForm.hlogin{
   flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
-  padding:6px!important;border-radius:24px!important}
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field{
   flex:1 1 0!important;width:50%!important;max-width:50%!important;min-width:0!important;
-  min-height:46px!important;height:46px!important;padding:0 4px 0 11px!important;gap:6px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field+.hlogin-field{border-left:1px solid #3e4042!important;border-top:0!important}
+  min-height:52px!important;height:52px!important;padding:0 4px 0 14px!important;gap:6px!important;
+  background:#2a2b2c!important;border-top:1px solid #363738!important;border-bottom:1px solid #363738!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35)!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-field:first-of-type{
+  border-left:1px solid #363738!important;border-radius:999px 0 0 999px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-field+.hlogin-field{
+  border-left:1px solid #3e4042!important;border-top:1px solid #363738!important;
+  border-right:1px solid #363738!important;border-radius:0 999px 999px 0!important;padding-right:8px!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field input::placeholder{font-size:14.5px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{flex:1 1 100%!important;width:100%!important;min-height:48px!important;height:48px!important;margin-top:6px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{flex:1 1 100%!important;width:100%!important;min-height:48px!important;height:48px!important;margin-top:10px!important;border-radius:999px!important}
 }
 @media(prefers-reduced-motion:reduce){
  #headerLoginForm#headerLoginForm.hlogin *,#headerLoginForm#headerLoginForm.hlogin{animation:none!important;transition:none!important}
