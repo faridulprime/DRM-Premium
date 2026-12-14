@@ -20,17 +20,22 @@ html[data-theme="dark"] body .content-detail-dialog .close:hover{background:#e50
 /* Poster card badges: one per corner, same layout as the main content
    card \u2014 rating top-left, quality top-right, type bottom-left, genre
    bottom-right; views stack above the type. */
-.poster-card .bdg{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(10,10,12,.62);color:#fff!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Badge selectors are dialog-scoped with the theme attribute: the
+   site-wide dark-theme span colour rule (shared/theme.css,
+   homepage.css) is !important at specificity (0,2,3) and was
+   repainting mobile white-pill badge text near-white (unreadable).
+   These selectors outrank it in every view. */
+html[data-theme="dark"] body .content-detail-dialog .poster-card .bdg{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(10,10,12,.62);color:#fff!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .poster-card .bdg svg{width:11px;height:11px;flex:none}
-.poster-card .sp-rate{top:14px;left:14px;color:#ffd34d!important;max-width:42%}
-.poster-card .sp-type{bottom:14px;left:14px;max-width:calc(100% - 110px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
-.poster-card .sp-views{bottom:14px;left:14px;max-width:calc(100% - 110px)}
+html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-rate{top:14px;left:14px;color:#ffd34d!important;max-width:42%}
+html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-type{bottom:14px;left:14px;color:#fff!important;max-width:calc(100% - 110px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
+html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-views{bottom:14px;left:14px;max-width:calc(100% - 110px);color:#fff!important}
 .poster-card .sp-views-sub{bottom:41px}
-.poster-card .b-cat{background:var(--acc);border-color:transparent}
+html[data-theme="dark"] body .content-detail-dialog .poster-card .b-cat{background:#1e7a45;border-color:transparent;color:#fff!important}
 .poster-card .sp-cat{bottom:14px;right:14px;max-width:calc(100% - 110px)}
 /* Quality type badge, top-right corner of the poster card (same
    premium glass as the main content card's quality badge). */
-.poster-card .sp-qual{position:absolute;z-index:3;top:14px;right:14px;display:inline-flex;align-items:center;font-size:10.5px;font-weight:850;line-height:1;letter-spacing:.6px;text-transform:uppercase;padding:6px 10px;border-radius:999px;color:#fff!important;background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-qual{position:absolute;z-index:3;top:14px;right:14px;display:inline-flex;align-items:center;font-size:10.5px;font-weight:850;line-height:1;letter-spacing:.6px;text-transform:uppercase;padding:6px 10px;border-radius:999px;color:#fff!important;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border:1px solid rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .sheet-body{padding:26px 28px 28px;min-width:0}
 .sheet-body h3{font-size:clamp(24px,3.4vw,36px);line-height:1.15;font-weight:880;margin:0;color:#f2f3f5!important;overflow-wrap:anywhere}
 .sheet-body .sub{color:#a7adb5!important;font-size:14px;margin-top:5px;font-weight:600}
@@ -95,14 +100,14 @@ html[data-theme="dark"] body .content-detail-dialog .detail-related-card{backgro
 /* Related card badges: one per corner like the main card \u2014 rating
    top-left, quality top-right, type bottom-left, genre bottom-right;
    views stack above the type. Small pills, ellipsis, never overlap. */
-.rel-bdg{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff!important;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] body .content-detail-dialog .rel-bdg{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:999px;background:rgba(10,10,12,.62);color:#fff!important;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rel-bdg svg{width:9px;height:9px;flex:none}
-.rel-rate{top:6px;left:6px;color:#ffd166!important;max-width:44%}
-.rel-qual{top:6px;right:6px;max-width:58%;text-transform:uppercase;letter-spacing:.4px;background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(255,255,255,.16));border-color:rgba(255,255,255,.5)}
-.rel-type{bottom:6px;left:6px;max-width:52%;text-transform:uppercase;letter-spacing:.4px}
-.rel-views{bottom:6px;left:6px;max-width:52%}
+html[data-theme="dark"] body .content-detail-dialog .rel-rate{top:6px;left:6px;color:#ffd166!important;max-width:44%}
+html[data-theme="dark"] body .content-detail-dialog .rel-qual{top:6px;right:6px;max-width:58%;text-transform:uppercase;letter-spacing:.4px;color:#fff!important;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5)}
+html[data-theme="dark"] body .content-detail-dialog .rel-type{bottom:6px;left:6px;max-width:52%;text-transform:uppercase;letter-spacing:.4px;color:#fff!important}
+html[data-theme="dark"] body .content-detail-dialog .rel-views{bottom:6px;left:6px;max-width:52%;color:#fff!important}
 .rel-views-sub{bottom:28px}
-.rel-cat{bottom:6px;right:6px;max-width:52%;background:var(--acc);border-color:transparent}
+html[data-theme="dark"] body .content-detail-dialog .rel-cat{bottom:6px;right:6px;max-width:52%;background:#1e7a45;border-color:transparent;color:#fff!important}
 .rel-title{display:block;font-size:12.5px;font-weight:600;line-height:1.35;margin-top:8px;color:#e5e8eb!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rel-sub{display:block;font-size:11.5px;color:#a8adb3!important;line-height:1.4;margin-top:2px}
 .content-detail-dialog :is(.ghost,.dl,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
@@ -122,14 +127,14 @@ html[data-theme="dark"] body .content-detail-dialog .detail-related-card{backgro
  .poster-card::after{background:linear-gradient(0deg,rgba(0,0,0,.62),transparent 42%)}
  .sheet-poster-img{object-position:center 20%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
  .poster-card:hover .sheet-poster-img{transform:scale(1.03)}
- .poster-card .bdg{font-size:12px;padding:7px 11px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.38);box-shadow:0 8px 20px rgba(0,0,0,.35);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
- .poster-card .sp-rate{top:16px;left:16px}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .bdg{font-size:12px;padding:7px 11px;background:rgba(10,10,12,.58);color:#fff!important;border-color:rgba(255,255,255,.38);box-shadow:0 8px 20px rgba(0,0,0,.35);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-rate{top:16px;left:16px;color:#ffd34d!important}
  .poster-card .sp-type{bottom:16px;left:16px}
  .poster-card .sp-views{bottom:16px;left:16px}
  .poster-card .sp-views-sub{bottom:47px}
  .poster-card .sp-cat{bottom:16px;right:16px}
- .poster-card .b-cat{background:rgba(46,158,91,.82)}
- .poster-card .sp-qual{top:16px;right:16px;font-size:11.5px;padding:7px 12px}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .b-cat{background:#1e7a45;color:#fff!important}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-qual{top:16px;right:16px;font-size:11.5px;padding:7px 12px;color:#fff!important;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55))}
  .sheet-body{padding:30px 34px 32px 26px}
  .sheet-body h3{padding-right:52px}
 }
@@ -148,21 +153,23 @@ html[data-theme="dark"] body .content-detail-dialog .detail-related-card{backgro
  /* Bubble Pop white pills, one per corner inside the card. The card
     starts below the close button, so quality sits in its own top-right
     corner with no offset needed. */
- .poster-card .bdg{background:#fff;color:#222!important;border:none;box-shadow:0 5px 12px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:10.5px;padding:5px 9px}
- .poster-card .sp-rate{top:12px;left:12px;color:#e07b00!important}
- .poster-card .sp-qual{top:12px;right:12px;color:#d81b60!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);max-width:calc(100% - 78px)}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .bdg{background:#fff;color:#1c1c1e!important;border:none;box-shadow:0 5px 12px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none;font-size:10.5px;padding:5px 9px}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-rate{top:12px;left:12px;color:#b45309!important}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-type,html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-views{color:#1c1c1e!important}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-qual{top:12px;right:12px;background:#fff;color:#c2185b!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);max-width:calc(100% - 78px)}
  .poster-card .sp-type{bottom:12px;left:12px}
  .poster-card .sp-views{bottom:12px;left:12px}
  .poster-card .sp-views-sub{bottom:38px}
- .poster-card .sp-cat{bottom:12px;right:12px;background:var(--acc);color:#fff!important}
+ html[data-theme="dark"] body .content-detail-dialog .poster-card .sp-cat{bottom:12px;right:12px;background:#c2185b;color:#fff!important}
  .sheet-body{padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px))}
  /* Related: 3 per row on mobile (30 Latest cards), Bubble Pop badges */
  .detail-related-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
  .rel-thumb{border-radius:16px 16px 16px 6px;border:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
- .rel-bdg{background:#fff;color:#222!important;border:none;box-shadow:0 4px 10px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none}
- .rel-rate{color:#e07b00!important}
- .rel-qual{color:#d81b60!important;box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45)}
- .rel-cat{background:var(--acc);color:#fff!important}
+ html[data-theme="dark"] body .content-detail-dialog .rel-bdg{background:#fff;color:#1c1c1e!important;border:none;box-shadow:0 4px 10px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none}
+ html[data-theme="dark"] body .content-detail-dialog .rel-rate{color:#b45309!important}
+ html[data-theme="dark"] body .content-detail-dialog .rel-type,html[data-theme="dark"] body .content-detail-dialog .rel-views{color:#1c1c1e!important}
+ html[data-theme="dark"] body .content-detail-dialog .rel-qual{background:#fff;color:#c2185b!important;box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45)}
+ html[data-theme="dark"] body .content-detail-dialog .rel-cat{background:#c2185b;color:#fff!important}
 }
 /* Player dialog (trailer/fullscreen player, separate from detail) */
 .player-dialog{background:#252728;color:var(--ink);border:1px solid rgba(255,255,255,.14);width:min(900px,94vw);max-height:90vh;overflow:auto;padding:24px;border-radius:14px;overscroll-behavior:contain}
