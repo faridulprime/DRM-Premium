@@ -66,7 +66,7 @@ function sortSectionItems(pool,sec){
 let playerClosing=false;
 /* ================= SECTION: Video player ================= */
 function play(v,autoPlay=true){
- if(!v.youtube_id){window.DRMMovieDetail?.open(v);return;}
+ if(!v.youtube_id){window.DRMContentDetail?.open(v);return;}
  const dialog=$("#playerDialog");
  if(playerClosing)return;
  $("#playerTitle").textContent=v.title;
@@ -88,7 +88,7 @@ function closePlayer(){
  };
  drmDialogClose(dialog,finish);
 }
-/* Movie detail popup moved to content-detail/movie-detail.js (window.DRMMovieDetail). */
+/* Content detail popup moved to content-detail/content-detail.js (window.DRMContentDetail). */
 /* Cast window moved to cast/cast.js (window.DRMCast). */
 /* Popup scroll rule (2026-12-02): wheel over the popup scrolls only the popup — the page behind never moves. Wheel over the backdrop (outside the popup box) scrolls the page behind instead. */
 /* ================= SECTION: Dialog scroll rule ================= */
@@ -726,12 +726,12 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMMovieDetail.open(video);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
- document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="movieDetailDialog")window.DRMMovieDetail.close();else document.getElementById(b.dataset.close)?.close();});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="playerDialog")closePlayer();else if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  $("#playerDialog").addEventListener("cancel",e=>{e.preventDefault();closePlayer();});
  $("#playerDialog").addEventListener("click",e=>{if(e.target===$("#playerDialog"))closePlayer();});
  $("#playerDialog").addEventListener("close",()=>{$("#playerFrame").innerHTML="";playerClosing=false;});
- bindDialogScroll($("#playerDialog"));window.DRMMovieDetail?.init();
+ bindDialogScroll($("#playerDialog"));window.DRMContentDetail?.init();
  let apiReady=false;
  try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
@@ -739,7 +739,7 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
  if(!Array.isArray(videos))videos=[];
  videos=videos.filter(v=>v&&v.id&&v.title);
  if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
- applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMMovieDetail.open(target);}
+ applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();if(isHomePage())await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
 }
 
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */

@@ -1,6 +1,6 @@
 /* DRM-Premium cast window. Moved from homepage/homepage.js
    (Cast window section: castHTML + openCastWindow).
-   Loaded immediately BEFORE homepage.js (after movie-detail.js, see
+   Loaded immediately BEFORE homepage.js (after content-detail.js, see
    homepage/homepage.html) so window.DRMCast exists before homepage.js
    init/click bindings run.
    Dependencies from homepage.js (classic scripts, shared global scope,

@@ -6,7 +6,7 @@ The cast window opened from a card's actor row (full TMDB cast + title descripti
 ## ফাইল / Files
 - `cast.html` — `<dialog id="castDialog">` fragment (close বাটন + খালি `#castBody`); middleware `<!--DRM-CAST-->` placeholder-এ বসায় (ASSETS clean path `/cast/cast`, `.html` ছাড়া — `.html` দিলে Cloudflare 308 redirect দেয়, fetch fail করে)।
 - `cast.css` — cast window-এর নিজের CSS verbatim `homepage.css` থেকে (`.cast-dialog`, `.cast-grid`, `.cast-member`, `.cast-poster`, `.cast-overview` ইত্যাদি), `homepage.css`-এর ঠিক পরে load হয় যাতে cascade order একই থাকে।
-- `cast.js` — cast logic (`castHTML`, `openCastWindow` — `/api/cast` fetch, fallback cast/overview সহ), `movie-detail.js`-এর পরে ও `homepage.js`-এর ঠিক আগে load হয়।
+- `cast.js` — cast logic (`castHTML`, `openCastWindow` — `/api/cast` fetch, fallback cast/overview সহ), `content-detail.js`-এর পরে ও `homepage.js`-এর ঠিক আগে load হয়।
 
 ## Interface
 `window.DRMCast`:

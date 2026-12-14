@@ -1,4 +1,4 @@
-/* Signup page (2026-12-02): Code With Patel sliding card inside a movie-detail-style
+/* Signup page (2026-12-02): Code With Patel sliding card inside a content-detail-style
    dialog, wired to the site's real auth API (same endpoints as the header register dialog). */
 const $=s=>document.querySelector(s);
 const dialog=$("#signupDialog"),container=$("#suContainer");
