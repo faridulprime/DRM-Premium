@@ -410,22 +410,55 @@ document.addEventListener("keydown",function(ev){
  else if(rankMenuTrackId)closeRankMenu();
  else if(panelOpen)closePlaylist();
 });
-/* Volume popup: hover (mouse) or click on the icon opens it downward and
-   it STAYS open — mouse-leave never closes it. Clicking the icon again,
-   clicking anywhere outside, or Escape closes it. Mute lives inside the
-   popup (dapMutePop) since the icon click now toggles the popup. */
+/* Volume popup: hover (mouse) or click on the icon opens it downward;
+   after 4 seconds it slowly fades away on its own (CSS .7s fade).
+   Hovering the popup/slider or interacting pauses the timer — it
+   restarts 4s after leaving the popup or after the interaction ends.
+   Clicking the icon again, clicking anywhere outside, or Escape
+   closes it immediately. Mute lives inside the popup (dapMutePop)
+   since the icon click now toggles the popup. */
+var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
+var volumeFadeTimer=null,volumePopHover=false,volumeInteracting=false;
+function clearVolumeFade(){if(volumeFadeTimer){clearTimeout(volumeFadeTimer);volumeFadeTimer=null;}}
+function scheduleVolumeFade(){
+ clearVolumeFade();
+ if(!volumeWrap||!volumeWrap.classList.contains("is-open"))return;
+ if(volumePopHover||volumeInteracting)return; /* paused while in use */
+ volumeFadeTimer=setTimeout(function(){volumeFadeTimer=null;setVolumeOpen(false);},4000);
+}
 function setVolumeOpen(open){
  if(!volumeWrap)return;
  volumeWrap.classList.toggle("is-open",!!open);
  muteBtn.setAttribute("aria-expanded",open?"true":"false");
+ if(open)scheduleVolumeFade();else clearVolumeFade();
 }
 muteBtn.addEventListener("pointerenter",function(ev){
  if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: click toggles */
- setVolumeOpen(true);
+ setVolumeOpen(true); /* also restarts the 4s timer if already open */
 });
 muteBtn.addEventListener("click",function(){
  setVolumeOpen(!(volumeWrap&&volumeWrap.classList.contains("is-open")));
 });
+if(volumePop){
+ volumePop.addEventListener("pointerenter",function(ev){
+  if(ev.pointerType&&ev.pointerType!=="mouse")return;
+  volumePopHover=true;clearVolumeFade();
+ });
+ volumePop.addEventListener("pointerleave",function(ev){
+  if(ev.pointerType&&ev.pointerType!=="mouse")return;
+  volumePopHover=false;scheduleVolumeFade();
+ });
+ volumePop.addEventListener("pointerdown",function(){volumeInteracting=true;clearVolumeFade();});
+ document.addEventListener("pointerup",function(){
+  if(!volumeInteracting)return;
+  volumeInteracting=false;scheduleVolumeFade();
+ });
+ volumePop.addEventListener("focusin",function(){volumeInteracting=true;clearVolumeFade();});
+ volumePop.addEventListener("focusout",function(ev){
+  if(ev.relatedTarget&&volumePop.contains(ev.relatedTarget))return;
+  volumeInteracting=false;scheduleVolumeFade();
+ });
+}
 function toggleMute(){
  if(audio.muted||audio.volume===0){
   audio.muted=false;
@@ -443,6 +476,7 @@ function toggleMute(){
 }
 if(mutePopBtn)mutePopBtn.addEventListener("click",toggleMute);
 volumeEl.addEventListener("input",function(){
+ scheduleVolumeFade();
  var v=clampVolume(volumeEl.value);
  audio.volume=v;volumeEl.style.setProperty("--volume",(v*100)+"%");
  if(v>0)lastVolume=v;
