@@ -120,12 +120,29 @@ function detailHTML(v){
   return db.localeCompare(da);
  }).slice(0,30);
  const rel=related.length
-  ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(r=>`<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}" aria-label="Open ${esc(r.title)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${r.rating?`<span class="rel-rating">★ ${esc(String(r.rating))}</span>`:""}</span><span class="rel-title">${esc(r.title)}</span><span class="rel-sub">${r.release_date?esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+esc(r.category):""}</span></button>`).join("")}</div></section>`
+  ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(r=>{
+   const rm=parseDesc(r),rGenre=(r.genre||rm.genre||"").split(",")[0].trim(),rQual=qualityTypeOf(r,rm),rViews=viewsLabel(r);
+   /* One badge per corner, same as the main content card: rating
+      top-left, quality top-right, type bottom-left, genre bottom-right.
+      Views (only if the API provides them) stack above the type. */
+   const rb=[r.rating?`<span class="rel-bdg rel-rate">★ ${esc(String(r.rating))}</span>`:"",
+    rQual?`<span class="rel-bdg rel-qual">${esc(rQual)}</span>`:"",
+    rViews?`<span class="rel-bdg rel-views${r.category?" rel-views-sub":""}">${ICON_EYE} ${esc(rViews)}</span>`:"",
+    r.category?`<span class="rel-bdg rel-type">${esc(String(r.category))}</span>`:"",
+    rGenre?`<span class="rel-bdg rel-cat">${esc(rGenre)}</span>`:""].join("");
+   return `<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}" aria-label="Open ${esc(r.title)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${esc(r.title)}</span><span class="rel-sub">${r.release_date?esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+esc(r.category):""}</span></button>`;
+  }).join("")}</div></section>`
   :"";
  const sub=[genre,category].filter(Boolean).join(" • ");
- const spBadges=[v.rating?`<span class="bdg">${ICON_STAR} ${esc(String(v.rating))}</span>`:"",genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"",views?`<span class="bdg">${ICON_EYE} ${esc(views)} views</span>`:""].filter(Boolean).join("");
- const qualBadge=quality?`<span class="bdg sp-qual">${esc(quality)}</span>`:"";
- return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${qualBadge}${spBadges?`<div class="sp-badges">${spBadges}</div>`:""}</div></div>`
+ /* Poster card badges, one per corner (same as the main content card):
+    rating top-left, quality top-right, type bottom-left, genre
+    bottom-right; views stack above the type when the API provides them. */
+ const spBadges=[v.rating?`<span class="bdg sp-rate">${ICON_STAR} ${esc(String(v.rating))}</span>`:"",
+  quality?`<span class="bdg sp-qual">${esc(quality)}</span>`:"",
+  views?`<span class="bdg sp-views${category?" sp-views-sub":""}">${ICON_EYE} ${esc(views)} views</span>`:"",
+  category?`<span class="bdg sp-type">${esc(String(category))}</span>`:"",
+  genre?`<span class="bdg b-cat sp-cat">${esc(genre.split(",")[0].trim())}</span>`:""].join("");
+ return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges}</div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${esc(v.title)}</h3>`
   +(sub?`<div class="sub">${esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
