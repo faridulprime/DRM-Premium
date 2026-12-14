@@ -80,6 +80,9 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
     outside that background, separate below. */
  #headerLoginForm#headerLoginForm.hlogin{
   flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
+  /* No gap: fields are exactly 50% + 50%, so any column gap wraps
+     Password onto its own row. Button spacing is its margin-top. */
+  gap:0!important;column-gap:0!important;row-gap:0!important;
   padding:0!important;border:0!important;border-radius:0!important;
   background:transparent!important;box-shadow:none!important}
  /* Fields own the whole first row: fixed 50% basis each, so the button

@@ -46,6 +46,21 @@
 #headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-success:hover{
  background:#fff!important;background-color:#fff!important;background-image:none!important;
  color:#128a45!important;box-shadow:none!important;cursor:default!important}
+/* Label colour must be set on the span itself: the site-wide dark-theme
+   rule forces every span to #e5e8eb!important, which left "Wrong"
+   light grey on the white pill (icon stayed red, it is an svg). */
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn .hlogin-btn-label{
+ color:#fff!important;-webkit-text-fill-color:#fff!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-error .hlogin-btn-label,
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-error:hover .hlogin-btn-label{
+ color:#d81f26!important;-webkit-text-fill-color:#d81f26!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-success .hlogin-btn-label,
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-success:hover .hlogin-btn-label{
+ color:#128a45!important;-webkit-text-fill-color:#128a45!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-checking .hlogin-btn-label{
+ color:#fff!important;-webkit-text-fill-color:#fff!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-error .hlogin-btn-icon{color:#d81f26!important;stroke:#d81f26!important}
+#headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-success .hlogin-btn-icon{color:#128a45!important;stroke:#128a45!important}
 /* Collapsed: button shrinks to a circle holding only the icon,
    then opens again to reveal the word (design 10, 520ms). */
 #headerLoginForm#headerLoginForm.hlogin .hlogin-btn.is-collapsed{
