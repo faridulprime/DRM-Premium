@@ -50,3 +50,5 @@ The homepage movie detail dialog now lives here, split into its own files.
 - Download buttons: even grid. Related: capped-width auto-fill grid. Focus trap + Esc + aria labels in the dialog; focus returns to the clicked card on close.
 ## Current design (2026-12-15)
 V2: PC design 09 Organic Leaf sheet, mobile design 19 Bubble Pop bottom sheet (th-clay); download button design 03 Neon Ring (circle-fill) on desktop AND mobile. Plain click plays the full animation (~1050ms) + 300ms before opening the link in a new tab (repeat clicks ignored while animating; middle/Cmd/Ctrl click opens normally at once). Poster left/top, facts, storyline, cast, Share, trailer, real download links, Telegram backup, Related.
+
+Desktop (>760px) sheet is wider landscape (max 1180×680px): poster sits inset as a premium card (22px margin, radius 24, glass border/shine, deep shadow, glass rating/genre badges like the content card), sticky at full dialog height so it is not zoom-cropped over the scroll height, body scrolls on the right, scrollbar completely hidden (still scrollable). Mobile unchanged.

@@ -106,7 +106,7 @@ function detailHTML(v){
   :"";
  const sub=[genre,category].filter(Boolean).join(" • ");
  const spBadges=[v.rating?`<span class="bdg">${ICON_STAR} ${esc(String(v.rating))}</span>`:"",genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"",views?`<span class="bdg">${ICON_EYE} ${esc(views)} views</span>`:""].filter(Boolean).join("");
- return `<div class="sheet-grid"><div class="sheet-poster"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges?`<div class="sp-badges">${spBadges}</div>`:""}</div>`
+ return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges?`<div class="sp-badges">${spBadges}</div>`:""}</div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${esc(v.title)}</h3>`
   +(sub?`<div class="sub">${esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
