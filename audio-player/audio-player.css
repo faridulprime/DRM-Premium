@@ -11,9 +11,9 @@ html body header.topbar>.drm-audio-player.drm-audio-player{
  position:relative!important;display:flex!important;flex-direction:column!important;
  justify-content:center!important;gap:10px!important;box-sizing:border-box!important;
  width:min(430px,38vw)!important;min-width:320px!important;min-height:0!important;height:auto!important;
- margin:0!important;padding:13px 22px!important;border:1px solid rgba(255,255,255,.10)!important;
- border-radius:22px!important;background:var(--dap-surface)!important;color:var(--dap-text)!important;
- box-shadow:inset 0 1px rgba(255,255,255,.05)!important;visibility:hidden!important;overflow:visible!important}
+ margin:0!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:var(--dap-surface)!important;color:var(--dap-text)!important;
+ box-shadow:none!important;visibility:hidden!important;overflow:visible!important}
 html body header.topbar>.drm-audio-player.drm-audio-player.is-ready{visibility:visible!important}
 html body header.topbar>.drm-audio-player.drm-audio-player.is-unavailable{display:none!important}
 html body header.topbar>.drm-audio-player.drm-audio-player *{box-sizing:border-box!important}
@@ -110,7 +110,7 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.d
 }
 /* Narrow desktop: capsule shrinks, volume popup dropped (as before). */
 @media(min-width:761px) and (max-width:1240px){
- html body header.topbar>.drm-audio-player.drm-audio-player{grid-column:4!important;grid-row:1!important;justify-self:stretch!important;width:100%!important;min-width:0!important;max-width:220px!important;margin:0!important;padding:10px 12px!important}
+ html body header.topbar>.drm-audio-player.drm-audio-player{grid-column:4!important;grid-row:1!important;justify-self:stretch!important;width:100%!important;min-width:0!important;max-width:220px!important;margin:0!important;padding:0!important}
  html body header.topbar>.drm-audio-player .dap-volume-wrap{display:none!important}
  html body header.topbar>.drm-audio-player .dap-controls{gap:6px!important;padding:2px 8px!important}
  html body header.topbar>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px!important;gap:8px!important}
@@ -120,7 +120,7 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.d
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player{
   grid-column:1/-1!important;grid-row:4!important;justify-self:stretch!important;
   width:100%!important;min-width:0!important;max-width:none!important;
-  margin:10px 0 0!important;padding:14px 14px!important;gap:11px!important;border-radius:22px!important}
+  margin:10px 0 0!important;padding:0!important;gap:11px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player:not(.is-ready),
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player.is-unavailable{display:none!important}
  html body header.topbar>.drm-audio-player .dap-timeline{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:9px!important}
