@@ -131,12 +131,13 @@ html body header.topbar>#drmAudioPlayer[data-ui-size="large"] :is(.dap-repeat,.d
  html body header.topbar>.drm-audio-player .dap-controls{gap:6px!important;padding:2px 8px!important}
  html body header.topbar>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px!important;gap:8px!important}
 }
-/* Mobile: full-width capsule below the icon row (header grid row 4). */
+/* Mobile: capsule below icon row, inset 20px from both screen edges
+   (header padding 10px + margin 10px each side). */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player{
   grid-column:1/-1!important;grid-row:4!important;justify-self:stretch!important;
-  width:100%!important;min-width:0!important;max-width:none!important;
-  margin:20px 0 0!important;padding:0!important;gap:3px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+  width:auto!important;min-width:0!important;max-width:none!important;
+  margin:20px 10px 0!important;padding:0!important;gap:3px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player:not(.is-ready),
  html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player.drm-audio-player.is-unavailable{display:none!important}
  html body header.topbar>.drm-audio-player .dap-timeline{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:9px!important}
