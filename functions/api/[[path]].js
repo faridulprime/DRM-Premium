@@ -37,7 +37,7 @@ const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
 function displayDufsFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";if(label.toUpperCase()==="DUMC")return "DUFS";return label}
 const displayDumcFolderName=displayDufsFolderName;
-import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../src/audio-catalog.js";
+import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../DRM-AudioPlayer-v1.0/audio-catalog.js";
 
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));

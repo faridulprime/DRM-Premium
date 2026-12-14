@@ -23,7 +23,6 @@ One folder per feature, each with its own html/css/js.
 | `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
 | `DRM-AudioPlayer-v1.0/` | Mini audio player — audio-player.css/js | — |
 | `audio/` | গান — MP3 ফাইল (binary, GitHub দিয়ে যোগ হয়; playlist auto-discover হয়) | `/audio/<file>.mp3` |
-| `src/` | Server helper — audio-catalog.js (API import করে) | — |
 | `content-card/` | সব কনটেন্ট কার্ড — movie-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
 | `content-detail/` | সব কনটেন্ট ডিটেইল উইন্ডো — movie-detail.html/css/js (ভবিষ্যতে anime-detail.*, series-detail.* ইত্যাদিও এখানেই) | — |
 | `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
