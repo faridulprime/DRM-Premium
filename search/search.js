@@ -48,3 +48,41 @@ $("#search")?.addEventListener("input", () => {
   renderLimit = RENDER_BATCH;
   searchRenderTimer = setTimeout(render, 140);
 });
+
+/* Mobile header search toggle (<=760px, FB-style): the header row is
+   only logo + search button + profile; tapping the search button
+   expands the boxed search row under the header, the x in that row
+   clears the query and collapses it. Desktop: toggle/close are
+   display:none, this wiring is inert. */
+(() => {
+  const header = document.querySelector("header.topbar");
+  const toggle = $("#mobileSearchToggle");
+  const close = $("#mobileSearchClose");
+  const input = $("#search");
+  if (!header || !toggle || !input) return;
+  const setOpen = (open, focus) => {
+    header.classList.toggle("mobile-search-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open && focus) input.focus({ preventScroll: true });
+  };
+  toggle.addEventListener("click", () =>
+    setOpen(!header.classList.contains("mobile-search-open"), true)
+  );
+  close?.addEventListener("click", () => {
+    if (input.value) {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    setOpen(false, false);
+    toggle.focus({ preventScroll: true });
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && header.classList.contains("mobile-search-open")) {
+      e.preventDefault();
+      setOpen(false, false);
+      toggle.focus({ preventScroll: true });
+    }
+  });
+  // Restored ?q= query: keep the row open so the filter is visible.
+  if (input.value.trim()) setOpen(true, false);
+})();

@@ -46,3 +46,6 @@ html.hdr-owner #uiCustomizationBtn{display:grid!important}
 html.hdr-signed-in #headerRoleBadge{display:inline-flex!important}
 @media(max-width:760px){body{padding-top:0}.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.brand-word{font-size:18px}.header-role-badge{display:none!important}.topbar #headerLoginForm{display:none!important}}
 .drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}
+/* Mobile-only search toggle/close (homepage <=760px shows them via
+   homepage.css). Hidden everywhere else, incl. desktop + /upload. */
+#mobileSearchToggle.mobile-search-toggle,#mobileSearchClose.mobile-search-close{display:none!important}

@@ -963,6 +963,33 @@ async function init(){
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
  $("#profileDrawerClose")?.addEventListener("click",closeProfileDrawer);
  $("#profileDrawerBackdrop")?.addEventListener("click",closeProfileDrawer);
+ /* Mobile header (FB-style): hamburger/brush/upload/messenger/
+    notification leave the header row <=760px and live in the profile
+    drawer instead. Sync which rows show (staff/owner only where the
+    header button is) + unread badges, then trigger the real buttons. */
+ const syncMobileDrawerActions=()=>{
+  const map={messenger:"#messengerButton",notifications:"#notificationButton",upload:"#uploadButton",brush:"#uiCustomizationBtn"};
+  document.querySelectorAll("[data-mobile-action]").forEach(el=>{
+   const src=map[el.dataset.mobileAction]&&$(map[el.dataset.mobileAction]);
+   if(src)el.hidden=!!src.hidden;
+  });
+  const badges={messenger:"#messengerUnreadBadge",notifications:"#notificationBadge"};
+  document.querySelectorAll("[data-mobile-badge]").forEach(el=>{
+   const src=$(badges[el.dataset.mobileBadge]||"");
+   const n=src&&!src.hidden?src.textContent.trim():"";
+   el.hidden=!n;el.textContent=n;
+  });
+ };
+ $("#profileMenuToggle")?.addEventListener("click",syncMobileDrawerActions);
+ document.querySelectorAll("[data-mobile-action]").forEach(el=>{
+  if(el.tagName==="A")return;
+  el.addEventListener("click",()=>{
+   const targets={menu:"#menuToggle",messenger:"#messengerButton",notifications:"#notificationButton",brush:"#uiCustomizationBtn"};
+   const target=$(targets[el.dataset.mobileAction]||"");
+   closeProfileDrawer();
+   if(target)setTimeout(()=>target.click(),60);
+  });
+ });
  document.addEventListener("keydown",e=>{
  if(!$("#profileDrawer")?.classList.contains("is-open"))return;
  if(e.key==="Escape"){e.preventDefault();closeProfileDrawer();return;}

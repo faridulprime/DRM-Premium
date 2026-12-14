@@ -810,3 +810,88 @@ html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-panel-head{co
  html body.home-page .profile-drawer-logout-area{margin-top:20px}
  html body.home-page .profile-drawer-logout-button{min-height:48px!important;width:100%}
 }
+
+/* Mobile header FB-style (2026-12-14, owner screenshot): top row ONLY
+   title/logo (left) + search button + profile icon (right), like
+   Facebook mobile. Hamburger, Owner pill, brush, upload, messenger and
+   notification leave the mobile header row; they live in the profile
+   drawer (.profile-drawer-mobile-actions, mobile-only) instead.
+   Search button expands the boxed search row under the header
+   (header.mobile-search-open, wired in search/search.js); the x in
+   that row clears + collapses. Audio player stays a full-width row
+   under the search row; category pills stay sticky below the header.
+   Desktop untouched. Selectors avoid any #drmUIPreferenceRoot
+   dependence (that id is not always present) and out-specify
+   header.css / theme.css / site-shell.css / ui-preferences.css, which
+   load after this file: doubled classes + doubled ids where the
+   competing rule is id-based (hdr-signed-in/hdr-staff/hdr-owner
+   display:grid!important in header.css). */
+.profile-drawer-mobile-actions{display:none!important}
+@media(max-width:760px){
+ /* One in-flow stack: [logo | search btn | profile] / search row
+    (only when open) / audio / tray / login. */
+ html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{
+  grid-template-columns:minmax(0,1fr) 40px auto!important;grid-template-rows:auto auto auto auto auto!important;
+  column-gap:8px!important;padding:8px 10px 10px!important}
+ /* Hidden from the mobile header row (reachable via profile drawer). */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle,
+ html[data-theme][data-theme] body.home-page.home-page header.topbar #headerRoleBadge#headerRoleBadge,
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uiCustomizationBtn#uiCustomizationBtn,
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#uploadButton#uploadButton,
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#messengerButton#messengerButton,
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#notificationButton#notificationButton{display:none!important}
+ /* Title/logo left, FB-wordmark sized. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand{
+  grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0!important;max-width:100%!important;margin:0!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{
+  display:block!important;width:auto!important;height:30px!important;max-height:30px!important;max-width:min(190px,58vw)!important;
+  object-fit:contain!important;object-position:left center!important}
+ /* Search button: round disc like FB, right side next to profile. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle{
+  grid-column:2!important;grid-row:1!important;display:grid!important;place-items:center!important;
+  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle:hover,
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle[aria-expanded="true"]{background:#4f5051!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle svg{
+  display:block!important;width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important}
+ /* Profile icon: far right, only visible account control. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{
+  grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:0!important;width:auto!important;margin:0!important;position:static!important;transform:none!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{
+  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle[hidden]{display:none!important}
+ /* Search row: collapsed by default, expands under the header. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar:not(.mobile-search-open)>form.yt-search.yt-search.global-search{display:none!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar.mobile-search-open>form.yt-search.yt-search.global-search{
+  grid-column:1/-1!important;grid-row:2!important;display:flex!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>form.yt-search>#mobileSearchClose#mobileSearchClose{
+  flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:42px!important;min-height:42px!important;
+  margin:0!important;padding:0!important;display:grid!important;place-items:center!important;
+  border:0!important;border-left:1px solid #3a3c3d!important;border-radius:0!important;
+  background:transparent!important;color:#e5e8eb!important;font-size:22px!important;line-height:1!important;cursor:pointer!important;box-shadow:none!important}
+ /* Audio + tray + login keep their rows below the search row. */
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.drm-audio-player{grid-row:3!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#dapTransportTray{grid-row:4!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm.yt-account-actions:not([hidden]){grid-row:5!important}
+ /* Profile drawer: the hidden header icons live here on mobile. */
+ html body.home-page .profile-drawer-mobile-actions{
+  display:flex!important;flex-direction:column!important;gap:10px!important;margin:0 0 10px!important}
+ html body.home-page .profile-drawer-mobile-action{
+  min-height:48px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  width:100%!important;padding:0 14px!important;margin:0!important;box-sizing:border-box!important;
+  border:1px solid #3a3c3d!important;border-radius:12px!important;background:#1c1c1d!important;color:#e5e8eb!important;
+  font:600 15px/1.2 Arial,Helvetica,sans-serif!important;text-align:left!important;text-decoration:none!important;cursor:pointer!important}
+ html body.home-page .profile-drawer-mobile-action:hover{background:#3b3d3e!important}
+ html body.home-page .profile-drawer-mobile-action[hidden]{display:none!important}
+ html body.home-page .profile-drawer-mobile-badge{
+  min-width:20px!important;height:20px!important;padding:0 6px!important;border-radius:99px!important;
+  display:grid!important;place-items:center!important;background:#e41e3f!important;color:#fff!important;
+  font-size:11px!important;font-weight:700!important}
+ html body.home-page .profile-drawer-mobile-badge[hidden]{display:none!important}
+}
+@media(max-width:420px){
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{height:28px!important;max-height:28px!important;max-width:min(170px,56vw)!important}
+}
