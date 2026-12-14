@@ -750,6 +750,17 @@ async function submitHeaderLogin(e){
  const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;
  const fb=window.DRMLoginFeedback;
  status.classList.remove("error");status.textContent="";
+ if(!email&&!password){
+  /* Both fields empty: show the ✕ Wrong notice first, then take the
+     guest to signup. Typing in either field cancels the trip. */
+  if(fb)fb.error();else{status.textContent="Email এবং password প্রয়োজন।";status.classList.add("error");}
+  clearTimeout(submitHeaderLogin._signupTimer);
+  const cancelSignup=()=>clearTimeout(submitHeaderLogin._signupTimer);
+  $("#headerEmail").addEventListener("input",cancelSignup,{once:true});
+  $("#headerPassword").addEventListener("input",cancelSignup,{once:true});
+  submitHeaderLogin._signupTimer=setTimeout(()=>{location.href="/signup";},1400);
+  return;
+ }
  if(!email||!password){if(fb)fb.error();else{status.textContent="Email এবং password প্রয়োজন।";status.classList.add("error");}return;}
  if(fb)fb.checking();else{button.disabled=true;button.textContent="…";}
  try{
