@@ -62,18 +62,22 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field{flex-basis:120px!important;width:120px!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{padding:0 18px!important}
 }
-/* Mobile (owner screenshot): capsule below the audio player, stacked —
-   Email / Password / Login-Join in one rounded bar (zip mobile rules). */
+/* Mobile: capsule below the audio player — Email and Password side by
+   side in one row (each ~50%, vertical divider between them),
+   Login/Join full width below. */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm#headerLoginForm.hlogin:not([hidden]){
   grid-column:1/-1!important;grid-row:5!important;justify-self:stretch!important;
-  display:flex!important;flex-direction:column!important;align-items:stretch!important;
-  width:100%!important;max-width:none!important;margin:8px 0 0!important;padding:6px!important;border-radius:24px!important}
+  width:100%!important;max-width:none!important;margin:8px 0 0!important}
+ #headerLoginForm#headerLoginForm.hlogin{
+  flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
+  padding:6px!important;border-radius:24px!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field{
-  flex:none!important;width:auto!important;max-width:none!important;min-height:46px!important;height:46px!important;padding-left:11px!important;gap:6px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field+.hlogin-field{border-left:0!important;border-top:1px solid #3e4042!important}
+  flex:1 1 0!important;width:50%!important;max-width:50%!important;min-width:0!important;
+  min-height:46px!important;height:46px!important;padding:0 4px 0 11px!important;gap:6px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-field+.hlogin-field{border-left:1px solid #3e4042!important;border-top:0!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field input::placeholder{font-size:14.5px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{flex-basis:auto!important;width:100%!important;min-height:48px!important;height:48px!important;margin-top:6px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{flex:1 1 100%!important;width:100%!important;min-height:48px!important;height:48px!important;margin-top:6px!important}
 }
 @media(prefers-reduced-motion:reduce){
  #headerLoginForm#headerLoginForm.hlogin *,#headerLoginForm#headerLoginForm.hlogin{animation:none!important;transition:none!important}
