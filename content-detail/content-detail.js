@@ -1,6 +1,7 @@
 /* DRM-Premium content detail — V2 details picks 2026-12-15: PC design 09 Organic Leaf
-   (th-leaf sheet + btn-v09), mobile design 19 Bubble Pop
-   (th-clay sheet + btn-v19); content-detail.css switches <=760px.
+   (th-leaf sheet), mobile design 19 Bubble Pop sheet (th-clay); download
+   button design 03 Neon Ring (download-button-designs-v2) on desktop AND mobile;
+   content-detail.css switches sheet <=760px.
    Interface: window.DRMContentDetail {open,close,init,html}.
    Dependencies (classic scripts, shared global scope, resolved at call
    time): $, esc(), thumb(), releaseLabel(), drmDialogOpen(),
@@ -54,7 +55,10 @@ const ICON_STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
 const ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
 const ICON_CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
 const ICON_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
-const ICON_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 19h16"/></svg>';
+const ICON_DL_CIRCLE='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M7 10.5 12 15.5 17 10.5"/><path d="M5 19.5h14"/></svg>';
+const ICON_CHECK='<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+const RING_SVG='<svg class="ringSvg" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/></svg>';
+function dlLabel(q){const t=String(q||"Download").trim();const m=t.match(/^(\S+)\s+(.+)$/);return m?`${esc(m[1])} <em>${esc(m[2])}</em>`:esc(t);}
 const ICON_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>';
 const ICON_SEND='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2c-.9.35-.85 1.65.1 1.95l4.6 1.45 1.8 5.6c.28.85 1.4 1.05 2 .35l2.5-2.9 4.9 3.6c.75.55 1.85.15 2.05-.75l2.3-15.3c.16-1.05-.9-1.85-1.85-1.5zM8.6 12.6l9.7-6.1c.25-.16.5.22.28.42l-8.2 7.4-.35 3.1z"/></svg>';
 function viewsLabel(v){
@@ -90,7 +94,7 @@ function detailHTML(v){
   ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
   :"";
  const downloads=links.length
-  ?`<div class="dl-head"><h4>Download</h4><span>পছন্দের quality বেছে নাও</span></div><div class="dl-list two">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="dic">${ICON_DL}</span><span class="dtext"><span class="dq">${esc(l.quality||"Download")}</span><span class="ds">Download${quality?` · ${esc(quality)}`:""}</span></span><span class="dgo">↓</span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — সাইট অফলাইন হলে এখানে পাবেন</a>`
+  ?`<div class="dl-head"><h4>Download</h4><span>পছন্দের quality বেছে নাও</span></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — সাইট অফলাইন হলে এখানে পাবেন</a>`
   :"";
  const cast=castPeople.length
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'av-fallback\\' aria-hidden=\\'true\\'>${esc((c.name||"?").slice(0,1))}</span>'"></span>`:`<span class="av"><span class="av-fallback" aria-hidden="true">${esc((c.name||"?").slice(0,1))}</span></span>`}<div><div class="pn">${esc(c.name)}</div>${c.character?`<div class="pr">${esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
@@ -149,6 +153,8 @@ function initContentDetail(){
  dialog?.addEventListener("close",()=>{const b=$("#detailBody");if(b)b.innerHTML="";detailClosing=false;});
  bindDialogScroll(dialog);
  $("#detailBody")?.addEventListener("click",async e=>{
+  const dl=e.target.closest("a.dl");
+  if(dl){dl.classList.add("active");setTimeout(()=>dl.classList.add("done"),1050);}
   const share=e.target.closest("[data-share]");
   if(share){
    const url=location.href;

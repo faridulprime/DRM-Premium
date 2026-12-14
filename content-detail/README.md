@@ -49,4 +49,4 @@ The homepage movie detail dialog now lives here, split into its own files.
 - Data comes from `videos.storyline`, `videos.runtime`, `videos.cast_json` (migration `0024_storyline_runtime_cast.sql`), auto-filled from TMDB at upload (`/api/movie-details` overview/runtime/cast). API falls back gracefully before the migration is applied.
 - Download buttons: even grid. Related: capped-width auto-fill grid. Focus trap + Esc + aria labels in the dialog; focus returns to the clicked card on close.
 ## Current design (2026-12-15)
-V2: PC design 09 Organic Leaf sheet + btn-v09 download buttons, mobile design 19 Bubble Pop bottom sheet (th-clay) + btn-v19. Poster left/top, facts, storyline, cast, Share, trailer, real download links, Telegram backup, Related.
+V2: PC design 09 Organic Leaf sheet, mobile design 19 Bubble Pop bottom sheet (th-clay); download button design 03 Neon Ring (circle-fill) on desktop AND mobile. Poster left/top, facts, storyline, cast, Share, trailer, real download links, Telegram backup, Related.
