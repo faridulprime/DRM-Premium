@@ -94,7 +94,7 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
  #headerLoginForm#headerLoginForm.hlogin .hlogin-eye svg{width:17px!important;height:17px!important}
  /* Small button below the fields row, right-aligned under Password:
     order 2 + fields taking 100% of row 1 forces the wrap. */
- #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{order:2!important;flex:0 0 calc(50% - 4px)!important;flex-basis:calc(50% - 4px)!important;width:calc(50% - 4px)!important;max-width:calc(50% - 4px)!important;min-height:42px!important;height:42px!important;margin:8px 0 0 auto!important;padding:0 18px!important;border-radius:999px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{order:2!important;flex:0 0 38%!important;flex-basis:38%!important;width:38%!important;max-width:38%!important;min-height:42px!important;height:42px!important;margin:8px 0 0 auto!important;padding:0 12px!important;border-radius:999px!important}
 }
 @media(prefers-reduced-motion:reduce){
  #headerLoginForm#headerLoginForm.hlogin *,#headerLoginForm#headerLoginForm.hlogin{animation:none!important;transition:none!important}
