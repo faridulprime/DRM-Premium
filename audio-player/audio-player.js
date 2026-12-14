@@ -46,6 +46,7 @@ var volumeEl=document.getElementById("dapVolume");
 var prevBtn=document.getElementById("dapPrev");
 var errorEl=document.getElementById("dapError");
 var volumeWrap=document.getElementById("dapVolumeWrap");
+var mutePopBtn=document.getElementById("dapMutePop");
 var nextBtn=document.getElementById("dapNext");
 var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
@@ -399,31 +400,52 @@ if(rankMenu)rankMenu.addEventListener("click",function(ev){
 });
 document.addEventListener("pointerdown",function(ev){
  if(!ev||!ev.target||!ev.target.closest)return;
- if(panelOpen&&!ev.target.closest(".drm-audio-player")){closePlaylist();return;}
+ if(panelOpen&&!ev.target.closest(".drm-audio-player"))closePlaylist();
  if(rankMenuTrackId&&!ev.target.closest("#dapRankMenu")&&!ev.target.closest(".dap-pl-star"))closeRankMenu();
- if(volumeWrap&&!ev.target.closest("#dapVolumeWrap"))volumeWrap.classList.remove("is-open");
+ if(volumeWrap&&volumeWrap.classList.contains("is-open")&&!ev.target.closest("#dapVolumeWrap"))setVolumeOpen(false);
 },true);
 document.addEventListener("keydown",function(ev){
  if(!ev||ev.key!=="Escape")return;
- if(rankMenuTrackId)closeRankMenu();
+ if(volumeWrap&&volumeWrap.classList.contains("is-open"))setVolumeOpen(false);
+ else if(rankMenuTrackId)closeRankMenu();
  else if(panelOpen)closePlaylist();
 });
+/* Volume popup: hover (mouse) or click on the icon opens it downward and
+   it STAYS open — mouse-leave never closes it. Clicking the icon again,
+   clicking anywhere outside, or Escape closes it. Mute lives inside the
+   popup (dapMutePop) since the icon click now toggles the popup. */
+function setVolumeOpen(open){
+ if(!volumeWrap)return;
+ volumeWrap.classList.toggle("is-open",!!open);
+ muteBtn.setAttribute("aria-expanded",open?"true":"false");
+}
+muteBtn.addEventListener("pointerenter",function(ev){
+ if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: click toggles */
+ setVolumeOpen(true);
+});
 muteBtn.addEventListener("click",function(){
- if(audio.muted){
+ setVolumeOpen(!(volumeWrap&&volumeWrap.classList.contains("is-open")));
+});
+function toggleMute(){
+ if(audio.muted||audio.volume===0){
   audio.muted=false;
-  audio.volume=lastVolume;
-  setVolumeUI(lastVolume);
+  audio.volume=lastVolume>0?lastVolume:0.8;
+  setVolumeUI(audio.volume);
   player.classList.remove("is-muted");
  }else{
-  lastVolume=audio.volume>0?audio.volume:0.8;
+  lastVolume=audio.volume;
   audio.muted=true;
   setVolumeUI(0);
   player.classList.add("is-muted");
  }
-});
+ var label=(audio.muted||audio.volume===0)?"Unmute":"Mute";
+ if(mutePopBtn){mutePopBtn.setAttribute("aria-label",label);mutePopBtn.title=label;}
+}
+if(mutePopBtn)mutePopBtn.addEventListener("click",toggleMute);
 volumeEl.addEventListener("input",function(){
  var v=clampVolume(volumeEl.value);
  audio.volume=v;volumeEl.style.setProperty("--volume",(v*100)+"%");
+ if(v>0)lastVolume=v;
  if(v>0&&audio.muted)audio.muted=false;
  if(v===0){player.classList.add("is-muted");}else{player.classList.remove("is-muted");}
  if(volumeSaveTimer)clearTimeout(volumeSaveTimer);
