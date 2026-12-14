@@ -16,10 +16,13 @@ html body .video-card.drm-card .poster .thumb{position:absolute;inset:0;width:10
 .video-card.drm-card .bdg{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
 .video-card.drm-card .bdg svg{width:11px;height:11px;flex:none}
 .video-card.drm-card .b-rate{top:8px;left:8px;color:#ffd34d!important}
+/* Quality type: top-right corner, premium Aurora glass. max-width
+   keeps it clear of the top-left rating badge on narrow cards. */
+.video-card.drm-card .b-qual{top:8px;right:8px;max-width:calc(100% - 84px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px;font-weight:850;background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(255,255,255,.16));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
 .video-card.drm-card .b-type{top:8px;right:8px;text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
+.video-card.drm-card .b-type-sub{top:35px}
 .video-card.drm-card .b-views{bottom:8px;left:8px;color:#e8eaed!important}
 .video-card.drm-card .b-cat{bottom:8px;right:8px;background:var(--acc);border-color:transparent}
-.video-card.drm-card .b-qual{bottom:36px;left:8px;font-size:9.5px;letter-spacing:.5px}
 .video-card.drm-card .play{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.75);display:grid;place-items:center;opacity:0;transition:.25s;pointer-events:none}
 .video-card.drm-card .play svg{width:18px;height:18px;margin-left:2px}
 .video-card.drm-card:hover .play,.video-card.drm-card:focus-visible .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -45,6 +48,9 @@ html body .video-card.drm-card .actor{display:flex!important;align-items:center!
  html body .video-card.drm-card .poster{border-radius:30px 30px 30px 8px;border:none;box-shadow:none}
  .video-card.drm-card .bdg{border:none;background:#fff;color:#222!important;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:10px;padding:4px 7px}
  .video-card.drm-card .b-rate{color:#e07b00!important}
+ /* Quality type top-right, Bubble Pop white pill with accent text */
+ .video-card.drm-card .b-qual{background:#fff;color:#d81b60!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .video-card.drm-card .b-type-sub{top:31px}
  .video-card.drm-card .b-cat{background:var(--acc);color:#fff!important}
  .video-card.drm-card .b-views{color:#222!important}
  html body .video-card.drm-card .info{background:rgba(255,255,255,.06);border:none;border-radius:8px 22px 22px 22px;padding:10px 12px 12px!important;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none}

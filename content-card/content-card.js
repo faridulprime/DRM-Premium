@@ -4,8 +4,9 @@
    <!--DRM-CONTENT-CARD-->) is read lazily on first render.
    Dependencies (classic scripts, shared global scope, resolved at
    call time): esc(), thumb(). Reads window.__currentUser.
-   Real data only: rating, category (type badge), genre parsed from
-   description (category badge / cover line), views only when the
+   Real data only: rating, quality type (top-right badge, from the
+   quality field / description / title), category (type badge under
+   it), genre parsed from description (category badge), views only when the
    API provides views/view_count, lead actor from cast[0] or
    actor_name/actor_photo. Missing data renders nothing. */
 (function(){
@@ -19,6 +20,20 @@ function fillTemplate(values){
 }
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
+/* Quality type for the top-right badge (e.g. "4K WEB-DL", "WEB-DL"):
+   explicit quality field / description "Quality:" first, then the
+   title (upload composes it there; same list as content-detail),
+   then a bare resolution from the title. No data -> no badge. */
+const QUALITY_TYPES={"4k web-dl":"4K WEB-DL","web-dl":"WEB-DL","web dl":"WEB-DL","webrip":"WEBRip","web rip":"WEBRip","bluray":"BluRay","blu-ray":"BluRay","bdrip":"BDRip","hdrip":"HDRip","hdtc":"HDTC","hdcam":"HDCAM","camrip":"CAMRip","hdtv":"HDTV","dvdrip":"DVDRip","imax":"IMAX","hall print":"Hall Print"};
+function qualityTypeOf(v){
+ const explicit=String(v.quality||"").trim()||(()=>{const m=String(v.description||"").match(/Quality:\s*([^|]+)/i);return m?m[1].trim():"";})();
+ if(explicit)return QUALITY_TYPES[explicit.toLowerCase()]||(explicit.length<=18?explicit.toUpperCase():"");
+ const title=String(v.title||"");
+ const m=title.match(/\b(4K WEB-DL|WEB-DL|WEB DL|WEBRip|WEB Rip|BluRay|Blu-ray|BDRip|HDRip|HDTC|HDCAM|CAMRip|HDTV|DVDRip|IMAX|Hall Print)\b/i);
+ if(m)return QUALITY_TYPES[m[1].toLowerCase()]||m[1].toUpperCase();
+ const r=title.match(/\b(4K|2160p|1080p|720p|480p)\b/i);
+ return r?r[1].toUpperCase():"";
+}
 function genreOf(v){
  if(v.genre)return String(v.genre).trim();
  const m=String(v.description||"").match(/Genre:\s*([^|]+)/i);
@@ -46,9 +61,12 @@ function videoCardHTML(v){
  const genre=genreOf(v);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year?String(v.year):"");
  const ratingBadge=v.rating?`<span class="bdg b-rate">${STAR}${esc(String(v.rating))}</span>`:"";
- const typeBadge=category?`<span class="bdg b-type">${esc(category)}</span>`:"";
- const qm=String(v.title||"").match(/\b(4K|2160p|1080p|720p|480p)\b/i);
- const qualBadge=(qm||year)?`<span class="bdg b-qual">${esc([qm?qm[1].toUpperCase():"",year].filter(Boolean).join(" • "))}</span>`:"";
+ /* Quality type owns the top-right corner; the content-type badge
+    stacks directly under it (or takes the corner when no quality
+    data exists), so it never overlaps the top-left rating. */
+ const quality=qualityTypeOf(v);
+ const qualBadge=quality?`<span class="bdg b-qual">${esc(quality)}</span>`:"";
+ const typeBadge=category?`<span class="bdg b-type${quality?" b-type-sub":""}">${esc(category)}</span>`:"";
  const catBadge=genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"";
  const views=viewsLabel(v);
  const viewsBadge=views?`<span class="bdg b-views">${EYE}${esc(views)}</span>`:"";
