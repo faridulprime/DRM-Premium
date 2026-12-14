@@ -41,7 +41,7 @@ The homepage movie detail dialog now lives here, split into its own files.
 
 ## যা এখনো homepage.js-এ আছে / What remains
 - কার্ড click থেকে detail খোলা (`.video-card` delegation, deep-link `?v=`) আর `[data-close]` বাটনের routing — ওগুলো player/cast/moderation-এর সঙ্গে জড়ানো; এখন শুধু `window.DRMContentDetail.open/close` call করে।
-- `bindDialogScroll()` আর `drmDialogOpen/Close()` — player, cast, section editor-ও ব্যবহার করে, তাই shared হিসেবে homepage.js-এই আছে।
+- `bindDialogScroll()` আর `drmDialogOpen/Close()` — player ও cast-ও ব্যবহার করে, তাই shared হিসেবে homepage.js-এই আছে।
 - Cast window (`castDialog`, `openCastWindow`) আলাদা component — এখনো homepage.html/js/css-এ, পরে ভাঙা যাবে।
 
 ## Data richness (2026-12-14)
