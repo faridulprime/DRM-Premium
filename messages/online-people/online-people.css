@@ -1,5 +1,6 @@
 /* Online People — "Find people online" view inside the Chats panel,
-   harmonized with the panel row language (56px avatar, 8px radius,
+   harmonized with the panel row language + Facebook font stack
+   ("Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif; 56px avatar, 8px radius,
    15px name / 13px secondary, #3a3b3c hover) on 2026-12-17.
    plus its account sheet / Block List / dialog overlays.
    This folder owns every .op-* rule; no other folder styles it. */
@@ -12,7 +13,7 @@
 .op-live-pill i{width:6px;height:6px;border-radius:50%;background:#31c064;box-shadow:0 0 0 3px rgba(49,192,100,.16)}
 .op-count{color:#b0b3b8;font-size:13px}
 .op-count strong{color:#e4e6eb;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.op-blocklist-btn{margin-left:auto;min-height:36px;padding:6px 14px;border:0;border-radius:99px;background:#3a3b3c;color:#e4e6eb;font:600 13px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s}
+.op-blocklist-btn{margin-left:auto;min-height:36px;padding:6px 14px;border:0;border-radius:99px;background:#3a3b3c;color:#e4e6eb;font:600 13px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;transition:background .15s}
 .op-blocklist-btn:hover{background:#4e4f50}
 .op-blocklist-btn[hidden]{display:none}
 .op-updated{padding:6px 16px 4px;color:#8a8d91;font-size:10px;font-weight:600;letter-spacing:.1em}
@@ -75,7 +76,7 @@
 .op-chip.restricted{color:#e1bd8d;border-color:rgba(185,143,79,.45);background:rgba(185,143,79,.10)}
 .op-section{margin-top:20px}
 .op-section h3{margin:0 0 8px;padding:0 2px;color:#8a8d91;font-size:11px;font-weight:700;letter-spacing:.15em}
-.op-action{width:100%;min-height:44px;display:flex;align-items:center;gap:12px;margin:2px 0;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;font:500 15px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.op-action{width:100%;min-height:44px;display:flex;align-items:center;gap:12px;margin:2px 0;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;font:500 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
 .op-action:hover{background:#3a3b3c}
 .op-action .action-symbol{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#b0b3b8;font-size:13px}
 .op-action.warning{color:#dfbd8d}.op-action.warning .action-symbol{color:#dfbd8d;border-color:rgba(223,189,141,.4)}
@@ -85,7 +86,7 @@
 /* Block List */
 .op-restrictions-content{display:flex;flex-direction:column;min-height:0;padding:14px 18px 18px}
 .op-restrictions-tabs{display:flex;gap:8px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.07)}
-.op-restriction-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 11px;border:1px solid rgba(255,255,255,.10);border-radius:10px;background:rgba(255,255,255,.04);color:#b0b3b8;font:600 13px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer}
+.op-restriction-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 11px;border:1px solid rgba(255,255,255,.10);border-radius:10px;background:rgba(255,255,255,.04);color:#b0b3b8;font:600 13px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer}
 .op-restriction-tab>span:last-child{min-width:20px;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.09);color:#e4e6eb;font-size:11px;text-align:center}
 .op-restriction-tab.is-active{border-color:rgba(239,131,131,.45);background:rgba(239,131,131,.12);color:#ffb0b0}
 .op-restrictions-list{min-height:100px;overflow:auto;overscroll-behavior:contain;padding-top:9px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
@@ -112,7 +113,7 @@
 .op-detail-row strong{max-width:66%;overflow-wrap:anywhere;text-align:right;color:#f0f0f0;font-size:13px;font-weight:600}
 .op-activity-summary{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
 .op-activity-summary span,.op-activity-summary small{display:block;color:#8a8d91;font-size:12px}
-.op-activity-summary strong{display:block;margin:6px 0;color:#f0f0f0;font:600 26px "Space Grotesk",sans-serif}
+.op-activity-summary strong{display:block;margin:6px 0;color:#f0f0f0;font:600 26px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .op-activity-bars{display:grid;gap:8px;padding:15px 0}
 .op-activity-row{display:grid;grid-template-columns:60px minmax(0,1fr) 24px;align-items:center;gap:9px;color:#b0b3b8;font-size:12px}
 .op-activity-row b{text-align:right;color:#e4e6eb;font-size:12px}
@@ -149,3 +150,9 @@
 @media(prefers-reduced-motion:reduce){
  .op-restrictions.is-opening,.op-restrictions.is-closing{animation-duration:.2s}
 }
+
+/* Font harmonize (2026-12-17): the in-panel view inherits the Chats
+   panel stack from messages.css; the overlays live outside the panel,
+   so they carry the same Facebook stack themselves. */
+.op-drawer,.op-restrictions,.op-dialog,.op-notice{font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.op-drawer button,.op-restrictions button,.op-dialog button,.op-dialog input,.op-dialog textarea,.op-dialog select{font-family:inherit}

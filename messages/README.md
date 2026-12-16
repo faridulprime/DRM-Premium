@@ -28,3 +28,11 @@ enforce করে), Help।
 - Row `…` menu আর dock head menu দুটোতেই Move to Spam / Restrict আছে।
 - Menu markup `homepage/homepage.html`, logic `homepage/homepage.js`,
   style এই folder-এর `messages.css` (`.msg-chat-menu*`)।
+
+- Font (2026-12-17): Chats panel + Chat settings menu Facebook-এর stack —
+  `"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif`। Dock, row
+  menu, confirm, chat head, notice আর `/messages` page-ও একই stack-এ
+  harmonize করা; form control গুলো `font-family:inherit` নেয়। Online
+  People overlay গুলো (panel-এর বাইরে) নিজের css-এ একই stack বহন করে।
+  Message sounds icon Facebook-এর filled path (viewBox `0 0 20 20`,
+  `.msg-chat-menu-icon-fill` — বাকি line icon গুলো stroked-ই থাকে)।

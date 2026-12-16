@@ -1,5 +1,5 @@
 /* Messages inbox + homepage Chats panel/dock. Online People list: messages/online-people/. */
-.messages-page{background:#1c1c1d;color:#f2f5fa;font-family:"Space Grotesk","Hind Siliguri",sans-serif;min-height:100vh}
+.messages-page{background:#1c1c1d;color:#f2f5fa;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;min-height:100vh}
 .msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;max-width:1080px;margin:0 auto;padding:104px 16px 40px}
 .msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
 .msg-convs-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #2a2a2a}
@@ -384,9 +384,12 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-chat-menu-head{padding:8px 8px 10px}
 .msg-chat-menu-head strong{display:block;font-size:17px;font-weight:700;color:#e4e6eb}
 .msg-chat-menu-head span{display:block;margin-top:2px;font-size:13px;color:#b0b3b8}
-.msg-chat-menu .msg-chat-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:500 15px "Space Grotesk","Hind Siliguri",sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.msg-chat-menu .msg-chat-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:500 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .msg-chat-menu .msg-chat-menu-row:hover{background:#3a3b3c}
 .msg-chat-menu .msg-chat-menu-row>svg,.msg-chat-menu .msg-chat-menu-back>svg,.msg-chat-menu-section>svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#e4e6eb}
+/* Message sounds icon is a filled Facebook path (viewBox 0 0 20 20),
+   unlike the stroked line icons around it. */
+.msg-chat-menu .msg-chat-menu-row>svg.msg-chat-menu-icon-fill{fill:currentColor;stroke:none}
 .msg-chat-menu-copy{flex:1;min-width:0;display:flex;flex-direction:column}
 .msg-chat-menu-copy>span{font-size:15px;font-weight:500;color:#e4e6eb}
 .msg-chat-menu-copy small{font-size:13px;font-weight:400;color:#b0b3b8;line-height:1.35}
@@ -399,7 +402,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-chat-menu-chevron{flex:none;color:#b0b3b8;font-size:20px;line-height:1}
 .msg-chat-menu .msg-menu-divider{margin:6px 8px}
 .msg-chat-menu-sub[hidden],.msg-chat-menu-main[hidden]{display:none}
-.msg-chat-menu .msg-chat-menu-back{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:700 16px "Space Grotesk","Hind Siliguri",sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
+.msg-chat-menu .msg-chat-menu-back{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:700 16px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
 .msg-chat-menu .msg-chat-menu-back:hover{background:#3a3b3c}
 .msg-chat-menu-section{display:flex;align-items:center;gap:12px;padding:8px;font-size:15px;font-weight:600;color:#e4e6eb}
 .msg-chat-menu-section svg{flex:none}
@@ -414,3 +417,14 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 }
 
 .msg-row-menu button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Chats font (2026-12-17): Facebook's stack on the Chats panel, the
+   Chat settings three-dot menu inside it, and every harmonized
+   messaging surface (dock, row menu, confirm, chat head, notice).
+   Form controls inherit so buttons/inputs don't fall back to the
+   browser default. Online People overlays: online-people.css. */
+.msg-panel,.msg-dock,.msg-row-menu,.msg-confirm,.msg-chat-head,.msg-notice{font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-panel button,.msg-panel input,.msg-panel textarea,.msg-panel select,
+.msg-dock button,.msg-dock input,.msg-dock textarea,.msg-dock select,
+.msg-row-menu button,.msg-confirm button,
+.messages-page button,.messages-page input,.messages-page textarea,.messages-page select{font-family:inherit}
