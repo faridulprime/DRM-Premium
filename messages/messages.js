@@ -62,7 +62,7 @@ async function sendCurrent(){
  const box=$("#msgInput"),body=box.value.trim();
  if(!currentPeer||!body)return;
  $("#msgSend").disabled=true;
- try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body})});box.value="";await refresh();}
+ try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body})});box.value="";$("#msgSend").classList.remove("ready");await refresh();}
  catch(e){notice(e.message);}
  $("#msgSend").disabled=false;box.focus();
 }
@@ -78,6 +78,7 @@ async function refresh(){
 $("#msgThreadHead").addEventListener("click",e=>{if(e.target.closest("#msgBackBtn")){document.body.classList.remove("msg-thread-open");currentPeer=null;loadConversations();}});
 $("#msgConvList").addEventListener("click",e=>{const b=e.target.closest("[data-peer]");if(b)openThread(b.dataset.peer);});
 $("#msgSend").addEventListener("click",sendCurrent);
+$("#msgInput").addEventListener("input",e=>{$("#msgSend").classList.toggle("ready",!!e.target.value.trim());});
 $("#msgInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendCurrent();}});
 $("#msgInput")?.addEventListener("keydown",e=>{
  if(e.key!=="Enter"||e.shiftKey)return;
