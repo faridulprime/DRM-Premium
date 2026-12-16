@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DRM– Profile. &lt;/&gt;</title>
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-08">
+<link rel="stylesheet" href="/sidebar/sidebar.css?v=sidebar-09">
+<link rel="stylesheet" href="/sidebar/mobile-main-menu/mobile-main-menu-v2.css?v=mmm-22">
+<link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-02">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-09">
 </head>
-<body>
-<header class="top"><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a></header>
+<body class="public-profile-page">
+<header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a></header>
+<!--DRM-SIDEBAR-->
 <main class="wrap" id="app"><div class="empty">Loading profile…</div></main>
 <div class="fl-backdrop" id="flBackdrop" hidden>
  <div class="fl-modal" role="dialog" aria-modal="true" aria-labelledby="flTitle">
@@ -140,5 +145,10 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  '</div></aside><section>'+posts+'</section></div>';
 }).catch(()=>{document.getElementById("app").innerHTML='<div class="card empty" style="margin-top:32px">Profile could not be loaded.</div>';});
 </script>
+<!--DRM-TOAST-POPUP-->
+<script src="/shared/motion.js?v=dume-12" defer></script>
+<script src="/sidebar/sidebar.js?v=sidebar-04" defer></script>
+<script src="/sidebar/mobile-main-menu/mobile-main-menu.js?v=mmm-16" defer></script>
+<script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 </body>
 </html>
