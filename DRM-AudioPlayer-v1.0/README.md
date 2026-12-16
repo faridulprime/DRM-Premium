@@ -38,3 +38,15 @@ songs. They are served by Cloudflare Pages at
   retried after 15s and never refreshes the stale listing's timestamp.
 
 Ownership (2026-12-15): this component is styled only from this folder.
+
+- **Rate-limit fallback (2026-12-16):** unauthenticated `api.github.com`
+  calls from Cloudflare Workers share egress IPs, so GitHub's 60/hour
+  limit is effectively always exhausted at the edge (live symptom:
+  `catalog.authoritative=false, files=0`). `audio-catalog.js` therefore
+  tries, in order: the API (with an optional `GITHUB_TOKEN` Pages secret
+  if set), the github.com tree page's embedded JSON, then
+  `audio/catalog.json` from raw.githubusercontent.com. A GitHub Action
+  (`.github/workflows/audio-catalog.yml`) regenerates that manifest on
+  every push touching `audio/`, so add/delete stays automatic even if
+  both GitHub endpoints are blocked from the edge. The API response's
+  `catalog.source` says which path served the listing.
