@@ -31,12 +31,12 @@ html[data-theme] body .topbar .yt-search.yt-search>button{
   margin:0!important;padding:0!important;border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;
   background:#1b1d22!important;color:#E9EDF5!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  text-shadow:none!important;
   transition:border-color .18s ease,box-shadow .18s ease,color .18s ease!important;
 }
 html[data-theme] body .topbar .yt-search.yt-search>button:hover,html[data-theme] body .topbar .yt-search.yt-search>button:focus-visible{
   background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
-  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
+  box-shadow:none!important;
 }
 html[data-theme] body .topbar .yt-search.yt-search>button svg{
   width:20px!important;height:20px!important;fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;
@@ -180,11 +180,11 @@ html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmi
   margin:0!important;padding:0!important;border:1px solid rgba(220,224,234,.14)!important;border-radius:50%!important;
   background:#1b1d22!important;color:#E9EDF5!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  text-shadow:none!important;
   transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;}
 html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:hover,html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:focus-visible{background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
-  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;
-  text-shadow:0 0 7px rgba(238,242,255,.72),0 0 18px rgba(211,223,255,.4)!important;}
+  box-shadow:none!important;
+  text-shadow:none!important;}
 html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit:active{transform:scale(.97)!important;}
 html[data-theme="dark"] body.home-page .topbar .yt-search.yt-search>#searchSubmit svg{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
   fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;
@@ -213,7 +213,7 @@ html[data-theme="dark"] body .global-search.global-search.global-search>.global-
   box-shadow:0 0 0 1px rgba(255,255,255,.015),0 4px 14px rgba(0,0,0,.22)!important;
   cursor:pointer!important;transition:border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease!important;}
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:hover,html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:focus-visible{background:#1b1d22!important;color:#F3F5FA!important;border-color:rgba(231,236,247,.36)!important;
-  box-shadow:0 0 14px rgba(220,230,250,.2),0 0 25px rgba(211,223,255,.14)!important;}
+  box-shadow:none!important;}
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit:active{transform:scale(.97)!important}
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit svg{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;
   fill:none!important;stroke:#E9EDF5!important;stroke-width:1.8!important;filter:drop-shadow(0 0 5px rgba(225,233,247,.58))!important;}

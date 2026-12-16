@@ -2,7 +2,7 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-36">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-37">';
 const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-10" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
 
@@ -50,7 +50,7 @@ export async function onRequest(context) {
     if (homepageLoginHtml) html = html.replace("<!--DRM-HOMEPAGE-LOGIN-->", () => homepageLoginHtml);
     if (toastHtml) html = html.replace("<!--DRM-TOAST-POPUP-->", () => toastHtml);
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-36");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-37");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");
 
   if (!html.includes("/shared/site-shell.css")) {

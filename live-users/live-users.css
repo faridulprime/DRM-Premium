@@ -349,11 +349,11 @@ html[data-theme="dark"] :is(.category-chip:hover,.dufn-tab:hover,.live-restricti
   background:transparent!important;background-image:none!important;color:#A6A4A6!important;
   font-family:"Space Grotesk","Hind Siliguri",sans-serif!important;font-size:17px!important;font-weight:500!important;
   line-height:1.35!important;letter-spacing:.005em!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;white-space:nowrap!important;box-shadow:none!important;
+  text-shadow:none!important;white-space:nowrap!important;box-shadow:none!important;
 }
 :where(.category-tabs,.dufn-tabs,.live-restrictions-tabs,.page-tabs,.type-switch) .tab-icon{display:none!important}
 .live-restrictions-tabs>.live-restriction-tab.is-active{
-  color:#F3F0ED!important;font-weight:500!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  color:#F3F0ED!important;font-weight:500!important;text-shadow:none!important;
 }
 :where(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"],
 .dufn-tabs>.dufn-tab.is-open,.dufn-tabs>.dufn-tab[aria-expanded="true"],
@@ -371,7 +371,7 @@ html[data-theme="dark"] :is(.category-chip:hover,.dufn-tab:hover,.live-restricti
 html :is(.category-tabs>.category-chip:hover,.dufn-tabs>.dufn-tab:hover,.live-restrictions-tabs>.live-restriction-tab:hover,
 .page-tabs>.tab:hover,.type-switch>.type:hover){
   background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#F3F0ED!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  color:#F3F0ED!important;text-shadow:none!important;
 }
 .live-restrictions-tabs>.live-restriction-tab>span[id^="live"]{
   margin-left:2px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
@@ -394,7 +394,7 @@ html body :is(.category-tabs>.category-chip,.dufn-tabs>.dufn-tab,.live-restricti
 }
 html body .live-restrictions-tabs>.live-restriction-tab:hover{
   background:transparent!important;background-image:none!important;border-color:transparent!important;
-  box-shadow:none!important;color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  box-shadow:none!important;color:#F4F2F0!important;text-shadow:none!important;
 }
 html[data-theme] body .live-restrictions-tabs>.live-restriction-tab{
   background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;
@@ -402,7 +402,7 @@ html[data-theme] body .live-restrictions-tabs>.live-restriction-tab{
 }
 html[data-theme] body .live-restrictions-tabs>.live-restriction-tab:hover{
   background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  color:#F4F2F0!important;text-shadow:none!important;
 }
 html[data-theme] html[data-theme] body body .live-restrictions-tabs>.live-restriction-tab,html[data-theme] html[data-theme] body body .live-restrictions-tabs>.live-restriction-tab:hover{
   background:transparent!important;background-color:transparent!important;background-image:none!important;
@@ -415,7 +415,7 @@ html[data-theme] body .live-restrictions-tabs.live-restrictions-tabs>.live-restr
 html[data-theme] body .live-restrictions-tabs.live-restrictions-tabs>.live-restriction-tab.live-restriction-tab:hover{
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
-  color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  color:#F4F2F0!important;text-shadow:none!important;
 }
 /* from shared/touch-targets.css */
 .live-search{min-block-size:var(--duss-touch-target-min, 44px)!important;}
@@ -432,10 +432,10 @@ html[data-theme="dark"] body.live-users-page .live-panel{background:#252728!impo
   box-shadow:8px 8px 20px rgba(0,0,0,.24),-2px -2px 12px rgba(255,255,255,.018)!important;}
 html[data-theme="dark"] body :is(.category-tabs,.live-restrictions-tabs,.page-tabs,.type-switch,.device-switch){border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;}
 html[data-theme="dark"] body :is(.category-tabs>.category-chip>.dufn-tab,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button,[role="tab"]){background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;}
+  color:#A6A4A6!important;text-shadow:none!important;}
 html[data-theme="dark"] body :is(.category-tabs>.category-chip:hover>.dufn-tab:hover,.live-restrictions-tabs>.live-restriction-tab:hover,.page-tabs>.tab:hover,.type-switch>.type:hover,.device-switch>button:hover,[role="tab"]:hover){background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;}
-html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"]>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"]){color:#F3F0ED!important;font-weight:600!important;text-shadow:0 0 7px rgba(238,242,255,.36),0 1px 12px rgba(235,238,255,.18)!important;}
+  color:#F3F0ED!important;text-shadow:none!important;}
+html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"]>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"]){color:#F3F0ED!important;font-weight:600!important;text-shadow:none!important;}
 html[data-theme="dark"] body :is(.category-tabs>.category-chip.active,.category-tabs>.category-chip[aria-current="page"]>.dufn-tab.is-open,.live-restrictions-tabs>.live-restriction-tab.is-active,.page-tabs>.tab.active,.type-switch>.type.active,.device-switch>button.active,[role="tab"][aria-selected="true"])::after{content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:3px!important;
   width:44px!important;height:2px!important;transform:translateX(-50%)!important;border:0!important;border-radius:3px!important;
   background:linear-gradient(90deg,transparent,#F0F1F5,transparent)!important;

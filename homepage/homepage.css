@@ -320,7 +320,7 @@ html[data-theme="dark"] .drm-section-title .dst-accent{background:linear-gradien
 html body .dufn-tabs .dufn-chevron{display:none!important}
 .dufn-tabs>.dufn-tab{flex:0 0 auto!important}
 .dufn-tabs>.dufn-tab.is-open,.dufn-tabs>.dufn-tab[aria-expanded="true"]{
-  color:#F3F0ED!important;font-weight:500!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  color:#F3F0ED!important;font-weight:500!important;text-shadow:none!important;
 }
 body.home-page{padding-top:0!important}
 body #dumcHomeCategories .dufn-tabs{border:0!important;border-bottom:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -339,7 +339,7 @@ html body .dufn-tab-wrap .dufn-tab{
   border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;
   color:#A6A4A6!important;font-family:"Space Grotesk","Hind Siliguri",sans-serif!important;
   font-size:17px!important;font-weight:500!important;line-height:1.35!important;letter-spacing:.005em!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;box-shadow:none!important;
+  text-shadow:none!important;box-shadow:none!important;
 }
 html body .dufn-tab-wrap .dufn-tab.is-open,html body .dufn-tab-wrap .dufn-tab[aria-expanded="true"]{
   color:#F3F0ED!important;font-weight:500!important;
@@ -356,7 +356,7 @@ html body .dufn-tab-wrap .dufn-tab.is-open::after,html body .dufn-tab-wrap .dufn
 body.movies-route #dumcHomeCategories .dufn-tabs{margin-top:32px!important}
 html body .dufn-tabs>.dufn-tab:hover{
   background:transparent!important;background-image:none!important;border-color:transparent!important;
-  box-shadow:none!important;color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  box-shadow:none!important;color:#F4F2F0!important;text-shadow:none!important;
 }
 .tab-water-ripple{
   position:absolute;z-index:0;left:var(--ripple-x,50%);top:var(--ripple-y,50%);width:10px;height:10px;
@@ -374,7 +374,7 @@ html body .dufn-tabs>.dufn-tab:hover{
 @media(prefers-reduced-motion:reduce){@keyframes tab-water-drop-reduced{0%{opacity:.5;transform:translate(-50%,-50%) scale(.18)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}}
 html body .dufn-tab-wrap .dufn-tab:hover{
   background:transparent!important;background-image:none!important;border-color:transparent!important;
-  box-shadow:none!important;color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  box-shadow:none!important;color:#F4F2F0!important;text-shadow:none!important;
 }
 html[data-theme] body .dufn-tab-wrap .dufn-tab{
   background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;
@@ -382,7 +382,7 @@ html[data-theme] body .dufn-tab-wrap .dufn-tab{
 }
 html[data-theme] body .dufn-tab-wrap .dufn-tab:hover{
   background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  color:#F4F2F0!important;text-shadow:none!important;
 }
 html[data-theme] html[data-theme] body body .dufn-tab-wrap .dufn-tab,html[data-theme] html[data-theme] body body .dufn-tab-wrap .dufn-tab:hover{
   background:transparent!important;background-color:transparent!important;background-image:none!important;
@@ -395,7 +395,7 @@ html[data-theme] body .dufn-tab-wrap.dufn-tab-wrap .dufn-tab.dufn-tab{
 html[data-theme] body .dufn-tab-wrap.dufn-tab-wrap .dufn-tab.dufn-tab:hover{
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
-  color:#F4F2F0!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  color:#F4F2F0!important;text-shadow:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-tabs{
   gap:clamp(18px,3.4vw,36px)!important;padding:0 4px!important;
@@ -407,20 +407,20 @@ html[data-theme] body #dumcHomeCategories .dufn-tabs .dufn-tab{
   min-height:50px!important;padding:12px 0 15px!important;
   border:0!important;border-radius:0!important;background:transparent!important;
   color:#A6A4A6!important;box-shadow:none!important;
-  text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  text-shadow:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-tabs .tab-icon{
   display:inline-flex!important;flex:0 0 16px!important;width:16px!important;height:16px!important;
-  color:#C6B990!important;opacity:.82!important;filter:drop-shadow(0 0 5px rgba(210,220,248,.2))!important;
+  color:#C6B990!important;opacity:.82!important;filter:none!important;
   transition:color .18s ease,filter .18s ease,opacity .18s ease!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-tabs .tab-icon svg{width:100%!important;height:100%!important}
 html[data-theme] body #dumcHomeCategories .dufn-tabs .dufn-tab:hover{
   background:transparent!important;border:0!important;box-shadow:none!important;color:#F4F2F0!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  text-shadow:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-tabs .dufn-tab:hover .tab-icon,html[data-theme] body #dumcHomeCategories .dufn-tabs .dufn-tab.is-open .tab-icon{
-  color:#F2E8CB!important;opacity:1!important;filter:drop-shadow(0 0 7px rgba(220,230,255,.48))!important;
+  color:#F2E8CB!important;opacity:1!important;filter:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-tabs .dufn-tab.is-open::after{
   content:""!important;position:absolute!important;left:50%!important;bottom:3px!important;
@@ -482,19 +482,19 @@ html[data-theme] body #dumcHomeCategories .dufn-folder{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   min-height:38px!important;padding:8px 0!important;border:0!important;border-radius:0!important;
   background:transparent!important;background-color:transparent!important;background-image:none!important;
-  box-shadow:none!important;color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  box-shadow:none!important;color:#A6A4A6!important;text-shadow:none!important;
   transform:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-folder:hover,html[data-theme] body #dumcHomeCategories .dufn-folder:focus-visible{
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   border:0!important;box-shadow:none!important;color:#F4F2F0!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;
+  text-shadow:none!important;
   transform:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-folder.active{
   background:transparent!important;background-color:transparent!important;background-image:none!important;
   border:0!important;box-shadow:none!important;color:#F3E6C5!important;
-  text-shadow:0 0 7px rgba(238,228,202,.42),0 0 16px rgba(223,204,162,.24)!important;
+  text-shadow:none!important;
 }
 html[data-theme] body #dumcHomeCategories .dufn-folder.active::after{
   content:""!important;position:absolute!important;left:50%!important;right:auto!important;bottom:1px!important;

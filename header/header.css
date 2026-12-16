@@ -256,11 +256,11 @@ html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profi
   flex:0 0 44px!important;padding:0!important;overflow:hidden!important;
   border:1px solid rgba(220,226,242,.14)!important;border-radius:50%!important;
   background:transparent!important;color:#E9EDF5!important;
-  box-shadow:none!important;text-shadow:0 0 7px rgba(220,230,250,.24)!important;
+  box-shadow:none!important;text-shadow:none!important;
   transition:color .22s ease,border-color .22s ease,box-shadow .22s ease!important;}
 html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle):hover{background:transparent!important;color:#F4F6FA!important;border-color:rgba(220,230,250,.28)!important;
-  box-shadow:0 0 14px rgba(220,230,250,.12),0 0 24px rgba(211,223,255,.08)!important;
-  text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;}
+  box-shadow:none!important;
+  text-shadow:none!important;}
 html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle){position:relative!important;aspect-ratio:1/1!important;}
 html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img{position:absolute!important;inset:0!important;display:block!important;
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;

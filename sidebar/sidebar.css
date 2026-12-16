@@ -170,10 +170,10 @@ html body.sidebar-open.sidebar-open>.category-bar.category-bar{transition:margin
 /* moved from shared/site-shell.css (component ownership phase 1) */
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar){background:#1c1c1d!important;border:0!important;box-shadow:none!important;}
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link{border:0!important;border-radius:0!important;background:transparent!important;
-  color:#A6A4A6!important;text-shadow:0 1px 12px rgba(235,238,255,.18)!important;
+  color:#A6A4A6!important;text-shadow:none!important;
   transition:color .22s ease,text-shadow .22s ease!important;}
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link:hover,html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) .side-link.active{border:0!important;border-radius:0!important;background:transparent!important;
-  color:#F3F0ED!important;text-shadow:0 0 7px rgba(238,242,255,.66),0 0 18px rgba(211,223,255,.35)!important;}
+  color:#F3F0ED!important;text-shadow:none!important;}
 html[data-theme="dark"] body :is(.yt-sidebar,.site-shell-sidebar) :is(.side-icon,.sidebar-heading){color:#E2E5EB!important}
 .drm-social-icons{display:flex;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
 .drm-social-icons .drm-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:0;background:none;color:#333;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}

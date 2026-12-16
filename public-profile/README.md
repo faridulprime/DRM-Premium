@@ -1,6 +1,6 @@
 # Public Profile
 
-`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-10`)।
+`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-12`)।
 
 - নামের নিচে Facebook-ধাঁচে **“N followers · N following”** — দুটোতেই click করলে list modal খোলে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)।
 - Counts-এর ঠিক নিচেই **intro (bio)**।
@@ -13,3 +13,5 @@
 - Header-এর বামে **global navigation menu button** (homepage-এর মতোই) — click করলে Frosted Glass drawer খোলে (Home, Movies, Settings Sync, Follow Us, DRM– Backup)। Drawer-এর markup/style/logic সব `sidebar/` component থেকেই আসে (`<!--DRM-SIDEBAR-->` placeholder, middleware injection); logged-in/guest দুই অবস্থাতেই কাজ করে।
 
 - Header-এর **ডান ধারে notification bell** — homepage desktop bell-এর exact copy design/tooltip, mobile-এও ডান ধারে 20px edge-এ; logic homepage-এর মতোই ( unread badge, panel, All/Unread filter, mark-all-read, detail, approve/reject, 15s polling) — `notifications/` component reuse (`notifications.css/js` + `<!--DRM-NOTIFICATIONS-->` placeholder), duplicate logic নেই। Signed-in user-ই শুধু দেখে; guest-এ hidden।
+
+- Follow/Message/search বাটন: Follow নীল `#0866FF`, Following/Message/search ধূসর `#3A3B3C`, radius 8px (search 14px), height 36px, **কোনো glow নেই**। 2026-12-16-এ `shared/site-shell.css`-এর পুরনো base button/link reset (সব বাটন transparent + radius 0 + text glow) ডিলিট করা হয়েছে — ওটাই notification/drawer injection-এর পর এই বাটনগুলোর design বদলে glow দিচ্ছিল; একই glow-এর copy header/homepage/live-users/search/sidebar CSS থেকেও সরানো হয়েছে।
