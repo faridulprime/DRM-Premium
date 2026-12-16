@@ -10,14 +10,17 @@ export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
-  if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
-    const url = new URL(context.request.url);
-    url.pathname = "/public-profile/public-profile"; url.search = "?u=" + encodeURIComponent(seg);
-    return context.env.ASSETS.fetch(new Request(url, context.request));
-  }
   const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/live-users":"/live-users/live-users","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/drmfinder","/poster-finder/":"/upload/drmfinder","/drmfinder":"/upload/drmfinder","/drmfinder/":"/upload/drmfinder"};
   let response;
-  if (pages[path]) {
+  if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
+    /* Public profile (/<username>): fetch the page, then fall through to the
+       placeholder injection below. Returning the asset response directly
+       here left <!--DRM-SIDEBAR--> unreplaced, so the menu button had no
+       drawer to open (and toast/settings/shell assets were never added). */
+    const url = new URL(context.request.url);
+    url.pathname = "/public-profile/public-profile"; url.search = "?u=" + encodeURIComponent(seg);
+    response = await context.env.ASSETS.fetch(new Request(url, context.request));
+  } else if (pages[path]) {
     const url = new URL(context.request.url);
     url.pathname = pages[path];
     response = await context.env.ASSETS.fetch(new Request(url, context.request));

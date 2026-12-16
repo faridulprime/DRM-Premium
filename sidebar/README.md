@@ -17,6 +17,7 @@
 
 - সাইডবারের markup বদলাতে হলে শুধু `sidebar.html` বদলাও; homepage.html-এ sidebar markup আবার বসিও না।
 - `<!--DRM-SIDEBAR-->` placeholder মুছো না — middleware এটা খুঁজেই injection করে।
+- `functions/_middleware.js`-এ `/<username>` public-profile route কখনো asset response সরাসরি `return` করবে না — placeholder injection-এর মধ্য দিয়ে যেতে হবে, নাহলে `<!--DRM-SIDEBAR-->` থেকে যাবে আর menu button click-এ drawer খুলবে না।
 
 ## Mobile main menu / মোবাইল মেইন মেনু
 
