@@ -30,9 +30,9 @@
 .op-row-more{width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#b0b3b8;cursor:pointer;transition:background .12s,color .12s}
 .op-row-more:hover{background:#4e4f50;color:#e4e6eb}
 .op-row.is-source-highlight{background:#3a3b3c;outline:1px solid rgba(255,255,255,.18);outline-offset:-1px}
-.op-avatar{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:20px;font-weight:700;overflow:visible;isolation:isolate}
-.op-avatar img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#303030}
-.op-presence-dot{position:absolute;right:0;bottom:0;z-index:2;width:14px;height:14px;border:2.5px solid #252728;box-sizing:border-box;border-radius:50%;background:#31c064}
+.op-avatar{position:relative;display:grid;place-items:center;width:56px;height:56px;min-width:56px;max-width:56px;min-height:56px;max-height:56px;aspect-ratio:1;flex:none;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:20px;font-weight:700;overflow:visible;isolation:isolate}
+.op-avatar img{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;background:#303030}
+.op-presence-dot{position:absolute;right:0;bottom:0;z-index:2;width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px;aspect-ratio:1;flex:none;border:2.5px solid #252728;box-sizing:border-box;border-radius:50%;background:#31c064}
 .op-row-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
 .op-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:#e4e6eb}
 .op-role{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:400;color:#b0b3b8;line-height:1.35}
@@ -64,8 +64,8 @@
 .op-close:hover{background:#4f5051}
 .op-drawer-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 20px 26px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
 .op-drawer-profile{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;background:#3a3b3c}
-.op-drawer-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:none;overflow:hidden;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:17px;font-weight:700}
-.op-drawer-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.op-drawer-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;min-width:48px;max-width:48px;min-height:48px;max-height:48px;aspect-ratio:1;flex:none;overflow:hidden;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:17px;font-weight:700}
+.op-drawer-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .op-drawer-profile strong,.op-drawer-profile small{display:block;overflow-wrap:anywhere}
 .op-drawer-profile strong{color:#f0f0f0;font-size:15px;font-weight:600}
 .op-drawer-profile small{margin-top:4px;color:#8a8d91;font-size:12px}
@@ -94,7 +94,7 @@
 .op-restrictions-list{min-height:100px;overflow:auto;overscroll-behavior:contain;padding-top:9px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
 .op-restricted-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:2px 0;padding:8px;border:0;border-radius:8px;background:transparent;color:#eee;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .op-restricted-row:hover{background:#3a3b3c;border-color:rgba(239,131,131,.30)}
-.op-restricted-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:14px;font-weight:700}
+.op-restricted-avatar{width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:14px;font-weight:700}
 .op-restricted-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
 .op-restricted-copy strong{overflow:hidden;color:#f0f0f0;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .op-restricted-copy small{overflow:hidden;color:#8a8d91;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
