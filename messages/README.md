@@ -25,7 +25,7 @@ enforce করে), Help।
   Precedence: blocked > restricted > spam > archived।
 - Spam/Restricted unread badge/sound/pop-up আনে না। Restricted sender
   জানতে পারে না। Blocked message/follow দুটোই বন্ধ।
-- Row `…` menu আর dock head menu দুটোতেই Move to Spam / Restrict আছে।
+- Row `…` menu-তে Move to Spam / Restrict আছে; dock head name menu-তে Facebook-এর মতো ঠিক ৭টা item (Open in Messenger / View profile / Mute notifications / Block / Archive chat / Delete chat / Report), Spam/Restrict নেই।
 - Menu markup `homepage/homepage.html`, logic `homepage/homepage.js`,
   style এই folder-এর `messages.css` (`.msg-chat-menu*`)।
 
@@ -40,6 +40,8 @@ enforce করে), Help।
 Chats head action (2026-12-17): Options/See-all/New-message প্রতিটা Facebook মাপে **40×44px**, padding `6px 4px`, ভেতরে **32×32px** hover/open circle, 16px icon; actions-এর মাঝে gap নেই। Chat settings menu `#242526`, head ছাড়া সরাসরি row, প্রতিটা row 52px ও 36px grey icon circle-এ 20px icon, submenu chevron 24px SVG, back view-তে 36px circle arrow + 20px title।
 
 Chats row exact (2026-12-17): height 72, padding/gap 8, avatar 56, name 15, preview 13 + time, seen 16 avatar right, hover ... 20 icon. Row hover-এ row background + ... circle; ...-তে hover/focus করলে row background সরে গিয়ে শুধু ... circle grey থাকে, seen avatar/unread dot ডানদিকে দেখা যায়, ... তার বাঁয়ে বসে।
+
+Dock head name menu exact (2026-12-17): peer name click-এ Facebook card **344×302px** (mobile `min(344px,100vw-16px)`), bg `#252728`, radius 12, shadow `0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1)`, উপরে exact tail arrow name-এর দিকে। Item **328×36**, margin-inline 8, padding 8, divider margin 8। সব real: Open in Messenger `/messages?with=`, View profile `/<username>`, Mute/Unmute (`conversation_flags.muted` — badge/sound/pop-up বন্ধ), Block (confirm, dock বন্ধ), Archive/Unarchive (dock বন্ধ + toast), **Delete chat শুধু নিজের জন্য** (`message_removed` bulk-hide; অন্য পাশ দেখে, নতুন message-এ chat ফিরে আসে), Report user (dedupe + Owner/Moderator notification)।
 
 Dock exact (2026-12-17): Facebook মাপে desktop dock **338×455px** (ভেতরের column 328px, দুই পাশে 5px inset), header ঠিক **48px**, body বাকি জায়গা (455−48=407px-এর ভেতরে composer সহ flex), body font Segoe stack 15px। Mobile-এ width `min(338px,100vw-16px)`, right 8px, height viewport-safe `min(455px,100dvh-16px)`। Send icon dock + `/messages` দুই জায়গাতেই Facebook-এর exact filled path (viewBox 24, 20px), "Press enter to send"; খালি থাকলে disabled grey `#6f7276` + `not-allowed`, text থাকলে accent `#0084ff` + pointer। পুরনো stroke send icon আর `/messages`-এর text Send pill ডিলিট।
 

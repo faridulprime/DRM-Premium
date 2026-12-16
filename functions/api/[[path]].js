@@ -716,11 +716,20 @@ async function handle(req,env){
    catch{return fail("Spam/Restricted folders need migration 0027 applied first.",503);}
   }
   else if(action==="delete-chat"){
-   const ids=(await env.DB.prepare("SELECT id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).all()).results||[];
-   for(const x of ids){await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(x.id).run();await env.DB.prepare("DELETE FROM message_removed WHERE message_id=?").bind(x.id).run().catch(()=>{});await env.DB.prepare("DELETE FROM message_reports WHERE message_id=?").bind(x.id).run().catch(()=>{});}
-   await env.DB.prepare("DELETE FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).run();
+   /* Delete chat = for me only (Facebook): bulk-hide every existing
+      message via message_removed; the peer still sees everything and a
+      new message (not in message_removed) brings the chat back. */
+   await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) SELECT ?,id,? FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,now,user.id,peerId,peerId,user.id).run();
   }
-  else if(action==="report"){await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,reported_id,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,peerId,now).run();}
+  else if(action==="report"){
+   const prev=await env.DB.prepare("SELECT id FROM user_reports WHERE reporter_id=? AND reported_id=? LIMIT 1").bind(user.id,peerId).first().catch(()=>null);
+   if(prev)return json({ok:true,already:true});
+   await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,reported_id,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,peerId,now).run();
+   const names=(await env.DB.prepare("SELECT id,username FROM users WHERE id IN (?,?)").bind(user.id,peerId).all()).results||[];
+   const un=id=>{const x=names.find(n=>n.id===id);return x&&x.username?"@"+x.username:"a user";};
+   const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];
+   await notify(env,mods.map(x=>x.id).filter(id=>id!==user.id),"user_report",null,"User reported",un(user.id)+" reported "+un(peerId)+".",user.id);
+  }
   else return fail("Unknown action.",400);
   return json({ok:true});
  }
