@@ -1,0 +1,52 @@
+name: Audio catalog manifest
+
+# Keeps audio/catalog.json in sync with the audio/ folder. The site's
+# Worker reads this manifest from raw.githubusercontent.com as a fallback
+# because unauthenticated api.github.com calls from Cloudflare Workers hit
+# GitHub's shared-IP rate limit (60/hour) and return 403.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "audio/**"
+      - "!audio/catalog.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audio-catalog
+  cancel-in-progress: false
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate audio/catalog.json
+        run: |
+          python3 - <<'PY'
+          import json, os
+          exts = (".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac", ".webm")
+          files = sorted(
+              name for name in os.listdir("audio")
+              if os.path.isfile(os.path.join("audio", name))
+              and name.lower().endswith(exts)
+          )
+          with open("audio/catalog.json", "w", encoding="utf-8") as fh:
+              json.dump({"files": files}, fh, ensure_ascii=False, indent=2)
+              fh.write("\n")
+          print(files)
+          PY
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- audio/catalog.json; then
+            echo "catalog.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/catalog.json
+          git commit -m "Update audio catalog manifest"
+          git push
