@@ -9,6 +9,6 @@ The bell panel, polling and moderation approve/reject now live here.
 - `notifications.js` — load/render/poll/approve/reject/options logic (homepage.js-এর পরে load হয়)
 
 ## Dependencies
-`notifications.js` homepage.js-এর `$`, `esc`, `msgPanelOpen`, `msgToast` ব্যবহার করে — তাই homepage.js আগে load হতে হবে। Bell button-টা header-এ (`header/header.html`), তার open-state CSS homepage.css-এ। API: `functions/api/[[path]].js`, DB: `migrations/0022_notifications.sql`।
+`notifications.js` self-contained (নিজের `notif$`/`notifEsc`/`notifToast`) — homepage ছাড়াও যেকোনো পেজে reuse হয়। Homepage-এ bell খুললে Messenger panel বন্ধ হয় (`msgPanelOpen` থাকলে) আর toast homepage-এর helper দিয়েই যায়। Bell button homepage-এ header-এ (`header/header.html`); public profile-এ একই button header-এর ডান ধারে, `data-notif-auto` সহ — signed-in হলে নিজে থেকে দেখা দেয় (guest-এ API 401, button hidden থাকে), badge/panel/mark-read/approve-reject সব একই logic, 15s polling-ও। Panel CSS `body:is(.home-page,.public-profile-page)` scope-এ। API: `functions/api/[[path]].js`, DB: `migrations/0022_notifications.sql`। Versions: css `notif-04`, js `notif-05`।
 
 Ownership (2026-12-15): this component is styled only from this folder; do not add its rules to shared/header/homepage CSS.

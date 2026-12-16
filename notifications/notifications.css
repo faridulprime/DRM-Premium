@@ -1,35 +1,35 @@
 /* ===== Notifications panel (Facebook-style, 2026-12-13) ===== */
-html body.home-page #notificationPanel{position:fixed;top:64px;right:16px;width:376px;max-width:calc(100vw - 16px);background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);z-index:1200;padding:8px;color:#e5e8eb}
-html body.home-page #notificationPanel[hidden]{display:none!important}
-html body.home-page #notificationPanel .notif-head{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 4px}
-html body.home-page #notificationPanel .notif-head h2{margin:0;font-size:24px;font-weight:700;color:#e5e8eb!important}
-html body.home-page #notificationPanel #notificationOptions{width:36px;height:36px;border:0!important;border-radius:50%!important;background:transparent!important;color:#b0b3b8!important;cursor:pointer;font-size:16px;letter-spacing:2px;transition:none!important}
-html body.home-page #notificationPanel #notificationOptions:hover{background:#3b3d3e!important}
-html body.home-page #notificationPanel #notificationOptionsMenu{position:absolute;top:52px;right:12px;width:300px;background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);padding:8px;z-index:5}
-html body.home-page #notificationPanel #notificationOptionsMenu[hidden]{display:none!important}
-html body.home-page #notificationPanel #notificationOptionsMenu button{display:flex;gap:12px;width:100%;height:36px;align-items:center;border:0!important;background:transparent!important;border-radius:8px!important;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb!important;cursor:pointer;text-align:left;transition:none!important}
-html body.home-page #notificationPanel #notificationOptionsMenu button:hover{background:#3b3d3e!important}
-html body.home-page #notificationPanel .notif-filters{display:flex;gap:8px;padding:8px}
-html body.home-page #notificationPanel .notif-pill{border:0!important;border-radius:99px!important;padding:6px 14px;background:transparent!important;color:#e5e8eb!important;font-size:15px;font-weight:600;cursor:pointer;transition:none!important}
-html body.home-page #notificationPanel .notif-pill:hover{background:#3b3d3e!important}
-html body.home-page #notificationPanel .notif-pill.is-active{background:#263951!important;color:#2d88ff!important}
-html body.home-page #notificationPanel .notif-pill.is-active:hover{background:#263951!important}
-html body.home-page #notificationList{max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden}
-html body.home-page #notificationPanel .notif-section{padding:10px 8px 4px;font-size:17px;font-weight:600;color:#e5e8eb}
-html body.home-page #notificationPanel .notif-row{display:flex;gap:12px;padding:8px;border-radius:8px;background:transparent;transition:none}
-html body.home-page #notificationPanel .notif-row:hover{background:#3b3d3e}
-html body.home-page #notificationPanel .notif-row:has(.notif-btn:hover){background:transparent}
-html body.home-page #notificationPanel .notif-poster{width:56px;height:56px;object-fit:cover;border-radius:50%;flex:0 0 auto;background:#3b3d3e}
-html body.home-page #notificationPanel .notif-main{flex:1;min-width:0}
-html body.home-page #notificationPanel .notif-text{font-size:15px;line-height:1.35;color:#e5e8eb}
-html body.home-page #notificationPanel .notif-text strong{font-weight:600}
-html body.home-page #notificationPanel .notif-title{display:block;border:0!important;background:#252728!important;padding:0;margin:0;text-align:left;font-size:15px;font-weight:600;line-height:1.35;cursor:pointer;color:#e5e8eb!important;border-radius:0!important;transition:none!important}
-html body.home-page #notificationPanel .notif-title:hover{background:transparent!important;text-decoration:underline}
-html body.home-page #notificationPanel .notif-meta{font-size:13px;color:#b0b3b8;line-height:1.4}
-html body.home-page #notificationPanel .notif-time{font-size:13px;color:#2d88ff;line-height:1.4}
-html body.home-page #notificationPanel .notif-dot{width:12px;height:12px;border-radius:50%;background:#2d88ff;flex:0 0 auto;align-self:center}
-html body.home-page #notificationPanel .notif-empty{text-align:center;padding:36px 0 28px}
-html body.home-page #notificationPanel .notif-empty p{font-weight:600;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel{position:fixed;top:64px;right:16px;width:376px;max-width:calc(100vw - 16px);background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);z-index:1200;padding:8px;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel[hidden]{display:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-head{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 4px}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-head h2{margin:0;font-size:24px;font-weight:700;color:#e5e8eb!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptions{width:36px;height:36px;border:0!important;border-radius:50%!important;background:transparent!important;color:#b0b3b8!important;cursor:pointer;font-size:16px;letter-spacing:2px;transition:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptions:hover{background:#3b3d3e!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu{position:absolute;top:52px;right:12px;width:300px;background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);padding:8px;z-index:5}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu[hidden]{display:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu button{display:flex;gap:12px;width:100%;height:36px;align-items:center;border:0!important;background:transparent!important;border-radius:8px!important;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb!important;cursor:pointer;text-align:left;transition:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu button:hover{background:#3b3d3e!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-filters{display:flex;gap:8px;padding:8px}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill{border:0!important;border-radius:99px!important;padding:6px 14px;background:transparent!important;color:#e5e8eb!important;font-size:15px;font-weight:600;cursor:pointer;transition:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill:hover{background:#3b3d3e!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill.is-active{background:#263951!important;color:#2d88ff!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill.is-active:hover{background:#263951!important}
+html body:is(.home-page,.public-profile-page) #notificationList{max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-section{padding:10px 8px 4px;font-size:17px;font-weight:600;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row{display:flex;gap:12px;padding:8px;border-radius:8px;background:transparent;transition:none}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row:hover{background:#3b3d3e}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row:has(.notif-btn:hover){background:transparent}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-poster{width:56px;height:56px;object-fit:cover;border-radius:50%;flex:0 0 auto;background:#3b3d3e}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-main{flex:1;min-width:0}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-text{font-size:15px;line-height:1.35;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-text strong{font-weight:600}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-title{display:block;border:0!important;background:#252728!important;padding:0;margin:0;text-align:left;font-size:15px;font-weight:600;line-height:1.35;cursor:pointer;color:#e5e8eb!important;border-radius:0!important;transition:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-title:hover{background:transparent!important;text-decoration:underline}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-meta{font-size:13px;color:#b0b3b8;line-height:1.4}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-time{font-size:13px;color:#2d88ff;line-height:1.4}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-dot{width:12px;height:12px;border-radius:50%;background:#2d88ff;flex:0 0 auto;align-self:center}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-empty{text-align:center;padding:36px 0 28px}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-empty p{font-weight:600;color:#e5e8eb}
 /* Approve / Reject — Facebook Confirm/Delete style */
 html body .notif-actions{display:flex;gap:8px;margin-top:10px}
 html body .notif-actions .notif-btn{flex:1;height:36px;border:0!important;border-radius:6px!important;font-size:15px;font-weight:600;cursor:pointer;transition:none!important;text-shadow:none!important;box-shadow:none!important}
@@ -38,45 +38,55 @@ html body .notif-actions .notif-approve:hover{background:#0861f2!important;color
 html body .notif-actions .notif-reject{background:#3b3d3e!important;color:#e6e8ec!important}
 html body .notif-actions .notif-reject:hover{background:#4f5051!important;color:#e6e8ec!important}
 /* Notification detail */
-html body.home-page #notifDetail{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:grid;place-items:center;padding:16px}
-html body.home-page #notifDetail[hidden]{display:none!important}
-html body.home-page #notifDetail .notif-detail-card{width:440px;max-width:100%;background:#252728!important;border-radius:12px;padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.5)}
-html body.home-page #notifDetail .notif-detail-top{display:flex;gap:14px}
-html body.home-page #notifDetail .notif-detail-poster{width:96px;height:138px;object-fit:cover;border-radius:8px;flex:0 0 auto}
-html body.home-page #notifDetail .notif-detail-main{flex:1;min-width:0}
-html body.home-page #notifDetail .notif-detail-main h3{margin:0 0 6px;font-size:18px;color:#e5e8eb}
-html body.home-page #notifDetail .notif-detail-meta{font-size:14px;color:#b0b3b8;line-height:1.7}
-html body.home-page #notifDetail #notifDetailClose{align-self:flex-start;border:0!important;background:transparent!important;font-size:18px;cursor:pointer;color:#e5e8eb!important;border-radius:50%!important;width:36px;height:36px;transition:none!important}
-html body.home-page #notifDetail #notifDetailClose:hover{background:#3b3d3e!important}
+html body:is(.home-page,.public-profile-page) #notifDetail{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:grid;place-items:center;padding:16px}
+html body:is(.home-page,.public-profile-page) #notifDetail[hidden]{display:none!important}
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-card{width:440px;max-width:100%;background:#252728!important;border-radius:12px;padding:20px;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-top{display:flex;gap:14px}
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-poster{width:96px;height:138px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-main{flex:1;min-width:0}
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-main h3{margin:0 0 6px;font-size:18px;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-meta{font-size:14px;color:#b0b3b8;line-height:1.7}
+html body:is(.home-page,.public-profile-page) #notifDetail #notifDetailClose{align-self:flex-start;border:0!important;background:transparent!important;font-size:18px;cursor:pointer;color:#e5e8eb!important;border-radius:50%!important;width:36px;height:36px;transition:none!important}
+html body:is(.home-page,.public-profile-page) #notifDetail #notifDetailClose:hover{background:#3b3d3e!important}
 
 /* Mobile audit (2026-12-14): panel spans the small viewport under the
    58px mobile header; all controls >=40px tap height. Desktop unchanged. */
 @media(max-width:760px){
- html body.home-page #notificationPanel{top:58px;right:8px;left:8px;width:auto;max-width:none}
- html body.home-page #notificationPanel #notificationOptions{width:40px;height:40px;min-width:40px;min-height:40px}
- html body.home-page #notificationPanel #notificationOptionsMenu{width:min(300px,calc(100vw - 32px))}
- html body.home-page #notificationPanel #notificationOptionsMenu button{height:44px;min-height:44px}
- html body.home-page #notificationPanel .notif-pill{min-height:40px;padding:9px 16px}
- html body.home-page #notificationList{max-height:calc(100dvh - 190px)}
+ html body:is(.home-page,.public-profile-page) #notificationPanel{top:58px;right:8px;left:8px;width:auto;max-width:none}
+ html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptions{width:40px;height:40px;min-width:40px;min-height:40px}
+ html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu{width:min(300px,calc(100vw - 32px))}
+ html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu button{height:44px;min-height:44px}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill{min-height:40px;padding:9px 16px}
+ html body:is(.home-page,.public-profile-page) #notificationList{max-height:calc(100dvh - 190px)}
  html body .notif-actions .notif-btn{height:44px;min-height:44px}
- html body.home-page #notifDetail{padding:10px}
- html body.home-page #notifDetail .notif-detail-card{padding:16px;max-height:calc(100dvh - 20px);overflow-y:auto}
- html body.home-page #notifDetail .notif-detail-poster{width:80px;height:115px}
- html body.home-page #notifDetail #notifDetailClose{width:40px;height:40px;min-width:40px;min-height:40px;flex:none}
+ html body:is(.home-page,.public-profile-page) #notifDetail{padding:10px}
+ html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-card{padding:16px;max-height:calc(100dvh - 20px);overflow-y:auto}
+ html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-poster{width:80px;height:115px}
+ html body:is(.home-page,.public-profile-page) #notifDetail #notifDetailClose{width:40px;height:40px;min-width:40px;min-height:40px;flex:none}
 }
 
 /* Mobile layout Phase B (2026-12-14): visible close, less void,
    every target >=40px. Panel sits below the in-flow mobile header. */
-html body.home-page #notificationPanel .notif-close{display:none}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-close{display:none}
 @media(max-width:760px){
- html body.home-page #notificationPanel{top:8px;max-height:calc(100dvh - 16px);display:flex;flex-direction:column}
- html body.home-page #notificationPanel[hidden]{display:none!important}
- html body.home-page #notificationPanel .notif-head{padding:4px 4px 0;gap:4px}
- html body.home-page #notificationPanel .notif-head h2{flex:1;min-width:0;font-size:22px}
- html body.home-page #notificationPanel .notif-close{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;font-size:18px;cursor:pointer}
- html body.home-page #notificationPanel .notif-filters{padding:6px 4px}
- html body.home-page #notificationList{flex:1;min-height:0;max-height:none}
- html body.home-page #notificationPanel .notif-empty{padding:24px 0 20px}
- html body.home-page #notificationPanel .notif-row{min-height:64px;align-items:center}
- html body.home-page #notificationPanel .notif-title{min-height:40px;display:flex;align-items:center}
+ html body:is(.home-page,.public-profile-page) #notificationPanel{top:8px;max-height:calc(100dvh - 16px);display:flex;flex-direction:column}
+ html body:is(.home-page,.public-profile-page) #notificationPanel[hidden]{display:none!important}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-head{padding:4px 4px 0;gap:4px}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-head h2{flex:1;min-width:0;font-size:22px}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-close{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e5e8eb!important;font-size:18px;cursor:pointer}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-filters{padding:6px 4px}
+ html body:is(.home-page,.public-profile-page) #notificationList{flex:1;min-height:0;max-height:none}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-empty{padding:24px 0 20px}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row{min-height:64px;align-items:center}
+ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-title{min-height:40px;display:flex;align-items:center}
 }
+
+/* Bell button on pages without the homepage header (public profile):
+   same 40px circle + badge as header/header.html, pinned so the mobile
+   button{min-height:44px} rule cannot stretch it into an oval. */
+html body.public-profile-page #notificationButton{position:relative;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer}
+html body.public-profile-page #notificationButton[hidden]{display:none}
+html body.public-profile-page #notificationButton:hover{background:#4f5051}
+html body.public-profile-page #notificationButton.open{background:#243a52;color:#5aa7ff}
+html body.public-profile-page #notificationBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+html body.public-profile-page #notificationBadge[hidden]{display:none}
