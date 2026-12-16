@@ -36,3 +36,5 @@ enforce করে), Help।
   People overlay গুলো (panel-এর বাইরে) নিজের css-এ একই stack বহন করে।
   Message sounds icon Facebook-এর filled path (viewBox `0 0 20 20`,
   `.msg-chat-menu-icon-fill` — বাকি line icon গুলো stroked-ই থাকে)।
+
+Chats head action (2026-12-17): Options/See-all/New-message প্রতিটা Facebook মাপে **40×44px**, padding `6px 4px`, ভেতরে **32×32px** hover/open circle, 16px icon; actions-এর মাঝে gap নেই। Chat settings menu `#242526`, head ছাড়া সরাসরি row, প্রতিটা row 52px ও 36px grey icon circle-এ 20px icon, submenu chevron 24px SVG, back view-তে 36px circle arrow + 20px title।
