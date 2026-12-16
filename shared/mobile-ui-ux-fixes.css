@@ -271,5 +271,5 @@
 
 /* M15: explicit tablet/mobile transition guard; desktop (>=761px) is not touched. */
 @media (min-width:761px) and (max-width:940px){
-  body:has(.studio) .studio{grid-template-columns:190px minmax(0,1fr)  minmax(260px,38%)}
+  body:has(.studio) .studio{grid-template-columns:minmax(0,1fr)!important}
 }
