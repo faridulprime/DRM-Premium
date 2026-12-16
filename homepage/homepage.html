@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-05">
 <link rel="stylesheet" href="/messages/messages.css?v=messages-13">
 <link rel="stylesheet" href="/messages/online-people/online-people.css?v=online-people-03">
-<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-15">
+<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-16">
 <link rel="stylesheet" href="/signup/signup.css?v=su-40">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-51">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-15">
@@ -55,22 +55,20 @@
 <!-- ================= SECTION: Profile drawer ================= -->
 <div id="profileDrawerBackdrop" class="profile-drawer-backdrop" hidden></div>
 <aside id="profileDrawer" class="profile-drawer" role="dialog" aria-modal="false" aria-label="Your profile" aria-hidden="true" tabindex="-1" inert>
- <button id="profileDrawerClose" class="profile-drawer-close" type="button" aria-label="Close profile menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
  <div class="profile-drawer-card">
   <a id="profileDrawerView" class="profile-drawer-identity" href="/profile">
    <span class="profile-drawer-avatar" id="drawerAvatar"><span id="drawerAvatarInitial">U</span><img id="drawerAvatarImage" alt="" hidden></span>
-   <span class="profile-drawer-name"><strong id="drawerFullName">Your profile</strong><span id="drawerUsername">@username</span><small id="profileDrawerViewLabel">Setup Profile</small></span>
+   <span class="profile-drawer-name"><strong id="drawerFullName">Your profile</strong></span>
   </a>
   <hr class="profile-drawer-divider">
-  <a id="profileDrawerInbox" class="profile-drawer-row" href="/messages"><span class="profile-drawer-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="profile-drawer-row-label">Inbox</span><span id="inboxUnreadBadge" class="inbox-unread-badge" hidden></span></a>
+  <a id="profileDrawerSeeAll" class="profile-drawer-see-all" href="/profile"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 .5a7.498 7.498 0 0 0-6.575 3.888.75.75 0 1 0 1.315.724A6.003 6.003 0 0 1 13.812 6.5h-.562a.75.75 0 0 0-.53 1.28l1.5 1.5a.75.75 0 0 0 1.28-.53V8A7.501 7.501 0 0 0 8 .5zM1.78 6.72a.75.75 0 0 0-1.28.53V8a7.501 7.501 0 0 0 14.075 3.612.75.75 0 0 0-1.314-.724c-.232.42-.511.81-.832 1.16A3.52 3.52 0 0 0 9.23 10H6.769a3.52 3.52 0 0 0-3.198 2.048A5.986 5.986 0 0 1 2.19 9.5h.561a.75.75 0 0 0 .53-1.28l-1.5-1.5z"/><path d="M5.5 6.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0z"/></svg><span>See all profiles</span></a>
  </div>
  <nav class="profile-drawer-nav" aria-label="Account">
   <button id="profileDrawerSettings" class="profile-drawer-row" type="button"><span class="profile-drawer-row-icon"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7.5 10a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0z"/><path d="M17.773 8.983a1.748 1.748 0 0 0 0 2.034v-.001l.949 1.328c.302.423.31.988.023 1.42l-1.387 2.081a1.25 1.25 0 0 1-1.195.547l-1.235-.154a1.75 1.75 0 0 0-1.856 1.122l-.498 1.328a1.25 1.25 0 0 1-1.17.811H8.597a1.25 1.25 0 0 1-1.17-.811l-.476-1.269a1.75 1.75 0 0 0-1.91-1.115l-1.165.182a1.248 1.248 0 0 1-1.246-.561L1.238 13.75a1.25 1.25 0 0 1 .036-1.4l.934-1.307a1.75 1.75 0 0 0-.018-2.059l-.904-1.22a1.249 1.249 0 0 1-.06-1.399l1.398-2.272a1.25 1.25 0 0 1 1.258-.58l1.16.181A1.75 1.75 0 0 0 6.95 2.579l.476-1.269a1.25 1.25 0 0 1 1.17-.811h2.807c.52 0 .987.323 1.17.811l.498 1.328a1.752 1.752 0 0 0 1.856 1.122l1.235-.154a1.25 1.25 0 0 1 1.195.547l1.387 2.081a1.25 1.25 0 0 1-.023 1.42l-.95 1.329zM10 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></span><span class="profile-drawer-row-label">Settings &amp; privacy</span><svg class="profile-drawer-chevron" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8.116 3.116a1.25 1.25 0 0 1 1.768 0c.887.887 1.777 1.774 2.668 2.662 1.429 1.425 2.86 2.852 4.283 4.282a2.747 2.747 0 0 1-.005 3.88 8169.154 8169.154 0 0 1-6.946 6.944 1.25 1.25 0 0 1-1.768-1.768l2.683-2.681 4.263-4.263a.247.247 0 0 0 0-.349c-1.42-1.427-2.844-2.847-4.27-4.268a2473.35 2473.35 0 0 1-2.676-2.671 1.25 1.25 0 0 1 0-1.768z"/></svg></button>
   <button id="profileDrawerHelp" class="profile-drawer-row" type="button" aria-expanded="false" aria-controls="profileDrawerHelpPanel"><span class="profile-drawer-row-icon"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 .5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 4.996a2 2 0 0 0-2 2 .75.75 0 1 1-1.5 0 3.5 3.5 0 1 1 5.179 3.072c-.282.154-.53.34-.7.538-.166.194-.229.364-.229.515v.625a.75.75 0 0 1-1.5 0v-.625c0-.608.264-1.111.59-1.492a4.02 4.02 0 0 1 1.119-.877A2 2 0 0 0 10 5.496zm.001 10.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span><span class="profile-drawer-row-label">Help &amp; support</span><svg class="profile-drawer-chevron" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8.116 3.116a1.25 1.25 0 0 1 1.768 0c.887.887 1.777 1.774 2.668 2.662 1.429 1.425 2.86 2.852 4.283 4.282a2.747 2.747 0 0 1-.005 3.88 8169.154 8169.154 0 0 1-6.946 6.944 1.25 1.25 0 0 1-1.768-1.768l2.683-2.681 4.263-4.263a.247.247 0 0 0 0-.349c-1.42-1.427-2.844-2.847-4.27-4.268a2473.35 2473.35 0 0 1-2.676-2.671 1.25 1.25 0 0 1 0-1.768z"/></svg></button>
   <div id="profileDrawerHelpPanel" class="profile-drawer-subpanel" hidden>
-   <p>Need help with your account or a download? Message us on Telegram, or check your Inbox for replies.</p>
+   <p>Need help with your account or a download? Message us on Telegram.</p>
    <a href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Contact us on Telegram</a>
-   <a href="/messages">Open Inbox</a>
   </div>
   <a id="profileDrawerReport" class="profile-drawer-row" href="https://t.me/DRM_Backup" target="_blank" rel="noopener"><span class="profile-drawer-row-icon"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M.544 18.788c.044.302.169.795.673 1.033.503.238.964.02 1.225-.137.26-.158.561-.406.881-.67l2.1-1.729c.144-.119.225-.185.289-.23a.601.601 0 0 1 .061-.04h.003s.003-.002.008-.002a.61.61 0 0 1 .064-.007C5.926 17 6.03 17 6.218 17h6.587c1.367 0 2.47 0 3.337-.116.9-.122 1.658-.38 2.26-.982.602-.602.86-1.36.982-2.26.116-.867.116-1.97.116-3.337V8.696c0-1.367 0-2.47-.116-3.337-.122-.9-.38-1.658-.982-2.26-.602-.601-1.36-.86-2.26-.981C15.275 2 14.172 2 12.805 2h-5.61c-1.367 0-2.47 0-3.336.116-.9.12-1.659.38-2.26.982-.603.601-.861 1.36-.982 2.26C.5 6.226.5 7.328.5 8.696v8.986c0 .415 0 .805.044 1.106zM10 5.001a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5a.75.75 0 0 1 .75-.75zM10 14a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span><span class="profile-drawer-row-label">Report a problem<small>CTRL B</small></span></a>
   <button id="profileDrawerDisplay" class="profile-drawer-row" type="button" aria-expanded="false" aria-controls="profileDrawerDisplayPanel"><span class="profile-drawer-row-icon"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10.293 1.691A.75.75 0 0 0 9.66.501a9.503 9.503 0 0 0 .343 19c4.594-.001 8.426-3.26 9.31-7.593a.75.75 0 0 0-1.07-.822 6.336 6.336 0 0 1-7.95-9.395z"/></svg></span><span class="profile-drawer-row-label">Display &amp; accessibility</span><svg class="profile-drawer-chevron" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8.116 3.116a1.25 1.25 0 0 1 1.768 0c.887.887 1.777 1.774 2.668 2.662 1.429 1.425 2.86 2.852 4.283 4.282a2.747 2.747 0 0 1-.005 3.88 8169.154 8169.154 0 0 1-6.946 6.944 1.25 1.25 0 0 1-1.768-1.768l2.683-2.681 4.263-4.263a.247.247 0 0 0 0-.349c-1.42-1.427-2.844-2.847-4.27-4.268a2473.35 2473.35 0 0 1-2.676-2.671 1.25 1.25 0 0 1 0-1.768z"/></svg></button>
@@ -78,19 +76,12 @@
    <button type="button" class="profile-drawer-toggle" data-display-pref="displayReduceMotion" role="switch" aria-checked="false"><span>Reduce motion<small>Turn off animations</small></span><span class="profile-drawer-switch" aria-hidden="true"><i></i></span></button>
    <button type="button" class="profile-drawer-toggle" data-display-pref="displayLargerText" role="switch" aria-checked="false"><span>Larger text<small>Make text easier to read</small></span><span class="profile-drawer-switch" aria-hidden="true"><i></i></span></button>
   </div>
-  <div class="sidebar-logout-area profile-drawer-logout-area" id="sidebarLogoutArea" hidden>
-   <p class="sidebar-logout-status" id="sidebarLogoutStatus" role="status" aria-live="polite"></p>
-   <button class="sidebar-logout-button profile-drawer-row" id="sidebarLogoutButton" type="button"><span class="profile-drawer-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg></span><span class="profile-drawer-row-label">Log out</span></button>
+  <div class="profile-drawer-logout-area" id="sidebarLogoutArea" hidden>
+   <p class="profile-drawer-logout-status" id="sidebarLogoutStatus" role="status" aria-live="polite"></p>
+   <button class="profile-drawer-row" id="sidebarLogoutButton" type="button"><span class="profile-drawer-row-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg></span><span class="profile-drawer-row-label">Log out</span></button>
   </div>
  </nav>
- <section class="profile-drawer-details" aria-label="Profile information">
-  <div class="profile-drawer-detail profile-drawer-detail-wide"><span>About</span><p id="drawerBio">Not added yet</p></div>
-  <div class="profile-drawer-detail profile-drawer-detail-wide"><span>Date of Birth</span><p id="drawerDob">Not added</p></div>
-  <div class="profile-drawer-detail"><span>Gender</span><p id="drawerGender">Not specified</p></div>
-  <div class="profile-drawer-detail"><span>Location</span><p id="drawerLocation">Not added</p></div>
-  <button class="profile-drawer-detail profile-drawer-detail-wide profile-drawer-email" id="drawerEmailButton" type="button" title="Copy full email"><span>Email · tap to copy</span><p><span id="drawerEmail">—</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></p></button>
- </section>
- <footer class="profile-drawer-footer">DRM– Premium · <a href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Backup channel</a></footer>
+ <footer class="profile-drawer-footer"><span>Privacy</span> · <span>Terms</span> · <span>Advertising</span> · <span>Ad Choices</span> · <span>Cookies</span> · <a href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Backup channel</a> · <span>More</span></footer>
 </aside>
 <!-- ================= SECTION: Messenger (Facebook dark-mode style) ================= -->
 <div id="messengerPanel" class="msg-panel" hidden role="dialog" aria-label="Chats">
@@ -250,7 +241,7 @@
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 <script src="/messages/online-people/online-people.js?v=online-people-01" defer></script>
-<script src="/homepage/homepage.js?v=dufs-94" defer></script>
+<script src="/homepage/homepage.js?v=dufs-95" defer></script>
 <script src="/search/search.js?v=search-04" defer></script>
 <script src="/notifications/notifications.js?v=notif-15" defer></script>
 <script src="/homepage/folder-system.js?v=dufs-03" defer></script>
