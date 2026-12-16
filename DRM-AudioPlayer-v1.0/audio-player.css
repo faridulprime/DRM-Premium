@@ -196,3 +196,11 @@ html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:focus-visible,h
  html body header.top>.drm-audio-player.drm-audio-player.is-unavailable{display:none!important}
  html body header.top>.drm-audio-player .dap-playlist-panel{left:0!important;right:0!important;width:100%!important;max-width:100%!important}
 }
+
+/* Sticky player (2026-12-16): JS pins the ready player at its measured
+   header position (inline left/top/width) so scrolling moves the rest
+   of the page up while the player stays; the spacer keeps the header
+   layout/height unchanged. z-index sits above page content but below
+   drawers/modals/panels. */
+html body header:is(.topbar,.top)>.drm-audio-player.drm-audio-player.is-sticky-pinned{position:fixed!important;z-index:40!important;margin:0!important}
+html body header:is(.topbar,.top)>.dap-sticky-spacer{visibility:hidden!important;pointer-events:none!important;background:transparent!important}

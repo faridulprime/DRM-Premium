@@ -1,7 +1,7 @@
 /* Public profile — component ownership phase 3: extracted from inline <style>. */
 *{box-sizing:border-box}html{background:#1c1c1d}body{margin:0;background:#1c1c1d!important;min-height:100vh;color:#E4E6EB;font-family:"Segoe UI",Helvetica,Arial,sans-serif}
 a{color:#4599FF;text-decoration:none}
-.top{position:sticky;top:0;z-index:10;height:56px;background:#252728;border-bottom:1px solid #3a3c3d;display:flex;align-items:center;gap:12px;padding:0 16px 0 20px}
+.top{position:relative;z-index:10;height:56px;background:#252728;border-bottom:1px solid #3a3c3d;display:flex;align-items:center;gap:12px;padding:0 16px 0 20px}
 .brand{font-weight:800;font-size:19px;color:#E4E6EB}.brand b{color:#FF2E4D}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
 .cover{height:350px;border-radius:0 0 8px 8px;background:#000;position:relative;overflow:hidden}
@@ -120,3 +120,5 @@ body.public-profile-page .top>#headerLoginForm#headerLoginForm{margin-left:auto!
  .top:has(>#headerLoginForm:not([hidden])){height:auto;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:10px;row-gap:8px}
  body.public-profile-page .top>#headerLoginForm#headerLoginForm{flex:1 1 100%!important;margin-left:0!important}
 }
+
+/* Sticky player (2026-12-16): the whole header is no longer sticky — scrolling moves menu/logo/login up with the page; only the audio player stays, pinned by DRM-AudioPlayer-v1.0 (see its README). */
