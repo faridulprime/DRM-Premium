@@ -99,19 +99,20 @@ html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 svg{fill
 html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1,html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2,html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3{position:relative!important;border-color:transparent!important}
 html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;font:800 10px/1 "Manrope",sans-serif!important;color:#1a1a1a!important}
 html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{color:#fff!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-menu{position:absolute!important;left:40px!important;width:176px!important;padding:10px 10px 8px!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:12px!important;background:#202326!important;box-shadow:0 14px 34px rgba(0,0,0,.6)!important;z-index:90!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-title{margin-bottom:8px!important;text-align:center!important;font:700 11px/1.2 "Manrope","Hind Siliguri",sans-serif!important;letter-spacing:.03em!important;color:#aeb4ba!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-stars{display:flex!important;gap:8px!important;justify-content:center!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star{position:relative!important;display:grid!important;place-items:center!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;border:2px solid transparent!important;border-radius:12px!important;background:rgba(255,255,255,.06)!important;cursor:pointer!important;transition:transform .22s!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star:hover{transform:scale(1.06)!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star svg{width:30px!important;height:30px!important;display:block!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="1"] svg{fill:#FFD700!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="2"] svg{fill:#C0C0C0!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="3"] svg{fill:#CD7F32!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star span{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;font:800 13px/1 "Manrope",sans-serif!important;color:#1a1a1a!important;pointer-events:none!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="3"] span{color:#fff!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star.is-current{border-color:#fff!important;box-shadow:0 0 0 2px rgba(85,170,255,.55)!important}
-html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:8px!important;text-align:center!important;font:600 11px/1.4 "Manrope","Hind Siliguri",sans-serif!important;color:#ffb3a8!important}
+/* Rank popup design 03 Soft Neumorphic (picked 2026-12-16): exact gallery
+   values, top/bottom text deleted, vertical padding cut 16/14 -> 6/6. */
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-menu{position:absolute!important;left:40px!important;width:228px!important;padding:6px 20px!important;border:1px solid rgba(255,255,255,.04)!important;border-radius:26px!important;background:#26282b!important;box-shadow:10px 12px 28px rgba(0,0,0,.55),-6px -6px 18px rgba(255,255,255,.045)!important;z-index:90!important;text-align:center!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-stars{display:flex!important;gap:10px!important;justify-content:center!important;align-items:flex-start!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#26282b!important;cursor:pointer!important;box-shadow:5px 6px 14px rgba(0,0,0,.55),-4px -4px 10px rgba(255,255,255,.06)!important;transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star:hover{transform:translateY(-3px)!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star:active{transform:scale(.92)!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star svg{width:27px!important;height:27px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.6!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="1"]{color:#f5c542!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="2"]{color:#d7dde6!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star[data-rank="3"]{color:#e08a4c!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star.is-current{box-shadow:inset 4px 5px 12px rgba(0,0,0,.6),inset -3px -3px 8px rgba(255,255,255,.05)!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-star.is-current svg{fill:currentColor!important}
+html body header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px!important;text-align:center!important;font:600 11px/1.4 "Manrope","Hind Siliguri",sans-serif!important;color:#ffb3a8!important}
 /* UI Customizer hooks kept */
 html body header:is(.topbar,.top)>#drmAudioPlayer.ui-controls-idle :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-timeline,.dap-playlist,.dap-volume-wrap){opacity:0!important;pointer-events:none!important;transition:opacity .25s ease!important}
 html body header:is(.topbar,.top)>#drmAudioPlayer.ui-controls-idle:hover :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-timeline,.dap-playlist,.dap-volume-wrap),html body header:is(.topbar,.top)>#drmAudioPlayer.ui-controls-idle:focus-within :is(.dap-repeat,.dap-prev,.dap-play,.dap-next,.dap-timeline,.dap-playlist,.dap-volume-wrap){opacity:1!important;pointer-events:auto!important}

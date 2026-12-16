@@ -37,6 +37,10 @@ songs. They are served by Cloudflare Pages at
   the playlist never empties because GitHub is down. A failed lookup is
   retried after 15s and never refreshes the stale listing's timestamp.
 
+Rank popup: design 03 Soft Neumorphic (picked 2026-12-16) — 56px raised
+circular wells on `#26282b`, pressed-in inset shadow + filled star when
+selected, no title/status text, vertical padding 6px.
+
 Ownership (2026-12-15): this component is styled only from this folder.
 
 - **Rate-limit fallback (2026-12-16):** unauthenticated `api.github.com`
