@@ -1004,7 +1004,21 @@ function msgTimeAgo(ts){const s=Math.max(0,Math.floor(Date.now()/1000)-Number(ts
 function msgFullTime(ts){return new Date(Number(ts)*1000).toLocaleString([],{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
 function msgDockTime(ts){const d=new Date(Number(ts)*1000),now=new Date();const sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();return sameDay?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):msgFullTime(ts);}
 function msgAvatar(url,cls){return '<span class="'+cls+'"><img src="/assets/icons/default-avatar.svg" alt="">'+(url?'<img src="'+msgEsc(url)+'" alt="" loading="lazy" onerror="this.remove()">':"")+'</span>';}
-function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;const will=open!==undefined?open:p.hidden;if(will){const np=$("#notificationPanel");if(np)np.hidden=true;$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();}}
+/* Panel anchors to the MESSENGER icon, not the header/screen top:
+   on mobile the icon sits in the row above the audio player, and a
+   fixed top started the panel above it (owner order 2026-12-17).
+   Mobile: flush under the icon (no gap). Desktop: icon bottom + 4px.
+   Fixed positioning measured from the icon rect, recomputed on
+   resize/rotate/scroll so the panel follows the icon and overlays
+   the player/content; clamped so it never leaves the viewport top,
+   max-height cap leaves 12px at the screen bottom, list scrolls
+   inside. Same pattern as notifications' notifPlacePanel. */
+function msgPlacePanel(){const p=$("#messengerPanel"),b=$("#messengerButton");if(!p)return;if(!b||b.hidden){p.style.top="";p.style.maxHeight="";return;}const r=b.getBoundingClientRect();const gap=window.innerWidth<=760?0:4;const top=Math.max(8,Math.round(r.bottom)+gap);p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}
+function msgRePlacePanel(){const p=$("#messengerPanel");if(p&&!p.hidden)msgPlacePanel();}
+window.addEventListener("resize",msgRePlacePanel);
+window.addEventListener("orientationchange",msgRePlacePanel);
+window.addEventListener("scroll",msgRePlacePanel,{passive:true});
+function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;const will=open!==undefined?open:p.hidden;if(will){const np=$("#notificationPanel");if(np)np.hidden=true;$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);msgPlacePanel();}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();}}
 /* Panel views (2026-12-17): chats, online (messages/online-people/),
    and the Facebook folders archived/spam/restricted/blocked — all in
    the same panel, sharing head/search/back. */

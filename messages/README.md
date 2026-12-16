@@ -15,6 +15,14 @@ Every floating chat panel/menu uses the panel shadow system
 (root README rule 7).
 
 ## Chats panel
+- Anchor: the panel starts right below the **Messenger icon**
+  (JS `msgPlacePanel` in `homepage/homepage.js`, same pattern as the
+  notifications bell anchor) — mobile flush under the icon with no
+  gap, 8px side gaps, overlaying the audio player/content; desktop
+  icon bottom + 4px. Content-height with a JS max-height cap
+  (12px left at the screen bottom), the list scrolls inside;
+  recomputed on resize/rotate/scroll, clamped to the viewport.
+  No fixed `top`/height in CSS — do not reintroduce one.
 - Head actions (Options / See all / New message): **40×44px** each,
   padding `6px 4px`, inner **32×32px** hover/open circle, 16px icon,
   no gap between actions. Default background is transparent — only the
