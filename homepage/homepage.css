@@ -176,8 +176,6 @@ html{background:#252728!important}
 [data-tip]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
 [data-tip-pos="above"]::after{top:auto;bottom:calc(100% + 8px)}
 [data-tip-align="right"]::after{left:auto;right:0;transform:none}
-#msgPanelNew{background:#3A3B3C}
-#msgPanelNew:hover{background:#4E4F50!important}
 [data-tip]::after{padding:7px 10px;border-radius:8px;color:#1C1E21;font-size:13px;font-weight:500}
 .msg-dock-composer .msg-dock-emoji{width:36px;height:36px;color:#0084FF}
 .msg-dock-composer .msg-dock-emoji:hover{background:transparent;color:#0084FF}
