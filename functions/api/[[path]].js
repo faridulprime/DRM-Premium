@@ -416,7 +416,7 @@ async function handle(req,env){
    env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all(),
    githubAudioCatalog(u.origin,env)
   ]);
-  return json({tracks:mergeAudioTracks(rows.results||[],catalog.tracks,u.origin,catalog.authoritative),catalog:{authoritative:catalog.authoritative,files:catalog.tracks.length,source:catalog.source||null}});
+  return json({tracks:mergeAudioTracks(rows.results||[],catalog.tracks,u.origin,catalog.authoritative),catalog:{authoritative:catalog.authoritative,files:catalog.tracks.length,source:catalog.source||null,error:catalog.error||null}});
  }
  if(p[0]==="audio-tracks"&&p.length===2&&p[1]==="rank"&&m==="POST"){
   const user=await getSession(req,env);

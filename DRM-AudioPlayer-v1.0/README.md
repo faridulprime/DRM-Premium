@@ -44,8 +44,11 @@ Ownership (2026-12-15): this component is styled only from this folder.
   limit is effectively always exhausted at the edge (live symptom:
   `catalog.authoritative=false, files=0`). `audio-catalog.js` therefore
   tries, in order: the API (with an optional `GITHUB_TOKEN` Pages secret
-  if set), the github.com tree page's embedded JSON, then
-  `audio/catalog.json` from raw.githubusercontent.com. A GitHub Action
+  if set), this site's own deployed `/audio/catalog.json` via the Pages
+  `ASSETS` binding (`catalog.source="site-manifest"`; no external egress,
+  so it cannot be rate-limited), the github.com tree page's embedded
+  JSON, then `audio/catalog.json` from raw.githubusercontent.com.
+  `catalog.error` carries the last lookup failure for debugging. A GitHub Action
   (`.github/workflows/audio-catalog.yml`) regenerates that manifest on
   every push touching `audio/`, so add/delete stays automatic even if
   both GitHub endpoints are blocked from the edge. The API response's

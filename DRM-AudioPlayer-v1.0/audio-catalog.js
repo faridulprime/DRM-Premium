@@ -7,9 +7,15 @@ const GITHUB_AUDIO_MANIFEST = "https://raw.githubusercontent.com/faridulprime/DR
 // the edge (live symptom: catalog authoritative=false, files=0, while the
 // same request succeeds from a residential IP). The listing therefore
 // falls back, in order, to (1) the API with an optional GITHUB_TOKEN env
-// secret (5000 req/hour, per-account), (2) the github.com tree page's
-// embedded JSON, and (3) audio/catalog.json on raw.githubusercontent.com,
-// which a GitHub Action regenerates on every push touching audio/.
+// secret (5000 req/hour, per-account), (2) this site's own deployed
+// /audio/catalog.json read through the Pages ASSETS binding (no external
+// egress at all, so it cannot be rate-limited; live-verified 200 with the
+// current 5 files while every github.com fetch from the Worker failed),
+// (3) the github.com tree page's embedded JSON, and (4)
+// audio/catalog.json on raw.githubusercontent.com. A GitHub Action
+// regenerates that manifest on every push touching audio/, and each such
+// push also redeploys Pages, so the deployed manifest is authoritative
+// for the deployed /audio/ folder.
 // Short TTL so a file added to / deleted from the GitHub /audio/ folder
 // shows up (or disappears) on the site within seconds, not minutes.
 // Revalidation is conditional (ETag), so an unchanged folder costs one
@@ -24,9 +30,11 @@ const AUDIO_EXTENSIONS = [".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".fla
 const AUDIO_EXTENSION_RE = /\.(?:mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i;
 
 let memoryNames = null;
+let memorySource = null;
 let memoryEtag = null;
 let memoryUpdatedAt = 0;
 let memoryRetryAfter = 0;
+let memoryError = null;
 
 function validAudioName(name) {
   if (typeof name !== "string" || name.length === 0 || name.length > 255) return false;
@@ -58,6 +66,7 @@ async function readCache(cacheInfo) {
     return {
       names: sortedUniqueNames(entry.names),
       etag: typeof entry.etag === "string" ? entry.etag : null,
+      source: typeof entry.source === "string" ? entry.source : null,
       fetchedAt: Number(entry.fetchedAt)
     };
   } catch {
@@ -65,10 +74,10 @@ async function readCache(cacheInfo) {
   }
 }
 
-async function writeCache(cacheInfo, names, etag, fetchedAt) {
+async function writeCache(cacheInfo, names, etag, fetchedAt, source = null) {
   if (!cacheInfo) return;
   try {
-    const response = new Response(JSON.stringify({ names, etag, fetchedAt }), {
+    const response = new Response(JSON.stringify({ names, etag, fetchedAt, source }), {
       headers: {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": `public, max-age=${CACHE_ENTRY_TTL_SECONDS}`
@@ -142,16 +151,52 @@ async function fetchAudioNamesFromManifest() {
     cf: { cacheTtl: 0, cacheEverything: false }
   });
   if (!response.ok) throw new Error(`GitHub audio manifest returned HTTP ${response.status}`);
-  const manifest = await response.json();
-  const files = Array.isArray(manifest) ? manifest : manifest?.files;
-  if (!Array.isArray(files)) throw new Error("GitHub audio manifest had no files array");
-  return { names: sortedUniqueNames(files), etag: null, source: "github-manifest" };
+  return { names: manifestNames(await response.json(), "GitHub audio manifest"), etag: null, source: "github-manifest" };
 }
 
-async function fetchAudioNames(etag, token) {
+function manifestNames(manifest, label) {
+  const files = Array.isArray(manifest) ? manifest : manifest?.files;
+  if (!Array.isArray(files)) throw new Error(`${label} had no files array`);
+  return sortedUniqueNames(files);
+}
+
+// The deployed site's own manifest, read through the Pages ASSETS binding
+// (env.ASSETS, the same binding _middleware.js uses) so the lookup never
+// leaves Cloudflare and cannot hit GitHub's shared-egress rate limit.
+// Same-origin fetch is only a fallback for environments without ASSETS
+// (local dev); /audio/catalog.json is a static asset, so it cannot recurse
+// into this API.
+async function fetchAudioNamesFromSiteManifest(origin, env) {
+  const url = new URL("/audio/catalog.json", origin);
+  let response;
+  if (env?.ASSETS && typeof env.ASSETS.fetch === "function") {
+    response = await env.ASSETS.fetch(new Request(url.href, {
+      headers: { Accept: "application/json" }
+    }));
+  } else {
+    response = await fetch(url.href, {
+      headers: { Accept: "application/json", "Cache-Control": "no-cache" },
+      cache: "no-store",
+      cf: { cacheTtl: 0, cacheEverything: false }
+    });
+  }
+  if (!response.ok) throw new Error(`Site audio manifest returned HTTP ${response.status}`);
+  return {
+    names: manifestNames(await response.json(), "Site audio manifest"),
+    etag: null,
+    source: "site-manifest"
+  };
+}
+
+async function fetchAudioNames(etag, token, origin, env) {
   const errors = [];
   try {
     return await fetchAudioNamesFromApi(etag, token);
+  } catch (error) {
+    errors.push(String(error?.message || error));
+  }
+  try {
+    return await fetchAudioNamesFromSiteManifest(origin, env);
   } catch (error) {
     errors.push(String(error?.message || error));
   }
@@ -206,43 +251,47 @@ export async function githubAudioCatalog(origin, env) {
   const token = env?.GITHUB_TOKEN || env?.GH_TOKEN || null;
   const now = Date.now();
   if (Array.isArray(memoryNames) && now - memoryUpdatedAt < CACHE_TTL_MS) {
-    return { tracks: await catalogTracks(memoryNames, origin), authoritative: true };
+    return { tracks: await catalogTracks(memoryNames, origin), authoritative: true, source: memorySource };
   }
   if (now < memoryRetryAfter) {
     // Recent lookup failed: serve the last known listing (if any) without
     // hammering GitHub, but do not pretend it was just refreshed.
     if (Array.isArray(memoryNames)) {
-      return { tracks: await catalogTracks(memoryNames, origin), authoritative: true };
+      return { tracks: await catalogTracks(memoryNames, origin), authoritative: true, source: memorySource };
     }
-    return { tracks: [], authoritative: false };
+    return { tracks: [], authoritative: false, source: null, error: memoryError };
   }
 
   const cacheInfo = getCache(origin);
   const cached = await readCache(cacheInfo);
   if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
     memoryNames = cached.names;
+    memorySource = cached.source;
     memoryEtag = cached.etag;
     memoryUpdatedAt = cached.fetchedAt;
-    return { tracks: await catalogTracks(cached.names, origin), authoritative: true };
+    return { tracks: await catalogTracks(cached.names, origin), authoritative: true, source: cached.source };
   }
 
   const knownNames = Array.isArray(memoryNames) ? memoryNames : (cached ? cached.names : null);
   const knownEtag = memoryEtag || (cached ? cached.etag : null);
   try {
-    const result = await fetchAudioNames(knownEtag, token);
+    const result = await fetchAudioNames(knownEtag, token, origin, env);
     const fetchedAt = Date.now();
     if (result.notModified && knownNames) {
       memoryNames = knownNames;
       memoryEtag = knownEtag;
       memoryUpdatedAt = fetchedAt;
-      await writeCache(cacheInfo, knownNames, knownEtag, fetchedAt);
-      return { tracks: await catalogTracks(knownNames, origin), authoritative: true };
+      memoryError = null;
+      await writeCache(cacheInfo, knownNames, knownEtag, fetchedAt, memorySource);
+      return { tracks: await catalogTracks(knownNames, origin), authoritative: true, source: memorySource };
     }
     memoryNames = result.names;
+    memorySource = result.source || null;
     memoryEtag = result.etag;
     memoryUpdatedAt = fetchedAt;
     memoryRetryAfter = 0;
-    await writeCache(cacheInfo, result.names, result.etag, fetchedAt);
+    memoryError = null;
+    await writeCache(cacheInfo, result.names, result.etag, fetchedAt, memorySource);
     return { tracks: await catalogTracks(result.names, origin), authoritative: true, source: result.source || null };
   } catch (error) {
     console.warn("Audio catalog lookup failed; serving last known listing/D1 tracks only.", String(error?.message || error));
@@ -250,12 +299,13 @@ export async function githubAudioCatalog(origin, env) {
     // the old code did, which made a stale listing (with deleted songs, or
     // without new ones) look fresh forever whenever GitHub kept failing.
     memoryRetryAfter = Date.now() + FAILURE_RETRY_MS;
+    memoryError = String(error?.message || error);
     if (knownNames) {
       memoryNames = knownNames;
       memoryEtag = knownEtag;
-      return { tracks: await catalogTracks(knownNames, origin), authoritative: true };
+      return { tracks: await catalogTracks(knownNames, origin), authoritative: true, source: memorySource, error: memoryError };
     }
-    return { tracks: [], authoritative: false };
+    return { tracks: [], authoritative: false, source: null, error: memoryError };
   }
 }
 
