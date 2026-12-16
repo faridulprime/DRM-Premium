@@ -247,3 +247,16 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-dot{alig
  html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row.is-unread:hover{background:#2f343b}
  html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row:active{background:#3a3b3c}
 }
+
+/* Mobile panel = content-height card below the header (2026-12-16
+   screenshot): it does NOT take the full screen. The earlier
+   full-screen block set inset:0 and bottom:0 was never undone, so
+   top:58px + bottom:0 stretched the panel to the screen bottom.
+   Now bottom:auto + height:fit-content: the card is only as tall
+   as its content, capped by max-height (JS sets the exact cap from
+   the header bottom, leaving a 12px gap at the screen bottom), and
+   the list scrolls inside when notifications exceed the cap. */
+@media(max-width:760px){
+ html body:is(.home-page,.public-profile-page) #notificationPanel{bottom:auto;height:fit-content;max-height:calc(100dvh - 70px)}
+ html body:is(.home-page,.public-profile-page) #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
+}
