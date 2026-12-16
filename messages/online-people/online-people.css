@@ -1,4 +1,6 @@
 /* Online People — "Find people online" view inside the Chats panel,
+   harmonized with the panel row language (56px avatar, 8px radius,
+   15px name / 13px secondary, #3a3b3c hover) on 2026-12-17.
    plus its account sheet / Block List / dialog overlays.
    This folder owns every .op-* rule; no other folder styles it. */
 
@@ -10,43 +12,43 @@
 .op-live-pill i{width:6px;height:6px;border-radius:50%;background:#31c064;box-shadow:0 0 0 3px rgba(49,192,100,.16)}
 .op-count{color:#b0b3b8;font-size:13px}
 .op-count strong{color:#e4e6eb;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-.op-blocklist-btn{margin-left:auto;padding:6px 11px;border:1px solid rgba(239,131,131,.28);border-radius:999px;background:rgba(239,131,131,.10);color:#ef9a9a;font:600 12px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.op-blocklist-btn:hover{background:rgba(239,131,131,.18);border-color:rgba(239,131,131,.45);color:#ffb0b0}
+.op-blocklist-btn{margin-left:auto;min-height:36px;padding:6px 14px;border:0;border-radius:99px;background:#3a3b3c;color:#e4e6eb;font:600 13px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s}
+.op-blocklist-btn:hover{background:#4e4f50}
 .op-blocklist-btn[hidden]{display:none}
 .op-updated{padding:6px 16px 4px;color:#8a8d91;font-size:10px;font-weight:600;letter-spacing:.1em}
-.op-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 8px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
+.op-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
 .op-list::-webkit-scrollbar{width:12px}
 .op-list::-webkit-scrollbar-thumb{background:#686a6c;border-radius:6px;border:2px solid #252728}
-.op-group-heading{display:flex;align-items:center;gap:10px;padding:12px 8px 6px;color:#8a8d91;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.op-group-heading:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.07)}
-.op-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px;border:0;border-radius:12px;background:transparent;color:#e4e6eb;text-align:left;cursor:pointer;transition:background .12s}
+.op-group-heading{display:flex;align-items:center;gap:10px;padding:14px 8px 4px;color:#e4e6eb;font-size:13px;font-weight:600;letter-spacing:.02em}
+.op-group-heading:after{content:"";height:1px;flex:1;background:#3e4042}
+.op-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:8px 12px 8px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;cursor:pointer;transition:background .12s}
 .op-row:hover{background:#3a3b3c}
 .op-row:focus-visible{outline:2px solid #5aa7ff;outline-offset:-2px}
 .op-row[disabled]{cursor:default}
 .op-row[disabled]:hover{background:transparent}
 .op-row.is-source-highlight{background:#3a3b3c;outline:1px solid rgba(255,255,255,.18);outline-offset:-1px}
-.op-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:17px;font-weight:700;overflow:visible;isolation:isolate}
+.op-avatar{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:20px;font-weight:700;overflow:visible;isolation:isolate}
 .op-avatar img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#303030}
-.op-presence-dot{position:absolute;right:-1px;bottom:-1px;z-index:2;width:13px;height:13px;border:2.5px solid #252728;border-radius:50%;background:#31c064}
-.op-row-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
+.op-presence-dot{position:absolute;right:0;bottom:0;z-index:2;width:14px;height:14px;border:2.5px solid #252728;box-sizing:border-box;border-radius:50%;background:#31c064}
+.op-row-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1}
 .op-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600;color:#e4e6eb}
-.op-role{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid transparent;border-radius:999px;font-size:10px;font-weight:650;letter-spacing:.03em;line-height:1.35}
-.op-role svg{width:11px;height:11px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
-.op-role.role-badge--owner{color:#d7c6e5;background:rgba(85,73,94,.35);border-color:rgba(215,198,229,.5)}
-.op-role.role-badge--moderator{color:#ffd97a;background:rgba(255,176,32,.16);border-color:rgba(255,176,32,.45)}
-.op-role.role-badge--admin{color:#a7d8b7;background:rgba(54,82,65,.35);border-color:rgba(167,216,183,.5)}
-.op-role.role-badge--member{color:#c6d8ea;background:rgba(70,90,115,.35);border-color:rgba(160,190,220,.45)}
-.op-role--guest{color:#b0b3b8;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.op-role{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:400;color:#b0b3b8;line-height:1.35}
+.op-role svg{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.op-role.role-badge--owner{color:#d7c6e5}
+.op-role.role-badge--moderator{color:#ffd97a}
+.op-role.role-badge--admin{color:#a7d8b7}
+.op-role.role-badge--member{color:#b0b3b8}
+.op-role--guest{color:#b0b3b8}
 .op-row-arrow{flex:none;color:#8a8d91;font-size:18px;opacity:0;transition:opacity .12s}
 .op-row:hover .op-row-arrow{opacity:1}
-.op-state{padding:28px 16px;text-align:center;color:#b0b3b8;font-size:14px;line-height:1.6}
+.op-state{padding:20px 12px;color:#b0b3b8;font-size:13px;line-height:1.6}
 .op-state.error{color:#ef9a9a}
-.op-footnote{padding:10px 16px 12px;border-top:1px solid #3e4042;color:#8a8d91;font-size:11px;line-height:1.5;text-align:center}
+.op-footnote{padding:12px 16px;border-top:1px solid #3e4042;color:#b0b3b8;font-size:12px;line-height:1.5;text-align:center}
 
 /* ---- Overlays: account sheet, Block List, dialog ---- */
 .op-backdrop{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .op-backdrop[hidden]{display:none}
-.op-drawer,.op-restrictions{position:fixed;z-index:310;top:50%;left:50%;width:min(460px,calc(100vw - 28px));max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;background:#252728;border:1px solid rgba(255,255,255,.10);border-radius:16px;box-shadow:0 28px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.04);transform:translate(-50%,-50%) scale(.94);visibility:hidden;opacity:0;will-change:transform,opacity}
+.op-drawer,.op-restrictions{position:fixed;z-index:310;top:50%;left:50%;width:min(460px,calc(100vw - 28px));max-height:min(86dvh,760px);display:flex;flex-direction:column;overflow:hidden;background:#252728;border:1px solid #3e4042;border-radius:8px;box-shadow:0 28px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.04);transform:translate(-50%,-50%) scale(.94);visibility:hidden;opacity:0;will-change:transform,opacity}
 .op-drawer.is-open,.op-restrictions.is-open{visibility:visible;opacity:1;transform:translate(-50%,-50%) scale(1)}
 .op-restrictions.is-opening{animation:opModalEnter .42s cubic-bezier(.16,1,.3,1) both}
 .op-restrictions.is-closing{visibility:visible;animation:opModalLeave .36s cubic-bezier(.4,0,1,1) both}
@@ -58,7 +60,7 @@
 .op-close{width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e5e8eb;font-size:20px;line-height:1;cursor:pointer;transition:background .15s}
 .op-close:hover{background:#4f5051}
 .op-drawer-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 20px 26px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
-.op-drawer-profile{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03)}
+.op-drawer-profile{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;background:#3a3b3c}
 .op-drawer-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:none;overflow:hidden;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:17px;font-weight:700}
 .op-drawer-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .op-drawer-profile strong,.op-drawer-profile small{display:block;overflow-wrap:anywhere}
@@ -73,8 +75,8 @@
 .op-chip.restricted{color:#e1bd8d;border-color:rgba(185,143,79,.45);background:rgba(185,143,79,.10)}
 .op-section{margin-top:20px}
 .op-section h3{margin:0 0 8px;padding:0 2px;color:#8a8d91;font-size:11px;font-weight:700;letter-spacing:.15em}
-.op-action{width:100%;min-height:46px;display:flex;align-items:center;gap:11px;margin:4px 0;padding:9px 12px;border:1px solid rgba(255,255,255,.06);border-radius:10px;background:rgba(255,255,255,.04);color:#e4e6eb;text-align:left;font:500 14px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
-.op-action:hover{background:#3a3b3c;border-color:rgba(255,255,255,.12)}
+.op-action{width:100%;min-height:44px;display:flex;align-items:center;gap:12px;margin:2px 0;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;font:500 15px "Space Grotesk","Hind Siliguri",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.op-action:hover{background:#3a3b3c}
 .op-action .action-symbol{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#b0b3b8;font-size:13px}
 .op-action.warning{color:#dfbd8d}.op-action.warning .action-symbol{color:#dfbd8d;border-color:rgba(223,189,141,.4)}
 .op-action.danger{color:#ef9a9a}.op-action.danger .action-symbol{color:#ef9a9a;border-color:rgba(239,154,154,.4)}
@@ -87,7 +89,7 @@
 .op-restriction-tab>span:last-child{min-width:20px;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.09);color:#e4e6eb;font-size:11px;text-align:center}
 .op-restriction-tab.is-active{border-color:rgba(239,131,131,.45);background:rgba(239,131,131,.12);color:#ffb0b0}
 .op-restrictions-list{min-height:100px;overflow:auto;overscroll-behavior:contain;padding-top:9px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
-.op-restricted-row{display:flex;align-items:center;gap:11px;width:100%;min-height:66px;margin:4px 0;padding:10px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.03);color:#eee;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.op-restricted-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:2px 0;padding:8px;border:0;border-radius:8px;background:transparent;color:#eee;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .op-restricted-row:hover{background:#3a3b3c;border-color:rgba(239,131,131,.30)}
 .op-restricted-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:14px;font-weight:700}
 .op-restricted-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
@@ -98,7 +100,7 @@
 .op-restricted-status.suspend{border-color:rgba(223,189,141,.45);color:#dfbd8d}
 
 /* Dialog: details / activity / confirm / message composer */
-.op-dialog{width:min(520px,calc(100vw - 28px));max-height:min(82dvh,720px);overflow:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:#252728;color:#e4e6eb;box-shadow:0 24px 80px rgba(0,0,0,.65)}
+.op-dialog{width:min(520px,calc(100vw - 28px));max-height:min(82dvh,720px);overflow:auto;padding:0;border:1px solid #3e4042;border-radius:8px;background:#252728;color:#e4e6eb;box-shadow:0 24px 80px rgba(0,0,0,.65)}
 .op-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 .op-dialog>header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:#252728}
 .op-dialog>header h2{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
@@ -135,8 +137,8 @@
 @media(max-width:760px){
  .op-meta{padding:2px 12px 0}
  .op-updated{padding:6px 12px 4px}
- .op-row{min-height:64px;padding:8px}
- .op-drawer,.op-restrictions{width:min(460px,calc(100vw - 20px));max-height:88dvh;border-radius:14px}
+ .op-row{min-height:72px;padding:8px}
+ .op-drawer,.op-restrictions{width:min(460px,calc(100vw - 20px));max-height:88dvh;border-radius:8px}
  .op-drawer-head{padding:16px 16px 13px}
  .op-drawer-head h2{font-size:19px}
  .op-drawer-body{padding:15px 14px 22px}

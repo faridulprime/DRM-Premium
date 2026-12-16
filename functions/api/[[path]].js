@@ -142,6 +142,9 @@ async function handle(req,env){
  if(m!=="GET"){if(!originOK(req))return fail("Cross-origin request blocked.",403);if(!(req.headers.get("content-type")||"").toLowerCase().includes("application/json"))return fail("JSON content type required.",415)}
  if(p[0]==="presence"&&m==="POST"){
   const now=Math.floor(Date.now()/1000),visitor=await getSession(req,env);
+  /* Active Status OFF (chat settings): never publish presence, and
+     remove any row already there so the online list drops them now. */
+  if(visitor){const d=await readBody(req).catch(()=>null);let activeOff=d?.active===false;if(!activeOff){try{const sr=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(visitor.id).first();const extra=sr?JSON.parse(sr.settings_json)?.extra:null;if(extra&&extra.chatActiveStatus===false)activeOff=true;}catch{}}if(activeOff){await env.DB.prepare("DELETE FROM visitor_presence WHERE presence_key=?").bind("u:"+visitor.id).run().catch(()=>{});await env.DB.prepare("DELETE FROM admin_presence WHERE user_id=?").bind(visitor.id).run().catch(()=>{});return json({ok:true,active:false});}}
   if(visitor){const hourStart=Math.floor(now/3600)*3600;await env.DB.prepare("INSERT INTO user_activity_hours(user_id,hour_start,last_seen) VALUES(?,?,?) ON CONFLICT(user_id,hour_start) DO UPDATE SET last_seen=excluded.last_seen").bind(visitor.id,hourStart,now).run();await env.DB.prepare("DELETE FROM user_activity_hours WHERE hour_start<?").bind(now-7776000).run();const key="u:"+visitor.id;await env.DB.prepare("INSERT INTO visitor_presence(presence_key,user_id,guest_label,last_seen) VALUES(?,?,NULL,?) ON CONFLICT(presence_key) DO UPDATE SET user_id=excluded.user_id,guest_label=NULL,last_seen=excluded.last_seen").bind(key,visitor.id,now).run();await env.DB.prepare("DELETE FROM visitor_presence WHERE last_seen<?").bind(now-120).run();return json({ok:true});}
   let token=visitorToken(req),isNew=!/^[A-Za-z0-9_-]{30,80}$/.test(token);if(isNew)token=b64(crypto.getRandomValues(new Uint8Array(32)));
   const visitorHash=await hash(token),key="g:"+visitorHash,label="Guest "+visitorHash.slice(0,5).toUpperCase();
@@ -584,6 +587,10 @@ async function handle(req,env){
   }
   return fail("Profile route not found.",404);
  }
+ /* Chat settings (2026-12-17): per-account prefs in user_settings.extra
+   (chatSounds/chatDnd/chatPopup/chatActiveStatus are client-enforced;
+   chatReadReceipts/chatWhoCanMessage are enforced here). */
+ async function chatSettingsFor(uid){try{const r=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(uid).first();const extra=r?JSON.parse(r.settings_json)?.extra:null;return extra&&typeof extra==="object"?extra:{};}catch{return {}}}
  /* Messages (0019, 2026-12-12): direct messages between site users.
    Any signed-in user can send; Online People "Send Message", Inbox, /messages. */
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
@@ -596,6 +603,19 @@ async function handle(req,env){
   if(!peer)return fail("That user was not found.",404);
   const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(user.id,to,to,user.id).all();
   if((blk.results||[]).some(r=>r.blocked))return fail("You can't message this user.",403);
+  /* Message delivery settings: who can start a NEW conversation.
+     Staff (moderation) and existing conversations always get through. */
+  if(!["owner","admin","moderator"].includes(user.role)){
+   const who=(await chatSettingsFor(to)).chatWhoCanMessage;
+   if(who==="nobody"||who==="followers"){
+    const existing=await env.DB.prepare("SELECT id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?) LIMIT 1").bind(user.id,to,to,user.id).first();
+    if(!existing){
+     if(who==="nobody")return fail("This user isn't accepting new messages.",403);
+     const follows=await env.DB.prepare("SELECT 1 AS ok FROM user_follows WHERE follower_id=? AND following_id=?").bind(to,user.id).first().catch(()=>null);
+     if(!follows)return fail("This user only accepts messages from people they follow.",403);
+    }
+   }
+  }
   const replyTo=String(d?.reply_to_id||"").trim()||null;
   if(replyTo){
    const orig=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))").bind(replyTo,user.id,to,to,user.id).first();
@@ -607,23 +627,40 @@ async function handle(req,env){
  }
  if(p[0]==="messages"&&p[1]==="conversations"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  /* Folders (2026-12-17, Facebook Chats menu): chats (default inbox),
+     archived, spam, restricted, blocked. Precedence when several flags
+     are set: blocked > restricted > spam > archived. spam/restricted
+     columns arrive with migration 0027; until then they read as 0 and
+     those folders are empty (needsMigration) instead of erroring. */
+  const folder=["archived","spam","restricted","blocked"].includes(u.searchParams.get("folder"))?u.searchParams.get("folder"):"chats";
+  let flags={},needsMigration=false;
+  try{const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked,spam,restricted,updated_at FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]=x;}
+  catch{needsMigration=true;const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked,updated_at FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]={...x,spam:0,restricted:0};}
+  const folderOf=fl=>fl?.blocked?"blocked":fl?.restricted?"restricted":fl?.spam?"spam":fl?.archived?"archived":"chats";
   const rows=(await env.DB.prepare("SELECT id,sender_id,recipient_id,body,created_at,read_at FROM messages WHERE sender_id=? OR recipient_id=? ORDER BY created_at DESC LIMIT 200").bind(user.id,user.id).all()).results||[];
-  const peerIds=[...new Set(rows.map(r=>r.sender_id===user.id?r.recipient_id:r.sender_id))];
+  const peerIds=[...new Set([...rows.map(r=>r.sender_id===user.id?r.recipient_id:r.sender_id),...Object.keys(flags)])];
   const peers={};
   if(peerIds.length){
-   const pr=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+peerIds.map(()=>"?").join(",")+")").bind(...peerIds).all()).results||[];
+   const pr=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+peerIds.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...peerIds).all()).results||[];
    for(const x of pr)peers[x.id]=x;
   }
-  const flags={};
-  {const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]=x;}
   const convs=[];
   for(const r of rows){
    const pid=r.sender_id===user.id?r.recipient_id:r.sender_id;
    let c=convs.find(x=>x.peer_id===pid);
-   if(!c){const px=peers[pid]||{},fl=flags[pid]||{};c={muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,unread:0};convs.push(c);}
+   if(!c){const px=peers[pid]||{},fl=flags[pid]||{};c={muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,unread:0};convs.push(c);}
    if(r.recipient_id===user.id&&!r.read_at)c.unread++;
   }
-  return json({conversations:convs.filter(c=>!c.archived)});
+  /* Blocked/Restricted/Spam/Archived lists also show flagged accounts
+     with no message history (e.g. blocked before ever chatting). */
+  for(const pid of Object.keys(flags)){
+   if(convs.some(c=>c.peer_id===pid)||!peers[pid])continue;
+   const px=peers[pid],fl=flags[pid];
+   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,unread:0});
+  }
+  const folder_counts={archived:0,spam:0,restricted:0,blocked:0};
+  for(const c of convs)if(folder_counts[c.folder]!==undefined)folder_counts[c.folder]++;
+  return json({conversations:convs.filter(c=>c.folder===folder),folder,folder_counts,needsMigration});
  }
  if(p[0]==="messages"&&p[1]==="thread"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
@@ -633,6 +670,7 @@ async function handle(req,env){
   if(!peer)return fail("That user was not found.",404);
   const now=Math.floor(Date.now()/1000);
   await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();
+  const receiptsOff=(await chatSettingsFor(peerId)).chatReadReceipts===false;
   const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id).all()).results||[];
   const mids=rows.map(r=>r.id);
   let reactById={};
@@ -640,12 +678,20 @@ async function handle(req,env){
   const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
   let replyById={};
   if(replyIds.length){const rp=(await env.DB.prepare("SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+replyIds.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...replyIds).all()).results||[];for(const x of rp)replyById[x.id]=x;}
-  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:r.read_at?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};})});
+  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};})});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
-  const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1))").bind(user.id).first();
+  let n=null;
+  try{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1 OR f.spam=1 OR f.restricted=1))").bind(user.id).first();}
+  catch{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1))").bind(user.id).first();}
   return json({unread:Number(n?.n||0)});
+ }
+ if(p[0]==="messages"&&p[1]==="read-all"&&m==="POST"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const now=Math.floor(Date.now()/1000);
+  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL").bind(now,user.id).run();
+  return json({ok:true});
  }
  /* Messages (0021): chat row menu actions (Facebook exact copy). */
  if(p[0]==="messages"&&p[1]==="conversation-action"&&m==="POST"){
@@ -664,6 +710,10 @@ async function handle(req,env){
   else if(action==="unarchive")await setFlag("archived",0);
   else if(action==="block")await setFlag("blocked",1);
   else if(action==="unblock")await setFlag("blocked",0);
+  else if(action==="spam"||action==="unspam"||action==="restrict"||action==="unrestrict"){
+   try{await setFlag(action.includes("spam")?"spam":"restricted",action.startsWith("un")?0:1);}
+   catch{return fail("Spam/Restricted folders need migration 0027 applied first.",503);}
+  }
   else if(action==="delete-chat"){
    const ids=(await env.DB.prepare("SELECT id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).all()).results||[];
    for(const x of ids)await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(x.id).run();

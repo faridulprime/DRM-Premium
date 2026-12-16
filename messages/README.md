@@ -3,3 +3,28 @@
 Messenger page + homepage chat panel/dock-এর সব CSS এখানে (`messages.css`)। অন্য folder থেকে `.msg-*` style করা যাবে না (emoji glyph/button emoji-picker-এর, messenger button header-এর)।
 
 Chats panel-এর **Find people online** view-টা `online-people/` subfolder-এ (নিজের html/css/js + README) — 2026-12-17-এ পুরনো `/live-users` page ডিলিট করে ওখানে আনা হয়েছে।
+
+## Chats three-dot menu = Chat settings (2026-12-17)
+
+Facebook-এর মতো menu, কিন্তু প্রতিটা item আসলেই কাজ করে (fake toggle নেই):
+Message sounds (নতুন message এলে pop sound), Do Not Disturb (sound + pop-up
+বন্ধ), Pop-up new messages (auto dock খোলা), Active Status ON/OFF (off হলে
+`/api/presence` presence publish করে না, online list থেকে সাথে সাথে সরে যায়),
+Find people online, Open Inbox, Mark all as read, **Spam / Archived chats /
+Restricted accounts / Blocked accounts** folder (একই panel-এর ভেতরে list,
+count badge সহ), Message delivery settings (Read receipts, Enter to send,
+Who can message you — Everyone / People you follow / No new messages; server
+enforce করে), Help।
+
+- Preference গুলো `DRMSettings` extra-তে account-sync হয় (`chatSounds`,
+  `chatDnd`, `chatPopup`, `chatActiveStatus`, `chatReadReceipts`,
+  `chatEnterToSend`, `chatWhoCanMessage`)।
+- Folder flag: `conversation_flags` — muted/archived/blocked আগের,
+  **spam/restricted migration 0027**-এ। API column না থাকলে defensive:
+  folder খালি + `needsMigration`, action 503 — Chats ভাঙে না।
+  Precedence: blocked > restricted > spam > archived।
+- Spam/Restricted unread badge/sound/pop-up আনে না। Restricted sender
+  জানতে পারে না। Blocked message/follow দুটোই বন্ধ।
+- Row `…` menu আর dock head menu দুটোতেই Move to Spam / Restrict আছে।
+- Menu markup `homepage/homepage.html`, logic `homepage/homepage.js`,
+  style এই folder-এর `messages.css` (`.msg-chat-menu*`)।

@@ -23,6 +23,11 @@ Chats panel-এর **Find people online** view: কে কে এখন online, 
 - Search: Chats panel-এর নিজের search box-ই online list filter করে
   (`homepage.js` query পাঠায় `setQuery()` দিয়ে)।
 - Presence heartbeat এখানে নেই — `homepage.js` আগেই `/api/presence` beat করে।
+  Chats menu থেকে **Active Status OFF** করলে সেই user এই list-এ আসে না
+  (server-side gate, শুধু UI hide নয়)।
+- Style panel-এর row language-এর সঙ্গে মেলানো (2026-12-17): 56px avatar,
+  8px radius row, 15px name / 13px secondary role text, `#3a3b3c` hover —
+  chat row-র পাশে বসলে একই পরিবার মনে হয়।
   List শুধু view খোলা থাকলেই 15s পরপর refresh হয়।
 - Panel-এর head/title/back আর view বদলানো `homepage.js`-এর কাজ
   (`msgPanelShowOnline()`); এই component শুধু নিজের view-এর ভেতরটা জানে।

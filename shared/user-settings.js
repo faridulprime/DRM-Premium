@@ -33,6 +33,7 @@ function deviceId(){
 var DEV=deviceId();
 var user=null;              /* logged-in user or null (guest) */
 var extra={};               /* language / notifications / sidebar etc. */
+try{var _bootGuest=JSON.parse(lsGet(GUEST_PREFIX+DEV)||"null");if(_bootGuest&&_bootGuest.extra&&typeof _bootGuest.extra==="object")extra=_bootGuest.extra;}catch(e){}
 var saveTimer=null,lastSent="";
 function snapshot(){
  var out={v:1,keys:{},extra:extra};
@@ -329,7 +330,7 @@ async function openSettings(){
    if(r.ok)account=(await r.json()).settings||null;
  }catch(e){}
  var choice=await askMerge(account);
- lsSet(DECIDED_PREFIX+user.id+":"+DEV,"1");
+ lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
  if(choice==="account"&&account){
    applySnapshot(account);
    if(!sessionStorage.getItem("drm-settings-reloaded")){
@@ -374,10 +375,10 @@ async function initAccount(){
    if(r.ok)account=(await r.json()).settings||null;
  }catch(e){}
  var device=guestLoad()||snapshot();       /* 5B: device settings already applied */
- var decided=lsGet(DECIDED_PREFIX+user.id+":"+DEV)==="1";
+ var decidedRaw=lsGet(DECIDED_PREFIX+user.id+":"+DEV),decided=!!decidedRaw;
  if(account&&meaningful(device)&&!sameSettings(device,account)&&!decided){
    var choice=await askMerge(account);     /* 4C: ask the user */
-   lsSet(DECIDED_PREFIX+user.id+":"+DEV,"1");
+   lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
    if(choice==="account"){
      applySnapshot(account);
      if(!sessionStorage.getItem("drm-settings-reloaded")){
@@ -386,8 +387,12 @@ async function initAccount(){
    }else{
      lastSent="";scheduleSave();           /* device wins -> save to account */
    }
- }else if(account&&!meaningful(device)){
-   applySnapshot(account);                 /* new device, nothing local: account wins */
+ }else if(account&&(!meaningful(device)||sameSettings(device,account)||decidedRaw!=="device")){
+   /* Account extra must reach DRMSettings.get() on every load (chat
+      prefs etc.), not only on a fresh device. Old decided="1" records
+      predate storing the choice; account was the dialog default. */
+   if(account.extra&&typeof account.extra==="object"){extra=account.extra;applyExtra();}
+   if(!meaningful(device))applySnapshot(account);
  }else if(!account&&meaningful(device)){
    lastSent="";scheduleSave();             /* first login: device settings go to account */
  }

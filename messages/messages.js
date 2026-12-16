@@ -79,4 +79,9 @@ $("#msgThreadHead").addEventListener("click",e=>{if(e.target.closest("#msgBackBt
 $("#msgConvList").addEventListener("click",e=>{const b=e.target.closest("[data-peer]");if(b)openThread(b.dataset.peer);});
 $("#msgSend").addEventListener("click",sendCurrent);
 $("#msgInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendCurrent();}});
+$("#msgInput")?.addEventListener("keydown",e=>{
+ if(e.key!=="Enter"||e.shiftKey)return;
+ const enterToSend=!window.DRMSettings||window.DRMSettings.get("chatEnterToSend")!==false;
+ if(enterToSend||e.ctrlKey||e.metaKey){e.preventDefault();sendCurrent();}
+});
 init();

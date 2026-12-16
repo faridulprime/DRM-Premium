@@ -270,6 +270,63 @@
         "All statements are idempotent (IF NOT EXISTS).",
         "Applied to production drmdatabase 2026-12-13."
       ]
+    },
+    {
+      "order": 25,
+      "file": "0023_categories.sql",
+      "purpose": "Add slug to categories and category_slug to videos for category filtering/upload auto-detection.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ... ADD COLUMN is not re-runnable once applied.",
+        "Apply to production D1 before deploying code that reads/writes slug."
+      ]
+    },
+    {
+      "order": 26,
+      "file": "0024_storyline_runtime_cast.sql",
+      "purpose": "Add storyline, runtime and cast_json to videos, auto-filled from TMDB on upload.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "Additive; no existing rows are changed."
+      ]
+    },
+    {
+      "order": 27,
+      "file": "0025_user_settings.sql",
+      "purpose": "Per-account user settings as one JSON document (user_settings). Guests keep settings on-device only.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE IF NOT EXISTS; re-running is safe."
+      ]
+    },
+    {
+      "order": 28,
+      "file": "0026_user_follows.sql",
+      "purpose": "Follower/following edges (user_follows) for public profiles.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE IF NOT EXISTS; re-running is safe."
+      ]
+    },
+    {
+      "order": 29,
+      "file": "0027_chat_folders.sql",
+      "purpose": "Add spam + restricted flags to conversation_flags for the Facebook-style Chats menu folders.",
+      "depends_on": [
+        "0021_conversation_flags.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ... ADD COLUMN is not re-runnable once applied.",
+        "API reads the columns defensively (needsMigration) until applied, so code may deploy first; Spam/Restricted actions return 503 until then."
+      ]
     }
   ]
 }
