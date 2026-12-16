@@ -61,6 +61,8 @@ function applySnapshot(s){
 }
 function applyExtra(){
  if(extra.language)document.documentElement.lang=extra.language;
+ document.documentElement.classList.toggle("drm-reduce-motion",!!extra.displayReduceMotion);
+ document.documentElement.classList.toggle("drm-larger-text",!!extra.displayLargerText);
  if(typeof extra.sidebarOpen==="boolean"&&window.innerWidth>760){
    document.body&&document.body.classList.toggle("sidebar-open",extra.sidebarOpen);
  }

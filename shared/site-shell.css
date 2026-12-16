@@ -43,3 +43,8 @@ button{font:inherit;color:inherit;background:none;border:0}
 html[data-theme] body :is(button,a,[role="button"],input[type="button"],input[type="submit"]):focus-visible{
   outline:1px solid rgba(220,226,242,.48)!important;outline-offset:4px!important;
 }
+
+/* Display & accessibility (profile menu toggles, DRMSettings extra) */
+html.drm-reduce-motion *,html.drm-reduce-motion *::before,html.drm-reduce-motion *::after{
+  animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html.drm-larger-text body{font-size:17px!important}
