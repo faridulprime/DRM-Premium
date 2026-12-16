@@ -13,3 +13,5 @@ Activities, Travel & Places, Objects, Symbols, Flags. Bottom category bar
 smooth-scrolls to sections with scroll-spy highlight. Mobile width
 `min(340px,100vw-16px)`, height viewport-safe. Insert dispatches `input`
 event so send-button ready state updates.
+
+Panel shadow (2026-12-17): card shadow strengthened to `0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25)` + 1px white .08 ring; tail drop-shadow matches. Picker is absolute above composer, dock overflow visible, so shadow is not clipped.

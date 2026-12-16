@@ -284,3 +284,13 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-setting-
 @media (max-width:760px){
  html body:is(.home-page,.public-profile-page) #notificationPanel #notificationSettings{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
 }
+
+/* Panel shadow system (2026-12-17): every floating window/panel gets a
+   light shadow + subtle ring so it separates from the page/posters behind. */
+
+html body:is(.home-page,.public-profile-page) #notificationPanel,
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu,
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationSettings,
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row-menu,
+html body:is(.home-page,.public-profile-page) #notifDetail .notif-detail-card{box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+

@@ -87,3 +87,5 @@ menu item ডিলিট (delete-for-everyone backend API আছে, menu-ত�
 - Thread-এ peer avatar ঠিক **28×28** circle, `object-fit:cover`, initial
   fallback একই মাপ — dock-এর mini avatar আর `/messages` thread-এর
   incoming row (group-এর শেষ message-এ, বাকিগুলোতে একই মাপের spacer)।
+
+- Panel shadow system (2026-12-17): Chats panel, dock, chat settings, row/head/message menus, Forward/GIF pop cards, confirm card, react pop — সব floating panel-এ `0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25)` + 1px `rgba(255,255,255,.08)` ring, যাতে poster/background থেকে আলাদা বোঝা যায়।

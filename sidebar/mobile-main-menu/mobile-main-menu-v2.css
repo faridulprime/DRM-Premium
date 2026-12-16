@@ -111,3 +111,12 @@
     display:block!important;color:#a7adb3!important;font-size:12px!important;font-weight:400!important;
     line-height:1.45!important;margin:0!important}
 }
+
+/* Panel shadow system (2026-12-17): every floating window/panel gets a
+   light shadow + subtle ring so it separates from the page/posters behind. */
+
+@media(max-width:760px){
+  html[data-theme][data-theme] body:is(.home-page,.public-profile-page):is(.home-page,.public-profile-page) .yt-sidebar#ytSidebar{
+    box-shadow:12px 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)!important}
+}
+

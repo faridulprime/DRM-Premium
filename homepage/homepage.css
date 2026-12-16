@@ -528,3 +528,10 @@ html[data-theme] body #dumcHomeCategories .dufn-folder{font-size:15px!important}
 .dufn-panel-close{min-inline-size:var(--duss-touch-target-min, 44px)!important;
   min-block-size:var(--duss-touch-target-min, 44px)!important;}
 #videoRows{display:block;width:100%}
+
+/* Panel shadow system (2026-12-17): every floating window/panel gets a
+   light shadow + subtle ring so it separates from the page/posters behind. */
+
+.sb-dialog,.player-dialog{box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+body.movies-open .dufn-panel:not([hidden]){box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)!important}
+
