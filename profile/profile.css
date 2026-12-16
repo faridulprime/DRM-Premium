@@ -132,7 +132,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d!important;color:v
 /* ================= Profile menu — Facebook account menu, pure (owner 2026-12-17) =================
    Old DRM design deleted completely (no details/chips/email/Inbox/close).
    Only: 360px card, profile card (36px avatar + name), divider,
-   See all profiles, Settings & privacy / Help & support /
+   See Full Profile, Settings & privacy / Help & support /
    Report a problem (CTRL B) / Display & accessibility / Log out
    rows, Privacy · Terms · … footer. #242526, radius 8, Segoe stack. */
 .profile-drawer-backdrop{display:none!important}
