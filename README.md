@@ -12,7 +12,7 @@ One folder per feature, each with its own html/css/js. To change something, go o
 | `homepage/` | হোমপেজ — homepage.html/css/js, folder-system.js, home-folders.js | `/` |
 | `header/` | হেডার — header.html/css/js (menu, title, upload/messenger/notification/profile বাটন) | — |
 | `homepage-login/` | হোমপেজ Login (Soft Capsule) — homepage-login.html/css/js + login-feedback.css/js, হেডারে বসে | — |
-| `sidebar/` | সাইডবার — sidebar.html/css/js; মোবাইল drawer `sidebar/mobile-main-menu/`-তে (Frosted Glass, **195px** চওড়া, মেনু বাটনের নিচে) | — |
+| `sidebar/` | সাইডবার — sidebar.html/css/js; মোবাইল drawer `sidebar/mobile-main-menu/`-তে (Frosted Glass, **230px** চওড়া, মেনু বাটনের নিচে) | — |
 | `upload/` | Upload — upload.html/css/js + upload-automation.js, languages.js, poster-rail.js, cast.js; Poster Finder — drmfinder.html/css/js | `/upload`, `/drmfinder` (পুরনো `/poster-finder` URL-ও চলে) |
 | `messages/` | Messenger — messages.html/css/js; Chats panel-এর "Find people online" view `messages/online-people/`-তে (আলাদা page নেই) | `/messages` |
 | `notifications/` | নোটিফিকেশন panel — notifications.html/css/js | — |
