@@ -1,8 +1,8 @@
 # Public Profile
 
-`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-17`)।
+`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-19`)।
 
-- নামের নিচে Facebook-ধাঁচে **“N followers · N following”** — দুটোতেই click করলে list modal খোলে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)।
+- নামের নিচে Facebook-ধাঁচে follower/following সংখ্যা। **Privacy (2026-12-16):** অন্য কেউ (guest বা signed-in, staff role-সহ) শুধু **follower সংখ্যাটাই** দেখে — plain text, click করা যায় না; **following সংখ্যা দেখা যায় না, কে কে follower/following তাও দেখা যায় না**। শুধু **profile-এর মালিক নিজে** (is_self) দুটো সংখ্যাই দেখে এবং দুটোতেই click করে list modal খুলতে পারে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)। Followers/Following tab-ও শুধু মালিকের জন্য। API-তেও enforce করা: `GET /api/public-profile?u=` অন্যদের জন্য `following:null` দেয়, `GET /api/follows` মালিক ছাড়া সবার জন্য `403` (list/count কিছুই leak হয় না), follow/unfollow response-এও `following_count:null`।
 - Counts-এর ঠিক নিচেই **intro (bio)**।
 - **Follow / ✓ Following** বাটন — Follow অবস্থায় text-এর বামে user-এর দেওয়া `assets/icons/follow-icon.svg` 16px সাদা icon (list modal-এর Follow বাটনেও), Following অবস্থায় আগের মতোই ✓ check (নিজের profile-এ Edit profile; guest click করলে signup)। নতুন follow হলে ওই user notification পায় (“New follower”)।
 - API: `GET /api/public-profile?u=` (counts + viewer state), `GET /api/follows?u=&type=followers|following`, `POST`/`DELETE /api/follows` `{username}`।

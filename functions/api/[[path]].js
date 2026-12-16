@@ -466,7 +466,10 @@ async function handle(req,env){
  if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,Math.floor(Date.now()/1000)).run();return json({ok:true},201)}
  /* Follows (0026, 2026-12-16): Facebook-style followers/following on the
    public profile — counts under the name, intro/bio right below, clickable
-   lists, Follow/Following button. One row per edge in user_follows. */
+   lists, Follow/Following button. One row per edge in user_follows.
+   Privacy (2026-12-16): others (guest or signed-in, incl. staff roles) see
+   only the follower COUNT — never the following count and never who the
+   followers/following are. Only the profile owner (is_self) sees all. */
  async function followCounts(env,userId){
   try{
    const r=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id=?) AS followers,(SELECT COUNT(*) FROM user_follows WHERE follower_id=?) AS following").bind(userId,userId).first();
@@ -488,7 +491,7 @@ async function handle(req,env){
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:counts.following},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups});
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups});
  }
  if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -510,6 +513,7 @@ async function handle(req,env){
   const target=await followTarget(env,{username:u.searchParams.get("u")||"",user_id:u.searchParams.get("user_id")||""});
   if(!target)return fail("User not found.",404);
   const viewer=await getSession(req,env);
+  if(!viewer||viewer.id!==target.id)return fail("This list is private.",403);
   const joinCol=type==="followers"?"f.follower_id":"f.following_id",whereCol=type==="followers"?"f.following_id":"f.follower_id";
   let rows=[];
   try{rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.bio,up.avatar_key,up.updated_at AS avatar_updated,f.created_at AS followed_at FROM user_follows f JOIN users u ON u.id="+joinCol+" LEFT JOIN user_profiles up ON up.user_id=u.id WHERE "+whereCol+"=? ORDER BY f.created_at DESC LIMIT 200").bind(target.id).all()).results||[];}catch{rows=[]}
@@ -535,7 +539,7 @@ async function handle(req,env){
    await env.DB.prepare("DELETE FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,target.id).run();
   }
   const counts=await followCounts(env,target.id);
-  return json({ok:true,following,followers:counts.followers,following_count:counts.following});
+  return json({ok:true,following,followers:counts.followers,following_count:null});
  }
  if(p[0]==="profile"){
   const session=await getSession(req,env);if(!session)return fail("Login required.",401);

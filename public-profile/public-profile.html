@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-15">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-51">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-18">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-19">
 </head>
 <body class="public-profile-page">
 <header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a><!--DRM-AUDIO-PLAYER--><!--DRM-HOMEPAGE-LOGIN--><button id="notificationButton" type="button" hidden data-notif-auto aria-label="Notifications" data-tip="Notifications" data-tip-align="right" style="position:relative;width:40px;height:40px;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9.5a9 9 0 1 1 18 0v2.927c0 1.69.475 3.345 1.37 4.778a1.5 1.5 0 0 1-1.272 2.295h-4.625a4.5 4.5 0 0 1-8.946 0H2.902a1.5 1.5 0 0 1-1.272-2.295A9.01 9.01 0 0 0 3 12.43V9.5zm6.55 10a2.5 2.5 0 0 0 4.9 0h-4.9z"/></svg><span id="notificationBadge" hidden style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;padding:0 5px"></span></button></header>
@@ -46,7 +46,12 @@ function followBtnHTML(){
 }
 function countsHTML(){
  const p=profile;
- return '<div class="followline"><button type="button" class="fcount" data-flist="followers"><strong id="followersCount">'+fmt(p.followers)+'</strong> '+(Number(p.followers)===1?"follower":"followers")+'</button><span class="fdot">·</span><button type="button" class="fcount" data-flist="following"><strong id="followingCount">'+fmt(p.following)+'</strong> following</button></div>';
+ const followers='<strong id="followersCount">'+fmt(p.followers)+'</strong> '+(Number(p.followers)===1?"follower":"followers");
+ /* Privacy: only the profile owner sees the following count and can open
+    the follower/following lists. Everyone else sees the follower count
+    number only — plain text, not clickable. */
+ if(!(viewer&&viewer.is_self))return '<div class="followline"><span class="fcount static">'+followers+'</span></div>';
+ return '<div class="followline"><button type="button" class="fcount" data-flist="followers">'+followers+'</button><span class="fdot">·</span><button type="button" class="fcount" data-flist="following"><strong id="followingCount">'+fmt(p.following)+'</strong> following</button></div>';
 }
 async function toggleFollow(btn,target){
  if(!viewer){location.href="/signup";return;}
@@ -61,7 +66,7 @@ async function toggleFollow(btn,target){
   btn.classList.toggle("blue",!now);btn.classList.toggle("is-following",now);
   btn.innerHTML=followLabelHTML(now,btn.id==="followBtn");
   if(target.username===profile.username||target.user_id===profile.id){
-   profile.followers=d.followers;profile.following=d.following_count;
+   profile.followers=d.followers;if(d.following_count!=null)profile.following=d.following_count;
    if(viewer)viewer.is_following=now;
    const fc=document.getElementById("followersCount"),gc=document.getElementById("followingCount");
    if(fc)fc.textContent=fmt(profile.followers);if(gc)gc.textContent=fmt(profile.following);
@@ -70,6 +75,7 @@ async function toggleFollow(btn,target){
  btn.disabled=false;
 }
 async function openList(type){
+ if(!(viewer&&viewer.is_self))return;
  const bd=document.getElementById("flBackdrop"),list=document.getElementById("flList");
  document.getElementById("flTitle").textContent=type==="followers"?"Followers":"Following";
  bd.hidden=false;document.body.style.overflow="hidden";
@@ -182,7 +188,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  (p.bio?'<div class="intro">'+esc(p.bio)+'</div>':"")+
  '</div>'+
  '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="'+(viewer?"/messages?with="+encodeURIComponent(p.id):"/signup")+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
-  '<nav class="tabs"><span class="tab on">All</span><span class="tab">About</span><span class="tab">Reels</span><span class="tab">Photos</span><button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button><span class="tab">More ▾</span></nav>'+
+  '<nav class="tabs"><span class="tab on">All</span><span class="tab">About</span><span class="tab">Reels</span><span class="tab">Photos</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<span class="tab">More ▾</span></nav>'+
   '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
  (p.location?'<div class="row">📍 <span>Lives in</span> '+esc(p.location)+'</div>':"")+
  '<div class="row">🛡️ <span>Role</span> '+roleLabel(p.role)+' at DRM– Premium</div>'+

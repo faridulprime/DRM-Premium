@@ -44,6 +44,9 @@ body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page 
 .fcount{background:none;border:0;padding:2px 0;font:inherit;color:#B0B3B8;cursor:pointer}
 .fcount strong{color:#E4E6EB;font-weight:700}
 .fcount:hover,.fcount:hover strong{text-decoration:underline;color:#fff}
+.fcount.static{cursor:default}
+.fcount.static:hover,.fcount.static:hover strong{text-decoration:none;color:#B0B3B8}
+.fcount.static:hover strong{color:#E4E6EB}
 .fdot{color:#B0B3B8}
 .intro{margin-top:8px;font-size:15px;line-height:1.45;color:#E4E6EB;overflow-wrap:anywhere;white-space:pre-line}
 body.public-profile-page .btn.is-following{background:#3A3B3C;color:#E4E6EB}
