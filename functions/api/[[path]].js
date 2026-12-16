@@ -487,6 +487,21 @@ async function handle(req,env){
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
   return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:counts.following},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups});
  }
+ if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
+  const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
+  if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
+  const row=await env.DB.prepare("SELECT id,username FROM users WHERE lower(username)=?").bind(uname).first();
+  if(!row)return fail("User not found.",404);
+  const q=String(u.searchParams.get("q")||"").trim().slice(0,120);
+  const terms=q.split(/\s+/).filter(Boolean).slice(0,6);
+  const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
+  let sql="SELECT id,title,thumbnail_url,rating,category,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND approval_status='approved'";
+  const binds=[row.id];
+  for(const t of terms){sql+=" AND lower(title) LIKE ? ESCAPE '\\'";binds.push("%"+escLike(t.toLowerCase())+"%");}
+  sql+=" ORDER BY created_at DESC LIMIT 30";
+  const rows=(await env.DB.prepare(sql).bind(...binds).all()).results||[];
+  return json({username:row.username,q,results:rows});
+ }
  if(p[0]==="follows"&&p.length===1&&m==="GET"){
   const type=u.searchParams.get("type")==="following"?"following":"followers";
   const target=await followTarget(env,{username:u.searchParams.get("u")||"",user_id:u.searchParams.get("user_id")||""});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DRM– Profile. &lt;/&gt;</title>
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-02">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-03">
 </head>
 <body>
 <header class="top"><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a></header>
@@ -13,6 +13,13 @@
  <div class="fl-modal" role="dialog" aria-modal="true" aria-labelledby="flTitle">
   <div class="fl-head"><h2 id="flTitle">Followers</h2><button type="button" class="fl-close" id="flClose" aria-label="Close">✕</button></div>
   <div class="fl-list" id="flList"><div class="empty">Loading…</div></div>
+ </div>
+</div>
+<div class="ps-backdrop" id="psBackdrop" hidden>
+ <div class="ps-modal" role="dialog" aria-modal="true" aria-label="Search uploads">
+  <div class="ps-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="psInput" type="search" autocomplete="off" placeholder="Search uploads…" aria-label="Search this user's uploads"><button type="button" class="ps-close" id="psClose" aria-label="Close search">✕</button></div>
+  <div class="ps-hint" id="psHint"></div>
+  <div class="ps-list" id="psList"></div>
  </div>
 </div>
 <script>
@@ -75,8 +82,39 @@ document.addEventListener("click",e=>{
  const fu=e.target.closest("[data-follow-user]");if(fu){toggleFollow(fu,{username:fu.dataset.followUser});return;}
  if(e.target.id==="followBtn"){toggleFollow(e.target,{username:profile.username});return;}
  if(e.target.id==="flClose"||e.target.id==="flBackdrop")closeList();
+ if(e.target.closest("#profileSearchBtn")){openSearch();return;}
+ if(e.target.id==="psClose"||e.target.id==="psBackdrop")closeSearch();
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeList();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeList();closeSearch();}});
+document.addEventListener("input",e=>{if(e.target.id!=="psInput")return;clearTimeout(psTimer);psTimer=setTimeout(psSearch,200);});
+
+let psSeq=0,psTimer=0;
+function psRow(v){
+ const yr=v.release_date?String(v.release_date).slice(0,4):"";
+ const meta=[v.category,yr,v.rating?"★ "+v.rating:""].filter(Boolean).join(" · ");
+ return '<a class="ps-row" href="/?v='+encodeURIComponent(v.id)+'">'+(v.thumbnail_url?'<img src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':'<span class="ps-noimg">▶</span>')+'<span class="ps-meta"><span class="ps-title">'+esc(v.title)+'</span>'+(meta?'<span class="ptime">'+esc(meta)+'</span>':"")+'</span><span class="ps-go">›</span></a>';
+}
+async function psSearch(){
+ const q=document.getElementById("psInput").value.trim(),seq=++psSeq,list=document.getElementById("psList");
+ list.innerHTML='<div class="empty">Searching…</div>';
+ try{
+  const r=await fetch("/api/public-profile/search?u="+encodeURIComponent(profile.username)+"&q="+encodeURIComponent(q),{credentials:"same-origin"});
+  const d=await r.json().catch(()=>({}));
+  if(seq!==psSeq)return;
+  if(!r.ok)throw new Error(d.error||"Search failed.");
+  list.innerHTML=d.results&&d.results.length?d.results.map(psRow).join(""):'<div class="empty">No uploads match “'+esc(q)+'”.</div>';
+ }catch(e){if(seq===psSeq)list.innerHTML='<div class="empty">'+esc(e.message||"Search failed.")+'</div>';}
+}
+function openSearch(){
+ if(!profile)return;
+ const bd=document.getElementById("psBackdrop"),inp=document.getElementById("psInput");
+ document.getElementById("psHint").textContent="Searching only @"+profile.username+"’s uploads";
+ inp.placeholder="Search "+profile.name+"’s uploads…";
+ bd.hidden=false;document.body.style.overflow="hidden";
+ requestAnimationFrame(()=>{bd.classList.add("on");inp.focus();});
+ psSearch();
+}
+function closeSearch(){const bd=document.getElementById("psBackdrop");bd.classList.remove("on");bd.hidden=true;document.body.style.overflow="";}
 fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{
  const app=document.getElementById("app");
  if(!ok||!d.user){app.innerHTML='<div class="card empty" style="margin-top:32px"><h2 style="color:#E4E6EB">This content isn\'t available</h2>The user @'+esc(u)+' could not be found.<br><br><a href="/">Go to homepage</a></div>';return;}
@@ -93,7 +131,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  countsHTML()+
  (p.bio?'<div class="intro">'+esc(p.bio)+'</div>':"")+
  '</div>'+
- '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="/messages?with='+encodeURIComponent(p.id)+'">Message</a>')+'<a class="btn" href="/">Home</a></div></section>'+
+ '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="/messages?with='+encodeURIComponent(p.id)+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
   '<nav class="tabs"><span class="tab on">All</span><span class="tab">About</span><span class="tab">Reels</span><span class="tab">Photos</span><button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button><span class="tab">More ▾</span></nav>'+
   '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
  (p.location?'<div class="row">📍 <span>Lives in</span> '+esc(p.location)+'</div>':"")+
