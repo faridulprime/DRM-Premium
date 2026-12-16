@@ -648,7 +648,7 @@ async function handle(req,env){
   for(const r of rows){
    const pid=r.sender_id===user.id?r.recipient_id:r.sender_id;
    let c=convs.find(x=>x.peer_id===pid);
-   if(!c){const px=peers[pid]||{},fl=flags[pid]||{};c={muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,unread:0};convs.push(c);}
+   if(!c){const px=peers[pid]||{},fl=flags[pid]||{};c={muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:0};convs.push(c);}
    if(r.recipient_id===user.id&&!r.read_at)c.unread++;
   }
   /* Blocked/Restricted/Spam/Archived lists also show flagged accounts
@@ -656,8 +656,9 @@ async function handle(req,env){
   for(const pid of Object.keys(flags)){
    if(convs.some(c=>c.peer_id===pid)||!peers[pid])continue;
    const px=peers[pid],fl=flags[pid];
-   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,unread:0});
+   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
   }
+  for(const c of convs){if(c.last_sender_id===user.id&&c.last_read_at&&(await chatSettingsFor(c.peer_id)).chatReadReceipts===false)c.last_read_at=null;}
   const folder_counts={archived:0,spam:0,restricted:0,blocked:0};
   for(const c of convs)if(folder_counts[c.folder]!==undefined)folder_counts[c.folder]++;
   return json({conversations:convs.filter(c=>c.folder===folder),folder,folder_counts,needsMigration});

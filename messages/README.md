@@ -38,3 +38,5 @@ enforce করে), Help।
   `.msg-chat-menu-icon-fill` — বাকি line icon গুলো stroked-ই থাকে)।
 
 Chats head action (2026-12-17): Options/See-all/New-message প্রতিটা Facebook মাপে **40×44px**, padding `6px 4px`, ভেতরে **32×32px** hover/open circle, 16px icon; actions-এর মাঝে gap নেই। Chat settings menu `#242526`, head ছাড়া সরাসরি row, প্রতিটা row 52px ও 36px grey icon circle-এ 20px icon, submenu chevron 24px SVG, back view-তে 36px circle arrow + 20px title।
+
+Chats row exact (2026-12-17): height 72, padding/gap 8, avatar 56, name 15, preview 13 + time, seen 16 avatar right, hover ... 20 icon.

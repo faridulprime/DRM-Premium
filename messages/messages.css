@@ -122,7 +122,7 @@
 .msg-panel-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}
 .msg-panel-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e4e6eb;font-family:inherit}
 .msg-panel-search input::placeholder{color:#b0b3b8}
-.msg-panel-list{flex:1;overflow-y:auto;padding:0 8px}
+.msg-panel-list{flex:1;overflow-y:auto;padding:0}
 .msg-panel-row{width:100%;display:flex;align-items:center;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;}
 .msg-panel-avatar{width:56px;height:56px;flex:none;border-radius:50%;background:#3a3b3c;display:grid;place-items:center;font-size:20px;font-weight:700;overflow:hidden;position:relative}
 .msg-panel-avatar img{width:100%;height:100%;object-fit:cover}
@@ -212,7 +212,7 @@
 .msg-panel-actions{gap:0}
 .msg-panel-searchrow{margin:4px 16px 8px}
 .msg-panel-search input{font-size:15px}
-.msg-panel-row{gap:12px}
+.msg-panel-row{gap:8px}
 .msg-panel-rowmenu{width:36px;height:36px;}
 .msg-panel-foot{padding:14px 12px}
 .msg-panel-foot a{font-weight:500}
@@ -281,7 +281,7 @@ body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-dock-ctl,html body .msg-dock.msg-dock .msg-dock-tool,html body .msg-dock.msg-dock .msg-dock-send,html body .msg-panel.msg-panel .msg-panel-rowmenu{min-height:0!important;border-radius:50%!important}
 .messenger-button svg{display:block}
 #messengerPanel{background:#242526!important}#dockWindow{background:#252728!important}
-.msg-panel-row{cursor:default;padding:8px 12px 8px 8px}
+.msg-panel-row{cursor:pointer;padding:8px}
 .msg-panel-row:hover{background:#3A3B3C}
 .msg-panel-rowmenu{background:#303132;transition:none}
 .msg-panel-rowmenu:hover{background:#4E4F50}
@@ -338,8 +338,8 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 @media(max-width:760px){html body.home-page .msg-panel-search{height:44px!important;min-height:44px}}
 @media(max-width:760px){html body.home-page .msg-panel-search input{font-size:16px!important}}
 @media(max-width:760px){html body.home-page .msg-panel-back{width:44px;height:44px;min-width:44px;min-height:44px}}
-@media(max-width:760px){html body.home-page .msg-panel-list{min-height:0!important;padding:0 6px 6px}}
-@media(max-width:760px){html body.home-page .msg-panel-row{min-height:64px;padding:8px!important;gap:10px}}
+@media(max-width:760px){html body.home-page .msg-panel-list{min-height:0!important;padding:0 0 6px}}
+@media(max-width:760px){html body.home-page .msg-panel-row{min-height:72px;height:72px;padding:8px!important;gap:8px}}
 @media(max-width:760px){html body.home-page .msg-panel-row .msg-panel-rowmenu{width:44px!important;height:44px!important;min-width:44px;min-height:44px}}
 @media(max-width:760px){html body.home-page .msg-panel-state{padding:20px 12px}}
 @media(max-width:760px){html body.home-page .msg-panel-foot{padding:6px 12px 10px!important}}
@@ -432,3 +432,20 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-dock button,.msg-dock input,.msg-dock textarea,.msg-dock select,
 .msg-row-menu button,.msg-confirm button,
 .messages-page button,.messages-page input,.messages-page textarea,.messages-page select{font-family:inherit}
+
+/* Chats row exact (2026-12-17): Facebook 360x72 row, padding 8,
+   gap 8, avatar 56, name 15, preview 13 + time, seen 16 avatar
+   at right, hover ... 20px icon in 36 circle. */
+.msg-panel-row{height:72px;min-height:72px;max-height:72px;padding:8px;gap:8px;box-sizing:border-box;position:relative}
+.msg-panel-avatar{width:56px;height:56px;min-width:56px;min-height:56px}
+.msg-panel-avatar img{border-radius:50%}
+.msg-panel-copy{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.msg-panel-name{font-size:15px;line-height:1.34;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-panel-row.unread .msg-panel-name{font-weight:600}
+.msg-panel-preview{font-size:13px;line-height:1.34;margin-top:0}
+.msg-panel-seen{width:16px;height:16px;min-width:16px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#3a3b3c;color:#e4e6eb;font-size:9px;font-weight:700}
+.msg-panel-seen img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.msg-panel-row .msg-panel-rowmenu{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;position:absolute;right:16px;top:50%;transform:translateY(-50%)}
+.msg-panel-row .msg-panel-rowmenu svg{width:20px;height:20px;display:block}
+.msg-panel-row:hover .msg-panel-seen,.msg-panel-row:focus-within .msg-panel-seen{opacity:0}
+@media(max-width:760px){html body.home-page .msg-panel-row .msg-panel-rowmenu{width:36px!important;height:36px!important;min-width:36px;min-height:36px;opacity:0;visibility:hidden}html body.home-page .msg-panel-row:hover .msg-panel-rowmenu,html body.home-page .msg-panel-row:focus-within .msg-panel-rowmenu{opacity:1;visibility:visible}}
