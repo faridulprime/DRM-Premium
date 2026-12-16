@@ -258,9 +258,11 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-dot{alig
    the list scrolls inside when notifications exceed the cap.
    Owner screenshot (2026-12-16): the card also floats with an 8px
    gap on BOTH screen sides and slightly rounded 12px corners on
-   ALL four corners (not flush/square at the top); JS adds the
-   matching 8px gap below the header. */
+   ALL four corners (not flush/square at the top). The top gap
+   below the header is 16px (JS-measured from the header bottom)
+   so the floating gap is clearly visible above the card; the
+   CSS top/max-height here are only the pre-JS fallback. */
 @media(max-width:760px){
- html body:is(.home-page,.public-profile-page) #notificationPanel{left:8px;right:8px;width:auto;max-width:none;bottom:auto;height:fit-content;max-height:calc(100dvh - 78px);border-radius:12px}
+ html body:is(.home-page,.public-profile-page) #notificationPanel{top:74px;left:8px;right:8px;width:auto;max-width:none;bottom:auto;height:fit-content;max-height:calc(100dvh - 86px);border-radius:12px}
  html body:is(.home-page,.public-profile-page) #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
 }
