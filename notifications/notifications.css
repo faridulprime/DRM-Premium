@@ -93,8 +93,19 @@ html body.public-profile-page #notificationButton{position:relative;flex:0 0 40p
 html body.public-profile-page #notificationButton[hidden]{display:none!important}
 html body.public-profile-page #notificationButton:hover{background:#4f5051!important;border-radius:50%!important;color:#e2e5e9!important;text-shadow:none!important;transition:none!important}
 html body.public-profile-page #notificationButton.open{background:#243a52!important;color:#5aa7ff!important}
-html body.public-profile-page #notificationBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
-html body.public-profile-page #notificationBadge[hidden]{display:none}
+/* Badge on BOTH pages: zero unread = no badge at all. The display:grid
+   lives here, not in the inline style — an inline display beats the
+   [hidden] attribute, which is how a red "0" badge showed at zero. */
+html body:is(.home-page,.public-profile-page) #notificationBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+html body:is(.home-page,.public-profile-page) #notificationBadge[hidden]{display:none!important}
+/* Click feel = desktop exact, also on mobile: no blue tap-highlight
+   flash, pressed state is the desktop hover grey (open stays the
+   desktop open blue), no transition, no outline from a tap/mouse
+   focus (keyboard :focus-visible ring untouched). */
+html body:is(.home-page,.public-profile-page) #notificationButton{-webkit-tap-highlight-color:transparent}
+html body:is(.home-page,.public-profile-page) #notificationButton:active{background:#4f5051!important;color:#e2e5e9!important;transition:none!important}
+html body:is(.home-page,.public-profile-page) #notificationButton.open:active{background:#243a52!important;color:#5aa7ff!important}
+html body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
 /* Custom tooltip, exact copy of homepage.css [data-tip] rules. */
 html body.public-profile-page #notificationButton[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:auto;right:0;transform:none;z-index:200;background:#E4E6EB;padding:7px 10px;border-radius:8px;color:#1C1E21;font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
 html body.public-profile-page #notificationButton[data-tip]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}

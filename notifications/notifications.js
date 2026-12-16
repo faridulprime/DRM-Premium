@@ -6,7 +6,7 @@ const notifEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
 let notifCache=[],notifFilter="all",notifPoll=null;
 function notifTime(t){const d=Date.now()-Number(t||0);if(d<6e4)return"Just now";if(d<36e5)return Math.floor(d/6e4)+"m ago";if(d<864e5)return Math.floor(d/36e5)+"h ago";return Math.floor(d/864e5)+"d ago";}
-function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidden=!n;b.textContent=n>9?"9+":String(n);}
+function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidden=!n;b.textContent=n?(n>9?"9+":String(n)):"";}
 async function loadNotifications(){try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();notifCache=d.notifications||[];notifBadge(d.unread||0);renderNotifications();const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
 function notifActions(n){if(n.type!=="pending_upload"||n.approval_status!=="pending")return"";return '<div class="notif-actions"><button type="button" class="notif-btn notif-approve" data-notif-approve="'+notifEsc(n.video_id)+'">Approve</button><button type="button" class="notif-btn notif-reject" data-notif-reject="'+notifEsc(n.video_id)+'">Reject</button></div>';}
 function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":n.type==="follow"?"New follower":"Upload rejected";
