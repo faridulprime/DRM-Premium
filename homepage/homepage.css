@@ -138,7 +138,7 @@ nav a{font-size:14px}
 .movies-panel-head{display:flex;align-items:baseline;gap:14px}
 .movies-count{color:#9c9c9e;font-size:13px;font-family:"JetBrains Mono",monospace}
 .movies-panel-head{align-items:center}
-.movies-close{margin-left:auto;flex:0 0 40px;width:40px;height:40px;min-height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:#3b3d3e;color:#e5e8eb;font-size:22px;line-height:1;cursor:pointer}
+.movies-close{margin-left:auto;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1/1;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#3b3d3e;color:#e5e8eb;font-size:22px;line-height:1;cursor:pointer}
 .movies-close:hover{background:#4f5051}
 .dumc-directory-layout{border:1px solid #26262a;border-radius:16px;background:#101012;padding:16px;display:flex;flex-direction:column;margin:16px 0 8px}
 .dumc-home-toolbar{order:0;display:flex;gap:12px;align-items:center;margin:0 0 12px}

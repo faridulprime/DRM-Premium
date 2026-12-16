@@ -18,7 +18,7 @@
 .drm-toast[data-type="warning"] .drm-toast-action{color:#7c2d12!important}
 .drm-toast .drm-toast-action:active{transform:scale(.94)!important}
 .drm-toast .drm-toast-action.done{background:#052e16!important;color:#4ade80!important}
-.drm-toast .drm-toast-close{flex:none!important;border:0!important;background:transparent!important;color:#fff!important;opacity:.55!important;width:32px!important;height:32px!important;display:grid!important;place-items:center!important;border-radius:50%!important;padding:0!important;cursor:pointer!important}
+.drm-toast .drm-toast-close{flex:none!important;border:0!important;background:transparent!important;color:#fff!important;opacity:.55!important;width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;aspect-ratio:1/1!important;display:grid!important;place-items:center!important;border-radius:50%!important;padding:0!important;cursor:pointer!important}
 .drm-toast .drm-toast-close:hover{opacity:1!important;background:transparent!important}
 .drm-toast .drm-toast-close svg{width:15px!important;height:15px!important}
 .drm-toast.out{transition:.35s ease!important;opacity:0!important;transform:translateY(-110%)!important}
