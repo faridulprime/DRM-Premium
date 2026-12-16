@@ -395,6 +395,9 @@ function openProfileDrawer(open){
  const state=Boolean(open),mobile=profileDrawerBreakpoint.matches;
  clearTimeout(profileDrawerCloseTimer);
  if(state){
+  /* Help/Display subpanels never start open: reset on every open,
+     they show only after their row is clicked. */
+  [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{const sp=$(pn);if(sp)sp.hidden=true;$(b)?.setAttribute("aria-expanded","false");});
   if(!panel.classList.contains("is-open"))profileDrawerReturnFocus=document.activeElement;
   backdrop.hidden=false;panel.inert=false;panel.setAttribute("aria-hidden","false");
   panel.setAttribute("aria-modal",String(mobile));document.body.classList.add("profile-drawer-open");
