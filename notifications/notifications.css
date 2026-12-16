@@ -266,3 +266,21 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-dot{alig
  html body:is(.home-page,.public-profile-page) #notificationPanel{top:58px;left:8px;right:8px;width:auto;max-width:none;bottom:auto;height:fit-content;max-height:calc(100dvh - 70px);border-radius:12px}
  html body:is(.home-page,.public-profile-page) #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
 }
+
+/* Three-dot menu icons + settings sub-view (2026-12-17) */
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationOptionsMenu button svg{flex:0 0 20px;width:20px;height:20px;fill:currentColor}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationSettings{position:absolute;top:52px;right:12px;width:300px;background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);padding:8px;z-index:6;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel #notificationSettings[hidden]{display:none!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-settings-head{display:flex;align-items:center;gap:8px;padding:4px 8px 10px;font-size:17px}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-settings-head button{width:32px;height:32px;min-width:32px;min-height:32px;max-height:32px;border:0!important;border-radius:50%!important;background:transparent!important;color:#e5e8eb!important;font-size:22px;line-height:1;cursor:pointer;padding:0}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-settings-head button:hover{background:#3b3d3e!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-setting-row{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;gap:12px;border:0!important;background:transparent!important;border-radius:8px!important;padding:8px;font-size:15px;font-weight:500;color:#e5e8eb!important;cursor:pointer;text-align:left}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-setting-row:hover{background:#3b3d3e!important}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-setting-row small{display:block;font-size:13px;font-weight:400;color:#b0b3b8;margin-top:2px}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-switch{flex:0 0 44px;width:44px;height:24px;border-radius:99px;background:#4e4f50;position:relative;transition:background .15s}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-setting-row[aria-checked="true"] .notif-switch{background:#0866ff}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-setting-row[aria-checked="true"] .notif-switch i{left:23px}
+@media (max-width:760px){
+ html body:is(.home-page,.public-profile-page) #notificationPanel #notificationSettings{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
+}
