@@ -10,7 +10,7 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 .brand-word{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:21px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
 .brand-word-main.w1{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand-word-accent.w2{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent}
-.account-controls{display:flex;align-items:center;gap:20px;flex:0 0 auto;margin:0}
+.account-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0}
 @media(min-width:1101px){.topbar .account-controls{position:absolute;right:38px;top:50%;transform:translateY(-50%);z-index:2}}
 .header-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.035em;white-space:nowrap}
 .role-badge--owner{color:#d7c6e5;background:rgba(85,73,94,.35);border-color:rgba(215,198,229,.5)}
@@ -109,7 +109,7 @@ html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-con
 html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
 html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle[hidden]{display:none!important}}
 @media(max-width:420px){html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{height:28px!important;max-height:28px!important;max-width:min(170px,56vw)!important}}
-@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;
+@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;
   width:100%!important;margin:8px 0 0!important;padding:8px 10px 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
 html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){background:#243a52!important;color:#5aa7ff!important}
 html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff!important}
@@ -131,7 +131,7 @@ html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.to
 .topbar .brand{flex:0 0 auto;
   margin:0;color:var(--ink)!important;text-decoration:none;
   font-size:17px;white-space:nowrap;}
-.account-controls{display:flex;align-items:center;gap:20px;flex:0 0 auto;margin:0}
+.account-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0}
 @media(max-width:1100px) and (min-width:761px){.topbar{gap:12px!important;padding:0 14px!important}}
 @media(max-width:760px){.topbar{height:var(--duss-header-height-mobile, 58px);min-height:var(--duss-header-height-mobile, 58px);padding:0 10px!important;gap:8px!important}
 .topbar>.yt-menu-trigger{width:var(--duss-nav-trigger-size-mobile, 38px);height:var(--duss-nav-trigger-size-mobile, 38px);min-width:var(--duss-nav-trigger-size-mobile, 38px);min-height:var(--duss-nav-trigger-size-mobile, 38px);flex-basis:var(--duss-nav-trigger-size-mobile, 38px)}
@@ -271,7 +271,7 @@ html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle) svg{w
 html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle){border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;}
 html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{border-radius:50%!important;object-fit:cover!important;}
 html[data-theme="dark"] body.home-page>header.topbar{box-sizing:border-box!important;width:100%!important;max-width:100%!important;}
-html[data-theme="dark"] body.home-page .topbar .account-controls{gap:20px!important}
+html[data-theme="dark"] body.home-page .topbar .account-controls{gap:8px!important}
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-main.w1{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
 html[data-theme="dark"] body header.topbar a.brand .brand-word.word .brand-word-accent.w2{font-family:"Manrope",sans-serif!important;font-weight:800!important;background:linear-gradient(94deg,#FF1717,#FF1742)!important;}
 @media(min-width:761px) and (max-width:1100px){html body .topbar .account-controls{margin-right:-10px!important}}
