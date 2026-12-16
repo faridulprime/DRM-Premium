@@ -135,7 +135,9 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d!important;color:v
    Exact values from profile-menu-designs-v2 design 04: 230px menu,
    radius 28, #232324, soft neumorphic shadows, card-box nav items with
    round inset icons, chip details, truncated email (tap = copy full +
-   DRMToast), red pill Logout. Mobile + desktop; only top offset differs.
+   DRMToast), compact premium red pill Logout pinned to the very bottom
+   (menu full-height, logout margin-top:auto; text stays 14px).
+   Mobile + desktop; only top offset differs.
    Old Frosted Glass profile-menu styles deleted. */
 .profile-drawer-backdrop{display:none!important}
 @media(max-width:760px){
@@ -149,7 +151,7 @@ html[data-theme][data-theme] body .profile-drawer#profileDrawer{
   position:fixed!important;z-index:181!important;
   right:10px!important;top:74px!important;bottom:auto!important;left:auto!important;
   width:min(230px,calc(100vw - 20px))!important;min-width:min(230px,calc(100vw - 20px))!important;max-width:min(230px,calc(100vw - 20px))!important;
-  height:auto!important;max-height:calc(100dvh - 84px)!important;margin:0!important;
+  height:calc(100dvh - 84px)!important;max-height:calc(100dvh - 84px)!important;margin:0!important;
   display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
   padding:18px 16px 16px!important;box-sizing:border-box!important;border-radius:28px!important;
   background:#232324!important;background-color:#232324!important;background-image:none!important;
@@ -166,7 +168,7 @@ html[data-theme][data-theme] body .profile-drawer#profileDrawer.is-open{
   opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s!important}
 @media(max-width:760px){
-  html[data-theme][data-theme] body .profile-drawer#profileDrawer{top:58px!important;max-height:calc(100dvh - 68px)!important}
+  html[data-theme][data-theme] body .profile-drawer#profileDrawer{top:58px!important;height:calc(100dvh - 68px)!important;max-height:calc(100dvh - 68px)!important}
 }
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-head{
   display:flex!important;align-items:center!important;justify-content:flex-start!important;
@@ -252,24 +254,24 @@ html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-d
 html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email p svg{flex:none!important;width:12px!important;height:12px!important;color:#a1a1aa!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-area{
   display:flex!important;flex-direction:column!important;gap:7px!important;
-  margin:0!important;padding:0!important;border:0!important;align-items:stretch!important}
+  margin:auto 0 0!important;padding:18px 0 0!important;border:0!important;align-items:center!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-area[hidden]{display:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .sidebar-logout-status{
-  margin:16px 2px 0!important;color:#f0a0a0!important;font-size:11px!important;line-height:1.45!important}
+  margin:0 2px 1px!important;color:#f0a0a0!important;text-align:center!important;font-size:11px!important;line-height:1.45!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .sidebar-logout-status:empty{display:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button{
   appearance:none!important;-webkit-appearance:none!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
-  width:100%!important;box-sizing:border-box!important;min-height:46px!important;
-  padding:0 13px!important;margin:16px 0 0!important;border:0!important;border-radius:999px!important;
-  background:linear-gradient(180deg,#ff2e3e,#e50914 55%,#b00610)!important;
-  box-shadow:0 10px 26px rgba(229,9,20,.35),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  width:148px!important;max-width:100%!important;box-sizing:border-box!important;min-height:38px!important;height:38px!important;
+  padding:0 16px!important;margin:0!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;
+  background:linear-gradient(135deg,#ff3b47,#e50914 52%,#9e060f)!important;
+  box-shadow:0 8px 22px rgba(229,9,20,.32),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.28)!important;
   color:#fff!important;font-family:inherit!important;font-size:14px!important;font-weight:700!important;
   letter-spacing:.01em!important;line-height:1!important;text-align:center!important;text-shadow:none!important;cursor:pointer!important;
   -webkit-tap-highlight-color:transparent!important;
   transition:transform .15s,box-shadow .2s,filter .2s!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:hover{
-  filter:brightness(1.1)!important;box-shadow:0 14px 32px rgba(229,9,20,.45),inset 0 1px 0 rgba(255,255,255,.45)!important;color:#fff!important}
+  filter:brightness(1.1)!important;box-shadow:0 11px 26px rgba(229,9,20,.42),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.28)!important;color:#fff!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:active{transform:scale(.97)!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:focus-visible{outline:2px solid #e58b91!important;outline-offset:2px!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button svg{
