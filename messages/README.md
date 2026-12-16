@@ -73,3 +73,15 @@ menu item ডিলিট (delete-for-everyone backend API আছে, menu-ত�
 - **Composer left icon group** Facebook exact **136×36**, padding-inline
   4px, চারটা button প্রতিটা **32×36** (mic/image/sticker/GIF); input pill
   আগে shrink করে, mobile-এ group `min(136px,42vw)`।
+
+## Thumbs-up sticker + thread avatar (2026-12-17)
+
+- শুধু `👍` message dock + `/messages` দুই জায়গাতেই Facebook-এর exact
+  দুই-path নীল (`#0084ff`) thumbs-up sticker হিসেবে render হয় — viewBox
+  16, **48px**, bubble background নেই, aria-label "Like, thumbs up",
+  title "Thumbs up sign"। Preview/quote/reply-chip-এ "👍 Like"।
+  Composer-এ like quick-send button নেই (send arrow-এর exact empty/ready
+  state অপরিবর্তিত রাখা হয়েছে, clutter যোগ হয়নি)।
+- Thread-এ peer avatar ঠিক **28×28** circle, `object-fit:cover`, initial
+  fallback একই মাপ — dock-এর mini avatar আর `/messages` thread-এর
+  incoming row (group-এর শেষ message-এ, বাকিগুলোতে একই মাপের spacer)।
