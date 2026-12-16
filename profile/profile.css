@@ -134,8 +134,9 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d!important;color:v
    Only: 360px card, profile card (36px avatar + name), divider,
    See Full Profile, Settings & privacy / Help & support /
    Report a problem (CTRL B) / Display & accessibility / Log out
-   rows. Help/Display subpanels closed by default, open only on row
-   click. #242526, radius 8, Segoe stack. */
+   rows. Help/Display slide to a subview (back arrow + title) like
+   Facebook, never inline expand; main view is the default on open.
+   #242526, radius 8, Segoe stack. */
 .profile-drawer-backdrop{display:none!important}
 @media(max-width:760px){
   .profile-drawer-backdrop:not([hidden]){display:block!important;position:fixed;z-index:180;inset:0;
@@ -172,7 +173,6 @@ html[data-theme][data-theme] body .profile-drawer#profileDrawer.is-open{
    homepage generic nav{flex row} made a tall black empty panel). */
 #profileDrawer>*{flex:0 0 auto!important;min-height:0!important}
 #profileDrawer [hidden]{display:none!important}
-#profileDrawer .profile-drawer-subpanel[hidden]{display:none!important}
 #profileDrawer .profile-drawer-card{display:block!important;background:transparent!important;color:#e4e6eb!important}
 #profileDrawer .profile-drawer-identity{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:8px!important;border-radius:8px!important;background:transparent!important;color:#e4e6eb!important;text-decoration:none!important}
 #profileDrawer .profile-drawer-identity:hover{background:#3a3b3c!important}
@@ -192,10 +192,24 @@ html[data-theme][data-theme] body .profile-drawer#profileDrawer.is-open{
 #profileDrawer .profile-drawer-row-label{flex:1 1 auto!important;min-width:0!important;color:#e4e6eb!important;font-size:15px!important;line-height:1.3!important;font-weight:500!important}
 #profileDrawer .profile-drawer-row-label small{display:block!important;color:#b0b3b8!important;font-size:12px!important;font-weight:400!important}
 #profileDrawer .profile-drawer-chevron{width:24px!important;height:24px!important;flex:0 0 24px!important;color:#b0b3b8!important;fill:currentColor!important}
-#profileDrawer .profile-drawer-subpanel{display:block!important;margin:0 8px 8px 56px!important;padding:8px 12px!important;border-radius:8px!important;background:#3a3b3c!important;color:#e4e6eb!important;font-size:14px!important;line-height:1.45!important}
-#profileDrawer .profile-drawer-subpanel p{margin:0 0 6px!important;color:#e4e6eb!important}
-#profileDrawer .profile-drawer-subpanel a{color:#2d88ff!important;text-decoration:none!important;font-weight:600!important}
-#profileDrawer .profile-drawer-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;padding:8px 0!important;border:0!important;background:transparent!important;color:#e4e6eb!important;text-align:left!important;font:inherit!important;font-size:15px!important;cursor:pointer!important}
+/* Slide subviews: main shifts left, subview slides in from the right;
+   container height animates between the two views. */
+#profileDrawer .profile-drawer-views{position:relative!important;overflow:hidden!important;transition:height 350ms cubic-bezier(.16,1,.3,1)!important}
+#profileDrawer .profile-drawer-main{display:block!important;transition:transform 350ms cubic-bezier(.16,1,.3,1),opacity 350ms ease!important}
+#profileDrawer .profile-drawer-main.is-shifted{transform:translateX(-28%)!important;opacity:0!important;pointer-events:none!important}
+#profileDrawer .profile-drawer-subview{position:absolute!important;top:0!important;left:0!important;right:0!important;display:block!important;background:#242526!important;color:#e4e6eb!important;transform:translateX(100%)!important;transition:transform 350ms cubic-bezier(.16,1,.3,1)!important}
+#profileDrawer .profile-drawer-subview[hidden]{display:none!important}
+#profileDrawer .profile-drawer-subview.is-open{transform:translateX(0)!important}
+#profileDrawer .profile-drawer-subhead{display:flex!important;align-items:center!important;gap:8px!important;padding:4px 4px 8px!important}
+#profileDrawer .profile-drawer-back{width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;max-height:36px!important;flex:0 0 36px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#e4e6eb!important;cursor:pointer!important}
+#profileDrawer .profile-drawer-back:hover{background:#3a3b3c!important}
+#profileDrawer .profile-drawer-back svg{width:20px!important;height:20px!important;fill:currentColor!important}
+#profileDrawer .profile-drawer-subhead h3{margin:0!important;color:#e4e6eb!important;font-size:20px!important;line-height:1.25!important;font-weight:700!important}
+#profileDrawer .profile-drawer-subbody{padding:0 8px 4px!important;font-size:14px!important;line-height:1.45!important}
+#profileDrawer .profile-drawer-subbody p{margin:0 0 6px!important;color:#e4e6eb!important}
+#profileDrawer .profile-drawer-subbody>a{color:#2d88ff!important;text-decoration:none!important;font-weight:600!important}
+#profileDrawer .profile-drawer-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;min-height:52px!important;padding:8px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#e4e6eb!important;text-align:left!important;font:inherit!important;font-size:15px!important;cursor:pointer!important}
+#profileDrawer .profile-drawer-toggle:hover{background:#3a3b3c!important}
 #profileDrawer .profile-drawer-toggle small{display:block!important;color:#b0b3b8!important;font-size:12px!important}
 #profileDrawer .profile-drawer-switch{position:relative!important;width:40px!important;height:24px!important;flex:0 0 40px!important;border-radius:999px!important;background:#4e4f50!important}
 #profileDrawer .profile-drawer-switch i{position:absolute!important;top:3px!important;left:3px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:#e4e6eb!important;transition:left .18s ease!important}

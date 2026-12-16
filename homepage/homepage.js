@@ -389,15 +389,53 @@ function trapProfileDrawerTab(event){
  if(event.shiftKey&&(active===first||!panel.contains(active))){event.preventDefault();last.focus({preventScroll:true});}
  else if(!event.shiftKey&&(active===last||!panel.contains(active))){event.preventDefault();first.focus({preventScroll:true});}
 }
+let profileDrawerSubview=null,profileDrawerSubviewTrigger=null,profileDrawerSubviewTimer=null;
+function profileDrawerResetSubview(){
+ clearTimeout(profileDrawerSubviewTimer);profileDrawerSubviewTimer=null;
+ const views=$("#profileDrawerViews"),main=$("#profileDrawerMain");
+ if(views)views.style.height="";
+ main?.classList.remove("is-shifted");if(main)main.inert=false;
+ document.querySelectorAll(".profile-drawer-subview").forEach(v=>{v.classList.remove("is-open");v.hidden=true;});
+ [["#profileDrawerHelp"],["#profileDrawerDisplay"]].forEach(([b])=>$(b)?.setAttribute("aria-expanded","false"));
+ profileDrawerSubview=null;profileDrawerSubviewTrigger=null;
+}
+function profileDrawerShowSubview(trigger,panelSel){
+ const views=$("#profileDrawerViews"),main=$("#profileDrawerMain"),sub=$(panelSel);
+ if(!views||!main||!sub)return;
+ clearTimeout(profileDrawerSubviewTimer);
+ profileDrawerSubview=sub;profileDrawerSubviewTrigger=trigger;
+ trigger.setAttribute("aria-expanded","true");
+ sub.hidden=false;
+ views.style.height=main.offsetHeight+"px";
+ void views.offsetWidth;
+ views.style.height=sub.offsetHeight+"px";
+ main.classList.add("is-shifted");sub.classList.add("is-open");
+ sub.querySelector("[data-profile-back]")?.focus({preventScroll:true});
+ main.inert=true;
+}
+function profileDrawerBack(){
+ const views=$("#profileDrawerViews"),main=$("#profileDrawerMain"),sub=profileDrawerSubview,trigger=profileDrawerSubviewTrigger;
+ if(!views||!main||!sub)return;
+ trigger?.setAttribute("aria-expanded","false");
+ main.inert=false;
+ views.style.height=main.offsetHeight+"px";
+ main.classList.remove("is-shifted");sub.classList.remove("is-open");
+ trigger?.focus({preventScroll:true});
+ profileDrawerSubview=null;profileDrawerSubviewTrigger=null;
+ const wait=document.documentElement.classList.contains("drm-reduce-motion")?0:370;
+ profileDrawerSubviewTimer=setTimeout(()=>{
+  if(!profileDrawerSubview){sub.hidden=true;views.style.height="";}
+  profileDrawerSubviewTimer=null;
+ },wait);
+}
 function openProfileDrawer(open){
  const panel=$("#profileDrawer"),backdrop=$("#profileDrawerBackdrop"),toggle=$("#profileMenuToggle");
  if(!panel||!backdrop||!toggle)return;
  const state=Boolean(open),mobile=profileDrawerBreakpoint.matches;
  clearTimeout(profileDrawerCloseTimer);
  if(state){
-  /* Help/Display subpanels never start open: reset on every open,
-     they show only after their row is clicked. */
-  [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{const sp=$(pn);if(sp)sp.hidden=true;$(b)?.setAttribute("aria-expanded","false");});
+  /* Always start on the main view, never a leftover subview. */
+  profileDrawerResetSubview();
   if(!panel.classList.contains("is-open"))profileDrawerReturnFocus=document.activeElement;
   backdrop.hidden=false;panel.inert=false;panel.setAttribute("aria-hidden","false");
   panel.setAttribute("aria-modal",String(mobile));document.body.classList.add("profile-drawer-open");
@@ -637,7 +675,8 @@ async function init(){
  $("#profileBarClose")?.addEventListener("click",hideProfileCompleteBar);
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
  $("#profileDrawerSettings")?.addEventListener("click",()=>{closeProfileDrawer();window.DRMSettings?.open();});
- [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{$(b)?.addEventListener("click",()=>{const panel=$(pn),open=panel.hidden;panel.hidden=!open;$(b).setAttribute("aria-expanded",String(open));});});
+ [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{$(b)?.addEventListener("click",e=>profileDrawerShowSubview(e.currentTarget,pn));});
+ document.querySelectorAll("[data-profile-back]").forEach(b=>b.addEventListener("click",profileDrawerBack));
  const applyDisplayPref=(k,v)=>{document.documentElement.classList.toggle(k==="displayReduceMotion"?"drm-reduce-motion":"drm-larger-text",!!v);const b=document.querySelector('[data-display-pref="'+k+'"]');if(b)b.setAttribute("aria-checked",String(!!v));};
  ["displayReduceMotion","displayLargerText"].forEach(k=>{let v;try{v=window.DRMSettings?window.DRMSettings.get(k):undefined;if(v===undefined)v=localStorage.getItem("drm-"+k)==="1";}catch(e){}applyDisplayPref(k,!!v);});
  document.querySelectorAll("[data-display-pref]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.displayPref,v=b.getAttribute("aria-checked")!=="true";applyDisplayPref(k,v);try{if(window.DRMSettings)window.DRMSettings.set(k,v);localStorage.setItem("drm-"+k,v?"1":"0");}catch(e){}}));
@@ -667,7 +706,7 @@ async function init(){
  })();
  document.addEventListener("keydown",e=>{
  if(!$("#profileDrawer")?.classList.contains("is-open"))return;
- if(e.key==="Escape"){e.preventDefault();closeProfileDrawer();return;}
+ if(e.key==="Escape"){e.preventDefault();if(profileDrawerSubview)profileDrawerBack();else closeProfileDrawer();return;}
  if(e.key==="Tab"&&profileDrawerBreakpoint.matches)trapProfileDrawerTab(e);
 });
  document.addEventListener("pointerdown",e=>{const panel=$("#profileDrawer"),toggle=$("#profileMenuToggle");if(panel?.classList.contains("is-open")&&!panel.contains(e.target)&&!toggle?.contains(e.target))closeProfileDrawer();},true);
