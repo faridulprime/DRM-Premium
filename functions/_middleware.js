@@ -37,11 +37,11 @@ export async function onRequest(context) {
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/desktop-sidebar/desktop-sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-sidebar/mobile-sidebar"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss.split("/* Component ownership phase 1")[0]);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
-    if (mobileMenuHtml) html = html.replace("<!--DRM-MOBILE-MAIN-MENU-->", () => mobileMenuHtml);
+    if (mobileMenuHtml) html = html.replace("<!--DRM-MOBILE-SIDEBAR-->", () => mobileMenuHtml);
     if (notifHtml) html = html.replace("<!--DRM-NOTIFICATIONS-->", () => notifHtml);
     if (searchHtml) html = html.replace("<!--DRM-SEARCH-->", () => searchHtml);
     if (contentCardHtml) html = html.replace("<!--DRM-CONTENT-CARD-->", () => contentCardHtml);
