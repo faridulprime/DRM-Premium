@@ -13,9 +13,10 @@ function notifBadgeIcon(n){const m={follow:["#0866ff","M12 12a4 4 0 1 0 0-8 4 4 
 function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":n.type==="follow"?"New follower":"Upload rejected";
  return '<div class="notif-row'+(n.read_at?"":" is-unread")+'">'
  +'<span class="notif-avatar">'+(n.thumbnail_url?'<img class="notif-poster" loading="lazy" decoding="async" src="'+notifEsc(n.thumbnail_url)+'" alt="">':'<span class="notif-poster notif-poster-empty">'+(n.type==="follow"?"👤":"🔔")+'</span>')+notifBadgeIcon(n)+'</span>'
- +'<div class="notif-main"><div class="notif-text"><strong>'+notifEsc(head)+'</strong>'+(n.actor_username?' · @'+notifEsc(n.actor_username):"")+'</div>'
- +(n.type==="follow"&&n.actor_username?'<a class="notif-title" href="/'+encodeURIComponent(n.actor_username)+'">'+notifEsc(n.body||n.title)+'</a>':'<button type="button" class="notif-title" data-notif-open="'+notifEsc(n.id)+'">'+notifEsc(n.video_title||n.title)+'</button>')
- +'<div class="notif-meta">'+notifEsc([n.category,n.release_date,n.rating?"★ "+n.rating:"",n.actor_name].filter(Boolean).join(" · "))+'</div>'
+ +'<div class="notif-main"><div class="notif-text"><strong>'+notifEsc(n.actor_username?'@'+n.actor_username:head)+'</strong> '
+ +(n.type==="follow"&&n.actor_username?'<a class="notif-title" href="/'+encodeURIComponent(n.actor_username)+'">'+notifEsc(n.body||n.title)+'</a>':'<button type="button" class="notif-title" data-notif-open="'+notifEsc(n.id)+'">'+notifEsc((n.actor_username?head.toLowerCase()+": ":"")+ (n.video_title||n.title))+'</button>')
+ +'</div>'
+ +(n.category||n.rating?'<div class="notif-meta">'+notifEsc([n.category,n.rating?"★ "+n.rating:""].filter(Boolean).join(" · "))+'</div>':"")
  +'<div class="notif-time">'+notifTime(n.created_at)+'</div>'+notifActions(n)+'</div>'
  +(n.read_at?"":'<span class="notif-dot"></span>')
  +'<button type="button" class="notif-row-more" data-notif-more="'+notifEsc(n.id)+'" aria-label="Notification options">•••</button>'
