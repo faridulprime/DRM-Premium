@@ -57,3 +57,5 @@ Ownership (2026-12-15): this component is styled only from this folder.
   every push touching `audio/`, so add/delete stays automatic even if
   both GitHub endpoints are blocked from the edge. The API response's
   `catalog.source` says which path served the listing.
+
+- Playlist scroll containment (2026-12-16): wheeling/touch-dragging over the open playlist scrolls only the playlist, never the page behind it (`overscroll-behavior:contain` + wheel/touch containment in JS, incl. short playlists and top/bottom edges; Ctrl+wheel zoom untouched).

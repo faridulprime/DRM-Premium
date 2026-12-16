@@ -366,6 +366,34 @@ if(repeatBtn){
 if(prevBtn)prevBtn.addEventListener("click",function(){previousTrack(!audio.paused);});
 if(nextBtn)nextBtn.addEventListener("click",function(){nextTrack(!audio.paused);});
 if(playlistBtn)playlistBtn.addEventListener("click",function(){togglePlaylist();});
+/* Scroll containment: wheeling/touch-dragging over the open playlist
+   scrolls ONLY the playlist, never the page behind it. CSS
+   overscroll-behavior:contain handles the scrollable case; this JS
+   also covers the short-playlist case (content fits, so the panel is
+   not scrollable and the gesture would otherwise chain to the page)
+   and the top/bottom edges. Ctrl+wheel (browser zoom) is untouched. */
+if(panel){
+ panel.addEventListener("wheel",function(ev){
+  if(!panelOpen||ev.ctrlKey)return;
+  ev.preventDefault();
+  var dy=ev.deltaY||0;
+  if(ev.deltaMode===1)dy*=16;
+  else if(ev.deltaMode===2)dy*=panel.clientHeight||300;
+  panel.scrollTop+=dy;
+ },{passive:false});
+ var plTouchY=null;
+ panel.addEventListener("touchstart",function(ev){
+  plTouchY=(ev.touches&&ev.touches[0])?ev.touches[0].clientY:null;
+ },{passive:true});
+ panel.addEventListener("touchmove",function(ev){
+  if(!panelOpen||plTouchY===null||!ev.touches||!ev.touches[0])return;
+  var y=ev.touches[0].clientY,dy=plTouchY-y;
+  var max=panel.scrollHeight-panel.clientHeight;
+  var atTop=panel.scrollTop<=0,atBottom=panel.scrollTop>=max-1;
+  if(max<=0||(dy<0&&atTop)||(dy>0&&atBottom))ev.preventDefault();
+  plTouchY=y;
+ },{passive:false});
+}
 if(plList)plList.addEventListener("click",function(ev){
  var starBtn=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-star"):null;
  if(starBtn){
