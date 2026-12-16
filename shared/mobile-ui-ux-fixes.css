@@ -10,7 +10,7 @@
   html[data-theme][data-theme] body.home-page.home-page:has(#profileMenuToggle:not([hidden])){padding:0!important;min-width:320px}
   html[data-theme][data-theme] body.home-page.home-page.home-page.home-page:not(.signup-page)>header.topbar.topbar{
     position:relative!important;inset:auto!important;display:grid!important;
-    grid-template-columns:40px minmax(0,1fr) 40px auto!important;
+    grid-template-columns:44px minmax(0,1fr) 44px minmax(0,1fr)!important;
     grid-template-rows:44px auto auto auto auto!important;
     align-items:center!important;justify-content:stretch!important;
     gap:0 8px!important;width:100%!important;max-width:100%!important;
@@ -20,7 +20,7 @@
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>#menuToggle{
     grid-column:1!important;grid-row:1!important;justify-self:start!important;
-    width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
     flex:none!important;margin:0!important;transform:none!important;
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>.brand{
@@ -33,17 +33,17 @@
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>#mobileSearchToggle{
     grid-column:3!important;grid-row:1!important;display:grid!important;place-items:center!important;
-    width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
     flex:none!important;margin:0!important;padding:0!important;
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>.account-controls{
     grid-column:4!important;grid-row:1!important;display:flex!important;align-items:center!important;
-    justify-content:flex-end!important;gap:4px!important;min-width:0!important;
-    width:auto!important;max-width:none!important;margin:0!important;position:static!important;transform:none!important;
+    justify-content:flex-start!important;gap:4px!important;min-width:0!important;
+    width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;scrollbar-width:none!important;margin:0!important;position:static!important;transform:none!important;
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar .account-controls :is(#uploadButton,#messengerButton,#notificationButton,#profileMenuToggle){
-    flex:0 0 40px!important;width:40px!important;height:40px!important;
-    min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;
+    flex:0 0 44px!important;width:44px!important;height:44px!important;
+    min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>#mobileIconRow{
     grid-column:1/-1!important;grid-row:2!important;display:flex!important;
@@ -52,6 +52,7 @@
     padding:8px 2px 0!important;box-sizing:border-box!important;
   }
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>#mobileIconRow:not(:has(>:not([hidden]))){display:none!important}
+  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>#mobileIconRow>:is(a,button){min-width:44px!important;min-height:44px!important}
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar.mobile-search-open>#mobileIconRow{display:none!important}
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>form.yt-search{
     grid-column:1/-1!important;grid-row:3!important;justify-self:stretch!important;
@@ -113,9 +114,8 @@
   html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar>.account-controls{gap:2px!important}
 }
 @media (max-width:360px){
-  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar{grid-template-columns:36px minmax(0,1fr) 36px auto!important;column-gap:4px!important}
-  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar :is(#menuToggle,#mobileSearchToggle){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
-  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar .account-controls :is(#uploadButton,#messengerButton,#notificationButton,#profileMenuToggle){flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar{grid-template-columns:44px minmax(0,1fr) 44px minmax(0,1fr)!important;column-gap:4px!important}
+  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page)>header.topbar :is(#menuToggle,#mobileSearchToggle){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
 }
 
 /* M06-M07: enlarge touch surfaces without changing audio behavior or colors. */
@@ -164,6 +164,7 @@
     flex:0 0 44px!important;
   }
   body.profile-page .profile-bar-action{min-height:44px!important}
+  body.profile-page :is(.profile-back,.upload-button,.remove-avatar,.save-profile){min-height:44px!important}
   body.profile-page #profileDrawer :is(.profile-drawer-back,.profile-drawer-row){min-height:44px!important}
   body.profile-page #profileDrawer .profile-drawer-back{
     width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
