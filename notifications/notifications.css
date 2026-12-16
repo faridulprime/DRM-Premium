@@ -1,5 +1,5 @@
 /* ===== Notifications panel (Facebook-style, 2026-12-13) ===== */
-html body:is(.home-page,.public-profile-page) #notificationPanel{position:fixed;top:64px;right:16px;width:376px;max-width:calc(100vw - 16px);background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);z-index:1200;padding:8px;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel{position:fixed;top:64px;right:16px;width:376px;max-width:calc(100vw - 16px);background:#252728!important;border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);z-index:1200;padding:8px;color:#e5e8eb;display:flex;flex-direction:column}
 html body:is(.home-page,.public-profile-page) #notificationPanel[hidden]{display:none!important}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-head{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 4px}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-head h2{margin:0;font-size:24px;font-weight:700;color:#e5e8eb!important}
@@ -14,7 +14,7 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill{bor
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill:hover{background:#3b3d3e!important}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill.is-active{background:#263951!important;color:#2d88ff!important}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-pill.is-active:hover{background:#263951!important}
-html body:is(.home-page,.public-profile-page) #notificationList{max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden}
+html body:is(.home-page,.public-profile-page) #notificationList{flex:0 1 auto;min-height:0;max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-section{padding:10px 8px 4px;font-size:17px;font-weight:600;color:#e5e8eb}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row{display:flex;gap:12px;padding:8px;border-radius:8px;background:transparent;transition:none}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row:hover{background:#3b3d3e}
@@ -170,9 +170,11 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-avatar-b
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-section{display:flex;align-items:center;justify-content:space-between;gap:12px}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-seeall{border:0!important;background:transparent!important;color:#2d88ff!important;font-size:15px;font-weight:500;cursor:pointer;padding:4px 2px;-webkit-tap-highlight-color:transparent;transition:none!important}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-seeall:hover{text-decoration:underline}
-/* Mobile panel below header (2026-12-16 screenshot): header stays
-   visible, panel starts under it (JS sets exact top from header
-   bottom), title + ..., All/Unread pills, New + See all, rows with
+/* Mobile panel below the bell icon (2026-12-16 screenshot, anchor
+   fixed 2026-12-17): header stays visible, panel starts flush under
+   the bell icon (JS sets exact top from the icon rect, never from
+   the whole header, which includes the audio player below the icon
+   row), title + ..., All/Unread pills, New + See all, rows with
    avatar badge and short time (4h/1d). Overrides full-screen block. */
 @media(max-width:760px){
  html body.notif-fullscreen-open{overflow:hidden!important}
@@ -254,13 +256,14 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-dot{alig
    top:58px + bottom:0 stretched the panel to the screen bottom.
    Now bottom:auto + height:fit-content: the card is only as tall
    as its content, capped by max-height (JS sets the exact cap from
-   the header bottom, leaving a 12px gap at the screen bottom), and
+   the bell icon bottom, leaving a 12px gap at the screen bottom), and
    the list scrolls inside when notifications exceed the cap.
    Owner screenshot (2026-12-16): the card also floats with an 8px
    gap on BOTH screen sides and slightly rounded 12px corners on
    ALL four corners. No gap above the card: its top sits flush
-   under the header (JS-measured header bottom, owner order
-   2026-12-16); the CSS top/max-height here are only the
+   under the bell icon (JS-measured icon bottom, owner order
+   2026-12-17 — it overlays the audio player below the icon row,
+   z-index 1200); the CSS top/max-height here are only the
    pre-JS fallback. */
 @media(max-width:760px){
  html body:is(.home-page,.public-profile-page) #notificationPanel{top:58px;left:8px;right:8px;width:auto;max-width:none;bottom:auto;height:fit-content;max-height:calc(100dvh - 70px);border-radius:12px}

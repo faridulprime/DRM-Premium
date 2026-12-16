@@ -48,8 +48,18 @@ document.addEventListener("click",async e=>{
  if(e.target.id==="notifFilterUnread"){notifFilter="unread";renderNotifications();return;}
  if(e.target.id==="notifDetail"){notif$("#notifDetail").hidden=true;return;}
 });
-function notifPlacePanel(){const p=notif$("#notificationPanel"),b=notif$("#notificationButton");if(!p)return;if(window.innerWidth<=760){const h=b?.closest("header")||document.querySelector(".topbar,.top");const top=h?Math.max(0,Math.round(h.getBoundingClientRect().bottom)):58;p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}else{p.style.top="";p.style.maxHeight="";}}
-window.addEventListener("resize",()=>{const p=notif$("#notificationPanel");if(p&&!p.hidden)notifPlacePanel();});
+/* Panel anchors to the BELL icon, not the header: on mobile the header
+   also holds the audio player below the icon row, and measuring the
+   measuring the whole header dropped the panel under the player (owner screenshot
+   2026-12-17). Mobile: flush under the icon (no top gap, owner order).
+   Desktop: icon bottom + 4px breathing. Fixed positioning measured
+   from the icon rect, recomputed on resize/rotate/scroll so the panel
+   follows the icon; clamped so it never leaves the viewport top. */
+function notifPlacePanel(){const p=notif$("#notificationPanel"),b=notif$("#notificationButton");if(!p)return;if(!b||b.hidden){p.style.top="";p.style.maxHeight="";return;}const r=b.getBoundingClientRect();const gap=window.innerWidth<=760?0:4;const top=Math.max(8,Math.round(r.bottom)+gap);p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}
+function notifRePlace(){const p=notif$("#notificationPanel");if(p&&!p.hidden)notifPlacePanel();}
+window.addEventListener("resize",notifRePlace);
+window.addEventListener("orientationchange",notifRePlace);
+window.addEventListener("scroll",notifRePlace,{passive:true});
 function notifClosePanel(){const p=notif$("#notificationPanel");if(p)p.hidden=true;if(typeof notifCloseMenus==="function")notifCloseMenus();notif$("#notificationButton")?.classList.remove("open");document.body.classList.remove("notif-fullscreen-open");}
 notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);loadNotifications();p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")notifClosePanel();});
