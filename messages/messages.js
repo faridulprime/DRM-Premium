@@ -6,6 +6,7 @@ async function api(path,opts={}){const r=await fetch("/api/"+path,{...opts,heade
 function notice(m){const n=$("#msgNotice");n.textContent=m;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
 function timeAgo(ts){const s=Math.max(0,Math.floor(Date.now()/1000)-Number(ts||0));if(s<60)return "just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return new Date(Number(ts)*1000).toLocaleDateString()}
 let me=null,currentPeer=null,pollTimer=null,lastThreadKey="";
+function gifUrl(body){const t=String(body||"").trim();return /^https:\/\/[^\s]+\.gif(\?[^\s]*)?$/i.test(t)?t:null;}
 async function init(){
  try{
   const st=await api("auth/me");
@@ -29,7 +30,7 @@ async function loadConversations(){
  if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Open <a href="/?find-online=1">Find people online</a> from the Chats panel and tap Send Message.</div>';return;}
  $("#msgConvList").innerHTML=list.map(c=>{
   const name=esc(c.peer_name),initial=esc(name.charAt(0).toUpperCase()),avatar=c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"";
-  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
+  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(gifUrl(c.last_body)?'GIF':(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body)))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
  }).join("");
 }
 async function openThread(peerId){
@@ -50,11 +51,11 @@ function renderThread(msgs){
  if(!msgs.length){body.innerHTML='<div class="msg-state">No messages yet — say hello.</div>';return;}
  body.innerHTML=msgs.map(m=>{
   const EM=window.DRMEmoji;
-  const quote=m.reply?'<div class="msg-quote"><strong>'+esc(m.reply.sender_name)+'</strong><span>'+(EM?EM.renderText(m.reply.body):esc(m.reply.body))+'</span></div>':"";
+  const quote=m.reply?'<div class="msg-quote"><strong>'+esc(m.reply.sender_name)+'</strong><span>'+(gifUrl(m.reply.body)?'GIF':(EM?EM.renderText(m.reply.body):esc(m.reply.body)))+'</span></div>':"";
   const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'">'+(EM?EM.inlineImg(r.emoji):esc(r.emoji))+' '+r.count+'</span>').join("")+'</div>':"";
   const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};
   const big=eo.only&&eo.count<=3;
-  return '<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'">'+quote+'<div class="msg-bubble'+(big?" msg-emoji-big":"")+'">'+(EM?EM.renderText(m.body):esc(m.body))+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
+  return '<div class="msg-row '+(m.sender_id===me.id?"mine":"theirs")+'">'+quote+'<div class="msg-bubble'+(big?" msg-emoji-big":"")+(gifUrl(m.body)?" msg-bubble-gif":"")+'">'+(gifUrl(m.body)?'<img class="msg-gif-img" src="'+esc(gifUrl(m.body))+'" alt="GIF" loading="lazy">':(EM?EM.renderText(m.body):esc(m.body)))+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
  }).join("");
  body.scrollTop=body.scrollHeight;
 }
@@ -85,4 +86,10 @@ $("#msgInput")?.addEventListener("keydown",e=>{
  const enterToSend=!window.DRMSettings||window.DRMSettings.get("chatEnterToSend")!==false;
  if(enterToSend||e.ctrlKey||e.metaKey){e.preventDefault();sendCurrent();}
 });
+async function sendGif(){const inp=$("#msgGifUrl"),url=(inp?.value||"").trim();if(!currentPeer)return;if(!gifUrl(url)){notice("Paste a GIF link — https and ending in .gif.");inp?.focus();return;}try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body:url})});inp.value="";$("#msgGifPop").hidden=true;$("#msgGifBtn")?.setAttribute("aria-expanded","false");lastThreadKey="";await refresh();}catch(e){notice(e.message);}}
+$("#msgGifBtn")?.addEventListener("click",()=>{const el=$("#msgGifPop");if(!el)return;el.hidden=!el.hidden;$("#msgGifBtn").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden)$("#msgGifUrl")?.focus();});
+$("#msgGifSend")?.addEventListener("click",sendGif);
+$("#msgGifUrl")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendGif();}});
+document.querySelectorAll("[data-popclose]").forEach(b=>b.addEventListener("click",()=>{$("#msgGifPop").hidden=true;}));
+document.addEventListener("click",e=>{const el=$("#msgGifPop");if(el&&!el.hidden&&!e.target.closest("#msgGifPop")&&!e.target.closest("#msgGifBtn"))el.hidden=true;});
 init();

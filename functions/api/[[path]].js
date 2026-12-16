@@ -637,7 +637,7 @@ async function handle(req,env){
   try{const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked,spam,restricted,updated_at FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]=x;}
   catch{needsMigration=true;const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked,updated_at FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]={...x,spam:0,restricted:0};}
   const folderOf=fl=>fl?.blocked?"blocked":fl?.restricted?"restricted":fl?.spam?"spam":fl?.archived?"archived":"chats";
-  const rows=(await env.DB.prepare("SELECT id,sender_id,recipient_id,body,created_at,read_at FROM messages WHERE sender_id=? OR recipient_id=? ORDER BY created_at DESC LIMIT 200").bind(user.id,user.id).all()).results||[];
+  const rows=(await env.DB.prepare("SELECT id,sender_id,recipient_id,body,created_at,read_at FROM messages WHERE (sender_id=? OR recipient_id=?) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at DESC LIMIT 200").bind(user.id,user.id,user.id).all()).results||[];
   const peerIds=[...new Set([...rows.map(r=>r.sender_id===user.id?r.recipient_id:r.sender_id),...Object.keys(flags)])];
   const peers={};
   if(peerIds.length){
@@ -670,28 +670,28 @@ async function handle(req,env){
   const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(peerId).first();
   if(!peer)return fail("That user was not found.",404);
   const now=Math.floor(Date.now()/1000);
-  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();
+  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
   const receiptsOff=(await chatSettingsFor(peerId)).chatReadReceipts===false;
-  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id).all()).results||[];
+  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id,user.id).all()).results||[];
   const mids=rows.map(r=>r.id);
   let reactById={};
   if(mids.length){const rr=(await env.DB.prepare("SELECT message_id,emoji,user_id FROM message_reactions WHERE message_id IN ("+mids.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...mids).all()).results||[];for(const x of rr){(reactById[x.message_id]=reactById[x.message_id]||[]).push(x);}}
   const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
   let replyById={};
-  if(replyIds.length){const rp=(await env.DB.prepare("SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+replyIds.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...replyIds).all()).results||[];for(const x of rp)replyById[x.id]=x;}
+  if(replyIds.length){const rp=(await env.DB.prepare("SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+replyIds.map(()=>" ? ").join(",").replace(/ /g,"")+") AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=m.id)").bind(...replyIds,user.id).all()).results||[];for(const x of rp)replyById[x.id]=x;}
   return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};})});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   let n=null;
-  try{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1 OR f.spam=1 OR f.restricted=1))").bind(user.id).first();}
-  catch{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1))").bind(user.id).first();}
+  try{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1 OR f.spam=1 OR f.restricted=1)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=m.recipient_id AND mr.message_id=m.id)").bind(user.id).first();}
+  catch{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=m.recipient_id AND mr.message_id=m.id)").bind(user.id).first();}
   return json({unread:Number(n?.n||0)});
  }
  if(p[0]==="messages"&&p[1]==="read-all"&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const now=Math.floor(Date.now()/1000);
-  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL").bind(now,user.id).run();
+  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,user.id).run();
   return json({ok:true});
  }
  /* Messages (0021): chat row menu actions (Facebook exact copy). */
@@ -703,7 +703,7 @@ async function handle(req,env){
   if(!peer)return fail("That user was not found.",404);
   const now=Math.floor(Date.now()/1000);
   const setFlag=async(col,val)=>{await env.DB.prepare("INSERT INTO conversation_flags(user_id,peer_id,"+col+",updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id,peer_id) DO UPDATE SET "+col+"=excluded."+col+",updated_at=excluded.updated_at").bind(user.id,peerId,val,now).run();};
-  if(action==="mark-unread"){await env.DB.prepare("UPDATE messages SET read_at=NULL WHERE id=(SELECT id FROM messages WHERE recipient_id=? AND sender_id=? ORDER BY created_at DESC LIMIT 1)").bind(user.id,peerId).run();}
+  if(action==="mark-unread"){await env.DB.prepare("UPDATE messages SET read_at=NULL WHERE id=(SELECT id FROM messages WHERE recipient_id=? AND sender_id=? AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at DESC LIMIT 1)").bind(user.id,peerId,user.id).run();}
   else if(action==="mark-read"){await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();}
   else if(action==="mute")await setFlag("muted",1);
   else if(action==="unmute")await setFlag("muted",0);
@@ -717,18 +717,45 @@ async function handle(req,env){
   }
   else if(action==="delete-chat"){
    const ids=(await env.DB.prepare("SELECT id FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).all()).results||[];
-   for(const x of ids)await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(x.id).run();
+   for(const x of ids){await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(x.id).run();await env.DB.prepare("DELETE FROM message_removed WHERE message_id=?").bind(x.id).run().catch(()=>{});await env.DB.prepare("DELETE FROM message_reports WHERE message_id=?").bind(x.id).run().catch(()=>{});}
    await env.DB.prepare("DELETE FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,peerId,peerId,user.id).run();
   }
   else if(action==="report"){await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,reported_id,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,peerId,now).run();}
   else return fail("Unknown action.",400);
   return json({ok:true});
  }
+ /* Messages (0028, 2026-12-17): dock More menu Remove (for me only) + Report.
+   Remove hides the message for the remover only (message_removed); thread,
+   conversations preview/unread and unread-count filter it out. Report stores
+   one row per reporter+message (UNIQUE dedupes) and notifies Owner/Moderators. */
+ if(p[0]==="messages"&&p[1]&&(p[2]==="remove"||p[2]==="report")&&m==="POST"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const mid=p[1];
+  const msg=await env.DB.prepare("SELECT id,sender_id,recipient_id,body FROM messages WHERE id=? AND (sender_id=? OR recipient_id=?)").bind(mid,user.id,user.id).first();
+  if(!msg)return fail("That message was not found.",404);
+  const now=Math.floor(Date.now()/1000);
+  if(p[2]==="remove"){
+   await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) VALUES(?,?,?)").bind(user.id,mid,now).run();
+   return json({ok:true});
+  }
+  if(msg.sender_id===user.id)return fail("You can't report your own message.",400);
+  const ins=await env.DB.prepare("INSERT OR IGNORE INTO message_reports(id,reporter_id,message_id,reported_id,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),user.id,mid,msg.sender_id,now).run();
+  const already=!(ins.meta&&ins.meta.changes);
+  if(!already){
+   const names=(await env.DB.prepare("SELECT id,username FROM users WHERE id IN (?,?)").bind(user.id,msg.sender_id).all()).results||[];
+   const un=id=>{const x=names.find(n=>n.id===id);return x&&x.username?"@"+x.username:"a user";};
+   const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];
+   const excerpt=String(msg.body||"").slice(0,200);
+   await notify(env,mods.map(x=>x.id).filter(id=>id!==user.id),"message_report",null,"Message reported",un(user.id)+" reported a message from "+un(msg.sender_id)+": \u201C"+excerpt+"\u201D",user.id);
+   await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,reported_id,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,msg.sender_id,now).run().catch(()=>{});
+  }
+  return json({ok:true,already});
+ }
  /* Messages (0020): reactions + delete. One reaction per user per message. */
  if(p[0]==="messages"&&p[1]&&p[2]==="reactions"&&(m==="POST"||m==="DELETE")){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const mid=p[1];
-  const msg=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND (sender_id=? OR recipient_id=?)").bind(mid,user.id,user.id).first();
+  const msg=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND (sender_id=? OR recipient_id=?) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(mid,user.id,user.id,user.id).first();
   if(!msg)return fail("That message was not found.",404);
   if(m==="DELETE"){await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=? AND user_id=?").bind(mid,user.id).run();return json({ok:true});}
   const d=await readBody(req),emoji=String(d?.emoji||"");
@@ -744,6 +771,8 @@ async function handle(req,env){
   if(!msg)return fail("That message was not found.",404);
   if(msg.sender_id!==user.id)return fail("You can only delete your own messages.",403);
   await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(mid).run();
+  await env.DB.prepare("DELETE FROM message_removed WHERE message_id=?").bind(mid).run().catch(()=>{});
+  await env.DB.prepare("DELETE FROM message_reports WHERE message_id=?").bind(mid).run().catch(()=>{});
   await env.DB.prepare("DELETE FROM messages WHERE id=?").bind(mid).run();
   return json({ok:true});
  }

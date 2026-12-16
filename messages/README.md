@@ -44,3 +44,32 @@ Chats row exact (2026-12-17): height 72, padding/gap 8, avatar 56, name 15, prev
 Dock exact (2026-12-17): Facebook মাপে desktop dock **338×455px** (ভেতরের column 328px, দুই পাশে 5px inset), header ঠিক **48px**, body বাকি জায়গা (455−48=407px-এর ভেতরে composer সহ flex), body font Segoe stack 15px। Mobile-এ width `min(338px,100vw-16px)`, right 8px, height viewport-safe `min(455px,100dvh-16px)`। Send icon dock + `/messages` দুই জায়গাতেই Facebook-এর exact filled path (viewBox 24, 20px), "Press enter to send"; খালি থাকলে disabled grey `#6f7276` + `not-allowed`, text থাকলে accent `#0084ff` + pointer। পুরনো stroke send icon আর `/messages`-এর text Send pill ডিলিট।
 
 Dock message hover actions (2026-12-17): bubble-এর পাশে hover/focus-within-এ react/reply/more (incoming ডানে, outgoing বাঁয়ে), transparent বাটনে hover/focus/open-এ শুধু grey circle। Reply Facebook exact filled path (viewBox 16, 16px, `#b0b3b8`), more vertical dots exact filled path (viewBox 20, 16px, `#b0b3b8`), aria-label "More actions for message from <name>: <text>", aria-haspopup/expanded। More menu message-এর উপরে খোলে (জায়গা না থাকলে নিচে), `#242526` card radius 8 shadow; ভেতরে শুধু real item — Copy message, Open in Messenger, নিজের message-এ Delete message (fake Forward/Remove নেই)। পুরনো stroke reply/more icon আর always-grey circle ডিলিট। `/messages` page-এ hover action ছিল না, সেখানে বদলানোর কিছু নেই।
+
+## Dock message More menu + GIF (2026-12-17)
+
+Message hover-এর reply-এর ডান পাশের vertical `…` menu Facebook exact:
+card **136.25×120.95**, message-এর উপরে 15px gap-এ খোলে (জায়গা না থাকলে
+নিচে), `drop-shadow(rgba(0,0,0,.2) 0 0 6px)`, item **Remove / Forward /
+Report** (120.25 wide, 35 high, margin-inline 8)। পুরনো Copy/Open/Delete
+menu item ডিলিট (delete-for-everyone backend API আছে, menu-তে নেই)।
+
+- **Remove** = শুধু নিজের জন্য hide (`message_removed`, migration **0028**,
+  prod D1-তে applied+verified 2026-12-17)। Thread, Chats preview/unread,
+  unread-count, reply quote — সব জায়গায় filter; অন্য পাশ ঠিকই দেখে।
+  Confirm dialog আগে আসে।
+- **Forward** = picker (search + existing chats), বেছে নিলে existing send
+  API দিয়ে পাঠায় (blocked/who-can-message server rule প্রযোজ্য), toast
+  "Forwarded."।
+- **Report** = `message_reports`-এ একবারই (UNIQUE reporter+message,
+  duplicate হলে "Already reported"), Owner/Moderator-দের notification
+  (reporter, reported, message excerpt সহ)। নিজের message report হয় না।
+- **React icon** exact supplied two-path, viewBox 20, 16px, `#b0b3b8`,
+  aria-label "React with an emoji"।
+- **GIF button** exact supplied path, viewBox 16, 20px,
+  `rgba(0,112,246,.6)`, dock + `/messages` দুই composer-এই। Image-message
+  backend নেই, তাই panel-এ GIF link (https, `.gif`) paste করলে সেটা
+  message হিসেবে যায় আর bubble-এ inline image render হয়; preview-তে
+  "GIF" দেখায়। File upload নেই (body limit 2000, attachment flow নেই)।
+- **Composer left icon group** Facebook exact **136×36**, padding-inline
+  4px, চারটা button প্রতিটা **32×36** (mic/image/sticker/GIF); input pill
+  আগে shrink করে, mobile-এ group `min(136px,42vw)`।

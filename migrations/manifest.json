@@ -327,6 +327,18 @@
         "ALTER TABLE ... ADD COLUMN is not re-runnable once applied.",
         "API reads the columns defensively (needsMigration) until applied, so code may deploy first; Spam/Restricted actions return 503 until then."
       ]
+    },
+    {
+      "order": 30,
+      "file": "0028_message_remove_report.sql",
+      "purpose": "Per-user message remove (message_removed: Remove hides a message for that user only) and message reports (message_reports, one per reporter+message) for the Facebook dock More menu Remove/Forward/Report.",
+      "depends_on": [
+        "0019_messages.sql"
+      ],
+      "notes": [
+        "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe.",
+        "Applied to production drmdatabase 2026-12-17 (both tables verified present)."
+      ]
     }
   ]
 }
