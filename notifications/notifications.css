@@ -82,11 +82,19 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-close{di
 }
 
 /* Bell button on pages without the homepage header (public profile):
-   same 40px circle + badge as header/header.html, pinned so the mobile
-   button{min-height:44px} rule cannot stretch it into an oval. */
-html body.public-profile-page #notificationButton{position:relative;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer}
-html body.public-profile-page #notificationButton[hidden]{display:none}
-html body.public-profile-page #notificationButton:hover{background:#4f5051}
-html body.public-profile-page #notificationButton.open{background:#243a52;color:#5aa7ff}
+   EXACT copy of the homepage desktop bell (header/header.html markup +
+   header/header.css rules). The !important flags mirror header.css: the
+   injected site-shell reset makes every button transparent/square with
+   !important, and only these flags keep the bell a #3b3d3e circle.
+   Pinned 40x40 so the mobile button{min-height:44px} rule cannot
+   stretch it into an oval; on mobile it stays at the screen's right
+   side (margin-left:auto in public-profile.css, 20px edge). */
+html body.public-profile-page #notificationButton{position:relative;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;margin:0 0 0 auto;padding:0;border:0;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9;display:grid;place-items:center;cursor:pointer;transition:none!important;text-shadow:none!important}
+html body.public-profile-page #notificationButton[hidden]{display:none!important}
+html body.public-profile-page #notificationButton:hover{background:#4f5051!important;border-radius:50%!important;color:#e2e5e9!important;text-shadow:none!important;transition:none!important}
+html body.public-profile-page #notificationButton.open{background:#243a52!important;color:#5aa7ff!important}
 html body.public-profile-page #notificationBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 html body.public-profile-page #notificationBadge[hidden]{display:none}
+/* Custom tooltip, exact copy of homepage.css [data-tip] rules. */
+html body.public-profile-page #notificationButton[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:auto;right:0;transform:none;z-index:200;background:#E4E6EB;padding:7px 10px;border-radius:8px;color:#1C1E21;font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
+html body.public-profile-page #notificationButton[data-tip]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}

@@ -104,3 +104,4 @@ button.tab{background:none;border:0;font-family:inherit}
    the right edge, 20px in, like the homepage header. */
 .top{padding-right:20px}
 .top>#notificationButton{margin-left:auto}
+@media(max-width:760px){.top{padding-right:20px}.top>#notificationButton{margin-left:auto}}

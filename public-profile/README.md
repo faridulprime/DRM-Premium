@@ -12,4 +12,4 @@
 
 - Header-এর বামে **global navigation menu button** (homepage-এর মতোই) — click করলে Frosted Glass drawer খোলে (Home, Movies, Settings Sync, Follow Us, DRM– Backup)। Drawer-এর markup/style/logic সব `sidebar/` component থেকেই আসে (`<!--DRM-SIDEBAR-->` placeholder, middleware injection); logged-in/guest দুই অবস্থাতেই কাজ করে।
 
-- Header-এর **ডান ধারে notification bell** (homepage-এর মতোই logic: unread badge, panel, All/Unread filter, mark-all-read, detail, approve/reject, 15s polling) — `notifications/` component reuse (`notifications.css/js` + `<!--DRM-NOTIFICATIONS-->` placeholder), duplicate logic নেই। Signed-in user-ই শুধু দেখে; guest-এ hidden।
+- Header-এর **ডান ধারে notification bell** — homepage desktop bell-এর exact copy design/tooltip, mobile-এও ডান ধারে 20px edge-এ; logic homepage-এর মতোই ( unread badge, panel, All/Unread filter, mark-all-read, detail, approve/reject, 15s polling) — `notifications/` component reuse (`notifications.css/js` + `<!--DRM-NOTIFICATIONS-->` placeholder), duplicate logic নেই। Signed-in user-ই শুধু দেখে; guest-এ hidden।

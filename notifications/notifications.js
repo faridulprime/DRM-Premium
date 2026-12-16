@@ -40,7 +40,7 @@ document.addEventListener("click",async e=>{
  if(e.target.id==="notifFilterUnread"){notifFilter="unread";renderNotifications();return;}
  if(e.target.id==="notifDetail"){notif$("#notifDetail").hidden=true;return;}
 });
-notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);loadNotifications();}p.hidden=!p.hidden;e.currentTarget.classList.toggle("open",!p.hidden);}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail"))p.hidden=true;});
+notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);loadNotifications();}p.hidden=!p.hidden;e.currentTarget.classList.toggle("open",!p.hidden);}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail")){p.hidden=true;notif$("#notificationButton")?.classList.remove("open");}});
 setInterval(()=>{if(window.__currentUser)loadNotifications();},15000);
 
 
