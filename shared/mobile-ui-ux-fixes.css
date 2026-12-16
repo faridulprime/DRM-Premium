@@ -1,0 +1,275 @@
+/* DRM-Premium Mobile UI/UX fixes M01-M15
+   Mobile-only, additive overrides. Desktop layout and application logic are untouched.
+   Breakpoint contract: mobile <=760px; compact phones <=420px; narrow phones <=360px.
+   Minimum interactive target: 44px. Preserve the existing audio-player colors. */
+
+/* M01-M05: one predictable homepage header flow; remove accumulated offsets. */
+@media (max-width:760px){
+  html body.home-page:not(.signup-page){padding:0!important;min-width:320px}
+  html body.home-page:not(.signup-page)>header.topbar{
+    position:relative!important;inset:auto!important;display:grid!important;
+    grid-template-columns:40px minmax(0,1fr) 40px auto!important;
+    grid-template-rows:44px auto auto auto auto!important;
+    align-items:center!important;justify-content:stretch!important;
+    gap:0 8px!important;width:100%!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;margin:0!important;
+    padding:8px 10px 10px!important;overflow:visible!important;
+    box-sizing:border-box!important;transform:none!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>#menuToggle{
+    grid-column:1!important;grid-row:1!important;justify-self:start!important;
+    width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+    flex:none!important;margin:0!important;transform:none!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>.brand{
+    grid-column:2!important;grid-row:1!important;justify-self:start!important;
+    min-width:0!important;max-width:100%!important;margin:0!important;overflow:hidden!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>.brand .drm-logo{
+    display:block!important;width:auto!important;height:28px!important;max-height:28px!important;
+    max-width:100%!important;object-fit:contain!important;object-position:left center!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>#mobileSearchToggle{
+    grid-column:3!important;grid-row:1!important;display:grid!important;place-items:center!important;
+    width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+    flex:none!important;margin:0!important;padding:0!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>.account-controls{
+    grid-column:4!important;grid-row:1!important;display:flex!important;align-items:center!important;
+    justify-content:flex-end!important;gap:4px!important;min-width:0!important;
+    width:auto!important;max-width:none!important;margin:0!important;position:static!important;transform:none!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar .account-controls :is(#uploadButton,#messengerButton,#notificationButton,#profileMenuToggle){
+    flex:0 0 40px!important;width:40px!important;height:40px!important;
+    min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>#mobileIconRow{
+    grid-column:1/-1!important;grid-row:2!important;display:flex!important;
+    align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+    width:100%!important;min-width:0!important;margin:6px 0 0!important;
+    padding:8px 2px 0!important;box-sizing:border-box!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>#mobileIconRow:not(:has(>:not([hidden]))){display:none!important}
+  html body.home-page:not(.signup-page)>header.topbar.mobile-search-open>#mobileIconRow{display:none!important}
+  html body.home-page:not(.signup-page)>header.topbar>form.yt-search{
+    grid-column:1/-1!important;grid-row:3!important;justify-self:stretch!important;
+    width:100%!important;max-width:none!important;min-width:0!important;margin:8px 0 0!important;
+    height:44px!important;min-height:44px!important;box-sizing:border-box!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar:not(.mobile-search-open)>form.yt-search{display:none!important}
+  html body.home-page:not(.signup-page)>header.topbar.mobile-search-open>form.yt-search{display:flex!important}
+  html body.home-page:not(.signup-page)>header.topbar.mobile-search-open>form.yt-search :is(input,#search){
+    display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;font-size:16px!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar.mobile-search-open>form.yt-search :is(button,#searchSubmit){
+    flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>.drm-audio-player{
+    grid-column:1/-1!important;grid-row:4!important;justify-self:stretch!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    margin:12px 0 0!important;box-sizing:border-box!important;
+  }
+  html body.home-page:not(.signup-page)>header.topbar>#headerLoginForm#headerLoginForm.hlogin:not([hidden]){
+    grid-column:1/-1!important;grid-row:5!important;justify-self:stretch!important;
+    width:100%!important;max-width:none!important;min-width:0!important;margin:8px 0 0!important;
+  }
+  /* M02/M03: header and category bar remain in normal document flow. */
+  html body.home-page:not(.signup-page) .category-bar{
+    position:relative!important;inset:auto!important;top:auto!important;
+    width:100%!important;max-width:100%!important;margin:0!important;
+    transform:none!important;box-sizing:border-box!important;
+  }
+  html[data-ui-sticky="true"] body.home-page:not(.signup-page) .category-bar{
+    position:relative!important;top:auto!important;
+  }
+  /* M05: two equal fields on the first row, action below; no width collision. */
+  html body.home-page:not(.signup-page) #headerLoginForm#headerLoginForm.hlogin:not([hidden]){
+    display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+    align-items:stretch!important;gap:0!important;column-gap:0!important;row-gap:8px!important;
+  }
+  html body.home-page:not(.signup-page) #headerLoginForm#headerLoginForm.hlogin .hlogin-field{
+    box-sizing:border-box!important;flex:0 0 50%!important;width:50%!important;
+    max-width:50%!important;min-width:0!important;height:44px!important;min-height:44px!important;
+  }
+  html body.home-page:not(.signup-page) #headerLoginForm#headerLoginForm.hlogin .hlogin-field input{
+    min-width:0!important;width:100%!important;min-height:40px!important;font-size:16px!important;
+  }
+  html body.home-page:not(.signup-page) #headerLoginForm#headerLoginForm.hlogin .hlogin-eye{
+    flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  }
+  html body.home-page:not(.signup-page) #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{
+    order:2!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;
+    min-height:44px!important;height:44px!important;margin:0!important;
+  }
+}
+@media (max-width:420px){
+  html body.home-page:not(.signup-page)>header.topbar{column-gap:5px!important;padding-inline:8px!important}
+  html body.home-page:not(.signup-page)>header.topbar>.brand .drm-logo{max-width:min(132px,100%)!important;height:26px!important}
+  html body.home-page:not(.signup-page)>header.topbar>.account-controls{gap:2px!important}
+}
+@media (max-width:360px){
+  html body.home-page:not(.signup-page)>header.topbar{grid-template-columns:36px minmax(0,1fr) 36px auto!important;column-gap:4px!important}
+  html body.home-page:not(.signup-page)>header.topbar :is(#menuToggle,#mobileSearchToggle){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+  html body.home-page:not(.signup-page)>header.topbar .account-controls :is(#uploadButton,#messengerButton,#notificationButton,#profileMenuToggle){flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+}
+
+/* M06-M07: enlarge touch surfaces without changing audio behavior or colors. */
+@media (max-width:760px){
+  html body header:is(.topbar,.top)>.drm-audio-player .dap-controls button{
+    flex:0 0 44px!important;width:44px!important;height:44px!important;
+    min-width:44px!important;min-height:44px!important;
+  }
+  html body header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{
+    flex-basis:46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+  }
+  html body header:is(.topbar,.top)>.drm-audio-player .dap-controls{align-items:center!important;gap:clamp(4px,1.8vw,12px)!important}
+  html body header:is(.topbar,.top)>.drm-audio-player .dap-timeline{
+    grid-template-columns:40px minmax(0,1fr) 40px!important;gap:8px!important;min-width:0!important;
+  }
+  html body header:is(.topbar,.top)>.drm-audio-player .dap-progress{
+    height:24px!important;min-height:24px!important;touch-action:pan-y!important;
+  }
+  html body header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-width:calc(100vw - 16px)!important}
+}
+
+/* M08: mobile navigation drawer close control. */
+@media (max-width:760px){
+  html[data-theme] body:is(.home-page,.public-profile-page) .yt-sidebar#ytSidebar .sidebar-close{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    max-width:44px!important;max-height:44px!important;touch-action:manipulation!important;
+  }
+}
+
+/* M09 + M11: profile controls and real narrow-layout containment. */
+@media (max-width:760px){
+  body.profile-page{min-width:320px}
+  body.profile-page .profile-shell,
+  body.profile-page .profile-wrap{
+    box-sizing:border-box!important;width:min(760px,calc(100% - 24px))!important;
+    max-width:100%!important;min-width:0!important;overflow:visible!important;
+  }
+  body.profile-page :is(.profile-card,.profile-fields,.profile-field,.avatar-section,.profile-footer){
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+  }
+  body.profile-page :is(.profile-field input,.profile-field select,.profile-field textarea){
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  body.profile-page .profile-bar-close{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    flex:0 0 44px!important;
+  }
+  body.profile-page .profile-bar-action{min-height:44px!important}
+  body.profile-page #profileDrawer :is(.profile-drawer-back,.profile-drawer-row){min-height:44px!important}
+  body.profile-page #profileDrawer .profile-drawer-back{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  }
+  body.profile-page .profile-shell :is(h1,h2,h3,p,span,a,label){overflow-wrap:anywhere}
+}
+@media (max-width:420px){
+  body.profile-page .profile-shell{width:calc(100% - 20px)!important;margin-inline:auto!important}
+  body.profile-page .profile-card{padding-inline:12px!important}
+}
+
+/* M10: Messenger surfaces must shrink to the actual viewport. */
+@media (max-width:420px){
+  body :is(.msg-dock,#dockWindow.msg-dock,#msgDockHeadMenu,.msg-chat-menu,.msg-pop-card){
+    box-sizing:border-box!important;max-width:calc(100vw - 16px)!important;min-width:0!important;
+  }
+  body #dockWindow.msg-dock{
+    left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
+  }
+  body #msgDockHeadMenu{width:min(344px,calc(100vw - 16px))!important}
+  body .msg-dock :is(.msg-dock-body,.msg-dock-content,.msg-dock-thread,.msg-dock-composer){min-width:0!important;max-width:100%!important}
+}
+@media (max-width:360px){
+  body .msg-dock :is(input,textarea,button){min-width:0}
+  body .msg-dock .msg-dock-tools{max-width:100%!important}
+}
+
+/* M12: public profile action and modal controls. */
+@media (max-width:760px){
+  body.public-profile-page .actions .btn{min-height:44px!important}
+  body.public-profile-page :is(.fl-close,.ps-close){
+    flex:0 0 44px!important;width:44px!important;height:44px!important;
+    min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;
+    touch-action:manipulation!important;
+  }
+  body.public-profile-page :is(.fl-modal,.ps-modal){
+    box-sizing:border-box!important;width:calc(100vw - 20px)!important;
+    max-width:560px!important;max-height:calc(100dvh - 20px)!important;
+  }
+  body.public-profile-page .ps-backdrop{box-sizing:border-box!important;padding:10px!important}
+}
+@media (max-width:420px){
+  body.public-profile-page .actions{flex-wrap:wrap!important}
+  body.public-profile-page .actions .btn{flex:1 1 120px!important;min-width:0!important}
+  body.public-profile-page .cols{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* M13: upload studio — stack columns and keep every nested panel shrinkable. */
+@media (max-width:760px){
+  body:has(.studio) .studio{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;gap:14px!important;
+  }
+  body:has(.studio) .studio :is(.rail,.studio-main,.preview,.stage,.panel,.prev-body,.two,.altrail){
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+  }
+  body:has(.studio) .studio-main{display:contents!important}
+  body:has(.studio) .studio .rail nav{
+    display:flex!important;flex-wrap:nowrap!important;gap:8px!important;
+    max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  }
+  body:has(.studio) .studio .rail nav>*{flex:0 0 auto!important}
+  body:has(.studio) .studio :is(input,select,textarea){box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:16px!important}
+  body:has(.studio) .studio :is(button,.chip){min-height:44px}
+}
+@media (max-width:560px){
+  body:has(.studio) .studio .two{grid-template-columns:minmax(0,1fr)!important}
+  body:has(.studio) .studio .altrail .rail-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:360px){
+  body:has(.studio) .studio :is(.stage,.panel){padding-inline:12px!important}
+}
+
+/* M14: signup dialog, close target, OTP and fields at compact widths. */
+@media (max-width:760px){
+  body.home-page.signup-page #signupDialog{
+    box-sizing:border-box!important;width:calc(100vw - 20px)!important;
+    max-width:460px!important;max-height:calc(100dvh - 20px)!important;
+  }
+  body.home-page.signup-page #signupDialog .su-close{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    display:grid!important;place-items:center!important;touch-action:manipulation!important;
+  }
+  body.home-page.signup-page #signupDialog .su-container form{
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+    padding-inline:clamp(14px,5vw,22px)!important;
+  }
+  body.home-page.signup-page #signupDialog .su-container form :is(input,button){box-sizing:border-box}
+  body.home-page.signup-page #signupDialog .su-container form>input,
+  body.home-page.signup-page #signupDialog .su-container .su-password-wrap input{
+    min-width:0!important;max-width:100%!important;font-size:16px!important;
+  }
+  body.home-page.signup-page #signupDialog .su-container button.su-primary,
+  body.home-page.signup-page #signupDialog .su-container .su-switch{min-height:44px!important}
+  body.home-page.signup-page #signupDialog .su-container .su-otp-digits{
+    display:flex!important;justify-content:center!important;gap:clamp(3px,1.2vw,6px)!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+  }
+  body.home-page.signup-page #signupDialog .su-container .su-otp-digit{
+    box-sizing:border-box!important;flex:1 1 0!important;width:auto!important;
+    min-width:0!important;max-width:40px!important;height:46px!important;min-height:44px!important;
+  }
+}
+@media (max-width:360px){
+  body.home-page.signup-page #signupDialog .su-container form{padding-inline:12px!important}
+  body.home-page.signup-page #signupDialog .su-container .su-otp-digits{gap:3px!important}
+  body.home-page.signup-page #signupDialog .su-container .su-otp-digit{height:44px!important;font-size:17px!important}
+}
+
+/* M15: explicit tablet/mobile transition guard; desktop (>=761px) is not touched. */
+@media (min-width:761px) and (max-width:940px){
+  body:has(.studio) .studio{grid-template-columns:190px minmax(0,1fr)  minmax(260px,38%)}
+}
