@@ -4,19 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DRM– Profile. &lt;/&gt;</title>
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-01">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-02">
 </head>
 <body>
 <header class="top"><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a></header>
 <main class="wrap" id="app"><div class="empty">Loading profile…</div></main>
+<div class="fl-backdrop" id="flBackdrop" hidden>
+ <div class="fl-modal" role="dialog" aria-modal="true" aria-labelledby="flTitle">
+  <div class="fl-head"><h2 id="flTitle">Followers</h2><button type="button" class="fl-close" id="flClose" aria-label="Close">✕</button></div>
+  <div class="fl-list" id="flList"><div class="empty">Loading…</div></div>
+ </div>
+</div>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const u=new URLSearchParams(location.search).get("u")||decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));
 const roleLabel=r=>({owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"}[r]||"Member");
-fetch("/api/public-profile?u="+encodeURIComponent(u)).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+let profile=null,viewer=null;
+function followBtnHTML(){
+ if(viewer&&viewer.is_self)return '<a class="btn blue" href="/profile">Edit profile</a>';
+ const on=viewer&&viewer.is_following;
+ return '<button type="button" class="btn '+(on?"is-following":"blue")+'" id="followBtn" aria-pressed="'+!!on+'">'+(on?"✓ Following":"＋ Follow")+'</button>';
+}
+function countsHTML(){
+ const p=profile;
+ return '<div class="followline"><button type="button" class="fcount" data-flist="followers"><strong id="followersCount">'+fmt(p.followers)+'</strong> '+(Number(p.followers)===1?"follower":"followers")+'</button><span class="fdot">·</span><button type="button" class="fcount" data-flist="following"><strong id="followingCount">'+fmt(p.following)+'</strong> following</button></div>';
+}
+async function toggleFollow(btn,target){
+ if(!viewer){location.href="/signup";return;}
+ const on=btn.getAttribute("aria-pressed")==="true";
+ btn.disabled=true;
+ try{
+  const r=await fetch("/api/follows",{method:on?"DELETE":"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(target)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Something went wrong.");
+  const now=!!d.following;
+  btn.setAttribute("aria-pressed",String(now));
+  btn.classList.toggle("blue",!now);btn.classList.toggle("is-following",now);
+  btn.textContent=btn.id==="followBtn"?(now?"✓ Following":"＋ Follow"):(now?"Following":"Follow");
+  if(target.username===profile.username||target.user_id===profile.id){
+   profile.followers=d.followers;profile.following=d.following_count;
+   if(viewer)viewer.is_following=now;
+   const fc=document.getElementById("followersCount"),gc=document.getElementById("followingCount");
+   if(fc)fc.textContent=fmt(profile.followers);if(gc)gc.textContent=fmt(profile.following);
+  }
+ }catch(e){alert(e.message||"Something went wrong.");}
+ btn.disabled=false;
+}
+async function openList(type){
+ const bd=document.getElementById("flBackdrop"),list=document.getElementById("flList");
+ document.getElementById("flTitle").textContent=type==="followers"?"Followers":"Following";
+ bd.hidden=false;document.body.style.overflow="hidden";
+ list.innerHTML='<div class="empty">Loading…</div>';
+ try{
+  const r=await fetch("/api/follows?u="+encodeURIComponent(profile.username)+"&type="+type,{credentials:"same-origin"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Could not load the list.");
+  if(!d.users||!d.users.length){list.innerHTML='<div class="empty">'+(type==="followers"?"No followers yet.":"Not following anyone yet.")+'</div>';return;}
+  list.innerHTML=d.users.map(x=>{
+   const av=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc((x.name||"?").charAt(0).toUpperCase());
+   const bd2=["admin","moderator","owner"].includes(x.role)?'<img class="badge sm" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
+   const btn=x.is_self?"":'<button type="button" class="btn sm '+(x.is_following?"is-following":"blue")+'" data-follow-user="'+esc(x.username)+'" aria-pressed="'+!!x.is_following+'">'+(x.is_following?"Following":"Follow")+'</button>';
+   return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+'</span><span class="fl-meta"><span class="pname">'+esc(x.name)+bd2+'</span><span class="ptime">@'+esc(x.username)+(x.bio?" · "+esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
+  }).join("");
+ }catch(e){list.innerHTML='<div class="empty">'+esc(e.message||"Could not load the list.")+'</div>';}
+}
+function closeList(){document.getElementById("flBackdrop").hidden=true;document.body.style.overflow="";}
+document.addEventListener("click",e=>{
+ const fl=e.target.closest("[data-flist]");if(fl){openList(fl.dataset.flist);return;}
+ const fu=e.target.closest("[data-follow-user]");if(fu){toggleFollow(fu,{username:fu.dataset.followUser});return;}
+ if(e.target.id==="followBtn"){toggleFollow(e.target,{username:profile.username});return;}
+ if(e.target.id==="flClose"||e.target.id==="flBackdrop")closeList();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeList();});
+fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{
  const app=document.getElementById("app");
  if(!ok||!d.user){app.innerHTML='<div class="card empty" style="margin-top:32px"><h2 style="color:#E4E6EB">This content isn\'t available</h2>The user @'+esc(u)+' could not be found.<br><br><a href="/">Go to homepage</a></div>';return;}
- const p=d.user,initial=esc((p.name||"?").charAt(0).toUpperCase());
+ const p=d.user;profile=p;viewer=d.viewer||null;
+ const initial=esc((p.name||"?").charAt(0).toUpperCase());
  document.title=p.name+" | DRM– Premium. </>";
  const badge=["admin","moderator","owner"].includes(p.role)?'<img class="badge" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
  const joined=p.joined?new Date(p.joined>1e12?p.joined:p.joined*1000).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"";
@@ -24,10 +89,13 @@ fetch("/api/public-profile?u="+encodeURIComponent(u)).then(r=>r.json().then(d=>(
  const posts=(d.uploads||[]).length?d.uploads.map(v=>'<article class="card post"><div class="posthead"><span class="pavatar">'+avatar+'</span><span><span class="pname">'+esc(p.name)+badge+'</span><div class="ptime">'+new Date((v.created_at||0)*1000).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'</div></span></div>'+(v.thumbnail_url?'<img class="poster" src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':"")+'<div class="ptitle">'+esc(v.title)+'</div>'+(v.rating?'<div class="ptime">★ '+esc(v.rating)+'</div>':"")+'</article>').join(""):'<div class="card empty">No posts yet.</div>';
  app.innerHTML=
  '<div class="cover"></div>'+
- '<section class="head"><div class="avatar">'+avatar+'</div><div class="namebox"><h1>'+esc(p.name)+badge+'</h1><div class="sub">@'+esc(p.username)+' · '+roleLabel(p.role)+'</div></div>'+
- '<div class="actions"><a class="btn blue" href="/messages?with='+encodeURIComponent(p.id)+'">Message</a><a class="btn" href="/">Home</a></div></section>'+
-  '<nav class="tabs"><span class="tab on">All</span><span class="tab">About</span><span class="tab">Reels</span><span class="tab">Photos</span><span class="tab">Followers</span><span class="tab">More ▾</span></nav>'+
-  '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+(p.bio?'<div class="bio">'+esc(p.bio)+'</div>':"")+
+ '<section class="head"><div class="avatar">'+avatar+'</div><div class="namebox"><h1>'+esc(p.name)+badge+'</h1><div class="sub">@'+esc(p.username)+' · '+roleLabel(p.role)+'</div>'+
+ countsHTML()+
+ (p.bio?'<div class="intro">'+esc(p.bio)+'</div>':"")+
+ '</div>'+
+ '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="/messages?with='+encodeURIComponent(p.id)+'">Message</a>')+'<a class="btn" href="/">Home</a></div></section>'+
+  '<nav class="tabs"><span class="tab on">All</span><span class="tab">About</span><span class="tab">Reels</span><span class="tab">Photos</span><button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button><span class="tab">More ▾</span></nav>'+
+  '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
  (p.location?'<div class="row">📍 <span>Lives in</span> '+esc(p.location)+'</div>':"")+
  '<div class="row">🛡️ <span>Role</span> '+roleLabel(p.role)+' at DRM– Premium</div>'+
  (joined?'<div class="row">🕐 <span>Joined</span> '+joined+'</div>':"")+

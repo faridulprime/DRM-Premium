@@ -461,13 +461,63 @@ async function handle(req,env){
  if(p[0]==="audio-pref"&&m==="GET"){const key=await audioPrefKey(req,env);const row=await env.DB.prepare("SELECT playing,position,volume,track_id FROM audio_prefs WHERE key=?").bind(key).first();return json(row?{playing:row.playing===1,position:Number(row.position)||0,volume:Number(row.volume)||0,track_id:row.track_id||null}:{playing:true,position:0,volume:0.8,track_id:null})}
  if(p[0]==="audio-pref"&&m==="POST"){const d=await readBody(req);if(!d||typeof d!=="object"||Array.isArray(d))return fail("Audio preference object required.",400);if(!(d.playing===true||d.playing===false||d.playing===0||d.playing===1))return fail("playing must be true/false or 0/1.",400);const pos=Number(d.position);if(!Number.isFinite(pos)||pos<0)return fail("position must be a number >= 0.",400);const vol=Number(d.volume);if(!Number.isFinite(vol)||vol<0||vol>1)return fail("volume must be a number between 0 and 1.",400);if(!(d.track_id===null||d.track_id===undefined||(typeof d.track_id==="string"&&d.track_id.length<=120)))return fail("track_id must be a string or null.",400);const key=await audioPrefKey(req,env);await env.DB.prepare("INSERT INTO audio_prefs(key,playing,position,volume,track_id,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET playing=excluded.playing,position=excluded.position,volume=excluded.volume,track_id=excluded.track_id,updated_at=datetime('now')").bind(key,d.playing===true||d.playing===1?1:0,pos,vol,d.track_id||null).run();return json({ok:true})}
  if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,Math.floor(Date.now()/1000)).run();return json({ok:true},201)}
+ /* Follows (0026, 2026-12-16): Facebook-style followers/following on the
+   public profile — counts under the name, intro/bio right below, clickable
+   lists, Follow/Following button. One row per edge in user_follows. */
+ async function followCounts(env,userId){
+  try{
+   const r=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM user_follows WHERE following_id=?) AS followers,(SELECT COUNT(*) FROM user_follows WHERE follower_id=?) AS following").bind(userId,userId).first();
+   return {followers:Number(r?.followers||0),following:Number(r?.following||0)};
+  }catch{return {followers:0,following:0}}
+ }
+ async function followTarget(env,d){
+  const uname=String(d?.username||"").trim().toLowerCase(),uid=String(d?.user_id||"").trim();
+  if(uid)return await env.DB.prepare("SELECT id,username FROM users WHERE id=?").bind(uid).first();
+  if(/^[a-z0-9_.-]{2,40}$/.test(uname))return await env.DB.prepare("SELECT id,username FROM users WHERE lower(username)=?").bind(uname).first();
+  return null;
+ }
  if(p[0]==="public-profile"&&p.length===1&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
   if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
   const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
   if(!row)return fail("User not found.",404);
   const ups=(await env.DB.prepare("SELECT id,title,thumbnail_url,rating,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND approval_status='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null},uploads:ups});
+  const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
+  let isFollowing=false;
+  if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:counts.following},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups});
+ }
+ if(p[0]==="follows"&&p.length===1&&m==="GET"){
+  const type=u.searchParams.get("type")==="following"?"following":"followers";
+  const target=await followTarget(env,{username:u.searchParams.get("u")||"",user_id:u.searchParams.get("user_id")||""});
+  if(!target)return fail("User not found.",404);
+  const viewer=await getSession(req,env);
+  const joinCol=type==="followers"?"f.follower_id":"f.following_id",whereCol=type==="followers"?"f.following_id":"f.follower_id";
+  let rows=[];
+  try{rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.bio,up.avatar_key,up.updated_at AS avatar_updated,f.created_at AS followed_at FROM user_follows f JOIN users u ON u.id="+joinCol+" LEFT JOIN user_profiles up ON up.user_id=u.id WHERE "+whereCol+"=? ORDER BY f.created_at DESC LIMIT 200").bind(target.id).all()).results||[];}catch{rows=[]}
+  let mine=new Set();
+  if(viewer&&rows.length){try{const mr=(await env.DB.prepare("SELECT following_id FROM user_follows WHERE follower_id=?").bind(viewer.id).all()).results||[];mine=new Set(mr.map(x=>x.following_id));}catch{}}
+  const counts=await followCounts(env,target.id);
+  return json({type,username:target.username,followers:counts.followers,following:counts.following,users:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,bio:x.bio||"",avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,followed_at:Number(x.followed_at)||0,is_self:!!viewer&&viewer.id===x.id,is_following:mine.has(x.id)}))});
+ }
+ if(p[0]==="follows"&&p.length===1&&(m==="POST"||m==="DELETE")){
+  const viewer=await getSession(req,env);if(!viewer)return fail("Please sign in to follow people.",401);
+  const d=await readBody(req),target=await followTarget(env,d);
+  if(!target)return fail("That user was not found.",404);
+  if(target.id===viewer.id)return fail("You cannot follow yourself.",400);
+  const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(viewer.id,target.id,target.id,viewer.id).all().catch(()=>({results:[]}));
+  if((blk.results||[]).some(r=>r.blocked))return fail("You can't follow this user.",403);
+  let following=false;
+  if(m==="POST"){
+   const now=Math.floor(Date.now()/1000);
+   const r=await env.DB.prepare("INSERT OR IGNORE INTO user_follows(follower_id,following_id,created_at) VALUES(?,?,?)").bind(viewer.id,target.id,now).run();
+   following=true;
+   if(r.meta?.changes)await notify(env,[target.id],"follow",null,"New follower","@"+viewer.username+" started following you.",viewer.id);
+  }else{
+   await env.DB.prepare("DELETE FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,target.id).run();
+  }
+  const counts=await followCounts(env,target.id);
+  return json({ok:true,following,followers:counts.followers,following_count:counts.following});
  }
  if(p[0]==="profile"){
   const session=await getSession(req,env);if(!session)return fail("Login required.",401);

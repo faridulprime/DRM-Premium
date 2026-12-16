@@ -4,11 +4,11 @@ function notifTime(t){const d=Date.now()-Number(t||0);if(d<6e4)return"Just now";
 function notifBadge(n){const b=$("#notificationBadge");if(!b)return;b.hidden=!n;b.textContent=n>9?"9+":String(n);}
 async function loadNotifications(){try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return;const d=await r.json();notifCache=d.notifications||[];notifBadge(d.unread||0);renderNotifications();}catch(e){}}
 function notifActions(n){if(n.type!=="pending_upload"||n.approval_status!=="pending")return"";return '<div class="notif-actions"><button type="button" class="notif-btn notif-approve" data-notif-approve="'+esc(n.video_id)+'">Approve</button><button type="button" class="notif-btn notif-reject" data-notif-reject="'+esc(n.video_id)+'">Reject</button></div>';}
-function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":"Upload rejected";
+function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":n.type==="follow"?"New follower":"Upload rejected";
  return '<div class="notif-row'+(n.read_at?"":" is-unread")+'">'
- +(n.thumbnail_url?'<img class="notif-poster" loading="lazy" decoding="async" src="'+esc(n.thumbnail_url)+'" alt="">':'<span class="notif-poster notif-poster-empty"></span>')
+ +(n.thumbnail_url?'<img class="notif-poster" loading="lazy" decoding="async" src="'+esc(n.thumbnail_url)+'" alt="">':'<span class="notif-poster notif-poster-empty">'+(n.type==="follow"?"👤":"")+'</span>')
  +'<div class="notif-main"><div class="notif-text"><strong>'+esc(head)+'</strong>'+(n.actor_username?' · @'+esc(n.actor_username):"")+'</div>'
- +'<button type="button" class="notif-title" data-notif-open="'+esc(n.id)+'">'+esc(n.video_title||n.title)+'</button>'
+ +(n.type==="follow"&&n.actor_username?'<a class="notif-title" href="/'+encodeURIComponent(n.actor_username)+'">'+esc(n.body||n.title)+'</a>':'<button type="button" class="notif-title" data-notif-open="'+esc(n.id)+'">'+esc(n.video_title||n.title)+'</button>')
  +'<div class="notif-meta">'+esc([n.category,n.release_date,n.rating?"★ "+n.rating:"",n.actor_name].filter(Boolean).join(" · "))+'</div>'
  +'<div class="notif-time">'+notifTime(n.created_at)+'</div>'+notifActions(n)+'</div>'
  +(n.read_at?"":'<span class="notif-dot"></span>')+'</div>';}
