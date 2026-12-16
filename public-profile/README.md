@@ -1,6 +1,6 @@
 # Public Profile
 
-`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-15`)।
+`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-16`)।
 
 - নামের নিচে Facebook-ধাঁচে **“N followers · N following”** — দুটোতেই click করলে list modal খোলে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)।
 - Counts-এর ঠিক নিচেই **intro (bio)**।

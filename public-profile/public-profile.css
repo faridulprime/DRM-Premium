@@ -110,9 +110,13 @@ button.tab{background:none;border:0;font-family:inherit}
 /* Guest header login (homepage Soft Capsule form): right side of the
    header like the homepage; on mobile it wraps to its own full-width
    row under menu+logo (fields side by side, button below, exactly the
-   homepage-login mobile layout) and the header grows to fit. */
-.top>#headerLoginForm{margin-left:auto}
+   homepage-login mobile layout) and the header grows to fit.
+   homepage-login.css pins the form with doubled-id + margin:0!important
+   / flex:0 1 auto!important, so the placement rules here must carry
+   !important too or the form sticks next to the logo (desktop) and
+   refuses the full-width wrap (mobile). */
+body.public-profile-page .top>#headerLoginForm#headerLoginForm{margin-left:auto!important}
 @media(max-width:760px){
  .top:has(>#headerLoginForm:not([hidden])){height:auto;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:10px;row-gap:8px}
- .top>#headerLoginForm{flex:1 1 100%;margin-left:0}
+ body.public-profile-page .top>#headerLoginForm#headerLoginForm{flex:1 1 100%!important;margin-left:0!important}
 }
