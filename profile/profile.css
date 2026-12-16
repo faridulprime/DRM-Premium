@@ -128,18 +128,15 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d!important;color:v
 .profile-bar-action{font-size:12px}
 .profile-bar-message{font-size:12px}
 .profile-bar-message{line-height:1.5}
-.profile-drawer-inbox-label{display:inline-flex;align-items:center;gap:8px}
 .inbox-unread-badge{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1}
 .inbox-unread-badge[hidden]{display:none}
 
-/* ================= Profile menu — Frosted Glass (owner 2026-12-16) =================
-   Same design as the mobile navigation drawer (sidebar/mobile-main-menu):
-   floating frosted panel, 230px wide, radius 24, backdrop blur, pill items,
-   blue active/hover, frosted glass disc close tucked into the top-right
-   corner. Applies to BOTH mobile and desktop; only the top offset differs
-   (below the top-row profile button). All items/actions unchanged:
-   identity, View/Setup Profile, Inbox + unread badge, About/DOB/Gender/
-   Location/Email details, Logout. Old profile-drawer styles deleted. */
+/* ================= Profile menu — Design 04 Soft Neumorphic (owner pick 2026-12-16) =================
+   Exact values from profile-menu-designs-v2 design 04: 230px menu,
+   radius 28, #232324, soft neumorphic shadows, card-box nav items with
+   round inset icons, chip details, truncated email (tap = copy full +
+   DRMToast), red pill Logout. Mobile + desktop; only top offset differs.
+   Old Frosted Glass profile-menu styles deleted. */
 .profile-drawer-backdrop{display:none!important}
 @media(max-width:760px){
   .profile-drawer-backdrop:not([hidden]){display:block!important;position:fixed;z-index:180;inset:0;
@@ -150,18 +147,17 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d!important;color:v
 }
 html[data-theme][data-theme] body .profile-drawer#profileDrawer{
   position:fixed!important;z-index:181!important;
-  right:10px!important;bottom:10px!important;top:74px!important;left:auto!important;
+  right:10px!important;top:74px!important;bottom:auto!important;left:auto!important;
   width:min(230px,calc(100vw - 20px))!important;min-width:min(230px,calc(100vw - 20px))!important;max-width:min(230px,calc(100vw - 20px))!important;
-  height:auto!important;max-height:none!important;margin:0!important;
+  height:auto!important;max-height:calc(100dvh - 84px)!important;margin:0!important;
   display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-  padding:18px 8px 20px!important;box-sizing:border-box!important;border-radius:24px!important;
-  background:rgba(37,39,40,.55)!important;background-color:rgba(37,39,40,.55)!important;background-image:none!important;
-  backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;
-  border:1px solid rgba(255,255,255,.14)!important;
-  box-shadow:-24px 0 48px rgba(0,0,0,.5)!important;
+  padding:18px 16px 16px!important;box-sizing:border-box!important;border-radius:28px!important;
+  background:#232324!important;background-color:#232324!important;background-image:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;
+  box-shadow:14px 14px 34px rgba(0,0,0,.55),-8px -8px 24px rgba(255,255,255,.045)!important;
   overflow-y:auto!important;scrollbar-width:none!important;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif!important;
-  color:#e5e8eb!important;text-align:left!important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;
+  color:#f4f4f5!important;text-align:left!important;
   opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity;
   transform:translateY(22px) scale(.965);
   transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms!important}
@@ -170,105 +166,116 @@ html[data-theme][data-theme] body .profile-drawer#profileDrawer.is-open{
   opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
   transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s!important}
 @media(max-width:760px){
-  html[data-theme][data-theme] body .profile-drawer#profileDrawer{top:58px!important}
+  html[data-theme][data-theme] body .profile-drawer#profileDrawer{top:58px!important;max-height:calc(100dvh - 68px)!important}
 }
-/* Head: kicker like the drawer section heading; close = glass disc corner */
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-head{
   display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  min-height:34px!important;margin:2px 2px 14px!important;padding-right:40px!important;background:transparent!important;box-shadow:none!important}
+  min-height:0!important;margin:0!important;padding-right:40px!important;background:transparent!important;box-shadow:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-kicker{
-  font-size:11.5px!important;font-weight:700!important;letter-spacing:1.6px!important;
-  text-transform:uppercase!important;color:#a7adb3!important;text-shadow:none!important}
+  font-size:9.5px!important;font-weight:700!important;letter-spacing:.3em!important;
+  text-transform:uppercase!important;color:#a1a1aa!important;text-shadow:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close{
-  position:absolute!important;top:10px!important;right:10px!important;z-index:5!important;
+  position:absolute!important;top:10px!important;right:10px!important;z-index:3!important;
   display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
   min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;
   aspect-ratio:1/1!important;flex:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
-  border:1px solid rgba(255,255,255,.2)!important;border-radius:50%!important;
-  background:rgba(255,255,255,.12)!important;
-  backdrop-filter:blur(10px) saturate(1.4)!important;-webkit-backdrop-filter:blur(10px) saturate(1.4)!important;
-  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)!important;
-  color:#fff!important;font-size:19px!important;font-weight:400!important;line-height:1!important;cursor:pointer!important;
+  border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;
+  background:rgba(255,255,255,.1)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+  box-shadow:none!important;color:#fff!important;font-size:0!important;line-height:1!important;cursor:pointer!important;
   text-shadow:none!important;-webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
-  transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close:hover{
-  background:rgba(255,255,255,.22)!important;transform:rotate(90deg)!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close:active{
-  background:rgba(255,255,255,.28)!important;transform:rotate(90deg) scale(.9)!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close:focus-visible{
-  outline:2px solid #5aa7ff!important;outline-offset:2px!important}
-/* Identity */
+  transition:background-color .2s,transform .2s!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close svg{width:13px!important;height:13px!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close:hover{background:rgba(255,255,255,.22)!important;transform:rotate(90deg)!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close:active{transform:rotate(90deg) scale(.9)!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-close:focus-visible{outline:2px solid #5aa7ff!important;outline-offset:2px!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-identity{
   display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;
-  margin:0 4px 16px!important;padding:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
+  margin:16px 0 0!important;padding:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-avatar{
   width:52px!important;height:52px!important;flex:0 0 52px!important;margin:0!important;
   display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:50%!important;
-  border:1px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.1)!important;
-  color:#e5e8eb!important;font-size:21px!important;font-weight:700!important;box-shadow:none!important}
+  border:0!important;background:linear-gradient(145deg,#ffffff,#b9b9bf 60%,#83838a)!important;
+  color:#18181b!important;font-size:21px!important;font-weight:800!important;
+  box-shadow:6px 6px 14px rgba(0,0,0,.5),-4px -4px 10px rgba(255,255,255,.07)!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-name{
-  min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;text-align:left!important}
+  min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;text-align:left!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-name strong{
-  font-size:16px!important;font-weight:700!important;color:#e5e8eb!important;overflow-wrap:anywhere!important;text-shadow:none!important}
+  font-size:20px!important;font-weight:800!important;letter-spacing:-.015em!important;line-height:1.1!important;
+  color:#f4f4f5!important;overflow-wrap:anywhere!important;text-shadow:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-name span{
-  font-size:13px!important;color:#a7adb3!important;text-shadow:none!important}
-/* Pill items — same as navigation drawer .side-link */
+  margin-top:3px!important;font-size:12px!important;font-weight:300!important;letter-spacing:.02em!important;
+  color:#a1a1aa!important;text-shadow:none!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-nav{margin-top:18px!important;display:grid!important;gap:9px!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-view{
-  position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;
   width:100%!important;box-sizing:border-box!important;min-height:48px!important;
-  padding:8px 12px!important;margin:0!important;border:0!important;border-radius:999px!important;
-  background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#e5e8eb!important;font-size:15.5px!important;font-weight:550!important;line-height:1.2!important;
+  padding:0 13px!important;margin:0!important;border:0!important;border-radius:16px!important;
+  background:#262627!important;background-image:none!important;
+  box-shadow:5px 5px 12px rgba(0,0,0,.5),-4px -4px 10px rgba(255,255,255,.05)!important;
+  color:#f4f4f5!important;font-size:14px!important;font-weight:600!important;line-height:1.2!important;
   text-align:left!important;text-decoration:none!important;text-shadow:none!important;
-  -webkit-tap-highlight-color:transparent!important;transition:background-color .15s!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-view:hover{
-  background:#3b3d3e!important;color:#fff!important;text-shadow:none!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-view:active{background:#243a52!important;color:#5aa7ff!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-view>span[aria-hidden="true"]{
-  position:absolute!important;right:14px!important;color:#a7adb3!important}
+  -webkit-tap-highlight-color:transparent!important;
+  transition:background-color .2s,transform .15s!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-view:hover{background:#29292a!important;color:#f4f4f5!important;text-shadow:none!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-view:active{transform:scale(.975)!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-nav-icon{
+  flex:none!important;width:31px!important;height:31px!important;border-radius:50%!important;
+  display:grid!important;place-items:center!important;border:0!important;background:#232324!important;color:#fff!important;
+  box-shadow:inset 3px 3px 7px rgba(0,0,0,.55),inset -3px -3px 7px rgba(255,255,255,.08)!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-nav-icon svg{width:15px!important;height:15px!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-arrow{margin-left:auto!important;color:#8b8b92!important;font-size:15px!important;font-weight:300!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .inbox-unread-badge{margin-left:auto!important;flex:none!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-divider{
-  height:1px!important;width:auto!important;margin:14px 12px!important;background:rgba(255,255,255,.1)!important}
-/* Details — stacked, drawer-heading labels */
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .inbox-unread-badge:not([hidden])+.profile-drawer-arrow{margin-left:0!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-details{
-  display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important;
-  padding:0 12px!important;box-sizing:border-box!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-detail-grid{
-  display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;width:100%!important}
+  margin-top:14px!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;
+  width:100%!important;padding:0!important;box-sizing:border-box!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-detail{
-  min-width:0!important;padding:0!important;border:0!important;text-align:left!important}
+  min-width:0!important;padding:9px 11px!important;border:0!important;border-radius:16px!important;
+  background:#262627!important;box-shadow:5px 5px 12px rgba(0,0,0,.5),-4px -4px 10px rgba(255,255,255,.05)!important;text-align:left!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-detail-wide{grid-column:1/-1!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-detail>span{
-  display:block!important;margin:0 0 4px!important;font-size:11px!important;font-weight:700!important;
-  letter-spacing:1.2px!important;text-transform:uppercase!important;color:#a7adb3!important;text-align:left!important;text-shadow:none!important}
+  display:block!important;margin:0!important;font-size:8.5px!important;font-weight:700!important;
+  letter-spacing:.22em!important;text-transform:uppercase!important;color:#8b8b92!important;text-align:left!important;text-shadow:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-detail p{
-  margin:0!important;font-size:14px!important;line-height:1.5!important;color:#e5e8eb!important;
-  overflow-wrap:anywhere!important;white-space:pre-wrap!important;text-align:left!important;text-shadow:none!important}
-/* Logout — pill item, red like before */
+  margin:3px 0 0!important;font-size:12.5px!important;font-weight:350!important;line-height:1.35!important;color:#ececee!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important;text-shadow:none!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email{
+  appearance:none!important;-webkit-appearance:none!important;font-family:inherit!important;
+  text-align:left!important;cursor:pointer!important;width:100%!important;
+  transition:background-color .2s!important;-webkit-tap-highlight-color:transparent!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email:hover{background:#29292a!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email:disabled{cursor:default!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email p{display:flex!important;align-items:center!important;gap:6px!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email p span{overflow:hidden!important;text-overflow:ellipsis!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer button.profile-drawer-email p svg{flex:none!important;width:12px!important;height:12px!important;color:#a1a1aa!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-area{
   display:flex!important;flex-direction:column!important;gap:7px!important;
-  margin-top:auto!important;padding:16px 0 0!important;border:0!important;align-items:stretch!important}
+  margin:0!important;padding:0!important;border:0!important;align-items:stretch!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-area[hidden]{display:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .sidebar-logout-status{
-  margin:0 12px!important;color:#f0a0a0!important;font-size:11px!important;line-height:1.45!important}
+  margin:16px 2px 0!important;color:#f0a0a0!important;font-size:11px!important;line-height:1.45!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .sidebar-logout-status:empty{display:none!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button{
   appearance:none!important;-webkit-appearance:none!important;
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;
-  width:100%!important;box-sizing:border-box!important;min-height:48px!important;
-  padding:8px 12px!important;margin:0!important;border:0!important;border-radius:999px!important;
-  background:transparent!important;background-image:none!important;box-shadow:none!important;
-  color:#ff8f96!important;font-size:15.5px!important;font-weight:550!important;line-height:1!important;
-  text-align:left!important;text-shadow:none!important;cursor:pointer!important;
-  -webkit-tap-highlight-color:transparent!important;transition:background-color .15s!important}
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  width:100%!important;box-sizing:border-box!important;min-height:46px!important;
+  padding:0 13px!important;margin:16px 0 0!important;border:0!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#ff2e3e,#e50914 55%,#b00610)!important;
+  box-shadow:0 10px 26px rgba(229,9,20,.35),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  color:#fff!important;font-family:inherit!important;font-size:14px!important;font-weight:700!important;
+  letter-spacing:.01em!important;line-height:1!important;text-align:center!important;text-shadow:none!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+  transition:transform .15s,box-shadow .2s,filter .2s!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:hover{
-  background:rgba(229,72,77,.16)!important;color:#ffb3b8!important;text-shadow:none!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:focus-visible{
-  outline:2px solid #e58b91!important;outline-offset:2px!important}
+  filter:brightness(1.1)!important;box-shadow:0 14px 32px rgba(229,9,20,.45),inset 0 1px 0 rgba(255,255,255,.45)!important;color:#fff!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:active{transform:scale(.97)!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:focus-visible{outline:2px solid #e58b91!important;outline-offset:2px!important}
 html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button svg{
-  width:20px!important;height:20px!important;flex:0 0 20px!important;fill:none!important;
-  stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:disabled{
-  opacity:.58!important;cursor:wait!important}
+  width:15px!important;height:15px!important;flex:none!important;fill:none!important;
+  stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html[data-theme][data-theme] body .profile-drawer#profileDrawer .profile-drawer-logout-button:disabled{opacity:.58!important;cursor:wait!important}
 
 /* from shared/sizing-tokens.css */
 :where(.admin-main, .profile-page)

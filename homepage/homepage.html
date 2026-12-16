@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/content-detail/content-detail.css?v=content-detail-13">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-05">
 <link rel="stylesheet" href="/messages/messages.css?v=messages-10">
-<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-11">
+<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-12">
 <link rel="stylesheet" href="/signup/signup.css?v=su-40">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-45">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-15">
@@ -54,26 +54,22 @@
 <!-- ================= SECTION: Profile drawer ================= -->
 <div id="profileDrawerBackdrop" class="profile-drawer-backdrop" hidden></div>
 <aside id="profileDrawer" class="profile-drawer" role="dialog" aria-modal="false" aria-labelledby="profileDrawerTitle" aria-hidden="true" tabindex="-1" inert>
- <div class="profile-drawer-head"><span id="profileDrawerTitle" class="profile-drawer-kicker">YOUR ACCOUNT</span><button id="profileDrawerClose" class="profile-drawer-close" type="button" aria-label="Close profile menu">×</button></div>
+ <div class="profile-drawer-head"><span id="profileDrawerTitle" class="profile-drawer-kicker">YOUR ACCOUNT</span><button id="profileDrawerClose" class="profile-drawer-close" type="button" aria-label="Close profile menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
  <div class="profile-drawer-identity"><div class="profile-drawer-avatar" id="drawerAvatar"><span id="drawerAvatarInitial">U</span><img id="drawerAvatarImage" alt="" hidden></div><div class="profile-drawer-name"><strong id="drawerFullName">Your profile</strong><span id="drawerUsername">@username</span></div></div>
- <a id="profileDrawerView" class="profile-drawer-view" href="/profile">Setup Profile <span aria-hidden="true">→</span></a>
- <a id="profileDrawerInbox" class="profile-drawer-view" href="/messages"><span class="profile-drawer-inbox-label"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> Inbox</span><span id="inboxUnreadBadge" class="inbox-unread-badge" hidden></span></a>
- <div class="profile-drawer-divider"></div>
+ <nav class="profile-drawer-nav">
+  <a id="profileDrawerView" class="profile-drawer-view" href="/profile"><span class="profile-drawer-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg></span><span class="profile-drawer-view-label">Setup Profile</span><span class="profile-drawer-arrow" aria-hidden="true">→</span></a>
+  <a id="profileDrawerInbox" class="profile-drawer-view" href="/messages"><span class="profile-drawer-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="profile-drawer-view-label">Inbox</span><span id="inboxUnreadBadge" class="inbox-unread-badge" hidden></span><span class="profile-drawer-arrow" aria-hidden="true">→</span></a>
+ </nav>
  <section class="profile-drawer-details" aria-label="Profile information">
-  <div class="profile-drawer-detail"><span>ABOUT</span><p id="drawerBio">Not added yet</p></div>
-  <div class="profile-drawer-detail-grid">
-   <div class="profile-drawer-detail"><span>DATE OF BIRTH</span><p id="drawerDob">Not added</p></div>
-   <div class="profile-drawer-detail"><span>GENDER</span><p id="drawerGender">Not specified</p></div>
-  </div>
-  <div class="profile-drawer-detail"><span>LOCATION</span><p id="drawerLocation">Not added</p></div>
-  <div class="profile-drawer-detail"><span>EMAIL</span><p id="drawerEmail">—</p></div>
+  <div class="profile-drawer-detail profile-drawer-detail-wide"><span>About</span><p id="drawerBio">Not added yet</p></div>
+  <div class="profile-drawer-detail profile-drawer-detail-wide"><span>Date of Birth</span><p id="drawerDob">Not added</p></div>
+  <div class="profile-drawer-detail"><span>Gender</span><p id="drawerGender">Not specified</p></div>
+  <div class="profile-drawer-detail"><span>Location</span><p id="drawerLocation">Not added</p></div>
+  <button class="profile-drawer-detail profile-drawer-detail-wide profile-drawer-email" id="drawerEmailButton" type="button" title="Copy full email"><span>Email · tap to copy</span><p><span id="drawerEmail">—</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></p></button>
  </section>
  <div class="sidebar-logout-area profile-drawer-logout-area" id="sidebarLogoutArea" hidden>
   <p class="sidebar-logout-status" id="sidebarLogoutStatus" role="status" aria-live="polite"></p>
-  <button class="sidebar-logout-button profile-drawer-logout-button" id="sidebarLogoutButton" type="button">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
-   <span>Logout</span>
-  </button>
+  <button class="sidebar-logout-button profile-drawer-logout-button" id="sidebarLogoutButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h11"/></svg><span>Logout</span></button>
  </div>
 </aside>
 <!-- ================= SECTION: Messenger (Facebook dark-mode style) ================= -->
@@ -190,7 +186,7 @@
 <script src="/cast/cast.js?v=cast-01" defer></script>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
-<script src="/homepage/homepage.js?v=dufs-90" defer></script>
+<script src="/homepage/homepage.js?v=dufs-91" defer></script>
 <script src="/search/search.js?v=search-04" defer></script>
 <script src="/notifications/notifications.js?v=notif-03" defer></script>
 <script src="/homepage/folder-system.js?v=dufs-03" defer></script>
