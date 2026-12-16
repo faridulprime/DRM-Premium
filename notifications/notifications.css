@@ -21,7 +21,7 @@ html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row:hove
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-row:has(.notif-btn:hover){background:transparent}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-poster{width:56px;height:56px;min-width:56px;max-width:56px;min-height:56px;max-height:56px;aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;flex:0 0 auto;background:#3b3d3e}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-main{flex:1;min-width:0}
-html body:is(.home-page,.public-profile-page) #notificationPanel .notif-text{font-size:15px;line-height:1.35;color:#e5e8eb}
+html body:is(.home-page,.public-profile-page) #notificationPanel .notif-text{font-size:15px;line-height:1.35;color:#e5e8eb;overflow-wrap:anywhere}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-text strong{font-weight:600}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-title{display:block;border:0!important;background:#252728!important;padding:0;margin:0;text-align:left;font-size:15px;font-weight:600;line-height:1.35;cursor:pointer;color:#e5e8eb!important;border-radius:0!important;transition:none!important}
 html body:is(.home-page,.public-profile-page) #notificationPanel .notif-title:hover{background:transparent!important;text-decoration:underline}

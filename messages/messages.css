@@ -148,9 +148,9 @@
 .msg-dock-peer{min-width:0;color:#e4e6eb;}
 .msg-dock-avatar{flex:none;aspect-ratio:1;border-radius:50%;background:#3a3b3c;display:grid;place-items:center;font-size:14px;font-weight:700;position:relative}
 .msg-dock-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
-.msg-dock-name{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-dock-name{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-dock-chevron{flex:none}
-.msg-dock-controls{display:flex;align-items:center;}
+.msg-dock-controls{display:flex;align-items:center;flex:none}
 .msg-dock-ctl{display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#a033ff;font-size:18px;line-height:1;cursor:pointer}
 .msg-dock-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;}
 .msg-dock-time{align-self:center;color:#b0b3b8;font-size:12px;}
@@ -187,7 +187,7 @@
 .msg-dock-quote{margin:0 0 4px;padding:6px 10px;border-left:3px solid #0084FF;border-radius:8px;background:#3A3B3C;color:#B0B3B8;font-size:12px;line-height:1.4;overflow:hidden;max-width:100%}
 .msg-dock-quote strong{display:block;color:#E4E6EB;font-weight:600}
 .msg-dock-quote span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msg-dock-bubble{position:relative;max-width:100%}
+.msg-dock-bubble{position:relative;max-width:100%;overflow-wrap:anywhere}
 .msg-dock-bubble[data-fulltime]:hover::after{content:attr(data-fulltime);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:5;background:#E4E6EB;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
 .msg-dock-bubble[data-fulltime]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
 .msg-dock-hoverctl{display:flex;align-items:center;flex:none;opacity:0;transition:opacity .12s ease}
@@ -251,7 +251,7 @@
 .msg-dock-body::-webkit-scrollbar,.msg-panel-list::-webkit-scrollbar{width:12px}
 .msg-dock-body::-webkit-scrollbar-thumb,.msg-panel-list::-webkit-scrollbar-thumb{background:#686A6C;border-radius:6px;border:2px solid #242526}
 .msg-dock-body::-webkit-scrollbar-track,.msg-panel-list::-webkit-scrollbar-track{background:transparent}
-.msg-dock-notice{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap}
+.msg-dock-notice{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px);text-align:center;overflow-wrap:anywhere}
 .msg-dock-notice[hidden]{display:none}
 .msg-chat-head{position:fixed;right:40px;bottom:20px;z-index:120;width:48px;height:48px}
 .msg-chat-head[hidden]{display:none}
@@ -297,7 +297,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-confirm-card{width:min(420px,calc(100vw - 32px));padding:20px;border-radius:8px;background:#252728;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5)}
 .msg-confirm-card h3{margin:0 0 8px;font-size:20px}
 .msg-confirm-card p{margin:0 0 20px;font-size:15px;color:#b0b3b8}
-.msg-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
+.msg-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .msg-confirm-actions button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#3b3d3e;color:#e2e5e9;font-size:15px;font-weight:600;cursor:pointer}
 .msg-confirm-actions button:hover{background:#4e4f50}
 .msg-row-menu{max-height:calc(100vh - 16px);overflow-y:auto}
@@ -352,7 +352,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 /* Online People in the Chats panel (2026-12-17): panel-head back button,
    options-menu button item, empty-state inline link. The list itself is
    styled in messages/online-people/online-people.css. */
-.msg-panel-head h2{flex:1;min-width:0}
+.msg-panel-head h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #msgPanelOnlineBack{margin-right:4px}
 .msg-mini-menu button{display:block;width:100%;padding:9px 12px;border:0;border-radius:6px;background:transparent;color:#e4e6eb;font-size:14px;font-family:inherit;text-align:left;cursor:pointer}
 .msg-mini-menu button:hover{background:#4a4b4d}
@@ -462,7 +462,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 #msgDockMenu button:hover,#msgDockMenu button:focus-visible{background:#3A3B3C!important}
 #msgDockMenu button[hidden]{display:none}
 /* Forward picker + GIF paste panel (2026-12-17): real actions, dark card. */
-.msg-pop-card{position:fixed;z-index:220;width:280px;max-width:calc(100vw - 16px);padding:12px;border-radius:8px;background:#242526;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-pop-card{position:fixed;z-index:220;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:8px;background:#242526;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .msg-pop-card[hidden]{display:none}
 .msg-pop-page{left:50%;bottom:96px;transform:translateX(-50%)}
 .msg-pop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}
@@ -480,7 +480,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-pop-row{display:flex;gap:8px}
 .msg-pop-row .msg-pop-search{flex:1;min-width:0}
 .msg-pop-send{flex:none;height:36px;padding:0 16px;border:0;border-radius:18px;background:#0866FF;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
-.msg-gif-img{display:block;max-width:220px;max-height:220px;border-radius:12px}
+.msg-gif-img{display:block;max-width:min(220px,100%);max-height:220px;border-radius:12px}
 .msg-dock-bubble-gif,.msg-bubble-gif{background:transparent!important;padding:0!important}
 .msg-dock-gif-btn,.msg-gif-btn{color:rgba(0,112,246,.6)}
 .msg-gif-btn{flex:none;width:36px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer}
@@ -488,8 +488,8 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 /* Dock composer left icon group (2026-12-17): Facebook exact 136x36,
    padding-inline 4, four 32x36 buttons; input pill shrinks first. */
 .msg-dock-tools{flex:none;display:flex;width:136px;height:36px;padding:0 4px;box-sizing:border-box;overflow:hidden}
-.msg-dock-tools .msg-dock-tool{flex:none;width:32px;height:36px;min-height:36px;margin:0}
-@media(max-width:760px){.msg-dock-tools{width:min(136px,42vw)}}
+.msg-dock-tools .msg-dock-tool{flex:none;width:32px!important;height:36px!important;min-width:32px!important;min-height:36px!important;margin:0}
+/* 136px group fits 320px composer: 136 + field(min 0) + send; no vw shrink (it clipped the GIF button). */
 
 /* Thumbs-up sticker + thread avatar exact (2026-12-17): Facebook
    "Like, thumbs up" two-path blue sticker ~48px, no bubble bg;
@@ -509,7 +509,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 /* Dock head name menu exact (2026-12-17): Facebook card 344x302,
    bg #252728, radius 12, item 328x36 margin-inline 8 padding 8,
    dividers margin 8 (8+7*36+2*17+8=302), tail arrow on top. */
-#msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);padding:8px 0;border-radius:12px;background:#252728!important;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);overflow:visible}
+#msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:8px 0;border-radius:12px;background:#252728!important;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);overflow:visible}
 #msgDockHeadMenu button{width:calc(100% - 16px);height:36px;min-height:36px;margin:0 8px;padding:8px;box-sizing:border-box;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;color:#e2e5e9}
 #msgDockHeadMenu button:hover,#msgDockHeadMenu button:focus-visible{background:#3A3B3C!important}
 #msgDockHeadMenu .msg-menu-divider{margin:8px;background:#3e4042}

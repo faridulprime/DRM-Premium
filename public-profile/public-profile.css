@@ -12,7 +12,7 @@ a{color:#4599FF;text-decoration:none}
 .namebox{flex:1;min-width:220px;padding-bottom:14px}
 h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sub{color:#B0B3B8;font-size:15px;margin-top:3px}
-.actions{display:flex;gap:8px;padding-bottom:18px;align-items:center}.actions .btn{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.actions{display:flex;gap:8px;padding-bottom:18px;align-items:center;min-width:0}.actions .btn{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn .follow-icon{width:16px;height:16px;flex:none;display:block;filter:brightness(0) invert(1);pointer-events:none}
 body.public-profile-page .btn{border:0;border-radius:8px;padding:6px 16px;line-height:1.35;font-size:15px;font-weight:600;cursor:pointer;background:#3A3B3C;color:#E4E6EB;text-shadow:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
 body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page .btn.blue{background:#0866FF;color:#fff}body.public-profile-page .btn.blue:hover{background:#0a5ae0}
