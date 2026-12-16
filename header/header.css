@@ -356,3 +356,6 @@ html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuTo
 }
 html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:hover>img#headerProfileAvatar{filter:brightness(1.08)!important}
 html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:active>img#headerProfileAvatar{filter:brightness(.94)!important}
+
+#messengerButton svg{width:20px;height:20px;flex:none;display:block}
+#messengerButton.open svg path,#messengerButton.active svg path{fill:#5aa7ff}

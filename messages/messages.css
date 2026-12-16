@@ -105,7 +105,7 @@
 /* from homepage/homepage.css */
 .messenger-button{position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;padding:0;background:transparent;cursor:pointer}
 .messenger-button[hidden]{display:none}
-.messenger-unread-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1}
+.messenger-unread-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;line-height:1}
 .messenger-unread-badge[hidden]{display:none}
 .msg-panel{position:fixed;right:16px;z-index:130;max-width:calc(100vw - 32px);display:flex;flex-direction:column;overflow:hidden}
 .msg-panel[hidden]{display:none}
@@ -275,7 +275,7 @@ body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 #dockWindow{border-radius:8px 8px 0 0!important}
 html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-dock-ctl,html body .msg-dock.msg-dock .msg-dock-tool,html body .msg-dock.msg-dock .msg-dock-send,html body .msg-panel.msg-panel .msg-icon-btn,html body .msg-panel.msg-panel .msg-panel-rowmenu{min-height:0!important;border-radius:50%!important}
 .messenger-button svg{display:block}
-#messengerPanel,#dockWindow{background:#252728!important}
+#messengerPanel{background:#242526!important}#dockWindow{background:#252728!important}
 .msg-panel-row{cursor:default;padding:8px 12px 8px 8px}
 .msg-panel-row:hover{background:#3A3B3C}
 .msg-panel-rowmenu{background:#303132;transition:none}
