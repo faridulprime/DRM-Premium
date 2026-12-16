@@ -38,4 +38,4 @@
 .msg-emoji-btn:hover{background:#3a3b3c;color:#e2e5e9}
 .msg-emoji-btn svg{display:block}
 
-@media(max-width:760px){.emoji-picker{width:min(340px,calc(100vw - 16px));right:0}}
+@media(max-width:760px){.emoji-picker{position:fixed;left:8px;right:8px;width:auto;max-width:340px;margin-inline:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px))}}

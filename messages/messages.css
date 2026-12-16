@@ -207,7 +207,6 @@
 .msg-dock-replychip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-dock-replychip button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#E4E6EB;font-size:16px;cursor:pointer}
 .msg-dock-replychip button:hover{background:#3A3B3C}
-@media(max-width:760px){.msg-dock{width:min(338px,calc(100vw - 16px))}}
 .msg-panel{top:64px;width:376px;height:calc(100vh - 80px);border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
 .msg-panel-head{padding:8px 8px 4px 16px}
 .msg-panel-actions{gap:0}
@@ -241,7 +240,7 @@
 .msg-dock-seen{width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px}
 .msg-dock-status{align-self:flex-end;color:#B0B3B8;font-size:12px;margin-top:4px}
 .msg-dock-hoverctl{gap:4px}
-.msg-dock-composer{padding:8px;border-top:0;gap:4px}
+.msg-dock-composer{flex:none;padding:8px;border-top:0;gap:4px}
 .msg-dock-tool{flex:none;width:28px;height:28px;margin-bottom:4px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#0084FF;cursor:pointer;padding:0}
 .msg-dock-tool:hover{background:#3A3B3C}
 .msg-dock-tool svg{display:block}
@@ -264,7 +263,6 @@
 .msg-chat-head-x{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .12s ease;padding:0}
 .msg-chat-head:hover .msg-chat-head-x{opacity:1}
 @media(max-width:760px){.msg-panel{top:60px;width:calc(100vw - 16px);height:calc(100vh - 76px)}}
-@media(max-width:760px){.msg-dock{right:8px;height:min(455px,calc(100dvh - 16px))}}
 @media(max-width:760px){.msg-chat-head{right:16px;bottom:16px}}
 .msg-dock-fieldwrap{min-width:0}
 .msg-dock-bubble{padding:6px 12px}
@@ -276,7 +274,7 @@ body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 .msg-dock-tool{appearance:none}
 @media(max-width:760px){body .msg-chat-head{right:16px!important;bottom:16px!important}}
 .msg-dock-row #messengerPanel{border-radius:8px!important}
-#dockWindow{border-radius:8px 8px 0 0!important}
+@media(min-width:761px){#dockWindow{border-radius:8px 8px 0 0!important}}
 html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-dock-ctl,html body .msg-dock.msg-dock .msg-dock-tool,html body .msg-dock.msg-dock .msg-dock-send,html body .msg-panel.msg-panel .msg-panel-rowmenu{min-height:0!important;border-radius:50%!important}
 .messenger-button svg{display:block}
 #messengerPanel{background:#242526!important}#dockWindow{background:#252728!important}
@@ -314,7 +312,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-dock-body::-webkit-scrollbar:horizontal{display:none}
 .msg-dock-avatar{overflow:visible}
 .msg-dock-avatar img{border-radius:50%}
-#dockWindow{height:min(455px,calc(100dvh - 16px))!important}
+@media(min-width:761px){#dockWindow{height:min(455px,calc(100dvh - 16px))!important}}
 .msg-dock-peer{padding:8px 10px 8px 8px}
 .msg-dock-head{border-bottom:1px solid #3e4042}
 @media(max-width:760px){html body.home-page .msg-icon-btn{width:40px;height:44px}}
@@ -325,7 +323,6 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 @media(max-width:760px){body .msg-chat-head-x{opacity:1!important;width:32px;height:32px}}
 @media(max-width:760px){.msg-row-menu button,.msg-confirm-actions button{height:44px;min-height:44px}}
 @media(max-width:420px){.msg-panel{right:8px;left:8px;width:auto}}
-@media(max-width:420px){.msg-dock{width:min(338px,calc(100vw - 16px));max-width:calc(100vw - 16px)}}
 .msg-panel-close{display:none}
 @media(max-width:760px){html body.home-page .msg-panel{top:8px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;height:auto!important;max-height:calc(100dvh - 16px)!important}}
 @media(max-width:760px){html body.home-page .msg-panel-head{padding:8px 8px 4px 16px!important;gap:2px}}
@@ -526,3 +523,16 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 #msgDockHeadMenu{box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
 #msgDockMenu{box-shadow:0 0 0 1px rgba(255,255,255,.08);filter:drop-shadow(rgba(0,0,0,.35) 0 4px 10px)}
 
+
+/* Mobile dock full-screen sheet (2026-12-17, user order): full width,
+   50px empty at top and bottom of the screen. Desktop 338x455 above
+   is untouched. Radius 12 all corners so the 50px gaps read as a
+   sheet; panel shadow system above stays. Header stays 48px, thread
+   (.msg-dock-body flex:1) scrolls, composer pinned at sheet bottom.
+   GIF/Forward pop cards (280, max-width 100vw-16, JS clamps left>=8)
+   and head menu (344, max-width 100vw-16, JS clamps) already fit;
+   emoji picker mobile fit is in emoji-picker.css. Minimized chat
+   head (48px circle, right/bottom 16) is separate and unchanged. */
+@media(max-width:760px){
+#dockWindow.msg-dock{left:0;right:0;top:50px;bottom:50px;width:100vw;max-width:none;height:calc(100dvh - 100px);min-height:0;border-radius:12px}
+}
