@@ -20,6 +20,7 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 #uploadButton,#messengerButton,#notificationButton{flex:0 0 40px;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer;text-decoration:none}
 #profileMenuToggle{position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;flex:0 0 40px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#3a3b3c;color:#E9EDF5;overflow:hidden;clip-path:circle(50% at 50% 50%);cursor:pointer}
 #profileMenuToggle img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:50%;object-fit:cover;object-position:center}
+.header-profile-arrow{position:absolute;right:-2px;bottom:-2px;z-index:2;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#3a3b3c;color:#e4e6eb;box-shadow:0 0 0 2px #252728;pointer-events:none}.header-profile-arrow svg{display:block;width:12px;height:12px;fill:currentColor}
 html.hdr-signed-in #messengerButton,html.hdr-signed-in #profileMenuToggle{display:grid!important}
 html.hdr-staff #uploadButton{display:grid!important}
 html:not(.hdr-staff) #uploadButton{display:none!important}
@@ -315,7 +316,7 @@ html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuTo
   margin:0!important;padding:0!important;
   border:0!important;border-radius:50%!important;
   background:#3a3b3c!important;color:#e4e6eb!important;
-  overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;
+  overflow:visible!important;clip-path:none!important;
   box-shadow:none!important;text-shadow:none!important;transform:none!important;
   cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
 }
@@ -339,3 +340,19 @@ html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuTo
   text-shadow:none!important;
 }
 html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>#headerProfileInitial[hidden]{display:none!important}
+
+/* Facebook account arrow badge: 16px secondary circle centred on the
+   avatar's 34,34 point, 12px chevron, header-colour ring = mask cutout. */
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>.header-profile-arrow{
+  position:absolute!important;right:-2px!important;bottom:-2px!important;z-index:2!important;
+  display:grid!important;place-items:center!important;
+  width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
+  max-width:16px!important;max-height:16px!important;margin:0!important;padding:0!important;
+  border-radius:50%!important;background:#3a3b3c!important;color:#e4e6eb!important;
+  box-shadow:0 0 0 2px #252728!important;pointer-events:none!important;
+}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>.header-profile-arrow>svg{
+  display:block!important;width:12px!important;height:12px!important;fill:currentColor!important;stroke:none!important;
+}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:hover>img#headerProfileAvatar{filter:brightness(1.08)!important}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:active>img#headerProfileAvatar{filter:brightness(.94)!important}

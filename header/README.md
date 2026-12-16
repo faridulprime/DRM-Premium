@@ -23,5 +23,5 @@
 
 এক component = এক folder। Header-এর CSS শুধু `header/header.css`-এ থাকবে; `shared/`/`homepage/` থেকে topbar/brand/search/account-controls style করা নিষেধ। Shared ফাইলে শুধু token থাকতে পারে।
 
-- Header profile avatar: exact **40×40px circle** on desktop and mobile; the signed-in user's image fills it edge-to-edge with `object-fit:cover` centred, initial-letter fallback on `#3a3b3c` when no image. `header.css?v=header-08`.
-- Header account icons (Owner badge / Upload / Messenger / Notification / Profile): **8px gap** between icons on desktop (Facebook account-controls measure: 4×40px + 3×8px = 184px); mobile icon row (Upload/Messenger/Notifications) also 8px, right-aligned so the 20px right edge is unchanged. `header.css?v=header-08`.
+- Header profile avatar: exact **40×40px circle** on desktop and mobile; the signed-in user's image fills it edge-to-edge with `object-fit:cover` centred, initial-letter fallback on `#3a3b3c` when no image, plus Facebook-style 16px arrow badge (12px chevron, secondary `#3a3b3c` circle centred at 34,34 with header-colour cutout ring) at bottom-right. `header.css?v=header-09`.
+- Header account icons (Owner badge / Upload / Messenger / Notification / Profile): **8px gap** between icons on desktop (Facebook account-controls measure: 4×40px + 3×8px = 184px); mobile icon row (Upload/Messenger/Notifications) also 8px, right-aligned so the 20px right edge is unchanged. `header.css?v=header-09`.
