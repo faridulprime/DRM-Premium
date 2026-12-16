@@ -191,9 +191,9 @@
 .msg-dock-bubble[data-fulltime]:hover::after{content:attr(data-fulltime);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:5;background:#E4E6EB;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
 .msg-dock-bubble[data-fulltime]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
 .msg-dock-hoverctl{display:flex;align-items:center;flex:none;opacity:0;transition:opacity .12s ease}
-.msg-dock-row:hover .msg-dock-hoverctl{opacity:1}
-.msg-dock-hctl{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;color:#B0B3B8;cursor:pointer}
-.msg-dock-hctl:hover{background:#3A3B3C}
+.msg-dock-row:hover .msg-dock-hoverctl,.msg-dock-row:focus-within .msg-dock-hoverctl{opacity:1}
+.msg-dock-hctl{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#B0B3B8;cursor:pointer;padding:0}
+.msg-dock-hctl:hover,.msg-dock-hctl:focus-visible,.msg-dock-hctl[aria-expanded="true"]{background:#3A3B3C}
 .msg-dock-hctl svg{display:block}
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:12px;cursor:pointer}
@@ -273,11 +273,9 @@ body .msg-chat-head-avatar{background:#3A3B3C!important;appearance:none}
 body .msg-chat-head-x{background:#3A3B3C!important;opacity:0!important;appearance:none}
 body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
 .msg-dock-peer:hover{background:#3A3B3C!important}
-.msg-dock-hctl{background:#3A3B3C!important}
 .msg-dock-tool{appearance:none}
 @media(max-width:760px){body .msg-chat-head{right:16px!important;bottom:16px!important}}
-.msg-dock-row .msg-dock-hctl{background:#3A3B3C!important}
-#messengerPanel{border-radius:8px!important}
+.msg-dock-row #messengerPanel{border-radius:8px!important}
 #dockWindow{border-radius:8px 8px 0 0!important}
 html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-dock-ctl,html body .msg-dock.msg-dock .msg-dock-tool,html body .msg-dock.msg-dock .msg-dock-send,html body .msg-panel.msg-panel .msg-panel-rowmenu{min-height:0!important;border-radius:50%!important}
 .messenger-button svg{display:block}
@@ -458,3 +456,9 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 #messengerPanel .msg-panel-row .msg-panel-rowmenu:focus{background:#4E4F50!important}
 .msg-panel-row .msg-panel-rowmenu:focus{background:#4E4F50}
 @media(max-width:760px){html body.home-page .msg-panel-row .msg-panel-rowmenu{width:36px!important;height:36px!important;min-width:36px;min-height:36px;opacity:0;visibility:hidden}html body.home-page .msg-panel-row:hover .msg-panel-rowmenu,html body.home-page .msg-panel-row:focus-within .msg-panel-rowmenu{opacity:1;visibility:visible}}
+
+/* Dock message actions menu (2026-12-17): Facebook dark card, real items only. */
+#msgDockMenu{width:auto;min-width:180px;padding:6px;border-radius:8px;background:#242526!important;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
+#msgDockMenu button{height:36px;padding:0 10px;border-radius:6px;font-weight:400;white-space:nowrap}
+#msgDockMenu button:hover,#msgDockMenu button:focus-visible{background:#3A3B3C!important}
+#msgDockMenu button[hidden]{display:none}
