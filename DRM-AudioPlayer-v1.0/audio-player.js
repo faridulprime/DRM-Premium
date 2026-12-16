@@ -58,58 +58,6 @@ var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
 
-/* Sticky player (2026-12-16): page scroll moves everything else up, the
-   player stays exactly where it sits in the header. A plain
-   position:sticky inside the header would let go as soon as the header
-   box scrolls past, so once the player is ready JS pins it with
-   position:fixed at its measured header spot and leaves an invisible
-   spacer of the same size in the header flow — header height/layout do
-   not change, the rest of the header scrolls away under it. Re-measured
-   on viewport-width change (resize/rotate) and when the header itself
-   changes height (guest login row appearing); the pinned top is only
-   re-measured near the top of the page, so resizing mid-scroll keeps
-   the player docked where it was. */
-var stickySpacer=null,stickyTop=null,stickyWidth=window.innerWidth,stickyFrame=0;
-function pinPlayer(){
- if(!player.classList.contains("is-ready")||player.classList.contains("is-unavailable"))return;
- if(stickySpacer){stickySpacer.remove();stickySpacer=null;}
- player.classList.remove("is-sticky-pinned");
- player.style.removeProperty("left");player.style.removeProperty("top");player.style.removeProperty("width");
- var rect=player.getBoundingClientRect();
- if(rect.width<40||rect.height<10)return;
- if(stickyTop===null||window.scrollY<4)stickyTop=Math.max(0,rect.top);
- stickySpacer=document.createElement("div");
- stickySpacer.className="drm-audio-player is-ready dap-sticky-spacer";
- stickySpacer.setAttribute("aria-hidden","true");
- stickySpacer.style.setProperty("width",rect.width+"px","important");
- stickySpacer.style.setProperty("height",rect.height+"px","important");
- stickySpacer.style.setProperty("min-width","0","important");
- stickySpacer.style.setProperty("max-width","none","important");
- stickySpacer.style.setProperty("flex","none","important");
- player.parentNode.insertBefore(stickySpacer,player);
- player.style.setProperty("left",rect.left+"px","important");
- player.style.setProperty("top",stickyTop+"px","important");
- player.style.setProperty("width",rect.width+"px","important");
- player.classList.add("is-sticky-pinned");
-}
-function queuePinPlayer(){
- if(stickyFrame)return;
- stickyFrame=window.requestAnimationFrame(function(){stickyFrame=0;pinPlayer();});
-}
-window.addEventListener("resize",function(){
- if(window.innerWidth===stickyWidth)return;
- stickyWidth=window.innerWidth;queuePinPlayer();
-});
-window.addEventListener("orientationchange",queuePinPlayer);
-if(window.ResizeObserver&&player.parentNode){
- var stickyHeaderH=0;
- new ResizeObserver(function(entries){
-  var h=entries[0].contentRect.height;
-  if(stickyHeaderH&&Math.abs(h-stickyHeaderH)>1)queuePinPlayer();
-  stickyHeaderH=h;
- }).observe(player.parentNode);
-}
-
 function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--volume",(v*100)+"%");}
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
@@ -806,7 +754,6 @@ fetch("/api/audio-tracks?v="+Date.now(),{credentials:"same-origin",cache:"no-sto
    if(audio.volume===0)player.classList.add("is-muted");
    audio.src=t.url;
    player.classList.add("is-ready");
-   pinPlayer();
    setPlayingUI(false);
    // Restore position only; playback waits for an explicit Play action.
    // If metadata is already cached, restore it here because loadedmetadata may

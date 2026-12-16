@@ -124,4 +124,4 @@ body.public-profile-page .top>#headerLoginForm#headerLoginForm{margin-left:auto!
  body.public-profile-page .top>#headerLoginForm#headerLoginForm{flex:1 1 100%!important;margin-left:0!important}
 }
 
-/* Sticky player (2026-12-16): the whole header is no longer sticky — scrolling moves menu/logo/login up with the page; only the audio player stays, pinned by DRM-AudioPlayer-v1.0 (see its README). */
+/* Header (incl. audio player) is normal flow — scrolling moves it up with the page; nothing is sticky/pinned (sticky player cancelled 2026-12-17). */

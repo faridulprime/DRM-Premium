@@ -1,6 +1,6 @@
 # Public Profile
 
-`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-19`)।
+`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-20`)।
 
 - নামের নিচে Facebook-ধাঁচে follower/following সংখ্যা। **Privacy (2026-12-16):** অন্য কেউ (guest বা signed-in, staff role-সহ) শুধু **follower সংখ্যাটাই** দেখে — plain text, click করা যায় না; **following সংখ্যা দেখা যায় না, কে কে follower/following তাও দেখা যায় না**। শুধু **profile-এর মালিক নিজে** (is_self) দুটো সংখ্যাই দেখে এবং দুটোতেই click করে list modal খুলতে পারে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)। Followers/Following tab-ও শুধু মালিকের জন্য। API-তেও enforce করা: `GET /api/public-profile?u=` অন্যদের জন্য `following:null` দেয়, `GET /api/follows` মালিক ছাড়া সবার জন্য `403` (list/count কিছুই leak হয় না), follow/unfollow response-এও `following_count:null`।
 - Counts-এর ঠিক নিচেই **intro (bio)**।
@@ -20,4 +20,4 @@
 - **Profile photo guest-এর জন্যও public:** avatar handler (`/api/admin/users/<id>/avatar`) API-তে admin guard-এর **আগে** থাকে — guard-এর পেছনে থাকায় guest/member 401 পেয়ে avatar ফাঁকা দেখাত (2026-12-16 fix)।
 - Header-এ **audio player** (homepage-এর Soft Capsule-ই, `DRM-AudioPlayer-v1.0/` component + `<!--DRM-AUDIO-PLAYER-->` placeholder) — guest ও signed-in সবার জন্যই; desktop-এ brand আর ডান পাশের login form/bell-এর মাঝে, mobile-এ নিজের full-width row-তে।
 
-- Guest অবস্থায় **Follow ও Message দুটো বাটনেই click করলে signup page** (2026-12-16; Follow আগেই যেত, Message link guest-এর জন্য `/signup`, signed-in হলে আগের মতোই `/messages?with=<id>`)। Header-এর audio player scroll-এ sticky থাকে (বাকি সব উপরে উঠে যায়) — বিস্তারিত `DRM-AudioPlayer-v1.0/README.md`।
+- Guest অবস্থায় **Follow ও Message দুটো বাটনেই click করলে signup page** (2026-12-16; Follow আগেই যেত, Message link guest-এর জন্য `/signup`, signed-in হলে আগের মতোই `/messages?with=<id>`)। Header-এর audio player page-এর সাথে scroll হয়ে উপরে উঠে যায় (sticky/pinned নয়; 2026-12-17-এ বাতিল) — বিস্তারিত `DRM-AudioPlayer-v1.0/README.md`।
