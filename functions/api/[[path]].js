@@ -406,14 +406,17 @@ async function handle(req,env){
  // sort_order); POST /api/audio-tracks/rank is owner-only and keeps each rank
  // unique (assigning a rank clears it from any other song).
  // Existing D1 rows retain owner-managed metadata, active state and ordering;
- // root-level MP3s in the GitHub /audio/ folder are discovered and merged at read time.
+ // root-level audio files in the GitHub /audio/ folder are auto-discovered
+ // and merged at read time (15s catalog TTL + ETag revalidation, cache-bust
+ // headers). The GitHub folder is the source of truth for /audio/ files:
+ // deleting a file there removes its D1-backed track from the playlist too.
  // Ranked new discoveries are materialized in D1 so their Owner-assigned rank persists.
  if(p[0]==="audio-tracks"&&m==="GET"){
   const [rows,catalog]=await Promise.all([
    env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all(),
    githubAudioCatalog(u.origin)
   ]);
-  return json({tracks:mergeAudioTracks(rows.results||[],catalog,u.origin)});
+  return json({tracks:mergeAudioTracks(rows.results||[],catalog.tracks,u.origin,catalog.authoritative),catalog:{authoritative:catalog.authoritative,files:catalog.tracks.length}});
  }
  if(p[0]==="audio-tracks"&&p.length===2&&p[1]==="rank"&&m==="POST"){
   const user=await getSession(req,env);
@@ -426,7 +429,7 @@ async function handle(req,env){
   let row=await env.DB.prepare("SELECT id FROM audio_tracks WHERE id=?").bind(d.id).first();
   if(!row){
    const catalog=await githubAudioCatalog(u.origin);
-   const file=catalog.find(track=>track.id===d.id);
+   const file=catalog.tracks.find(track=>track.id===d.id);
    if(!file)return fail("Track not found.",404);
    const existingRows=await env.DB.prepare("SELECT id,url,active FROM audio_tracks").all();
    const path=canonicalAudioPath(file.url,u.origin);

@@ -260,7 +260,7 @@ function updateRowDuration(id){
 }
 function refreshTracks(){
  var curId=currentTrackId();
- return fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
+ return fetch("/api/audio-tracks?v="+Date.now(),{credentials:"same-origin",cache:"no-store"})
   .then(function(r){return r.ok?r.json():null;})
   .catch(function(){return null;})
   .then(function(data){
@@ -677,7 +677,7 @@ function loadPref(){
   });
 }
 
-fetch("/api/audio-tracks",{credentials:"same-origin",cache:"no-store"})
+fetch("/api/audio-tracks?v="+Date.now(),{credentials:"same-origin",cache:"no-store"})
  .then(function(r){return r.ok?r.json():null;})
  .catch(function(){return null;})
  .then(function(data){

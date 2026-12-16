@@ -31,13 +31,13 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu"), asset("/toast-popup/toast-popup")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss.split("/* Component ownership phase 1")[0]);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
@@ -49,6 +49,10 @@ export async function onRequest(context) {
     if (castHtml) html = html.replace("<!--DRM-CAST-->", () => castHtml);
     if (homepageLoginHtml) html = html.replace("<!--DRM-HOMEPAGE-LOGIN-->", () => homepageLoginHtml);
     if (toastHtml) html = html.replace("<!--DRM-TOAST-POPUP-->", () => toastHtml);
+    /* After the header injection above, so the placeholder inside
+       header/header.html (homepage) and the one in the public-profile
+       header both resolve to the same player fragment. */
+    if (audioPlayerHtml) html = html.replaceAll("<!--DRM-AUDIO-PLAYER-->", () => audioPlayerHtml);
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-37");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");

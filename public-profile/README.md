@@ -1,6 +1,6 @@
 # Public Profile
 
-`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-16`)।
+`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-17`)।
 
 - নামের নিচে Facebook-ধাঁচে **“N followers · N following”** — দুটোতেই click করলে list modal খোলে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)।
 - Counts-এর ঠিক নিচেই **intro (bio)**।
@@ -18,3 +18,4 @@
 
 - Guest অবস্থায় header-এর ডান ধারে **homepage-এর login field** (Soft Capsule, `homepage-login/` component + `<!--DRM-HOMEPAGE-LOGIN-->` placeholder; mobile-এ menu+logo-র নিচে full-width row)। Signed-in হলে form hidden, bell দেখা যায়। Login সফল হলে page reload হয়ে viewer state (Follow/bell) update হয়; দুই field খালি থাকলে homepage-এর মতোই ✕ Wrong দেখিয়ে signup-এ যায়।
 - **Profile photo guest-এর জন্যও public:** avatar handler (`/api/admin/users/<id>/avatar`) API-তে admin guard-এর **আগে** থাকে — guard-এর পেছনে থাকায় guest/member 401 পেয়ে avatar ফাঁকা দেখাত (2026-12-16 fix)।
+- Header-এ **audio player** (homepage-এর Soft Capsule-ই, `DRM-AudioPlayer-v1.0/` component + `<!--DRM-AUDIO-PLAYER-->` placeholder) — guest ও signed-in সবার জন্যই; desktop-এ brand আর ডান পাশের login form/bell-এর মাঝে, mobile-এ নিজের full-width row-তে।

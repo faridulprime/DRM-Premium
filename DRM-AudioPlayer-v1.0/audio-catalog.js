@@ -1,15 +1,27 @@
 const GITHUB_AUDIO_API = "https://api.github.com/repos/faridulprime/DRM-Premium/contents/audio?ref=main";
-const CACHE_TTL_MS = 60_000;
+// Short TTL so a file added to / deleted from the GitHub /audio/ folder
+// shows up (or disappears) on the site within seconds, not minutes.
+// Revalidation is conditional (ETag), so an unchanged folder costs one
+// lightweight 304 instead of a full listing download.
+const CACHE_TTL_MS = 15_000;
+// After a failed lookup, retry soon instead of pinning a stale/empty
+// catalog for a full TTL window.
+const FAILURE_RETRY_MS = 15_000;
 const CACHE_ENTRY_TTL_SECONDS = 86_400;
-const AUDIO_CATALOG_CACHE_PATH = "/__internal/audio-catalog-cache-v1.json";
+const AUDIO_CATALOG_CACHE_PATH = "/__internal/audio-catalog-cache-v2.json";
+const AUDIO_EXTENSIONS = [".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac", ".webm"];
+const AUDIO_EXTENSION_RE = /\.(?:mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i;
 
 let memoryNames = null;
+let memoryEtag = null;
 let memoryUpdatedAt = 0;
+let memoryRetryAfter = 0;
 
 function validAudioName(name) {
-  return typeof name === "string" && name.length > 0 && name.length <= 255 &&
-    name !== "." && name !== ".." && !name.includes("/") && !name.includes("\\") &&
-    name.toLowerCase().endsWith(".mp3");
+  if (typeof name !== "string" || name.length === 0 || name.length > 255) return false;
+  if (name === "." || name === ".." || name.includes("/") || name.includes("\\")) return false;
+  const lower = name.toLowerCase();
+  return AUDIO_EXTENSIONS.some(ext => lower.endsWith(ext));
 }
 
 function sortedUniqueNames(names) {
@@ -32,16 +44,20 @@ async function readCache(cacheInfo) {
     if (!response) return null;
     const entry = await response.json();
     if (!entry || !Array.isArray(entry.names) || !Number.isFinite(Number(entry.fetchedAt))) return null;
-    return { names: sortedUniqueNames(entry.names), fetchedAt: Number(entry.fetchedAt) };
+    return {
+      names: sortedUniqueNames(entry.names),
+      etag: typeof entry.etag === "string" ? entry.etag : null,
+      fetchedAt: Number(entry.fetchedAt)
+    };
   } catch {
     return null;
   }
 }
 
-async function writeCache(cacheInfo, names, fetchedAt) {
+async function writeCache(cacheInfo, names, etag, fetchedAt) {
   if (!cacheInfo) return;
   try {
-    const response = new Response(JSON.stringify({ names, fetchedAt }), {
+    const response = new Response(JSON.stringify({ names, etag, fetchedAt }), {
       headers: {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": `public, max-age=${CACHE_ENTRY_TTL_SECONDS}`
@@ -54,18 +70,30 @@ async function writeCache(cacheInfo, names, fetchedAt) {
   }
 }
 
-async function fetchAudioNames() {
+// Returns { names, etag } on a fresh listing, { notModified: true } when the
+// stored ETag still matches, and throws on any other failure.
+async function fetchAudioNames(etag) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "DRM-Premium-Audio-Playlist",
+    // Cache-bust: never accept a CDN-cached listing for the /audio/ folder.
+    "Cache-Control": "no-cache"
+  };
+  if (etag) headers["If-None-Match"] = etag;
   const response = await fetch(GITHUB_AUDIO_API, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "DRM-Premium-Audio-Playlist"
-    }
+    headers,
+    cache: "no-store",
+    cf: { cacheTtl: 0, cacheEverything: false }
   });
+  if (response.status === 304) return { notModified: true };
   if (!response.ok) throw new Error(`GitHub audio listing returned HTTP ${response.status}`);
   const listing = await response.json();
   if (!Array.isArray(listing)) throw new Error("GitHub audio listing was not an array");
-  return sortedUniqueNames(listing.filter(item => item && item.type === "file").map(item => item.name));
+  return {
+    names: sortedUniqueNames(listing.filter(item => item && item.type === "file").map(item => item.name)),
+    etag: response.headers.get("etag")
+  };
 }
 
 async function stableAudioId(name) {
@@ -75,7 +103,7 @@ async function stableAudioId(name) {
 }
 
 function audioTitle(name) {
-  return name.replace(/\.mp3$/i, "").replace(/_/g, " ").trim().slice(0, 120) || "Audio track";
+  return name.replace(AUDIO_EXTENSION_RE, "").replace(/_/g, " ").trim().slice(0, 120) || "Audio track";
 }
 
 export function canonicalAudioPath(value, origin) {
@@ -88,46 +116,73 @@ export function canonicalAudioPath(value, origin) {
       host === "drm-premium.pages.dev" || host.endsWith(".drm-premium.pages.dev");
     if (!isKnownSiteHost) return null;
     const pathname = decodeURIComponent(url.pathname);
-    if (!pathname.startsWith("/audio/") || pathname.slice("/audio/".length).includes("/") || !/\.mp3$/i.test(pathname)) return null;
+    if (!pathname.startsWith("/audio/") || pathname.slice("/audio/".length).includes("/") || !AUDIO_EXTENSION_RE.test(pathname)) return null;
     return pathname;
   } catch {
     return null;
   }
 }
 
+// Resolves to { tracks, authoritative }.
+// authoritative=true means `tracks` is a listing GitHub actually returned
+// (fresh, 304-confirmed, or the last successful listing kept as fallback),
+// so it is safe to treat a D1 row pointing at a missing /audio/ file as
+// deleted. authoritative=false means GitHub could not be reached and no
+// earlier listing exists; callers must then keep the D1 rows untouched
+// instead of emptying the playlist.
 export async function githubAudioCatalog(origin) {
   const now = Date.now();
   if (Array.isArray(memoryNames) && now - memoryUpdatedAt < CACHE_TTL_MS) {
-    return catalogTracks(memoryNames, origin);
+    return { tracks: await catalogTracks(memoryNames, origin), authoritative: true };
+  }
+  if (now < memoryRetryAfter) {
+    // Recent lookup failed: serve the last known listing (if any) without
+    // hammering GitHub, but do not pretend it was just refreshed.
+    if (Array.isArray(memoryNames)) {
+      return { tracks: await catalogTracks(memoryNames, origin), authoritative: true };
+    }
+    return { tracks: [], authoritative: false };
   }
 
   const cacheInfo = getCache(origin);
   const cached = await readCache(cacheInfo);
   if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
     memoryNames = cached.names;
+    memoryEtag = cached.etag;
     memoryUpdatedAt = cached.fetchedAt;
-    return catalogTracks(cached.names, origin);
+    return { tracks: await catalogTracks(cached.names, origin), authoritative: true };
   }
 
+  const knownNames = Array.isArray(memoryNames) ? memoryNames : (cached ? cached.names : null);
+  const knownEtag = memoryEtag || (cached ? cached.etag : null);
   try {
-    const names = await fetchAudioNames();
+    const result = await fetchAudioNames(knownEtag);
     const fetchedAt = Date.now();
-    memoryNames = names;
-    memoryUpdatedAt = fetchedAt;
-    await writeCache(cacheInfo, names, fetchedAt);
-    return catalogTracks(names, origin);
-  } catch (error) {
-    console.warn("Audio catalog lookup failed; serving cached/D1 tracks only.", String(error?.message || error));
-    if (cached) {
-      const fetchedAt = Date.now();
-      memoryNames = cached.names;
+    if (result.notModified && knownNames) {
+      memoryNames = knownNames;
+      memoryEtag = knownEtag;
       memoryUpdatedAt = fetchedAt;
-      await writeCache(cacheInfo, cached.names, fetchedAt);
-      return catalogTracks(cached.names, origin);
+      await writeCache(cacheInfo, knownNames, knownEtag, fetchedAt);
+      return { tracks: await catalogTracks(knownNames, origin), authoritative: true };
     }
-    memoryNames = [];
-    memoryUpdatedAt = Date.now();
-    return [];
+    memoryNames = result.names;
+    memoryEtag = result.etag;
+    memoryUpdatedAt = fetchedAt;
+    memoryRetryAfter = 0;
+    await writeCache(cacheInfo, result.names, result.etag, fetchedAt);
+    return { tracks: await catalogTracks(result.names, origin), authoritative: true };
+  } catch (error) {
+    console.warn("Audio catalog lookup failed; serving last known listing/D1 tracks only.", String(error?.message || error));
+    // Back off briefly, but NEVER refresh fetchedAt/memoryUpdatedAt here:
+    // the old code did, which made a stale listing (with deleted songs, or
+    // without new ones) look fresh forever whenever GitHub kept failing.
+    memoryRetryAfter = Date.now() + FAILURE_RETRY_MS;
+    if (knownNames) {
+      memoryNames = knownNames;
+      memoryEtag = knownEtag;
+      return { tracks: await catalogTracks(knownNames, origin), authoritative: true };
+    }
+    return { tracks: [], authoritative: false };
   }
 }
 
@@ -146,23 +201,41 @@ async function catalogTracks(names, origin) {
   }));
 }
 
-export function mergeAudioTracks(rows, catalog, origin) {
+export function mergeAudioTracks(rows, catalog, origin, authoritative = false) {
   const allRows = Array.isArray(rows) ? rows : [];
-  const activeRows = allRows.filter(row => Number(row.active) === 1);
+  const catalogTracksList = Array.isArray(catalog) ? catalog : [];
+  const catalogPaths = new Set();
+  for (const file of catalogTracksList) {
+    const path = canonicalAudioPath(file.url, origin);
+    if (path) catalogPaths.add(path);
+  }
+
   const representedPaths = new Set();
   for (const row of allRows) {
     const path = canonicalAudioPath(row.url, origin);
     if (path) representedPaths.add(path);
   }
 
-  const tracks = activeRows.map(row => ({
-    id: row.id,
-    title: row.title,
-    artist: row.artist,
-    url: row.url,
-    rank: row.rank ?? null
-  }));
-  for (const file of Array.isArray(catalog) ? catalog : []) {
+  const tracks = [];
+  for (const row of allRows) {
+    if (Number(row.active) !== 1) continue;
+    const path = canonicalAudioPath(row.url, origin);
+    // The GitHub /audio/ folder is the source of truth for site-hosted
+    // files: a D1 row whose file was deleted from GitHub must disappear
+    // from the playlist too, even if it carries a rank/metadata. External
+    // (non-/audio/) URLs are Owner-managed and always kept. When the
+    // catalog is not authoritative (GitHub unreachable, nothing cached)
+    // every D1 row is kept so the player never empties on an outage.
+    if (authoritative && path && !catalogPaths.has(path)) continue;
+    tracks.push({
+      id: row.id,
+      title: row.title,
+      artist: row.artist,
+      url: row.url,
+      rank: row.rank ?? null
+    });
+  }
+  for (const file of catalogTracksList) {
     const path = canonicalAudioPath(file.url, origin);
     if (!path || representedPaths.has(path)) continue;
     representedPaths.add(path);
