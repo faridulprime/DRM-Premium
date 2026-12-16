@@ -1,6 +1,6 @@
 # Public Profile
 
-`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-12`)।
+`/<username>` পেজের সবকিছু এখানে (`public-profile.html/css`, version `public-profile-13`)।
 
 - নামের নিচে Facebook-ধাঁচে **“N followers · N following”** — দুটোতেই click করলে list modal খোলে (avatar, নাম, @username, bio, Follow/Following বাটন; row-তে click করলে ওই profile)।
 - Counts-এর ঠিক নিচেই **intro (bio)**।
@@ -14,4 +14,4 @@
 
 - Header-এর **ডান ধারে notification bell** — homepage desktop bell-এর exact copy design/tooltip, mobile-এও ডান ধারে 20px edge-এ; logic homepage-এর মতোই ( unread badge, panel, All/Unread filter, mark-all-read, detail, approve/reject, 15s polling) — `notifications/` component reuse (`notifications.css/js` + `<!--DRM-NOTIFICATIONS-->` placeholder), duplicate logic নেই। Signed-in user-ই শুধু দেখে; guest-এ hidden।
 
-- Follow/Message/search বাটন: Follow নীল `#0866FF`, Following/Message/search ধূসর `#3A3B3C`, radius 8px (search 14px), height 36px, **কোনো glow নেই**। 2026-12-16-এ `shared/site-shell.css`-এর পুরনো base button/link reset (সব বাটন transparent + radius 0 + text glow) ডিলিট করা হয়েছে — ওটাই notification/drawer injection-এর পর এই বাটনগুলোর design বদলে glow দিচ্ছিল; একই glow-এর copy header/homepage/live-users/search/sidebar CSS থেকেও সরানো হয়েছে।
+- Follow/Message/search বাটন: Follow নীল `#0866FF` (notification কাজের আগের exact design; selector `body.public-profile-page` দিয়ে pin করা যাতে পরে inject হওয়া site-shell override করতে না পারে), Following/Message/search ধূসর `#3A3B3C` (Following আগেও ধূসরই ছিল, নীল শুধু Follow অবস্থায়), radius 8px (search 14px), height 36px, **কোনো glow নেই**। 2026-12-16-এ `shared/site-shell.css`-এর পুরনো base button/link reset (সব বাটন transparent + radius 0 + text glow) ডিলিট করা হয়েছে — ওটাই notification/drawer injection-এর পর এই বাটনগুলোর design বদলে glow দিচ্ছিল; একই glow-এর copy header/homepage/live-users/search/sidebar CSS থেকেও সরানো হয়েছে।
