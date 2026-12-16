@@ -106,3 +106,13 @@ button.tab{background:none;border:0;font-family:inherit}
 .top{padding-right:20px}
 .top>#notificationButton{margin-left:auto}
 @media(max-width:760px){.top{padding-right:20px}.top>#notificationButton{margin-left:auto}}
+
+/* Guest header login (homepage Soft Capsule form): right side of the
+   header like the homepage; on mobile it wraps to its own full-width
+   row under menu+logo (fields side by side, button below, exactly the
+   homepage-login mobile layout) and the header grows to fit. */
+.top>#headerLoginForm{margin-left:auto}
+@media(max-width:760px){
+ .top:has(>#headerLoginForm:not([hidden])){height:auto;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:10px;row-gap:8px}
+ .top>#headerLoginForm{flex:1 1 100%;margin-left:0}
+}

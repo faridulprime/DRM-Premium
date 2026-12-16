@@ -730,6 +730,18 @@ async function handle(req,env){
   }
   return fail("Moderation route not found.",404);
  }
+ /* Public avatar: profile photos are public (shown on /<username> to
+    guests too), so this handler must stay ABOVE the admin guard below —
+    behind it, guests/members got 401 and the avatar rendered blank. */
+ if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="avatar"&&m==="GET"){
+  if(!env.PROFILE_ASSETS)return fail("Profile image storage is not configured.",503);
+  const target=await env.DB.prepare("SELECT up.avatar_key FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(p[2]).first();
+  if(!target?.avatar_key)return fail("Profile image not found.",404);
+  const object=await env.PROFILE_ASSETS.getWithMetadata(target.avatar_key,"text");if(!object?.value)return fail("Profile image not found.",404);
+  let binary;try{binary=atob(object.value)}catch{return fail("Stored profile image is invalid.",500)}
+  const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+  return new Response(bytes,{headers:{"content-type":object.metadata?.contentType||"image/webp","cache-control":"public, max-age=300","x-content-type-options":"nosniff"}});
+ }
  const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Admin login required.",401);
 
 
@@ -941,15 +953,6 @@ async function handle(req,env){
    return json({revisions:rows.results||[],retentionDays:30});
   }
   return fail("Builder API route not found.",404);
- }
- if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="avatar"&&m==="GET"){
-  if(!env.PROFILE_ASSETS)return fail("Profile image storage is not configured.",503);
-  const target=await env.DB.prepare("SELECT up.avatar_key FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(p[2]).first();
-  if(!target?.avatar_key)return fail("Profile image not found.",404);
-  const object=await env.PROFILE_ASSETS.getWithMetadata(target.avatar_key,"text");if(!object?.value)return fail("Profile image not found.",404);
-  let binary;try{binary=atob(object.value)}catch{return fail("Stored profile image is invalid.",500)}
-  const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));
-  return new Response(bytes,{headers:{"content-type":object.metadata?.contentType||"image/webp","cache-control":"private, max-age=300","x-content-type-options":"nosniff"}});
  }
  if(p[0]==="admin"&&p[1]==="active-users"&&m==="GET"){
   if(!["owner","admin","moderator"].includes(user.role))return fail("Only the Owner and Admins can view the active users list.",403);
