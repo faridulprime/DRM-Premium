@@ -1,0 +1,26 @@
+# Shared
+
+Tokens and base only. **No component may be styled from here** — if a
+rule names a component (header, card, dock, drawer…), it belongs in
+that component's folder. Breaking this is what caused the old
+"changed the code but nothing moved" override wars.
+
+- `theme.css`, `theme-mode.css/js`, `colors/` — colour tokens/mapping.
+  The site runs on its baked default dark design (header `#252728`,
+  body `#1c1c1d`); there is no light mode and no UI Customization.
+- `site-shell.css/js` — base shell rules. Middleware forces their
+  `?v=` versions (`functions/_middleware.js` constants) — bump there.
+  The old base reset that made buttons transparent with text glow was
+  deleted; do not re-add glow or transparent-button resets.
+- `sizing-tokens.css`, `positioning-tokens.css`, `scrollbar.css/js`,
+  `motion.js`, `taxonomy.json` — shared tokens/utilities/data.
+- `user-settings.js` — **Settings Sync**. Guests: device-only
+  (localStorage, no server calls). Signed-in: account-synced via
+  `GET/POST/DELETE /api/user-settings` (migration
+  `0025_user_settings.sql`), debounced; on a new device the user is
+  asked once whether to keep device or account settings. Logout
+  erases browser preferences. Passwords/tokens are never stored.
+  Chat/notification/display preferences ride in its `extra` store.
+  Middleware injects this script before `</body>` — bump its version
+  constant in `functions/_middleware.js` after editing.
+  Preview trigger: `?settings-popup=1`.

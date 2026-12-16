@@ -1,57 +1,99 @@
 # DRM– Premium. </>
 
 Premium movie website — https://drmpremium.bond (Cloudflare Pages, no build step).
+All user-facing site text is English. These READMEs may mix Bengali and English;
+they are developer notes, not site text.
 
 ## কোথায় কী আছে / Where everything lives
 
-প্রতিটা ফিচারের নিজের ফোল্ডার, নিজের html/css/js। নতুন কেউ এলে এই টেবিলটাই যথেষ্ট — কোনো জিনিস বদলাতে হলে শুধু তার নিজের ফোল্ডারেই যাও।
-One folder per feature, each with its own html/css/js. To change something, go only to its own folder.
+প্রতিটা ফিচারের নিজের ফোল্ডার, নিজের html/css/js। কোনো জিনিস বদলাতে হলে শুধু
+তার নিজের ফোল্ডারেই যাও, আর আগে ওই ফোল্ডারের README পড়ো।
+One folder per feature, each with its own html/css/js. To change something,
+go only to its own folder and read that folder's README first.
 
 | Folder | কী / What | URL |
 |---|---|---|
-| `homepage/` | হোমপেজ — homepage.html/css/js, folder-system.js, home-folders.js | `/` |
-| `header/` | হেডার — header.html/css/js (menu, title, upload/messenger/notification/profile বাটন) | — |
-| `homepage-login/` | হোমপেজ Login (Soft Capsule) — homepage-login.html/css/js + login-feedback.css/js, হেডারে বসে | — |
-| `sidebar/` | সাইডবার — desktop drawer `sidebar/desktop-sidebar/`-তে, মোবাইল drawer `sidebar/mobile-sidebar/`-তে (Frosted Glass, **230px** চওড়া, মেনু বাটনের নিচে) | — |
-| `upload/` | Upload — upload.html/css/js + upload-automation.js, languages.js, poster-rail.js, cast.js; Poster Finder — drmfinder.html/css/js | `/upload`, `/drmfinder` (পুরনো `/poster-finder` URL-ও চলে) |
-| `messages/` | Messenger — messages.html/css/js; Chats panel-এর "Find people online" view `messages/online-people/`-তে (আলাদা page নেই) | `/messages` |
-| `notifications/` | নোটিফিকেশন panel — notifications.html/css/js | — |
-| `emoji-picker/` | Emoji picker — emoji-picker.css/js + emoji-order.json | — |
-| `profile/` | নিজের প্রোফাইল — profile.html/css/js | `/profile` |
-| `public-profile/` | পাবলিক প্রোফাইল — public-profile.html/css | `/<username>` |
-| `signup/` | Signup/Login — signup.html/css/js | `/signup` |
-| `DRM-AudioPlayer-v1.0/` | Audio player (Soft Capsule) — audio-player.css/js + audio-catalog.js (গানের তালিকা বানায়, API import করে) | — |
-| `audio/` | গান — MP3 ফাইল (binary, GitHub দিয়ে যোগ হয়; playlist auto-discover হয়) | `/audio/<file>.mp3` |
-| `content-card/` | সব কনটেন্ট কার্ড — content-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
-| `content-detail/` | সব কনটেন্ট ডিটেইল উইন্ডো — content-detail.html/css/js (ভবিষ্যতে anime-detail.*, series-detail.* ইত্যাদিও এখানেই) | — |
-| `cast/` | কাস্ট উইন্ডো — cast.html/css/js | — |
-| `toast-popup/` | Toast popup (Design 08 Top Banner) — toast-popup.html/css/js, সাইটের একমাত্র toast | — |
-| `search/` | সার্চ — search.html/css/js | — |
-| `shared/` | সবার জন্য shared — শুধু token আর base: theme.css, site-shell.css/js, theme-mode, motion.js, scrollbar, sizing/positioning tokens, colors (token mapping), taxonomy.json, user-settings.js (Settings Sync) | — |
-| `assets/icons/` | Logo (drm-logo.svg), verified badge, follow icon + default-avatar.svg (silhouette shown wherever a person has no profile photo) | — |
-| `assets/fonts/` | Font files (binary) | — |
-| `assets/emoji/` | Emoji PNG (binary) | — |
-| `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — **রুটেই থাকতে হবে** | `/api/*` |
-| `migrations/` | D1 database migrations (নাম বদলানো যাবে না) | — |
-| `docs/` | Design notes | — |
-| `_headers` | Cache rules (Cloudflare-এর ফাইল, রুটেই থাকবে) | — |
-| `favicon.svg` / `bimi.svg` | Favicon + email brand logo | `/favicon.svg` |
-| `.gitignore` | Git ignore rules | — |
+| `homepage/` | Homepage — `homepage.html/css/js`, `folder-system.js`, `home-folders.js`. Chat panel/dock markup + logic also live in `homepage.html/js`; their CSS is in `messages/` | `/` |
+| `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, login slot, Upload/Messenger/Notification/Profile) | — |
+| `homepage-login/` | Soft Capsule login form + login feedback — injected into the header and the guest public-profile header | — |
+| `sidebar/` | Navigation drawer — desktop in `sidebar/desktop-sidebar/`, mobile in `sidebar/mobile-sidebar/` (Frosted Glass, **230px**) | — |
+| `upload/` | Upload page + Poster Finder (`drmfinder.html/css/js`) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
+| `messages/` | `/messages` page + all chat CSS; "Find people online" view in `messages/online-people/` (no separate page) | `/messages` |
+| `notifications/` | Notification bell panel — `notifications.html/css/js` | — |
+| `emoji-picker/` | Emoji picker — `emoji-picker.css/js` + `emoji-order.json` | — |
+| `profile/` | Own profile page (`/profile`) + profile-menu CSS (`profile.css`) | `/profile` |
+| `public-profile/` | Public profile — `public-profile.html/css` (logic is inline in the HTML) | `/<username>` |
+| `signup/` | Signup/Login page + mobile Midnight Orbit (`mobile-signup.css/js`) | `/signup` |
+| `DRM-AudioPlayer-v1.0/` | Soft Capsule audio player — html/css/js + `audio-catalog.js` | — |
+| `audio/` | Song files (binary, added on GitHub) + `catalog.json` manifest; playlist auto-discovers them | `/audio/<file>` |
+| `content-card/` | ALL content cards — `content-card.html/css/js` | — |
+| `content-detail/` | ALL content detail windows — `content-detail.html/css/js` | — |
+| `cast/` | Cast window — `cast.html/css/js` | — |
+| `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |
+| `search/` | Homepage search — `search.html/css/js` | — |
+| `shared/` | Tokens and base only + Settings Sync (`user-settings.js`) | — |
+| `assets/icons/` | `drm-logo.svg`, `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
+| `assets/fonts/`, `assets/emoji/` | Binary font / emoji files (on GitHub; a text-only local copy may not contain them) | — |
+| `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — must stay at repo root | `/api/*` |
+| `migrations/` | D1 migrations `0011`–`0028` in this copy + `manifest.json` (full order from `0001`) | — |
+| `docs/` | Design notes (`docs/TOAST-DESIGN.md`) | — |
+| `.github/workflows/` | `audio-catalog.yml` — regenerates `audio/catalog.json` on audio pushes | — |
+| `_headers` | Cloudflare cache rules — must stay at root | — |
+| `favicon.svg`, `bimi.svg` | Favicon + email brand logo (`bimi.svg` is on GitHub; may be absent from a text-only local copy) | `/favicon.svg` |
+
+Roles: guest, Member, Admin (uploads stay pending until approved), Moderator
+(approves, above Admin), Owner (approves). The Upload button shows only to
+Admin/Moderator/Owner. There is no Cloudflare R2 (no payment method there) —
+do not propose it.
 
 ## যা আর নেই / Deleted — do not reintroduce
 
-- **UI Customization** (brush বাটন, preference system, Color Hacker) — 2026-12-15 পুরোপুরি ডিলিট। Site default dark design-এ চলে। Settings Sync (`shared/user-settings.js`) আলাদা জিনিস, ওটা আছে।
-- **Visual editor pen** (owner/moderator floating pen, Website Editor panel, section-edit mode) — 2026-12-15 পুরোপুরি ডিলিট।
-- **`_redirects`** — 2026-12-15 ডিলিট, কোনো page পুরনো ঠিকানা ব্যবহার করে না।
-- **`src/`** — ডিলিট; audio-catalog.js এখন `DRM-AudioPlayer-v1.0/` ফোল্ডারে।
-- **Live Users page (`/live-users`)** — 2026-12-17 ডিলিট। Online list এখন Chats panel-এর "Find people online"-এ, code `messages/online-people/`-তে।
+History only; none of this exists in the current site:
+
+- **UI Customization** (brush button, preference system) and the **visual
+  editor floating pen** — deleted 2026-12-15. The site runs on its baked
+  default dark design. Settings Sync (`shared/user-settings.js`) is separate
+  and still exists.
+- **Light mode**, the old site-wide text/button **glow**, demo cards and fake
+  trailers — deleted. Do not bring them back.
+- **`/live-users` page** — deleted 2026-12-17. The online list lives inside
+  the Chats panel ("Find people online", code in `messages/online-people/`).
+- **`/movies` and `/admin` as pages**, `_redirects`, `src/` — deleted.
+  Clean URLs are mapped in `functions/_middleware.js`.
+- **Sticky/pinned audio player** — cancelled 2026-12-17. The player scrolls
+  away with the page.
+- Initial-letter avatar fallbacks — replaced by `assets/icons/default-avatar.svg`.
 
 ## নিয়ম / Rules
 
-1. **এক component = এক folder।** Component-এর CSS/JS শুধু তার নিজের folder-এ থাকবে; অন্য folder থেকে কোনো component-কে style করা যাবে না। `shared/`-এ থাকবে শুধু রঙ/মাপের token আর সবার base নিয়ম। এটাই সবচেয়ে বড় নিয়ম — ভাঙলেই "কোড বদলালাম কিন্তু দেখা যাচ্ছে না" ধরনের সমস্যা হয়।
-2. URL কখনো বদলাবে না — নতুন পেজ মানেই নতুন ফোল্ডার + `functions/_middleware.js`-এর `pages` map-এ এক লাইন (clean URL, `.html` ছাড়া) + `known` set-এ নামটা।
-3. `functions/` আর `_headers` রুটেই থাকবে (Cloudflare-এর নিয়ম)।
-4. Migration ফাইলের নাম/ভেতরের লেখা বদলানো যাবে না।
-5. Component আলাদা করার সময় আগে তার ফোল্ডারের README পড়ো — কোড এখন কোথায় আছে লেখা আছে।
-6. সব কনটেন্ট কার্ড `content-card/` ফোল্ডারেই থাকবে — নতুন কার্ড (anime-card, series-card…) মানেই ওই ফোল্ডারে নতুন html/css/js ফাইল, নতুন top-level ফোল্ডার নয়। বিস্তারিত: `content-card/README.md`।
-7. সব কনটেন্ট ডিটেইল উইন্ডো `content-detail/` ফোল্ডারেই থাকবে — নতুন ডিটেইল (anime-detail, series-detail…) মানেই ওই ফোল্ডারে নতুন html/css/js ফাইল, নতুন top-level ফোল্ডার নয়। বিস্তারিত: `content-detail/README.md`।
+1. **One component = one folder.** A component's CSS/JS lives only in its own
+   folder; no other folder may style it. `shared/` holds only colour/size
+   tokens and base rules. Breaking this causes "I changed the code but
+   nothing moved" bugs (another folder's rule wins the cascade).
+2. **Version bump:** after editing a CSS/JS file, bump its `?v=` version in
+   every HTML file that loads it (grep the old version). Middleware forces
+   only `site-shell.css/js` and injects `user-settings.js` — bump those
+   constants in `functions/_middleware.js` too.
+3. **Middleware placeholders** (`<!--DRM-HEADER-->`, `<!--DRM-SIDEBAR-->`, …)
+   are how fragments get injected. Never delete a placeholder or paste the
+   fragment markup into a page instead. Fragment paths are clean (no
+   `.html`); a `.html` asset path gets a Cloudflare 308 and the fetch fails.
+4. **New page = new folder** + one line in the `pages` map and the name in
+   the `known` set in `functions/_middleware.js` (clean URL, no `.html`).
+   The `/<username>` public-profile route must fall through to placeholder
+   injection — never early-return an asset response there, or the drawer,
+   toast, notifications and shell markup will be missing on profile pages.
+5. **Deleting/renaming** is not finished when the folder is gone: sweep every
+   call site, placeholder, reserved username, README line, then run the
+   init/render path (a dangling call once blanked the homepage). When a
+   design is replaced, delete the old design whole — never blend old + new.
+6. Before pushing, verify `homepage/homepage.html` is non-empty and parses.
+   A truncated homepage once blanked the whole site.
+7. Every floating panel/popup/menu gets the panel shadow so it reads apart
+   from the background: `0 12px 28px rgba(0,0,0,.35), 0 2px 8px
+   rgba(0,0,0,.25)` + 1px `rgba(255,255,255,.08)` ring.
+8. All content cards stay in `content-card/` and all detail windows in
+   `content-detail/` — new types are new files there, never new top-level
+   folders. See those READMEs.
+9. Migration files are never renamed or edited after applying; add a new
+   numbered file and a `manifest.json` entry instead.

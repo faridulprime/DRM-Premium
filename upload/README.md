@@ -1,38 +1,50 @@
 # Upload / আপলোড
 
-Upload Studio পেজ (`/upload`)। আগে সব এক ফাইলে ছিল, এখন ভাগ করা।
+The upload page (`/upload`) and Poster Finder (`/drmfinder`; the old
+`/poster-finder` URL also works). Staff only: Admin uploads stay
+pending until a Moderator/Owner approves; Moderator/Owner uploads
+publish. The header Upload button shows only to Admin/Moderator/Owner.
 
-| ফাইল | কী আছে |
+| File | What |
 |---|---|
-| `upload.html` | শুধু markup (header placeholder সহ) |
-| `upload.css` | পেজের সব CSS (আগে inline `<style>`) |
-| `upload.js` | মূল অংশ: auth, data, render, badges/date/country, publish — **সবার আগে লোড হয়** |
-| `upload-automation.js` | Title suggestions/check, link থেকে language/format/quality/title auto-detect |
+| `upload.html` | Page markup (shared header via `<!--DRM-HEADER-->`) |
+| `upload.css` | All page CSS |
+| `upload.js` | Core: auth, data, render, badges/date/country, publish — **loads first** |
+| `upload-automation.js` | Title suggestions/check; language/format/quality/title auto-detect from links |
 | `languages.js` | Languages panel (chips + audio formats) |
 | `poster-rail.js` | Alternative posters rail |
-| `cast.js` | Actor suggestions, character photo crop, আর init — **সবার শেষে লোড হয়** |
-| `drmfinder.html` | Poster Finder পেজ (`/drmfinder`, পুরনো `/poster-finder` URL-ও চলে) — শুধু markup |
-| `drmfinder.css` | Poster Finder-এর সব CSS |
-| `drmfinder.js` | Poster Finder-এর search/copy logic (`/api/poster-search`) |
+| `cast.js` | Actor suggestions, character photo crop, and init — **loads last** |
+| `drmfinder.html/css/js` | Poster Finder page (`/api/poster-search`) |
 
-## নিয়ম / Rules
+## Rules
+- Script load order must not change: `upload.js` →
+  `upload-automation.js` → `languages.js` → `poster-rail.js` →
+  `cast.js`. All classic scripts sharing one global/lexical scope
+  (`state`, `$`, `render()`, …). Init (`renderAltRail();render();`)
+  sits at the end of `cast.js` because it loads last.
+- Put a new function in the file whose subject it is.
+- People without a photo show `assets/icons/default-avatar.svg`.
 
-- Script load order বদলানো যাবে না: `upload.js` → `upload-automation.js` → `languages.js` → `poster-rail.js` → `cast.js`। সব classic script, একই global/lexical scope ভাগ করে (`state`, `$`, `render()` ইত্যাদি)।
-- init (`renderAltRail();render();`) `cast.js`-এর শেষে, কারণ ওটা সবার শেষে লোড হয়।
-- নতুন ফাংশন যোগ করলে যেই ফাইলের বিষয়, সেখানেই রাখো।
+## Category
+Details has a Category field fed by `/api/categories`; typing a new
+name creates it instantly at upload. Selecting a title auto-sets the
+`suggested_category` from `/api/movie-details` (TMDB: Animation +
+Japanese = Anime, Documentary genre = Documentary, TV = TV Show,
+otherwise Movie); a manual choice wins until a new title is picked.
+DB: `migrations/0023_categories.sql` (seed: Movie, Anime, Web Series,
+TV Show, Documentary).
 
-## Category / ক্যাটাগরি (2026-12-14)
-- Details section-এ Category field: `/api/categories` থেকে dropdown, নতুন নাম type করলে upload-এর সময় instant তৈরি হয়।
-- Title select করলে `/api/movie-details`-এর `suggested_category` auto-set হয় (TMDB: Animation+Japanese=Anime, Documentary genre=Documentary, TV=TV Show, নাহলে Movie)। User নিজে বদলালে manual choice থাকে; নতুন title নিলে reset।
-- DB: migration `0023_categories.sql` (categories.slug + videos.category_slug, seed Movie/Anime/Web Series/TV Show/Documentary) — prod-এ আগে apply, তারপর code deploy।
+## Storyline / runtime / cast
+`/api/movie-details` (TMDB) auto-fills overview, runtime and top cast
+(max 8, name + character + photo); publish sends `storyline`,
+`runtime`, `cast[]` and the API saves them to `videos.storyline /
+runtime / cast_json` (`migrations/0024_storyline_runtime_cast.sql`).
 
-## Storyline / Runtime / Cast (2026-12-14)
-- `/api/movie-details` (TMDB) থেকে overview, runtime, top cast (সর্বোচ্চ ৮ জন, নাম+character+photo) auto আসে; publish-এর সময় `storyline`, `runtime`, `cast[]` পাঠানো হয়, API `videos.storyline/runtime/cast_json`-এ save করে (migration `0024_storyline_runtime_cast.sql`)।
-
-## Backfill পুরনো ভিডিওর জন্য (2026-12-14)
-- পুরনো ভিডিওতে storyline/runtime/cast না থাকলে Owner চালাতে পারবেন:
-  `POST /api/admin/videos/<video-id>/backfill` (Owner login/session সহ)।
-- TMDB থেকে শুধু **খালি** field ভরে: storyline, runtime, cast_json, আর খালি থাকলে actor_name/actor_photo। ভরা field ছোঁয় না।
-- Body ঐচ্ছিক: `{"force":true}` দিলে overwrite, `{"title":"...","year":"2026"}` দিলে search override (stored final title থেকে base title+year নিজে বের করে)।
-- Migration `0024` apply না থাকলে 409 ফেরত দেয়। সব ভরা থাকলে `alreadyComplete:true`।
-- Note: `PUT /api/admin/videos/:id`-ও storyline/runtime/cast নেয়, কিন্তু YouTube ID বাধ্যতামূলক বলে link-only ভিডিওতে backfill-ই পথ।
+## Backfill for old videos
+Owner only: `POST /api/admin/videos/<video-id>/backfill` (with Owner
+session). Fills only **empty** fields from TMDB (storyline, runtime,
+cast_json, and actor_name/actor_photo if empty); never overwrites
+filled fields unless the body is `{"force":true}`. A
+`{"title":"...","year":"2026"}` body overrides the search. Returns
+409 if migration `0024` is not applied, `alreadyComplete:true` when
+nothing is missing.

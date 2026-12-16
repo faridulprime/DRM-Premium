@@ -1,5 +1,28 @@
 # Profile
 
-নিজের প্রোফাইল page + profile drawer + profile-complete bar-এর সব CSS এখানে (`profile.css`)। অন্য folder থেকে `.profile-*` style করা যাবে না (profile menu button header-এর)।
+Two things live here:
+- The own-profile page at `/profile` (`profile.html` + `profile.js`).
+- `profile.css` — CSS for the profile page **and** the header profile
+  menu. No other folder may style `.profile-*` (the menu button itself
+  belongs to `header/`). Profile-menu markup is in
+  `homepage/homepage.html`, its logic in `homepage/homepage.js`.
 
-Profile menu design: Facebook account menu, pure (2026-12-17) — আগের DRM design (details/chips/email/Inbox/close/@username) পুরোপুরি delete। শুধু 360px card (mobile viewport−16px), #242526, radius 8, Segoe stack: profile card (36px avatar + নাম), divider, See Full Profile, Settings & privacy (Settings Sync), Help & support (slide subview, back arrow + title, Telegram), Report a problem (Telegram, CTRL B), Display & accessibility (reduce-motion + larger-text toggle, DRMSettings sync), Log out। Help/Display inline expand নয় — Facebook-এর মতো slide subview (back arrow + title), main view-ই default; footer নেই। Markup `homepage/homepage.html`, logic `homepage/homepage.js`, style শুধু `profile.css`।
+## Profile menu (pure Facebook-style)
+360px card (mobile `100vw-16px`), background `#242526`, radius 8,
+Segoe font stack, panel shadow. Contents, top to bottom: profile card
+(36px avatar + name only, click goes to own profile), divider,
+**See Full Profile** grey pill (to `/profile`), **Settings & privacy**
+(opens the real Settings Sync popup), **Help & support** (slide
+subview: back arrow + title, Telegram contact), **Report a problem**
+(Telegram backup channel, `CTRL B` label; Ctrl/Cmd+B works when signed
+in), **Display & accessibility** (slide subview with real Reduce
+motion / Larger text toggles, account-synced via `DRMSettings`),
+**Log out** (the real logout flow). Subviews slide in from the right;
+Escape goes back first, then closes; the menu always resets to the
+main view on open.
+Deleted from the menu — do not re-add: Inbox row, About/Date of Birth/
+Gender/Location details, email tap-to-copy, @username, close button,
+footer links, and the old Soft Neumorphic / Frosted Glass designs.
+When replacing this design, delete the old one whole; never blend.
+
+Avatars without a photo show `assets/icons/default-avatar.svg`.

@@ -1,43 +1,32 @@
 # Search / সার্চ
 
-হোমপেজের সার্চ এখন এই ফোল্ডারেই থাকে।
-Homepage search now lives in this folder.
+Homepage search lives here. One component = this folder only; do not
+add its rules to shared/header/homepage CSS.
 
-## ফাইল / Files
+## Files
+- `search.html` — the search form (`.yt-search`, `#search`,
+  `#searchSubmit`). `header/header.html` holds only the
+  `<!--DRM-SEARCH-->` placeholder; middleware injects this file into
+  the header (clean asset path `/search/search`, no `.html`).
+- `search.css` — search rules, linked right after the inline header
+  style in `homepage.html` so first paint is unchanged. Search icon is
+  the filled 16×16 icon (same paths as Chats search), no glow.
+- `search.js` — input listener (140ms debounce), submit button, `?q=`
+  URL restore/sync, and video matching (title/category/genre/actor/
+  cast/year/storyline/language/country/quality, multi-word AND).
+  Loaded right after `homepage.js`. Filtering is client-side; there is
+  no search API endpoint.
 
-- `search.html` — সার্চ ফর্ম (`.yt-search`, `#search`, `#searchSubmit`)।
-  আগে `header/header.html`-এর ভেতরে ছিল; এখন সেখানে `<!--DRM-SEARCH-->`
-  placeholder আছে আর `functions/_middleware.js` সার্ভার-সাইডে এই ফাইলটা
-  হেডারের ভেতরে বসিয়ে দেয় (ASSETS.fetch `/search/search`, `.html` ছাড়া
-  clean path — `.html` দিলে Cloudflare 308 redirect দেয়, fetch ব্যর্থ হয়)।
-- `search.css` — হেডারের critical CSS থেকে হুবহু সরানো সার্চ নিয়ম
-  (`.topbar .yt-search…`)। `homepage.html`-এ inline header style-এর ঠিক
-  পরেই link করা, তাই cascade order ও first paint আগের মতোই।
-- `search.js` — সার্চের আসল logic, `homepage/homepage.js` থেকে সরানো:
-  input listener (140ms debounce render), submit button, `?q=` URL
-  restore/sync, আর video match করা। `homepage.js`-এর ঠিক পরেই load হয়।
-
-## Interface / যোগাযোগ
-
-`search.js` দেয় `window.DRMSearch`: `query()`, `matches(video)`,
-`restoreQuery(params)`, `syncQuery(params)` — `homepage.js`-এর `render()`,
-`renderMoviesPanel()`, `restoreHomeFilters()`, `syncHomeFilterUrl()` এগুলো
-ব্যবহার করে। উল্টো দিকে `search.js` ব্যবহার করে `homepage.js`-এর `$`,
+## Interface
+`window.DRMSearch`: `query()`, `matches(video)`,
+`restoreQuery(params)`, `syncQuery(params)` — used by homepage.js's
+`render()`, `renderMoviesPanel()`, `restoreHomeFilters()` and
+`syncHomeFilterUrl()`. In return `search.js` uses homepage.js's `$`,
 `render()`, `syncHomeFilterUrl()`, `renderLimit`, `RENDER_BATCH`
-(classic script, shared lexical scope)।
+(classic scripts, shared scope).
 
-## যা এখনো এখানে আসেনি / What remains elsewhere
-
-- `shared/site-shell.css` ও `shared/theme.css`-এর `.global-search` /
-  `.yt-search` override নিয়ম — এগুলো অন্য পেজের সার্চের (online-people,
-  signup) সঙ্গেও ভাগ করা, আর site-shell দেরিতে load হয়ে cascade-এ জেতে;
-  সরালে দেখতে বদলে যেতে পারে। পরে আলাদা ধাপে।
-- Category filter (`#categoryFilter`) — সার্চের সঙ্গে URL ভাগ করে
-  (`?q=` + `?category=`) কিন্তু নিজে আলাদা component; logic
-  `homepage.js`-এই আছে।
-- অন্য পেজের নিজস্ব সার্চ ফর্ম (signup; online-people Chats panel-এর search-ই ব্যবহার করে) — ওগুলো ওই পেজেরই,
-  এই component শুধু হোমপেজের।
-- API-তে আলাদা search endpoint নেই; ফিল্টার client-side হয়
-  (`functions/api/[[path]].js` অপরিবর্তিত)।
-
-Ownership (2026-12-15): this component is styled only from this folder; do not add its rules to shared/header/homepage CSS.
+## What remains elsewhere
+- The category filter (`#categoryFilter`, shares the URL as
+  `?category=`) is homepage logic in `homepage/homepage.js`.
+- Other pages' own search boxes (signup, Chats panel, public-profile
+  upload search) belong to those components; this one is homepage-only.
