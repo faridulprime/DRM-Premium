@@ -127,11 +127,11 @@ function insertAtCursor(input,charStr){
  input.focus();
 }
 
-/* ---------- picker (Facebook Messenger exact copy, 2026-12-12) ----------
-   342x311 popover, search pill pinned top, one continuous scroll with
-   section headings, bottom category bar (click smooth-scrolls, scroll-spy
-   highlights), no skin-tone selector: all 3,645 records are grid cells,
-   skin variants inline after their base. */
+/* ---------- picker (Facebook exact measurements) ----------
+   340x313 popover (301 card + 12 tail), search row 340x36, grid area
+   340x265, one continuous scroll with section headings, bottom category
+   bar (click smooth-scrolls, scroll-spy highlights), Recently Used from
+   localStorage (section only when non-empty), search filters by name. */
 var SECTIONS=[
  {id:"smileys",label:"Smileys & People",cats:["Smileys & Emotion","People & Body","Component"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>'},
  {id:"animals",label:"Animals & Nature",cats:["Animals & Nature"],icon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="9" r="1.8"/><circle cx="12" cy="7" r="1.8"/><circle cx="17.5" cy="9" r="1.8"/><path d="M12 12.5c-2.9 0-5.2 2-5.2 4.3 0 1.7 1.4 2.9 3 2.9 1 0 1.6-.5 2.2-.5s1.2.5 2.2.5c1.6 0 3-1.2 3-2.9 0-2.3-2.3-4.3-5.2-4.3z"/></svg>'},
@@ -145,10 +145,11 @@ var SECTIONS=[
 function createPicker(opts){
  var input=opts.input,button=opts.button;
  var el=document.createElement("div");
- el.className="emoji-picker";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Emoji picker");
- el.innerHTML='<div class="emoji-picker-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search emoji" aria-label="Search emoji" autocomplete="off"></div>'
-  +'<div class="emoji-picker-grid" role="grid" aria-label="Emoji"></div>'
-  +'<div class="emoji-picker-cats" aria-label="Emoji categories"></div>';
+ el.className="emoji-picker";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Choose an emoji");
+ el.innerHTML='<div class="emoji-picker-card"><div class="emoji-picker-search"><div class="emoji-picker-search-inner"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" placeholder="Search emoji" aria-label="Search emoji" autocomplete="off"></div></div>'
+  +'<div class="emoji-picker-grid" role="grid" aria-label="Emoji"></div></div>'
+  +'<div class="emoji-picker-cats" aria-label="Emoji categories"></div>'
+  +'<svg class="emoji-picker-tail" viewBox="0 0 21 12" width="21" height="12" aria-hidden="true"><path d="M21 0c-2.229.424-4.593 2.034-6.496 3.523L5.4 10.94c-2.026 2.291-5.434.62-5.4-2.648V0h21Z" fill="#252728"/></svg>';
  var searchInput=el.querySelector(".emoji-picker-search input");
  var catsEl=el.querySelector(".emoji-picker-cats");
  var gridEl=el.querySelector(".emoji-picker-grid");
