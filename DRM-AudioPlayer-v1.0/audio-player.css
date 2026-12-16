@@ -128,12 +128,12 @@ html body header:is(.topbar,.top)>#drmAudioPlayer.ui-controls-idle:hover :is(.da
  html body header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px!important;gap:8px!important}
 }
 /* Mobile: capsule below icon row, inset 20px from both screen edges
-   (header padding 10px + margin 10px each side). */
+   (the header's own 20px inline padding; no player side margin). */
 @media(max-width:760px){
  html[data-theme][data-theme] body.home-page.home-page header:is(.topbar,.top)>.drm-audio-player.drm-audio-player{
   grid-column:1/-1!important;grid-row:4!important;justify-self:stretch!important;
   width:auto!important;min-width:0!important;max-width:none!important;
-  margin:20px 10px 0!important;padding:0!important;gap:3px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+  margin:20px 0 0!important;padding:0!important;gap:3px!important;border-radius:0!important;border:0!important;box-shadow:none!important}
  html[data-theme][data-theme] body.home-page.home-page header:is(.topbar,.top)>.drm-audio-player.drm-audio-player:not(.is-ready),
  html[data-theme][data-theme] body.home-page.home-page header:is(.topbar,.top)>.drm-audio-player.drm-audio-player.is-unavailable{display:none!important}
  html body header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:9px!important}
@@ -172,7 +172,6 @@ html body header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:focus-visible,h
 /* Component ownership phase 2 (2026-12-15): moved verbatim from navigation.css/touch-targets.css/header.css; this component is styled only here. */
 .topbar .drm-audio-player{visibility:hidden}
 .topbar .drm-audio-player.is-ready{visibility:visible}
-@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar.has-audio-started{min-height:0!important;padding:8px 8px 10px!important}}
 
 /* Public-profile header (header.top): same Soft Capsule, placed between
    brand and the right-side login form / notification bell for everyone,

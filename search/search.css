@@ -68,7 +68,6 @@ html[data-theme] body .topbar .yt-search.yt-search>button svg{
 @media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle{grid-column:3!important;grid-row:1!important;display:grid!important;place-items:center!important;
   flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
   margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
-  transform:translateX(-10px)!important;
   background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}}
 @media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle:hover,html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle#mobileSearchToggle[aria-expanded="true"]{background:#4f5051!important}}
 @media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page header.topbar>#mobileSearchToggle svg{display:block!important;width:16px!important;height:16px!important;fill:currentColor!important}}
