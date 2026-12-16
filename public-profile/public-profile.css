@@ -12,8 +12,8 @@ a{color:#4599FF;text-decoration:none}
 .namebox{flex:1;min-width:220px;padding-bottom:14px}
 h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sub{color:#B0B3B8;font-size:15px;margin-top:3px}
-.actions{display:flex;gap:8px;padding-bottom:18px}
-.btn{border:0;border-radius:6px;padding:9px 16px;font-size:15px;font-weight:600;cursor:pointer;background:#3A3B3C;color:#E4E6EB}
+.actions{display:flex;gap:8px;padding-bottom:18px;align-items:center}.actions .btn{height:36px;display:grid;place-items:center}
+.btn{border:0;border-radius:6px;padding:6px 16px;line-height:1.35;font-size:15px;font-weight:600;cursor:pointer;background:#3A3B3C;color:#E4E6EB}
 .btn:hover{background:#4E4F50}.btn.blue{background:#0866FF;color:#fff}.btn.blue:hover{background:#0a5ae0}
 .tabs{display:flex;gap:4px;border-top:1px solid #3E4042;margin-top:18px;padding-top:4px}
 .tab{padding:12px 16px;border-radius:6px;font-size:15px;font-weight:600;color:#B0B3B8;cursor:pointer}
@@ -34,7 +34,7 @@ h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6
 .empty{color:#B0B3B8;text-align:center;padding:28px 10px;font-size:15px}
 .badge{width:22px;height:22px;vertical-align:-3px}
 @media(max-width:760px){.cols{grid-template-columns:1fr}.cover{height:180px}.avatar{width:128px;height:128px;font-size:48px}h1{font-size:26px}.head{margin-top:-20px}}
-/*phase10*/@media(max-width:760px){.wrap{padding:0 10px 40px}.avatar{width:104px;height:104px;font-size:40px}.namebox{min-width:0}h1{font-size:23px;overflow-wrap:anywhere}.tabs{overflow-x:auto;flex-wrap:nowrap}.tabs>*{flex:none;min-height:44px;display:inline-flex;align-items:center}button{min-height:44px}}@media(max-width:420px){.cover{height:150px}.avatar{width:88px;height:88px}}@media(max-width:760px){.top{padding:0 12px}.top .drm-logo{height:28px;max-width:60vw}.head{gap:12px;padding:0 4px;align-items:flex-start}.namebox{flex:1 1 160px;padding-bottom:8px}.actions{width:100%;padding-bottom:12px}.actions .btn{flex:1;min-height:44px;display:grid;place-items:center}.sub{overflow-wrap:anywhere}.row{flex-wrap:wrap;overflow-wrap:anywhere}.card{padding:14px}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}}
+/*phase10*/@media(max-width:760px){.wrap{padding:0 10px 40px}.avatar{width:104px;height:104px;font-size:40px}.namebox{min-width:0}h1{font-size:23px;overflow-wrap:anywhere}.tabs{overflow-x:auto;flex-wrap:nowrap}.tabs>*{flex:none;min-height:44px;display:inline-flex;align-items:center}button{min-height:44px}}@media(max-width:420px){.cover{height:150px}.avatar{width:88px;height:88px}}@media(max-width:760px){.top{padding:0 12px}.top .drm-logo{height:28px;max-width:60vw}.head{gap:12px;padding:0 4px;align-items:flex-start}.namebox{flex:1 1 160px;padding-bottom:8px}.actions{width:100%;padding-bottom:12px}.actions .btn{flex:1;min-height:36px;display:grid;place-items:center}.sub{overflow-wrap:anywhere}.row{flex-wrap:wrap;overflow-wrap:anywhere}.card{padding:14px}.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}}
 @media(max-width:420px){.cover{height:132px}.avatar{width:80px;height:80px;font-size:34px}h1{font-size:21px}.head{margin-top:-14px}}
 .drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}
 
@@ -67,7 +67,7 @@ button.tab{background:none;border:0;font-family:inherit}
 @media(max-width:760px){.followline{font-size:14px}.intro{font-size:14px}.actions .btn{flex:1}.fl-modal{border-radius:20px}}
 
 /* Profile upload search: icon button + glass search box. */
-.btn.search-btn{flex:none!important;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px}
+.btn.search-btn{flex:none!important;width:36px;height:36px;min-height:36px;align-self:center;padding:0;display:grid;place-items:center;border-radius:12px}
 .btn.search-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .btn.search-btn:hover{background:#4E4F50;color:#fff}
 .ps-backdrop{position:fixed;inset:0;z-index:60;background:rgba(5,5,8,.62);backdrop-filter:blur(10px) saturate(1.25);display:grid;justify-items:center;align-items:start;padding:72px 16px 16px}
