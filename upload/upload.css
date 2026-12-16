@@ -1,8 +1,8 @@
 html{background:#1c1c1d}body{margin:0;padding-top:64px;background:#1c1c1d}
 header.topbar{position:fixed;top:0;left:0;right:0;height:64px;min-height:64px;z-index:35;display:flex;align-items:center;gap:18px;padding:0 44px 0 22px;background:#252728;border-bottom:1px solid #3a3c3d;box-sizing:border-box}
 header.topbar .spacer{flex:1}
-#profileMenuToggle{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid rgba(220,226,242,.14);border-radius:50%;background:transparent;color:#E9EDF5;overflow:hidden;padding:0;cursor:pointer;font-weight:800}
-#profileMenuToggle img{width:100%;height:100%;object-fit:cover;display:block}
+#profileMenuToggle{width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;flex:0 0 40px;aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(220,226,242,.14);border-radius:50%;background:transparent;color:#E9EDF5;overflow:hidden;padding:0;cursor:pointer;font-weight:800}
+#profileMenuToggle img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;display:block}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#1c1c1d;--panel:#252728;--panel2:#252728;--ink:#f2f5fa;--mut:#95a0b4;--acc:#ffb020;--accink:#241a02;--bd:#2a323f;--fld:#12161d;--blue:#1d9bf0;--green:#12a150;--r:14px}
 html{scroll-behavior:smooth}

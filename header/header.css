@@ -18,8 +18,8 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 .role-badge--admin{color:#a7d8b7;background:rgba(54,82,65,.35);border-color:rgba(167,216,183,.5)}
 .role-badge--member{color:#c6d8ea;background:rgba(70,90,115,.35);border-color:rgba(160,190,220,.45)}
 #uploadButton,#messengerButton,#notificationButton{flex:0 0 40px;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer;text-decoration:none}
-#profileMenuToggle{position:relative;width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;padding:0;border:1px solid rgba(220,226,242,.14);border-radius:50%;background:transparent;color:#E9EDF5;overflow:hidden;cursor:pointer}
-#profileMenuToggle img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#profileMenuToggle{position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;flex:0 0 40px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#3a3b3c;color:#E9EDF5;overflow:hidden;clip-path:circle(50% at 50% 50%);cursor:pointer}
+#profileMenuToggle img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:50%;object-fit:cover;object-position:center}
 html.hdr-signed-in #messengerButton,html.hdr-signed-in #profileMenuToggle{display:grid!important}
 html.hdr-staff #uploadButton{display:grid!important}
 html:not(.hdr-staff) #uploadButton{display:none!important}
@@ -299,3 +299,43 @@ body .topbar{
 }
 .header-role-badge{align-self:center;font-size:11px!important;padding:5px 10px!important;}
 @media(max-width:760px){.header-role-badge{display:none}}
+
+/* Header profile avatar (2026-12-17): Facebook-style 40x40 circle; the
+   signed-in user's own image fills it edge-to-edge (cover, centred). */
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle{
+  position:relative!important;box-sizing:border-box!important;
+  width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  max-width:40px!important;max-height:40px!important;
+  inline-size:40px!important;block-size:40px!important;
+  min-inline-size:40px!important;min-block-size:40px!important;
+  max-inline-size:40px!important;max-block-size:40px!important;
+  flex:0 0 40px!important;aspect-ratio:1/1!important;
+  display:grid!important;place-items:center!important;
+  margin:0!important;padding:0!important;
+  border:0!important;border-radius:50%!important;
+  background:#3a3b3c!important;color:#e4e6eb!important;
+  overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;
+  box-shadow:none!important;text-shadow:none!important;transform:none!important;
+  cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
+}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle[hidden]{display:none!important}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:hover{background:#4e4f50!important;border:0!important;box-shadow:none!important;transform:none!important}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:focus-visible{outline:2px solid #5aa7ff!important;outline-offset:2px!important}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  object-fit:cover!important;object-position:center center!important;
+}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar[hidden]{display:none!important}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>#headerProfileInitial{
+  position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;
+  width:40px!important;height:40px!important;margin:0!important;padding:0!important;
+  border-radius:50%!important;background:#3a3b3c!important;color:#e4e6eb!important;
+  font:600 16px/1 "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif!important;
+  text-shadow:none!important;
+}
+html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>#headerProfileInitial[hidden]{display:none!important}

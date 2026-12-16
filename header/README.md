@@ -22,3 +22,5 @@
 ## Component ownership rule
 
 এক component = এক folder। Header-এর CSS শুধু `header/header.css`-এ থাকবে; `shared/`/`homepage/` থেকে topbar/brand/search/account-controls style করা নিষেধ। Shared ফাইলে শুধু token থাকতে পারে।
+
+- Header profile avatar: exact **40×40px circle** on desktop and mobile; the signed-in user's image fills it edge-to-edge with `object-fit:cover` centred, initial-letter fallback on `#3a3b3c` when no image. `header.css?v=header-07`.
