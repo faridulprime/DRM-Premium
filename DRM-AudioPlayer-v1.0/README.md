@@ -60,3 +60,4 @@ Ownership (2026-12-15): this component is styled only from this folder.
   `catalog.source` says which path served the listing.
 
 - Playlist scroll containment (2026-12-16): wheeling/touch-dragging over the open playlist scrolls only the playlist, never the page behind it (`overscroll-behavior:contain` + wheel/touch containment in JS, incl. short playlists and top/bottom edges; Ctrl+wheel zoom untouched).
+- Choosing a song in the open playlist closes the playlist (2026-12-16; the owner star/rank button does not). Wheeling over the open volume popup adjusts only the volume (up = louder, one notch ≈ 10%), never scrolling the page behind it, even at 0/100% (Ctrl+wheel zoom untouched).

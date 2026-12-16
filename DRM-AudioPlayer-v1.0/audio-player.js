@@ -406,7 +406,14 @@ if(plList)plList.addEventListener("click",function(ev){
  var row=ev.target&&ev.target.closest?ev.target.closest(".dap-pl-row"):null;
  if(row){
   var idx=Number(row.getAttribute("data-index"));
-  if(Number.isFinite(idx))setTrack(idx,true);
+  if(Number.isFinite(idx)){
+   /* setTrack first, synchronously inside the click (user activation
+      for play()), then close the playlist (owner request 2026-12-16:
+      choosing a song dismisses the panel). The star button returns
+      above, so ranking never closes it. */
+   setTrack(idx,true);
+   closePlaylist();
+  }
  }
 });
 if(rankMenu)rankMenu.addEventListener("click",function(ev){
@@ -571,16 +578,32 @@ function toggleMute(){
  if(mutePopBtn){mutePopBtn.setAttribute("aria-label",label);mutePopBtn.title=label;}
 }
 if(mutePopBtn)mutePopBtn.addEventListener("click",toggleMute);
-volumeEl.addEventListener("input",function(){
+function applyVolume(v){
  scheduleVolumeFade();
- var v=clampVolume(volumeEl.value);
- audio.volume=v;volumeEl.style.setProperty("--volume",(v*100)+"%");
+ v=clampVolume(v);
+ audio.volume=v;setVolumeUI(v);
  if(v>0)lastVolume=v;
  if(v>0&&audio.muted)audio.muted=false;
  if(v===0){player.classList.add("is-muted");}else{player.classList.remove("is-muted");}
  if(volumeSaveTimer)clearTimeout(volumeSaveTimer);
  volumeSaveTimer=setTimeout(function(){savePref("state");},500);
-});
+}
+volumeEl.addEventListener("input",function(){applyVolume(volumeEl.value);});
+/* Wheel over the open volume popup adjusts ONLY the volume — the page
+   behind never scrolls (owner request 2026-12-16, same containment as
+   the playlist). Non-passive + preventDefault, so it holds even at
+   volume 0/100%. Scroll up = louder, down = quieter; one standard
+   wheel notch (~100px) = 10%, trackpad deltas stay proportional.
+   Ctrl+wheel (browser zoom) is untouched. */
+if(volumePop)volumePop.addEventListener("wheel",function(ev){
+ if(!volumeIsOpen()||volumeClosing||ev.ctrlKey)return;
+ ev.preventDefault();
+ var dy=ev.deltaY||0;
+ if(ev.deltaMode===1)dy*=16;
+ else if(ev.deltaMode===2)dy*=400;
+ if(!dy)return;
+ applyVolume(audio.volume-dy*0.001);
+},{passive:false});
 var seekDrag=false;
 function seekFromEvent(ev){var rect=progressEl.getBoundingClientRect();if(!rect||rect.width<=0)return;seekToRatio((ev.clientX-rect.left)/rect.width);}
 progressEl.addEventListener("pointerdown",function(ev){seekDrag=true;try{progressEl.setPointerCapture(ev.pointerId);}catch(e){}seekFromEvent(ev);});
