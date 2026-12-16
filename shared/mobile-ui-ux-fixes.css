@@ -5,7 +5,9 @@
 
 /* M01-M05: one predictable homepage header flow; remove accumulated offsets. */
 @media (max-width:760px){
-  html[data-theme][data-theme] body.home-page.home-page.home-page:not(.signup-page){padding:0!important;min-width:320px}
+  html[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm[hidden]),
+  html[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm:not([hidden])),
+  html[data-theme][data-theme] body.home-page.home-page:has(#profileMenuToggle:not([hidden])){padding:0!important;min-width:320px}
   html[data-theme][data-theme] body.home-page.home-page.home-page.home-page:not(.signup-page)>header.topbar.topbar{
     position:relative!important;inset:auto!important;display:grid!important;
     grid-template-columns:40px minmax(0,1fr) 40px auto!important;
@@ -81,7 +83,7 @@
     width:100%!important;max-width:100%!important;margin:0!important;
     transform:none!important;box-sizing:border-box!important;
   }
-  html[data-ui-sticky="true"] body.home-page:not(.signup-page) .category-bar{
+  html[data-ui-sticky="true"][data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm[hidden]) .category-bar, html[data-ui-sticky="true"][data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm:not([hidden])) .category-bar{
     position:relative!important;top:auto!important;
   }
   /* M05: two equal fields on the first row, action below; no width collision. */
