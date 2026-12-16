@@ -602,7 +602,7 @@ if(volumePop)volumePop.addEventListener("wheel",function(ev){
  if(ev.deltaMode===1)dy*=16;
  else if(ev.deltaMode===2)dy*=400;
  if(!dy)return;
- applyVolume(audio.volume-dy*0.001);
+ applyVolume(audio.volume-dy*0.0005);
 },{passive:false});
 var seekDrag=false;
 function seekFromEvent(ev){var rect=progressEl.getBoundingClientRect();if(!rect||rect.width<=0)return;seekToRatio((ev.clientX-rect.left)/rect.width);}
