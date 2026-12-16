@@ -1,0 +1,43 @@
+<!-- Online People ("Find people online"): view inside the Chats panel.
+     Injected by functions/_middleware.js. The part after the split marker
+     is injected outside the panel so the account sheet / Block List /
+     dialog are never clipped by the panel. -->
+<section id="onlinePeopleView" class="op-view" hidden aria-label="People online">
+ <div class="op-meta">
+  <span class="op-live-pill"><i></i>LIVE</span>
+  <span class="op-count"><strong id="opCount">—</strong> active now</span>
+  <button id="opRestrictionsOpen" class="op-blocklist-btn" type="button" hidden>Block List</button>
+ </div>
+ <div class="op-updated" id="opUpdated">CONNECTING…</div>
+ <div id="opList" class="op-list" aria-live="polite"><div class="op-state">Checking secure access…</div></div>
+ <div class="op-footnote">Presence refreshes automatically · Online window 90 seconds</div>
+</section>
+<!--DRM-ONLINE-PEOPLE-SPLIT-->
+<!-- Account sheet (click a person): message + owner account controls. -->
+<aside id="opUserDrawer" class="op-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="opDrawerTitle" tabindex="-1" inert>
+ <div class="op-drawer-head">
+  <div><span class="op-drawer-kicker" id="opDrawerKicker">ACCOUNT CONTROL / OWNER</span><h2 id="opDrawerTitle">Selected User</h2></div>
+  <button id="opDrawerClose" class="op-close" type="button" aria-label="Close user panel">×</button>
+ </div>
+ <div id="opDrawerBody" class="op-drawer-body"></div>
+</aside>
+<div id="opDrawerBackdrop" class="op-backdrop" hidden></div>
+<!-- Block List (restricted accounts, owner only) -->
+<section id="opRestrictionsModal" class="op-restrictions" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="opRestrictionsTitle" tabindex="-1" inert>
+ <header class="op-drawer-head">
+  <div><span class="op-drawer-kicker">ACCOUNT SECURITY / OWNER</span><h2 id="opRestrictionsTitle">Restricted Users</h2></div>
+  <button id="opRestrictionsClose" class="op-close" type="button" aria-label="Close restricted users">×</button>
+ </header>
+ <div class="op-restrictions-content">
+  <div class="op-restrictions-tabs" role="tablist" aria-label="Restricted account type">
+   <button type="button" id="opBannedTab" class="op-restriction-tab is-active" data-restriction-view="ban" role="tab" aria-selected="true" aria-controls="opRestrictionsList" tabindex="0"><span class="tab-label">Banned</span> <span id="opBannedCount">0</span></button>
+   <button type="button" id="opSuspendedTab" class="op-restriction-tab" data-restriction-view="suspend" role="tab" aria-selected="false" aria-controls="opRestrictionsList" tabindex="-1"><span class="tab-label">Suspended</span> <span id="opSuspendedCount">0</span></button>
+  </div>
+  <div id="opRestrictionsList" class="op-restrictions-list" role="tabpanel" aria-labelledby="opBannedTab" tabindex="0" aria-live="polite"></div>
+ </div>
+</section>
+<dialog id="opUserDialog" class="op-dialog" aria-labelledby="opDialogTitle">
+ <header><h2 id="opDialogTitle">Account Details</h2><button id="opDialogClose" type="button" aria-label="Close">×</button></header>
+ <div id="opDialogBody" class="op-dialog-body"></div>
+</dialog>
+<p id="opNotice" class="op-notice" role="status" aria-live="polite"></p>

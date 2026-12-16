@@ -232,7 +232,7 @@ $("publishBtn").addEventListener("click",async()=>{
 $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
 $("uncutBtn").addEventListener("click",()=>{state.uncut=!state.uncut;render();});
 document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;state.uploadedPending=false;render();}},{capture:true});
-$("queuedContactBtn").addEventListener("click",()=>{location.href="/live-users";});
+$("queuedContactBtn").addEventListener("click",()=>{location.href="/?find-online=1";});
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
 $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});

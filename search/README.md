@@ -29,13 +29,13 @@ Homepage search now lives in this folder.
 ## যা এখনো এখানে আসেনি / What remains elsewhere
 
 - `shared/site-shell.css` ও `shared/theme.css`-এর `.global-search` /
-  `.yt-search` override নিয়ম — এগুলো অন্য পেজের সার্চের (live-users,
+  `.yt-search` override নিয়ম — এগুলো অন্য পেজের সার্চের (online-people,
   signup) সঙ্গেও ভাগ করা, আর site-shell দেরিতে load হয়ে cascade-এ জেতে;
   সরালে দেখতে বদলে যেতে পারে। পরে আলাদা ধাপে।
 - Category filter (`#categoryFilter`) — সার্চের সঙ্গে URL ভাগ করে
   (`?q=` + `?category=`) কিন্তু নিজে আলাদা component; logic
   `homepage.js`-এই আছে।
-- অন্য পেজের নিজস্ব সার্চ ফর্ম (live-users, signup) — ওগুলো ওই পেজেরই,
+- অন্য পেজের নিজস্ব সার্চ ফর্ম (signup; online-people Chats panel-এর search-ই ব্যবহার করে) — ওগুলো ওই পেজেরই,
   এই component শুধু হোমপেজের।
 - API-তে আলাদা search endpoint নেই; ফিল্টার client-side হয়
   (`functions/api/[[path]].js` অপরিবর্তিত)।

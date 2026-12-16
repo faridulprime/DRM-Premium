@@ -26,7 +26,7 @@ async function loadConversations(){
  const d=await api("messages/conversations");
  const list=d.conversations||[];
  $("#msgConvCount").textContent=list.length?list.length+" conversation"+(list.length>1?"s":""):"";
- if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Find someone online on <a href="/live-users">Live Users</a> and tap Send Message.</div>';return;}
+ if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Open <a href="/?find-online=1">Find people online</a> from the Chats panel and tap Send Message.</div>';return;}
  $("#msgConvList").innerHTML=list.map(c=>{
   const name=esc(c.peer_name),initial=esc(name.charAt(0).toUpperCase()),avatar=c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"";
   return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';

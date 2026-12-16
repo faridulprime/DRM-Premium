@@ -20,7 +20,7 @@
 
 <link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-09">
 <link rel="stylesheet" href="/shared/positioning-tokens.css?v=dups-05">
-<link rel="stylesheet" href="/shared/colors/index.css?v=ducs-tabs-37">
+<link rel="stylesheet" href="/shared/colors/index.css?v=ducs-tabs-38">
   <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-4">
 <script src="/shared/theme-mode.js?v=drm-dark-only-2" defer></script>
 <link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-37">
@@ -30,7 +30,8 @@
 <link rel="stylesheet" href="/cast/cast.css?v=cast-02">
 <link rel="stylesheet" href="/content-detail/content-detail.css?v=content-detail-13">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-05">
-<link rel="stylesheet" href="/messages/messages.css?v=messages-10">
+<link rel="stylesheet" href="/messages/messages.css?v=messages-11">
+<link rel="stylesheet" href="/messages/online-people/online-people.css?v=online-people-01">
 <link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-14">
 <link rel="stylesheet" href="/signup/signup.css?v=su-40">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-51">
@@ -74,17 +75,19 @@
 </aside>
 <!-- ================= SECTION: Messenger (Facebook dark-mode style) ================= -->
 <div id="messengerPanel" class="msg-panel" hidden role="dialog" aria-label="Chats">
- <div class="msg-panel-head"><h2>Chats</h2><div class="msg-panel-actions">
+ <div class="msg-panel-head"><button id="msgPanelOnlineBack" class="msg-panel-back" type="button" aria-label="Back to chats" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><h2 id="msgPanelTitle">Chats</h2><div class="msg-panel-actions">
   <button id="msgPanelOptions" class="msg-icon-btn" type="button" aria-label="Options" data-tip="Options"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   <button id="msgPanelExpand" class="msg-icon-btn" type="button" aria-label="Open Messenger" data-tip="See all in Messenger"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button>
   <button id="msgPanelNew" class="msg-icon-btn" type="button" aria-label="New message" data-tip="New message" data-tip-align="right"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button id="msgPanelClose" class="msg-panel-close" type="button" aria-label="Close chats">×</button>
  </div></div>
- <div id="msgPanelOptionsMenu" class="msg-mini-menu" hidden><a href="/messages">Open Inbox</a><a href="/live-users">Find people online</a></div>
+ <div id="msgPanelOptionsMenu" class="msg-mini-menu" hidden><a href="/messages">Open Inbox</a><button type="button" id="msgPanelFindOnline">Find people online</button></div>
  <div class="msg-panel-searchrow"><button id="msgPanelSearchBack" class="msg-panel-back" type="button" aria-label="Back to chats" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><label class="msg-panel-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="msgPanelSearch" type="search" placeholder="Search Messenger" aria-label="Search Messenger"></label></div>
+ <!--DRM-ONLINE-PEOPLE-->
  <div id="msgPanelList" class="msg-panel-list"><div class="msg-panel-state">Loading…</div></div>
- <div class="msg-panel-foot"><a href="/messages">See all in Messenger</a></div>
+ <div class="msg-panel-foot" id="msgPanelFoot"><a href="/messages">See all in Messenger</a></div>
  <div id="msgRowMenu" class="msg-row-menu" hidden><button type="button" data-rowact="unread"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Mark as unread</span></button><button type="button" data-rowact="open"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span>Open in Messenger</span></button><button type="button" data-rowact="mute"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Mute notifications</span></button><button type="button" data-rowact="profile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>View profile</span></button><button type="button" data-rowact="block"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg><span>Block</span></button><button type="button" data-rowact="archive"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></svg><span>Archive chat</span></button><button type="button" data-rowact="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg><span>Delete chat</span></button><button type="button" data-rowact="report"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg><span>Report</span></button></div><div id="msgConfirm" class="msg-confirm" hidden><div class="msg-confirm-card"><h3 id="msgConfirmTitle"></h3><p id="msgConfirmText"></p><div class="msg-confirm-actions"><button type="button" id="msgConfirmCancel">Cancel</button><button type="button" id="msgConfirmOk">Confirm</button></div></div></div>
 </div>
+<!--DRM-ONLINE-PEOPLE-OVERLAYS-->
 <div id="dockWindow" class="msg-dock" hidden role="dialog" aria-label="Chat">
  <div class="msg-dock-head">
   <span class="msg-dock-avatar" id="dockAvatar" data-tip="" data-tip-pos="above">?</span><button id="dockHeadPeer" class="msg-dock-peer" type="button" aria-label="Chat settings" data-tip="Chat settings" data-tip-pos="above"><span class="msg-dock-name" id="dockName"></span><svg class="msg-dock-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -186,7 +189,8 @@
 <script src="/cast/cast.js?v=cast-01" defer></script>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
-<script src="/homepage/homepage.js?v=dufs-91" defer></script>
+<script src="/messages/online-people/online-people.js?v=online-people-01" defer></script>
+<script src="/homepage/homepage.js?v=dufs-92" defer></script>
 <script src="/search/search.js?v=search-04" defer></script>
 <script src="/notifications/notifications.js?v=notif-14" defer></script>
 <script src="/homepage/folder-system.js?v=dufs-03" defer></script>

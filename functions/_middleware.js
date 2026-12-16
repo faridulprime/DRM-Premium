@@ -8,9 +8,9 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer>
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","live-users","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
-  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/live-users":"/live-users/live-users","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/drmfinder","/poster-finder/":"/upload/drmfinder","/drmfinder":"/upload/drmfinder","/drmfinder/":"/upload/drmfinder"};
+  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/drmfinder","/poster-finder/":"/upload/drmfinder","/drmfinder":"/upload/drmfinder","/drmfinder/":"/upload/drmfinder"};
   let response;
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     /* Public profile (/<username>): fetch the page, then fall through to the
@@ -31,13 +31,13 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->") || html.includes("<!--DRM-ONLINE-PEOPLE-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-main-menu/mobile-main-menu"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss.split("/* Component ownership phase 1")[0]);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
@@ -53,6 +53,13 @@ export async function onRequest(context) {
        header/header.html (homepage) and the one in the public-profile
        header both resolve to the same player fragment. */
     if (audioPlayerHtml) html = html.replaceAll("<!--DRM-AUDIO-PLAYER-->", () => audioPlayerHtml);
+    /* Online People fragment is split: the list view goes inside the Chats
+       panel, the account sheet / Block List / dialog go outside it. */
+    if (onlinePeopleHtml) {
+      const [opView, opOverlays] = onlinePeopleHtml.split("<!--DRM-ONLINE-PEOPLE-SPLIT-->");
+      html = html.replace("<!--DRM-ONLINE-PEOPLE-->", () => opView || "");
+      html = html.replace("<!--DRM-ONLINE-PEOPLE-OVERLAYS-->", () => opOverlays || "");
+    }
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-37");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");

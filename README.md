@@ -14,13 +14,12 @@ One folder per feature, each with its own html/css/js. To change something, go o
 | `homepage-login/` | হোমপেজ Login (Soft Capsule) — homepage-login.html/css/js + login-feedback.css/js, হেডারে বসে | — |
 | `sidebar/` | সাইডবার — sidebar.html/css/js; মোবাইল drawer `sidebar/mobile-main-menu/`-তে (Frosted Glass, **195px** চওড়া, মেনু বাটনের নিচে) | — |
 | `upload/` | Upload — upload.html/css/js + upload-automation.js, languages.js, poster-rail.js, cast.js; Poster Finder — drmfinder.html/css/js | `/upload`, `/drmfinder` (পুরনো `/poster-finder` URL-ও চলে) |
-| `messages/` | Messenger — messages.html/css/js | `/messages` |
+| `messages/` | Messenger — messages.html/css/js; Chats panel-এর "Find people online" view `messages/online-people/`-তে (আলাদা page নেই) | `/messages` |
 | `notifications/` | নোটিফিকেশন panel — notifications.html/css/js | — |
 | `emoji-picker/` | Emoji picker — emoji-picker.css/js + emoji-order.json | — |
 | `profile/` | নিজের প্রোফাইল — profile.html/css/js | `/profile` |
 | `public-profile/` | পাবলিক প্রোফাইল — public-profile.html/css | `/<username>` |
 | `signup/` | Signup/Login — signup.html/css/js | `/signup` |
-| `live-users/` | Live Users — live-users.html/css/js | `/live-users` |
 | `DRM-AudioPlayer-v1.0/` | Audio player (Soft Capsule) — audio-player.css/js + audio-catalog.js (গানের তালিকা বানায়, API import করে) | — |
 | `audio/` | গান — MP3 ফাইল (binary, GitHub দিয়ে যোগ হয়; playlist auto-discover হয়) | `/audio/<file>.mp3` |
 | `content-card/` | সব কনটেন্ট কার্ড — content-card.html/css/js (ভবিষ্যতে anime-card.*, series-card.* ইত্যাদিও এখানেই) | — |
@@ -45,6 +44,7 @@ One folder per feature, each with its own html/css/js. To change something, go o
 - **Visual editor pen** (owner/moderator floating pen, Website Editor panel, section-edit mode) — 2026-12-15 পুরোপুরি ডিলিট।
 - **`_redirects`** — 2026-12-15 ডিলিট, কোনো page পুরনো ঠিকানা ব্যবহার করে না।
 - **`src/`** — ডিলিট; audio-catalog.js এখন `DRM-AudioPlayer-v1.0/` ফোল্ডারে।
+- **Live Users page (`/live-users`)** — 2026-12-17 ডিলিট। Online list এখন Chats panel-এর "Find people online"-এ, code `messages/online-people/`-তে।
 
 ## নিয়ম / Rules
 

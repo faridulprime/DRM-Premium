@@ -1,5 +1,5 @@
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
-const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","toast-popup","header","sidebar","notifications","emoji-picker","public-profile","live-users","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","toast-popup","header","sidebar","notifications","emoji-picker","public-profile","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -585,7 +585,7 @@ async function handle(req,env){
   return fail("Profile route not found.",404);
  }
  /* Messages (0019, 2026-12-12): direct messages between site users.
-   Any signed-in user can send; Live Users "Send Message", Inbox, /messages. */
+   Any signed-in user can send; Online People "Send Message", Inbox, /messages. */
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in to send messages.",401);
   const d=await readBody(req),to=String(d?.recipient_id||"").trim(),body=String(d?.body||"").trim();
