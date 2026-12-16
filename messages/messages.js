@@ -30,15 +30,15 @@ async function loadConversations(){
  $("#msgConvCount").textContent=list.length?list.length+" conversation"+(list.length>1?"s":""):"";
  if(!list.length){$("#msgConvList").innerHTML='<div class="msg-state">No messages yet. Open <a href="/?find-online=1">Find people online</a> from the Chats panel and tap Send Message.</div>';return;}
  $("#msgConvList").innerHTML=list.map(c=>{
-  const name=esc(c.peer_name),initial=esc(name.charAt(0).toUpperCase()),avatar=c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"";
-  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+initial+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(gifUrl(c.last_body)?'GIF':(isLike(c.last_body)?'👍 Like':(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
+  const name=esc(c.peer_name),avatar='<img src="/assets/icons/default-avatar.svg" alt="">'+(c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"");
+  return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(gifUrl(c.last_body)?'GIF':(isLike(c.last_body)?'👍 Like':(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
  }).join("");
 }
 async function openThread(peerId){
  currentPeer=peerId;lastThreadKey="";
  const d=await api("messages/thread?with="+encodeURIComponent(peerId));currentPeerName=d.peer.name||"";currentPeerAvatar=d.peer.avatar_url||"";
  document.body.classList.add("msg-thread-open");
- $("#msgThreadHead").innerHTML='<button type="button" class="msg-back-btn" id="msgBackBtn" aria-label="Back to inbox">&larr;</button><span class="msg-avatar">'+esc(d.peer.name.charAt(0).toUpperCase())+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
+ $("#msgThreadHead").innerHTML='<button type="button" class="msg-back-btn" id="msgBackBtn" aria-label="Back to inbox">&larr;</button><span class="msg-avatar">'+'<img src="/assets/icons/default-avatar.svg" alt="">'+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
  $("#msgComposer").hidden=false;
  renderThread(d.messages||[]);
  loadConversations();
@@ -57,7 +57,7 @@ function renderThread(msgs){
   const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};
   const big=eo.only&&eo.count<=3;
   const mine=m.sender_id===me.id,next=msgs[i+1],showAv=!mine&&(!next||next.sender_id!==m.sender_id||Number(next.created_at)-Number(m.created_at)>1800);
-  const av=mine?"":(showAv?'<span class="msg-thread-avatar">'+esc((currentPeerName||"?").charAt(0).toUpperCase())+(currentPeerAvatar?'<img src="'+esc(currentPeerAvatar)+'" alt="" onerror="this.remove()">':"")+'</span>':'<span class="msg-thread-avatar" style="visibility:hidden" aria-hidden="true"></span>');
+  const av=mine?"":(showAv?'<span class="msg-thread-avatar">'+'<img src="/assets/icons/default-avatar.svg" alt="">'+(currentPeerAvatar?'<img src="'+esc(currentPeerAvatar)+'" alt="" onerror="this.remove()">':"")+'</span>':'<span class="msg-thread-avatar" style="visibility:hidden" aria-hidden="true"></span>');
   const main='<div class="msg-row-main">'+quote+'<div class="msg-bubble'+(big?" msg-emoji-big":"")+(gifUrl(m.body)?" msg-bubble-gif":"")+(isLike(m.body)?" msg-bubble-like":"")+'">'+(gifUrl(m.body)?'<img class="msg-gif-img" src="'+esc(gifUrl(m.body))+'" alt="GIF" loading="lazy">':(isLike(m.body)?isLikeSvg():(EM?EM.renderText(m.body):esc(m.body))))+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
   return '<div class="msg-row '+(mine?"mine":"theirs")+'">'+av+main+'</div>';
  }).join("");

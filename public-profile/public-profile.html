@@ -86,7 +86,7 @@ async function openList(type){
   if(!r.ok)throw new Error(d.error||"Could not load the list.");
   if(!d.users||!d.users.length){list.innerHTML='<div class="empty">'+(type==="followers"?"No followers yet.":"Not following anyone yet.")+'</div>';return;}
   list.innerHTML=d.users.map(x=>{
-   const av=x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="">':esc((x.name||"?").charAt(0).toUpperCase());
+   const av='<img src="/assets/icons/default-avatar.svg" alt="">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="" onerror="this.remove()">':"");
    const bd2=["admin","moderator","owner"].includes(x.role)?'<img class="badge sm" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
    const btn=x.is_self?"":'<button type="button" class="btn sm '+(x.is_following?"is-following":"blue")+'" data-follow-user="'+esc(x.username)+'" aria-pressed="'+!!x.is_following+'">'+followLabelHTML(x.is_following,false)+'</button>';
    return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+'</span><span class="fl-meta"><span class="pname">'+esc(x.name)+bd2+'</span><span class="ptime">@'+esc(x.username)+(x.bio?" · "+esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
@@ -175,11 +175,11 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  const app=document.getElementById("app");
  if(!ok||!d.user){app.innerHTML='<div class="card empty" style="margin-top:32px"><h2 style="color:#E4E6EB">This content isn\'t available</h2>The user @'+esc(u)+' could not be found.<br><br><a href="/">Go to homepage</a></div>';return;}
  const p=d.user;profile=p;viewer=d.viewer||null;if(viewer){window.__currentUser=viewer;window.loadNotifications?.();}
- const initial=esc((p.name||"?").charAt(0).toUpperCase());
+ 
  document.title=p.name+" | DRM– Premium. </>";
  const badge=["admin","moderator","owner"].includes(p.role)?'<img class="badge" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
  const joined=p.joined?new Date(p.joined>1e12?p.joined:p.joined*1000).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"";
- const avatar=p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':initial;
+ const avatar='<img src="/assets/icons/default-avatar.svg" alt="'+esc(p.name)+' profile photo">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" onerror="this.remove()">':"");
  const posts=(d.uploads||[]).length?d.uploads.map(v=>'<article class="card post"><div class="posthead"><span class="pavatar">'+avatar+'</span><span><span class="pname">'+esc(p.name)+badge+'</span><div class="ptime">'+new Date((v.created_at||0)*1000).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'</div></span></div>'+(v.thumbnail_url?'<img class="poster" src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':"")+'<div class="ptitle">'+esc(v.title)+'</div>'+(v.rating?'<div class="ptime">★ '+esc(v.rating)+'</div>':"")+'</article>').join(""):'<div class="card empty">No posts yet.</div>';
  app.innerHTML=
  '<div class="cover"></div>'+
@@ -202,7 +202,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
-<script src="/notifications/notifications.js?v=notif-16" defer></script>
+<script src="/notifications/notifications.js?v=notif-17" defer></script>
 <script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-50" defer></script>
 <!--DRM-NOTIFICATIONS-->
 </body>

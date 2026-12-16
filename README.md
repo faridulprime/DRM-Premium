@@ -28,7 +28,7 @@ One folder per feature, each with its own html/css/js. To change something, go o
 | `toast-popup/` | Toast popup (Design 08 Top Banner) — toast-popup.html/css/js, সাইটের একমাত্র toast | — |
 | `search/` | সার্চ — search.html/css/js | — |
 | `shared/` | সবার জন্য shared — শুধু token আর base: theme.css, site-shell.css/js, theme-mode, motion.js, scrollbar, sizing/positioning tokens, colors (token mapping), taxonomy.json, user-settings.js (Settings Sync) | — |
-| `assets/icons/` | Logo (drm-logo.svg) + verified badge SVG | — |
+| `assets/icons/` | Logo (drm-logo.svg), verified badge, follow icon + default-avatar.svg (silhouette shown wherever a person has no profile photo) | — |
 | `assets/fonts/` | Font files (binary) | — |
 | `assets/emoji/` | Emoji PNG (binary) | — |
 | `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — **রুটেই থাকতে হবে** | `/api/*` |

@@ -789,9 +789,9 @@ async function handle(req,env){
  if(p[0]==="notifications"){
   const nUser=await getSession(req,env);if(!nUser)return fail("Login required.",401);
   if(p.length===1&&m==="GET"){
-   const rows=(await env.DB.prepare("SELECT n.*,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50").bind(nUser.id).all()).results||[];
+   const rows=(await env.DB.prepare("SELECT n.*,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50").bind(nUser.id).all()).results||[];
    const unread=rows.filter(r=>!r.read_at).length;
-   return json({notifications:rows,unread});
+   return json({notifications:rows.map(r=>({...r,actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread});
   }
   if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
   return fail("Notification route not found.",404);

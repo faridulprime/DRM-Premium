@@ -8,7 +8,7 @@ fActor.addEventListener("input",()=>{
   const q=fActor.value.trim().toLowerCase();
   const list=ACTORS.filter(a=>a.toLowerCase().includes(q)).slice(0,6);
   if(!list.length){actorSug.classList.remove("open");render();return;}
-  actorSug.innerHTML=list.map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="thumbph" style="background:'+hueFor(a)+'">'+esc(initials(a))+'</span><span><span class="t">'+esc(a)+"</span>"+(photos[a]?'<span class="saved" style="display:block">✓ Photo saved</span>':"")+"</span></button>").join("");
+  actorSug.innerHTML=list.map(a=>'<button type="button" data-a="'+esc(a)+'"><span class="thumbph" ><img src="/assets/icons/default-avatar.svg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px"></span><span><span class="t">'+esc(a)+"</span>"+(photos[a]?'<span class="saved" style="display:block">✓ Photo saved</span>':"")+"</span></button>").join("");
   actorSug.classList.add("open");
   actorSug.querySelectorAll("button").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();fActor.value=b.dataset.a;actorSug.classList.remove("open");syncActorPhoto();render();}));
   render();

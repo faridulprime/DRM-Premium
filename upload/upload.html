@@ -15,12 +15,12 @@
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
 <link rel="stylesheet" href="/upload/upload.css?v=upload-08">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-03">
-<script src="/header/header.js?v=header-01"></script>
+<script src="/header/header.js?v=header-02"></script>
 </head>
 <body>
 <div class="up-backdrop" id="upBackdrop" hidden></div>
 <!--DRM-HEADER-->
-<script src="/header/header.js?v=header-01"></script>
+<script src="/header/header.js?v=header-02"></script>
 <aside class="up-menu" aria-label="Main menu">
 <div class="brand"><img class="drm-logo drm-logo-sm" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="149" height="26"></div>
 <a class="up-side-link active" href="/"><span class="ic">&#8962;</span>Home</a>
@@ -35,7 +35,7 @@
 <aside class="up-profile" aria-label="Your account">
 <button class="up-close" id="upProfileClose" type="button" aria-label="Close profile menu">&times;</button>
 <div class="kick">YOUR ACCOUNT</div>
-<div class="who"><div class="av" id="upAvatar"><span id="upAvatarInitial">U</span></div><div><strong id="upFullName">Your profile</strong><span id="upUsername">@username</span></div></div>
+<div class="who"><div class="av" id="upAvatar"><img src="/assets/icons/default-avatar.svg" alt="Your profile photo"></div><div><strong id="upFullName">Your profile</strong><span id="upUsername">@username</span></div></div>
 <span class="up-role" id="upRole" hidden></span>
 <a class="up-view" id="upViewProfile" href="/profile">View Profile <span aria-hidden="true">&rarr;</span></a>
 <a class="up-view" id="upInbox" href="/messages"><span class="up-inbox-label">&#9993; Inbox</span><span id="upInboxBadge" class="up-inbox-badge" hidden></span></a>
@@ -183,7 +183,7 @@
   </div>
   <div class="cardtitle" id="cardTitle">Your final title will appear here</div>
   <div class="actorrow">
-    <button type="button" class="avatar" id="avatarBtn" aria-label="Set character photo"><span id="avatarInit">RC</span><span class="pen">✎</span></button>
+    <button type="button" class="avatar" id="avatarBtn" aria-label="Set character photo"><img src="/assets/icons/default-avatar.svg" alt=""><span class="pen">✎</span></button>
     <div><div class="actorname" id="actorName">—</div><div class="actorsub">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
   </div>
   <div class="cardmeta" id="cardMeta">Add a title to see the card preview.</div>
@@ -201,16 +201,16 @@
 <div class="modal" id="pubModal"><div class="mbox"><h3 id="pubTitle">Upload</h3><p id="pubText"></p><div class="btnrow"><button type="button" class="btn-ghost" id="pubClose">Close</button></div></div></div>
 <div class="modal" id="cropModal"><div class="mbox"><h3>Character photo</h3><p>Paste a photo link (jpg, png or any image). Drag the photo inside the circle and use the slider to size it, then save.</p>
 <input class="inp" id="cropUrl" type="url" placeholder="https://example.com/photo.jpg" style="margin-bottom:14px">
-<div class="cropPrev" id="cropPrev"><div class="ph" id="cropPh">RC</div><img id="cropImg" alt="" style="display:none"></div>
+<div class="cropPrev" id="cropPrev"><div class="ph" id="cropPh"><img src="/assets/icons/default-avatar.svg" alt="" style="width:100%;height:100%;object-fit:cover"></div><img id="cropImg" alt="" style="display:none"></div>
 <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1.2" style="width:100%;accent-color:#ffb020">
 <div class="btnrow" style="margin-top:16px"><button type="button" class="btn-ghost" id="cropCancel">Cancel</button><button type="button" class="btn-ghost" id="cropRevive" hidden>Revive Icon</button><button type="button" class="btn-pub" id="cropSave">Save photo</button></div>
 </div></div>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02"></script>
-<script src="/upload/upload.js?v=upload-08"></script>
+<script src="/upload/upload.js?v=upload-09"></script>
 <script src="/upload/upload-automation.js?v=upload-03"></script>
 <script src="/upload/languages.js?v=upload-01"></script>
 <script src="/upload/poster-rail.js?v=upload-02"></script>
-<script src="/upload/cast.js?v=upload-02"></script>
+<script src="/upload/cast.js?v=upload-03"></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script></body>
 </html>

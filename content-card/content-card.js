@@ -77,7 +77,7 @@ function videoCardHTML(v){
  const metaLine=metaParts.length?`<div class="meta">${esc(metaParts.join(" • "))}</div>`:"";
  const lead=leadActor(v);
  const roleLine=[lead.role,year].filter(Boolean).join(" • ");
- const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}"><span class="av">${lead.photo?`<img src="${esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<span class="card-cast-init">${esc(lead.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}</span><span class="who"><span class="an">${esc(lead.name)}</span>${roleLine?`<span class="ar">${esc(roleLine)}</span>`:""}</span></button>`:"";
+ const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}"><span class="av">${lead.photo?`<img src="${esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<img src="/assets/icons/default-avatar.svg" alt="" loading="lazy">`}</span><span class="who"><span class="an">${esc(lead.name)}</span>${roleLine?`<span class="ar">${esc(roleLine)}</span>`:""}</span></button>`:"";
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";

@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&family=Outfit:wght@700&display=optional" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
 <style id="hdrCritical"><!--DRM-HEADER-CSS--></style>
-<script src="/header/header.js?v=header-01"></script>
+<script src="/header/header.js?v=header-02"></script>
 <link rel="stylesheet" href="/homepage/homepage.css?v=ducs-home-143">
 <link rel="stylesheet" href="/notifications/notifications.css?v=notif-17">
 <link rel="stylesheet" href="/emoji-picker/emoji-picker.css?v=emoji-12">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/content-detail/content-detail.css?v=content-detail-13">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-05">
 <link rel="stylesheet" href="/messages/messages.css?v=messages-24">
-<link rel="stylesheet" href="/messages/online-people/online-people.css?v=online-people-05">
+<link rel="stylesheet" href="/messages/online-people/online-people.css?v=online-people-06">
 <link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-20">
 <link rel="stylesheet" href="/signup/signup.css?v=su-40">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-53">
@@ -43,7 +43,7 @@
 </head>
 <body class="home-page">
 <!--DRM-HEADER-->
-<script src="/header/header.js?v=header-01"></script>
+<script src="/header/header.js?v=header-02"></script>
 <!-- ================= SECTION: Profile complete bar ================= -->
 <div id="profileBarBackdrop" class="profile-bar-backdrop" hidden aria-hidden="true"></div>
 <aside id="profileCompleteBar" class="profile-complete-bar" role="status" aria-live="polite" hidden>
@@ -59,7 +59,7 @@
  <div class="profile-drawer-main" id="profileDrawerMain">
  <div class="profile-drawer-card">
   <a id="profileDrawerView" class="profile-drawer-identity" href="/profile">
-   <span class="profile-drawer-avatar" id="drawerAvatar"><span id="drawerAvatarInitial">U</span><img id="drawerAvatarImage" alt="" hidden></span>
+   <span class="profile-drawer-avatar" id="drawerAvatar"><img id="drawerAvatarImage" src="/assets/icons/default-avatar.svg" alt="Your profile photo"></span>
    <span class="profile-drawer-name"><strong id="drawerFullName">Your profile</strong></span>
   </a>
   <hr class="profile-drawer-divider">
@@ -149,7 +149,7 @@
 <!--DRM-ONLINE-PEOPLE-OVERLAYS-->
 <div id="dockWindow" class="msg-dock" hidden role="dialog" aria-label="Chat">
  <div class="msg-dock-head">
-  <span class="msg-dock-avatar" id="dockAvatar" data-tip="" data-tip-pos="above">?</span><button id="dockHeadPeer" class="msg-dock-peer" type="button" aria-label="Chat settings" aria-haspopup="menu" aria-expanded="false" data-tip="Chat settings" data-tip-pos="above"><span class="msg-dock-name" id="dockName"></span><svg class="msg-dock-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <span class="msg-dock-avatar" id="dockAvatar" data-tip="" data-tip-pos="above"><img src="/assets/icons/default-avatar.svg" alt=""></span><button id="dockHeadPeer" class="msg-dock-peer" type="button" aria-label="Chat settings" aria-haspopup="menu" aria-expanded="false" data-tip="Chat settings" data-tip-pos="above"><span class="msg-dock-name" id="dockName"></span><svg class="msg-dock-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="msg-dock-controls"><button id="dockMin" class="msg-dock-ctl" type="button" aria-label="Minimize" data-tip="Minimize chat" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="dockClose" class="msg-dock-ctl" type="button" aria-label="Close" data-tip="Close chat" data-tip-pos="above"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  </div>
  <div id="dockBody" class="msg-dock-body"></div>
@@ -165,7 +165,7 @@
  </div>
 </div>
 <div id="dockHead" class="msg-chat-head" hidden>
- <button id="dockHeadOpen" class="msg-chat-head-avatar" type="button" aria-label="Open chat"><span id="dockHeadAvatar">?</span></button>
+ <button id="dockHeadOpen" class="msg-chat-head-avatar" type="button" aria-label="Open chat"><span id="dockHeadAvatar"><img src="/assets/icons/default-avatar.svg" alt=""></span></button>
  <span class="msg-chat-head-badge" id="dockHeadBadge" hidden></span>
  <button id="dockHeadX" class="msg-chat-head-x" type="button" aria-label="Close chat">&times;</button>
 </div>
@@ -243,15 +243,15 @@
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-05" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <!--DRM-CONTENT-CARD-->
-<script src="/content-card/content-card.js?v=content-card-04" defer></script>
-<script src="/content-detail/content-detail.js?v=content-detail-13" defer></script>
-<script src="/cast/cast.js?v=cast-01" defer></script>
+<script src="/content-card/content-card.js?v=content-card-05" defer></script>
+<script src="/content-detail/content-detail.js?v=content-detail-14" defer></script>
+<script src="/cast/cast.js?v=cast-02" defer></script>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
-<script src="/messages/online-people/online-people.js?v=online-people-02" defer></script>
-<script src="/homepage/homepage.js?v=dufs-105" defer></script>
+<script src="/messages/online-people/online-people.js?v=online-people-03" defer></script>
+<script src="/homepage/homepage.js?v=dufs-106" defer></script>
 <script src="/search/search.js?v=search-04" defer></script>
-<script src="/notifications/notifications.js?v=notif-16" defer></script>
+<script src="/notifications/notifications.js?v=notif-17" defer></script>
 <script src="/homepage/folder-system.js?v=dufs-03" defer></script>
 <script src="/homepage/home-folders.js?v=dufs-21" defer></script>
 <script src="/shared/scrollbar.js?v=dusb-04" defer></script>

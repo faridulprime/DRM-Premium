@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 let selectedAvatar=null,removeExistingAvatar=false;
 /* ================= SECTION: Helpers (status + avatar) ================= */
 function setStatus(message,error=false){const el=$("#profileStatus");el.textContent=message;el.classList.toggle("error",error)}
-function showAvatar(src){const box=$("#avatarPreview");box.innerHTML=src?'<img alt="Profile picture preview">':'<span id="avatarInitial">U</span>';if(src)box.querySelector("img").src=src;$("#removeAvatar").hidden=!src}
+function showAvatar(src){const box=$("#avatarPreview");box.innerHTML=src?'<img alt="Profile picture preview">':'<img src="/assets/icons/default-avatar.svg" alt="Default profile photo">';if(src)box.querySelector("img").src=src;$("#removeAvatar").hidden=!src}
 function fileToDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("The image could not be read."));reader.readAsDataURL(file)})}
 /* ================= SECTION: Load profile ================= */
 async function loadProfile(){

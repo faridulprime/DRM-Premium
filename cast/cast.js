@@ -12,7 +12,7 @@
 /* ================= SECTION: Cast window (2026-12-12) ================= */
 /* Tap the actor row under a card -> a window with the full cast (TMDB) and the title's description. */
 function castHTML(title,year,poster,overview,cast){
- const members=(cast||[]).map(c=>`<div class="cast-member">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<span class="cast-init">${esc(c.name.split(" ").map(w=>w[0]||"").join("").slice(0,2).toUpperCase())}</span>`}<strong>${esc(c.name)}</strong>${c.character?`<span>as ${esc(c.character)}</span>`:""}</div>`).join("");
+ const members=(cast||[]).map(c=>`<div class="cast-member">${c.photo?`<img src="${esc(c.photo)}" alt="">`:`<img src="/assets/icons/default-avatar.svg" alt="">`}<strong>${esc(c.name)}</strong>${c.character?`<span>as ${esc(c.character)}</span>`:""}</div>`).join("");
  return `${poster?`<img class="cast-poster" src="${esc(poster)}" alt="">`:""}<h2 id="castTitle">${esc(title)}${year?" ("+esc(year)+")":""}</h2><h3>Cast</h3><div class="cast-grid">${members||"<p>No cast listed.</p>"}</div>${overview?`<h3>About this title</h3><p class="cast-overview">${esc(overview)}</p>`:""}`;
 }
 async function openCastWindow(id){
