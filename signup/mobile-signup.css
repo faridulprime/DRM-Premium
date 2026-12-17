@@ -91,7 +91,7 @@
  html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>#signupMenuToggle{grid-column:1!important;grid-row:1!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important;border-radius:50%!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(56,225,255,.22)!important;box-shadow:none!important;color:#e5e8eb!important;transform:none!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>#signupMenuToggle svg{width:18px!important;height:18px!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.brand{grid-column:2!important;grid-row:1!important;margin:0!important;justify-self:start!important;min-width:0!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.brand .drm-logo{height:21px!important;max-height:21px!important;width:auto!important;max-width:min(150px,52vw)!important}
+ html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.brand .brand-title{font-size:13px!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.global-search,html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.account-controls{display:none!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>#headerSigninButton{grid-column:3!important;grid-row:1!important;justify-self:end!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 16px!important;border-radius:999px!important;border:1px solid rgba(56,225,255,.22)!important;background:rgba(255,255,255,.05)!important;color:#fff!important;font-size:13px!important;font-weight:700!important;letter-spacing:.01em!important;cursor:pointer}
  /* Landing */
@@ -99,7 +99,7 @@
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro{width:100%!important;max-width:320px!important;margin:0 auto!important;padding:0!important;text-align:center!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro[hidden]{display:none!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro h1{font-size:30px!important;font-weight:800!important;line-height:1.15!important;letter-spacing:-.02em!important;color:#fff!important;margin:0 0 10px!important;text-wrap:balance}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro h1 .drm-logo{display:block!important;height:26px!important;width:auto!important;max-width:78vw!important;margin:8px auto 0!important}
+ html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro h1 .brand-title{display:inline-block!important;margin:8px auto 0!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro p{font-size:14px!important;line-height:1.55!important;color:rgba(255,255,255,.68)!important;margin:0 auto 28px!important;max-width:280px!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-actions{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-primary,html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-secondary{width:100%!important;min-height:50px!important;display:grid!important;place-items:center!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;letter-spacing:.02em!important;text-decoration:none!important;box-sizing:border-box!important;cursor:pointer}
@@ -108,6 +108,6 @@
  html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-secondary{border:1px solid rgba(56,225,255,.22)!important;background:rgba(255,255,255,.05)!important;color:#fff!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
  /* Compact footer */
  html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about{display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:16px 20px 20px!important;border-top:1px solid rgba(56,225,255,.14)!important;background:transparent!important;text-align:center!important;box-sizing:border-box!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about .drm-logo{height:17px!important;width:auto!important;opacity:.85}
+ html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about .brand-title{opacity:.85}
  html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about #footerText{margin:0!important;font-size:12px!important;font-weight:400!important;color:rgba(255,255,255,.45)!important}
 }

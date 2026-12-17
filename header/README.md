@@ -38,6 +38,16 @@ The homepage header lives here. One component = this folder only.
   editing (grep the old version).
 
 ## Current design
+- Brand title: design **17 Terminal Cursor** (title-examples-20) — text
+  wordmark "DRM– Premium. </>", mono stack
+  `ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace`, weight 600,
+  letter-spacing -.04em, header size **14.5px**, DRM– `#f5f6f7`,
+  Premium/dot `#9fc7b4`, `</>` `#65676b` .9em, cursor block .52em×.95em
+  `#3fb68b` blinking `1.15s steps(1)` (off under Reduce motion /
+  prefers-reduced-motion). `.brand-title-lg` = headline
+  `clamp(25px,6.6vw,41px)`. Old SVG logo wordmark deleted from brand
+  spots; public-profile + poster-finder carry an exact scoped copy
+  (they do not load header.css).
 - Profile avatar: exact **40×40px circle**, desktop and mobile,
   `object-fit:cover` centred. No photo = `assets/icons/default-avatar.svg`
   (there is no initial-letter fallback). Facebook-style 16px arrow badge

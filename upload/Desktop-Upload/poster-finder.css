@@ -23,4 +23,18 @@ h1{font-size:28px;margin:14px 0 6px}.sub{color:#9c9c9e;font-size:14px;margin:0 0
 .open:hover{border-color:#f4f4f4}
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}}
 body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){color:#e5e8eb!important}body :is(a,button):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
-.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}
+
+
+/* Brand title copy: header/header.css owns design 17 Terminal Cursor; this page does not load header.css, exact scoped copy. */
+/* Brand title: design 17 Terminal Cursor (title-examples-20), exact values.
+   Header size 14.5px; .brand-title-lg = headline clamp(25px,6.6vw,41px). */
+.brand-title{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;font-weight:600;letter-spacing:-.04em;line-height:1.12;white-space:nowrap;color:#f5f6f7;font-size:14.5px}
+.brand-title .bt-a,.brand-title .bt-b,.brand-title .bt-dot,.brand-title .bt-c{display:inline-block}
+.brand-title .bt-b,.brand-title .bt-dot{color:#9fc7b4}
+.brand-title .bt-c{color:#65676b;margin-left:.3em;font-size:.9em}
+.brand-title .bt-cursor{display:inline-block;width:.52em;height:.95em;background:#3fb68b;margin-left:.28em;vertical-align:-.12em;animation:bt-blink 1.15s steps(1) infinite}
+@keyframes bt-blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.brand-title .bt-cursor{animation:none}}
+html.drm-reduce-motion .brand-title .bt-cursor{animation:none}
+.brand-title-lg{font-size:clamp(25px,6.6vw,41px)}
+.brand-title-sm{font-size:12px}
