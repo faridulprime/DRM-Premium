@@ -49,4 +49,14 @@ filled fields unless the body is `{"force":true}`. A
 409 if migration `0024` is not applied, `alreadyComplete:true` when
 nothing is missing.
 
-Mobile hunt 2026-12-17: single-column layout at ≤1240px; [hidden] really hides; crop uses actual preview size; rail Title button targets titleInput.
+Mobile layout (≤760px) is design **02 Apple Inset**, picked 2026-12-17
+from the `upload-mobile-layouts` gallery: black page, inset `#1c1c1e`
+radius-18 cards at 16px side inset, borderless `#2c2c2e` radius-11
+inputs, order head → rail/progress → Title → Video Links → Details →
+Languages/cast → live preview → final/publish → Poster Finder panel
+(same `/api/poster-search` as `/drmfinder`, wired in `poster-rail.js`;
+panel is mobile-only, desktop keeps the standalone page). Publish is
+normal-flow `#0a84ff`, modals are bottom sheets. Old mobile layout
+rules were deleted whole — do not blend them back. Tablet (761–1240px)
+stays single-column; desktop unchanged. [hidden] really hides; crop
+uses actual preview size; rail Title button targets titleInput.

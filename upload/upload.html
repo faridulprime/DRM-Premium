@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-55">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-16">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
-<link rel="stylesheet" href="/upload/upload.css?v=upload-09">
+<link rel="stylesheet" href="/upload/upload.css?v=upload-10">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-05">
 <script src="/header/header.js?v=header-02"></script>
 </head>
@@ -164,6 +164,16 @@
     </div>
     <div class="uploaded-row" id="uploadedRow" hidden><p class="uploaded-note" id="uploadedNote"></p><span class="queued-contact" id="queuedContact" hidden>Contact a moderator to approve this card.<button type="button" class="mini-btn" id="queuedContactBtn">Click here</button></span></div>
   </section>
+  <section class="panel panel-finder" id="panelFinder">
+    <h3><span class="step">+</span>Poster Finder</h3>
+    <p class="sub">HD main posters from IMDb. Search by name, choose the correct movie, copy the real image URL.</p>
+    <form class="finder-row" id="finderForm">
+      <input class="inp" id="finderQ" type="search" placeholder="Movie name…" autocomplete="off">
+      <button type="submit" class="finder-search" id="finderGo">Search</button>
+    </form>
+    <p class="finder-status" id="finderStatus"></p>
+    <div class="finder-grid" id="finderGrid"></div>
+  </section>
 </main>
 
 <aside class="prev-wrap">
@@ -210,7 +220,7 @@
 <script src="/upload/upload.js?v=upload-10"></script>
 <script src="/upload/upload-automation.js?v=upload-03"></script>
 <script src="/upload/languages.js?v=upload-01"></script>
-<script src="/upload/poster-rail.js?v=upload-02"></script>
+<script src="/upload/poster-rail.js?v=upload-03"></script>
 <script src="/upload/cast.js?v=upload-04"></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script></body>
 </html>

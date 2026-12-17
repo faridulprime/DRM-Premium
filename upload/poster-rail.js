@@ -36,3 +36,38 @@ async function fetchAlts(){
   }catch(e){if(seq!==altSeq)return;rail.innerHTML='<p class="alt-empty">Could not load other posters.</p>';state.postersPending=false;updateTitleWarn();}
 }
 
+
+/* Mobile Poster Finder panel (design 02): same /api/poster-search as
+   /drmfinder, copy/open wired. Desktop keeps the standalone page. */
+(function(){
+  var form=document.getElementById("finderForm");if(!form)return;
+  var q=document.getElementById("finderQ"),go=document.getElementById("finderGo"),
+      st=document.getElementById("finderStatus"),grid=document.getElementById("finderGrid");
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  form.addEventListener("submit",async function(e){
+    e.preventDefault();
+    var query=q.value.trim();if(query.length<2){st.textContent="Enter a movie name.";return}
+    go.disabled=true;st.textContent="Searching IMDb…";grid.innerHTML="";
+    try{
+      var r=await fetch("/api/poster-search?q="+encodeURIComponent(query),{credentials:"same-origin"});
+      var data=await r.json().catch(function(){return{}});
+      if(!r.ok)throw new Error(data.error||"Search failed.");
+      var results=data.results||[];
+      st.textContent=results.length?results.length+" result(s) — choose the correct movie.":"No results found. Check the name and try again.";
+      grid.innerHTML=results.map(function(x){
+        return '<article class="finder-card">'+
+        (x.poster?'<img src="'+esc(x.poster)+'" alt="'+esc(x.title)+' poster" loading="lazy">':'<div class="noimg">No poster</div>')+
+        '<div class="fbody"><h4>'+esc(x.title)+(x.year?" ("+esc(x.year)+")":"")+'</h4>'+
+        '<div class="fmeta">'+esc(x.type)+(x.cast?" · "+esc(x.cast):"")+'</div>'+
+        (x.width&&x.height?'<div class="fmeta">'+x.width+" × "+x.height+"</div>":"")+
+        (x.poster?'<div class="factions"><button type="button" class="finder-copy" data-url="'+esc(x.poster)+'">Copy URL</button><a href="'+esc(x.poster)+'" target="_blank" rel="noopener">Open</a></div>':"")+
+        "</div></article>"}).join("");
+      grid.querySelectorAll(".finder-copy").forEach(function(btn){btn.addEventListener("click",async function(){
+        try{await navigator.clipboard.writeText(btn.dataset.url);btn.textContent="Copied ✓"}
+        catch(err){btn.textContent="Copy failed"}
+        setTimeout(function(){btn.textContent="Copy URL"},1600);
+      })});
+    }catch(err){st.textContent=err.message||"Search failed."}
+    finally{go.disabled=false}
+  });
+})();
