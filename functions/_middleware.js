@@ -8,7 +8,7 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer>
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","public-profile","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/Desktop-Upload/poster-finder","/poster-finder/":"/upload/Desktop-Upload/poster-finder","/drmfinder":"/upload/Desktop-Upload/poster-finder","/drmfinder/":"/upload/Desktop-Upload/poster-finder"};
   let response;
@@ -31,16 +31,17 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->") || html.includes("<!--DRM-ONLINE-PEOPLE-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->") || html.includes("<!--DRM-ONLINE-PEOPLE-->") || html.includes("<!--DRM-PROFILE-MENU-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/desktop-sidebar/desktop-sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-sidebar/mobile-sidebar"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml, profileMenuHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/desktop-sidebar/desktop-sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-sidebar/mobile-sidebar"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people"), asset("/profile/profile-menu")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss.split("/* Component ownership phase 1")[0]);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
+    if (profileMenuHtml) html = html.replace("<!--DRM-PROFILE-MENU-->", () => profileMenuHtml);
     if (mobileMenuHtml) html = html.replace("<!--DRM-MOBILE-SIDEBAR-->", () => mobileMenuHtml);
     if (notifHtml) html = html.replace("<!--DRM-NOTIFICATIONS-->", () => notifHtml);
     if (searchHtml) html = html.replace("<!--DRM-SEARCH-->", () => searchHtml);

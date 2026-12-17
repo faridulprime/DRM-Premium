@@ -1,11 +1,19 @@
 # Profile
 
-Two things live here:
-- The own-profile page at `/profile` (`profile.html` + `profile.js`).
-- `profile.css` — CSS for the profile page **and** the header profile
-  menu. No other folder may style `.profile-*` (the menu button itself
-  belongs to `header/`). Profile-menu markup is in
-  `homepage/homepage.html`, its logic in `homepage/homepage.js`.
+Three things live here:
+- The own-profile page at `/profile` (`profile.html` + `profile.js`,
+  styled by `profile.css`, which also holds the profile-complete bar).
+- The header profile menu as one component in this folder:
+  `profile-menu.html` (markup fragment), `profile-menu.css` (styles),
+  `profile-menu.js` (logic). Middleware injects the fragment wherever
+  `<!--DRM-PROFILE-MENU-->` appears (today: the homepage); the page
+  loads `profile-menu.css` + `profile-menu.js` and talks to the menu
+  only through `window.DRMProfileMenu`
+  (`setIdentity` / `setSignedIn` / `open` / `close`) and the
+  `drm-profile-menu:logout` event. No other folder may style or drive
+  `.profile-drawer` / `#profileDrawer` (the menu toggle button itself
+  belongs to `header/`). Never paste the menu markup into a page or
+  override its rules from another folder — update the root code here.
 
 ## Profile menu (pure Facebook-style)
 360px card (mobile `100vw-16px`), background `#242526`, radius 8,
@@ -13,7 +21,7 @@ Segoe font stack, panel shadow. Contents, top to bottom: profile card
 (36px avatar + name only), divider,
 **See Full Profile** grey pill — both the name row and the pill visit
 the signed-in user's own public profile (`/<username>`, set from the
-session user in `homepage.js` `renderAccountProfile`; `/profile` only
+session username in `profile-menu.js` `setIdentity`; `/profile` only
 as fallback when the username is unknown), **Settings & privacy**
 (opens the real Settings Sync popup), **Help & support** (slide
 subview: back arrow + title, Telegram contact), **Report a problem**

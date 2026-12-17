@@ -371,105 +371,10 @@ function renderAdminActivity(items){const el=$("#adminActivity");if(!el)return;i
 function renderBars(el,items,labelKey,valueKey){if(!items.length){el.innerHTML='<p class="admin-empty">No data yet.</p>';return;}const max=Math.max(1,...items.map(x=>Number(x[valueKey]||0)));el.innerHTML=items.map(x=>{const n=Number(x[valueKey]||0),w=Math.max(2,Math.round(n/max*100));return '<div class="report-row"><div class="report-label"><span>'+esc(x[labelKey]||"Other")+'</span><strong>'+bn(n)+'</strong></div><div class="report-track"><i style="width:'+w+'%"></i></div></div>';}).join("");}
 async function startAdminPresence(){const beat=()=>{const off=window.__currentUser&&typeof chatSetting==="function"&&chatSetting("chatActiveStatus")===false;fetch("/api/presence",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(off?{active:false}:{})}).catch(()=>{});};beat();if(adminHeartbeat)clearInterval(adminHeartbeat);adminHeartbeat=setInterval(beat,10000);}
 
-function setSignedIn(user){window.__currentUser=user||null;const root=document.documentElement;root.classList.toggle("hdr-signed-in",!!user);root.classList.toggle("hdr-staff",!!(user&&["owner","admin","moderator"].includes(user.role)));root.classList.toggle("hdr-owner",!!(user&&user.role==="owner"));if(user)root.dataset.hdrRole=user.role;else delete root.dataset.hdrRole;try{if(user)localStorage.setItem("drm-header-state",JSON.stringify({role:user.role,avatar:(JSON.parse(localStorage.getItem("drm-header-state")||"null")||{}).avatar||""}));else localStorage.removeItem("drm-header-state");}catch(e){}const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle"),logoutArea=$("#sidebarLogoutArea");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;const mb=$("#messengerButton");if(mb)mb.hidden=!user;const nb=$("#notificationButton");if(nb)nb.hidden=!user;if(user)window.loadNotifications?.();const rb=$("#headerRoleBadge");if(rb){const labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};if(user&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="role-badge header-role-badge role-badge--"+(user.role==="user"?"member":user.role);}else rb.hidden=true;}if(!user){closeProfileDrawer();renderAccountProfile(null,null);msgPanelOpen(false);msgDockClose();}else loadAccountProfile(user);const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));if(logoutArea)logoutArea.hidden=!user;startAdminPresence();if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}if(user&&!inboxPoll){refreshInboxBadge();inboxPoll=setInterval(refreshInboxBadge,5000);}else if(!user&&inboxPoll){clearInterval(inboxPoll);inboxPoll=null;}}
+function setSignedIn(user){window.__currentUser=user||null;const root=document.documentElement;root.classList.toggle("hdr-signed-in",!!user);root.classList.toggle("hdr-staff",!!(user&&["owner","admin","moderator"].includes(user.role)));root.classList.toggle("hdr-owner",!!(user&&user.role==="owner"));if(user)root.dataset.hdrRole=user.role;else delete root.dataset.hdrRole;try{if(user)localStorage.setItem("drm-header-state",JSON.stringify({role:user.role,avatar:(JSON.parse(localStorage.getItem("drm-header-state")||"null")||{}).avatar||""}));else localStorage.removeItem("drm-header-state");}catch(e){}const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;const mb=$("#messengerButton");if(mb)mb.hidden=!user;const nb=$("#notificationButton");if(nb)nb.hidden=!user;if(user)window.loadNotifications?.();const rb=$("#headerRoleBadge");if(rb){const labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};if(user&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="role-badge header-role-badge role-badge--"+(user.role==="user"?"member":user.role);}else rb.hidden=true;}window.DRMProfileMenu?.setSignedIn(user);if(!user){renderAccountProfile(null,null);msgPanelOpen(false);msgDockClose();}else loadAccountProfile(user);const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));startAdminPresence();if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}if(user&&!inboxPoll){refreshInboxBadge();inboxPoll=setInterval(refreshInboxBadge,5000);}else if(!user&&inboxPoll){clearInterval(inboxPoll);inboxPoll=null;}}
 let accountProfileData=null;
-function renderAccountProfile(user,profile){accountProfileData={user,profile};const username=String(user?.username||"").trim();const ownProfileHref=username?"/"+encodeURIComponent(username):"/profile";["#profileDrawerView","#profileDrawerSeeAll"].forEach(sel=>{const link=$(sel);if(link)link.href=ownProfileHref;});const avatar=profile?.avatar_url||"/assets/icons/default-avatar.svg";const headerImg=$("#headerProfileAvatar"),drawerImg=$("#drawerAvatarImage");if(headerImg)headerImg.src=avatar;try{const _s=JSON.parse(localStorage.getItem("drm-header-state")||"null");if(_s&&user){_s.avatar=profile?.avatar_url||"";localStorage.setItem("drm-header-state",JSON.stringify(_s));}}catch(e){}if(drawerImg)drawerImg.src=avatar;$("#drawerFullName").textContent=profile?.full_name||"Profile not completed";}
+function renderAccountProfile(user,profile){accountProfileData={user,profile};window.DRMProfileMenu?.setIdentity(user,profile);const avatar=profile?.avatar_url||"/assets/icons/default-avatar.svg";const headerImg=$("#headerProfileAvatar");if(headerImg)headerImg.src=avatar;try{const _s=JSON.parse(localStorage.getItem("drm-header-state")||"null");if(_s&&user){_s.avatar=profile?.avatar_url||"";localStorage.setItem("drm-header-state",JSON.stringify(_s));}}catch(e){}}
 async function loadAccountProfile(user){try{const response=await fetch("/api/profile",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Profile unavailable");const data=await response.json();renderAccountProfile(user,data.profile||{});}catch{renderAccountProfile(user,null);}}
-let profileDrawerCloseTimer=null,profileDrawerReturnFocus=null;
-const profileDrawerBreakpoint=window.matchMedia("(max-width: 760px)");
-function profileDrawerFocusable(){
- const panel=$("#profileDrawer");if(!panel)return [];
- return [...panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-  .filter(el=>!el.closest("[hidden],[inert]")&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=="hidden");
-}
-function trapProfileDrawerTab(event){
- const panel=$("#profileDrawer"),items=profileDrawerFocusable();if(!panel)return;
- if(!items.length){event.preventDefault();panel.focus({preventScroll:true});return;}
- const first=items[0],last=items[items.length-1],active=document.activeElement;
- if(event.shiftKey&&(active===first||!panel.contains(active))){event.preventDefault();last.focus({preventScroll:true});}
- else if(!event.shiftKey&&(active===last||!panel.contains(active))){event.preventDefault();first.focus({preventScroll:true});}
-}
-let profileDrawerSubview=null,profileDrawerSubviewTrigger=null,profileDrawerSubviewTimer=null;
-function profileDrawerResetSubview(){
- clearTimeout(profileDrawerSubviewTimer);profileDrawerSubviewTimer=null;
- const views=$("#profileDrawerViews"),main=$("#profileDrawerMain");
- if(views)views.style.height="";
- main?.classList.remove("is-shifted");if(main)main.inert=false;
- document.querySelectorAll(".profile-drawer-subview").forEach(v=>{v.classList.remove("is-open");v.hidden=true;});
- [["#profileDrawerHelp"],["#profileDrawerDisplay"]].forEach(([b])=>$(b)?.setAttribute("aria-expanded","false"));
- profileDrawerSubview=null;profileDrawerSubviewTrigger=null;
-}
-function profileDrawerShowSubview(trigger,panelSel){
- const views=$("#profileDrawerViews"),main=$("#profileDrawerMain"),sub=$(panelSel);
- if(!views||!main||!sub)return;
- clearTimeout(profileDrawerSubviewTimer);
- profileDrawerSubview=sub;profileDrawerSubviewTrigger=trigger;
- trigger.setAttribute("aria-expanded","true");
- sub.hidden=false;
- views.style.height=main.offsetHeight+"px";
- void views.offsetWidth;
- views.style.height=sub.offsetHeight+"px";
- main.classList.add("is-shifted");sub.classList.add("is-open");
- sub.querySelector("[data-profile-back]")?.focus({preventScroll:true});
- main.inert=true;
-}
-function profileDrawerBack(){
- const views=$("#profileDrawerViews"),main=$("#profileDrawerMain"),sub=profileDrawerSubview,trigger=profileDrawerSubviewTrigger;
- if(!views||!main||!sub)return;
- trigger?.setAttribute("aria-expanded","false");
- main.inert=false;
- views.style.height=main.offsetHeight+"px";
- main.classList.remove("is-shifted");sub.classList.remove("is-open");
- trigger?.focus({preventScroll:true});
- profileDrawerSubview=null;profileDrawerSubviewTrigger=null;
- const wait=document.documentElement.classList.contains("drm-reduce-motion")?0:370;
- profileDrawerSubviewTimer=setTimeout(()=>{
-  if(!profileDrawerSubview){sub.hidden=true;views.style.height="";}
-  profileDrawerSubviewTimer=null;
- },wait);
-}
-function openProfileDrawer(open){
- const panel=$("#profileDrawer"),backdrop=$("#profileDrawerBackdrop"),toggle=$("#profileMenuToggle");
- if(!panel||!backdrop||!toggle)return;
- const state=Boolean(open),mobile=profileDrawerBreakpoint.matches;
- clearTimeout(profileDrawerCloseTimer);
- if(state){
-  /* Always start on the main view, never a leftover subview. */
-  profileDrawerResetSubview();
-  if(!panel.classList.contains("is-open"))profileDrawerReturnFocus=document.activeElement;
-  backdrop.hidden=false;panel.inert=false;panel.setAttribute("aria-hidden","false");
-  panel.setAttribute("aria-modal",String(mobile));document.body.classList.add("profile-drawer-open");
-  toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","Close profile menu");
-  /* Mirror openAccountMenu (sidebar): reset to the closed frame, force layout,
-     then apply the open state synchronously — so the 700ms slide runs instead
-     of snapping in. The old single requestAnimationFrame never let the closed
-     frame commit, so the browser rendered the final state directly. */
-  panel.classList.remove("is-open");
-  backdrop.classList.remove("is-visible");
-  void panel.offsetWidth;
-  backdrop.classList.add("is-visible");panel.classList.add("is-open");
-  $("#profileDrawerView")?.focus({preventScroll:true});
- }else{
-  if(!panel.classList.contains("is-open")&&backdrop.hidden)return;
-  panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");
-  panel.setAttribute("aria-modal","false");panel.inert=true;backdrop.classList.remove("is-visible");backdrop.classList.add("is-closing");
-  document.body.classList.remove("profile-drawer-open");
-  toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open profile menu");
-  const returnTarget=toggle.isConnected&&!toggle.hidden?toggle:profileDrawerReturnFocus;
-  if(returnTarget?.isConnected)returnTarget.focus({preventScroll:true});
-  profileDrawerReturnFocus=null;
-  profileDrawerCloseTimer=setTimeout(()=>{
-   if(!panel.classList.contains("is-open")){backdrop.hidden=true;backdrop.classList.remove("is-closing");}
-   profileDrawerCloseTimer=null;
-  },370);
- }
-}
-profileDrawerBreakpoint.addEventListener?.("change",()=>{
- const panel=$("#profileDrawer");
- if(panel?.classList.contains("is-open"))panel.setAttribute("aria-modal",String(profileDrawerBreakpoint.matches));
-});
-/* ================= SECTION: Profile drawer + account menu ================= */
-function closeProfileDrawer(){openProfileDrawer(false);}
 let accountMenuCloseTimer=null;
 const accountMenuBreakpoint=window.matchMedia("(max-width: 760px)");accountMenuBreakpoint.addEventListener?.("change",()=>openAccountMenu(false));
 function openAccountMenu(open){
@@ -674,15 +579,6 @@ function syncHomeFilterUrl(){
 }
 async function init(){
  $("#profileBarClose")?.addEventListener("click",hideProfileCompleteBar);
- $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
- $("#profileDrawerSettings")?.addEventListener("click",()=>{closeProfileDrawer();window.DRMSettings?.open();});
- [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{$(b)?.addEventListener("click",e=>profileDrawerShowSubview(e.currentTarget,pn));});
- document.querySelectorAll("[data-profile-back]").forEach(b=>b.addEventListener("click",profileDrawerBack));
- const applyDisplayPref=(k,v)=>{document.documentElement.classList.toggle(k==="displayReduceMotion"?"drm-reduce-motion":"drm-larger-text",!!v);const b=document.querySelector('[data-display-pref="'+k+'"]');if(b)b.setAttribute("aria-checked",String(!!v));};
- ["displayReduceMotion","displayLargerText"].forEach(k=>{let v;try{v=window.DRMSettings?window.DRMSettings.get(k):undefined;if(v===undefined)v=localStorage.getItem("drm-"+k)==="1";}catch(e){}applyDisplayPref(k,!!v);});
- document.querySelectorAll("[data-display-pref]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.displayPref,v=b.getAttribute("aria-checked")!=="true";applyDisplayPref(k,v);try{if(window.DRMSettings)window.DRMSettings.set(k,v);localStorage.setItem("drm-"+k,v?"1":"0");}catch(e){}}));
- document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==="b"||e.key==="B")&&!$("#profileMenuToggle")?.hidden){e.preventDefault();window.open("https://t.me/DRM_Backup","_blank","noopener");}});
- $("#profileDrawerBackdrop")?.addEventListener("click",closeProfileDrawer);
  /* Mobile layout (FB-style, owner 2026-12-14): top row = menu + title +
     search button + profile. Below it an icon row (Upload,
     Messenger, Notifications) evenly spread like the FB tab bar, then
@@ -705,12 +601,6 @@ async function init(){
   };
   apply();mq.addEventListener?mq.addEventListener("change",apply):mq.addListener(apply);
  })();
- document.addEventListener("keydown",e=>{
- if(!$("#profileDrawer")?.classList.contains("is-open"))return;
- if(e.key==="Escape"){e.preventDefault();if(profileDrawerSubview)profileDrawerBack();else closeProfileDrawer();return;}
- if(e.key==="Tab"&&profileDrawerBreakpoint.matches)trapProfileDrawerTab(e);
-});
- document.addEventListener("pointerdown",e=>{const panel=$("#profileDrawer"),toggle=$("#profileMenuToggle");if(panel?.classList.contains("is-open")&&!panel.contains(e.target)&&!toggle?.contains(e.target))closeProfileDrawer();},true);
 
  $("#headerLoginForm").addEventListener("submit",submitHeaderLogin);
  $("#registerClose")?.addEventListener("click",()=>drmDialogClose($("#registerDialog")));
@@ -740,35 +630,7 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
 });
  $("#menuToggle")?.addEventListener("click",e=>{const mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?e.currentTarget.getAttribute("aria-expanded")!=="true":!document.body.classList.contains("sidebar-open"));});
  initSidebarSocial();
- $("#sidebarLogoutButton")?.addEventListener("click",async()=>{
-  const button=$("#sidebarLogoutButton"),status=$("#sidebarLogoutStatus");
-  if(!button||button.disabled)return;
-  button.disabled=true;button.classList.add("is-loading");status.textContent="";
-  const label=button.querySelector(".profile-drawer-row-label");if(label)label.textContent="Logging out…";
-  try{
-   const response=await fetch("/api/auth/logout",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    credentials:"same-origin",
-    cache:"no-store",
-    body:JSON.stringify({})
-   });
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok||data.ok!==true)throw new Error(data.error||"Could not log out. Please try again.");
-   const sessionCheck=await fetch("/api/auth/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
-   const sessionData=await sessionCheck.json().catch(()=>({}));
-   if(!sessionCheck.ok||sessionData.authenticated!==false)throw new Error("Could not verify that logout completed. Refresh the page and try again.");
-   $("#headerLoginForm")?.reset();
-   setSignedIn(null);
-   openAccountMenu(false);
-   status.textContent="Logged out successfully.";
-  }catch(error){
-   status.textContent=error.message||"Could not log out. Please try again.";
-  }finally{
-   button.disabled=false;button.classList.remove("is-loading");
-   if(label)label.textContent="Log out";
-  }
- });
+ document.addEventListener("drm-profile-menu:logout",()=>{$("#headerLoginForm")?.reset();setSignedIn(null);openAccountMenu(false);});
  $("#sidebarBackdrop")?.addEventListener("click",()=>openAccountMenu(false));
  document.addEventListener("pointerdown",e=>{
   const sidebar=$("#ytSidebar"),toggle=$("#menuToggle");
