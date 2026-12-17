@@ -49,14 +49,19 @@ filled fields unless the body is `{"force":true}`. A
 409 if migration `0024` is not applied, `alreadyComplete:true` when
 nothing is missing.
 
-Mobile layout (≤760px) is design **02 Apple Inset**, picked 2026-12-17
-from the `upload-mobile-layouts` gallery: black page, inset `#1c1c1e`
+Mobile layout (≤760px) is design **02 Apple Inset** exactly as extracted
+by the owner in `Apple_Inset_Design_02.zip` (base CSS + `.v2`
+overrides mapped to real upload classes/ids; demo JS not used, real
+logic kept): black page, sticky borderless topbar with back-link text,
+drawer/profile as in-flow margin-12 radius-14 cards (not side
+drawers), head → rail/progress → Title → Video Links → Details
+(+ TMDB auto box) → Languages/cast → live preview → final/publish →
+Poster Finder panel (same `/api/poster-search` as `/drmfinder`,
+wired in `poster-rail.js`; mobile-only) → footer. Inset `#1c1c1e`
 radius-18 cards at 16px side inset, borderless `#2c2c2e` radius-11
-inputs, order head → rail/progress → Title → Video Links → Details →
-Languages/cast → live preview → final/publish → Poster Finder panel
-(same `/api/poster-search` as `/drmfinder`, wired in `poster-rail.js`;
-panel is mobile-only, desktop keeps the standalone page). Publish is
-normal-flow `#0a84ff`, modals are bottom sheets. Old mobile layout
-rules were deleted whole — do not blend them back. Tablet (761–1240px)
-stays single-column; desktop unchanged. [hidden] really hides; crop
-uses actual preview size; rail Title button targets titleInput.
+inputs at 14px, chips/format buttons 38px, publish normal-flow
+`#0a84ff` radius-13, modals bottom sheets. The first Apple Inset
+attempt was deleted whole — do not blend it back. Tablet
+(761–1240px) stays single-column; desktop unchanged. [hidden]
+really hides; crop uses actual preview size; rail Title button
+targets titleInput.

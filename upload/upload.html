@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-55">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-16">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
-<link rel="stylesheet" href="/upload/upload.css?v=upload-10">
+<link rel="stylesheet" href="/upload/upload.css?v=upload-11">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-05">
 <script src="/header/header.js?v=header-02"></script>
 </head>
@@ -69,7 +69,7 @@
 <main class="studio-main">
   <div class="head">
     <h2>Upload <span>Studio</span></h2>
-    <p class="lede">Your workspace. Jump anywhere from the menu — the card updates as you type.</p>
+    <p class="lede"><span class="lede-desk">Your workspace. Jump anywhere from the menu — the card updates as you type.</span><span class="lede-mob">Your workspace. Jump anywhere — the card updates as you type. Staff only: Admin uploads stay pending until a Moderator or Owner approves.</span></p>
   </div>
 
   <section class="panel panel-title" id="panelTitle">
@@ -86,7 +86,7 @@
 
   <section class="panel panel-links" id="panelLinks">
     <h3><span class="step">2</span>Video Links</h3>
-    <p class="sub">One link per quality — leave the rest blank.</p>
+    <p class="sub">One link per quality — leave the rest blank. Pasting a link auto-detects languages, audio format and quality, and can fill the title.</p>
     <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link480P"></div></div>
     <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720P"></div></div>
     <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720PHEVC"></div></div>
@@ -131,6 +131,7 @@
       <div class="hint" id="categoryHint"></div>
     </div>
     <button type="button" class="uncut-toggle" id="uncutBtn" aria-pressed="false">UNCUT</button>
+    <div class="up-auto"><b>Auto-filled from TMDB:</b> storyline, runtime and top cast. Nothing to type — edit anything above and your value wins.</div>
   </section>
 
   <section class="panel panel-lang" id="panelLang">
@@ -166,7 +167,7 @@
   </section>
   <section class="panel panel-finder" id="panelFinder">
     <h3><span class="step">+</span>Poster Finder</h3>
-    <p class="sub">HD main posters from IMDb. Search by name, choose the correct movie, copy the real image URL.</p>
+    <p class="sub">Staff only. Search a movie name for HD posters, then copy the URL.</p>
     <form class="finder-row" id="finderForm">
       <input class="inp" id="finderQ" type="search" placeholder="Movie name…" autocomplete="off">
       <button type="submit" class="finder-search" id="finderGo">Search</button>
@@ -174,6 +175,7 @@
     <p class="finder-status" id="finderStatus"></p>
     <div class="finder-grid" id="finderGrid"></div>
   </section>
+  <p class="up-foot">DRM– Premium · Upload Studio<br>Admin uploads stay pending · Moderator / Owner publish instantly</p>
 </main>
 
 <aside class="prev-wrap">
@@ -217,7 +219,7 @@
 </div></div>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02"></script>
-<script src="/upload/upload.js?v=upload-10"></script>
+<script src="/upload/upload.js?v=upload-11"></script>
 <script src="/upload/upload-automation.js?v=upload-03"></script>
 <script src="/upload/languages.js?v=upload-01"></script>
 <script src="/upload/poster-rail.js?v=upload-03"></script>
