@@ -57,3 +57,5 @@ filled fields unless the body is `{"force":true}`. A
 `{"title":"...","year":"2026"}` body overrides the search. Returns
 409 if migration `0024` is not applied, `alreadyComplete:true` when
 nothing is missing.
+
+- Quality (`#fQuality`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted): automation/restore set `qualityDropdown.value`, user pick sets `manualQuality`. Category (`#fCategory`) is its free-text combobox — typing a new category must keep working. No native `<select>`/`<datalist>`.

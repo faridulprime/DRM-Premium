@@ -30,9 +30,9 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .profile-field{display:grid;gap:var(--duss-field-gap);min-width:0}.profile-field.full{grid-column:1/-1}
 .profile-field>span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ducs-profile-label, #d8d8d8);font-weight:600}
 .profile-field i,.profile-field small{font-size:12px;color:var(--ducs-profile-muted, #777);font-style:normal;font-weight:400}
-.profile-field input,.profile-field textarea,.profile-field select{width:100%;min-width:0;border:1px solid var(--ducs-profile-field-border, #383838);border-radius:7px;outline:none;background:var(--ducs-profile-field-bg, #0c0c0c);color:var(--ducs-profile-field-text, #eee);font:400 16px 'Space Grotesk','Hind Siliguri',sans-serif;transition:border-color .16s,box-shadow .16s}
-.profile-field input,.profile-field select{height:44px;min-height:44px;padding:0 12px}.profile-field textarea{min-height:88px;padding:11px 12px;resize:vertical;line-height:1.5}
-.profile-field input:focus,.profile-field textarea:focus,.profile-field select:focus{border-color:var(--ducs-profile-field-focus-border, #718c7a);box-shadow:0 0 0 3px var(--ducs-profile-field-focus-ring, #83efa510)}
+.profile-field input,.profile-field textarea{width:100%;min-width:0;border:1px solid var(--ducs-profile-field-border, #383838);border-radius:7px;outline:none;background:var(--ducs-profile-field-bg, #0c0c0c);color:var(--ducs-profile-field-text, #eee);font:400 16px 'Space Grotesk','Hind Siliguri',sans-serif;transition:border-color .16s,box-shadow .16s}
+.profile-field input{height:44px;min-height:44px;padding:0 12px}.profile-field textarea{min-height:88px;padding:11px 12px;resize:vertical;line-height:1.5}
+.profile-field input:focus,.profile-field textarea:focus{border-color:var(--ducs-profile-field-focus-border, #718c7a);box-shadow:0 0 0 3px var(--ducs-profile-field-focus-ring, #83efa510)}
 .profile-field input::placeholder,.profile-field textarea::placeholder{color:var(--ducs-profile-field-placeholder, #666)}
 .profile-status{min-height:18px;margin:16px 0 0;font-size:13px;color:var(--ducs-profile-status-success, #a8d9b3);}.profile-status.error{color:var(--ducs-profile-status-error, #ff9b9b)}
 /* ================= SECTION: Footer + Save button ================= */
@@ -78,7 +78,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
  .profile-fields{gap:15px}
  .profile-field>span{font-size:14px}
  .profile-field i,.profile-field small{font-size:12px}
- .profile-field input,.profile-field select{height:46px;min-height:46px;padding:0 11px;font-size:16px}
+ .profile-field input{height:46px;min-height:46px;padding:0 11px;font-size:16px}
  .profile-field textarea{min-height:100px;font-size:16px}
  .profile-status{font-size:13px;line-height:1.5}
  .profile-footer>span,.profile-bottom-note{font-size:12px;line-height:1.5}
@@ -88,7 +88,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 /* Mobile phase 10 */
 @media(max-width:760px){
  .profile-shell,.profile-wrap{max-width:calc(100vw - 24px);overflow-x:hidden}
- .profile-page input,.profile-page select,.profile-page textarea{font-size:16px}
+ .profile-page input,.profile-page textarea{font-size:16px}
  .profile-page button{min-height:44px}
 }
 @media(max-width:760px){

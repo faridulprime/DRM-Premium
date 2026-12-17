@@ -28,3 +28,5 @@ that component's folder. Breaking this is what caused the old
   Preview trigger: `?settings-popup=1`.
 
 Mobile hunt 2026-12-17: broad theme colour force deleted (body colour only); settings merge dialog Escape/backdrop = not now, body scroll locked while open.
+
+- Dropdowns are not shared CSS: they belong to `/dropdown/` (design 02 Apple Frosted). Native `<select>` styling was deleted from shared theme/sizing at the root.

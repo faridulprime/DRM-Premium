@@ -13,9 +13,10 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-56">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-17">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
-<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-17">
-<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-11" media="(max-width:760px)">
+<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-18">
+<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-12" media="(max-width:760px)">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-06">
+<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-01">
 <script src="/header/header.js?v=header-03"></script>
 </head>
 <body class="upload-page">
@@ -108,9 +109,7 @@
       </div>
       <div class="fld">
         <label>Quality <span class="tag">Best available</span></label>
-        <select class="inp" id="fQuality">
-          <option>4K WEB-DL</option><option selected>WEB-DL</option><option>WEBRip</option><option>BluRay</option><option>HDRip</option><option>HDTC</option><option>HDCAM</option><option>Hall Print</option><option>IMAX</option><option>HDTV</option><option>DVDRip</option><option>CAMRip</option>
-        </select>
+        <div id="fQuality"></div>
       </div>
     </div>
     <div class="two">
@@ -127,8 +126,7 @@
     </div>
     <div class="fld">
       <label>Category <span class="tag">Auto-detected</span></label>
-      <input class="inp" id="fCategory" type="text" value="Movie" placeholder="Category — pick or type a new one" list="categoryList" autocomplete="off">
-      <datalist id="categoryList"></datalist>
+      <input id="fCategory" type="text" value="Movie" placeholder="Category — pick or type a new one" autocomplete="off">
       <div class="hint" id="categoryHint"></div>
     </div>
     <button type="button" class="uncut-toggle" id="uncutBtn" aria-pressed="false">UNCUT</button>
@@ -219,8 +217,9 @@
 </div></div>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02"></script>
-<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-15"></script>
-<script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-04"></script>
+<script src="/dropdown/dropdown.js?v=dropdown-01"></script>
+<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-16"></script>
+<script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-05"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-languages.js?v=upload-02"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-poster-rail.js?v=upload-07"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-cast.js?v=upload-05"></script>

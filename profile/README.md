@@ -37,3 +37,5 @@ footer links, and the old Soft Neumorphic / Frosted Glass designs.
 When replacing this design, delete the old one whole; never blend.
 
 Avatars without a photo show `assets/icons/default-avatar.svg`.
+
+- Gender (`#gender`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted) with a hidden `name="gender"` form input; load/save use `genderDropdown.value`. No native `<select>`.

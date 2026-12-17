@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
-<link rel="stylesheet" href="/shared/theme.css?v=ducs-shell-63">
-<link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-09">
+<link rel="stylesheet" href="/shared/theme.css?v=ducs-shell-64">
+<link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-10">
 <link rel="stylesheet" href="/shared/positioning-tokens.css?v=dups-05">
 <link rel="stylesheet" href="/shared/colors/index.css?v=ducs-tabs-38">
   <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-05">
@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-56">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-17">
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-13">
-<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-24">
+<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-25">
+<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-01">
 </head>
 <body class="profile-page">
 <!-- ================= SECTION: Header (.topbar) ================= -->
@@ -63,7 +64,7 @@
    <label class="profile-field full"><span>Full name <i>Required</i></span><input id="fullName" name="full_name" type="text" maxlength="100" placeholder="Enter your full name" autocomplete="name" required></label>
    <label class="profile-field full"><span>About you <small>Optional</small></span><textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Write a short introduction (up to 500 characters)"></textarea></label>
    <label class="profile-field"><span>Date of birth <small>Optional</small></span><input id="dateOfBirth" name="date_of_birth" type="date" autocomplete="bday"></label>
-   <label class="profile-field"><span>Gender <small>Optional</small></span><select id="gender" name="gender"><option value="">Prefer not to specify</option><option value="female">Female</option><option value="male">Male</option><option value="non_binary">Non-binary</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>
+   <div class="profile-field"><span>Gender <small>Optional</small></span><div id="gender"></div></div>
    <label class="profile-field full"><span>Location <small>Optional</small></span><input id="location" name="location" type="text" maxlength="120" placeholder="City or country" autocomplete="address-level2"></label>
   </div>
   <p id="profileStatus" class="profile-status" role="status" aria-live="polite"></p>
@@ -77,7 +78,8 @@
  <p class="profile-bottom-note">You can update your profile details at any time.</p>
 </main>
 <!-- ================= SECTION: Scripts ================= -->
-<script src="/profile/profile.js?v=profile-page-04"></script>
+<script src="/dropdown/dropdown.js?v=dropdown-01"></script>
+<script src="/profile/profile.js?v=profile-page-05"></script>
 <script src="/shared/site-shell.js?v=site-shell-20" defer></script>
 </body>
 </html>

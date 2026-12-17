@@ -15,10 +15,10 @@
 <link rel="stylesheet" href="/homepage/homepage.css?v=ducs-home-147">
 <link rel="stylesheet" href="/notifications/notifications.css?v=notif-20">
 <link rel="stylesheet" href="/emoji-picker/emoji-picker.css?v=emoji-16">
-<link rel="stylesheet" href="/shared/theme.css?v=ducs-shell-63">
+<link rel="stylesheet" href="/shared/theme.css?v=ducs-shell-64">
 <link rel="stylesheet" href="/shared/scrollbar.css?v=dusb-04">
 
-<link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-09">
+<link rel="stylesheet" href="/shared/sizing-tokens.css?v=duss-10">
 <link rel="stylesheet" href="/shared/positioning-tokens.css?v=dups-05">
 <link rel="stylesheet" href="/shared/colors/index.css?v=ducs-tabs-38">
   <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-05">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-09">
 <link rel="stylesheet" href="/messages/messages.css?v=messages-29">
 <link rel="stylesheet" href="/messages/online-people/online-people.css?v=online-people-08">
-<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-24">
+<link rel="stylesheet" href="/profile/profile.css?v=ducs-profile-25">
 <link rel="stylesheet" href="/profile/profile-menu.css?v=profile-menu-01">
 <link rel="stylesheet" href="/signup/signup.css?v=su-42">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-56">
@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
 <link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-25">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-06">
+<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-01">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
@@ -151,7 +152,7 @@
 
 <!-- ---- Content: Browse / video cards ---- -->
 <section class="content" id="browse">
-  <div class="library-tools"><select id="categoryFilter" aria-label="Category"><option value="all">All categories</option></select></div>
+  <div class="library-tools"><div id="categoryFilter"></div></div>
   <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>Show more videos</button><p id="emptyState" class="empty" hidden>No videos found.</p>
 </section>
 </main>
@@ -213,7 +214,8 @@
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 <script src="/messages/online-people/online-people.js?v=online-people-03" defer></script>
 <script src="/profile/profile-menu.js?v=profile-menu-01" defer></script>
-<script src="/homepage/homepage.js?v=dufs-111" defer></script>
+<script src="/dropdown/dropdown.js?v=dropdown-01" defer></script>
+<script src="/homepage/homepage.js?v=dufs-112" defer></script>
 <script src="/search/search.js?v=search-05" defer></script>
 <script src="/notifications/notifications.js?v=notif-18" defer></script>
 <script src="/homepage/folder-system.js?v=dufs-03" defer></script>

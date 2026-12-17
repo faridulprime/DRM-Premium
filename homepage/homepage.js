@@ -10,6 +10,9 @@ function drmDialogClose(d,done){if(window.DRMAnim){window.DRMAnim.dialogClose(d,
 /* ================= SECTION: State ================= */
 let videos=[],categories=[],settings={};
 let categoryOptionsKey="";
+/* Dropdown component (design 02 Apple Frosted, /dropdown/). Options are
+   rebuilt from real categories; values stay category slugs. */
+const categoryDropdown=DRMDropdown.create($("#categoryFilter"),{label:"Category",options:[{value:"all",label:"All categories"}],value:"all"});
 let renderLimit=24;
 const RENDER_BATCH=24;
 /* Homepage sections (D1 home_sections), fetched once per page load.
@@ -284,7 +287,7 @@ function setMoviesExpanded(open){
  else{panel.classList.add("closing");panel.classList.remove("open");
   setTimeout(()=>{if(!moviesExpanded){panel.hidden=true;panel.classList.remove("closing");}},360);}
 }
-function categoryOptionsHTML(){
+function categoryOptions(){
  const seen=new Set(),opts=[];
  for(const c of (Array.isArray(categories)?categories:[])){
   const name=String(c.name||"").trim(),slug=slugifyCategory(c.slug||name);
@@ -292,17 +295,16 @@ function categoryOptionsHTML(){
   seen.add(slug);opts.push({name,slug});
  }
  opts.sort((a,b)=>a.name.localeCompare(b.name));
- return {html:'<option value="all">All categories</option>'+opts.map(o=>'<option value="'+esc(o.slug)+'">'+esc(o.name)+'</option>').join(""),slugs:opts.map(o=>o.slug),key:opts.map(o=>o.slug).join("\u0000")};
+ return {options:[{value:"all",label:"All categories"}].concat(opts.map(o=>({value:o.slug,label:o.name}))),slugs:opts.map(o=>o.slug),key:opts.map(o=>o.slug).join("\u0000")};
 }
 function render(append=false){
- const cat=slugifyCategory($("#categoryFilter").value);
- const opts=categoryOptionsHTML();
+ const cat=slugifyCategory(categoryDropdown.value);
+ const opts=categoryOptions();
  if(categoryOptionsKey!==opts.key){
-  $("#categoryFilter").innerHTML=opts.html;
   categoryOptionsKey=opts.key;
-  $("#categoryFilter").value=opts.slugs.includes(cat)?cat:"all";
+  categoryDropdown.setOptions(opts.options,opts.slugs.includes(cat)?cat:"all");
  }
- const activeCategory=$("#categoryFilter").value;
+ const activeCategory=categoryDropdown.value;
  let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
@@ -563,15 +565,14 @@ function initSidebarSocial(){
 }
 
 function restoreHomeFilters(){
- const params=new URLSearchParams(location.search),opts=categoryOptionsHTML();
- $("#categoryFilter").innerHTML=opts.html;
+ const params=new URLSearchParams(location.search),opts=categoryOptions();
  categoryOptionsKey=opts.key;
  const requested=slugifyCategory(params.get("category")||"all");
- $("#categoryFilter").value=opts.slugs.includes(requested)?requested:"all";
+ categoryDropdown.setOptions(opts.options,opts.slugs.includes(requested)?requested:"all");
  window.DRMSearch?.restoreQuery(params);
 }
 function syncHomeFilterUrl(){
- const params=new URLSearchParams(location.search),category=$("#categoryFilter").value;
+ const params=new URLSearchParams(location.search),category=categoryDropdown.value;
  if(category&&category!=="all")params.set("category",category);else params.delete("category");
  window.DRMSearch?.syncQuery(params);
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;

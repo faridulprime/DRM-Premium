@@ -28,3 +28,5 @@ cards or fake trailers. Search matching is in `search/`; cards in
 `messages/`; the profile menu (markup/CSS/logic) in `profile/profile-menu.*` —
 this page only carries its placeholder and calls
 `window.DRMProfileMenu`.
+
+- Category filter (`#categoryFilter`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted); options rebuild from real categories with slug values, `?category=` deep-link kept. No native `<select>`.

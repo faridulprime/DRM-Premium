@@ -1,0 +1,75 @@
+/* DRM-Premium dropdown component — design 02 Apple Frosted (picked 2026-12-17).
+   Exact values from Dropdown Designs 20, design 02:
+   field rgba(58,58,60,.55), menu rgba(44,44,46,.78), border rgba(255,255,255,.14),
+   field radius 14px, menu radius 16px, accent #0a84ff, selected rgba(10,132,255,.18),
+   hover rgba(255,255,255,.09), row 44px, field 48px, menu padding 7px,
+   backdrop blur(18px) saturate(1.4), filled blue check circle 21px / check 12px.
+   This folder owns all dropdown styling; other folders must not style it. */
+.drm-dd{
+  --fbg:rgba(58,58,60,.55);--mbg:rgba(44,44,46,.78);--bd:rgba(255,255,255,.14);
+  --rad:14px;--mrad:16px;--accent:#0a84ff;--sel:rgba(10,132,255,.18);
+  --hover:rgba(255,255,255,.09);--txt:#e8eaed;--mut:#9aa0a6;
+  --row:44px;--fs:14.5px;--fh:48px;--mpad:7px;
+  --shadow:0 16px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08);
+  position:relative;width:100%;min-width:0;color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+.drm-dd-field{
+  width:100%;min-height:var(--fh);display:flex;align-items:center;gap:10px;
+  background:var(--fbg);border:1px solid var(--bd);border-radius:var(--rad);
+  padding:0 14px;font:inherit;font-size:var(--fs);font-weight:550;color:var(--txt);
+  text-align:left;cursor:pointer;box-sizing:border-box;
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.drm-dd-field:hover{border-color:rgba(255,255,255,.2)}
+.drm-dd-field:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.drm-dd.open .drm-dd-field{border-color:var(--accent)}
+.drm-dd-value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm-dd-chev{display:inline-flex;color:var(--mut);transition:transform .22s ease;flex:none}
+.drm-dd.open .drm-dd-chev{transform:rotate(180deg);color:var(--txt)}
+.drm-dd-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:1200;
+  background:var(--mbg);border:1px solid var(--bd);border-radius:var(--mrad);
+  padding:var(--mpad);box-shadow:var(--shadow);box-sizing:border-box;
+  max-height:min(352px,calc(100dvh - 24px));overflow-y:auto;overscroll-behavior:contain;
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  opacity:0;transform:translateY(-5px);pointer-events:none;visibility:hidden;
+  transition:opacity .2s ease,transform .2s ease,visibility .2s;
+}
+.drm-dd.open .drm-dd-menu{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.drm-dd.flip-up .drm-dd-menu{top:auto;bottom:calc(100% + 8px);transform:translateY(5px)}
+.drm-dd.flip-up.open .drm-dd-menu{transform:none}
+.drm-dd-row{
+  width:100%;min-height:var(--row);display:flex;align-items:center;gap:10px;
+  padding:0 12px;border:0;border-radius:calc(var(--mrad) - 4px);background:transparent;
+  font:inherit;font-size:var(--fs);color:var(--txt);text-align:left;cursor:pointer;
+  box-sizing:border-box;transition:background .12s ease,color .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.drm-dd-row:hover,.drm-dd-row.active{background:var(--hover)}
+.drm-dd-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.drm-dd-row .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm-dd-row .check{
+  width:21px;height:21px;border-radius:50%;background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .15s ease;
+}
+.drm-dd-row .check svg{width:12px;height:12px}
+.drm-dd-row.selected{background:var(--sel);font-weight:650}
+.drm-dd-row.selected .check{opacity:1;transform:none}
+/* Combobox (free-text, e.g. Upload Category): the input keeps typing,
+   the suggestion list is the same Apple Frosted menu. */
+.drm-dd-combo-input{
+  width:100%;min-height:var(--fh);background:var(--fbg);border:1px solid var(--bd);
+  border-radius:var(--rad);padding:0 14px;font:inherit;font-size:var(--fs);
+  font-weight:550;color:var(--txt);outline:none;box-sizing:border-box;
+  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  transition:border-color .15s ease;
+}
+.drm-dd-combo-input::placeholder{color:var(--mut)}
+.drm-dd-combo-input:focus{border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){
+  .drm-dd-menu,.drm-dd-chev,.drm-dd-row .check{transition:none}
+}

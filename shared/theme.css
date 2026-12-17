@@ -12,8 +12,8 @@
 html{scroll-behavior:smooth;scrollbar-gutter:stable}
 body{min-height:100%;margin:0;background:#1c1c1d;color:var(--ink);
   font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
-button,a,select{cursor:pointer}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
+button,a{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
 body.drawer-open{overflow:hidden}
 footer{margin:0;padding:24px 22px;border-top:1px solid #303030;
   background:transparent;color:#aaa;font-weight:700}

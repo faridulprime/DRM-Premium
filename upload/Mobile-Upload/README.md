@@ -66,3 +66,5 @@ specificity + load order on this page only — removing the scoping
 silently breaks the design again. Do not re-add `!important` here;
 fix the competing rule in its own folder (root rule 7). Bump
 `mobile-upload.css?v=` in `desktop-upload.html` on every change.
+
+- Quality dropdown and Category combobox come from `/dropdown/` (design 02 Apple Frosted); do not style them here.

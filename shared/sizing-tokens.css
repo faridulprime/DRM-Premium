@@ -171,7 +171,7 @@
 
 
 :where(.admin-main) .panel
-:where(input:not([type="checkbox"]), select){
+:where(input:not([type="checkbox"])){
   min-height: var(--duss-control-height-field);
 }
 
@@ -189,7 +189,7 @@
 
 @media (max-width: 760px){
   :where(.admin-main) .panel
-  :where(input:not([type="checkbox"]), select){
+  :where(input:not([type="checkbox"])){
     min-height: var(--duss-control-height-field-mobile);
   }
 

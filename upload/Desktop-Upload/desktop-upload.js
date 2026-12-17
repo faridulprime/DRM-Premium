@@ -1,6 +1,12 @@
 /* Upload Studio core: auth, data, render, badges/date/country, publish. Loaded first. Other upload/*.js share this scope. */
 "use strict";
 const $=id=>document.getElementById(id);
+/* Dropdown component (design 02 Apple Frosted, /dropdown/). Quality is a
+   closed dropdown; Category is a free-text combobox — typing a new
+   category must keep working. */
+const QUALITIES=["4K WEB-DL","WEB-DL","WEBRip","BluRay","HDRip","HDTC","HDCAM","Hall Print","IMAX","HDTV","DVDRip","CAMRip"];
+const qualityDropdown=DRMDropdown.create($("fQuality"),{label:"Quality",options:QUALITIES.map(q=>({value:q,label:q})),value:"WEB-DL",onChange:()=>{manualQuality=true;render();}});
+const categoryCombo=DRMDropdown.combobox($("fCategory"),{label:"Category"});
 function toast(msg,type){if(window.DRMToast)DRMToast.show(msg,type||"success");}
 
 /* auth gating */
@@ -45,7 +51,7 @@ setInterval(()=>{if(state.uploadedAt)renderUploadedNote();},30000);
 function baseName(){const v=$("titleInput").value.trim();return v.replace(/\s*\(\d{4}\)\s*$/,"")||state.movie.title;}
 function yearOf(){const m=$("titleInput").value.match(/\((\d{4})\)/);return m?m[1]:state.movie.year;}
 function buildFinal(){
-  const name=baseName(),year=yearOf(),langs=state.langs,q=$("fQuality").value;
+  const name=baseName(),year=yearOf(),langs=state.langs,q=qualityDropdown.value;
   if(!name)return "";
   let t=name+(year?" ("+year+")":"");
   if(state.uncut)t+=" UNCUT";
@@ -61,7 +67,7 @@ function render(){
   $("posterTitle").textContent=baseName()?baseName().toUpperCase():"—";
   $("posterYear").textContent=yearOf()||"";
   $("posterDur").textContent=state.movie.dur||"";
-  $("posterQuality").textContent=$("fQuality").value;
+  $("posterQuality").textContent=qualityDropdown.value;
   $("posterRating").textContent=state.movie.rating?"★ "+state.movie.rating:"★ —";
   const actor=$("fActor").value.trim()||"—";
   $("actorName").textContent=actor;
@@ -105,7 +111,7 @@ function applyMovie(m,poster,verified){
   state.titleBadge=false;state.posterBadge=false;state.titleVerified=!!verified;state.postersArrived=!!poster;state.postersPending=!poster;state.finalOverride=null;state.categoryManual=false;state.categoryDetected="";const ch=$("categoryHint");if(ch){ch.className="hint";ch.textContent="";}state.movie.actorPhoto=m.actorPhoto||"";state.movie.tmdbActor="";state.movie.cast=Array.isArray(m.cast)?m.cast:[];state.movie.overview=m.overview||"";$("fCategory").value="Movie";state.uncut=false;state.manualFmt={};state.manualLangOff={};state.langSource=null;state.qualitySource=null;manualQuality=false;
   state.origDate=m.date;state.origDateLong=m.dateLong;
   $("titleInput").value=m.title+" ("+m.year+")";
-  $("fDate").value=m.date;$("fQuality").value=m.quality||"WEB-DL";
+  $("fDate").value=m.date;qualityDropdown.value=m.quality||"WEB-DL";
   $("fCountry").value=m.country;$("flagIcon").textContent=m.flag||"🏳️";
   $("fGenre").value=m.genre;$("fActor").value=m.actor;
   checkCountry();updateOrigNote();fetchAlts();fetchMovieDetails(m.title,m.year);render();updateTitleWarn();
@@ -116,7 +122,7 @@ async function loadCategories(){
   const seeds=[{slug:"movie",name:"Movie"},{slug:"anime",name:"Anime"},{slug:"web-series",name:"Web Series"},{slug:"tv-show",name:"TV Show"},{slug:"documentary",name:"Documentary"}];
   let list=seeds;
   try{const r=await fetch("/api/categories",{credentials:"same-origin"});const d=await r.json();if(Array.isArray(d)&&d.length){const seen=new Set();list=[];for(const c of [...seeds,...d]){const slug=c.slug||slugifyCategory(c.name);if(!c.name||seen.has(slug))continue;seen.add(slug);list.push({slug,name:c.name});}}}catch(e){}
-  $("categoryList").innerHTML=list.map(c=>'<option value="'+esc(c.name)+'"></option>').join("");
+  categoryCombo.setSuggestions(list.map(c=>c.name));
 }
 loadCategories();
 $("fCategory").addEventListener("input",()=>{state.categoryManual=true;const h=$("categoryHint");h.className="hint show";h.textContent="Category: "+($("fCategory").value.trim()||"—")+" (your choice)";render();});
@@ -159,7 +165,6 @@ $("fDate").addEventListener("input",()=>{updateOrigNote();render();});
 $("fDate").addEventListener("focus",updateOrigNote);
 $("fDate").addEventListener("blur",updateOrigNote);
 $("restoreDate").addEventListener("click",()=>{$("fDate").value=state.origDate;updateOrigNote();render();});
-$("fQuality").addEventListener("change",render);
 $("fGenre").addEventListener("input",render);
 
 /* country */
@@ -182,7 +187,6 @@ const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720
 function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
 LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
-$("fQuality").addEventListener("change",()=>{manualQuality=true;render();});
 
 /* publish / copy / reset */
 $("publishBtn").addEventListener("click",async()=>{
