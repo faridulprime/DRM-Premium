@@ -15,9 +15,9 @@ unreachable Website Builder section on the homepage.
 ## Use
 
 ```html
-<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-01">
+<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-02">
 <div id="myDropdown"></div>
-<script src="/dropdown/dropdown.js?v=dropdown-01"></script>
+<script src="/dropdown/dropdown.js?v=dropdown-02"></script>
 <script>
   const dd = DRMDropdown.create(document.getElementById("myDropdown"), {
     label: "Quality",                 // aria-label
@@ -52,6 +52,14 @@ Picking a suggestion sets `input.value` and fires `input` + `change`.
 - Outside click closes; only one dropdown open at a time.
 - Menu flips above the field near the bottom of the viewport, caps its
   height, scrolls inside, and fits 360px mobile width.
+- Menu width sizes to the longest option (`width:max-content`, never
+  narrower than the field, capped `min(320px, 100vw - 32px)`) and is
+  shifted horizontally to stay inside the viewport — a narrow field
+  (Upload Quality) must never truncate an option like "4K WEB-DL".
+  In the gallery the field spans the whole card, so menu = field width
+  there; on the site the menu is wider than a narrow field on purpose.
+- Selected check: white stroke (`#fff`) inside the filled blue circle,
+  defined in this folder's CSS/JS — do not rely on inherited colour.
 
 ## Where it is used
 

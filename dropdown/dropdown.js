@@ -13,7 +13,7 @@
 (function () {
   "use strict";
   var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var CHECK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CHECK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var uid = 0;
   var openRoots = new Set();
 
@@ -31,11 +31,21 @@
 
   function place(root, menu) {
     root.classList.remove("flip-up");
+    menu.style.left = "0px";
     var rect = root.getBoundingClientRect();
     var need = Math.min(menu.scrollHeight + 8, 360);
     if (rect.bottom + need > window.innerHeight - 8 && rect.top > need) {
       root.classList.add("flip-up");
     }
+    /* Menu sizes to its longest option (can be wider than a narrow field);
+       shift it horizontally so it never leaves the viewport. */
+    var menuRect = menu.getBoundingClientRect();
+    var shift = 0;
+    if (menuRect.right > window.innerWidth - 8) {
+      shift = window.innerWidth - 8 - menuRect.right;
+    }
+    if (menuRect.left + shift < 8) shift = 8 - menuRect.left;
+    if (shift) menu.style.left = shift + "px";
   }
 
   function rowHTML(opt, selected) {
