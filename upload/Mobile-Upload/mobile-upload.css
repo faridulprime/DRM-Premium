@@ -49,7 +49,11 @@
  body.up-menu-open .stage,body.up-profile-open .stage{padding-left:0;padding-right:0}
  .stage{padding:0}
  .back{display:none}
- .studio{display:flex;flex-direction:column;gap:0}
+ /* align-items:stretch is required here: the desktop grid rule sets
+    align-items:start, which would otherwise carry into this flex
+    column and shrink every card to fit-content (owner, 2026-12-17).
+    Cards stay full width with the original Apple Inset padding. */
+ .studio{display:flex;flex-direction:column;align-items:stretch;gap:0}
  .studio-main{display:contents}
  .studio-main .head{order:0;padding:18px 16px 0}
  .head h2{font-size:27px;letter-spacing:-.02em}
@@ -57,7 +61,7 @@
  .head-desk{display:none}
  .head h2 .head-mob{display:inline;color:#fff}
  .lede{display:none}
- .rail{order:1;position:static;margin:14px 16px 2px;padding:13px;background:#1c1c1e;border:0;border-radius:18px}
+ .rail{order:1;position:static;width:auto;box-sizing:border-box;margin:14px 16px 2px;padding:13px;background:#1c1c1e;border:0;border-radius:18px}
  .rail-brand{display:none}
  .rail nav{display:flex;flex-direction:column;gap:0;margin:0}
  .rail nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#e4e6eb;text-align:left;padding:8px 4px;font-size:14px;font-weight:400;min-height:38px;border-radius:0}
@@ -76,7 +80,7 @@
     warning / duplicate / check results, short empty states and
     the final title stay. */
  .rail-tip,.panel .sub,.badgenote,.hint-mob,.up-auto,.fmtnote,.finalhint,.up-foot,#cropModal .mbox>p{display:none}
- .panel,.final,.prev-wrap{margin:14px 16px 0;padding:15px;background:#1c1c1e;border:0;border-radius:18px}
+ .panel,.final,.prev-wrap{width:auto;box-sizing:border-box;margin:14px 16px 0;padding:15px;background:#1c1c1e;border:0;border-radius:18px}
  .studio-main .panel-title{order:2}
  .studio-main .panel-links{order:3}
  .studio-main .panel-details{order:4}
