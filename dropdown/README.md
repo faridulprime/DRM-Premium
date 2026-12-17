@@ -15,9 +15,9 @@ unreachable Website Builder section on the homepage.
 ## Use
 
 ```html
-<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-02">
+<link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-03">
 <div id="myDropdown"></div>
-<script src="/dropdown/dropdown.js?v=dropdown-02"></script>
+<script src="/dropdown/dropdown.js?v=dropdown-03"></script>
 <script>
   const dd = DRMDropdown.create(document.getElementById("myDropdown"), {
     label: "Quality",                 // aria-label
@@ -60,6 +60,10 @@ Picking a suggestion sets `input.value` and fires `input` + `change`.
   there; on the site the menu is wider than a narrow field on purpose.
 - Selected check: white stroke (`#fff`) inside the filled blue circle,
   defined in this folder's CSS/JS — do not rely on inherited colour.
+  Internal classes are namespaced (`drm-dd-check`, `drm-dd-lbl`) and must
+  stay that way: a bare `.check` collided with Upload's check-chip class
+  (`.checks .check`), whose padding squeezed the check SVG to zero width
+  inside the blue circle. Upload's chip rules are scoped to `.checks`.
 
 ## Where it is used
 

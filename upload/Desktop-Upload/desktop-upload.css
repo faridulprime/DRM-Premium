@@ -107,8 +107,8 @@ h2 span{color:var(--acc)}
 #finalTitle:focus{outline:none;border-color:var(--acc)}
 .finalhint{margin:0 0 14px;font-size:12.5px;color:var(--mut)}
 .checks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.check{border:1.5px solid var(--bd);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--mut)}
-.check.ok{color:var(--green);border-color:var(--green);background:rgba(18,161,80,.1)}
+.checks .check{border:1.5px solid var(--bd);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.checks .check.ok{color:var(--green);border-color:var(--green);background:rgba(18,161,80,.1)}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
 .btn-pub{background:var(--acc);color:var(--accink);border:0;border-radius:14px;padding:14px 28px;font-size:15.5px;font-weight:800;min-height:52px}
 .btn-pub:disabled{opacity:.35;cursor:not-allowed}

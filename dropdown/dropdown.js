@@ -51,8 +51,8 @@
   function rowHTML(opt, selected) {
     return '<button type="button" class="drm-dd-row' + (selected ? " selected" : "") +
       '" role="option" tabindex="-1" aria-selected="' + selected +
-      '" data-value="' + esc(opt.value) + '"><span class="lbl">' + esc(opt.label) +
-      '</span><span class="check" aria-hidden="true">' + CHECK + "</span></button>";
+      '" data-value="' + esc(opt.value) + '"><span class="drm-dd-lbl">' + esc(opt.label) +
+      '</span><span class="drm-dd-check" aria-hidden="true">' + CHECK + "</span></button>";
   }
 
   function create(root, opts) {
@@ -207,8 +207,8 @@
         var selected = s === input.value.trim();
         return '<button type="button" class="drm-dd-row' + (selected ? " selected" : "") +
           (i === active ? " active" : "") + '" role="option" tabindex="-1" aria-selected="' +
-          selected + '" data-value="' + esc(s) + '"><span class="lbl">' + esc(s) +
-          '</span><span class="check" aria-hidden="true">' + CHECK + "</span></button>";
+          selected + '" data-value="' + esc(s) + '"><span class="drm-dd-lbl">' + esc(s) +
+          '</span><span class="drm-dd-check" aria-hidden="true">' + CHECK + "</span></button>";
       }).join("");
       return list;
     }

@@ -9,7 +9,10 @@
    (e.g. Upload Quality is half a panel), so the menu sizes to its longest
    option instead: width max-content, never narrower than the field, capped
    to the viewport; dropdown.js shifts it horizontally to stay on screen.
-   This folder owns all dropdown styling; other folders must not style it. */
+   This folder owns all dropdown styling; other folders must not style it.
+   Internal classes are namespaced (drm-dd-check, drm-dd-lbl): a bare .check
+   collided with Upload's check-chip class, whose padding squeezed the
+   check SVG to zero width inside the blue circle (2026-12-17). */
 .drm-dd{
   --fbg:rgba(58,58,60,.55);--mbg:rgba(44,44,46,.78);--bd:rgba(255,255,255,.14);
   --rad:14px;--mrad:16px;--accent:#0a84ff;--sel:rgba(10,132,255,.18);
@@ -56,16 +59,16 @@
 }
 .drm-dd-row:hover,.drm-dd-row.active{background:var(--hover)}
 .drm-dd-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.drm-dd-row .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drm-dd-row .check{
+.drm-dd-row .drm-dd-lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm-dd-row .drm-dd-check{
   width:21px;height:21px;border-radius:50%;background:var(--accent);color:#fff;
   display:inline-flex;align-items:center;justify-content:center;flex:none;
   opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .15s ease;
 }
-.drm-dd-row .check svg{width:12px;height:12px;display:block}
-.drm-dd-row .check svg path{stroke:#fff}
+.drm-dd-row .drm-dd-check svg{width:12px;height:12px;display:block;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.drm-dd-row .drm-dd-check svg path{fill:none;stroke:#fff}
 .drm-dd-row.selected{background:var(--sel);font-weight:650}
-.drm-dd-row.selected .check{opacity:1;transform:none}
+.drm-dd-row.selected .drm-dd-check{opacity:1;transform:none}
 /* Combobox (free-text, e.g. Upload Category): the input keeps typing,
    the suggestion list is the same Apple Frosted menu. */
 .drm-dd-combo-input{
@@ -78,5 +81,5 @@
 .drm-dd-combo-input::placeholder{color:var(--mut)}
 .drm-dd-combo-input:focus{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){
-  .drm-dd-menu,.drm-dd-chev,.drm-dd-row .check{transition:none}
+  .drm-dd-menu,.drm-dd-chev,.drm-dd-row .drm-dd-check{transition:none}
 }
