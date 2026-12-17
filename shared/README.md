@@ -8,7 +8,9 @@ that component's folder. Breaking this is what caused the old
 - `theme.css`, `theme-mode.css/js`, `colors/` — colour tokens/mapping.
   The site runs on its baked default dark design (header `#252728`,
   body `#1c1c1d`); there is no light mode and no UI Customization.
-- `site-shell.css/js` — base shell rules. Middleware forces their
+- `site-shell.css/js` — base shell rules. `site-shell.css` owns the
+  html background (`#1c1c1d`); page folders must not restyle `html`
+  (homepage/mobile-upload scope their variant with `html:has(body…)`). Middleware forces their
   `?v=` versions (`functions/_middleware.js` constants) — bump there.
   The old base reset that made buttons transparent with text glow was
   deleted; do not re-add glow or transparent-button resets.

@@ -107,16 +107,17 @@
  }
  function mobile(){return window.matchMedia("(max-width:760px)").matches;}
  function clearJob(el){const job=jobs.get(el);if(job){clearTimeout(job.timer);jobs.delete(el);}}
- function setImportant(el,p,v){el.style.setProperty(p,v,"important");}
+ /* Plain inline styles: sidebar CSS carries no force flags, so inline wins normally. */
+ function setInline(el,p,v){el.style.setProperty(p,v);}
  function clearInline(el){["transition","animation","transform","opacity","visibility","pointer-events","will-change"].forEach(p=>el.style.removeProperty(p));}
  function backdropState(backdrop,open){
   if(!backdrop)return;
   backdrop.classList.add("dume-mobile-backdrop");
   if(open){
    backdrop.hidden=false;backdrop.classList.remove("is-closing");
-   setImportant(backdrop,"opacity","0");void backdrop.offsetWidth;
-   requestAnimationFrame(()=>{if(!backdrop.hidden)setImportant(backdrop,"opacity","1");});
-  }else if(!backdrop.hidden){backdrop.classList.add("is-closing");setImportant(backdrop,"opacity","0");}
+   setInline(backdrop,"opacity","0");void backdrop.offsetWidth;
+   requestAnimationFrame(()=>{if(!backdrop.hidden)setInline(backdrop,"opacity","1");});
+  }else if(!backdrop.hidden){backdrop.classList.add("is-closing");setInline(backdrop,"opacity","0");}
  }
  function setAria(toggle,open){if(toggle){toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Close menu":"Open menu");}}
  function drawer(options){
@@ -129,8 +130,8 @@
      close -> opacity 0 + translateY(14px) scale(.975), 350ms
      cubic-bezier(.4,0,1,1). The variant is remembered per sidebar so
      close calls that do not pass it (close button, Settings Sync) reuse it.
-     Inline !important values are used because theme/site-shell set
-     transform/opacity !important, which would override WAAPI keyframes. */
+     Inline values are plain (no force flag): sidebar CSS carries no
+     important-flagged transform/opacity/transition/animation. */
   const variant=options.variant||instances.get(sidebar)?.variant||"slide";
   const signup=variant==="signup";
   if(isMobile)instances.set(sidebar,{sidebar,backdrop,toggle,variant});
@@ -151,23 +152,23 @@
   /* Signup dialog animation ignores prefers-reduced-motion; copy that too. */
   const duration=signup?(state?700:350):(REDUCED.matches?0:DURATION);
   const easing=signup?(state?"cubic-bezier(.16,1,.3,1)":"cubic-bezier(.4,0,1,1)"):EASING;
-  setImportant(sidebar,"transition","transform "+duration+"ms "+easing+", opacity "+(signup?duration:Math.min(duration,OPACITY_DURATION))+"ms "+(signup?easing:"ease"));
+  setInline(sidebar,"transition","transform "+duration+"ms "+easing+", opacity "+(signup?duration:Math.min(duration,OPACITY_DURATION))+"ms "+(signup?easing:"ease"));
   /* Disable legacy page keyframes; DUME owns the transition on this element. */
-  setImportant(sidebar,"animation","none");
-  setImportant(sidebar,"visibility","visible");setImportant(sidebar,"pointer-events",state?"auto":"none");setImportant(sidebar,"will-change","transform,opacity");
+  setInline(sidebar,"animation","none");
+  setInline(sidebar,"visibility","visible");setInline(sidebar,"pointer-events",state?"auto":"none");setInline(sidebar,"will-change","transform,opacity");
   if(state){
    sidebar.classList.add("mobile-open");backdropState(backdrop,true);
-   setImportant(sidebar,"transform",signup?"translateY(22px) scale(.965)":"translate3d(-110%,0,0)");setImportant(sidebar,"opacity","0");
+   setInline(sidebar,"transform",signup?"translateY(22px) scale(.965)":"translate3d(-110%,0,0)");setInline(sidebar,"opacity","0");
    void sidebar.offsetWidth;
-   requestAnimationFrame(()=>{if(sidebar.classList.contains("mobile-open")){setImportant(sidebar,"transform",signup?"translateY(0) scale(1)":"translate3d(0,0,0)");setImportant(sidebar,"opacity","1");}});
+   requestAnimationFrame(()=>{if(sidebar.classList.contains("mobile-open")){setInline(sidebar,"transform",signup?"translateY(0) scale(1)":"translate3d(0,0,0)");setInline(sidebar,"opacity","1");}});
    const timer=setTimeout(()=>{jobs.delete(sidebar);},duration+40);
    jobs.set(sidebar,{timer,open:true});
   }else{
    const computed=getComputedStyle(sidebar);
-   if(computed.transform!=="none")setImportant(sidebar,"transform",computed.transform);
+   if(computed.transform!=="none")setInline(sidebar,"transform",computed.transform);
    /* Keep the current opacity (mid-open close must not snap back to 1). */
-   setImportant(sidebar,"opacity",computed.opacity);void sidebar.offsetWidth;
-   requestAnimationFrame(()=>{setImportant(sidebar,"transform",signup?"translateY(14px) scale(.975)":"translate3d(-110%,0,0)");setImportant(sidebar,"opacity","0");});
+   setInline(sidebar,"opacity",computed.opacity);void sidebar.offsetWidth;
+   requestAnimationFrame(()=>{setInline(sidebar,"transform",signup?"translateY(14px) scale(.975)":"translate3d(-110%,0,0)");setInline(sidebar,"opacity","0");});
    backdropState(backdrop,false);
    const timer=setTimeout(()=>{
     sidebar.classList.remove("mobile-open");clearInline(sidebar);sidebar.classList.remove("dume-mobile-drawer");

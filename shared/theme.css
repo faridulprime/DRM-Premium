@@ -1,68 +1,59 @@
+/* Shared base + tokens only. Component rules live in owner folders.
+   Body-level token aliases (--ink/--line/--muted/--accent/--surface-hover)
+   are defined once on body in shared/site-shell.css. */
 :root{color-scheme:dark;
-  
   --drm-page-background:#1c1c1d;
   --paper:#252728;
   --surface:#252728;
-  --surface-hover:var(--ducs-surface-hover);
-  --ink:var(--ducs-text-primary);
-  --muted:var(--ducs-text-secondary);
-  --line:var(--ducs-border-subtle);
-  --accent:var(--ducs-action-primary);
-  
-  --red:#f00;}
+  --red:#f00}
+/* Justified force: the hidden attribute must beat component display
+   values (flex/grid), which the UA [hidden] rule cannot. */
 [hidden]{display:none!important}
-html{background:#1c1c1d;scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
-body{min-height:100%;margin:0;padding:var(--duss-home-shell-offset-desktop, 116px) 0 0;background:#1c1c1d!important;color:var(--ink)!important;
-  font-family:Arial,Helvetica,sans-serif;overflow-x:hidden;}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{min-height:100%;margin:0;background:#1c1c1d;color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
 button,a,select{cursor:pointer}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px;}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
 body.drawer-open{overflow:hidden}
-footer{margin:0!important;padding:24px 22px!important;border-top:1px solid #303030!important;
-  background:transparent!important;color:#aaa!important;font-weight:700;}
+footer{margin:0;padding:24px 22px;border-top:1px solid #303030;
+  background:transparent;color:#aaa;font-weight:700}
 footer span+span{margin-left:12px;font-size:13px;font-weight:400}
 @media(max-width:760px){
-body{padding:var(--duss-home-shell-offset-mobile, 108px) 0 0!important}
-footer{padding:20px 12px!important}
+footer{padding:20px 12px}
 }
 @media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto!important}
+html{scroll-behavior:auto}
 }
-body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms cubic-bezier(.4,0,1,1)!important}
+body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms cubic-bezier(.4,0,1,1)}
 :root{--brand-title-size:21px;
-  --brand-icon-size:var(--duss-brand-icon-size-desktop, 28px);}
+  --brand-icon-size:var(--duss-brand-icon-size-desktop, 28px)}
 @media(max-width:760px){
 :root{--brand-title-size:18px;--brand-icon-size:var(--duss-brand-icon-size-mobile, 25px)}
 }
 :root{--type-body:16px;--type-secondary:14px;--type-meta:12px;--type-label:14px}
+/* Role badge geometry only. Role colours are owned by the components
+   that render badges: header/header.css (.role-badge--*) and
+   messages/online-people/online-people.css (.op-role/.op-chip). */
 .role-badge{display:inline-flex;align-items:center;justify-content:center;gap:var(--duss-role-badge-gap, 6px);width:max-content;max-width:100%;
  padding:var(--duss-role-badge-padding-y, 4px) var(--duss-role-badge-padding-x, 8px);border:1px solid transparent;border-radius:var(--duss-role-badge-radius, 999px);font-size:var(--duss-role-badge-font-size, 11px);line-height:var(--duss-role-badge-line-height, 1.2);
- font-weight:var(--duss-role-badge-font-weight, 650);letter-spacing:var(--duss-role-badge-letter-spacing, .035em);white-space:nowrap;text-shadow:none;box-shadow:none;}
-.role-badge--owner{color:var(--ducs-shell-role-owner-text)!important;background:var(--ducs-shell-role-owner-bg)!important;border-color:var(--ducs-shell-role-owner-border)!important}
-.role-badge--admin{color:var(--ducs-shell-role-admin-text)!important;background:var(--ducs-shell-role-admin-bg)!important;border-color:var(--ducs-shell-role-admin-border)!important}
-.role-badge--member{color:var(--ducs-shell-role-member-text)!important;background:var(--ducs-shell-role-member-bg)!important;border-color:var(--ducs-shell-role-member-border)!important}
-.role-badge--moderator{color:#ffd97a!important;background:rgba(255,176,32,.16)!important;border-color:rgba(255,176,32,.45)!important}
+ font-weight:var(--duss-role-badge-font-weight, 650);letter-spacing:var(--duss-role-badge-letter-spacing, .035em);white-space:nowrap;text-shadow:none;box-shadow:none}
 @media (max-width:760px){
 html,body{max-width:100%;overflow-x:clip}
 img,video,iframe,canvas,svg{max-width:100%}
 }
 @media(max-width:760px){
 :root{--m-text:15px;--m-body:14px;--m-secondary:13px;--m-meta:12px;
-  --m-control:44px;--m-radius:10px;--m-gutter:14px;}
+  --m-control:44px;--m-radius:10px;--m-gutter:14px}
 }
 html{scrollbar-width:thin;
- scrollbar-color:rgba(230,230,230,.8) #0F0F0F;}
+ scrollbar-color:rgba(230,230,230,.8) #0F0F0F}
 html::-webkit-scrollbar{width:8px;
- height:8px;}
-html::-webkit-scrollbar-track{background:#0F0F0F;}
+ height:8px}
+html::-webkit-scrollbar-track{background:#0F0F0F}
 html::-webkit-scrollbar-thumb{background:rgba(230,230,230,.8);
- border-radius:999px;}
-html::-webkit-scrollbar-thumb:hover{background:rgba(230,230,230,.8);}
-:root{--duss-profile-drawer-width:390px}
+ border-radius:999px}
+html::-webkit-scrollbar-thumb:hover{background:rgba(230,230,230,.8)}
 @media(max-width:760px){
-:root{--duss-profile-drawer-width:min(280px,82vw)}
-}
-html[data-theme="dark"] body{color:#e5e8eb}
-@media(max-width:760px){
-html[data-theme][data-theme]{scrollbar-width:none!important;scrollbar-color:transparent transparent!important;scrollbar-gutter:auto!important}
-html[data-theme][data-theme]::-webkit-scrollbar,html[data-theme][data-theme] body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html[data-theme]{scrollbar-width:none;scrollbar-color:transparent transparent;scrollbar-gutter:auto}
+html[data-theme]::-webkit-scrollbar,html[data-theme] body::-webkit-scrollbar{display:none;width:0;height:0}
 }

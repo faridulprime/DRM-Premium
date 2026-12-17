@@ -1,31 +1,27 @@
 /* Toast Popup — Design 08 Top Banner (exact from toast-popup-designs).
-   Ownership: toast rules live ONLY in this folder. */
-.drm-toast{position:fixed!important;z-index:10000!important;display:flex!important;align-items:center!important;gap:12px!important;top:0!important;left:0!important;right:0!important;max-width:none!important;justify-content:center!important;background:linear-gradient(90deg,#14532d,#16a34a 55%,#14532d)!important;color:#fff!important;padding:14px 16px!important;box-shadow:0 14px 36px rgba(0,0,0,.45)!important;animation:drm-toast-drop .5s cubic-bezier(.2,1.15,.3,1) both!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif!important;box-sizing:border-box!important}
-.drm-toast[data-type="error"]{background:linear-gradient(90deg,#7f1d1d,#dc2626 55%,#7f1d1d)!important}
-.drm-toast[data-type="warning"]{background:linear-gradient(90deg,#7c2d12,#ea8a0c 55%,#7c2d12)!important}
-.drm-toast .drm-toast-body{flex:none!important;text-align:left!important;min-width:0!important}
-.drm-toast .drm-toast-title{overflow-wrap:anywhere!important;font-weight:700!important;font-size:14.5px!important;line-height:1.3!important;color:#fff!important}
-.drm-toast .drm-toast-sub{font-size:12.5px!important;line-height:1.45!important;opacity:.72!important;margin-top:2px!important;color:#fff!important}
-.drm-toast .drm-toast-icon{flex:none!important;display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:50%!important;background:rgba(255,255,255,.2)!important;color:#fff!important}
-.drm-toast[data-type="error"] .drm-toast-icon{background:#ff4d4f!important;color:#fff!important}
-.drm-toast[data-type="warning"] .drm-toast-icon{background:#ff9f2e!important;color:#191919!important}
-.drm-toast .drm-toast-icon svg{width:20px!important;height:20px!important}
+   Ownership: toast rules live ONLY in this folder. Classes are unique,
+   so plain specificity beats the global element bases; no force flags. */
+.drm-toast{position:fixed;z-index:10000;display:flex;align-items:center;gap:12px;top:0;left:0;right:0;max-width:none;justify-content:center;background:linear-gradient(90deg,#14532d,#16a34a 55%,#14532d);color:#fff;padding:14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.45);animation:drm-toast-drop .5s cubic-bezier(.2,1.15,.3,1) both;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;box-sizing:border-box;pointer-events:none}
+.drm-toast[data-type="error"]{background:linear-gradient(90deg,#7f1d1d,#dc2626 55%,#7f1d1d)}
+.drm-toast[data-type="warning"]{background:linear-gradient(90deg,#7c2d12,#ea8a0c 55%,#7c2d12)}
+.drm-toast .drm-toast-body{flex:none;text-align:left;min-width:0}
+.drm-toast .drm-toast-title{overflow-wrap:anywhere;font-weight:700;font-size:14.5px;line-height:1.3;color:#fff}
+.drm-toast .drm-toast-sub{font-size:12.5px;line-height:1.45;opacity:.72;margin-top:2px;color:#fff}
+.drm-toast .drm-toast-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
+.drm-toast[data-type="error"] .drm-toast-icon{background:#ff4d4f;color:#fff}
+.drm-toast[data-type="warning"] .drm-toast-icon{background:#ff9f2e;color:#191919}
+.drm-toast .drm-toast-icon svg{width:20px;height:20px}
 .drm-toast .drm-toast-check{stroke-dasharray:30;stroke-dashoffset:30;animation:drm-toast-draw .45s .15s ease forwards}
 @keyframes drm-toast-draw{to{stroke-dashoffset:0}}
-.drm-toast .drm-toast-action{flex:0 1 auto!important;max-width:40vw!important;overflow-wrap:anywhere!important;border:0!important;font-weight:700!important;font-size:13px!important;padding:9px 14px!important;border-radius:999px!important;transition:.2s!important;background:#fff!important;color:#14532d!important;cursor:pointer!important;font-family:inherit!important}
-.drm-toast .drm-toast-action:hover{background:#fff!important;color:#14532d!important}
-.drm-toast[data-type="error"] .drm-toast-action{color:#7f1d1d!important}
-.drm-toast[data-type="warning"] .drm-toast-action{color:#7c2d12!important}
-.drm-toast .drm-toast-action:active{transform:scale(.94)!important}
-.drm-toast .drm-toast-action.done{background:#052e16!important;color:#4ade80!important}
-.drm-toast .drm-toast-close{flex:none!important;border:0!important;background:transparent!important;color:#fff!important;opacity:.55!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;max-height:36px!important;aspect-ratio:1/1!important;display:grid!important;place-items:center!important;border-radius:50%!important;padding:0!important;cursor:pointer!important}
-.drm-toast .drm-toast-close:hover{opacity:1!important;background:transparent!important}
-.drm-toast .drm-toast-close svg{width:15px!important;height:15px!important}
-.drm-toast.out{transition:.35s ease!important;opacity:0!important;transform:translateY(-110%)!important}
+.drm-toast .drm-toast-action{flex:0 1 auto;max-width:40vw;overflow-wrap:anywhere;border:0;font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;transition:.2s;background:#fff;color:#14532d;cursor:pointer;font-family:inherit;pointer-events:auto}
+.drm-toast[data-type="error"] .drm-toast-action{color:#7f1d1d}
+.drm-toast[data-type="warning"] .drm-toast-action{color:#7c2d12}
+.drm-toast .drm-toast-action:active{transform:scale(.94)}
+.drm-toast .drm-toast-action.done{background:#052e16;color:#4ade80}
+.drm-toast .drm-toast-close{flex:none;border:0;background:transparent;color:#fff;opacity:.55;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;aspect-ratio:1/1;display:grid;place-items:center;border-radius:50%;padding:0;cursor:pointer;pointer-events:auto}
+.drm-toast .drm-toast-close:hover{opacity:1}
+.drm-toast .drm-toast-close svg{width:15px;height:15px}
+.drm-toast.out{transition:.35s ease;opacity:0;transform:translateY(-110%)}
 @keyframes drm-toast-drop{from{transform:translateY(-110%)}to{transform:none}}
-@media(prefers-reduced-motion:reduce){.drm-toast,.drm-toast .drm-toast-check{animation-duration:.01s!important}}
-@media(max-width:760px){.drm-toast{justify-content:flex-start!important;padding:12px 14px!important;gap:10px!important}.drm-toast .drm-toast-body{flex:1 1 auto!important;min-width:0!important}.drm-toast .drm-toast-icon{width:30px!important;height:30px!important}.drm-toast .drm-toast-sub{overflow-wrap:anywhere!important}}
-
-/* Mobile error hunt (2026-12-17): toast never blocks header taps. */
-.drm-toast{pointer-events:none!important}
-.drm-toast .drm-toast-action,.drm-toast .drm-toast-close{pointer-events:auto!important}
+@media(prefers-reduced-motion:reduce){.drm-toast,.drm-toast .drm-toast-check{animation-duration:.01s}}
+@media(max-width:760px){.drm-toast{justify-content:flex-start;padding:12px 14px;gap:10px}.drm-toast .drm-toast-body{flex:1 1 auto;min-width:0}.drm-toast .drm-toast-icon{width:30px;height:30px}.drm-toast .drm-toast-sub{overflow-wrap:anywhere}}

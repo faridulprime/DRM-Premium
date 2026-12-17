@@ -96,8 +96,8 @@ function render(){
   /* poster */
   const box=$("posterBox");
   let img=box.querySelector("img.posterimg");
-  if(state.poster){if(!img){img=document.createElement("img");img.className="posterimg";box.prepend(img);}img.src=state.poster;$("posterPh").style.display="none";}
-  else{if(img)img.remove();$("posterPh").style.display="grid";$("posterPh").textContent=(baseName()[0]||"M").toUpperCase();box.style.background="linear-gradient(160deg,"+hueFor(baseName())+",#171c24)";}
+  if(state.poster){if(!img){img=document.createElement("img");img.className="posterimg";box.prepend(img);}img.src=state.poster;$("posterPh").hidden=true;}
+  else{if(img)img.remove();$("posterPh").hidden=false;$("posterPh").textContent=(baseName()[0]||"M").toUpperCase();box.style.background="linear-gradient(160deg,"+hueFor(baseName())+",#171c24)";}
 }
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);

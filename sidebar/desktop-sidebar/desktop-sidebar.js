@@ -77,7 +77,7 @@
       const toggle = document.getElementById("menuToggle");
       if (sidebar && mobile() && window.DRMMotion) {
         /* Same animated close as backdrop/outside click. Removing classes
-           alone left motion.js inline !important transform/opacity in place,
+           alone left motion.js inline transform/opacity in place,
            so the drawer stayed on screen and outside clicks then saw it as
            already closed and did nothing. */
         window.DRMMotion.drawer({ sidebar, backdrop, toggle, open: false });

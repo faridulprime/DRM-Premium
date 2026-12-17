@@ -2,29 +2,25 @@
    (Apple_Inset_Design_02: base CSS + .v2 overrides), mapped to real
    upload classes/ids. Previous mobile attempt deleted whole, no blend.
    Desktop/tablet unchanged. */
-@media(max-width:760px){header.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.up-menu,.up-profile{top:58px}body{padding-top:58px}}
 @media(max-width:760px){
- html,body{overflow-x:clip;background:#000}
- /* External !important rules (shared/site-shell.css body padding/bg,
-    header.css topbar padding/gap, search.css + audio-player.css +
-    homepage-login.css display:flex) otherwise defeat this design on the
-    real page: content slid under the fixed topbar, page was #1c1c1d not
-    black, and search/player/login sat inside the topbar. Scoped to the
-    upload page + mobile only; desktop/homepage untouched. */
- html[data-theme] body.upload-page{padding-top:62px!important;background:#000!important;color:#e4e6eb!important;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
- html[data-theme] body.upload-page :is(h2,h3,h4){color:#e4e6eb!important}
- html[data-theme] body.upload-page header.topbar{height:62px!important;min-height:62px!important;padding:12px 16px!important;gap:10px!important;background:rgba(28,28,30,.96)!important;border-bottom:0!important}
- html[data-theme] body.upload-page header.topbar :is(.yt-search,.drm-audio-player,#headerLoginForm,#mobileSearchToggle,#mobileIconRow,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none!important}
- header.topbar .yt-menu-trigger{box-shadow:none}
- header.topbar .yt-menu-trigger svg{width:20px;height:20px}
- header.topbar .header-profile-arrow{display:none}
- header.topbar #profileMenuToggle{overflow:hidden;background:linear-gradient(145deg,#5b6b7c,#33404f)}
- header.topbar .yt-menu-trigger,header.topbar .up-toggle{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;border-radius:50%;background:#3a3b3c;border:0;color:#fff;font-size:17px}
- html[data-theme] body.upload-page header.topbar .brand{flex:1!important;min-width:0;overflow:hidden;white-space:nowrap;text-decoration:none}
+ html:has(body.upload-page),body.upload-page{overflow-x:clip;background:#000}
+ /* Page-scoped (body.upload-page) so the Apple Inset topbar/body and
+    hidden header extras win by scope + load order (this sheet loads
+    after header/search/audio/homepage-login), no forcing needed. */
+ html[data-theme] body.upload-page{padding-top:62px;background:#000;color:#e4e6eb;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+ body.upload-page .stage :is(h2,h3,h4){color:#e4e6eb}
+ html[data-theme] body.upload-page header.topbar{height:62px;min-height:62px;padding:12px 16px;gap:10px;background:rgba(28,28,30,.96);border-bottom:0}
+ html[data-theme] body.upload-page header.topbar :is(.yt-search,.drm-audio-player,#headerLoginForm,#mobileSearchToggle,#mobileIconRow,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none}
+ html[data-theme] body.upload-page header.topbar .yt-menu-trigger{box-shadow:none}
+ html[data-theme] body.upload-page header.topbar .yt-menu-trigger svg{width:20px;height:20px}
+ html[data-theme] body.upload-page header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle>.header-profile-arrow{display:none}
+ html[data-theme] body.upload-page header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle{overflow:hidden;background:linear-gradient(145deg,#5b6b7c,#33404f)}
+ html[data-theme] body.upload-page header.topbar .yt-menu-trigger,body.upload-page header.topbar .up-toggle{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;border-radius:50%;background:#3a3b3c;border:0;color:#fff;font-size:17px}
+ html[data-theme] body.upload-page header.topbar .brand{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-decoration:none}
  header.topbar .brand::before{content:"\2190\00a0";color:#f5f6f7;font-size:14.5px}
  header.topbar .account-controls{margin-left:auto;flex:none}
- header.topbar #profileMenuToggle{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;border:0;border-radius:50%}
- .up-backdrop{display:none!important}
+ html[data-theme] body.upload-page header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;border:0;border-radius:50%}
+ .up-backdrop{display:none}
  .up-menu,.up-profile{display:none;position:static;width:auto;max-width:none;margin:12px;padding:14px;background:#242526;border:1px solid #3a3b3c;border-radius:14px;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5);transform:none;visibility:visible;overflow:visible}
  .up-menu.is-open,.up-profile.is-open{display:block}
  .up-menu::before{content:"MENU";display:block;font-size:11px;letter-spacing:.08em;color:#b0b3b8;margin:10px 0 4px}
@@ -144,7 +140,7 @@
  .dup{color:#63d68a;font-size:12px;font-weight:700;white-space:nowrap;background:transparent;padding:0}
  .prev-body{display:block}
  .poster{margin-top:12px;border-radius:14px;border:0;overflow:hidden;position:relative;aspect-ratio:16/10;box-shadow:none;background:radial-gradient(120% 130% at 78% 8%,#a86a35 0,#5d3517 38%,#1d1108 78%)}
- .poster .ph{display:none!important}
+ .poster .ph{display:none}
  .poster .shade{background:radial-gradient(60% 100% at 50% 100%,rgba(0,0,0,.85),transparent 70%);inset:auto -10% -32% -10%;height:62%}
  .pchip{position:absolute;top:10px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);color:#111;border-radius:99px;padding:3px 9px;z-index:2}
  .pchip.rt{left:10px;right:auto;color:#111}

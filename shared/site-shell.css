@@ -1,50 +1,46 @@
-.site-shell-backdrop{position:fixed;z-index:94;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity 700ms ease}
-body.site-shell-menu-open .site-shell-backdrop{opacity:1;pointer-events:auto}
+/* Shared shell base + design tokens only. Component rules live in their
+   owner folders; no force flags here except the user reduce-motion
+   preference at the bottom. */
 :root{--drm-motion-ease-open:cubic-bezier(.16,1,.3,1);
  --drm-motion-ease-close:cubic-bezier(.4,0,1,1);
  --drm-motion-dur-open:700ms;
- --drm-motion-dur-close:350ms;}
-:root{--duss-profile-drawer-width:240px}
-html body main{transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)!important;}
-html[data-theme="dark"] body{background:var(--drm-page-background)!important;color:#F3F0ED!important;
-  --paper:#252728;--surface:#252728;--surface-hover:#202126;--ink:#F3F0ED;
-  --muted:#A6A4A6;--line:rgba(235,238,245,.10);--accent:#BCCDE3;
-  --ducs-page-bg:#252728;--ducs-page-surface:#252728;--ducs-page-text:#F3F0ED;
-  --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);}
-html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:#F3F0ED}
-html body{padding-top:0!important}
-.drm-name{font-family:"Manrope",sans-serif!important;font-weight:800!important;white-space:nowrap!important;text-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))!important}
-.drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
-.drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+ --drm-motion-dur-close:350ms;
+ --duss-profile-drawer-width:240px}
+/* Html background owner for the whole site (overscroll colour).
+   Page folders must not restyle html; homepage.css scopes its
+   #252728 variant with html:has(body.home-page), mobile upload
+   scopes #000 the same way. */
+html{background:#1c1c1d;scroll-padding-top:12px}
+html body main{transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)}
+html body{padding-top:0}
 html[data-theme="dark"]{--drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#252728;--drm-ink:#F3F0ED;
   --drm-badge-bg:#252728;--drm-border:rgba(235,238,245,.10);--drm-success:#16a34a;
   --drm-danger:#ef8383;--drm-warning:#dfbd8d;--drm-info:#3b82f6;
   --drm-heart-start:#FF4D8D;--drm-heart-end:#E01135;
-  --drm-star-gold:#FFD700;--drm-star-silver:#C0C0C0;--drm-star-bronze:#CD7F32;}
-html[data-theme="dark"] .drm-name .drm-accent{background:linear-gradient(94deg,var(--drm-accent),var(--drm-accent2))!important;
-  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;}
-html[data-theme="dark"] body{background:#1c1c1d!important;color:var(--drm-ink)!important}
-html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)!important}
-html[data-theme="dark"] body{--paper:#252728!important;
-  --ink:var(--drm-ink)!important;
-  --line:var(--drm-border)!important;
-  --ducs-border-subtle:var(--drm-border)!important;
-  --ducs-live-status-danger:var(--drm-danger)!important;
-  --ducs-live-warning-text:var(--drm-warning)!important;
-  --ducs-action-primary:var(--drm-info)!important;
-  --ducs-focus-ring:var(--drm-info)!important;}
-html{scroll-padding-top:12px!important}
-body{padding-top:0!important}
-/* Old base button/link reset deleted 2026-12-16: it forced every button/link
-   transparent with radius 0 and a text glow, overriding component designs
-   (e.g. public-profile Follow/Message). Plain element base only below;
-   component classes always win over it. */
+  --drm-star-gold:#FFD700;--drm-star-silver:#C0C0C0;--drm-star-bronze:#CD7F32}
+html[data-theme="dark"] body{background:#1c1c1d;color:var(--drm-ink);
+  --paper:#252728;--surface:#252728;--surface-hover:#202126;--ink:var(--drm-ink);
+  --muted:#A6A4A6;--line:var(--drm-border);--accent:#BCCDE3;
+  --ducs-page-bg:#252728;--ducs-page-surface:#252728;--ducs-page-text:#F3F0ED;
+  --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
+  --ducs-border-subtle:var(--drm-border);
+  --ducs-live-status-danger:var(--drm-danger);
+  --ducs-live-warning-text:var(--drm-warning);
+  --ducs-action-primary:var(--drm-info);
+  --ducs-focus-ring:var(--drm-info)}
+html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)}
+.drm-name{font-family:"Manrope",sans-serif;font-weight:800;white-space:nowrap;text-shadow:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+/* Plain element base only; component classes always win over it. */
 button{font:inherit;color:inherit;background:none;border:0}
 html[data-theme] body :is(button,a,[role="button"],input[type="button"],input[type="submit"]):focus-visible{
-  outline:1px solid rgba(220,226,242,.48)!important;outline-offset:4px!important;
+  outline:1px solid rgba(220,226,242,.48);outline-offset:4px;
 }
 
-/* Display & accessibility (profile menu toggles, DRMSettings extra) */
+/* Display & accessibility (profile menu toggles, DRMSettings extra).
+   Reduce-motion is a user preference that must beat every component
+   animation/transition, so its force flags are justified and stay. */
 html.drm-reduce-motion *,html.drm-reduce-motion *::before,html.drm-reduce-motion *::after{
   animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-html.drm-larger-text body{font-size:17px!important}
+html.drm-larger-text body{font-size:17px}

@@ -1,160 +1,125 @@
 /* Homepage Login — design #07 Soft Capsule (owner-picked, exact values
    from DRM-Soft-Capsule.zip): fields in their own capsule background,
    Login/Join button a separate pill outside it (owner 2026-12-14,
-   desktop + mobile). Loaded last on the homepage; doubled-id +
-   !important so theme/site-shell cannot override it. */
-#headerLoginForm#headerLoginForm.hlogin{
- display:flex!important;align-items:center!important;gap:8px!important;
- flex:0 1 auto!important;margin:0!important;padding:0!important;
- background:transparent!important;border:0!important;border-radius:0!important;
- box-shadow:none!important;
- position:relative!important;box-sizing:border-box!important;
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
-#headerLoginForm#headerLoginForm.hlogin[hidden]{display:none!important}
-html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field{
- position:relative!important;display:flex!important;align-items:center!important;gap:8px!important;
- flex:1 1 150px!important;width:180px!important;max-width:180px!important;min-width:0!important;
- min-height:38px!important;height:38px!important;padding:0 6px 0 14px!important;margin:0!important;
- background:#2a2b2c!important;border-top:1px solid #363738!important;border-bottom:1px solid #363738!important;
- border-radius:0!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35)!important;
- box-sizing:border-box!important;transition:border-color .18s,box-shadow .18s,background .18s!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field:first-of-type{
- border-left:1px solid #363738!important;border-radius:999px 0 0 999px!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field+.hlogin-field{
- border-left:1px solid #3e4042!important;border-right:1px solid #363738!important;
- border-radius:0 999px 999px 0!important;margin-left:-8px!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-ficon{width:17px!important;height:17px!important;flex:none!important;color:#9a9da2!important;fill:none!important;stroke:currentColor!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field:focus-within .hlogin-ficon{color:#2d88ff!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field input{
- flex:1 1 auto!important;min-width:0!important;width:100%!important;height:auto!important;min-height:36px!important;
- margin:0!important;padding:0!important;background:none!important;background-color:transparent!important;
- border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
- color:#e5e8eb!important;font:400 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field input::placeholder{color:#9a9da2!important;opacity:1!important}
-#headerLoginForm#headerLoginForm.hlogin .sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-eye{
- flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
- margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
- background:transparent!important;color:#9a9da2!important;display:grid!important;place-items:center!important;cursor:pointer!important;box-shadow:none!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-eye:hover{background:rgba(255,255,255,.08)!important;color:#e5e8eb!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-eye svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-btn{
- position:relative!important;overflow:hidden!important;flex:none!important;
- min-height:38px!important;height:38px!important;margin:0!important;padding:0 26px!important;border:0!important;
- background:#0866ff!important;background-color:#0866ff!important;background-image:none!important;border-radius:999px!important;
- color:#fff!important;font:700 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;
- white-space:nowrap!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
- cursor:pointer!important;box-shadow:none!important;clip-path:none!important;text-shadow:none!important;letter-spacing:0!important;
- transition:background .2s,transform .12s,box-shadow .2s,color .2s!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-btn:hover:not(:disabled){background:#0657d6!important;background-color:#0657d6!important;filter:none!important;transform:none!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-btn:active{transform:scale(.97)!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-btn:disabled{opacity:.7!important;cursor:wait!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-btn:disabled::before{
- content:""!important;width:16px!important;height:16px!important;flex:none!important;border-radius:50%!important;
- border:2px solid rgba(255,255,255,.35)!important;border-top-color:#fff!important;
- animation:hlogin-spin .7s linear infinite!important}
+   desktop + mobile). Loaded last on the homepage. */
+/* Upload page hides #headerLoginForm with a body.upload-page-scoped
+   rule in upload/ that outranks this by specificity + load order. */
+#headerLoginForm.hlogin{
+ display:flex;align-items:center;gap:8px;
+ flex:0 1 auto;margin:0;padding:0;
+ background:transparent;border:0;border-radius:0;
+ box-shadow:none;
+ position:relative;box-sizing:border-box;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#headerLoginForm.hlogin[hidden]{display:none}
+html.hdr-signed-in #headerLoginForm.hlogin{display:none}
+#headerLoginForm.hlogin .hlogin-field{
+ position:relative;display:flex;align-items:center;gap:8px;
+ flex:1 1 150px;width:180px;max-width:180px;min-width:0;
+ min-height:38px;height:38px;padding:0 6px 0 14px;margin:0;
+ background:#2a2b2c;border-top:1px solid #363738;border-bottom:1px solid #363738;
+
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35);
+ box-sizing:border-box;transition:border-color .18s,box-shadow .18s,background .18s}
+#headerLoginForm.hlogin .hlogin-field:first-of-type{
+ border-left:1px solid #363738;border-radius:999px 0 0 999px}
+#headerLoginForm.hlogin .hlogin-field+.hlogin-field{
+ border-left:1px solid #3e4042;border-right:1px solid #363738;
+ border-radius:0 999px 999px 0;margin-left:-8px}
+#headerLoginForm.hlogin .hlogin-ficon{width:17px;height:17px;flex:none;color:#9a9da2;fill:none;stroke:currentColor}
+#headerLoginForm.hlogin .hlogin-field:focus-within .hlogin-ficon{color:#2d88ff}
+#headerLoginForm.hlogin .hlogin-field input{
+ flex:1 1 auto;min-width:0;width:100%;height:auto;min-height:36px;
+ margin:0;padding:0;background:none;background-color:transparent;
+ border:0;border-radius:0;outline:0;box-shadow:none;
+ color:#e5e8eb;font:400 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#headerLoginForm.hlogin .hlogin-field input::placeholder{color:#9a9da2;opacity:1}
+#headerLoginForm.hlogin .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#headerLoginForm.hlogin .hlogin-eye{
+ flex:none;width:36px;height:36px;min-width:36px;min-height:36px;
+ margin:0;padding:0;border:0;border-radius:50%;
+ background:transparent;color:#9a9da2;display:grid;place-items:center;cursor:pointer;box-shadow:none}
+#headerLoginForm.hlogin .hlogin-eye:hover{background:rgba(255,255,255,.08);color:#e5e8eb}
+#headerLoginForm.hlogin .hlogin-eye svg{width:19px;height:19px;fill:none;stroke:currentColor}
+#headerLoginForm.hlogin .hlogin-btn{
+ position:relative;overflow:hidden;flex:none;
+ min-height:38px;height:38px;margin:0;padding:0 26px;border:0;
+ background:#0866ff;background-color:#0866ff;background-image:none;border-radius:999px;
+ color:#fff;font:700 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ cursor:pointer;box-shadow:none;clip-path:none;text-shadow:none;letter-spacing:0;
+ }
+#headerLoginForm.hlogin .hlogin-btn:hover:not(:disabled){background:#0657d6;background-color:#0657d6;filter:none;transform:none}
+
+#headerLoginForm.hlogin .hlogin-btn:disabled{cursor:wait}
+#headerLoginForm.hlogin .hlogin-btn:disabled::before{
+ width:16px;height:16px;flex:none;border-radius:50%;
+ border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+ animation:hlogin-spin .7s linear infinite}
 @keyframes hlogin-spin{to{transform:rotate(360deg)}}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-field.error{
- border-color:#ff4d4d!important;box-shadow:0 0 0 2px rgba(255,77,77,.35)!important;animation:hlogin-shake .3s!important}
+#headerLoginForm.hlogin .hlogin-field.error{
+ border-color:#ff4d4d;box-shadow:0 0 0 2px rgba(255,77,77,.35);animation:hlogin-shake .3s}
 @keyframes hlogin-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-status{
- position:absolute!important;top:calc(100% + 8px)!important;right:0!important;z-index:110!important;
- max-width:min(360px,80vw)!important;white-space:normal!important;font-size:13px!important;color:#e5e8eb!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-status:empty{display:none!important}
-#headerLoginForm#headerLoginForm.hlogin .hlogin-status.error{color:#ff6b6b!important}
+#headerLoginForm.hlogin .hlogin-status{
+ top:calc(100% + 8px);right:0;z-index:110;
+ max-width:min(360px,80vw);font-size:13px;}
+#headerLoginForm.hlogin .hlogin-status:empty{display:none}
+#headerLoginForm.hlogin .hlogin-status.error{color:#ff6b6b}
 /* Narrow PC: capsule shrinks, fields share the space. */
 @media(max-width:1250px){
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field{flex-basis:120px!important;width:120px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{padding:0 18px!important}
+ #headerLoginForm.hlogin .hlogin-field{flex-basis:120px;width:120px}
+ #headerLoginForm.hlogin .hlogin-btn{padding:0 18px}
 }
 /* Mobile: below the audio player — Email and Password side by side
    inside their own capsule background; Login/Join button separate
    below, outside that background, as its own pill. */
 @media(max-width:760px){
- html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm#headerLoginForm.hlogin:not([hidden]){
-  grid-column:1/-1!important;grid-row:5!important;justify-self:stretch!important;
-  width:100%!important;max-width:none!important;margin:8px 0 0!important}
+ html[data-theme] body.home-page header.topbar>#headerLoginForm.hlogin:not([hidden]){
+  grid-column:1/-1;grid-row:5;justify-self:stretch;
+  width:100%;max-width:none;margin:8px 0 0}
  /* Form itself transparent: fields row is its own capsule, button sits
-    outside that background, separate below. */
- #headerLoginForm#headerLoginForm.hlogin{
-  flex-direction:row!important;flex-wrap:wrap!important;align-items:stretch!important;
+    outside that background, separate below. */ #headerLoginForm.hlogin{
+  flex-direction:row;flex-wrap:wrap;align-items:stretch;
   /* No gap: fields are exactly 50% + 50%, so any column gap wraps
      Password onto its own row. Button spacing is its margin-top. */
-  gap:0!important;column-gap:0!important;row-gap:0!important;
-  padding:0!important;border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important}
+  gap:0;column-gap:0;row-gap:0;
+  padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none}
  /* Fields own the whole first row: fixed 50% basis each, so the button
-    can never squeeze into their row (flex-basis:0 let it). */
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field{
-  flex:0 0 50%!important;flex-basis:50%!important;width:50%!important;max-width:50%!important;min-width:0!important;order:1!important;
-  min-height:38px!important;height:38px!important;padding:0 4px 0 12px!important;gap:5px!important;
-  background:#2a2b2c!important;border-top:1px solid #363738!important;border-bottom:1px solid #363738!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35)!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field:first-of-type{
-  border-left:1px solid #363738!important;border-radius:999px 0 0 999px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field+.hlogin-field{
-  border-left:1px solid #3e4042!important;border-top:1px solid #363738!important;
-  border-right:1px solid #363738!important;border-radius:0 999px 999px 0!important;padding-right:6px!important;margin-left:0!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-ficon{width:15px!important;height:15px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field input{font-size:16px!important;min-height:32px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field input::placeholder{font-size:14px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-eye{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:none!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-eye svg{width:17px!important;height:17px!important}
+    can never squeeze into their row (flex-basis:0 let it). */ #headerLoginForm.hlogin .hlogin-field{
+  flex:0 0 50%;flex-basis:50%;width:50%;max-width:50%;min-width:0;order:1;
+  min-height:38px;height:38px;padding:0 4px 0 12px;gap:5px;
+  background:#2a2b2c;border-top:1px solid #363738;border-bottom:1px solid #363738;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35)}
+ #headerLoginForm.hlogin .hlogin-field:first-of-type{
+  border-left:1px solid #363738;border-radius:999px 0 0 999px}
+ #headerLoginForm.hlogin .hlogin-field+.hlogin-field{
+  border-left:1px solid #3e4042;border-top:1px solid #363738;
+  border-right:1px solid #363738;border-radius:0 999px 999px 0;padding-right:6px;margin-left:0}
+ #headerLoginForm.hlogin .hlogin-ficon{width:15px;height:15px}
+ #headerLoginForm.hlogin .hlogin-field input{font-size:16px;min-height:32px}
+ #headerLoginForm.hlogin .hlogin-field input::placeholder{font-size:14px}
+ #headerLoginForm.hlogin .hlogin-eye{width:36px;height:36px;min-width:36px;min-height:36px;flex:none}
+ #headerLoginForm.hlogin .hlogin-eye svg{width:17px;height:17px}
  /* Small button below the fields row, right-aligned under Password:
-    order 2 + fields taking 100% of row 1 forces the wrap. */
- #headerLoginForm#headerLoginForm.hlogin .hlogin-btn{order:2!important;flex:0 0 38%!important;flex-basis:38%!important;width:38%!important;max-width:38%!important;min-height:38px!important;height:38px!important;margin:8px 0 0 auto!important;padding:0 12px!important;border-radius:999px!important}
+    order 2 + fields taking 100% of row 1 forces the wrap. */ #headerLoginForm.hlogin .hlogin-btn{order:2;flex:0 0 38%;flex-basis:38%;width:38%;max-width:38%;min-height:38px;height:38px;margin:8px 0 0 auto;padding:0 12px;border-radius:999px}
 }
 @media(prefers-reduced-motion:reduce){
- #headerLoginForm#headerLoginForm.hlogin *,#headerLoginForm#headerLoginForm.hlogin{animation:none!important;transition:none!important}
+ #headerLoginForm.hlogin *,#headerLoginForm.hlogin{animation:none;transition:none}
 }
 
 /* Component ownership phase 2 (2026-12-15): moved verbatim from navigation.css/touch-targets.css/header.css; this component is styled only here. */
-body.home-page:has(#headerLoginForm[hidden]),body.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}
-@media(min-width:1101px){.topbar #headerLoginForm[hidden]{display:flex!important;visibility:hidden}}
-html.hdr-signed-in #headerLoginForm{display:none!important}
-@media(max-width:760px){html body.home-page:has(#headerLoginForm[hidden]){padding-top:0!important}}
-@media(max-width:760px){html body.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}}
-@media(max-width:760px){html body.home-page:has(#headerLoginForm:not([hidden])) header.topbar{min-height:182px!important}}
-@media(max-width:760px){html body.home-page:has(#headerLoginForm:not([hidden])){padding-top:0!important}}
-@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm[hidden]),html[data-theme][data-theme] body.home-page.home-page:has(#headerLoginForm:not([hidden])),html[data-theme][data-theme] body.home-page.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0!important}}
-@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page header.topbar>#headerLoginForm[hidden]{display:none!important}}
-@media (max-width:760px){body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}}
-@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:58px;top:var(--dups-anchor-category-bar-top)}}
-@media(max-width:760px){body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:58px;top:var(--dups-anchor-category-bar-top)}}
-@media(max-width:380px){body.home-page:has(#headerLoginForm[hidden]){padding-top:108px!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:202px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:152px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]){padding-top:90px!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:88px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .topbar{min-height:128px!important}}
-@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:132px!important}}
-@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:130px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .topbar{min-height:170px!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])){padding-top:174px!important}}
-@media(max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:174px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px!important}}
-@media (max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:90px!important}}
-@media (max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:88px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .category-bar{--dups-anchor-category-bar-top:88px!important;top:var(--dups-anchor-category-bar-top)!important}}
-@media (max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .topbar{min-height:170px!important}}
-@media (max-width:760px){.home-page:has(#headerLoginForm:not([hidden])){padding-top:174px!important}}
-@media (max-width:760px){.home-page:has(#headerLoginForm:not([hidden])) .category-bar{--dups-anchor-category-bar-top:174px!important;top:var(--dups-anchor-category-bar-top)!important}}
-#headerLoginForm[hidden]{display:none!important}
-.header-login-status{position:absolute;right:var(--dups-offset-0, 0);top:calc(100% + var(--dups-anchor-header-login-status-gap, 8px));z-index:var(--dups-layer-header-status, 110);padding:5px 9px;background:var(--ducs-home-card-bg, #fffdfa);border:1px solid var(--ducs-home-status-border, #cfc7bd);color:#242321;font-size:11px;white-space:nowrap;box-shadow:0 3px 12px #0001}
-.header-login-status:empty{display:none}
-.header-login-status.error{color:#a51d1d;border-color:#d99}
-.topbar .header-login-status{top:calc(100% + 8px);right:var(--dups-offset-0, 0);z-index:var(--dups-layer-header-status, 110);max-width:min(360px,80vw);
-  white-space:normal;background:var(--ducs-shell-status-bg, #272727);border:1px solid var(--ducs-shell-status-border, #444);color:var(--ink);}
-@media (max-width:760px){.home-page .topbar .header-login-status{position:absolute;top:calc(100% + var(--dups-anchor-gap-status, 4px));right:var(--dups-offset-2, 8px);max-width:calc(100vw - 20px)}}
+body.home-page:has(#headerLoginForm[hidden]),body.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0}
+@media(min-width:1101px){.topbar #headerLoginForm[hidden]{visibility:hidden}}
+
+@media(max-width:760px){html body.home-page:has(#headerLoginForm:not([hidden])) header.topbar{min-height:182px}}
+@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .topbar{min-height:128px}}
+@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px}}
 
 /* Mobile error hunt (2026-12-17): at 320px the two fields stack so
    placeholders never clip. */
 @media(max-width:340px){
- #headerLoginForm#headerLoginForm.hlogin{flex-wrap:wrap!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-fields{flex:1 1 100%!important;flex-wrap:wrap!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field{flex:1 1 100%!important;width:100%!important}
+ #headerLoginForm.hlogin{flex-wrap:wrap}
+
+ #headerLoginForm.hlogin .hlogin-field{flex:1 1 100%;width:100%}
 }

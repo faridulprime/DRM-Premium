@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>DRM– Profile. &lt;/&gt;</title>
-<link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-12">
-<link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-24">
-<link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-05">
+<link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-13">
+<link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-25">
+<link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-06">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/notifications/notifications.css?v=notif-19">
-<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-16">
-<link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
-<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-55">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-25">
+<link rel="stylesheet" href="/notifications/notifications.css?v=notif-20">
+<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-17">
+<link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
+<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-56">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-26">
 </head>
 <body class="public-profile-page">
-<header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><span class="brand-title"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></a><!--DRM-AUDIO-PLAYER--><!--DRM-HOMEPAGE-LOGIN--><button id="notificationButton" type="button" hidden data-notif-auto aria-label="Notifications" data-tip="Notifications" data-tip-align="right" style="position:relative;width:40px;height:40px;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9.5a9 9 0 1 1 18 0v2.927c0 1.69.475 3.345 1.37 4.778a1.5 1.5 0 0 1-1.272 2.295h-4.625a4.5 4.5 0 0 1-8.946 0H2.902a1.5 1.5 0 0 1-1.272-2.295A9.01 9.01 0 0 0 3 12.43V9.5zm6.55 10a2.5 2.5 0 0 0 4.9 0h-4.9z"/></svg><span id="notificationBadge" hidden style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;padding:0 5px"></span></button></header>
+<header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><span class="brand-title"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></a><!--DRM-AUDIO-PLAYER--><!--DRM-HOMEPAGE-LOGIN--><button id="notificationButton" type="button" hidden data-notif-auto aria-label="Notifications" data-tip="Notifications" data-tip-align="right"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9.5a9 9 0 1 1 18 0v2.927c0 1.69.475 3.345 1.37 4.778a1.5 1.5 0 0 1-1.272 2.295h-4.625a4.5 4.5 0 0 1-8.946 0H2.902a1.5 1.5 0 0 1-1.272-2.295A9.01 9.01 0 0 0 3 12.43V9.5zm6.55 10a2.5 2.5 0 0 0 4.9 0h-4.9z"/></svg><span id="notificationBadge" hidden></span></button></header>
 <!--DRM-SIDEBAR-->
 <main class="wrap" id="app"><div class="empty">Loading profile…</div></main>
 <div class="fl-backdrop" id="flBackdrop" hidden>
@@ -197,8 +197,8 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
 }).catch(()=>{document.getElementById("app").innerHTML='<div class="card empty" style="margin-top:32px">Profile could not be loaded.</div>';});
 </script>
 <!--DRM-TOAST-POPUP-->
-<script src="/shared/motion.js?v=dume-12" defer></script>
-<script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-05" defer></script>
+<script src="/shared/motion.js?v=dume-13" defer></script>
+<script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-06" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>

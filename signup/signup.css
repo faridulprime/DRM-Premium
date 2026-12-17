@@ -5,11 +5,11 @@
 .signup-main{min-height:70vh}
 .su-intro{max-width:640px;margin:0 auto;padding:90px 20px 60px;text-align:center}
 .su-intro h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
-.su-intro p{font-size:16px;line-height:1.6;color:var(--ducs-home-hero-text,#555);margin:0 0 26px}
+.su-intro p{font-size:16px;line-height:1.6;color:#c9cdd6;margin:0 0 26px}
 .su-intro-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .su-intro-primary,.su-intro-secondary{font:700 14px "Hind Siliguri",sans-serif;padding:13px 28px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
-.su-intro-primary{background:var(--red,#e50914);color:#fff;border:1px solid transparent}
-.su-intro-secondary{background:transparent;color:var(--ink,#222);border:1px solid var(--line,#ccc)}
+.su-intro-primary{background:#e50914;color:#fff;border:1px solid transparent}
+.su-intro-secondary{background:transparent;color:#E8EDF5;border:1px solid rgba(232,237,245,.4)}
 
 /* ---- Dialog (content-detail style: no border, no scrollbar, dimmed blurred backdrop) ---- */
 .signup-dialog{padding:0;border:0;outline:0;border-radius:30px;overflow:visible;background:transparent;max-width:94vw;box-shadow:0 30px 90px rgba(0,0,0,.65);scrollbar-width:none;overscroll-behavior:contain}
@@ -26,7 +26,7 @@
 .su-container button:disabled{opacity:.65;cursor:default}
 .su-container button.su-hidden{background-color:transparent;border-color:#fff}
 .su-container form{background-color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 40px;height:100%}
-.su-container form h1{font-size:28px;margin:0 0 6px;color:#222}
+.su-container .su-form-container form h1{font-size:28px;margin:0 0 6px;color:#222}
 .su-container input{background-color:#eee;border:none;margin:8px 0;padding:10px 15px;font-size:16px;border-radius:8px;width:100%;outline:none;color:#222}
 .su-form-container{position:absolute;top:0;height:100%;transition:all .6s ease-in-out}
 .su-sign-in{left:0;width:50%;z-index:2}
@@ -38,29 +38,29 @@
   0%,49.99%{opacity:0;z-index:1}
   50%,100%{opacity:1;z-index:5}
 }
-.su-resend{background:none!important;border:none!important;color:#d21f1f!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;padding:4px 0!important;margin-top:6px!important;text-decoration:underline!important;cursor:pointer}
 .su-password-wrap{position:relative;width:100%;margin:8px 0}
-.su-password-wrap input{margin:0!important;padding:10px 44px 10px 15px!important}
-html body.home-page .su-container button.su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
-.su-container input:disabled{opacity:.55!important;cursor:not-allowed}
-.su-hint{font-size:12px!important;line-height:1.5!important;color:#555!important;margin:4px 0 0!important;text-align:center}
-.su-status{font-size:13px!important;line-height:1.4!important;min-height:18px!important;margin:8px 0 0!important;color:#333!important;text-align:center}
-.su-status.su-error{color:#d21f1f!important}
-.su-footnote{font-size:14px!important;line-height:1.5!important;color:#777!important;margin:10px 0 0!important;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.45)!important}
-.su-footnote-link{color:#e50914!important;text-decoration:none!important;cursor:pointer!important;padding:2px 8px!important;border-radius:999px!important}
-.su-footnote-link:hover{color:#16a34a!important;text-decoration:none!important}
-.su-switch{display:none;background:none!important;border:none!important;color:#d21f1f!important;font-size:13px!important;text-transform:none!important;letter-spacing:0!important;padding:6px 0!important;margin-top:12px!important;cursor:pointer}
+.su-password-wrap input{margin:0;padding:10px 44px 10px 15px}
+.su-container button.su-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#666;font-size:19px;padding:0;margin:0;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.su-container input:disabled{opacity:.55;cursor:not-allowed}
+.su-container .su-hint{font-size:12px;line-height:1.5;color:#555;margin:4px 0 0;text-align:center}
+.su-container .su-status{font-size:13px;line-height:1.4;min-height:18px;margin:8px 0 0;color:#333;text-align:center}
+.su-container .su-status.su-error{color:#d21f1f}
+.su-container .su-footnote{font-size:14px;line-height:1.5;color:#777;margin:10px 0 0;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.su-footnote-link{color:#e50914;text-decoration:none;cursor:pointer;padding:2px 8px;border-radius:999px}
+.su-footnote-link:hover{color:#16a34a;text-decoration:none}
+.su-container .su-switch{display:none;background:none;border:none;color:#d21f1f;font-size:13px;text-transform:none;letter-spacing:0;padding:6px 0;margin-top:12px;cursor:pointer}
 .su-toggle-container{position:absolute;top:0;left:50%;width:50%;height:100%;overflow:hidden;transition:all .6s ease-in-out;border-radius:20px;z-index:1000}
 .su-container.su-active .su-toggle-container{transform:translateX(-100%);border-radius:20px}
 .su-toggle{background-color:rgba(255,4,4,.952);height:100%;color:#fff;position:relative;left:-100%;width:200%;transform:translateX(0);transition:all .6s ease-in-out}
 .su-container.su-active .su-toggle{transform:translateX(50%)}
 .su-toggle-panel{position:absolute;width:50%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 30px;text-align:center;top:0;transform:translateX(0);transition:all .6s ease-in-out}
-.su-toggle-panel h1{font-size:26px;line-height:1.25;color:#fff}
+.su-container .su-toggle-panel h1{font-size:26px;line-height:1.25;color:#fff}
 .su-toggle-left{transform:translateX(-200%)}
 .su-container.su-active .su-toggle-left{transform:translateX(0)}
 .su-toggle-right{right:0;transform:translateX(0)}
+.su-success[hidden]{display:none}
 .su-success{position:absolute;inset:0;z-index:2000;background:#fff;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:10px}
-.su-success h1{font-size:26px;color:#222}
+.su-container .su-success h1{font-size:26px;color:#222}
 .su-success p{font-size:14px;color:#555}
 
 /* ---- Button Y-alignment (2026-12-04): all buttons sit at the same Y as the register
@@ -70,27 +70,12 @@ html body.home-page .su-container button.su-password-toggle{position:absolute!im
    translateY moves only the button, not the centred layout around it.
    Desktop only — on mobile the red panel is hidden and forms are top-aligned. ---- */
 @media(min-width:761px){
-  .su-container #suLoginBtn{transform:translateY(49px)!important}
-  .su-container #suRegisterBtn{transform:translateY(49px)!important}
-  .su-container #suLoginButton{transform:translateY(25px)!important}
+  .su-container #suLoginBtn{transform:translateY(49px)}
+  .su-container #suRegisterBtn{transform:translateY(49px)}
+  .su-container #suLoginButton{transform:translateY(25px)}
 }
 
-/* ---- Forced visibility (2026-12-02): plain .su-container button/h1 rules do not render live
-   (same unidentified button-style-stripping pattern as the admin login button, .dl-btn and
-   .detail-play) — force with the site's high-specificity + !important pattern. ---- */
-html body.home-page .su-container button.su-primary{background-color:rgb(255,13,13)!important;color:#fff!important;border-color:transparent!important;border-radius:999px!important}
-html body.home-page .su-container button.su-hidden{background-color:transparent!important;border-color:#fff!important;color:#fff!important;border-radius:999px!important}
-html body.home-page .su-container form h1{color:#222!important}
-html body.home-page .su-toggle-panel h1{color:#fff!important}
-html body.home-page .su-success h1{color:#222!important}
-html body.home-page .su-close{background:transparent!important;background-color:transparent!important;color:#111!important;-webkit-text-fill-color:#111!important;border:0!important;outline:none!important;box-shadow:none!important;min-width:0!important;min-height:0!important}
-/* Close button hover: stays black, deepens (cinematic) — never white. */
-html body.home-page .su-close:hover,html body.home-page .su-close:focus-visible{color:#000!important;-webkit-text-fill-color:#000!important;background:transparent!important;background-color:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;text-shadow:0 2px 6px rgba(0,0,0,.55)!important}
-/* Close button: NO box in ANY state (normal/hover/focus/active) — the hover border sticks after mouse-out, so :focus must be covered too. */
-html body.home-page .su-close,html body.home-page .su-close:hover,html body.home-page .su-close:focus,html body.home-page .su-close:focus-visible,html body.home-page .su-close:active{outline:none!important;outline-style:none!important;outline-width:0!important;outline-color:transparent!important;border:0!important;box-shadow:none!important;background:transparent!important;background-color:transparent!important}
-html[data-theme="dark"] body.home-page .su-intro p{color:#c9cdd6!important}
-html[data-theme="dark"] body.home-page .su-intro-primary{background-color:#e50914!important;color:#fff!important;border-color:transparent!important}
-html[data-theme="dark"] body.home-page .su-intro-secondary{color:#E8EDF5!important;border-color:rgba(232,237,245,.4)!important;background-color:transparent!important}
+.su-close:hover{color:#000;-webkit-text-fill-color:#000;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 
 /* Social icons row (2026-12-02, Patel-style): Facebook / Google / Telegram.
    Plain spans (no link/button) so the glyph never changes colour on hover;
@@ -106,19 +91,18 @@ html[data-theme="dark"] body.home-page .su-intro-secondary{color:#E8EDF5!importa
    overflow:hidden and the red panel cannot clip it. No animation - instant. */
 .su-tooltip{position:absolute;z-index:9999;pointer-events:none;opacity:0;visibility:hidden;transition:none;box-sizing:border-box;width:max-content;max-width:320px;color:#111;font-size:10px;line-height:1.4;font-weight:500;text-align:center;padding:7px 11px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.14)}
 .su-tooltip.su-show{opacity:1;visibility:visible}
-html body .su-tooltip.su-show{opacity:1!important;visibility:visible!important;display:block!important}
-.su-tooltip.su-tip-facebook{background:#dbeafe!important;border:1px solid #bfdbfe!important}
-.su-tooltip.su-tip-google{background:#fef3c7!important;border:1px solid #fde68a!important}
-.su-tooltip.su-tip-telegram{background:#e0f2fe!important;border:1px solid #bae6fd!important}
+.su-tooltip.su-tip-facebook{background:#dbeafe;border:1px solid #bfdbfe}
+.su-tooltip.su-tip-google{background:#fef3c7;border:1px solid #fde68a}
+.su-tooltip.su-tip-telegram{background:#e0f2fe;border:1px solid #bae6fd}
 
 /* ---- Email OTP (adapted from the supplied Secure Vault Access concept) ---- */
 .su-otp-group{width:100%;margin-top:4px;text-align:center}
 .su-otp-stage{position:relative;width:100%;height:72px;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:visible}
 .su-otp-digits{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:opacity .24s ease,transform .24s ease,filter .24s ease}
-html body.home-page .su-container .su-otp-digit{flex:0 1 39px;width:39px!important;height:48px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid rgba(34,34,34,.1)!important;border-radius:10px!important;background:#eee!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important;color:#222!important;-webkit-text-fill-color:#222!important;font:600 20px/1 "Montserrat","Hind Siliguri",sans-serif!important;text-align:center!important;caret-color:#e50914!important;outline:none!important;transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease!important}
-html body.home-page .su-container .su-otp-digit:focus{border-color:#e50914!important;box-shadow:0 0 0 3px rgba(229,9,20,.12),0 4px 12px rgba(0,0,0,.05)!important;transform:translateY(-2px)}
-html body.home-page .su-container .su-otp-digit.is-filled{border-color:rgba(229,9,20,.4)!important;background:#fff!important}
-html body.home-page .su-container .su-otp-digit.is-error{border-color:#d21f1f!important;box-shadow:0 0 0 3px rgba(210,31,31,.1)!important}
+.su-container .su-otp-digit{flex:0 1 39px;width:39px;height:48px;min-width:0;margin:0;padding:0;border:1px solid rgba(34,34,34,.1);border-radius:10px;background:#eee;box-shadow:0 3px 10px rgba(0,0,0,.035);color:#222;-webkit-text-fill-color:#222;font:600 20px/1 "Montserrat","Hind Siliguri",sans-serif;text-align:center;caret-color:#e50914;outline:none;transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+.su-container .su-otp-digit:focus{border-color:#e50914;box-shadow:0 0 0 3px rgba(229,9,20,.12),0 4px 12px rgba(0,0,0,.05);transform:translateY(-2px)}
+.su-container .su-otp-digit.is-filled{border-color:rgba(229,9,20,.4);background:#fff}
+.su-container .su-otp-digit.is-error{border-color:#d21f1f;box-shadow:0 0 0 3px rgba(210,31,31,.1)}
 .su-otp-orbit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;transform-origin:center}
 .su-otp-stage[data-state="orbit"] .su-otp-orbit{display:flex;animation:su-otp-ring-spin 1.6s cubic-bezier(.6,0,.4,1) forwards}
 .su-otp-orbit-node{position:absolute;top:50%;left:50%;width:26px;height:32px;margin:-16px 0 0 -13px;display:flex;align-items:center;justify-content:center;border:1.5px solid #e50914;border-radius:9px;background:#fff;color:#222;font:600 15px/1 "Montserrat","Hind Siliguri",sans-serif;box-shadow:0 0 12px rgba(229,9,20,.16);opacity:1;will-change:transform,opacity}
@@ -155,31 +139,32 @@ html body.home-page .su-container .su-otp-digit.is-error{border-color:#d21f1f!im
 .su-otp-success-label{position:relative;z-index:2;animation:su-otp-label-in .5s .36s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes su-otp-label-in{from{opacity:0;transform:translateY(9px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 .su-container.su-otp-success-tint{box-shadow:0 0 0 1px rgba(229,9,20,.14),0 0 46px rgba(229,9,20,.16),0 25px 70px rgba(0,0,0,.5)}
-.su-otp-group .su-hint{margin:1px 0 0!important}
-html body.home-page .su-container button.su-resend{display:inline-block!important;margin:4px 0 0!important;padding:5px 12px!important;border:1px solid rgba(229,9,20,.16)!important;border-radius:999px!important;background:rgba(229,9,20,.045)!important;color:#d21f1f!important;font-size:11px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;transition:background .2s ease,transform .2s ease!important}
-html body.home-page .su-container button.su-resend:hover{background:rgba(229,9,20,.1)!important;transform:translateY(-1px)}
-html body.home-page .su-container button.su-resend:focus-visible{outline:2px solid #e50914!important;outline-offset:2px}
+.su-container .su-otp-group .su-hint{margin:1px 0 0}
+.su-container button.su-resend{display:inline-block;margin:4px 0 0;padding:5px 12px;border:1px solid rgba(229,9,20,.16);border-radius:999px;background:rgba(229,9,20,.045);color:#d21f1f;font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;text-decoration:underline;transition:background .2s ease,transform .2s ease}
+.su-container button.su-resend:hover{background:rgba(229,9,20,.1);transform:translateY(-1px)}
+.su-container button.su-resend:focus-visible{outline:2px solid #e50914;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){
- .su-otp-stage *{transition-duration:.12s!important}
- .su-otp-orbit{animation-duration:.42s!important;animation-iteration-count:1!important}
- .su-otp-orbit-node.is-flying{animation-duration:.42s!important;animation-delay:0ms!important;animation-iteration-count:1!important}
- .su-otp-stage.is-shaking{animation-duration:.18s!important}
- .su-otp-stage[data-state="success"] .su-otp-success-flash,.su-otp-stage[data-state="success"] .su-otp-check,.su-otp-stage[data-state="success"] .su-otp-check path,.su-otp-success-label{animation-duration:.42s!important;animation-delay:0ms!important}
- .su-otp-confetti-piece{display:none!important}
- .su-otp-spinner,.su-otp-percent{animation:none!important}
+ .su-otp-stage *{transition-duration:.12s}
+ .su-otp-orbit{animation-duration:.42s;animation-iteration-count:1}
+ /* animation-delay must beat the inline delay signup.js sets per node. */
+ .su-otp-orbit-node.is-flying{animation-duration:.42s;animation-delay:0ms!important;animation-iteration-count:1}
+ .su-otp-stage.is-shaking{animation-duration:.18s}
+ .su-otp-stage[data-state="success"] .su-otp-success-flash,.su-otp-stage[data-state="success"] .su-otp-check,.su-otp-stage[data-state="success"] .su-otp-check path,.su-otp-success-label{animation-duration:.42s;animation-delay:0ms}
+ .su-otp-confetti-piece{display:none}
+ .su-otp-spinner,.su-otp-percent{animation:none}
 }
 
 /* Keep the 6-digit challenge inside the original fixed-height signup card. */
-html body.home-page .su-container.su-otp-mode .su-sign-up form>h1,html body.home-page .su-container.su-otp-mode .su-sign-up .su-social-icons,html body.home-page .su-container.su-otp-mode .su-sign-up form>span,html body.home-page .su-container.su-otp-mode .su-sign-up #suRegEmail,html body.home-page .su-container.su-otp-mode .su-sign-up #suRegUsername,html body.home-page .su-container.su-otp-mode .su-sign-up .su-password-wrap,html body.home-page .su-container.su-otp-mode .su-sign-up #suRegFootnote{display:none!important}
-html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro{width:100%;margin:0 0 8px;text-align:center}
-html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro h1{font-size:25px!important;line-height:1.2;margin:0 0 6px!important;color:#222!important}
-html body.home-page .su-container.su-otp-mode .su-sign-up .su-otp-intro p{margin:0!important;color:#555;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
-html body.home-page .su-container.su-otp-mode .su-sign-up #suOtpEmail{font-weight:700;color:#222}
-html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit{display:block!important;margin:3px auto 0!important;padding:4px 8px!important;border:0!important;background:transparent!important;color:#555!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
-html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#e50914!important;text-decoration:underline}
+.su-container.su-otp-mode .su-sign-up form>h1,.su-container.su-otp-mode .su-sign-up .su-social-icons,.su-container.su-otp-mode .su-sign-up form>span,.su-container.su-otp-mode .su-sign-up #suRegEmail,.su-container.su-otp-mode .su-sign-up #suRegUsername,.su-container.su-otp-mode .su-sign-up .su-password-wrap,.su-container.su-otp-mode .su-sign-up #suRegFootnote{display:none}
+.su-container.su-otp-mode .su-sign-up .su-otp-intro{width:100%;margin:0 0 8px;text-align:center}
+.su-container.su-otp-mode .su-sign-up .su-otp-intro h1{font-size:25px;line-height:1.2;margin:0 0 6px;color:#222}
+.su-container.su-otp-mode .su-sign-up .su-otp-intro p{margin:0;color:#555;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.su-container.su-otp-mode .su-sign-up #suOtpEmail{font-weight:700;color:#222}
+.su-container.su-otp-mode .su-sign-up button.su-otp-edit{display:block;margin:3px auto 0;padding:4px 8px;border:0;background:transparent;color:#555;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
+.su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#e50914;text-decoration:underline}
 
 /* Mobile phase 10 */
-@media(max-width:760px){input,select{font-size:16px!important;min-height:48px}button{min-height:48px}}
+@media(max-width:760px){.signup-dialog input,.signup-dialog select{font-size:16px;min-height:48px}.signup-dialog button{min-height:48px}}
 
 /* Mobile landing rules live in mobile-signup.css (ownership). */
 
@@ -191,7 +176,7 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
 .register-dialog::backdrop{background:rgba(0,0,0,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .register-form{position:relative;display:grid;gap:13px;padding:25px 24px 22px}
 .register-close{position:absolute;top:var(--dups-anchor-register-close-top, 17px);right:var(--dups-anchor-register-close-right, 18px);width:32px;height:32px;border:1px solid var(--ducs-home-register-field-border, #3b3b3b);border-radius:7px;background:#202020;color:#ddd;font-size:21px;cursor:pointer}
-.register-form .eyebrow{margin:0;color:var(--ducs-profile-muted, #858585);font-size:9px;font-weight:700;letter-spacing:.17em}
+.register-form .eyebrow{margin:0;color:var(--ducs-profile-muted, #858585);font-size:12px;font-weight:700;letter-spacing:.17em}
 .register-form h2{margin:-5px 42px 0 0;color:#f0f0f0;font:600 23px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.04em}
 .register-intro,.register-footnote,.register-hint{margin:0;color:#929292;font-size:12px;line-height:1.6}
 .register-form label{display:grid;gap:6px;color:var(--ducs-home-register-label, #d8d8d8);font-weight:600}
@@ -205,36 +190,27 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
 .register-status{min-height:18px;margin:0;color:#a8d9b3;font-size:12px;line-height:1.5}
 .register-status.error{color:#ff9b9b}
 .register-footnote{padding-top:10px;border-top:1px solid #292929;}
-@media(max-width:760px){.register-form{padding:23px 19px 19px}}
-@media(max-width:760px){.register-form h2{font-size:21px}}
-.register-delivery-hint{margin:0;padding:9px 10px;border:1px solid rgba(140,184,242,.22);border-radius:7px;background:rgba(140,184,242,.07);color:#b9d4f5;font-size:11px;line-height:1.6}
-.register-delivery-hint{font-size:12px}
-.register-footnote{font-size:12px}
-.register-form .eyebrow{font-size:12px}
+.register-delivery-hint{margin:0;padding:9px 10px;border:1px solid rgba(140,184,242,.22);border-radius:7px;background:rgba(140,184,242,.07);color:#b9d4f5;font-size:12px;line-height:1.6}
 .register-form label{font-size:14px}
-.register-footnote{font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.45)!important}
-.register-footnote a{color:#e50914;background-color:#fde8e8;text-decoration:none;padding:2px 8px;border-radius:999px}
-.register-footnote a:hover{color:#e50914!important;background-color:#fde8e8!important;text-decoration:none!important}
-.register-footnote .su-footnote-link{color:#e50914!important;text-decoration:none!important;cursor:pointer!important;padding:2px 8px!important;border-radius:999px!important}
-.register-footnote .su-footnote-link:hover{color:#16a34a!important;text-decoration:none!important}
+.register-footnote{font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.45)}
 .register-form .su-password-wrap{position:relative;width:100%}
-.register-form .su-password-wrap input{padding-right:44px!important}
-.register-form .su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+.register-form .su-password-wrap input{padding-right:44px}
+.register-form .su-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#666;font-size:19px;padding:0;margin:0;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
 @media(max-width:760px){.register-close{width:40px;height:40px}}
-@media(max-width:760px){.register-form .su-password-toggle{width:40px!important;height:40px!important;right:4px!important}}
+@media(max-width:760px){.register-form .su-password-toggle{width:40px;height:40px;right:4px}}
 /* from shared/theme.css */
-@media(max-width:760px){.home-page .register-dialog{width:calc(100vw - 20px);max-width:460px;max-height:90dvh;overflow:auto}}
-@media(max-width:760px){.home-page .register-form{padding:22px 18px 18px}}
-@media(max-width:760px){.home-page .register-form h2{font-size:22px;line-height:1.3}}
-@media(max-width:760px){.home-page .register-form label{font-size:14px}}
-@media(max-width:760px){.home-page .register-form input{min-height:44px;font-size:16px}}
-@media(max-width:760px){.home-page .register-actions button{min-height:46px;font-size:14px}}
+@media(max-width:760px){.register-dialog{width:calc(100vw - 20px);max-width:460px;max-height:90dvh;overflow:auto}}
+@media(max-width:760px){.register-form{padding:22px 18px 18px}}
+@media(max-width:760px){.register-form h2{font-size:22px;line-height:1.3}}
+@media(max-width:760px){.register-form label{font-size:14px}}
+@media(max-width:760px){.register-form input{min-height:44px;font-size:16px}}
+@media(max-width:760px){.register-actions button{min-height:46px;font-size:14px}}
 /* from shared/site-shell.css */
-#signupDialog .su-toggle-panel .drm-name{filter:none!important}
-#signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;text-shadow:none!important}
+#signupDialog .su-toggle-panel .drm-name{filter:none}
+#signupDialog .su-toggle-panel .drm-name .drm-main,#signupDialog .su-toggle-panel .drm-name .drm-accent{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:none}
 
 /* Component ownership final phase: moved from shared/global files. */
-#suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* Mobile error hunt (2026-12-17): landscape dialog scrolls instead of
    clipping, close keeps a visible focus ring. */
@@ -244,4 +220,4 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
  .su-container{min-height:0;height:calc(100dvh - 32px)}
  .su-container form{overflow-y:auto;overscroll-behavior:contain;padding-block:24px}
 }
-html body.home-page .su-close:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}
+.signup-dialog .su-close:focus-visible{outline:2px solid #2d88ff;outline-offset:2px}

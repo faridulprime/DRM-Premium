@@ -36,6 +36,13 @@ The homepage header lives here. One component = this folder only.
   placeholders — middleware finds them to inject.
 - Bump the `header.css?v=` / `header.js?v=` version in every page after
   editing (grep the old version).
+- No overrides (root rule 7): no inline styles in `header.html`, no
+  `!important` in `header.css` except `[hidden]`. `header.js` unhides
+  the signed-in buttons (JS owns hidden state). Page-specific header
+  designs (signup compact mobile bar, upload fixed/Apple Inset bar)
+  are scoped by body class in those page folders and load after
+  `header.css`; the /messages bar is `.msg-topbar` only, never
+  `.topbar`. Html background is owned by `shared/site-shell.css`.
 
 ## Current design
 - Brand title: design **17 Terminal Cursor** (title-examples-20) — text

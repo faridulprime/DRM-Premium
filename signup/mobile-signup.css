@@ -4,110 +4,110 @@
 .su-mobile-logo,.su-mobile-sub,.su-field-icon,.su-field-ok,.su-mobile-progress,.su-mobile-strength{display:none}
 .su-mobile-field{display:contents}
 @media(max-width:760px){
- html body.home-page #signupDialog{width:calc(100vw - 40px)!important;max-width:calc(100vw - 40px)!important;height:min(552px,calc(100dvh - 32px))!important;max-height:calc(100dvh - 32px)!important;margin:auto!important;overflow:visible!important;border-radius:26px!important;box-shadow:none!important}
- html body.home-page #signupDialog::backdrop{background:rgba(8,8,10,.55)!important;backdrop-filter:blur(18px) saturate(1.2)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important}
- html body.home-page #signupDialog .su-container{width:100%!important;height:100%!important;min-height:0!important;color:#f4f4f6!important;border-radius:26px!important;background-color:rgba(7,11,28,.9)!important;background-image:radial-gradient(1.5px 1.5px at 18% 12%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 84% 8%,#bae6fd 50%,transparent 51%),radial-gradient(1.4px 1.4px at 70% 30%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 8% 42%,#bae6fd 50%,transparent 51%),radial-gradient(1.3px 1.3px at 92% 58%,#fff 50%,transparent 51%)!important;border:1px solid rgba(56,225,255,.28)!important;box-shadow:0 28px 60px rgba(0,0,0,.65)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important}
- html body.home-page #signupDialog .su-toggle-container{display:none!important}
- html body.home-page #signupDialog .su-form-container{width:100%!important;left:0!important;height:100%!important;overflow-y:auto!important;scrollbar-width:none}
- html body.home-page #signupDialog .su-sign-up{transform:none!important;opacity:0;visibility:hidden;pointer-events:none}
- html body.home-page #signupDialog .su-container.su-active .su-sign-up{transform:none!important;opacity:1;pointer-events:auto;z-index:5}
- html body.home-page #signupDialog .su-container.su-active .su-sign-in{opacity:0;visibility:hidden;pointer-events:none}
- html body.home-page #signupDialog .su-container form{background:transparent!important;padding:26px 22px 22px!important;justify-content:flex-start!important;align-items:stretch!important;height:100%!important;box-sizing:border-box!important}
- html body.home-page #signupDialog .su-mobile-logo{position:relative;width:46px;height:46px;border-radius:50%;margin:16px auto 26px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#38e1ff);color:#fff!important;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(0,0,0,.35);flex:none}
- html body.home-page #signupDialog .su-mobile-logo::before{content:"";position:absolute;inset:-15px;border:1.5px dashed rgba(56,225,255,.55);border-radius:50%;animation:su-orbit 9s linear infinite}
- html body.home-page #signupDialog .su-mobile-logo::after{content:"";position:absolute;top:-19px;left:50%;width:9px;height:9px;border-radius:50%;background:#ffb020;box-shadow:0 0 12px #ffb020;transform-origin:0 42px;animation:su-orbit 9s linear infinite}
+ #signupDialog{width:calc(100vw - 40px);max-width:calc(100vw - 40px);height:min(552px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);margin:auto;overflow:visible;border-radius:26px;box-shadow:none}
+ #signupDialog::backdrop{background:rgba(8,8,10,.55);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+ #signupDialog .su-container{width:100%;height:100%;min-height:0;color:#f4f4f6;border-radius:26px;background-color:rgba(7,11,28,.9);background-image:radial-gradient(1.5px 1.5px at 18% 12%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 84% 8%,#bae6fd 50%,transparent 51%),radial-gradient(1.4px 1.4px at 70% 30%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 8% 42%,#bae6fd 50%,transparent 51%),radial-gradient(1.3px 1.3px at 92% 58%,#fff 50%,transparent 51%);border:1px solid rgba(56,225,255,.28);box-shadow:0 28px 60px rgba(0,0,0,.65);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+ #signupDialog .su-toggle-container{display:none}
+ #signupDialog .su-form-container{width:100%;left:0;height:100%;overflow-y:auto;scrollbar-width:none}
+ #signupDialog .su-sign-up{transform:none;opacity:0;visibility:hidden;pointer-events:none}
+ #signupDialog .su-container.su-active .su-sign-up{transform:none;opacity:1;pointer-events:auto;z-index:5}
+ #signupDialog .su-container.su-active .su-sign-in{opacity:0;visibility:hidden;pointer-events:none}
+ #signupDialog .su-container form{background:transparent;padding:26px 22px 22px;justify-content:flex-start;align-items:stretch;height:100%;box-sizing:border-box}
+ #signupDialog .su-mobile-logo{position:relative;width:46px;height:46px;border-radius:50%;margin:16px auto 26px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#38e1ff);color:#fff;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(0,0,0,.35);flex:none}
+ #signupDialog .su-mobile-logo::before{content:"";position:absolute;inset:-15px;border:1.5px dashed rgba(56,225,255,.55);border-radius:50%;animation:su-orbit 9s linear infinite}
+ #signupDialog .su-mobile-logo::after{content:"";position:absolute;top:-19px;left:50%;width:9px;height:9px;border-radius:50%;background:#ffb020;box-shadow:0 0 12px #ffb020;transform-origin:0 42px;animation:su-orbit 9s linear infinite}
  @keyframes su-orbit{to{transform:rotate(360deg)}}
- html body.home-page #signupDialog .su-container form h1{text-align:center!important;font-size:26px!important;font-weight:700!important;letter-spacing:-.02em!important;color:#f4f4f6!important;margin:0!important}
- html body.home-page #signupDialog .su-mobile-sub{display:block;text-align:center;color:rgba(255,255,255,.68)!important;font-size:13.5px!important;margin:6px 0 0!important;line-height:1.4!important}
- html body.home-page #signupDialog .su-mobile-progress{display:flex;gap:6px;justify-content:center;margin:16px 0 16px;flex:none}
- html body.home-page #signupDialog .su-mobile-progress i{width:26px;height:4px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .3s,transform .3s}
- html body.home-page #signupDialog .su-mobile-progress i.su-on{background:#38e1ff;transform:scaleY(1.5)}
- html body.home-page #signupDialog .su-social-icons,html body.home-page #signupDialog .su-container form>span,html body.home-page #signupDialog .su-footnote{display:none!important}
- html body.home-page #signupDialog .su-mobile-field{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:43px;background:rgba(255,255,255,.05)!important;border:1.5px solid rgba(56,225,255,.22)!important;border-radius:999px;padding:0 5px 0 14px;margin:0 0 10px;box-sizing:border-box;cursor:text;transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}
- html body.home-page #signupDialog .su-mobile-field:last-of-type{margin-bottom:0}
- html body.home-page #signupDialog .su-mobile-field:focus-within{border-color:#38e1ff!important;box-shadow:0 0 0 3px rgba(56,225,255,.22);transform:translateY(-1px)}
- html body.home-page #signupDialog .su-mobile-field.su-valid{border-color:rgba(46,224,111,.65)!important}
- html body.home-page #signupDialog .su-mobile-field.su-bad{border-color:#ff4d4d!important;animation:su-mobile-shake .35s}
+ #signupDialog .su-container form h1{text-align:center;font-size:26px;font-weight:700;letter-spacing:-.02em;color:#f4f4f6;margin:0}
+ #signupDialog .su-mobile-sub{display:block;text-align:center;color:rgba(255,255,255,.68);font-size:13.5px;margin:6px 0 0;line-height:1.4}
+ #signupDialog .su-mobile-progress{display:flex;gap:6px;justify-content:center;margin:16px 0 16px;flex:none}
+ #signupDialog .su-mobile-progress i{width:26px;height:4px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .3s,transform .3s}
+ #signupDialog .su-mobile-progress i.su-on{background:#38e1ff;transform:scaleY(1.5)}
+ #signupDialog .su-social-icons,#signupDialog .su-container form>span,#signupDialog .su-footnote{display:none}
+ #signupDialog .su-mobile-field{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:43px;background:rgba(255,255,255,.05);border:1.5px solid rgba(56,225,255,.22);border-radius:999px;padding:0 5px 0 14px;margin:0 0 10px;box-sizing:border-box;cursor:text;transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}
+ #signupDialog .su-mobile-field:last-of-type{margin-bottom:0}
+ #signupDialog .su-mobile-field:focus-within{border-color:#38e1ff;box-shadow:0 0 0 3px rgba(56,225,255,.22);transform:translateY(-1px)}
+ #signupDialog .su-mobile-field.su-valid{border-color:rgba(46,224,111,.65)}
+ #signupDialog .su-mobile-field.su-bad{border-color:#ff4d4d;animation:su-mobile-shake .35s}
  @keyframes su-mobile-shake{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
- html body.home-page #signupDialog .su-field-icon{display:flex;flex:none;width:17px;height:17px;color:rgba(255,255,255,.55)!important;transition:color .25s}
- html body.home-page #signupDialog .su-mobile-field:focus-within .su-field-icon{color:#38e1ff!important}
- html body.home-page #signupDialog .su-field-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- html body.home-page #signupDialog .su-mobile-field input{flex:1;min-width:0;width:100%;height:100%;border:0!important;outline:0!important;background:transparent!important;margin:0!important;padding:0!important;font-size:16px!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;min-height:0!important}
- html body.home-page #signupDialog .su-mobile-field input::placeholder{color:rgba(255,255,255,.42)!important;-webkit-text-fill-color:rgba(255,255,255,.42)!important}
- html body.home-page #signupDialog .su-mobile-field .su-password-wrap{flex:1;min-width:0;width:auto;margin:0!important;display:flex;align-items:center}
- html body.home-page #signupDialog .su-field-ok{flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#2ee06f;opacity:0;transform:scale(.4);transition:.25s}
- html body.home-page #signupDialog .su-field-ok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
- html body.home-page #signupDialog .su-mobile-field.su-valid .su-field-ok{opacity:1;transform:scale(1)}
- html body.home-page #signupDialog .su-container button.su-password-toggle{position:static!important;transform:none!important;flex:none;width:36px!important;height:36px!important;min-height:0!important;color:rgba(255,255,255,.55)!important;font-size:18px!important;border-radius:50%!important}
- html body.home-page #signupDialog .su-container button.su-password-toggle:has(.bxs-show){color:#38e1ff!important}
- html body.home-page #signupDialog .su-mobile-strength{display:block;order:7;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden;flex:none}
- html body.home-page #signupDialog .su-mobile-strength i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff4d4d,#ffb020,#2ee06f);transition:width .35s}
- html body.home-page #signupDialog .su-status{order:9;min-height:17px!important;font-size:12.5px!important;font-weight:600!important;line-height:1.4!important;text-align:center!important;color:#ff7a7a!important;margin:8px 0 2px!important}
- html body.home-page #signupDialog .su-status:not(.su-error){color:#2ee06f!important}
- html body.home-page #signupDialog .su-container button.su-primary{order:10;width:100%;height:48px;min-height:48px!important;margin-top:0!important;border:0!important;border-radius:999px!important;color:#fff!important;font-size:14px!important;font-weight:900!important;letter-spacing:.14em!important;padding:0 20px!important;background:linear-gradient(90deg,#2563eb,#06b6d4)!important;opacity:.42;filter:saturate(.55);transition:.3s}
- html body.home-page #signupDialog .su-container button.su-primary.su-ready,html body.home-page #signupDialog .su-container.su-otp-mode button.su-primary{opacity:1;filter:none;box-shadow:0 0 28px rgba(56,225,255,.5)}
- html body.home-page #signupDialog .su-container button.su-primary:active{transform:scale(.98)}
- html body.home-page #signupDialog .su-switch{display:block!important;order:11;margin-top:auto!important;padding-top:13px!important;text-align:center!important;color:rgba(255,255,255,.68)!important;font-size:13px!important;font-weight:400!important;line-height:1.4!important;text-transform:none!important;letter-spacing:0!important;background:none!important;border:0!important;cursor:pointer}
- html body.home-page #signupDialog .su-switch-accent{color:#38e1ff;font-weight:800}
+ #signupDialog .su-field-icon{display:flex;flex:none;width:17px;height:17px;color:rgba(255,255,255,.55);transition:color .25s}
+ #signupDialog .su-mobile-field:focus-within .su-field-icon{color:#38e1ff}
+ #signupDialog .su-field-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ #signupDialog .su-mobile-field input{flex:1;min-width:0;width:100%;height:100%;border:0;outline:0;background:transparent;margin:0;padding:0;font-size:16px;color:#f4f4f6;-webkit-text-fill-color:#f4f4f6;min-height:0}
+ #signupDialog .su-mobile-field input::placeholder{color:rgba(255,255,255,.42);-webkit-text-fill-color:rgba(255,255,255,.42)}
+ #signupDialog .su-mobile-field .su-password-wrap{flex:1;min-width:0;width:auto;margin:0;display:flex;align-items:center}
+ #signupDialog .su-field-ok{flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#2ee06f;opacity:0;transform:scale(.4);transition:.25s}
+ #signupDialog .su-field-ok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+ #signupDialog .su-mobile-field.su-valid .su-field-ok{opacity:1;transform:scale(1)}
+ #signupDialog .su-container button.su-password-toggle{position:static;transform:none;flex:none;width:36px;height:36px;min-height:0;color:rgba(255,255,255,.55);font-size:18px;border-radius:50%}
+ #signupDialog .su-container button.su-password-toggle:has(.bxs-show){color:#38e1ff}
+ #signupDialog .su-mobile-strength{display:block;order:7;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden;flex:none}
+ #signupDialog .su-mobile-strength i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff4d4d,#ffb020,#2ee06f);transition:width .35s}
+ #signupDialog .su-status{order:9;min-height:17px;font-size:12.5px;font-weight:600;line-height:1.4;text-align:center;color:#ff7a7a;margin:8px 0 2px}
+ #signupDialog .su-status:not(.su-error){color:#2ee06f}
+ #signupDialog .su-container button.su-primary{order:10;width:100%;height:48px;min-height:48px;margin-top:0;border:0;border-radius:999px;color:#fff;font-size:14px;font-weight:900;letter-spacing:.14em;padding:0 20px;background:linear-gradient(90deg,#2563eb,#06b6d4);opacity:.42;filter:saturate(.55);transition:.3s}
+ #signupDialog .su-container button.su-primary.su-ready,#signupDialog .su-container.su-otp-mode button.su-primary{opacity:1;filter:none;box-shadow:0 0 28px rgba(56,225,255,.5)}
+ #signupDialog .su-container button.su-primary:active{transform:scale(.98)}
+ #signupDialog .su-switch{display:block;order:11;margin-top:auto;padding-top:13px;text-align:center;color:rgba(255,255,255,.68);font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;cursor:pointer}
+ #signupDialog .su-switch-accent{color:#38e1ff;font-weight:800}
  /* z-index must stay above the active form (.su-sign-up z-index:5) or the
     form covers the button and swallows its taps (2026-12-15 bug). */
- html body.home-page #signupDialog .su-close{top:10px!important;right:10px!important;width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;opacity:1;font-size:19px!important;z-index:2001;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
- html body.home-page #signupDialog .su-close:hover,html body.home-page #signupDialog .su-close:focus-visible{background:rgba(255,255,255,.08)!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;opacity:1}
+ #signupDialog .su-close{top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);color:#f4f4f6;-webkit-text-fill-color:#f4f4f6;opacity:1;font-size:19px;z-index:2001;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ #signupDialog .su-close:hover,#signupDialog .su-close:focus-visible{background:rgba(255,255,255,.08);color:#f4f4f6;-webkit-text-fill-color:#f4f4f6;opacity:1}
  /* OTP inside the orbit card */
- html body.home-page #signupDialog .su-otp-group{order:8}
- html body.home-page #signupDialog .su-container.su-otp-mode .su-mobile-logo,html body.home-page #signupDialog .su-container.su-otp-mode .su-mobile-sub,html body.home-page #signupDialog .su-container.su-otp-mode .su-mobile-progress,html body.home-page #signupDialog .su-container.su-otp-mode .su-sign-up .su-mobile-field,html body.home-page #signupDialog .su-container.su-otp-mode .su-mobile-strength{display:none!important}
- html body.home-page #signupDialog .su-container.su-otp-mode .su-sign-up .su-otp-intro h1{color:#f4f4f6!important}
- html body.home-page #signupDialog .su-container.su-otp-mode .su-sign-up .su-otp-intro p{color:rgba(255,255,255,.68)!important}
- html body.home-page #signupDialog .su-container.su-otp-mode .su-sign-up #suOtpEmail{color:#38e1ff!important}
- html body.home-page #signupDialog .su-otp-stage{height:76px}
- html body.home-page #signupDialog .su-container .su-otp-digit{flex-basis:38px;width:38px!important;height:46px!important;background:rgba(255,255,255,.05)!important;border:1.5px solid rgba(56,225,255,.22)!important;border-radius:12px!important;color:#f4f4f6!important;-webkit-text-fill-color:#f4f4f6!important;caret-color:#38e1ff!important}
- html body.home-page #signupDialog .su-container .su-otp-digit:focus{border-color:#38e1ff!important;box-shadow:0 0 0 3px rgba(56,225,255,.22)!important}
- html body.home-page #signupDialog .su-container .su-otp-digit.is-filled{border-color:rgba(56,225,255,.55)!important;background:rgba(56,225,255,.10)!important}
- html body.home-page #signupDialog .su-hint{color:rgba(255,255,255,.68)!important}
- html body.home-page #signupDialog .su-container button.su-resend{background:rgba(255,255,255,.05)!important;border:1px solid rgba(56,225,255,.22)!important;color:#38e1ff!important}
- html body.home-page #signupDialog .su-container.su-otp-mode .su-sign-up button.su-otp-edit{color:rgba(255,255,255,.68)!important}
- html body.home-page #signupDialog .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#38e1ff!important}
- html body.home-page #signupDialog .su-otp-loading,html body.home-page #signupDialog .su-otp-success{color:#f4f4f6!important}
- html body.home-page #signupDialog .su-otp-spinner{border-color:rgba(56,225,255,.18);border-top-color:#38e1ff}
- html body.home-page #signupDialog .su-otp-percent{color:#f4f4f6}
- html body.home-page #signupDialog .su-otp-orbit-node{border-color:#38e1ff;background:rgba(7,11,28,.9);color:#f4f4f6;box-shadow:0 0 12px rgba(56,225,255,.25)}
- html body.home-page #signupDialog .su-otp-check{background:linear-gradient(135deg,#2563eb,#38e1ff);box-shadow:0 0 0 5px rgba(56,225,255,.14),0 8px 20px rgba(56,225,255,.3)}
- html body.home-page #signupDialog .su-container.su-otp-success-tint{box-shadow:0 0 0 1px rgba(56,225,255,.28),0 0 46px rgba(56,225,255,.22),0 28px 60px rgba(0,0,0,.65)!important}
- html body.home-page #signupDialog .su-success{background:transparent!important;color:#f4f4f6!important}
- html body.home-page #signupDialog .su-success h1{color:#f4f4f6!important}
- html body.home-page #signupDialog .su-success p{color:rgba(255,255,255,.68)!important}
+ #signupDialog .su-otp-group{order:8}
+ #signupDialog .su-container.su-otp-mode .su-mobile-logo,#signupDialog .su-container.su-otp-mode .su-mobile-sub,#signupDialog .su-container.su-otp-mode .su-mobile-progress,#signupDialog .su-container.su-otp-mode .su-sign-up .su-mobile-field,#signupDialog .su-container.su-otp-mode .su-mobile-strength{display:none}
+ #signupDialog .su-container.su-otp-mode .su-sign-up .su-otp-intro h1{color:#f4f4f6}
+ #signupDialog .su-container.su-otp-mode .su-sign-up .su-otp-intro p{color:rgba(255,255,255,.68)}
+ #signupDialog .su-container.su-otp-mode .su-sign-up #suOtpEmail{color:#38e1ff}
+ #signupDialog .su-otp-stage{height:76px}
+ #signupDialog .su-container .su-otp-digit{flex-basis:38px;width:38px;height:46px;background:rgba(255,255,255,.05);border:1.5px solid rgba(56,225,255,.22);border-radius:12px;color:#f4f4f6;-webkit-text-fill-color:#f4f4f6;caret-color:#38e1ff}
+ #signupDialog .su-container .su-otp-digit:focus{border-color:#38e1ff;box-shadow:0 0 0 3px rgba(56,225,255,.22)}
+ #signupDialog .su-container .su-otp-digit.is-filled{border-color:rgba(56,225,255,.55);background:rgba(56,225,255,.10)}
+ #signupDialog .su-hint{color:rgba(255,255,255,.68)}
+ #signupDialog .su-container button.su-resend{background:rgba(255,255,255,.05);border:1px solid rgba(56,225,255,.22);color:#38e1ff}
+ #signupDialog .su-container.su-otp-mode .su-sign-up button.su-otp-edit{color:rgba(255,255,255,.68)}
+ #signupDialog .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#38e1ff}
+ #signupDialog .su-otp-loading,#signupDialog .su-otp-success{color:#f4f4f6}
+ #signupDialog .su-otp-spinner{border-color:rgba(56,225,255,.18);border-top-color:#38e1ff}
+ #signupDialog .su-otp-percent{color:#f4f4f6}
+ #signupDialog .su-otp-orbit-node{border-color:#38e1ff;background:rgba(7,11,28,.9);color:#f4f4f6;box-shadow:0 0 12px rgba(56,225,255,.25)}
+ #signupDialog .su-otp-check{background:linear-gradient(135deg,#2563eb,#38e1ff);box-shadow:0 0 0 5px rgba(56,225,255,.14),0 8px 20px rgba(56,225,255,.3)}
+ #signupDialog .su-container.su-otp-success-tint{box-shadow:0 0 0 1px rgba(56,225,255,.28),0 0 46px rgba(56,225,255,.22),0 28px 60px rgba(0,0,0,.65)}
+ #signupDialog .su-success{background:transparent;color:#f4f4f6}
+ #signupDialog .su-success h1{color:#f4f4f6}
+ #signupDialog .su-success p{color:rgba(255,255,255,.68)}
 }
 @media(max-width:360px){
- html body.home-page #signupDialog .su-otp-digits{gap:4px}
- html body.home-page #signupDialog .su-container .su-otp-digit{flex-basis:35px;width:35px!important;height:44px!important;font-size:18px!important}
+ #signupDialog .su-otp-digits{gap:4px}
+ #signupDialog .su-container .su-otp-digit{flex-basis:35px;width:35px;height:44px;font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){.su-mobile-field.su-bad{animation:none!important}html body.home-page #signupDialog .su-mobile-logo::before,html body.home-page #signupDialog .su-mobile-logo::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.su-mobile-field.su-bad{animation:none}#signupDialog .su-mobile-logo::before,#signupDialog .su-mobile-logo::after{animation:none}}
 
 /* ---- Mobile landing behind the dialog (<=760px): compact header, orbit colours ---- */
 @media(max-width:760px){
- html[data-theme][data-theme] body.home-page.signup-page.signup-page{padding-top:0!important;background:radial-gradient(420px 300px at 85% -60px,rgba(56,225,255,.18),transparent 65%),radial-gradient(380px 280px at -80px 62%,rgba(37,99,235,.22),transparent 65%),radial-gradient(340px 240px at 110% 88%,rgba(255,176,32,.10),transparent 65%),#070b1c!important}
+ html[data-theme] body.signup-page{padding-top:0;background:radial-gradient(420px 300px at 85% -60px,rgba(56,225,255,.18),transparent 65%),radial-gradient(380px 280px at -80px 62%,rgba(37,99,235,.22),transparent 65%),radial-gradient(340px 240px at 110% 88%,rgba(255,176,32,.10),transparent 65%),#070b1c}
  /* Compact header: menu · small logo · Sign In pill, one 52px row */
- html[data-theme][data-theme] body.home-page.signup-page.signup-page>header.topbar.topbar{grid-template-columns:34px minmax(0,1fr) auto!important;grid-template-rows:34px!important;column-gap:10px!important;height:52px!important;min-height:52px!important;padding:9px 14px!important;background:rgba(7,11,28,.72)!important;border-bottom:1px solid rgba(56,225,255,.14)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;box-sizing:border-box!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>#signupMenuToggle{grid-column:1!important;grid-row:1!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important;border-radius:50%!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(56,225,255,.22)!important;box-shadow:none!important;color:#e5e8eb!important;transform:none!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>#signupMenuToggle svg{width:18px!important;height:18px!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.brand{grid-column:2!important;grid-row:1!important;margin:0!important;justify-self:start!important;min-width:0!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.brand .brand-title{font-size:13px!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.global-search,html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>.account-controls{display:none!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page header.topbar>#headerSigninButton{grid-column:3!important;grid-row:1!important;justify-self:end!important;white-space:nowrap!important;height:36px!important;min-height:36px!important;padding:0 16px!important;border-radius:999px!important;border:1px solid rgba(56,225,255,.22)!important;background:rgba(255,255,255,.05)!important;color:#fff!important;font-size:13px!important;font-weight:700!important;letter-spacing:.01em!important;cursor:pointer}
+ html[data-theme] body.signup-page>header.topbar{grid-template-columns:34px minmax(0,1fr) auto;grid-template-rows:34px;column-gap:10px;height:52px;min-height:52px;padding:9px 14px;background:rgba(7,11,28,.72);border-bottom:1px solid rgba(56,225,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-sizing:border-box}
+ html[data-theme] body.signup-page header.topbar>#signupMenuToggle{grid-column:1;grid-row:1;width:34px;height:34px;min-width:34px;min-height:34px;flex-basis:34px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(56,225,255,.22);box-shadow:none;color:#e5e8eb;transform:none}
+ html[data-theme] body.signup-page header.topbar>#signupMenuToggle svg{width:18px;height:18px}
+ html[data-theme] body.signup-page header.topbar>.brand{grid-column:2;grid-row:1;margin:0;justify-self:start;min-width:0}
+ html[data-theme] body.signup-page header.topbar>.brand .brand-title{font-size:13px}
+ html[data-theme] body.signup-page header.topbar>.global-search,html[data-theme] body.signup-page header.topbar>.account-controls{display:none}
+ html[data-theme] body.signup-page header.topbar>#headerSigninButton{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap;height:36px;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(56,225,255,.22);background:rgba(255,255,255,.05);color:#fff;font-size:13px;font-weight:700;letter-spacing:.01em;cursor:pointer}
  /* Landing */
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .signup-main{min-height:calc(100dvh - 52px - 76px)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:28px 20px!important;box-sizing:border-box!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro{width:100%!important;max-width:320px!important;margin:0 auto!important;padding:0!important;text-align:center!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro[hidden]{display:none!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro h1{font-size:30px!important;font-weight:800!important;line-height:1.15!important;letter-spacing:-.02em!important;color:#fff!important;margin:0 0 10px!important;text-wrap:balance}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro h1 .brand-title{display:inline-block!important;margin:8px auto 0!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro p{font-size:14px!important;line-height:1.55!important;color:rgba(255,255,255,.68)!important;margin:0 auto 28px!important;max-width:280px!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-actions{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-primary,html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-secondary{width:100%!important;min-height:50px!important;display:grid!important;place-items:center!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;letter-spacing:.02em!important;text-decoration:none!important;box-sizing:border-box!important;cursor:pointer}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-primary{border:0!important;background:linear-gradient(90deg,#2563eb,#06b6d4)!important;color:#fff!important;box-shadow:0 0 28px rgba(56,225,255,.35)!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-primary:active{transform:scale(.98)}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page .su-intro-secondary{border:1px solid rgba(56,225,255,.22)!important;background:rgba(255,255,255,.05)!important;color:#fff!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+ html[data-theme] body.signup-page .signup-main{min-height:calc(100dvh - 52px - 76px);display:flex;align-items:center;justify-content:center;padding:28px 20px;box-sizing:border-box}
+ html[data-theme] body.signup-page .su-intro{width:100%;max-width:320px;margin:0 auto;padding:0;text-align:center}
+ html[data-theme] body.signup-page .su-intro[hidden]{display:none}
+ html[data-theme] body.signup-page .su-intro h1{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:#fff;margin:0 0 10px;text-wrap:balance}
+ html[data-theme] body.signup-page .su-intro h1 .brand-title{display:inline-block;margin:8px auto 0}
+ html[data-theme] body.signup-page .su-intro p{font-size:14px;line-height:1.55;color:rgba(255,255,255,.68);margin:0 auto 28px;max-width:280px}
+ html[data-theme] body.signup-page .su-intro-actions{display:grid;grid-template-columns:1fr;gap:12px}
+ html[data-theme] body.signup-page .su-intro-primary,html[data-theme] body.signup-page .su-intro-secondary{width:100%;min-height:50px;display:grid;place-items:center;border-radius:999px;font-size:15px;font-weight:800;letter-spacing:.02em;text-decoration:none;box-sizing:border-box;cursor:pointer}
+ html[data-theme] body.signup-page .su-intro-primary{border:0;background:linear-gradient(90deg,#2563eb,#06b6d4);color:#fff;box-shadow:0 0 28px rgba(56,225,255,.35)}
+ html[data-theme] body.signup-page .su-intro-primary:active{transform:scale(.98)}
+ html[data-theme] body.signup-page .su-intro-secondary{border:1px solid rgba(56,225,255,.22);background:rgba(255,255,255,.05);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
  /* Compact footer */
- html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about{display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:16px 20px 20px!important;border-top:1px solid rgba(56,225,255,.14)!important;background:transparent!important;text-align:center!important;box-sizing:border-box!important}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about .brand-title{opacity:.85}
- html[data-theme][data-theme] body.home-page.signup-page.signup-page>footer#about #footerText{margin:0!important;font-size:12px!important;font-weight:400!important;color:rgba(255,255,255,.45)!important}
+ html[data-theme] body.signup-page>footer#about{display:flex;flex-direction:column;align-items:center;gap:5px;padding:16px 20px 20px;border-top:1px solid rgba(56,225,255,.14);background:transparent;text-align:center;box-sizing:border-box}
+ html[data-theme] body.signup-page>footer#about .brand-title{opacity:.85}
+ html[data-theme] body.signup-page>footer#about #footerText{margin:0;font-size:12px;font-weight:400;color:rgba(255,255,255,.45)}
 }

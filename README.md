@@ -92,6 +92,11 @@ History only; none of this exists in the current site:
 7. **No overrides.** Never beat an old rule with a stronger selector,
    stacked `!important`, or an exclusion patch (`:not(...)`). Find the root
    code and replace or delete it; fix the component in its own folder.
+   Page-specific variants are scoped by body class in the page folder
+   and load after the component CSS. The only justified `!important`
+   left in the repo: `[hidden]` display, reduce-motion kills, and the
+   signup OTP reduced-motion `animation-delay` (beats the inline delay
+   JS sets per node) — each commented where it lives.
 8. Every floating panel/popup/menu gets the panel shadow so it reads apart
    from the background: `0 12px 28px rgba(0,0,0,.35), 0 2px 8px
    rgba(0,0,0,.25)` + 1px `rgba(255,255,255,.08)` ring.

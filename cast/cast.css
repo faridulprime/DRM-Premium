@@ -1,11 +1,11 @@
 /* DRM-Premium cast window. Moved verbatim from homepage/homepage.css;
    loaded immediately after homepage.css so cascade order is preserved. */
 /* Cast window (2026-12-12) */
-.cast-dialog{box-sizing:border-box;background:#252728;color:#F3F0ED;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px;width:min(680px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.cast-dialog{box-sizing:border-box;background:#252728;color:#F3F0ED;border:1px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);padding:22px;width:min(680px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
 .cast-dialog::backdrop{background:rgba(0,0,0,.7)}
 .cast-dialog .close{position:sticky;top:0;z-index:2;float:right;background:#242321;color:#fff;border:0;border-radius:50%;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;aspect-ratio:1/1;padding:0;flex:none;font-size:17px;cursor:pointer}
 .cast-dialog h2{font-size:21px;margin:2px 0 4px}
-.cast-dialog h3{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#FFB020;margin:18px 0 10px}
+.cast-dialog .cast-body h3{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#FFB020;margin:18px 0 10px}
 .cast-poster{float:right;width:96px;border-radius:10px;margin:0 0 10px 14px}
 .cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr));gap:12px}
 .cast-member{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 6px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#252728}
@@ -15,6 +15,3 @@
 .cast-overview{font-size:14px;line-height:1.65;color:#C6D8EA}
 .cast-loading{color:#95a0b4}
 
-/* Panel shadow system (2026-12-17): every floating window/panel gets a
-   light shadow + subtle ring so it separates from the page/posters behind. */
-.cast-dialog{box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}

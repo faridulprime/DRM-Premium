@@ -12,55 +12,51 @@ html.drm-reduce-motion .brand-title .bt-cursor{animation:none}
 .brand-title-sm{font-size:12px}
 
 *{box-sizing:border-box}
-html{background:#1c1c1d}
-body{margin:0;background:#1c1c1d;font-family:Arial,Helvetica,sans-serif}
-body.home-page{padding-top:116px;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;}
+body.home-page{font-family:Arial,Helvetica,sans-serif}
+/* Justified force: [hidden] must beat component display values
+   (grid/flex on the icon buttons), which the UA rule cannot. */
 [hidden]{display:none!important}
-header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:18px;width:100%;height:64px;min-height:64px;margin:0;padding:0 22px;background:#252728;border-bottom:1px solid #3a3c3d}
-.topbar>.yt-menu-trigger{appearance:none;display:grid;place-items:center;flex:0 0 44px;width:44px;height:41px;min-width:44px;min-height:41px;margin:0;padding:0;border:1px solid transparent;border-radius:4px;background:rgba(0,0,0,.06);box-shadow:0 2px 10px rgba(0,0,0,.35);color:#e4e6eb;cursor:pointer}
-.topbar>.yt-menu-trigger svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.topbar .brand{display:inline-flex;align-items:center;gap:11px;flex:0 0 auto;margin:0;text-decoration:none;white-space:nowrap;line-height:1}
-.account-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0}
-@media(min-width:1101px){.topbar .account-controls{position:absolute;right:38px;top:50%;transform:translateY(-50%);z-index:2}}
-.header-role-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.035em;white-space:nowrap}
+header.topbar{align-items:center;height:64px;min-height:64px;margin:0;}
+
+.header-role-badge{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:999px;font-weight:650;letter-spacing:.035em;white-space:nowrap}
 .role-badge--owner{color:#d7c6e5;background:rgba(85,73,94,.35);border-color:rgba(215,198,229,.5)}
 .role-badge--moderator{color:#ffd97a;background:rgba(255,176,32,.16);border-color:rgba(255,176,32,.45)}
 .role-badge--admin{color:#a7d8b7;background:rgba(54,82,65,.35);border-color:rgba(167,216,183,.5)}
 .role-badge--member{color:#c6d8ea;background:rgba(70,90,115,.35);border-color:rgba(160,190,220,.45)}
-#uploadButton,#messengerButton,#notificationButton{flex:0 0 40px;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer;text-decoration:none}
-#profileMenuToggle{position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;flex:0 0 40px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#3a3b3c;color:#E9EDF5;overflow:hidden;clip-path:circle(50% at 50% 50%);cursor:pointer}
-#profileMenuToggle img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:50%;object-fit:cover;object-position:center}
-.header-profile-arrow{position:absolute;right:-2px;bottom:-2px;z-index:2;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#3a3b3c;color:#e4e6eb;box-shadow:0 0 0 2px #252728;pointer-events:none}.header-profile-arrow svg{display:block;width:12px;height:12px;fill:currentColor}
-html.hdr-signed-in #messengerButton,html.hdr-signed-in #notificationButton,html.hdr-signed-in #profileMenuToggle{display:grid!important}
-html.hdr-staff #uploadButton{display:grid!important}
-html:not(.hdr-staff) #uploadButton{display:none!important}
-html.hdr-signed-in #headerRoleBadge{display:inline-flex!important}
-@media(max-width:760px){body.home-page{padding-top:0}
-.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}
-.header-role-badge{display:none!important}}
-#mobileIconRow.mobile-icon-row{display:none!important}
+#uploadButton,#messengerButton,#notificationButton{position:relative;flex:0 0 40px;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;place-items:center;cursor:pointer;text-decoration:none}
+
+/* No force flags below except [hidden] above. Page-specific header
+   designs live in their page folders scoped by body class
+   (signup/mobile-signup.css, upload/*-upload.css) and load after
+   this file, so they win by specificity + order. The /messages
+   topbar is .msg-topbar only (messages/messages.css), not .topbar. */
+html.hdr-signed-in #messengerButton,html.hdr-signed-in #notificationButton,html.hdr-signed-in #profileMenuToggle{display:grid}
+html.hdr-staff #uploadButton{display:grid}
+html:not(.hdr-staff) #uploadButton{display:none}
+html.hdr-signed-in #headerRoleBadge{display:inline-flex}
+#mobileIconRow.mobile-icon-row{display:none}
 /* Component ownership phase 1/2 (2026-12-15): header rules live here only; search/login/audio rules live in their own folders. */
 .suspension-brand .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:3px;padding:4px 7px;border:1px solid rgba(248,113,113,.28);border-radius:7px;background:rgba(239,68,68,.13);color:#f87171;font-size:13px;font-weight:600;letter-spacing:-.02em}
-html body.home-page header.topbar>.yt-menu-trigger{color:#E4E6EB!important}
-html[data-theme="dark"] body.home-page button.profile-menu-toggle{overflow:visible!important;clip-path:none!important;text-shadow:none!important}
-html[data-theme="dark"] body.home-page button.profile-menu-toggle:hover{background:#3A3B3C!important;border-color:transparent!important;box-shadow:none!important;transform:none!important;text-shadow:none!important}
-html[data-theme="dark"] body.home-page button.yt-menu-trigger{overflow:visible!important}
-#messengerButton{background:#3b3d3e!important;border-radius:50%!important}
-html body>header.topbar.topbar{background:#252728!important;border-bottom:1px solid #3a3c3d!important}
-html[data-theme="dark"] body.home-page>header.topbar.topbar{background:#252728!important;border-bottom:1px solid #3a3c3d!important}
-html body.home-page header.topbar>.yt-menu-trigger{background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
-html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
-html[data-theme="dark"] body.home-page :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger,.poster-wrap):hover{background-color:transparent!important}
-#notificationButton,#messengerButton{background:#3b3d3e!important;border-radius:50%!important;transition:none!important}
-#notificationButton:hover,#messengerButton:hover{background:#4f5051!important;border-radius:50%!important;transition:none!important}
-html[data-theme="dark"] body.home-page.home-page #messengerButton#messengerButton{background:#3b3d3e!important;border-radius:50%!important}
-html[data-theme="dark"] body.home-page.home-page #messengerButton#messengerButton:hover{background:#4f5051!important;border-radius:50%!important}
-html body.home-page #notificationButton.open,html body.home-page #messengerButton.open{background:#243a52!important;color:#5aa7ff!important}
-html body.home-page #messengerButton.open svg path{fill:#5aa7ff!important}
-html body.home-page #messengerButton.active{background:#243a52!important;color:#5aa7ff!important}
-html body.home-page #messengerButton.active svg path{fill:#5aa7ff!important}
-html body.home-page #uploadButton#uploadButton:not([hidden]){width:40px!important;height:40px!important;min-height:0!important;border:0!important;border-radius:50%!important;background:#3b3d3e!important;color:#e2e5e9!important;display:grid!important;place-items:center!important;padding:0!important;transition:none!important}
-html body.home-page #uploadButton#uploadButton:hover{background:#4f5051!important;border-radius:50%!important}
+html body.home-page header.topbar>.yt-menu-trigger{color:#E4E6EB}
+
+html[data-theme="dark"] body.home-page button.yt-menu-trigger{overflow:visible}
+#messengerButton{background:#3b3d3e;border-radius:50%}
+html body>header.topbar{background:#252728;border-bottom:1px solid #3a3c3d}
+html[data-theme="dark"] body.home-page>header.topbar{background:#252728;border-bottom:1px solid #3a3c3d}
+html body.home-page header.topbar>.yt-menu-trigger{background:transparent;border-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+html body.home-page header.topbar>.yt-menu-trigger:hover{background:transparent;box-shadow:0 3px 14px rgba(0,0,0,.45)}
+#notificationButton,#messengerButton{background:#3b3d3e;border-radius:50%;transition:none}
+#notificationButton:hover,#messengerButton:hover{background:#4f5051;border-radius:50%;transition:none}
+html[data-theme="dark"] body.home-page #messengerButton{background:#3b3d3e;border-radius:50%}
+html[data-theme="dark"] body.home-page #messengerButton:hover{background:#4f5051;border-radius:50%}
+html body.home-page #notificationButton.open{background:#243a52;color:#5aa7ff}
+html body.home-page #messengerButton.open{color:#5aa7ff}
+
+html body.home-page #messengerButton.active{color:#5aa7ff}
+html body.home-page #messengerButton.active svg path{fill:#5aa7ff}
+html body.home-page #uploadButton:not([hidden]){width:40px;height:40px;min-height:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;padding:0;transition:none}
+html body.home-page #uploadButton:hover{background:#4f5051;border-radius:50%}
 /* Mobile header layout — the single source of truth (2026-12-17).
    Columns: menu 40 | brand 1fr | search 40 | profile auto.
    Header padding-inline 20px puts the menu's left edge and the
@@ -68,213 +64,163 @@ html body.home-page #uploadButton#uploadButton:hover{background:#4f5051!importan
    column gap puts the title 12px right of the menu and the search
    icon 12px left of the profile. No transforms, no overrides:
    older competing mobile grid generations were deleted, not layered. */
-@media(max-width:760px){html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:130!important;
-  display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px auto!important;grid-template-rows:auto auto auto auto auto!important;
-  align-items:center!important;column-gap:12px!important;row-gap:0!important;
-  width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
-  margin:0!important;padding:8px 20px 10px!important;overflow:visible!important;
-  background:#252728!important;border-bottom:1px solid #3a3c3d!important;box-shadow:none!important;box-sizing:border-box!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar #headerRoleBadge#headerRoleBadge{display:none!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand{grid-column:2!important;grid-row:1!important;justify-self:start!important;min-width:0!important;max-width:100%!important;margin:0!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle{grid-column:1!important;grid-row:1!important;display:grid!important;place-items:center!important;
-  flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
-  inline-size:40px!important;block-size:40px!important;min-inline-size:40px!important;min-block-size:40px!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
-  background:#3b3d3e!important;color:#e5e8eb!important;cursor:pointer!important;box-shadow:none!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle:hover{background:#4f5051!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle[aria-expanded="true"]{background:#243a52!important;color:#5aa7ff!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar>#menuToggle#menuToggle svg{display:block!important;width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar>.account-controls{grid-column:4!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  gap:0!important;width:auto!important;margin:0!important;position:static!important;overflow:visible!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;border-radius:50%!important}
-html[data-theme][data-theme] body.home-page.home-page header.topbar .account-controls>#profileMenuToggle#profileMenuToggle[hidden]{display:none!important}
-html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row{grid-column:1/-1!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;
-  width:100%!important;margin:8px 0 0!important;padding:8px 0 0!important;border-top:1px solid #3a3c3d!important;box-sizing:border-box!important}
-html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){background:#243a52!important;color:#5aa7ff!important}
-html[data-theme][data-theme] body.home-page.home-page.home-page header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff!important}
-html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.topbar>#mobileIconRow.mobile-icon-row.mobile-icon-row:not(:has(>:not([hidden]))){display:none!important}
-#menuToggle[data-tip]::after{display:none!important;content:none!important}}
-@media(max-width:420px){}
-.topbar{position:fixed!important;z-index:var(--dups-layer-page-header, 100);top:var(--dups-offset-0, 0);left:var(--dups-offset-0, 0);right:var(--dups-offset-0, 0);
-  display:flex!important;flex-wrap:nowrap!important;align-items:center;
-  gap:18px!important;width:100%;height:var(--duss-header-height-desktop, 64px);min-height:var(--duss-header-height-desktop, 64px);
-  margin:0;padding:0 22px!important;
-  border:0!important;border-bottom:1px solid #3a3c3d!important;
-  background:transparent!important;box-shadow:none!important;}
-.topbar>.yt-menu-trigger{appearance:none;-webkit-appearance:none;display:grid!important;place-items:center;
-  flex:0 0 var(--duss-nav-trigger-size-desktop, 40px);width:var(--duss-nav-trigger-size-desktop, 40px);height:var(--duss-nav-trigger-size-desktop, 40px);min-width:var(--duss-nav-trigger-size-desktop, 40px);min-height:var(--duss-nav-trigger-size-desktop, 40px);
-  margin:0;padding:0;border:0;border-radius:50%;background:#252728;color:var(--ink);
-  box-shadow:none;transform:none;cursor:pointer;transition:background .15s ease;}
-.topbar>.yt-menu-trigger:hover{background:var(--ducs-shell-menu-hover-bg, #272727)}
-.topbar>.yt-menu-trigger:active{background:var(--ducs-shell-menu-active-bg, #3a3a3a);transform:scale(.97)}
-.topbar>.yt-menu-trigger svg{display:block;width:var(--duss-icon-size-nav-menu, 24px);height:var(--duss-icon-size-nav-menu, 24px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(max-width:760px){html[data-theme] body.home-page>header.topbar{position:relative;top:auto;left:auto;right:auto;bottom:auto;z-index:130;
+  display:grid;grid-template-columns:40px minmax(0,1fr) 40px auto;grid-template-rows:auto auto auto auto auto;
+  align-items:center;column-gap:12px;row-gap:0;
+  width:100%;max-width:100%;height:auto;min-height:0;
+  margin:0;padding:8px 20px 10px;overflow:visible;
+  background:#252728;border-bottom:1px solid #3a3c3d;box-shadow:none;box-sizing:border-box}
+html[data-theme] body.home-page header.topbar #headerRoleBadge{display:none}
+html[data-theme] body.home-page header.topbar>.brand{grid-column:2;grid-row:1;justify-self:start;min-width:0;max-width:100%;margin:0}
+html[data-theme] body.home-page header.topbar>#menuToggle{grid-column:1;grid-row:1;display:grid;place-items:center;
+  flex:0 0 40px;
+  inline-size:40px;block-size:40px;min-inline-size:40px;min-block-size:40px;
+  margin:0;padding:0;border:0;border-radius:50%;
+  background:#3b3d3e;color:#e5e8eb;cursor:pointer;box-shadow:none}
+html[data-theme] body.home-page header.topbar>#menuToggle:hover{background:#4f5051}
+html[data-theme] body.home-page header.topbar>#menuToggle[aria-expanded="true"]{background:#243a52;color:#5aa7ff}
+html[data-theme] body.home-page header.topbar>#menuToggle svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html[data-theme] body.home-page header.topbar>.account-controls{grid-column:4;grid-row:1;display:flex;align-items:center;justify-content:flex-end;
+  gap:0;width:auto;margin:0;position:static;overflow:visible}
+html[data-theme] body.home-page header.topbar .account-controls>#profileMenuToggle{flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;border-radius:50%}
+html[data-theme] body.home-page header.topbar .account-controls>#profileMenuToggle[hidden]{display:none}
+html[data-theme] body.home-page>header.topbar>#mobileIconRow.mobile-icon-row{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  width:100%;margin:8px 0 0;padding:8px 0 0;border-top:1px solid #3a3c3d;box-sizing:border-box}
+html[data-theme] body.home-page header.topbar>#mobileIconRow.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){background:#243a52;color:#5aa7ff}
+html[data-theme] body.home-page header.topbar>#mobileIconRow.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff}
+html[data-theme] body.home-page>header.topbar>#mobileIconRow.mobile-icon-row:not(:has(>:not([hidden]))){display:none}
+#menuToggle[data-tip]::after{display:none;content:none}}
+.topbar{
+  display:flex;flex-wrap:nowrap;
+  gap:18px;
+  padding:0 22px;
+  border:0;
+  box-shadow:none;}
+.topbar>.yt-menu-trigger{
+
+  margin:0;
+  transform:none;cursor:pointer;}
+
+.topbar>.yt-menu-trigger:active{transform:scale(.97)}
+.topbar>.yt-menu-trigger svg{display:block;stroke-width:1.8;stroke-linecap:round}
 .topbar .brand{flex:0 0 auto;
-  margin:0;color:var(--ink)!important;text-decoration:none;
+  margin:0;color:var(--ink);text-decoration:none;
   font-size:17px;white-space:nowrap;}
 .account-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0}
-@media(max-width:1100px) and (min-width:761px){.topbar{gap:12px!important;padding:0 14px!important}}
-@media(max-width:760px){.topbar{height:var(--duss-header-height-mobile, 58px);min-height:var(--duss-header-height-mobile, 58px);padding:0 10px!important;gap:8px!important}
-.topbar>.yt-menu-trigger{width:var(--duss-nav-trigger-size-mobile, 38px);height:var(--duss-nav-trigger-size-mobile, 38px);min-width:var(--duss-nav-trigger-size-mobile, 38px);min-height:var(--duss-nav-trigger-size-mobile, 38px);flex-basis:var(--duss-nav-trigger-size-mobile, 38px)}
+@media(max-width:1100px) and (min-width:761px){.topbar{gap:12px;padding:0 14px}}
+@media(max-width:760px){.topbar{padding:0 10px;}
+
 .topbar .brand{font-size:15px;}
-.topbar{gap:6px!important}}
-.topbar .brand{display:inline-flex!important;align-items:center!important;gap:11px!important;line-height:1;transition:opacity 220ms ease,transform 260ms cubic-bezier(.2,.8,.2,1)}
+.topbar{gap:6px}}
+.topbar .brand{display:inline-flex;align-items:center;gap:11px;line-height:1;transition:opacity 220ms ease,transform 260ms cubic-bezier(.2,.8,.2,1)}
 .topbar .brand:hover{opacity:.9}
 .topbar .brand:active{transform:scale(.985)}
-.topbar .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:5px;padding:4px 7px;border:1px solid rgba(131,239,165,.2)!important;border-radius:7px;background:rgba(131,239,165,.10)!important;color:#83efa5!important;font-family:'Space Grotesk',Arial,sans-serif!important;font-size:12px;font-weight:600!important;letter-spacing:.015em!important;white-space:nowrap;text-shadow:none!important}
-@media(max-width:760px){.topbar .brand{gap:6px}
-.topbar .brand-admin-suffix{font-size:11px;padding:3px 5px}}
-.profile-menu-toggle{width:38px;height:38px;flex:0 0 38px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--ducs-shell-profile-menu-border);border-radius:50%;background:var(--ducs-shell-profile-menu-bg);color:var(--ducs-shell-profile-menu-text);cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
-.profile-menu-toggle:hover{border-color:var(--ducs-shell-profile-drawer-view-hover-border);box-shadow:0 0 0 3px var(--ducs-shell-profile-menu-hover-ring);transform:translateY(-1px)}
-.profile-menu-toggle img{width:100%;height:100%;object-fit:cover}
+.topbar .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:5px;padding:4px 7px;border:1px solid rgba(131,239,165,.2);border-radius:7px;background:rgba(131,239,165,.10);color:#83efa5;font-family:'Space Grotesk',Arial,sans-serif;font-weight:600;letter-spacing:.015em;white-space:nowrap;text-shadow:none}
+@media(max-width:760px){
+.topbar .brand-admin-suffix{padding:3px 5px}}
+.profile-menu-toggle{justify-content:center;}
+
 .profile-menu-toggle span{font:600 15px 'Space Grotesk',sans-serif}
-@media(max-width:760px){.topbar .account-controls{display:flex!important}}
+@media(max-width:760px){.topbar .account-controls{display:flex}}
 .topbar .brand-admin-suffix{font-size:12px}
-@media(max-width:760px){body.home-page.drawer-open .topbar{z-index:var(--dups-layer-page-header, 100)!important}
-.home-page .topbar .brand{gap:6px;min-width:0}
-.home-page.drawer-open .topbar{z-index:var(--dups-layer-page-header, 100)!important}}
-@media(max-width:760px){.admin-topbar{grid-template-rows:44px 36px!important;min-height:86px!important;gap:5px 8px!important;padding:4px 10px 6px!important}
-.admin-topbar>.yt-menu-trigger{width:40px;height:40px;min-width:40px;min-height:40px}}
-@media (max-width:760px){
-.admin-topbar{display:grid!important;
-  grid-template-columns:40px minmax(0,1fr) auto!important;
-  grid-template-rows:44px 36px!important;
-  align-content:start!important;align-items:center!important;
-  gap:5px 8px!important;min-height:86px!important;height:auto!important;
-  padding:4px 10px 6px!important;box-sizing:border-box!important;}
-.admin-topbar>#adminMenuToggle{grid-column:1!important;grid-row:1!important}
-.admin-topbar>.brand{grid-column:2!important;grid-row:1!important;min-width:0!important;max-width:100%!important}
-.admin-topbar>#adminHeaderAccount{display:none!important}}
-body.admin-dashboard-state .admin-topbar .brand #adminBrandRole.brand-admin-suffix.brand-owner-suffix{color:#d8b4fe!important;
- -webkit-text-fill-color:#d8b4fe!important;
- background:rgba(168,85,247,.14)!important;
- border:1px solid rgba(192,132,252,.42)!important;}
-html[data-theme="dark"] body :is(.brand,#messengerButton,#profileMenuToggle,.yt-menu-trigger):hover{background-color:transparent!important}
-@media(max-width:760px){#mobileIconRow{scrollbar-width:none!important}
-#mobileIconRow::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}}
-.topbar>.yt-menu-trigger,.studio-global-topbar>.yt-menu-trigger{min-inline-size:var(--duss-touch-target-min, 44px)!important;
-  min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.topbar a.brand,.studio-global-topbar a.brand{min-block-size:var(--duss-touch-target-min, 44px)!important;}
 
+@media(max-width:760px){#mobileIconRow{scrollbar-width:none}
+#mobileIconRow::-webkit-scrollbar{display:none;width:0;height:0}}
 
-.topbar>.yt-menu-trigger,.admin-topbar>.yt-menu-trigger,.studio-global-topbar>.yt-menu-trigger{inline-size:var(--duss-touch-target-min, 44px)!important;
-  block-size:var(--duss-touch-target-min, 44px)!important;
-  min-inline-size:var(--duss-touch-target-min, 44px)!important;
-  min-block-size:var(--duss-touch-target-min, 44px)!important;
-  flex:0 0 var(--duss-touch-target-min, 44px)!important;}
-#menuToggle{inline-size:44px!important;
-  block-size:44px!important;
-  min-inline-size:44px!important;
-  min-block-size:44px!important;
-  flex:0 0 44px!important;}
-.home-page .topbar .account-controls #profileMenuToggle{inline-size:var(--duss-touch-target-min, 44px)!important;
-  block-size:var(--duss-touch-target-min, 44px)!important;
-  min-inline-size:var(--duss-touch-target-min, 44px)!important;
-  min-block-size:var(--duss-touch-target-min, 44px)!important;}
-.site-shell-menu-toggle{appearance:none;border:0;background:transparent;color:var(--ink,#f5f5f5);cursor:pointer;
- display:grid;place-items:center;width:40px;height:40px;border-radius:50%;}
-.site-shell-menu-toggle:hover{background:rgba(255,255,255,.08)}
-.site-shell-menu-toggle svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.topbar a.brand{min-block-size:var(--duss-touch-target-min, 44px);}
 
+#menuToggle{inline-size:44px;
+  block-size:44px;
+  min-inline-size:44px;
+  min-block-size:44px;
+  flex:0 0 44px;}
 
-html body>header.topbar.topbar,html body>header.admin-topbar.admin-topbar{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
- width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
- transform:none!important;translate:none!important;animation:none!important;transition:none!important;}
+/* Homepage/signup header is in flow; upload's fixed topbar is scoped
+   in upload/ and must not be reset here. */
+html body.home-page>header.topbar{position:relative;top:auto;right:auto;bottom:auto;left:auto;
+ width:100%;max-width:none;margin-left:0;margin-right:0;
+ transform:none;translate:none;animation:none;transition:none;}
 
+html[data-theme="dark"] body :is(.yt-menu-trigger,.profile-menu-toggle){appearance:none;-webkit-appearance:none;
+  box-sizing:border-box;display:grid;place-items:center;
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  flex:0 0 44px;padding:0;overflow:hidden;
+  border:1px solid rgba(220,226,242,.14);border-radius:50%;
+  color:#E9EDF5;
+  text-shadow:none;
+  transition:color .22s ease,border-color .22s ease,box-shadow .22s ease;}
+html[data-theme="dark"] body :is(.yt-menu-trigger,.profile-menu-toggle):hover{color:#F4F6FA;border-color:rgba(220,230,250,.28);
 
+  text-shadow:none;}
 
+html[data-theme="dark"] body :is(.yt-menu-trigger) svg{width:24px;height:24px;fill:none;stroke:currentColor;}
 
-html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle){appearance:none!important;-webkit-appearance:none!important;
-  box-sizing:border-box!important;display:grid!important;place-items:center!important;
-  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  flex:0 0 44px!important;padding:0!important;overflow:hidden!important;
-  border:1px solid rgba(220,226,242,.14)!important;border-radius:50%!important;
-  background:transparent!important;color:#E9EDF5!important;
-  box-shadow:none!important;text-shadow:none!important;
-  transition:color .22s ease,border-color .22s ease,box-shadow .22s ease!important;}
-html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle,.profile-menu-toggle,.site-shell-profile-toggle):hover{background:transparent!important;color:#F4F6FA!important;border-color:rgba(220,230,250,.28)!important;
-  box-shadow:none!important;
-  text-shadow:none!important;}
-html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle){position:relative!important;aspect-ratio:1/1!important;}
-html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img{position:absolute!important;inset:0!important;display:block!important;
-  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-  border:0!important;border-radius:inherit!important;object-fit:cover!important;}
-html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>img[hidden]{display:none!important}
-html[data-theme="dark"] body :is(.profile-menu-toggle,.site-shell-profile-toggle)>span{position:relative;z-index:1}
-html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle) svg{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;}
-html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle){border-radius:50%!important;overflow:hidden!important;clip-path:circle(50% at 50% 50%)!important;}
-html[data-theme="dark"] body button:is(.profile-menu-toggle,.site-shell-profile-toggle)>img{border-radius:50%!important;object-fit:cover!important;}
-html[data-theme="dark"] body.home-page>header.topbar{box-sizing:border-box!important;width:100%!important;max-width:100%!important;}
-html[data-theme="dark"] body.home-page .topbar .account-controls{gap:8px!important}
-@media(min-width:761px) and (max-width:1100px){html body .topbar .account-controls{margin-right:-10px!important}}
-@media(min-width:1101px){html body .topbar .account-controls{position:absolute!important;
-    right:38px!important;
-    top:50%!important;
-    transform:translateY(-50%)!important;
-    z-index:2!important;}}
+html[data-theme="dark"] body.home-page>header.topbar{box-sizing:border-box;width:100%;max-width:100%;}
+html[data-theme="dark"] body.home-page .topbar .account-controls{gap:8px}
+@media(min-width:761px) and (max-width:1100px){html body .topbar .account-controls{margin-right:-10px}}
+@media(min-width:1101px){html body .topbar .account-controls{position:absolute;
+    right:38px;
+    top:50%;
+    transform:translateY(-50%);
+    z-index:2;}}
 
-html body .topbar .brand .icon{background:linear-gradient(140deg,var(--drm-heart-start),var(--drm-heart-end))!important;}
-@media (min-width:1241px){html body.home-page .topbar{column-gap:18px!important}}
-html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle){background:transparent!important;border-color:transparent!important;box-shadow:0 2px 10px rgba(0,0,0,.35)!important}
-html[data-theme="dark"] body :is(.yt-menu-trigger,.site-shell-menu-toggle):hover{background:transparent!important;box-shadow:0 3px 14px rgba(0,0,0,.45)!important}
+@media (min-width:1241px){html body.home-page .topbar{column-gap:18px}}
+html[data-theme="dark"] body :is(.yt-menu-trigger){background:transparent;border-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+html[data-theme="dark"] body :is(.yt-menu-trigger):hover{background:transparent;box-shadow:0 3px 14px rgba(0,0,0,.45)}
 
 /* Component ownership final phase: moved from shared/global files. */
 body.home-page .topbar,body .topbar{
-  position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;z-index:auto!important;
+  z-index:auto;
 }
-body .topbar{
-  background:#111216!important;background-image:none!important;
-  border-bottom-color:rgba(255,255,255,.055)!important;
-}
-.header-role-badge{align-self:center;font-size:11px!important;padding:5px 10px!important;}
+
+.header-role-badge{align-self:center;font-size:11px;padding:5px 10px;}
 @media(max-width:760px){.header-role-badge{display:none}}
 
 /* Header profile avatar (2026-12-17): Facebook-style 40x40 circle; the
    signed-in user's own image fills it edge-to-edge (cover, centred). */
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle{
-  position:relative!important;box-sizing:border-box!important;
-  width:40px!important;height:40px!important;
-  min-width:40px!important;min-height:40px!important;
-  max-width:40px!important;max-height:40px!important;
-  inline-size:40px!important;block-size:40px!important;
-  min-inline-size:40px!important;min-block-size:40px!important;
-  max-inline-size:40px!important;max-block-size:40px!important;
-  flex:0 0 40px!important;aspect-ratio:1/1!important;
-  display:grid!important;place-items:center!important;
-  margin:0!important;padding:0!important;
-  border:0!important;border-radius:50%!important;
-  background:#3a3b3c!important;color:#e4e6eb!important;
-  overflow:visible!important;clip-path:none!important;
-  box-shadow:none!important;text-shadow:none!important;transform:none!important;
-  cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle{
+  position:relative;box-sizing:border-box;
+
+  inline-size:40px;block-size:40px;
+  min-inline-size:40px;min-block-size:40px;
+  max-inline-size:40px;max-block-size:40px;
+  flex:0 0 40px;aspect-ratio:1/1;
+  display:grid;place-items:center;
+  margin:0;padding:0;
+  border:0;border-radius:50%;
+  background:#3a3b3c;color:#e4e6eb;
+  overflow:visible;clip-path:none;
+  box-shadow:none;text-shadow:none;transform:none;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle[hidden]{display:none!important}
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:hover{background:#4e4f50!important;border:0!important;box-shadow:none!important;transform:none!important}
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:focus-visible{outline:2px solid #5aa7ff!important;outline-offset:2px!important}
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar{
-  position:absolute!important;inset:0!important;display:block!important;
-  width:40px!important;height:40px!important;
-  min-width:40px!important;min-height:40px!important;
-  max-width:none!important;max-height:none!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
-  object-fit:cover!important;object-position:center center!important;
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle[hidden]{display:none}
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle:hover{background:#4e4f50;border:0;box-shadow:none;transform:none}
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar{
+  position:absolute;inset:0;display:block;
+  width:40px;height:40px;
+  min-width:40px;min-height:40px;
+  max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:50%;
+  object-fit:cover;object-position:center center;
 }
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar[hidden]{display:none!important}
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar[hidden]{display:none}
 
 /* Facebook account arrow badge: 16px secondary circle centred on the
    avatar's 34,34 point, 12px chevron, header-colour ring = mask cutout. */
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>.header-profile-arrow{
-  position:absolute!important;right:-2px!important;bottom:-2px!important;z-index:2!important;
-  display:grid!important;place-items:center!important;
-  width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
-  max-width:16px!important;max-height:16px!important;margin:0!important;padding:0!important;
-  border-radius:50%!important;background:#3a3b3c!important;color:#e4e6eb!important;
-  box-shadow:0 0 0 2px #252728!important;pointer-events:none!important;
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle>.header-profile-arrow{
+  position:absolute;right:-2px;bottom:-2px;z-index:2;
+  display:grid;place-items:center;
+  width:16px;height:16px;min-width:16px;min-height:16px;
+  max-width:16px;max-height:16px;margin:0;padding:0;
+  border-radius:50%;background:#3a3b3c;color:#e4e6eb;
+  box-shadow:0 0 0 2px #252728;pointer-events:none;
 }
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>.header-profile-arrow>svg{
-  display:block!important;width:12px!important;height:12px!important;fill:currentColor!important;stroke:none!important;
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle>.header-profile-arrow>svg{
+  display:block;width:12px;height:12px;fill:currentColor;stroke:none;
 }
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:hover>img#headerProfileAvatar{filter:brightness(1.08)!important}
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle:active>img#headerProfileAvatar{filter:brightness(.94)!important}
+
+html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle:active>img#headerProfileAvatar{filter:brightness(.94)}
 
 #messengerButton svg{width:20px;height:20px;flex:none;display:block}
 #messengerButton.open svg path,#messengerButton.active svg path{fill:#5aa7ff}
@@ -282,8 +228,6 @@ html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuTo
 /* Mobile error hunt (2026-12-17): landscape phones get the mobile header
    rows instead of a crushed desktop bar; 320px logo keeps its shape. */
 @media(max-height:500px) and (orientation:landscape) and (min-width:761px){
- html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{flex-wrap:wrap!important;row-gap:6px!important;height:auto!important;padding-block:8px!important}
- html[data-theme][data-theme] body.home-page.home-page header.topbar .drm-audio-player{flex:1 1 240px!important;min-width:215px!important}
-}
-@media(max-width:340px){
+ html[data-theme] body.home-page>header.topbar{flex-wrap:wrap;row-gap:6px;height:auto;padding-block:8px}
+ html[data-theme] body.home-page header.topbar .drm-audio-player{flex:1 1 240px;min-width:215px}
 }

@@ -6,67 +6,62 @@
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 16px;align-items:start}
 .movies-panel .cards{margin-top:18px}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
-html body .video-card.drm-card{--acc:#7c3aed;position:relative;width:100%;min-width:0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;color:#f2f3f5!important}
+.video-card.drm-card{--acc:#7c3aed;position:relative;width:100%;min-width:0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible;color:#f2f3f5}
 .video-card.drm-card:focus-visible{box-shadow:0 0 0 3px #fff;border-radius:16px}
-html body .video-card.drm-card .poster{position:relative;aspect-ratio:2/3;overflow:hidden;background:#2b2d2f;isolation:isolate;max-height:none;
+.video-card.drm-card .poster{position:relative;aspect-ratio:2/3;overflow:hidden;background:#2b2d2f;isolation:isolate;max-height:none;
  /* 01 Aurora Glass */border-radius:20px;border:1px solid rgba(255,255,255,.22);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
-html body .video-card.drm-card .poster .thumb{position:absolute;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:cover!important;display:block;transition:transform .45s ease}
+.video-card.drm-card .poster .thumb{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block;transition:transform .45s ease}
 .video-card.drm-card:hover .poster .thumb{transform:scale(1.06)}
 .video-card.drm-card .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 30%,transparent 55%,rgba(0,0,0,.55));z-index:1;pointer-events:none}
-/* Badge selectors carry html body prefix: the site-wide dark-theme
-   span colour rule (shared/theme.css, homepage.css) is !important and
-   must never repaint badge text (white-on-white on mobile pills). */
-html body .video-card.drm-card .bdg{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(10,10,12,.58);color:#fff!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
+.video-card.drm-card .bdg{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(10,10,12,.58);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
 .video-card.drm-card .bdg svg{width:11px;height:11px;flex:none}
-html body .video-card.drm-card .b-rate{top:8px;left:8px;color:#ffd34d!important}
+.video-card.drm-card .b-rate{top:8px;left:8px;color:#ffd34d}
 /* Quality type: top-right corner, premium Aurora glass. max-width
    keeps it clear of the top-left rating badge on narrow cards. */
-html body .video-card.drm-card .b-qual{top:8px;right:8px;color:#fff!important;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px;font-weight:850;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
+.video-card.drm-card .b-qual{top:8px;right:8px;color:#fff;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px;font-weight:850;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
 /* Content type: bottom-left corner, so no two badges share a corner
    (rating top-left, quality top-right, type bottom-left, category
    bottom-right). Views, when the API provides them, stack above it. */
-html body .video-card.drm-card .b-type{bottom:8px;left:8px;color:#fff!important;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
-html body .video-card.drm-card .b-views{bottom:8px;left:8px;color:#fff!important}
+.video-card.drm-card .b-type{bottom:8px;left:8px;color:#fff;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
+.video-card.drm-card .b-views{bottom:8px;left:8px;color:#fff}
 .video-card.drm-card .b-views-sub{bottom:35px}
-html body .video-card.drm-card .b-cat{bottom:8px;right:8px;max-width:calc(50% - 12px);background:var(--acc);border-color:transparent;color:#fff!important}
+.video-card.drm-card .b-cat{bottom:8px;right:8px;max-width:calc(50% - 12px);background:var(--acc);border-color:transparent;color:#fff}
 .video-card.drm-card .play{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.75);display:grid;place-items:center;opacity:0;transition:.25s;pointer-events:none}
 .video-card.drm-card .play svg{width:18px;height:18px;margin-left:2px}
 .video-card.drm-card:hover .play,.video-card.drm-card:focus-visible .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
 /* 01 Aurora Glass info panel */
-html body .video-card.drm-card .info{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:10px 12px 12px!important;margin-top:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-html body .video-card.drm-card .title{margin:0;font-size:14.5px;font-weight:750;line-height:1.35;color:#f2f3f5!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;overflow-wrap:anywhere}
-.video-card.drm-card .meta{color:#a7adb5!important;font-size:11.5px;margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body .video-card.drm-card .actor{display:flex!important;align-items:center!important;gap:7px!important;margin-top:8px!important;padding:0!important;background:none!important;border:0!important;appearance:none!important;cursor:pointer!important;color:#dfe3e8!important;font:inherit!important;text-align:left!important;max-width:100%}
+.video-card.drm-card .info{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:10px 12px 12px;margin-top:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.video-card.drm-card .title{margin:0;font-size:14.5px;font-weight:750;line-height:1.35;color:#f2f3f5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;overflow-wrap:anywhere}
+.video-card.drm-card .meta{color:#a7adb5;font-size:11.5px;margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-card.drm-card .actor{display:flex;align-items:center;gap:7px;margin-top:8px;padding:0;background:none;border:0;appearance:none;cursor:pointer;color:#dfe3e8;font:inherit;text-align:left;max-width:100%}
 .video-card.drm-card .actor .av{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;background:#2a2f3a;color:#fff;font-size:10px;font-weight:800}
 .video-card.drm-card .actor .av img{width:100%;height:100%;object-fit:cover;display:block}
 .video-card.drm-card .actor .who{min-width:0;display:flex;flex-direction:column}
-.video-card.drm-card .actor .an{font-size:12px;font-weight:650;color:#dfe3e8!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-card.drm-card .actor .an{font-size:12px;font-weight:650;color:#dfe3e8;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .video-card.drm-card .actor:hover .an{text-decoration:underline}
-.video-card.drm-card .actor .ar{font-size:10.5px;color:#a7adb5!important;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-card.drm-card .actor .ar{font-size:10.5px;color:#a7adb5;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Pending approval cards */
 .video-card.drm-card.pending-card{opacity:.55;filter:saturate(.55)}
-.pending-note{font-size:13px;color:#ffb020!important;font-weight:700;margin:8px 0 0}
+.pending-note{font-size:13px;color:#ffb020;font-weight:700;margin:8px 0 0}
 .pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
 .pending-approve:disabled{opacity:.5;cursor:default}
 /* ===== Mobile <=760px: 19 Bubble Pop (exact) ===== */
 @media(max-width:760px){
- html body .video-card.drm-card{--acc:#ff5c7a}
- html body .video-card.drm-card .poster{border-radius:30px 30px 30px 8px;border:none;box-shadow:none}
- html body .video-card.drm-card .bdg{border:none;background:#fff;color:#1c1c1e;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:10px;padding:4px 7px}
- html body .video-card.drm-card .b-rate{color:#b45309!important}
+ .video-card.drm-card{--acc:#ff5c7a}
+ .video-card.drm-card .poster{border-radius:30px 30px 30px 8px;border:none;box-shadow:none}
+ .video-card.drm-card .bdg{border:none;background:#fff;color:#1c1c1e;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:10px;padding:4px 7px}
+ .video-card.drm-card .b-rate{color:#b45309}
  /* Quality type top-right, Bubble Pop white pill with accent text */
- html body .video-card.drm-card .b-qual{background:#fff;color:#c2185b!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .video-card.drm-card .b-qual{background:#fff;color:#c2185b;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
  .video-card.drm-card .b-views-sub{bottom:31px}
- html body .video-card.drm-card .b-type{color:#1c1c1e}
- html body .video-card.drm-card .b-cat{background:#c2185b;color:#fff!important}
- html body .video-card.drm-card .b-views{color:#1c1c1e}
- html body .video-card.drm-card .info{background:rgba(255,255,255,.06);border:none;border-radius:8px 22px 22px 22px;padding:10px 12px 12px!important;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
- html body .video-card.drm-card .title{font-size:13.5px;min-height:0}
+ .video-card.drm-card .b-type{color:#1c1c1e}
+ .video-card.drm-card .b-cat{background:#c2185b;color:#fff}
+ .video-card.drm-card .b-views{color:#1c1c1e}
+ .video-card.drm-card .info{background:rgba(255,255,255,.06);border:none;border-radius:8px 22px 22px 22px;padding:10px 12px 12px;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .video-card.drm-card .title{font-size:13.5px;min-height:0}
  .video-card.drm-card .actor .av{border-color:#fff}
- html body .video-card.drm-card .actor{min-height:40px!important}
+ .video-card.drm-card .actor{min-height:40px}
  .pending-approve{min-height:40px;padding:10px 16px}
 }
 @media(prefers-reduced-motion:reduce){.video-card.drm-card .poster .thumb,.video-card.drm-card .play{transition:none}}
 
-/* Mobile error hunt (2026-12-17): paired badges never overlap/clip mid-word. */
-html body .video-card.drm-card .badge{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

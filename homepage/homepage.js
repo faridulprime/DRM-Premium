@@ -248,8 +248,8 @@ async function approvePending(id,btn){
  }catch(e){if(btn)btn.disabled=false;}
 }
 /* Gravity Levitate dock (premium-dock-designs-2 #10, Maria picked
-   2026-12-09): no container, floating tiles. Inline !important because
-   legacy stylesheets kept overriding the dock. */
+   2026-12-09): no container, floating tiles. Plain inline styles:
+   inline values win over stylesheet rules without a force flag. */
 function applyAuroraDock(){
  if(!window.__dockKeepAlive){window.__dockKeepAlive=setInterval(()=>{if(document.body.classList.contains("movies-open"))applyAuroraDock();},400);}
  /* Mobile Phase A: folder tabs/panel stay in flow (homepage.css), so the
@@ -258,7 +258,7 @@ function applyAuroraDock(){
   document.querySelectorAll(".dufn-panel,.dufn-tab-wrap,.dufn-folder-grid").forEach(el=>el.removeAttribute("style"));
   return;
  }
- const set=(el,prop,val)=>el.style.setProperty(prop,val,"important");
+ const set=(el,prop,val)=>el.style.setProperty(prop,val);
  if(!document.body.classList.contains("movies-open"))return;
  document.querySelectorAll(".dufn-panel,.dufn-tab-wrap").forEach(panel=>{
   if(panel.hidden)return;
@@ -819,7 +819,7 @@ function sbSelectLiveElement(el){
  if(!el||!el.isConnected)return;
  if(sbLiveSelected&&sbLiveSelected!==el){sbCaptureLiveDraft();sbLiveSelected.style.outline=sbLiveSelected.dataset.sbOriginalOutline||"";}
  sbLiveSelected=el;if(!el.dataset.sbOriginalOutline)el.dataset.sbOriginalOutline=el.style.outline||"";
- el.style.setProperty("outline","2px solid #e11d48","important");el.style.setProperty("outline-offset","2px","important");
+ el.style.setProperty("outline","2px solid #e11d48");el.style.setProperty("outline-offset","2px");
  const cs=el.ownerDocument.defaultView.getComputedStyle(el),host=$("#sbInspectorBody");
  host.innerHTML='<p>Selected website element: <strong>'+esc(el.tagName.toLowerCase()+(el.id?"#"+el.id:""))+'</strong></p>'+(el.children.length===0?sbField("Text / label","liveText",(el.innerText||el.textContent||"").trim().slice(0,2000)):'<p class="sb-muted">Text editing is disabled for this container to preserve its child elements. Select a text element inside it.</p>')+sbField("Font size (px)","liveFontSize",parseFloat(cs.fontSize)||16,"number")+sbField("Text color","liveColor",rgbToHex(cs.color),"color")+sbField("Background","liveBackground",rgbToHex(cs.backgroundColor),"color")+'<div class="sb-inspector-actions"><button id="sbApplyLive" type="button">Apply preview</button><button id="sbSaveLive" type="button">Save website style</button></div><p class="sb-muted">Website navigation and actions are disabled in Builder mode.</p>';
  $("#sbSelectedType").textContent="Website · "+el.tagName.toLowerCase();
@@ -849,7 +849,7 @@ function sbAttachLivePreview(frame){
   const el=getElement(e);if(!el||el===sbLiveSelected)return;
   if(sbLiveHover&&sbLiveHover!==sbLiveSelected)sbLiveHover.style.outline=sbLiveHover.dataset.sbHoverOutline||"";
   sbLiveHover=el;if(!el.dataset.sbHoverOutline)el.dataset.sbHoverOutline=el.style.outline||"";
-  el.style.setProperty("outline","1px dashed #e11d48","important");
+  el.style.setProperty("outline","1px dashed #e11d48");
  },true);
  overlay.addEventListener("pointerleave",()=>{
   if(sbLiveHover&&sbLiveHover!==sbLiveSelected)sbLiveHover.style.outline=sbLiveHover.dataset.sbHoverOutline||"";
@@ -899,9 +899,9 @@ function sbApplyLiveChanges(save){
  if(bg!==undefined&&!/^#[0-9a-f]{6}$/i.test(bg)){$("#sbMessage").textContent="Background must be a valid HEX color.";return;}
  // Apply explicitly from the current inspector values; do not depend on input events.
  if(text!==undefined&&el.children.length===0){if(el.matches("input,textarea"))el.value=text;else el.textContent=text;}
- if(fontRaw!==undefined)el.style.setProperty("font-size",font+"px","important");
- if(color)el.style.setProperty("color",color,"important");
- if(bg)el.style.setProperty("background-color",bg,"important");
+ if(fontRaw!==undefined)el.style.setProperty("font-size",font+"px");
+ if(color)el.style.setProperty("color",color);
+ if(bg)el.style.setProperty("background-color",bg);
  if(!save){$("#sbMessage").textContent="Preview updated · The change is applied in the preview and is not saved yet.";return;}
  if(!confirm("This website style change will be applied to the public website in the current environment. Continue?"))return;
  const selector=visualSelector(el);
@@ -1089,7 +1089,7 @@ async function msgDockSend(){const box=$("#dockInput"),body=box.value.trim();if(
 function msgDockClose(){const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head)head.hidden=true;msgDockPeer=null;msgReplyTo=null;if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}msgSheetLock();}
 let msgHeadTimer=null;
 async function msgHeadBadge(){try{const d=await fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json());const n=Number(d.unread||0);const b=$("#dockHeadBadge");if(b){b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}}catch{}}
-function msgDockMinimize(){const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head){head.hidden=false;const ho=$("#dockHeadOpen");if(ho){ho.style.setProperty("background","#3A3B3C","important");ho.style.setProperty("border-radius","50%","important");}$("#dockHeadAvatar").innerHTML='<img src="/assets/icons/default-avatar.svg" alt="">'+(msgDockAvatar?'<img src="'+msgEsc(msgDockAvatar)+'" alt="" onerror="this.remove()">':"");}if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}msgHeadBadge();if(!msgHeadTimer)msgHeadTimer=setInterval(msgHeadBadge,10000);msgSheetLock();}
+function msgDockMinimize(){const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head){head.hidden=false;const ho=$("#dockHeadOpen");if(ho){ho.style.setProperty("background","#3A3B3C");ho.style.setProperty("border-radius","50%");}$("#dockHeadAvatar").innerHTML='<img src="/assets/icons/default-avatar.svg" alt="">'+(msgDockAvatar?'<img src="'+msgEsc(msgDockAvatar)+'" alt="" onerror="this.remove()">':"");}if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}msgHeadBadge();if(!msgHeadTimer)msgHeadTimer=setInterval(msgHeadBadge,10000);msgSheetLock();}
 function msgDockRestore(){const head=$("#dockHead");if(head)head.hidden=true;if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}const w=$("#dockWindow");if(w)w.hidden=false;msgDockLastKey="";loadMsgDock();if(!msgDockTimer)msgDockTimer=setInterval(loadMsgDock,5000);if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#dockInput")?.focus();msgSheetLock();}
 let msgNoticeTimer=null;
 function msgDockNotice(text){let n=$("#dockNotice");if(!n){n=document.createElement("div");n.id="dockNotice";n.className="msg-dock-notice";$("#dockWindow").appendChild(n);}n.textContent=text;n.hidden=false;clearTimeout(msgNoticeTimer);msgNoticeTimer=setTimeout(()=>{n.hidden=true;},2400);}
@@ -1268,8 +1268,7 @@ $("#msgDockMenu")?.addEventListener("click",async e=>{const b=e.target.closest("
 });
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const cf=$("#msgConfirm");if(cf&&!cf.hidden){$("#msgConfirmCancel")?.click();return;}msgChatMenuClose();msgRowMenuClose();msgDockMenuClose();msgPopClose("#msgForwardPop");msgPopClose("#msgGifPop");msgReactPopClose();if($("#messengerPanel")&&!$("#messengerPanel").hidden)msgPanelOpen(false);else if($("#dockWindow")&&!$("#dockWindow").hidden)msgDockClose();});
 document.addEventListener("click",e=>{const m=$("#msgPanelOptionsMenu");if(m&&!m.hidden&&!e.target.closest("#msgPanelOptions")&&!e.target.closest("#msgPanelOptionsMenu"))msgChatMenuClose();if(!e.target.closest("#msgRowMenu")&&!e.target.closest("#msgDockHeadMenu")&&!e.target.closest(".msg-panel-rowmenu")&&!e.target.closest("#dockHeadPeer"))msgRowMenuClose();if(!e.target.closest("#msgDockMenu")&&!e.target.closest('[data-hctl="more"]'))msgDockMenuClose();if(!e.target.closest("#msgForwardPop")&&!e.target.closest("#msgDockMenu"))msgPopClose("#msgForwardPop");if(!e.target.closest("#msgGifPop")&&!e.target.closest('[data-tool="gif"]'))msgPopClose("#msgGifPop");if(!e.target.closest("#dockReactPop")&&!e.target.closest('[data-hctl="react"]'))msgReactPopClose();if(!e.target.closest("#messengerPanel")&&!e.target.closest("#messengerButton")&&!e.target.closest("#opUserDrawer,#opRestrictionsModal,#opDrawerBackdrop,#opUserDialog,#opNotice"))msgPanelOpen(false);});
-document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest(".side-link");if(c){c.style.setProperty("background","#3b3d3e","important");c.style.setProperty("border-radius","8px","important");}});
-document.addEventListener("mouseout",e=>{const c=e.target.closest&&e.target.closest(".side-link");if(c&&!c.contains(e.relatedTarget))c.style.removeProperty("background");});
+/* .side-link hover is owned by sidebar CSS; no JS hover painting. */
 
 
 

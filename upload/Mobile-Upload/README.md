@@ -32,14 +32,11 @@ labels, always-visible pending note, Finder "Copy poster". The first
 Apple Inset attempt was deleted whole — do not blend it back.
 
 ## Cascade warning — do not remove the scoping
-External `!important` rules defeat this design on the real page
-(owner, 2026-12-17: "এরকম হয়নি"): `shared/site-shell.css` forced
-`body{padding-top:0}` (head slid under the fixed topbar) and
-`#1c1c1d` page bg (not black), `header.css` forced topbar
-padding/gap, and `search.css` / audio-player.css /
-homepage-login.css `display:flex!important` put search + player +
-login inside the mobile topbar. Mobile rules are scoped
-`html[data-theme] body.upload-page … !important` to win that cascade
-on this page only — removing the scoping silently breaks the design
-again. Bump `mobile-upload.css?v=` in `desktop-upload.html` on every
-change.
+The override sweep (2026-12-17) deleted the external `!important`
+rules that used to defeat this design; there are none left to fight.
+Mobile rules stay scoped `html[data-theme] body.upload-page …` so
+they win over `header.css` / `search.css` / `homepage-login.css` by
+specificity + load order on this page only — removing the scoping
+silently breaks the design again. Do not re-add `!important` here;
+fix the competing rule in its own folder (root rule 7). Bump
+`mobile-upload.css?v=` in `desktop-upload.html` on every change.
