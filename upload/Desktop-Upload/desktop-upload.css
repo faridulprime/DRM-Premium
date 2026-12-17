@@ -245,7 +245,8 @@ body.up-profile-open .stage{padding-right:340px}
 @media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}
 header.topbar .yt-search,header.topbar .drm-audio-player,header.topbar .dap-transport-tray,header.topbar #headerLoginForm,header.topbar #headerRoleBadge,header.topbar #uploadButton,header.topbar #messengerButton,header.topbar #notificationButton{display:none!important}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}header.topbar #profileMenuToggle{display:grid!important;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .panel-finder{display:none}
-.up-auto,.up-foot,.lede-mob,.hint-mob,.up-pending-mob,.pmeta-mob,.altlbl,.meta-mob{display:none}
+.up-auto,.up-foot,.head-mob,.hint-mob,.up-pending-mob,.pmeta-mob,.altlbl,.meta-mob{display:none}
+h2 .head-desk{color:inherit}
 /* Panel shadow system (2026-12-17): every floating window/panel gets a
    light shadow + subtle ring so it separates from the page/posters behind. */
 .mbox{box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}

@@ -12,8 +12,10 @@ real logic kept in `../Desktop-Upload/`).
 There is no mobile HTML/JS on purpose: one DOM and one logic set in
 `../Desktop-Upload/` serve both views, so ids and features can never
 drift apart. Mobile-only elements (Poster Finder panel, TMDB auto
-box, pending note, footer, mobile lede/hints) are in that markup,
-hidden on desktop, shown here.
+box, pending note, footer, mobile hints) are in that markup,
+hidden on desktop, shown here. Mobile head reads "DRM– Begin. </>"
+(white + blue split, `.head-mob`) with no lede under it (owner,
+2026-12-17); desktop keeps "Upload Studio" + its lede.
 
 Design: black page, sticky borderless topbar with back-link text,
 drawer/profile as in-flow margin-12 radius-14 cards (not side
