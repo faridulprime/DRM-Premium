@@ -66,8 +66,8 @@ function render(){
   const actor=$("fActor").value.trim()||"—";
   $("actorName").textContent=actor;
   const flag=$("flagIcon").textContent,country=$("fCountry").value.trim();
-  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML='<span class="meta-desk">'+esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"))+'</span><span class="meta-mob">'+esc([yearOf(),$("fGenre").value.trim(),(country?country+" "+flag:""),state.langs.join(", ")].filter(Boolean).join(" · "))+"</span>";}
-  else{$("cardMeta").textContent="Add a title to see the card preview.";}
+  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML='<span data-view="desktop">'+esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"))+'</span><span data-view="mobile">'+esc([yearOf(),$("fGenre").value.trim(),(country?country+" "+flag:""),state.langs.join(", ")].filter(Boolean).join(" · "))+"</span>";}
+  else{$("cardMeta").innerHTML='<span data-view="desktop">Add a title to see the card preview.</span>';}
   const pmm=$("posterMetaMob");if(pmm)pmm.textContent=[yearOf(),state.movie.dur,($("fCategory").value.trim()||"Movie")].filter(Boolean).join(" · ");
   $("langLabel").textContent=state.langs.length?state.langs.join(", "):"Pick languages";
   /* badges */
@@ -152,7 +152,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 /* date */
 function updateOrigNote(){
   const changed=$("fDate").value!==state.origDate;
-  $("origText").innerHTML='<span class="meta-desk">Original release: '+esc(state.origDateLong)+'</span><span class="meta-mob">Original: '+esc(state.origDateLong)+"</span>";
+  $("origText").innerHTML='<span data-view="desktop">Original release: '+esc(state.origDateLong)+'</span><span data-view="mobile">Original: '+esc(state.origDateLong)+"</span>";
   $("origNote").classList.toggle("show",changed||document.activeElement===$("fDate"));
 }
 $("fDate").addEventListener("input",()=>{updateOrigNote();render();});

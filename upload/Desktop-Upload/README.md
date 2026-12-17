@@ -26,6 +26,11 @@ README before touching anything ≤760px.
 - People without a photo show `assets/icons/default-avatar.svg`.
 - `[hidden]` really hides; crop uses actual preview size; rail Title
   button targets titleInput.
+- No overrides (owner rule, 2026-12-17): desktop layout rules are
+  scoped `>760px` here at the root (`.studio` grid, tablet
+  single-column) so they never leak into mobile; view-only elements
+  declare `data-view="desktop"|"mobile"` in markup, defined once in
+  this CSS. Never patch a leak in `mobile-upload.css`.
 - Bump the `?v=` version in `desktop-upload.html` for every changed
   CSS/JS file, or the live page keeps the cached old one.
 

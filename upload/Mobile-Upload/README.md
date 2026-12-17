@@ -25,10 +25,11 @@ panel (same `/api/poster-search` as `/drmfinder`, wired in
 original Apple Inset rhythm (owner, 2026-12-17): rail
 `margin:14px 16px 2px; padding:13px`, every panel / final / preview
 `margin:14px 16px 0; padding:15px`, `width:auto` +
-`box-sizing:border-box`. `.studio` must keep
-`align-items:stretch` — the desktop grid's `align-items:start`
-otherwise carries into the mobile flex column and shrinks cards to
-fit-content. Inset `#1c1c1e`
+`box-sizing:border-box`. No override patches (owner rule,
+2026-12-17): the desktop `.studio` grid is scoped `>760px` in
+`desktop-upload.css`, so the mobile flex column stretches cards
+full width by default — never re-add an `align-items` patch here.
+Inset `#1c1c1e`
 radius-18 cards at 16px side inset, borderless `#2c2c2e` radius-11
 inputs at 14px, chips/format buttons 38px, publish normal-flow
 `#0a84ff` radius-13, modals bottom sheets, suggestions in-flow (not
@@ -41,27 +42,18 @@ top-right, poster badge bottom-right inside the portrait; desktop
 preview unchanged. More posters is a 3-per-row portrait 2/3
 thumbnail grid (tap to use, blue ring + ✓ on the selected poster,
 label chip overlaid); its empty/loading state is one compact dashed
-row, never a tall empty box (owner, 2026-12-17). All extra helper texts are deleted on mobile
-(owner, 2026-12-17) — not rendered here; that markup is shared
-with desktop, which keeps every one: the head lede, the rail
-"Fast tip: press Ctrl+K…" (`.rail-tip`), every panel subtitle
-(`.sub`: Title "Suggestions come with posters…", Video Links
-"One link per quality…", Details "Date, quality, country and
-genre…", Languages "Pick languages; the final title writes
-itself.", Poster Finder "Staff only. Search a movie name…"), the
-badge note "Got the right title?…" (`.badgenote`), the category
-mobile hint "Auto-detected from the title…" (`.hint-mob`), the
-TMDB auto box "Auto-filled from TMDB:…" (`.up-auto`), the format
-note "Languages and audio types auto-fill…" (`.fmtnote`), the
-final-title hint "Edit the final title here…" (`.finalhint`),
-the footer (`.up-foot`), the crop-modal explainer "Paste a photo
-link…", the actor-photo note (`.actorsub`), the More-posters
-note (`.altnote`) and the empty-state "Add a title to see the
-card preview." (`.cardmeta` without its real `.meta-mob` line).
-Headings, field labels, placeholders, button text, status /
-error / warning / duplicate / check results, short empty states,
-the pending note with its contact button, the final title and
-the real meta line stay. The first Apple Inset attempt was deleted
+row, never a tall empty box (owner, 2026-12-17). All extra helper texts are gone on mobile at the root (owner,
+2026-12-17), with no mobile `display:none` patch: desktop helper
+markup (head lede, rail "Fast tip…", every panel subtitle `.sub`,
+badge note, format note, final-title hint, crop-modal explainer,
+actor-photo note, More-posters note, empty-state "Add a title to
+see the card preview.") declares `data-view="desktop"` in the
+shared markup — the single structural rule lives in
+`desktop-upload.css` — and mobile-only helper markup (category
+hint, TMDB auto box, footer) was deleted outright. Desktop keeps
+its helpers unchanged. Headings, labels, placeholders, buttons,
+status/error/warning/duplicate/check results, short empty states,
+the pending note, the final title and the real meta line stay. The first Apple Inset attempt was deleted
 whole — do not blend it back.
 
 ## Cascade warning — do not remove the scoping

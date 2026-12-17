@@ -48,21 +48,16 @@
  .up-logout{width:100%;margin-top:12px;min-height:44px;border:0;border-radius:9px;background:#3a3b3c;color:#fff;font-weight:600;justify-content:center;padding:0}
  body.up-menu-open .stage,body.up-profile-open .stage{padding-left:0;padding-right:0}
  .stage{padding:0}
- .back{display:none}
- /* align-items:stretch is required here: the desktop grid rule sets
-    align-items:start, which would otherwise carry into this flex
-    column and shrink every card to fit-content (owner, 2026-12-17).
-    Cards stay full width with the original Apple Inset padding. */
- .studio{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ /* Desktop .studio grid is scoped >760px in desktop-upload.css, so
+    this flex column needs no align patch: cards stretch full width
+    with the original Apple Inset padding by default. */
+ .studio{display:flex;flex-direction:column;gap:0}
  .studio-main{display:contents}
  .studio-main .head{order:0;padding:18px 16px 0}
  .head h2{font-size:27px;letter-spacing:-.02em}
  .head h2 span{color:#2d88ff}
- .head-desk{display:none}
  .head h2 .head-mob{display:inline;color:#fff}
- .lede{display:none}
  .rail{order:1;position:static;width:auto;box-sizing:border-box;margin:14px 16px 2px;padding:13px;background:#1c1c1e;border:0;border-radius:18px}
- .rail-brand{display:none}
  .rail nav{display:flex;flex-direction:column;gap:0;margin:0}
  .rail nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#e4e6eb;text-align:left;padding:8px 4px;font-size:14px;font-weight:400;min-height:38px;border-radius:0}
  .rail nav .num{width:23px;height:23px;min-width:23px;min-height:23px;max-width:23px;max-height:23px;aspect-ratio:1;border-radius:50%;background:#3a3b3c;border:0;color:#e4e6eb;font-size:12px;font-weight:700;flex:0 0 23px}
@@ -71,15 +66,8 @@
  .rail-prog-label b{color:#b0b3b8;font-size:12px}
  .rail-bar{height:6px;background:#3a3b3c;border-radius:99px;margin-top:6px;overflow:hidden}
  .rail-bar i{background:#2d88ff;border-radius:99px}
- /* All extra helper texts deleted on mobile (owner, 2026-12-17):
-    rail tip, every panel subtitle (.sub), badge note, category
-    mobile hint, TMDB auto box, format note, final-title hint,
-    footer and the crop-modal explainer are shared markup with
-    desktop, so they are not rendered here; desktop keeps them.
-    Headings, labels, placeholders, buttons, status / error /
-    warning / duplicate / check results, short empty states and
-    the final title stay. */
- .rail-tip,.panel .sub,.badgenote,.hint-mob,.up-auto,.fmtnote,.finalhint,.up-foot,#cropModal .mbox>p{display:none}
+ /* Extra helper texts are desktop-only in markup (data-view) or
+    deleted outright; no mobile display patch here. */
  .panel,.final,.prev-wrap{width:auto;box-sizing:border-box;margin:14px 16px 0;padding:15px;background:#1c1c1e;border:0;border-radius:18px}
  .studio-main .panel-title{order:2}
  .studio-main .panel-links{order:3}
@@ -87,7 +75,7 @@
  .studio-main .panel-lang{order:5}
  .prev-wrap{order:6;position:static;width:auto;max-width:none}
  .studio-main .final{order:7}
- .studio-main .panel-finder{order:8;display:block}
+ .studio-main .panel-finder{order:8}
  .panel h3{font-size:16px;gap:9px;font-weight:700}
  .panel h3 .step{width:24px;height:24px;min-width:24px;min-height:24px;max-width:24px;max-height:24px;aspect-ratio:1;border-radius:50%;background:#e4e6eb;color:#18191a;font-size:12px;flex:0 0 24px}
  .fld{margin-bottom:0;min-width:0}
@@ -160,16 +148,8 @@
  .avatar{width:46px;height:46px;min-width:46px;min-height:46px;max-width:46px;max-height:46px;aspect-ratio:1;flex:0 0 46px;border-radius:50%;border:0;background:linear-gradient(145deg,#8a6a4a,#46321f)}
  .avatar .pen{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:#e4e6eb;color:#111;font-size:11px}
  .actorname{font-size:14px;font-weight:700}
- /* Extra helper texts deleted on mobile (owner, 2026-12-17): the
-    actor-photo note and More-posters note are shared markup with
-    desktop, so they are not rendered here; desktop keeps them.
-    .cardmeta only shows its real meta line (.meta-mob, set by JS
-    once title data exists) — the empty-state helper text
-    "Add a title to see the card preview." has no .meta-mob and
-    is not rendered. */
- .actorsub,.altnote{display:none}
- .cardmeta{color:#b0b3b8;font-size:12.5px;margin-top:11px;padding-top:0;border-top:0;font-weight:400;line-height:1.5}
- .cardmeta:not(:has(.meta-mob)){display:none}
+ .cardmeta{color:#b0b3b8;font-size:12.5px;margin:0;padding-top:0;border-top:0;font-weight:400;line-height:1.5}
+ .cardmeta [data-view="mobile"]{display:block;margin-top:11px}
  .altrail{width:100%;margin-top:16px;padding-top:14px;border-top:1px solid #2c2c2e}
  .altrail h4{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb;margin:0}
  .altrail .rail-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:11px}
@@ -218,6 +198,4 @@
  .cropPrev{width:150px;height:150px;border:3px solid #4a4b4c;margin:14px auto}
  #cropZoom{accent-color:#2d88ff;min-height:38px}
  .alt-empty,.hint{overflow-wrap:anywhere}
- .meta-desk{display:none}
- .meta-mob{display:inline}
 }

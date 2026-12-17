@@ -13,7 +13,13 @@ input,select{font-family:inherit;color:inherit}
 .back{display:inline-block;color:var(--mut);font-size:13px;font-weight:700;margin:0 0 18px}
 .back:hover{color:var(--ink)}
 .stage{max-width:none;margin:0 auto;padding:30px 32px 34px}
-.studio{display:grid;grid-template-columns:216px minmax(0,1fr) 472px;gap:22px;align-items:start}
+/* Desktop layout is scoped to desktop widths at the root: it must
+   never leak into the mobile flex column (no mobile patch beating
+   align-items:start). One DOM serves both views; view-only elements
+   declare it in markup with data-view, defined once here. */
+@media(min-width:761px){.studio{display:grid;grid-template-columns:216px minmax(0,1fr) 472px;gap:22px;align-items:start}}
+@media(max-width:760px){[data-view="desktop"]{display:none}}
+@media(min-width:761px){[data-view="mobile"]{display:none}}
 /* ---- rail ---- */
 .rail{position:sticky;top:16px;background:#252728;border:1px solid var(--bd);border-radius:20px;padding:20px 16px}
 .rail-brand{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
@@ -157,7 +163,7 @@ select.inp{appearance:none}
 .altthumb.sel{border-color:var(--acc);box-shadow:0 0 0 2.5px rgba(255,176,32,.45)}
 .alt-empty{font-size:12px;color:var(--mut);line-height:1.55}
 .altnote{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.55}
-@media(max-width:940px){.prev-body{flex-direction:column}.altrail{width:100%}.altrail .rail-list{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:761px) and (max-width:940px){.prev-body{flex-direction:column}.altrail{width:100%}.altrail .rail-list{grid-template-columns:repeat(4,1fr)}}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:16px}
 .modal.open{display:grid}
@@ -212,7 +218,7 @@ body.up-profile-open .stage{padding-right:340px}
 .up-logout{margin-top:22px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:#f0a0a0;font-weight:700;font-size:14px}
 .up-logout:hover{background:var(--panel2)}
 
-@media (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 430px}}
+@media (min-width:761px) and (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 430px}}
 .linkrow{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px;margin-bottom:10px}
 .linkrow:last-child{margin-bottom:0}
 .linkrow label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
@@ -224,7 +230,7 @@ body.up-profile-open .stage{padding-right:340px}
 .lbadge.fmt{color:#7cc4ff;border-color:rgba(29,155,240,.4);background:rgba(29,155,240,.09)}
 .lbadge.qual{color:#8ee6b0;border-color:rgba(110,220,150,.4);background:rgba(110,220,150,.09)}
 .lbadge.dim{opacity:.55}
-@media (max-width:1240px){
+@media (min-width:761px) and (max-width:1240px){
   .studio{grid-template-columns:1fr}
   .rail{position:static}
   .rail nav{grid-template-columns:1fr 1fr}
@@ -239,8 +245,6 @@ body.up-profile-open .stage{padding-right:340px}
 }
 @media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}
 body.upload-page header.topbar :is(.yt-search,.drm-audio-player,#headerLoginForm,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}body.upload-page header.topbar #profileMenuToggle{display:grid;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.panel-finder{display:none}
-.up-auto,.up-foot,.head-mob,.hint-mob,.up-pending-mob,.pmeta-mob,.altlbl,.meta-mob{display:none}
 h2 .head-desk{color:inherit}
 /* Panel shadow system (2026-12-17): every floating window/panel gets a
    light shadow + subtle ring so it separates from the page/posters behind. */

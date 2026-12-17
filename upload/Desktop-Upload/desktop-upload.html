@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-56">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-17">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
-<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-16">
-<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-09" media="(max-width:760px)">
+<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-17">
+<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-10" media="(max-width:760px)">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-06">
 <script src="/header/header.js?v=header-03"></script>
 </head>
@@ -50,10 +50,10 @@
 <button class="up-logout" id="upLogout" type="button">&#10142; Logout</button>
 </aside>
 <div class="stage">
-<a class="back" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage">&larr; <span class="brand-title"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></a>
+<a class="back" data-view="desktop" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage">&larr; <span class="brand-title"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></a>
 <div class="studio">
 <aside class="rail">
-  <div class="rail-brand"><span class="brand-title brand-title-sm"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></div>
+  <div class="rail-brand" data-view="desktop"><span class="brand-title brand-title-sm"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></div>
   
   <nav>
     <button type="button" class="on" data-goto="titleInput"><span class="num">1</span>Title</button>
@@ -64,30 +64,30 @@
   </nav>
   <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">0%</b></div>
   <div class="rail-bar"><i id="progFill" style="width:0%"></i></div>
-  <div class="rail-tip"><b>Fast tip:</b> press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to jump straight to the title search.</div>
+  <div class="rail-tip" data-view="desktop"><b>Fast tip:</b> press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to jump straight to the title search.</div>
 </aside>
 
 <main class="studio-main">
   <div class="head">
-    <h2><span class="head-desk">Upload <span>Studio</span></span><span class="head-mob">DRM– <span>Begin. &lt;/&gt;</span></span></h2>
-    <p class="lede">Your workspace. Jump anywhere from the menu — the card updates as you type.</p>
+    <h2><span class="head-desk" data-view="desktop">Upload <span>Studio</span></span><span class="head-mob" data-view="mobile">DRM– <span>Begin. &lt;/&gt;</span></span></h2>
+    <p class="lede" data-view="desktop">Your workspace. Jump anywhere from the menu — the card updates as you type.</p>
   </div>
 
   <section class="panel panel-title" id="panelTitle">
     <h3><span class="step">1</span>Title</h3>
-    <p class="sub">Suggestions come with posters, so you always pick the right one.</p>
+    <p class="sub" data-view="desktop">Suggestions come with posters, so you always pick the right one.</p>
     <div class="titlerow" id="titleRow">
       <button type="button" class="badgebtn" id="titleBadge" title="Confirm the title" aria-label="Confirm the title"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
       <input id="titleInput" type="text" value="" placeholder="Type a title…" autocomplete="off">
       <div class="sug" id="titleSug" role="listbox"></div>
     </div>
     <div class="titlewarn" id="titleWarn">⚠ Title not recognised — check the spelling</div>
-    <p class="badgenote" id="titleNote">Got the right title? Turn on the blue badge beside it.</p>
+    <p class="badgenote" data-view="desktop" id="titleNote">Got the right title? Turn on the blue badge beside it.</p>
   </section>
 
   <section class="panel panel-links" id="panelLinks">
     <h3><span class="step">2</span>Video Links</h3>
-    <p class="sub">One link per quality — leave the rest blank. Pasting a link auto-detects languages, audio format and quality, and can fill the title.</p>
+    <p class="sub" data-view="desktop">One link per quality — leave the rest blank. Pasting a link auto-detects languages, audio format and quality, and can fill the title.</p>
     <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link480P"></div></div>
     <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720P"></div></div>
     <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720PHEVC"></div></div>
@@ -99,7 +99,7 @@
 
   <section class="panel panel-details" id="panelDetails">
     <h3><span class="step">3</span>Details</h3>
-    <p class="sub">Date, quality, country and genre — fill them in, or pick a title to auto-fill.</p>
+    <p class="sub" data-view="desktop">Date, quality, country and genre — fill them in, or pick a title to auto-fill.</p>
     <div class="two">
       <div class="fld">
         <label>Release date <span class="tag">Auto</span></label>
@@ -129,22 +129,21 @@
       <label>Category <span class="tag">Auto-detected</span></label>
       <input class="inp" id="fCategory" type="text" value="Movie" placeholder="Category — pick or type a new one" list="categoryList" autocomplete="off">
       <datalist id="categoryList"></datalist>
-      <div class="hint" id="categoryHint"></div><p class="hint-mob">Auto-detected from the title. Type a new name to create a category instantly.</p>
+      <div class="hint" id="categoryHint"></div>
     </div>
     <button type="button" class="uncut-toggle" id="uncutBtn" aria-pressed="false">UNCUT</button>
-    <div class="up-auto"><b>Auto-filled from TMDB:</b> storyline, runtime and top cast. Nothing to type — edit anything above and your value wins.</div>
   </section>
 
   <section class="panel panel-lang" id="panelLang">
     <h3><span class="step">4</span>Languages and cast</h3>
-    <p class="sub">Pick languages; the final title writes itself.</p>
+    <p class="sub" data-view="desktop">Pick languages; the final title writes itself.</p>
     <div class="fld">
       <label>Languages</label>
       <button type="button" class="langbtn" id="langBtn"><span id="langLabel">Hindi, Telugu</span><span>▾</span></button>
       <div class="langpanel open" id="langPanel">
         <div class="langchips" id="langChips"></div>
         <div id="fmtRows"></div>
-        <p class="fmtnote">Languages and audio types auto-fill from the title and your first link with audio info. Change anything any time.</p>
+        <p class="fmtnote" data-view="desktop">Languages and audio types auto-fill from the title and your first link with audio info. Change anything any time.</p>
       </div>
     </div>
     <div class="actorwrap fld">
@@ -157,19 +156,19 @@
   <section class="final" id="panelFinal">
     <div class="flabel">Final title · updates live</div>
     <input id="finalTitle" class="final-input" type="text" value="" placeholder="Pick a title to begin" spellcheck="false" autocomplete="off">
-    <p class="finalhint">Edit the final title here — it changes nothing else. Revive Title clears this field and writes the auto title fresh.</p>
+    <p class="finalhint" data-view="desktop">Edit the final title here — it changes nothing else. Revive Title clears this field and writes the auto title fresh.</p>
     <div class="checks" id="checks"></div>
     <div class="btnrow">
       <button type="button" class="btn-pub" id="publishBtn" disabled>Upload Now</button>
       <button type="button" class="btn-ghost" id="copyBtn">Copy title</button>
       <button type="button" class="btn-ghost" id="reviveBtn">Revive Title</button>
     </div>
-    <div class="up-pending-mob">Admin upload? It stays <b>pending</b> until a Moderator or Owner approves it.<br><button type="button" class="mini-btn" id="pendingContactBtn">Contact a moderator — click here</button></div>
+    <div class="up-pending-mob" data-view="mobile">Admin upload? It stays <b>pending</b> until a Moderator or Owner approves it.<br><button type="button" class="mini-btn" id="pendingContactBtn">Contact a moderator — click here</button></div>
     <div class="uploaded-row" id="uploadedRow" hidden><p class="uploaded-note" id="uploadedNote"></p><span class="queued-contact" id="queuedContact" hidden>Contact a moderator to approve this card.<button type="button" class="mini-btn" id="queuedContactBtn">Click here</button></span></div>
   </section>
-  <section class="panel panel-finder" id="panelFinder">
+  <section class="panel panel-finder" id="panelFinder" data-view="mobile">
     <h3><span class="step">＋</span>Poster Finder</h3>
-    <p class="sub">Staff only. Search a movie name for HD posters, then copy the URL.</p>
+    <p class="sub" data-view="desktop">Staff only. Search a movie name for HD posters, then copy the URL.</p>
     <form class="finder-row" id="finderForm">
       <input class="inp" id="finderQ" type="search" placeholder="Movie name" autocomplete="off">
       <button type="submit" class="finder-search" id="finderGo">Search</button>
@@ -177,7 +176,6 @@
     <p class="finder-status" id="finderStatus"></p>
     <div class="finder-grid" id="finderGrid"></div>
   </section>
-  <p class="up-foot">DRM– Premium · Upload Studio<br>Admin uploads stay pending · Moderator / Owner publish instantly</p>
 </main>
 
 <aside class="prev-wrap">
@@ -192,20 +190,20 @@
     <div class="ptitle" id="posterTitle">—</div>
     <div class="pyear" id="posterYear"></div>
     <div class="pdur" id="posterDur"></div>
-    <div class="pmovie">Movie</div><div class="pmeta-mob" id="posterMetaMob"></div>
+    <div class="pmovie">Movie</div><div class="pmeta-mob" data-view="mobile" id="posterMetaMob"></div>
     <button type="button" class="posterbadge" id="posterBadge" title="Confirm the poster" aria-label="Poster verified badge"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
   </div>
   <div class="cardtitle" id="cardTitle">Your final title will appear here</div>
   <div class="actorrow">
     <button type="button" class="avatar" id="avatarBtn" aria-label="Set character photo"><img src="/assets/icons/default-avatar.svg" alt=""><span class="pen">✎</span></button>
-    <div><div class="actorname" id="actorName">—</div><div class="actorsub">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
+    <div><div class="actorname" id="actorName">—</div><div class="actorsub" data-view="desktop">Photo comes automatically. Tap to set your own — once, for every card.</div></div>
   </div>
-  <div class="cardmeta" id="cardMeta">Add a title to see the card preview.</div>
+  <div class="cardmeta" id="cardMeta"><span data-view="desktop">Add a title to see the card preview.</span></div>
   </div>
   <div class="altrail">
     <h4>More posters</h4>
     <div class="rail-list" id="altRail"></div>
-    <p class="altnote">Other real posters for this title — tap one to use it on the card.</p>
+    <p class="altnote" data-view="desktop">Other real posters for this title — tap one to use it on the card.</p>
   </div>
   </div>
 </aside>
@@ -213,7 +211,7 @@
 </div>
 
 <div class="modal" id="pubModal"><div class="mbox"><h3 id="pubTitle">Upload</h3><p id="pubText"></p><div class="btnrow"><button type="button" class="btn-ghost" id="pubClose">Close</button></div></div></div>
-<div class="modal" id="cropModal"><div class="mbox"><h3>Character photo</h3><p>Paste a photo link (jpg, png or any image). Drag the photo inside the circle and use the slider to size it, then save.</p>
+<div class="modal" id="cropModal"><div class="mbox"><h3>Character photo</h3><p data-view="desktop">Paste a photo link (jpg, png or any image). Drag the photo inside the circle and use the slider to size it, then save.</p>
 <input class="inp" id="cropUrl" type="url" placeholder="https://example.com/photo.jpg" style="margin-bottom:14px">
 <div class="cropPrev" id="cropPrev"><div class="ph" id="cropPh"><img src="/assets/icons/default-avatar.svg" alt="" style="width:100%;height:100%;object-fit:cover"></div><img id="cropImg" alt="" style="display:none"></div>
 <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1.2" style="width:100%;accent-color:#ffb020">
@@ -221,10 +219,10 @@
 </div></div>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02"></script>
-<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-14"></script>
+<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-15"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-04"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-languages.js?v=upload-02"></script>
-<script src="/upload/Desktop-Upload/desktop-upload-poster-rail.js?v=upload-06"></script>
+<script src="/upload/Desktop-Upload/desktop-upload-poster-rail.js?v=upload-07"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-cast.js?v=upload-05"></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script></body>
 </html>
