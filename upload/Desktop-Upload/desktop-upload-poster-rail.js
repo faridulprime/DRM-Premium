@@ -5,7 +5,7 @@ let railUrls=[],altSeq=0;
 function renderAltRail(){
   const rail=$("altRail");
   if(!railUrls.length){rail.innerHTML='<p class="alt-empty">No other posters found yet.</p>';return;}
-  rail.innerHTML=railUrls.map((u,i)=>'<button type="button" class="altthumb'+(u===state.poster?" sel":"")+'" data-i="'+i+'" title="'+(u===state.poster?"Current poster":"Use this poster")+'"><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"><span class="altlbl">Poster '+(i+1)+"</span></button>").join("");
+  rail.innerHTML=railUrls.map((u,i)=>'<button type="button" class="altthumb'+(u===state.poster?" sel":"")+'" data-i="'+i+'" aria-pressed="'+(u===state.poster)+'" aria-label="'+(u===state.poster?"Current poster ":"Use poster ")+(i+1)+'" title="'+(u===state.poster?"Current poster":"Use this poster")+'"><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"><span class="altlbl">Poster '+(i+1)+"</span></button>").join("");
   rail.querySelectorAll(".altthumb").forEach(b=>b.addEventListener("click",()=>{
     const u=railUrls[+b.dataset.i];if(!u)return;
     state.poster=u;state.posterBadge=false;state.altSel=+b.dataset.i;

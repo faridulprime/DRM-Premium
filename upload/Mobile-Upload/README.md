@@ -32,7 +32,10 @@ labels, always-visible pending note, Finder "Copy poster". Live
 preview poster is portrait 2/3, `min(240px,72vw)` centred in its
 card (owner, 2026-12-17), rating chip top-left, quality chip
 top-right, poster badge bottom-right inside the portrait; desktop
-preview unchanged. The first Apple Inset attempt was deleted
+preview unchanged. More posters is a 3-per-row portrait 2/3
+thumbnail grid (tap to use, blue ring + ✓ on the selected poster,
+label chip overlaid); its empty/loading state is one compact dashed
+row, never a tall empty box (owner, 2026-12-17). The first Apple Inset attempt was deleted
 whole — do not blend it back.
 
 ## Cascade warning — do not remove the scoping
