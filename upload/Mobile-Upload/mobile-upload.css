@@ -67,9 +67,15 @@
  .rail-prog-label b{color:#b0b3b8;font-size:12px}
  .rail-bar{height:6px;background:#3a3b3c;border-radius:99px;margin-top:6px;overflow:hidden}
  .rail-bar i{background:#2d88ff;border-radius:99px}
- .rail-tip{font-size:12px;color:#b0b3b8;margin-top:10px;line-height:1.45;background:transparent;padding:0;font-weight:400}
- .rail-tip b{color:#b0b3b8}
- .rail-tip kbd{background:#171717;border:1px solid #4a4b4c;border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-family:inherit;font-size:11px}
+ /* All extra helper texts deleted on mobile (owner, 2026-12-17):
+    rail tip, every panel subtitle (.sub), badge note, category
+    mobile hint, TMDB auto box, format note, final-title hint,
+    footer and the crop-modal explainer are shared markup with
+    desktop, so they are not rendered here; desktop keeps them.
+    Headings, labels, placeholders, buttons, status / error /
+    warning / duplicate / check results, short empty states and
+    the final title stay. */
+ .rail-tip,.panel .sub,.badgenote,.hint-mob,.up-auto,.fmtnote,.finalhint,.up-foot,#cropModal .mbox>p{display:none}
  .panel,.final,.prev-wrap{margin:14px 16px 0;padding:15px;background:#1c1c1e;border:0;border-radius:18px}
  .studio-main .panel-title{order:2}
  .studio-main .panel-links{order:3}
@@ -78,17 +84,15 @@
  .prev-wrap{order:6;position:static;width:auto;max-width:none}
  .studio-main .final{order:7}
  .studio-main .panel-finder{order:8;display:block}
- .studio-main .up-foot{order:9}
  .panel h3{font-size:16px;gap:9px;font-weight:700}
  .panel h3 .step{width:24px;height:24px;min-width:24px;min-height:24px;max-width:24px;max-height:24px;aspect-ratio:1;border-radius:50%;background:#e4e6eb;color:#18191a;font-size:12px;flex:0 0 24px}
- .panel .sub{color:#b0b3b8;font-size:12.5px;line-height:1.5;margin:7px 0 12px}
  .fld{margin-bottom:0;min-width:0}
  .fld label{display:block;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#e4e6eb;margin:13px 0 6px}
  .tag{font-size:10.5px;color:#8fc1ff;background:#243a52;border-radius:99px;padding:2px 7px;margin-left:5px;font-weight:700;letter-spacing:0;text-transform:none}
  .inp,select.inp,.langbtn,#titleInput,#finalTitle{width:100%;min-width:0;min-height:44px;background:#2c2c2e;border:0;border-radius:11px;color:#fff;padding:10px 12px;font-size:14px;font-weight:400;outline:none}
  .inp:focus,.langbtn:focus,#titleInput:focus,#finalTitle:focus{border:0;box-shadow:none}
  #titleInput{font-weight:400;letter-spacing:0}
- .titlerow{gap:9px;align-items:center;flex-wrap:wrap}
+ .titlerow{margin-top:12px;gap:9px;align-items:center;flex-wrap:wrap}
  .badgebtn{width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;aspect-ratio:1;flex:0 0 42px;border-radius:50%;border:0;background:#3a3b3c}
  .badgebtn svg{width:23px;height:23px;fill:#8a8d91}
  .badgebtn.on{background:#123a63;box-shadow:none}
@@ -102,7 +106,6 @@
  .sug .t{font-size:13.5px;font-weight:400;color:#e4e6eb}
  .sug small,.sug .m{display:block;color:#b0b3b8;margin-top:2px;font-size:13.5px}
  .titlewarn{color:#f5c33b;background:transparent;border:0;padding:0;margin-top:10px;font-size:12.5px;font-weight:400}
- .badgenote{color:#b0b3b8;font-size:12px;line-height:1.5;margin-top:8px;font-weight:400}
  .linkrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px;align-items:center;margin-top:9px;margin-bottom:0}
  .linkrow label{font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb;margin:0;overflow-wrap:anywhere;line-height:1.25}
  .linkbadges{grid-column:2;display:none;flex-wrap:wrap;gap:5px;margin:0}
@@ -113,7 +116,6 @@
  .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
  .two .fld{min-width:0}
  .two .inp{min-width:0}
- .hint-mob{display:block;font-size:11.5px;color:#b0b3b8;margin-top:5px;line-height:1.4}
  .flag{left:auto;right:11px;top:49px;font-size:17px}
  .flag + .inp{padding-left:12px;padding-right:38px}
  .hint{font-size:11.5px;color:#b0b3b8;font-weight:400;margin-top:5px;line-height:1.4}
@@ -122,8 +124,6 @@
  .orignote button{min-height:38px;border:0;border-radius:8px;background:#3a3b3c;color:#fff;padding:8px 11px;font-size:12.5px;font-weight:600;margin-top:7px}
  .uncut-toggle{margin-top:15px;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid #555657;background:#171717;color:#b0b3b8;font-weight:800;letter-spacing:.06em}
  .uncut-toggle.on{background:#e4e6eb;color:#111;border-color:#e4e6eb}
- .up-auto{display:block;margin-top:13px;background:#1b2733;border:1px solid #2b4258;border-radius:11px;padding:11px 12px;font-size:12.5px;line-height:1.55;color:#c9dcee}
- .up-auto b{color:#fff}
  .langbtn{display:none}
  .langpanel{border:0;background:transparent;padding:0;margin-top:10px}
  .langchips{display:flex;flex-wrap:wrap;gap:7px}
@@ -133,7 +133,6 @@
  .fmtrow .fl{flex:1;min-width:0;font-size:13px;font-weight:700}
  .fmtbtn{min-height:38px;padding:8px 12px;border-radius:8px;border:1px solid #4a4b4c;background:#171717;color:#b0b3b8;font-size:12.5px;font-weight:400}
  .fmtbtn.on{background:#e4e6eb;color:#111;font-weight:700;border-color:#e4e6eb}
- .fmtnote{color:#b0b3b8;font-size:12px;line-height:1.5;margin-top:8px}
  .actorwrap{margin-top:0}
  .prev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0}
  .prev-head .pl{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb}
@@ -179,7 +178,6 @@
  .alt-empty{grid-column:1/-1;text-align:center;padding:11px 12px;border:1px dashed #333435;border-radius:12px;font-size:12px;line-height:1.45;color:#b0b3b8;margin:0}
  .final .flabel{font-size:11px;letter-spacing:.08em;color:#b0b3b8;font-weight:700;margin-bottom:8px;text-transform:uppercase}
  #finalTitle{margin:0;font-weight:400;line-height:1.35;letter-spacing:0}
- .finalhint{color:#b0b3b8;font-size:12px;line-height:1.5;margin:8px 0 0}
  .checks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:13px 0 0;font-size:12.5px}
  .check{background:#171717;border:1px solid #333435;border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:400;color:#e4e6eb}
  .check.ok{color:#63d68a;background:#171717;border-color:#333435}
@@ -192,7 +190,7 @@
  .up-pending-mob b{color:#b0b3b8}
  .uploaded-note,.queued-contact{font-size:12.5px;line-height:1.55;color:#b0b3b8;font-weight:400}
  .mini-btn{min-height:38px;border:0;border-radius:8px;background:#3a3b3c;color:#fff;padding:8px 11px;font-size:12.5px;font-weight:600;margin-top:7px;margin-left:0}
- .panel-finder .finder-row{display:flex;gap:9px;align-items:stretch}
+ .panel-finder .finder-row{margin-top:12px;display:flex;gap:9px;align-items:stretch}
  .panel-finder .finder-row .inp{flex:1}
  .panel-finder .finder-search{flex:none;min-height:46px;padding:0 18px;border:1px solid #4a4b4c;border-radius:11px;background:#252728;color:#fff;font-weight:600;font-size:13.5px}
  .finder-status{font-size:12.5px;color:#b0b3b8;margin-top:10px}
@@ -207,7 +205,6 @@
  .finder-card .fmeta{color:#b0b3b8;margin:3px 0 8px;line-height:1.45;overflow-wrap:anywhere}
  .finder-card .factions{display:flex;gap:6px}
  .finder-card .factions button,.finder-card .factions a{flex:1;min-height:38px;display:grid;place-items:center;border-radius:8px;border:1px solid #4a4b4c;background:#252728;color:#fff;font-size:12px;font-weight:600;padding:0 4px;text-align:center}
- .up-foot{display:block;padding:16px;color:#b0b3b8;font-size:12px;line-height:1.55;text-align:center}
  .modal{padding:0;place-items:end stretch;background:rgba(0,0,0,.62)}
  .mbox{max-width:none;width:100%;max-height:calc(100dvh - 40px);overflow-y:auto;background:#242526;border:0;border-radius:20px 20px 0 0;padding:20px 18px 24px;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
  .mbox h3{font-size:18px;margin-bottom:0}
@@ -216,7 +213,7 @@
  #pubModal .btn-ghost{grid-column:1/-1;min-height:52px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:15.5px;font-weight:700}
  .cropPrev{width:150px;height:150px;border:3px solid #4a4b4c;margin:14px auto}
  #cropZoom{accent-color:#2d88ff;min-height:38px}
- .sub,.badgenote,.fmtnote,.finalhint,.alt-empty,.hint{overflow-wrap:anywhere}
+ .alt-empty,.hint{overflow-wrap:anywhere}
  .meta-desk{display:none}
  .meta-mob{display:inline}
 }
