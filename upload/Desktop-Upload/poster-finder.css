@@ -30,7 +30,7 @@ body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){co
    Header size 14.5px; .brand-title-lg = headline clamp(25px,6.6vw,41px). */
 .brand-title{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;font-weight:600;letter-spacing:-.04em;line-height:1.12;white-space:nowrap;color:#f5f6f7;font-size:14.5px}
 .brand-title .bt-a,.brand-title .bt-b,.brand-title .bt-dot,.brand-title .bt-c{display:inline-block}
-.brand-title .bt-b,.brand-title .bt-dot{color:#9fc7b4}
+.brand-title .bt-b,.brand-title .bt-dot{color:#00e676}
 .brand-title .bt-c{color:#65676b;margin-left:.3em;font-size:.9em}
 .brand-title .bt-cursor{display:inline-block;width:.52em;height:.95em;background:#3fb68b;margin-left:.28em;vertical-align:-.12em;animation:bt-blink 1.15s steps(1) infinite}
 @keyframes bt-blink{50%{opacity:0}}

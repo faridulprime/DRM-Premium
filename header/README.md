@@ -42,7 +42,7 @@ The homepage header lives here. One component = this folder only.
   wordmark "DRM– Premium. </>", mono stack
   `ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace`, weight 600,
   letter-spacing -.04em, header size **14.5px**, DRM– `#f5f6f7`,
-  Premium/dot `#9fc7b4`, `</>` `#65676b` .9em, cursor block .52em×.95em
+  Premium/dot hacker green `#00e676`, `</>` `#65676b` .9em, cursor block .52em×.95em
   `#3fb68b` blinking `1.15s steps(1)` (off under Reduce motion /
   prefers-reduced-motion). `.brand-title-lg` = headline
   `clamp(25px,6.6vw,41px)`. Old SVG logo wordmark deleted from brand
