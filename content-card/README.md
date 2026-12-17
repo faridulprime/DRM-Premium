@@ -42,3 +42,7 @@ category bottom-right. Views appear only when the API provides
 lead actor's photo/name sit below the poster; an actor without a photo
 shows `assets/icons/default-avatar.svg`. The old site-wide glow is
 deleted — do not add text/button glow back.
+
+Poster loading: the poster img is eager (no `loading=lazy`, no
+`fetchpriority=low`). Lazy+low left below-fold sections (Top Rated)
+solid black until hover/scroll triggered the load — do not re-add.

@@ -3,5 +3,7 @@
      switches at <=760px). Injected into homepage.html by
      functions/_middleware.js at the DRM-CONTENT-CARD placeholder.
      content-card.js fills placeholders per video; values are already
-     HTML-escaped by the caller. -->
-<template id="drmContentCardTemplate"><article class="video-card drm-card{{pendingClass}}" data-id="{{id}}" tabindex="0" role="button" aria-label="{{title}}"><div class="card-media poster"><img class="thumb" src="{{thumb}}" alt="" width="640" height="960" loading="lazy" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src='https://placehold.co/640x960/17152e/e9e2ff?text=DRM+PREMIUM'">{{ratingBadge}}{{typeBadge}}{{qualBadge}}{{viewsBadge}}{{catBadge}}<div class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div></div><div class="card-copy info"><h4 class="title">{{title}}</h4>{{metaLine}}{{actorRow}}{{pendingLine}}</div></article></template>
+     HTML-escaped by the caller. Poster img must NOT be loading=lazy/
+     fetchpriority=low: below-fold sections (Top Rated) stayed solid
+     black until hover/scroll triggered the lazy load. -->
+<template id="drmContentCardTemplate"><article class="video-card drm-card{{pendingClass}}" data-id="{{id}}" tabindex="0" role="button" aria-label="{{title}}"><div class="card-media poster"><img class="thumb" src="{{thumb}}" alt="" width="640" height="960" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/640x960/17152e/e9e2ff?text=DRM+PREMIUM'">{{ratingBadge}}{{typeBadge}}{{qualBadge}}{{viewsBadge}}{{catBadge}}<div class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></div></div><div class="card-copy info"><h4 class="title">{{title}}</h4>{{metaLine}}{{actorRow}}{{pendingLine}}</div></article></template>
