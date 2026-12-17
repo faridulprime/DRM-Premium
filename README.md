@@ -89,7 +89,10 @@ History only; none of this exists in the current site:
    design is replaced, delete the old design whole — never blend old + new.
 6. Before pushing, verify `homepage/homepage.html` is non-empty and parses.
    A truncated homepage once blanked the whole site.
-7. Every floating panel/popup/menu gets the panel shadow so it reads apart
+7. **No overrides.** Never beat an old rule with a stronger selector,
+   stacked `!important`, or an exclusion patch (`:not(...)`). Find the root
+   code and replace or delete it; fix the component in its own folder.
+8. Every floating panel/popup/menu gets the panel shadow so it reads apart
    from the background: `0 12px 28px rgba(0,0,0,.35), 0 2px 8px
    rgba(0,0,0,.25)` + 1px `rgba(255,255,255,.08)` ring.
 8. All content cards stay in `content-card/` and all detail windows in

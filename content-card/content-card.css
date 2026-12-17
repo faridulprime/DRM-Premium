@@ -46,20 +46,20 @@ html body .video-card.drm-card .actor{display:flex!important;align-items:center!
 /* Pending approval cards */
 .video-card.drm-card.pending-card{opacity:.55;filter:saturate(.55)}
 .pending-note{font-size:13px;color:#ffb020!important;font-weight:700;margin:8px 0 0}
-.pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02!important;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
+.pending-approve{margin-top:8px;border:0;border-radius:8px;background:#ffb020;color:#241a02;font-size:13px;font-weight:800;padding:8px 14px;cursor:pointer}
 .pending-approve:disabled{opacity:.5;cursor:default}
 /* ===== Mobile <=760px: 19 Bubble Pop (exact) ===== */
 @media(max-width:760px){
  html body .video-card.drm-card{--acc:#ff5c7a}
  html body .video-card.drm-card .poster{border-radius:30px 30px 30px 8px;border:none;box-shadow:none}
- html body .video-card.drm-card .bdg{border:none;background:#fff;color:#1c1c1e!important;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:10px;padding:4px 7px}
+ html body .video-card.drm-card .bdg{border:none;background:#fff;color:#1c1c1e;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:10px;padding:4px 7px}
  html body .video-card.drm-card .b-rate{color:#b45309!important}
  /* Quality type top-right, Bubble Pop white pill with accent text */
  html body .video-card.drm-card .b-qual{background:#fff;color:#c2185b!important;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
  .video-card.drm-card .b-views-sub{bottom:31px}
- html body .video-card.drm-card .b-type{color:#1c1c1e!important}
+ html body .video-card.drm-card .b-type{color:#1c1c1e}
  html body .video-card.drm-card .b-cat{background:#c2185b;color:#fff!important}
- html body .video-card.drm-card .b-views{color:#1c1c1e!important}
+ html body .video-card.drm-card .b-views{color:#1c1c1e}
  html body .video-card.drm-card .info{background:rgba(255,255,255,.06);border:none;border-radius:8px 22px 22px 22px;padding:10px 12px 12px!important;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none}
  html body .video-card.drm-card .title{font-size:13.5px;min-height:0}
  .video-card.drm-card .actor .av{border-color:#fff}

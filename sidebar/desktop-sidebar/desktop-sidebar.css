@@ -138,7 +138,7 @@ html[data-theme="dark"] body .yt-sidebar .side-link:hover,html[data-theme="dark"
   color:#F3F0ED!important;text-shadow:none!important;}
 html[data-theme="dark"] body .yt-sidebar :is(.side-icon,.sidebar-heading){color:#E2E5EB!important}
 .drm-social-icons{display:flex;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
-.drm-social-icons .drm-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:0;background:none;color:#333;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
+.drm-social-icons .drm-social-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin:0;border:0;background:none;color:#e5e8eb;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
 .drm-social-icons .drm-social-icon i{font-size:22px;line-height:1}
 .drm-social-icons .drm-social-icon:hover i{filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
 html[data-theme="dark"] .drm-social-icons .drm-social-icon{color:#E8EDF5!important}

@@ -1,8 +1,8 @@
-:root{--paper:#252728;--ink:var(--ducs-home-brand-text, #111);--muted:var(--ducs-home-muted-text, #66615b);--red:var(--ducs-home-primary-bg, #e51b13);--line:var(--ducs-home-page-border, #d9d1c7)}
+:root{--paper:#252728;--ink:#e5e8eb;--muted:#b0b3b8;--red:var(--ducs-home-primary-bg, #e51b13);--line:var(--ducs-home-page-border, #d9d1c7)}
 *{box-sizing:border-box}
 body{background:#1c1c1d;color:var(--ink);}
 nav{display:flex;align-items:center;gap:clamp(13px,1.8vw,28px);margin-left:auto;white-space:nowrap}
-nav a{position:relative;color:#292725;text-decoration:none;font-size:13px;font-weight:600;padding:12px 0}
+nav a{position:relative;color:#e5e8eb;text-decoration:none;font-size:13px;font-weight:600;padding:12px 0}
 nav a.active:after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--red)}
 .hero{position:relative;grid-template-columns:1fr 1fr;min-height:560px;margin:0 clamp(24px,5vw,84px);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:var(--ducs-home-hero-bg, #f8f3ec)}
 .hero-copy{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:65px clamp(26px,4vw,66px);min-height:560px}
@@ -190,9 +190,7 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 #dockAvatar{transition:none;cursor:pointer}
 #msgDockHeadMenu{width:260px}
-/* Brand title spans excluded: header.css owns their colours (Premium green, </> grey); this force repainted them white. */
-html[data-theme="dark"] body.home-page,html[data-theme="dark"] body.home-page :is(p,span,a,button,h1,h2,h3,h4,li,td,th,label,input,textarea,select):not(.brand-title,.brand-title *){color:#e5e8eb!important}
-html[data-theme="dark"] body.home-page :is(input,textarea)::placeholder{color:#b0b3b8!important}
+/* No site-wide colour force: body inherits --ink above; each component sets its own text colour in its folder. */
 html[data-theme="dark"] body.movies-open #dumcHomeCategories .dufn-panel:not([hidden]){background:#252728!important;color:#e5e8eb!important}
 html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder{background:#252728!important;background-image:none!important;color:#e5e8eb!important;border-color:#3a3c3d!important;text-shadow:none!important}
 html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder span{color:#e5e8eb!important}
