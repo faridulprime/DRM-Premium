@@ -166,7 +166,7 @@
  .check{background:#171717;border:1px solid #333435;border-radius:9px;padding:9px 10px;font-size:12.5px;font-weight:400;color:#e4e6eb}
  .check.ok{color:#63d68a;background:#171717;border-color:#333435}
  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
- .btn-pub{grid-column:1/-1;width:100%;min-height:52px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:15.5px;font-weight:700;padding:0}
+ .btn-pub{grid-column:1/-1;width:100%;box-sizing:border-box;min-height:44px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:15.5px;font-weight:700;line-height:1.2;text-align:center;padding:10px 0}
  .btn-pub.ready{animation:none;box-shadow:none}
  .btn-ghost{width:100%;min-height:46px;border:1px solid #4a4b4c;border-radius:11px;background:#252728;color:#fff;font-weight:600;font-size:13.5px;padding:0}
  .uploaded-row{margin-top:13px;background:#171717;border-radius:10px;padding:11px 12px;display:block}

@@ -32,7 +32,8 @@ full width by default — never re-add an `align-items` patch here.
 Inset `#1c1c1e`
 radius-18 cards at 16px side inset, borderless `#2c2c2e` radius-11
 inputs at 14px, chips/format buttons 38px, publish normal-flow
-`#0a84ff` radius-13, modals bottom sheets, suggestions in-flow (not
+`#0a84ff` radius-13 full width, 44px high with 10px top/bottom
+padding (owner, 2026-12-17), modals bottom sheets, suggestions in-flow (not
 absolute dropdown), language chips direct (no dropdown button), rail
 `.on` step, poster gradient/meta line, alt-poster
 labels, always-visible pending note, Finder "Copy poster". Live
