@@ -20,3 +20,5 @@ Shadow: the panel shadow system (`0 12px 28px rgba(0,0,0,.35),
 tail's drop-shadow matches. On mobile the picker is fixed and centred
 at `min(340px,100vw-16px)` with a viewport-safe height, so it never
 clips outside the screen or the full-width mobile dock.
+
+Mobile hunt 2026-12-17: load failure shows retry message; search input 16px; short-landscape picker capped to dvh.

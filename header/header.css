@@ -21,7 +21,7 @@ header.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align
 #profileMenuToggle{position:relative;width:40px;height:40px;min-width:40px;min-height:40px;max-width:40px;max-height:40px;flex:0 0 40px;aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#3a3b3c;color:#E9EDF5;overflow:hidden;clip-path:circle(50% at 50% 50%);cursor:pointer}
 #profileMenuToggle img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:50%;object-fit:cover;object-position:center}
 .header-profile-arrow{position:absolute;right:-2px;bottom:-2px;z-index:2;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#3a3b3c;color:#e4e6eb;box-shadow:0 0 0 2px #252728;pointer-events:none}.header-profile-arrow svg{display:block;width:12px;height:12px;fill:currentColor}
-html.hdr-signed-in #messengerButton,html.hdr-signed-in #profileMenuToggle{display:grid!important}
+html.hdr-signed-in #messengerButton,html.hdr-signed-in #notificationButton,html.hdr-signed-in #profileMenuToggle{display:grid!important}
 html.hdr-staff #uploadButton{display:grid!important}
 html:not(.hdr-staff) #uploadButton{display:none!important}
 html.hdr-signed-in #headerRoleBadge{display:inline-flex!important}
@@ -117,8 +117,6 @@ html[data-theme][data-theme] body.home-page.home-page.home-page>header.topbar.to
 @media(max-width:760px){.topbar{height:var(--duss-header-height-mobile, 58px);min-height:var(--duss-header-height-mobile, 58px);padding:0 10px!important;gap:8px!important}
 .topbar>.yt-menu-trigger{width:var(--duss-nav-trigger-size-mobile, 38px);height:var(--duss-nav-trigger-size-mobile, 38px);min-width:var(--duss-nav-trigger-size-mobile, 38px);min-height:var(--duss-nav-trigger-size-mobile, 38px);flex-basis:var(--duss-nav-trigger-size-mobile, 38px)}
 .topbar .brand{font-size:15px;}
-.topbar .brand #brandName{font-size:15px}}
-@media(max-width:520px){.topbar .brand #brandName{display:none}
 .topbar{gap:6px!important}}
 .topbar .brand{--g1:#FF1717;--g2:#FF1742;font-family:"Manrope",sans-serif!important;display:inline-flex!important;align-items:center!important;gap:11px!important;font-size:var(--brand-title-size);font-weight:700;letter-spacing:-.045em;line-height:1;transition:opacity 220ms ease,transform 260ms cubic-bezier(.2,.8,.2,1)}
 .topbar .brand:hover{opacity:.9}
@@ -272,14 +270,6 @@ html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuTo
   object-fit:cover!important;object-position:center center!important;
 }
 html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>img#headerProfileAvatar[hidden]{display:none!important}
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>#headerProfileInitial{
-  position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;
-  width:40px!important;height:40px!important;margin:0!important;padding:0!important;
-  border-radius:50%!important;background:#3a3b3c!important;color:#e4e6eb!important;
-  font:600 16px/1 "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif!important;
-  text-shadow:none!important;
-}
-html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuToggle#profileMenuToggle.profile-menu-toggle>#headerProfileInitial[hidden]{display:none!important}
 
 /* Facebook account arrow badge: 16px secondary circle centred on the
    avatar's 34,34 point, 12px chevron, header-colour ring = mask cutout. */
@@ -299,3 +289,14 @@ html[data-theme][data-theme] body header.topbar .account-controls>#profileMenuTo
 
 #messengerButton svg{width:20px;height:20px;flex:none;display:block}
 #messengerButton.open svg path,#messengerButton.active svg path{fill:#5aa7ff}
+
+/* Mobile error hunt (2026-12-17): landscape phones get the mobile header
+   rows instead of a crushed desktop bar; 320px logo keeps its shape. */
+@media(max-height:500px) and (orientation:landscape) and (min-width:761px){
+ html[data-theme][data-theme] body.home-page.home-page>header.topbar.topbar{flex-wrap:wrap!important;row-gap:6px!important;height:auto!important;padding-block:8px!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{height:26px!important;max-width:150px!important;object-fit:contain!important}
+ html[data-theme][data-theme] body.home-page.home-page header.topbar .drm-audio-player{flex:1 1 240px!important;min-width:215px!important}
+}
+@media(max-width:340px){
+ html[data-theme][data-theme] body.home-page.home-page header.topbar>.brand .drm-logo{height:24px!important}
+}

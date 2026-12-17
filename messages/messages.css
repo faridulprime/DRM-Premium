@@ -29,7 +29,7 @@
 .msg-row.theirs .msg-bubble{background:#232323;color:#f2f5fa;border-bottom-left-radius:4px}
 .msg-time{font-size:10px;color:#95a0b4;margin-top:4px}
 .msg-composer{display:flex;align-items:flex-end;gap:10px;padding:14px;border-top:1px solid #2a2a2a}
-.msg-composer textarea{flex:1;resize:none;padding:11px 13px;border:1px solid #303030;border-radius:10px;background:#101010;color:#eee;font-size:14px;font-family:inherit;line-height:1.5}
+.msg-composer textarea{flex:1;min-width:0;resize:none;padding:11px 13px;border:1px solid #303030;border-radius:10px;background:#101010;color:#eee;font-size:16px;font-family:inherit;line-height:1.5}
 .msg-send-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#6f7276;padding:0;cursor:not-allowed}
 .msg-send-btn.ready{color:#0084ff;cursor:pointer}
 .msg-send-btn:disabled{color:#6f7276;cursor:not-allowed}
@@ -109,7 +109,7 @@
 .messenger-button[hidden]{display:none}
 .messenger-unread-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;line-height:1}
 .messenger-unread-badge[hidden]{display:none}
-.msg-panel{position:fixed;right:16px;z-index:130;max-width:calc(100vw - 32px);display:flex;flex-direction:column;overflow:hidden}
+.msg-panel{position:fixed;right:16px;z-index:140;max-width:calc(100vw - 32px);display:flex;flex-direction:column;overflow:hidden}
 .msg-panel[hidden]{display:none}
 .msg-panel-head{display:flex;align-items:center;justify-content:space-between;flex:none}
 .msg-panel-head h2{margin:0;font-size:24px;font-weight:700;color:#e4e6eb}
@@ -142,7 +142,7 @@
 .msg-mini-menu[hidden]{display:none}
 .msg-mini-menu a{display:block;padding:9px 12px;border-radius:6px;color:#e4e6eb;font-size:14px;text-decoration:none}
 .msg-mini-menu a:hover{background:#4a4b4d}
-.msg-dock{position:fixed;bottom:0;z-index:120;max-width:calc(100vw - 16px);display:flex;flex-direction:column;border-radius:8px 8px 0 0;}
+.msg-dock{position:fixed;bottom:0;z-index:150;max-width:calc(100vw - 16px);display:flex;flex-direction:column;border-radius:8px 8px 0 0;}
 .msg-dock[hidden]{display:none}
 .msg-dock-head{display:flex;align-items:center;justify-content:space-between;}
 .msg-dock-peer{min-width:0;color:#e4e6eb;}
@@ -165,7 +165,7 @@
 .msg-dock-seen img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .msg-dock-composer{display:flex;align-items:flex-end;}
 .msg-dock-fieldwrap{position:relative;flex:1;display:flex;min-height:36px;background:#3a3b3c}
-.msg-dock-fieldwrap textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#e4e6eb;font-size:15px;font-family:inherit;max-height:90px}
+.msg-dock-fieldwrap textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#e4e6eb;font-size:16px;font-family:inherit;max-height:90px}
 .msg-dock-fieldwrap textarea::placeholder{color:#b0b3b8}
 .msg-dock-send{flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#6f7276;cursor:not-allowed}
 .msg-dock-send.ready{color:#0084ff;cursor:pointer}
@@ -259,7 +259,7 @@
 .msg-dock-body::-webkit-scrollbar-track,.msg-panel-list::-webkit-scrollbar-track{background:transparent}
 .msg-dock-notice{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px);text-align:center;overflow-wrap:anywhere}
 .msg-dock-notice[hidden]{display:none}
-.msg-chat-head{position:fixed;right:40px;bottom:20px;z-index:120;width:48px;height:48px}
+.msg-chat-head{position:fixed;right:40px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:150;width:48px;height:48px}
 .msg-chat-head[hidden]{display:none}
 .msg-chat-head-avatar{width:48px;height:48px;min-width:48px;max-width:48px;min-height:48px;max-height:48px;aspect-ratio:1;flex:none;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;display:grid;place-items:center;font-size:18px;font-weight:700;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);padding:0}
 .msg-chat-head-avatar>span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
@@ -271,7 +271,7 @@
 @media(max-width:760px){.msg-chat-head{right:16px;bottom:16px}}
 .msg-dock-fieldwrap{min-width:0}
 .msg-dock-bubble{padding:6px 12px}
-body .msg-chat-head{position:fixed!important;right:40px!important;bottom:20px!important;width:48px;height:48px;z-index:120}
+body .msg-chat-head{position:fixed!important;right:40px!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;width:48px;height:48px;z-index:150}
 body .msg-chat-head-avatar{background:#3A3B3C!important;appearance:none}
 body .msg-chat-head-x{background:#3A3B3C!important;opacity:0!important;appearance:none}
 body .msg-chat-head:hover .msg-chat-head-x{opacity:1!important}
@@ -299,13 +299,13 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-row-menu button svg{flex:none;color:#e2e5e9}
 .msg-confirm{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.6)}
 .msg-confirm[hidden]{display:none}
-.msg-confirm-card{width:min(420px,calc(100vw - 32px));padding:20px;border-radius:8px;background:#252728;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.msg-confirm-card{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:20px;border-radius:8px;background:#252728;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5)}
 .msg-confirm-card h3{margin:0 0 8px;font-size:20px}
 .msg-confirm-card p{margin:0 0 20px;font-size:15px;color:#b0b3b8}
 .msg-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .msg-confirm-actions button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#3b3d3e;color:#e2e5e9;font-size:15px;font-weight:600;cursor:pointer}
 .msg-confirm-actions button:hover{background:#4e4f50}
-.msg-row-menu{max-height:calc(100vh - 16px);overflow-y:auto}
+.msg-row-menu{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .msg-dock-peer{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;cursor:pointer}
 .msg-menu-divider{height:1px;margin:6px 8px;background:#3e4042}
 .msg-dock-head{gap:2px!important}
@@ -382,7 +382,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
    sounds / Do Not Disturb / pop-up / Active Status toggles, folders
    (Spam, Archived, Restricted, Blocked), delivery settings + Help
    sub-views. Same surface/row language as the panel + row menu. */
-.msg-chat-menu{top:54px;right:8px;width:344px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:8px;background:#242526;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:#686a6c transparent}
+.msg-chat-menu{top:54px;right:8px;width:344px;max-width:calc(100vw - 32px);max-height:min(calc(100dvh - 120px),calc(100% - 62px));overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:8px;background:#242526;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:#686a6c transparent}
 .msg-chat-menu::-webkit-scrollbar{width:12px}
 .msg-chat-menu::-webkit-scrollbar-thumb{background:#686a6c;border-radius:6px;border:2px solid #242526}
 .msg-chat-menu .msg-chat-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:500 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
@@ -415,7 +415,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-chat-menu-help p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#b0b3b8}
 .msg-chat-menu-help strong,.msg-chat-menu-help b{color:#e4e6eb}
 @media(max-width:760px){
- .msg-chat-menu{top:58px;right:8px;left:8px;width:auto;max-width:none;max-height:calc(100dvh - 76px)}
+ .msg-chat-menu{top:58px;right:8px;left:8px;width:auto;max-width:none;max-height:min(calc(100dvh - 76px),calc(100% - 66px))}
  .msg-chat-menu .msg-chat-menu-row{min-height:52px}
 }
 
@@ -457,7 +457,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-panel-row:has(>.msg-panel-rowmenu:hover),.msg-panel-row:has(>.msg-panel-rowmenu:focus){background:transparent}
 #messengerPanel .msg-panel-row .msg-panel-rowmenu:focus{background:#4E4F50!important}
 .msg-panel-row .msg-panel-rowmenu:focus{background:#4E4F50}
-@media(max-width:760px){html body.home-page .msg-panel-row .msg-panel-rowmenu{width:36px!important;height:36px!important;min-width:36px;min-height:36px;opacity:0;visibility:hidden}html body.home-page .msg-panel-row:hover .msg-panel-rowmenu,html body.home-page .msg-panel-row:focus-within .msg-panel-rowmenu{opacity:1;visibility:visible}}
+@media(max-width:760px){html body.home-page .msg-panel-row .msg-panel-rowmenu{width:36px!important;height:36px!important;min-width:36px;min-height:36px;opacity:1;visibility:visible}html body.home-page .msg-panel-row:hover .msg-panel-rowmenu,html body.home-page .msg-panel-row:focus-within .msg-panel-rowmenu{opacity:1;visibility:visible}}
 
 /* Dock message More menu (2026-12-17): Facebook exact card 136.25x120.95,
    opens above the message (15px gap, JS flips below), drop-shadow filter.
@@ -471,10 +471,10 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-pop-card[hidden]{display:none}
 .msg-pop-page{left:50%;bottom:96px;transform:translateX(-50%)}
 .msg-pop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}
-.msg-pop-x{width:32px;height:32px;min-height:32px;border:0;border-radius:50%;background:transparent;color:#b0b3b8;font-size:20px;cursor:pointer}
+.msg-pop-x{width:36px;height:36px;min-height:36px;flex:none;border:0;border-radius:50%;background:transparent;color:#b0b3b8;font-size:20px;cursor:pointer}
 .msg-pop-x:hover{background:#3A3B3C}
 .msg-pop-note{margin:0 0 8px;font-size:13px;color:#b0b3b8}
-.msg-pop-search{width:100%;height:36px;padding:0 12px;border:0;border-radius:18px;background:#3A3B3C;color:#e2e5e9;font-size:15px;font-family:inherit;outline:0;box-sizing:border-box}
+.msg-pop-search{width:100%;height:36px;font-size:16px;padding:0 12px;border:0;border-radius:18px;background:#3A3B3C;color:#e2e5e9;font-family:inherit;outline:0;box-sizing:border-box}
 .msg-pop-search::placeholder{color:#b0b3b8}
 .msg-pop-list{max-height:240px;overflow-y:auto;margin-top:8px;overscroll-behavior:contain}
 .msg-pop-person{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#e2e5e9;font-size:15px;font-family:inherit;text-align:left;cursor:pointer}
@@ -488,7 +488,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 .msg-gif-img{display:block;max-width:min(220px,100%);max-height:220px;border-radius:12px}
 .msg-dock-bubble-gif,.msg-bubble-gif{background:transparent!important;padding:0!important}
 .msg-dock-gif-btn,.msg-gif-btn{color:rgba(0,112,246,.6)}
-.msg-gif-btn{flex:none;width:36px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer}
+.msg-gif-btn{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer}
 .msg-gif-btn:hover{background:#3A3B3C}
 /* Dock composer left icon group (2026-12-17): Facebook exact 136x36,
    padding-inline 4, four 32x36 buttons; input pill shrinks first. */
@@ -514,7 +514,7 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 /* Dock head name menu exact (2026-12-17): Facebook card 344x302,
    bg #252728, radius 12, item 328x36 margin-inline 8 padding 8,
    dividers margin 8 (8+7*36+2*17+8=302), tail arrow on top. */
-#msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:8px 0;border-radius:12px;background:#252728!important;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);overflow:visible}
+#msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:visible;padding:8px 0;border-radius:12px;background:#252728!important;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1)}
 #msgDockHeadMenu button{width:calc(100% - 16px);height:36px;min-height:36px;margin:0 8px;padding:8px;box-sizing:border-box;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;color:#e2e5e9}
 #msgDockHeadMenu button:hover,#msgDockHeadMenu button:focus-visible{background:#3A3B3C!important}
 #msgDockHeadMenu .msg-menu-divider{margin:8px;background:#3e4042}
@@ -541,3 +541,29 @@ html body .msg-dock.msg-dock .msg-dock-hctl,html body .msg-dock.msg-dock .msg-do
 @media(max-width:760px){
 #dockWindow.msg-dock{left:0;right:0;top:50px;bottom:50px;width:100vw;max-width:none;height:calc(100dvh - 100px);min-height:0;border-radius:12px}
 }
+
+/* Mobile error hunt (2026-12-17): touch targets, coarse-pointer actions,
+   long-text containment, tap flash, short-landscape menu scroll. */
+.msg-panel,.msg-dock,.msg-chat-head,.msg-row-menu,.msg-pop-card{-webkit-tap-highlight-color:transparent}
+.msg-dock-replychip button{width:36px;height:36px;min-width:36px;min-height:36px;flex:none}
+.msg-react-pop button{width:36px;height:36px;min-width:36px;min-height:36px}
+.msg-pop-person>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-quote-name,.msg-dock-quote-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.msg-conv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-panel-foot a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px}
+.msg-dock-tools .msg-dock-tool{border-radius:18px}
+@media(max-width:380px){
+ .msg-dock-tools{width:72px}
+ .msg-dock-tools .msg-dock-tool[data-tool="voice"],.msg-dock-tools .msg-dock-tool[data-tool="sticker"]{display:none}
+}
+@media(hover:none){
+ .msg-panel-row .msg-panel-rowmenu{opacity:1!important;visibility:visible!important}
+ .msg-chat-head-x{opacity:1!important;width:36px;height:36px;min-width:36px;min-height:36px}
+ .msg-chat-head-badge{left:-4px;right:auto}
+}
+@media(max-height:500px){
+ #msgDockHeadMenu{overflow-y:auto;overscroll-behavior:contain}
+ .msg-panel-foot{display:none}
+}
+
+@media(max-width:760px){body.msg-sheet-open{overflow:hidden}}

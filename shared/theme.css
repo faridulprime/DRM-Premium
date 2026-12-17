@@ -11,8 +11,8 @@
   
   --red:#f00;}
 [hidden]{display:none!important}
-html{min-width:320px;background:#1c1c1d;scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
-body{min-width:320px;min-height:100%;margin:0;padding:var(--duss-home-shell-offset-desktop, 116px) 0 0;background:#1c1c1d!important;color:var(--ink)!important;
+html{background:#1c1c1d;scroll-behavior:smooth;scroll-padding-top:126px;scrollbar-gutter:stable}
+body{min-height:100%;margin:0;padding:var(--duss-home-shell-offset-desktop, 116px) 0 0;background:#1c1c1d!important;color:var(--ink)!important;
   font-family:Arial,Helvetica,sans-serif;overflow-x:hidden;}
 button,a,select{cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px;}
@@ -61,7 +61,7 @@ html::-webkit-scrollbar-thumb:hover{background:rgba(230,230,230,.8);}
 @media(max-width:760px){
 :root{--duss-profile-drawer-width:min(280px,82vw)}
 }
-html[data-theme="dark"] body,html[data-theme="dark"] body :is(p,span,a,button,h1,h2,h3,h4,h5,h6,li,td,th,label,input,textarea,select,div){color:#e5e8eb!important}
+html[data-theme="dark"] body{color:#e5e8eb}
 @media(max-width:760px){
 html[data-theme][data-theme]{scrollbar-width:none!important;scrollbar-color:transparent transparent!important;scrollbar-gutter:auto!important}
 html[data-theme][data-theme]::-webkit-scrollbar,html[data-theme][data-theme] body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}

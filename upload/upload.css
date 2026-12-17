@@ -67,7 +67,7 @@ h2 span{color:var(--acc)}
 .fld:last-child{margin-bottom:0}
 .fld label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
 .tag{font-size:10px;color:var(--acc);background:rgba(255,176,32,.15);border-radius:999px;padding:2px 8px;letter-spacing:.02em;text-transform:none}
-.inp{width:100%;font-size:15.5px;font-weight:600;padding:11px 15px;min-height:48px;background:var(--fld);border:1.5px solid var(--bd);border-radius:var(--r);outline:none}
+.inp{width:100%;font-size:16px;font-weight:600;padding:11px 15px;min-height:48px;background:var(--fld);border:1.5px solid var(--bd);border-radius:var(--r);outline:none}
 .inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
 select.inp{appearance:none}
 .flag{position:absolute;left:14px;top:38px;font-size:19px;pointer-events:none}
@@ -91,7 +91,7 @@ select.inp{appearance:none}
 .fmtnote{font-size:13px;color:var(--mut);line-height:1.55;margin-top:14px}
 .fmtrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .fmtrow .fl{min-width:64px;font-weight:800;font-size:13.5px}
-.fmtbtn{background:var(--panel);border:1.5px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;min-height:32px}
+.fmtbtn{background:var(--panel);border:1.5px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;min-height:36px}
 .fmtbtn.on{color:var(--acc);border-color:var(--acc);background:rgba(255,176,32,.12)}
 .actorwrap{position:relative;margin-top:20px}
 /* final */
@@ -182,7 +182,7 @@ body{padding-top:64px}
 .stage{transition:padding .35s cubic-bezier(.16,1,.3,1)}
 body.up-menu-open .stage{padding-left:280px}
 body.up-profile-open .stage{padding-right:340px}
-.up-close{position:absolute;top:12px;right:12px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:50%;background:transparent;color:var(--mut);font-size:18px;line-height:1}
+.up-close{position:absolute;top:12px;right:12px;width:36px;height:36px;min-width:36px;min-height:36px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:50%;background:transparent;color:var(--mut);font-size:18px;line-height:1}
 .up-close:hover{color:var(--ink);background:var(--panel2)}
 .up-menu,.up-profile{padding-top:56px}
 .up-backdrop.is-open{opacity:1;pointer-events:auto}
@@ -228,7 +228,7 @@ body.up-profile-open .stage{padding-right:340px}
 .lbadge.fmt{color:#7cc4ff;border-color:rgba(29,155,240,.4);background:rgba(29,155,240,.09)}
 .lbadge.qual{color:#8ee6b0;border-color:rgba(110,220,150,.4);background:rgba(110,220,150,.09)}
 .lbadge.dim{opacity:.55}
-@media (max-width:940px){
+@media (max-width:1240px){
   .studio{grid-template-columns:1fr}
   .rail{position:static}
   .rail nav{grid-template-columns:1fr 1fr}
@@ -243,7 +243,7 @@ body.up-profile-open .stage{padding-right:340px}
 }
 @media (max-width:720px){.stage{padding:22px 16px 26px}}
 @media (max-width:560px){.two{grid-template-columns:1fr}.posterbadge{right:10px}}
-body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){color:#e5e8eb!important}body :is(a,button):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}@media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}@media(max-width:760px){header.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.up-menu,.up-profile{top:58px}body{padding-top:58px}}header.topbar .yt-search,header.topbar .drm-audio-player,header.topbar .dap-transport-tray,header.topbar #headerLoginForm,header.topbar #headerRoleBadge,header.topbar #uploadButton,header.topbar #messengerButton,header.topbar #notificationButton{display:none!important}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}header.topbar #profileMenuToggle{display:grid!important;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}@media(max-width:760px){header.topbar{height:58px;min-height:58px;padding:0 10px;gap:8px}.up-menu,.up-profile{top:58px}body{padding-top:58px}}header.topbar .yt-search,header.topbar .drm-audio-player,header.topbar .dap-transport-tray,header.topbar #headerLoginForm,header.topbar #headerRoleBadge,header.topbar #uploadButton,header.topbar #messengerButton,header.topbar #notificationButton{display:none!important}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}header.topbar #profileMenuToggle{display:grid!important;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* Mobile audit (2026-12-14): <=760 / <=420 only, desktop unchanged.
    Drawers overlay instead of pushing the stage sideways (280/340px stage
@@ -334,3 +334,11 @@ body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){co
 .sug{box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
 .up-menu{box-shadow:12px 0 28px rgba(0,0,0,.35),2px 0 8px rgba(0,0,0,.25)}
 .up-profile{box-shadow:-12px 0 28px rgba(0,0,0,.35),-2px 0 8px rgba(0,0,0,.25)}
+
+/* Mobile error hunt (2026-12-17): hidden really hides, drawers contain
+   scroll, crop drag never scrolls the page, slider is a 36px target. */
+[hidden]{display:none!important}
+.up-menu,.up-profile{overscroll-behavior:contain}
+.cropPrev{touch-action:none}
+#cropZoom{height:36px;min-height:36px}
+.mini-btn{min-height:36px}

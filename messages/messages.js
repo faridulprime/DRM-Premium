@@ -5,7 +5,7 @@ const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 async function api(path,opts={}){const r=await fetch("/api/"+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d}
 function notice(m){const n=$("#msgNotice");n.textContent=m;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
 function timeAgo(ts){const s=Math.max(0,Math.floor(Date.now()/1000)-Number(ts||0));if(s<60)return "just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return new Date(Number(ts)*1000).toLocaleDateString()}
-let me=null,currentPeer=null,currentPeerName="",currentPeerAvatar="",pollTimer=null,lastThreadKey="";
+let me=null,currentPeer=null,currentPeerName="",currentPeerAvatar="",pollTimer=null,lastThreadKey="",sending=false;
 function gifUrl(body){const t=String(body||"").trim();return /^https:\/\/[^\s]+\.gif(\?[^\s]*)?$/i.test(t)?t:null;}
 function isLike(body){return /^\u{1F44D}\uFE0F?$/u.test(String(body||"").trim());}function isLikeSvg(){return '<span class="msg-like-sticker" role="img" aria-label="Like, thumbs up"><svg viewBox="0 0 16 16" width="48" height="48" fill="#0084ff" aria-hidden="true"><title>Thumbs up sign</title><path d="M16,9.1c0-0.8-0.3-1.1-0.6-1.3c0.2-0.3,0.3-0.7,0.3-1.2c0-1-0.8-1.7-2.1-1.7h-3.1c0.1-0.5,0.2-1.3,0.2-1.8 c0-1.1-0.3-2.4-1.2-3C9.3,0.1,9,0,8.7,0C8.1,0,7.7,0.2,7.6,0.4C7.5,0.5,7.5,0.6,7.5,0.7L7.6,3c0,0.2,0,0.4-0.1,0.5L5.7,6.6 c0,0-0.1,0.1-0.1,0.1l0,0l0,0L5.3,6.8C5.1,7,5,7.2,5,7.4v6.1c0,0.2,0.1,0.4,0.2,0.5c0.1,0.1,1,1,2,1h5.2c0.9,0,1.4-0.3,1.8-0.9 c0.3-0.5,0.2-1,0.1-1.4c0.5-0.2,0.9-0.5,1.1-1.2c0.1-0.4,0-0.8-0.2-1C15.6,10.3,16,9.9,16,9.1z"/><path d="M3.3,6H0.7C0.3,6,0,6.3,0,6.7v8.5C0,15.7,0.3,16,0.7,16h2.5C3.7,16,4,15.7,4,15.3V6.7C4,6.3,3.7,6,3.3,6z"/></svg></span>';}
 async function init(){
@@ -25,6 +25,8 @@ async function init(){
  }catch(e){$("#msgConvList").innerHTML='<div class="msg-state error">'+esc(e.message)+'</div>';}
 }
 async function loadConversations(){
+ if(document.activeElement&&$("#msgConvList").contains(document.activeElement))return;
+ const _st=$("#msgConvList").scrollTop;
  const d=await api("messages/conversations");
  const list=d.conversations||[];
  $("#msgConvCount").textContent=list.length?list.length+" conversation"+(list.length>1?"s":""):"";
@@ -33,22 +35,24 @@ async function loadConversations(){
   const name=esc(c.peer_name),avatar='<img src="/assets/icons/default-avatar.svg" alt="">'+(c.peer_avatar_url?'<img src="'+esc(c.peer_avatar_url)+'" alt="" loading="lazy" onerror="this.remove()">':"");
   return '<button type="button" class="msg-conv'+(currentPeer===c.peer_id?" active":"")+'" data-peer="'+esc(c.peer_id)+'"><span class="msg-avatar">'+avatar+'</span><span class="msg-conv-copy"><span class="msg-conv-name">'+name+verifiedBadge(c.peer_role)+(c.unread?'<i class="msg-unread-dot" aria-label="'+c.unread+' unread"></i>':"")+'</span><span class="msg-conv-preview">'+esc(c.last_sender_id===me.id?"You: ":"")+(gifUrl(c.last_body)?'GIF':(isLike(c.last_body)?'👍 Like':(window.DRMEmoji?DRMEmoji.renderText(c.last_body):esc(c.last_body))))+'</span></span><span class="msg-conv-time">'+esc(timeAgo(c.last_at))+'</span></button>';
  }).join("");
+ $("#msgConvList").scrollTop=_st;
 }
 async function openThread(peerId){
- currentPeer=peerId;lastThreadKey="";
- const d=await api("messages/thread?with="+encodeURIComponent(peerId));currentPeerName=d.peer.name||"";currentPeerAvatar=d.peer.avatar_url||"";
+ let d;try{d=await api("messages/thread?with="+encodeURIComponent(peerId));}catch(e){notice(e.message);return;}
+ if(!d.peer){notice("Chat not found.");return;}
+ currentPeer=peerId;lastThreadKey="";currentPeerName=d.peer.name||"";currentPeerAvatar=d.peer.avatar_url||"";
  document.body.classList.add("msg-thread-open");
- $("#msgThreadHead").innerHTML='<button type="button" class="msg-back-btn" id="msgBackBtn" aria-label="Back to inbox">&larr;</button><span class="msg-avatar">'+'<img src="/assets/icons/default-avatar.svg" alt="">'+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
+ $("#msgThreadHead").innerHTML='<button type="button" class="msg-back-btn" id="msgBackBtn" aria-label="Back to inbox">&larr;</button><span class="msg-avatar">'+'<img src="/assets/icons/default-avatar.svg" alt="">'+(d.peer.avatar_url?'<img src="'+esc(d.peer.avatar_url)+'" alt="" onerror="this.remove()">':"")+'</span><span class="msg-thread-title">'+esc(d.peer.name)+verifiedBadge(d.peer.role)+'</span><span class="msg-thread-role">'+esc(!d.peer.role||d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1))+'</span>';
  $("#msgComposer").hidden=false;
  renderThread(d.messages||[]);
  loadConversations();
- $("#msgInput").focus();
+ if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgInput").focus();
 }
 function renderThread(msgs){
  const key=JSON.stringify(msgs);
  if(key===lastThreadKey)return;
  lastThreadKey=key;
- const body=$("#msgThreadBody");
+ const body=$("#msgThreadBody");const _near=body.scrollHeight-body.scrollTop-body.clientHeight<160;
  if(!msgs.length){body.innerHTML='<div class="msg-state">No messages yet — say hello.</div>';return;}
  body.innerHTML=msgs.map((m,i)=>{
   const EM=window.DRMEmoji;
@@ -61,15 +65,15 @@ function renderThread(msgs){
   const main='<div class="msg-row-main">'+quote+'<div class="msg-bubble'+(big?" msg-emoji-big":"")+(gifUrl(m.body)?" msg-bubble-gif":"")+(isLike(m.body)?" msg-bubble-like":"")+'">'+(gifUrl(m.body)?'<img class="msg-gif-img" src="'+esc(gifUrl(m.body))+'" alt="GIF" loading="lazy">':(isLike(m.body)?isLikeSvg():(EM?EM.renderText(m.body):esc(m.body))))+'</div>'+reacts+'<span class="msg-time">'+esc(timeAgo(m.created_at))+'</span></div>';
   return '<div class="msg-row '+(mine?"mine":"theirs")+'">'+av+main+'</div>';
  }).join("");
- body.scrollTop=body.scrollHeight;
+ if(_near)body.scrollTop=body.scrollHeight;
 }
 async function sendCurrent(){
  const box=$("#msgInput"),body=box.value.trim();
- if(!currentPeer||!body)return;
+ if(!currentPeer||!body||sending)return;sending=true;
  $("#msgSend").disabled=true;
  try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body})});box.value="";$("#msgSend").classList.remove("ready");await refresh();}
  catch(e){notice(e.message);}
- $("#msgSend").disabled=false;box.focus();
+ $("#msgSend").disabled=false;sending=false;if(matchMedia("(hover:hover) and (pointer:fine)").matches)box.focus();
 }
 async function refresh(){
  try{
@@ -80,18 +84,17 @@ async function refresh(){
   await loadConversations();
  }catch{}
 }
-$("#msgThreadHead").addEventListener("click",e=>{if(e.target.closest("#msgBackBtn")){document.body.classList.remove("msg-thread-open");currentPeer=null;loadConversations();}});
+$("#msgThreadHead").addEventListener("click",e=>{if(e.target.closest("#msgBackBtn")){document.body.classList.remove("msg-thread-open");currentPeer=null;lastThreadKey="";$("#msgComposer").hidden=true;$("#msgThreadBody").innerHTML='<div class="msg-state">Pick a conversation.</div>';loadConversations();}});
 $("#msgConvList").addEventListener("click",e=>{const b=e.target.closest("[data-peer]");if(b)openThread(b.dataset.peer);});
 $("#msgSend").addEventListener("click",sendCurrent);
 $("#msgInput").addEventListener("input",e=>{$("#msgSend").classList.toggle("ready",!!e.target.value.trim());});
-$("#msgInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendCurrent();}});
 $("#msgInput")?.addEventListener("keydown",e=>{
  if(e.key!=="Enter"||e.shiftKey)return;
  const enterToSend=!window.DRMSettings||window.DRMSettings.get("chatEnterToSend")!==false;
  if(enterToSend||e.ctrlKey||e.metaKey){e.preventDefault();sendCurrent();}
 });
 async function sendGif(){const inp=$("#msgGifUrl"),url=(inp?.value||"").trim();if(!currentPeer)return;if(!gifUrl(url)){notice("Paste a GIF link — https and ending in .gif.");inp?.focus();return;}try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body:url})});inp.value="";$("#msgGifPop").hidden=true;$("#msgGifBtn")?.setAttribute("aria-expanded","false");lastThreadKey="";await refresh();}catch(e){notice(e.message);}}
-$("#msgGifBtn")?.addEventListener("click",()=>{const el=$("#msgGifPop");if(!el)return;el.hidden=!el.hidden;$("#msgGifBtn").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden)$("#msgGifUrl")?.focus();});
+$("#msgGifBtn")?.addEventListener("click",()=>{const el=$("#msgGifPop");if(!el)return;el.hidden=!el.hidden;$("#msgGifBtn").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden&&matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgGifUrl")?.focus();});
 $("#msgGifSend")?.addEventListener("click",sendGif);
 $("#msgGifUrl")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendGif();}});
 document.querySelectorAll("[data-popclose]").forEach(b=>b.addEventListener("click",()=>{$("#msgGifPop").hidden=true;}));

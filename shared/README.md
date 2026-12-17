@@ -24,3 +24,5 @@ that component's folder. Breaking this is what caused the old
   Middleware injects this script before `</body>` — bump its version
   constant in `functions/_middleware.js` after editing.
   Preview trigger: `?settings-popup=1`.
+
+Mobile hunt 2026-12-17: broad theme colour force deleted (body colour only); settings merge dialog Escape/backdrop = not now, body scroll locked while open.

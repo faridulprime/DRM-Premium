@@ -48,3 +48,5 @@ filled fields unless the body is `{"force":true}`. A
 `{"title":"...","year":"2026"}` body overrides the search. Returns
 409 if migration `0024` is not applied, `alreadyComplete:true` when
 nothing is missing.
+
+Mobile hunt 2026-12-17: single-column layout at ≤1240px; [hidden] really hides; crop uses actual preview size; rail Title button targets titleInput.

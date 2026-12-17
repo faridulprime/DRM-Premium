@@ -31,7 +31,12 @@ window.DRMSearch = {
     return q.split(/\s+/).every((word) => hay.includes(word));
   },
   restoreQuery(params) {
-    const el = $("#search"); if (el) el.value = params.get("q") || "";
+    const el = $("#search"); if (!el) return;
+    el.value = params.get("q") || "";
+    if (el.value.trim()) {
+      document.querySelector("header.topbar")?.classList.add("mobile-search-open");
+      $("#mobileSearchToggle")?.setAttribute("aria-expanded", "true");
+    }
   },
   syncQuery(params) {
     const query = ($("#search")?.value || "").trim();

@@ -52,3 +52,5 @@ The search icon beside Follow/Message opens a glass search box that
 searches only this user's uploaded content **titles** (multi-word AND,
 max 30; empty query = latest uploads). Result click opens the detail
 on the homepage (`/?v=<id>`). API: `GET /api/public-profile/search?u=&q=`.
+
+Mobile hunt 2026-12-17: dead About/Reels/Photos tabs removed; guest bell respects hidden; search close 36px true circle.

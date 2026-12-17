@@ -13,7 +13,7 @@
 .emoji-picker-tail{position:absolute;right:20px;bottom:0;width:21px;height:12px;display:block;transform:scaleX(-1);filter:drop-shadow(rgba(0,0,0,.35) 0 2px 3px)}
 .emoji-picker-search{flex:none;height:36px;padding:6px 8px 2px;box-sizing:border-box}
 .emoji-picker-search-inner{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}
-.emoji-picker-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e2e5e9;font-size:15px;font-family:inherit}
+.emoji-picker-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e2e5e9;font-size:16px;font-family:inherit}
 .emoji-picker-search input::placeholder{color:#b0b3b8}
 .emoji-picker-grid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 8px 44px;box-sizing:border-box;scrollbar-width:none;position:relative;overscroll-behavior:contain}
 .emoji-picker-grid::-webkit-scrollbar{width:0;height:0}
@@ -24,14 +24,14 @@
 .emoji-cell img{width:28px;height:28px;display:block}
 .emoji-picker-state{padding:24px 12px;text-align:center;color:#b0b3b8;font-size:13px}
 .emoji-picker-cats{position:absolute;left:0;right:0;bottom:12px;height:36px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-sizing:border-box;border-top:1px solid #3e4042;background:#252728;border-radius:0 0 12px 12px}
-.emoji-cat{position:relative;flex:1 1 0;min-width:0;max-width:40px;width:40px;height:36px;min-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#b0b3b8;cursor:pointer;padding:0}
+.emoji-cat{position:relative;flex:1 1 0;min-width:0;max-width:40px;width:40px;height:36px;min-height:36px;display:grid;place-items:center;border:0;border-radius:18px;background:transparent;color:#b0b3b8;cursor:pointer;padding:0}
 .emoji-cat:hover{background:#3a3b3c;color:#b0b3b8}
 .emoji-cat.active{color:#2d88ff}
 .emoji-cat.active:hover{color:#2d88ff}
 .emoji-cat::after{content:attr(data-label);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:7px 10px;border-radius:8px;background:#e4e6eb;color:#050505;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s ease .35s}
 .emoji-cat:hover::after{opacity:1}
 /* ---- composer emoji buttons (dock + inbox) ---- */
-.msg-dock-emoji{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
+.msg-dock-emoji{flex:none;width:36px;height:36px;min-width:36px;min-height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
 .msg-dock-emoji:hover{background:#3a3b3c;color:#e2e5e9}
 .msg-dock-emoji svg{display:block}
 .msg-emoji-btn{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
@@ -39,3 +39,9 @@
 .msg-emoji-btn svg{display:block}
 
 @media(max-width:760px){.emoji-picker{position:fixed;left:8px;right:8px;width:auto;max-width:340px;margin-inline:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px));height:min(313px,calc(100dvh - 118px))}}
+
+/* Mobile error hunt (2026-12-17): no hover labels on touch, landscape fit. */
+@media(hover:none){.emoji-cat::after{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+ .emoji-picker{position:fixed;left:8px;right:8px;width:auto;max-width:340px;margin-inline:auto;bottom:8px;height:min(313px,calc(100dvh - 16px))}
+}

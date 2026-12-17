@@ -16,3 +16,5 @@ All signup CSS lives in this folder; no other folder may style it.
 - The page must not raise the phone keyboard automatically on entry.
 - Login errors stay generic (never reveal whether email/username or
   password was wrong).
+
+Mobile hunt 2026-12-17: landscape dialog scrolls instead of clipping; inactive form visibility hidden; inputs 16px.

@@ -34,5 +34,6 @@ async function openCastWindow(id){
  if(d&&d.found){body.innerHTML=castHTML(d.title||base,d.year||year,d.poster||"",d.overview||fallbackOverview,d.cast&&d.cast.length?d.cast:fallbackCast);}
  else{body.innerHTML=castHTML(base,year,"",fallbackOverview,fallbackCast);}
 }
+document.addEventListener("click",e=>{const d=$("#castDialog");if(d&&d.open&&e.target===d)d.close();});
 window.DRMCast={open:openCastWindow,html:castHTML};
 })();

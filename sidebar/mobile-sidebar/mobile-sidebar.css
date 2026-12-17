@@ -35,9 +35,9 @@
      40px clear on the right so the title never runs under it. */
   html[data-theme][data-theme] body:is(.home-page,.public-profile-page):is(.home-page,.public-profile-page) .yt-sidebar#ytSidebar .mmm-brand-row{padding-right:40px!important}
   html[data-theme][data-theme] body:is(.home-page,.public-profile-page):is(.home-page,.public-profile-page) .yt-sidebar#ytSidebar .sidebar-close{
-    position:absolute!important;top:10px!important;right:10px!important;z-index:5!important;
-    display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
-    min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;
+    position:sticky!important;top:0!important;float:right!important;z-index:5!important;
+    display:grid!important;place-items:center!important;width:36px!important;height:36px!important;
+    min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;
     aspect-ratio:1/1!important;flex:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important;
     border:1px solid rgba(255,255,255,.2)!important;border-radius:50%!important;
     background:rgba(255,255,255,.12)!important;

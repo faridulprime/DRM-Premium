@@ -103,3 +103,5 @@ the message (flips below if there is no space) with exactly:
   Owner/Moderators get a notification. Own messages cannot be reported.
 The old Copy/Open/Delete menu items are deleted (a delete-for-everyone
 API still exists but is not in the menu).
+
+Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px; ≤380px voice/sticker tools hidden so attach/GIF/send fit.

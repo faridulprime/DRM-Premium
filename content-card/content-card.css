@@ -21,14 +21,14 @@ html body .video-card.drm-card .bdg{position:absolute;z-index:3;display:inline-f
 html body .video-card.drm-card .b-rate{top:8px;left:8px;color:#ffd34d!important}
 /* Quality type: top-right corner, premium Aurora glass. max-width
    keeps it clear of the top-left rating badge on narrow cards. */
-html body .video-card.drm-card .b-qual{top:8px;right:8px;color:#fff!important;max-width:calc(100% - 84px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px;font-weight:850;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
+html body .video-card.drm-card .b-qual{top:8px;right:8px;color:#fff!important;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px;font-weight:850;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
 /* Content type: bottom-left corner, so no two badges share a corner
    (rating top-left, quality top-right, type bottom-left, category
    bottom-right). Views, when the API provides them, stack above it. */
-html body .video-card.drm-card .b-type{bottom:8px;left:8px;color:#fff!important;max-width:calc(100% - 84px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
+html body .video-card.drm-card .b-type{bottom:8px;left:8px;color:#fff!important;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
 html body .video-card.drm-card .b-views{bottom:8px;left:8px;color:#fff!important}
 .video-card.drm-card .b-views-sub{bottom:35px}
-html body .video-card.drm-card .b-cat{bottom:8px;right:8px;max-width:calc(100% - 84px);background:var(--acc);border-color:transparent;color:#fff!important}
+html body .video-card.drm-card .b-cat{bottom:8px;right:8px;max-width:calc(50% - 12px);background:var(--acc);border-color:transparent;color:#fff!important}
 .video-card.drm-card .play{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.75);display:grid;place-items:center;opacity:0;transition:.25s;pointer-events:none}
 .video-card.drm-card .play svg{width:18px;height:18px;margin-left:2px}
 .video-card.drm-card:hover .play,.video-card.drm-card:focus-visible .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -67,3 +67,6 @@ html body .video-card.drm-card .actor{display:flex!important;align-items:center!
  .pending-approve{min-height:40px;padding:10px 16px}
 }
 @media(prefers-reduced-motion:reduce){.video-card.drm-card .poster .thumb,.video-card.drm-card .play{transition:none}}
+
+/* Mobile error hunt (2026-12-17): paired badges never overlap/clip mid-word. */
+html body .video-card.drm-card .badge{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

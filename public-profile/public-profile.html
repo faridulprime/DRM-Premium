@@ -2,20 +2,20 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>DRM– Profile. &lt;/&gt;</title>
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-11">
-<link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-23">
-<link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-04">
+<link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-24">
+<link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-05">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/notifications/notifications.css?v=notif-18">
-<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-15">
+<link rel="stylesheet" href="/notifications/notifications.css?v=notif-19">
+<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-16">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
-<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-54">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-22">
+<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-55">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-23">
 </head>
 <body class="public-profile-page">
-<header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a><!--DRM-AUDIO-PLAYER--><!--DRM-HOMEPAGE-LOGIN--><button id="notificationButton" type="button" hidden data-notif-auto aria-label="Notifications" data-tip="Notifications" data-tip-align="right" style="position:relative;width:40px;height:40px;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9.5a9 9 0 1 1 18 0v2.927c0 1.69.475 3.345 1.37 4.778a1.5 1.5 0 0 1-1.272 2.295h-4.625a4.5 4.5 0 0 1-8.946 0H2.902a1.5 1.5 0 0 1-1.272-2.295A9.01 9.01 0 0 0 3 12.43V9.5zm6.55 10a2.5 2.5 0 0 0 4.9 0h-4.9z"/></svg><span id="notificationBadge" hidden style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;padding:0 5px"></span></button></header>
+<header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><img class="drm-logo" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="212" height="37"></a><!--DRM-AUDIO-PLAYER--><!--DRM-HOMEPAGE-LOGIN--><button id="notificationButton" type="button" hidden data-notif-auto aria-label="Notifications" data-tip="Notifications" data-tip-align="right" style="position:relative;width:40px;height:40px;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;place-items:center;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9.5a9 9 0 1 1 18 0v2.927c0 1.69.475 3.345 1.37 4.778a1.5 1.5 0 0 1-1.272 2.295h-4.625a4.5 4.5 0 0 1-8.946 0H2.902a1.5 1.5 0 0 1-1.272-2.295A9.01 9.01 0 0 0 3 12.43V9.5zm6.55 10a2.5 2.5 0 0 0 4.9 0h-4.9z"/></svg><span id="notificationBadge" hidden style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;background:#e41e3f;color:#fff;font-size:11px;font-weight:700;padding:0 5px"></span></button></header>
 <!--DRM-SIDEBAR-->
 <main class="wrap" id="app"><div class="empty">Loading profile…</div></main>
 <div class="fl-backdrop" id="flBackdrop" hidden>
@@ -102,7 +102,7 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#profileSearchBtn")){openSearch();return;}
  if(e.target.id==="psClose"||e.target.id==="psBackdrop")closeSearch();
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeList();closeSearch();}});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!document.getElementById("flBackdrop").hidden)closeList();if(!document.getElementById("psBackdrop").hidden)closeSearch();});
 document.addEventListener("input",e=>{if(e.target.id!=="psInput")return;clearTimeout(psTimer);psTimer=setTimeout(psSearch,200);});
 
 let psSeq=0,psTimer=0;
@@ -128,7 +128,7 @@ function openSearch(){
  document.getElementById("psHint").textContent="Searching only @"+profile.username+"’s uploads";
  inp.placeholder="Search "+profile.name+"’s uploads…";
  bd.hidden=false;document.body.style.overflow="hidden";
- requestAnimationFrame(()=>{bd.classList.add("on");inp.focus();});
+ requestAnimationFrame(()=>{bd.classList.add("on");if(matchMedia("(hover:hover) and (pointer:fine)").matches)inp.focus();});
  psSearch();
 }
 function closeSearch(){const bd=document.getElementById("psBackdrop");bd.classList.remove("on");bd.hidden=true;document.body.style.overflow="";}
@@ -188,7 +188,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  (p.bio?'<div class="intro">'+esc(p.bio)+'</div>':"")+
  '</div>'+
  '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="'+(viewer?"/messages?with="+encodeURIComponent(p.id):"/signup")+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
-  '<nav class="tabs"><span class="tab on">All</span><span class="tab">About</span><span class="tab">Reels</span><span class="tab">Photos</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<span class="tab">More ▾</span></nav>'+
+  '<nav class="tabs"><span class="tab on" aria-current="page">All</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<span class="tab">More ▾</span></nav>'+
   '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
  (p.location?'<div class="row">📍 <span>Lives in</span> '+esc(p.location)+'</div>':"")+
  '<div class="row">🛡️ <span>Role</span> '+roleLabel(p.role)+' at DRM– Premium</div>'+
@@ -202,7 +202,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
-<script src="/notifications/notifications.js?v=notif-17" defer></script>
+<script src="/notifications/notifications.js?v=notif-18" defer></script>
 <script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-50" defer></script>
 <!--DRM-NOTIFICATIONS-->
 </body>

@@ -109,9 +109,11 @@ $("#signupSearchForm")?.addEventListener("submit",e=>{
 $("#signupMenuToggle")?.addEventListener("click",()=>{
  const sidebar=$("#signupSidebar"),backdrop=$("#signupSidebarBackdrop");
  const mobile=window.matchMedia("(max-width: 760px)").matches;
- if(mobile){sidebar.classList.toggle("mobile-open");}
- else{document.body.classList.toggle("sidebar-open");}
- if(backdrop)backdrop.hidden=false;
+ let open;
+ if(mobile){open=sidebar.classList.toggle("mobile-open");}
+ else{open=document.body.classList.toggle("sidebar-open");}
+ $("#signupMenuToggle")?.setAttribute("aria-expanded",String(open));
+ if(backdrop)backdrop.hidden=!open;
 });
 $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
  document.body.classList.remove("sidebar-open");
@@ -394,6 +396,10 @@ if(suTipWrap){
  suTipWrap.addEventListener("mouseover",e=>{
   const icon=e.target?.closest?.(".su-social-icon[data-tip]");
   if(icon&&!icon.contains(e.relatedTarget))suShowTip(icon);
+ });
+ suTipWrap.addEventListener("click",e=>{
+  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
+  if(icon)suShowTip(icon);
  });
  suTipWrap.addEventListener("mouseout",e=>{
   const icon=e.target?.closest?.(".su-social-icon[data-tip]");

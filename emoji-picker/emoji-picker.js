@@ -22,7 +22,7 @@ function nextCh(s,i){ /* one code point as a string; lone surrogates stay a sing
 }
 
 /* ---------- data loading + indexes ---------- */
-var loadPromise=null,readyCbs=[];
+var loadPromise=null,readyCbs=[],loadFailed=false;
 var byUnicode=new Map(),byChar=new Map(),named=[],allRecs=[],cats=new Map(),trieRoot=null,loaded=false;
 function trieInsert(ch,rec){var node=trieRoot;for(var cp of ch){var nx=node.next.get(cp);if(!nx){nx={next:new Map(),rec:null};node.next.set(cp,nx);}node=nx;}node.rec=rec;}
 function load(){
@@ -51,7 +51,7 @@ function load(){
   loaded=true;
   var cbs=readyCbs;readyCbs=[];for(var k=0;k<cbs.length;k++){try{cbs[k]();}catch(e){}}
   return true;
- }).catch(function(){trieRoot=null;return false;});
+ }).catch(function(){trieRoot=null;loadFailed=true;loadPromise=null;return false;});
  return loadPromise;
 }
 function onReady(cb){if(loaded){try{cb();}catch(e){}}else readyCbs.push(cb);}
@@ -167,7 +167,7 @@ function createPicker(opts){
   }).join("");
  }
  function renderGrid(){
-  if(!loaded){gridEl.innerHTML='<div class="emoji-picker-state">Loading emojis…</div>';builtFor="";return;}
+  if(!loaded){gridEl.innerHTML='<div class="emoji-picker-state">'+(loadFailed?'Emojis could not load. Close and reopen to retry.':'Loading emojis…')+'</div>';builtFor="";if(loadFailed){loadFailed=false;load();}return;}
   if(searchQ){
    var q=searchQ.toLowerCase(),scored=[];
    for(var i=0;i<named.length;i++){

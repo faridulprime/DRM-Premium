@@ -51,7 +51,6 @@ html[data-theme] body .topbar .yt-search.yt-search>button svg{
   min-block-size:44px!important;
   flex:0 0 44px!important;}
 #mobileSearchToggle.mobile-search-toggle,#mobileSearchClose.mobile-search-close{display:none!important}
-@media(max-width:760px){html[data-theme="dark"] body.home-page .topbar .global-search.global-search.global-search>.global-search-clear{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}}
 @media(max-width:760px){html body.home-page header.topbar .yt-search{width:100%!important;height:44px!important;min-height:44px!important;border-radius:11px!important}}
 @media(max-width:760px){html body.home-page header.topbar .yt-search input{font-size:16px!important;padding:0 12px!important;height:44px!important}}
 @media(max-width:760px){html body.home-page header.topbar .yt-search button{flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:42px!important;border-radius:0 10px 10px 0!important}}
@@ -91,7 +90,7 @@ html[data-theme] body .topbar .yt-search.yt-search>button svg{
 @media(max-width:1100px) and (min-width:761px){.yt-search{margin:0 8px;max-width:460px}}
 @media(max-width:980px) and (min-width:761px){.yt-search{max-width:300px;margin:0 4px}}
 @media(max-width:760px){.yt-search{height:36px;min-width:80px;margin:0 0 0 auto}}
-@media(max-width:760px){.yt-search input{padding:0 10px;font-size:13px}}
+@media(max-width:760px){.yt-search input{padding:0 10px;font-size:16px}}
 @media(max-width:760px){.yt-search button{flex-basis:42px;width:42px}}
 .yt-search button:active{transform:scale(.97);}
 @media (max-width:760px){.home-page .yt-search input{display:none}}
@@ -107,7 +106,7 @@ html[data-theme] body .topbar .yt-search.yt-search>button svg{
 @media(max-width:380px){.home-page .yt-search{height:38px!important;min-height:38px!important}}
 @media(max-width:380px){.home-page .yt-search button{height:36px!important}}
 @media(max-width:760px){.home-page .yt-search{height:32px!important;min-height:32px!important;border-radius:9px!important}}
-@media(max-width:760px){.home-page .yt-search input{font-size:12px!important;padding:0 9px!important}}
+@media(max-width:760px){.home-page .yt-search input{font-size:16px!important;padding:0 9px!important}}
 @media(max-width:760px){.home-page .yt-search button{width:32px!important;min-width:32px!important;flex-basis:32px!important;height:30px!important;border-radius:0 8px 8px 0!important}}
 @media(max-width:760px){.home-page .yt-search svg{width:var(--duss-icon-size-home-search-compact, 15px)!important;height:var(--duss-icon-size-home-search-compact, 15px)!important}}
 @media (max-width:760px){.home-page .yt-search{grid-column:1/-1!important;grid-row:2!important;
@@ -116,7 +115,7 @@ html[data-theme] body .topbar .yt-search.yt-search>button svg{
   min-width:0!important;max-width:100%!important;
   height:32px!important;min-height:32px!important;margin:0!important;
   border-radius:9px!important;box-sizing:border-box!important;}}
-@media (max-width:760px){.home-page .yt-search input{flex:1 1 auto!important;min-width:0!important;width:0!important;padding:0 9px!important;font-size:12px!important}}
+@media (max-width:760px){.home-page .yt-search input{flex:1 1 auto!important;min-width:0!important;width:0!important;padding:0 9px!important;font-size:16px!important}}
 @media (max-width:760px){.home-page .yt-search button{flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:30px!important;border-radius:0 8px 8px 0!important}}
 @media (max-width:760px){.home-page .yt-search svg{width:var(--duss-icon-size-home-search-compact, 15px)!important;height:var(--duss-icon-size-home-search-compact, 15px)!important}}
 .yt-search{min-block-size:var(--duss-touch-target-min, 44px)!important;}
@@ -216,16 +215,10 @@ html[data-theme="dark"] body .global-search.global-search.global-search>.global-
 html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-submit svg{display:block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;
   fill:#E9EDF5!important;}
 html body .global-search.global-search.global-search>.global-search-submit span{display:none!important}
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear{box-sizing:border-box!important;display:grid!important;place-items:center!important;flex:0 0 26px!important;
-  width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;
-  border:0!important;border-radius:50%!important;background:transparent!important;color:#A6A4A6!important;
-  font:500 20px/1 Arial,Helvetica,sans-serif!important;cursor:pointer!important;}
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:hover,html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear:focus-visible{color:#F3F5FA!important;text-shadow:0 0 8px rgba(230,237,250,.65)!important;}
 html[data-theme="dark"] body .live-search.global-search{height:44px!important;margin:15px 16px 13px!important}
 html[data-theme="dark"] body .dumc-toolbar>.global-search{flex:1 1 280px!important;min-width:220px!important;width:auto!important}
 @media(max-width:760px){html[data-theme="dark"] body .topbar .global-search.global-search.global-search>.global-search-submit{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}}
 @media(max-width:760px){html[data-theme="dark"] body .dumc-toolbar>.global-search{min-width:min(100%,220px)!important}}
-html[data-theme="dark"] body .global-search.global-search.global-search>.global-search-clear[hidden]{display:none!important}
 @media (min-width:1241px){html[data-theme] body.home-page header.topbar>form.yt-search.yt-search.global-search{flex:0 1 360px!important;width:100%!important;max-width:360px!important;margin:0!important}}
 html body .global-search-submit{--ui-accent:#ff1717}
 html body .global-search-submit{color:#ff1717!important}

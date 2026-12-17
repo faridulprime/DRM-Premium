@@ -27,12 +27,13 @@
 .su-container button.su-hidden{background-color:transparent;border-color:#fff}
 .su-container form{background-color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 40px;height:100%}
 .su-container form h1{font-size:28px;margin:0 0 6px;color:#222}
-.su-container input{background-color:#eee;border:none;margin:8px 0;padding:10px 15px;font-size:13px;border-radius:8px;width:100%;outline:none;color:#222}
+.su-container input{background-color:#eee;border:none;margin:8px 0;padding:10px 15px;font-size:16px;border-radius:8px;width:100%;outline:none;color:#222}
 .su-form-container{position:absolute;top:0;height:100%;transition:all .6s ease-in-out}
 .su-sign-in{left:0;width:50%;z-index:2}
 .su-container.su-active .su-sign-in{transform:translateX(100%)}
-.su-sign-up{left:0;width:50%;opacity:0;z-index:1}
-.su-container.su-active .su-sign-up{transform:translateX(100%);opacity:1;z-index:5;animation:su-move .6s}
+.su-sign-up{left:0;width:50%;opacity:0;visibility:hidden;z-index:1}
+.su-container.su-active .su-sign-up{transform:translateX(100%);opacity:1;visibility:visible;z-index:5;animation:su-move .6s}
+.su-container.su-active .su-sign-in{visibility:hidden}
 @keyframes su-move{
   0%,49.99%{opacity:0;z-index:1}
   50%,100%{opacity:1;z-index:5}
@@ -40,7 +41,7 @@
 .su-resend{background:none!important;border:none!important;color:#d21f1f!important;font-size:12px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;padding:4px 0!important;margin-top:6px!important;text-decoration:underline!important;cursor:pointer}
 .su-password-wrap{position:relative;width:100%;margin:8px 0}
 .su-password-wrap input{margin:0!important;padding:10px 44px 10px 15px!important}
-html body.home-page .su-container button.su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+html body.home-page .su-container button.su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
 .su-container input:disabled{opacity:.55!important;cursor:not-allowed}
 .su-hint{font-size:12px!important;line-height:1.5!important;color:#555!important;margin:4px 0 0!important;text-align:center}
 .su-status{font-size:13px!important;line-height:1.4!important;min-height:18px!important;margin:8px 0 0!important;color:#333!important;text-align:center}
@@ -68,7 +69,7 @@ html body.home-page .su-container button.su-password-toggle{position:absolute!im
    panel buttons were 49px higher (301px), login form SIGN IN was 25px higher (325px).
    translateY moves only the button, not the centred layout around it.
    Desktop only — on mobile the red panel is hidden and forms are top-aligned. ---- */
-@media(min-width:701px){
+@media(min-width:761px){
   .su-container #suLoginBtn{transform:translateY(49px)!important}
   .su-container #suRegisterBtn{transform:translateY(49px)!important}
   .su-container #suLoginButton{transform:translateY(25px)!important}
@@ -218,7 +219,7 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
 .register-footnote .su-footnote-link:hover{color:#16a34a!important;text-decoration:none!important}
 .register-form .su-password-wrap{position:relative;width:100%}
 .register-form .su-password-wrap input{padding-right:44px!important}
-.register-form .su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
+.register-form .su-password-toggle{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;background:none!important;border:none!important;color:#666!important;font-size:19px!important;padding:0!important;margin:0!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}
 @media(max-width:760px){.register-close{width:40px;height:40px}}
 @media(max-width:760px){.register-form .su-password-toggle{width:40px!important;height:40px!important;right:4px!important}}
 /* from shared/theme.css */
@@ -234,3 +235,13 @@ html body.home-page .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hov
 
 /* Component ownership final phase: moved from shared/global files. */
 #suSuccess .drm-name .drm-main{background-image:linear-gradient(180deg,#64748B,#334155 45%,#0F172A 78%,#475569)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+
+/* Mobile error hunt (2026-12-17): landscape dialog scrolls instead of
+   clipping, close keeps a visible focus ring. */
+.signup-dialog{max-height:calc(100dvh - 32px)}
+.su-container{max-height:calc(100dvh - 32px)}
+@media(max-height:560px){
+ .su-container{min-height:0;height:calc(100dvh - 32px)}
+ .su-container form{overflow-y:auto;overscroll-behavior:contain;padding-block:24px}
+}
+html body.home-page .su-close:focus-visible{outline:2px solid #2d88ff!important;outline-offset:2px!important}

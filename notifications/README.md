@@ -47,3 +47,5 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
 - The public-profile bell is an exact copy of the homepage desktop bell
   and shows only when signed in (guests get no bell). Opening the bell
   panel on the homepage closes the Messenger panel.
+
+Mobile hunt 2026-12-17: row … visible on touch (36px), mobile close button in head, polling skips while a row menu is open.

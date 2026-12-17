@@ -98,9 +98,9 @@ html.hdr-signed-in #headerLoginForm#headerLoginForm.hlogin{display:none!importan
   border-left:1px solid #3e4042!important;border-top:1px solid #363738!important;
   border-right:1px solid #363738!important;border-radius:0 999px 999px 0!important;padding-right:6px!important;margin-left:0!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-ficon{width:15px!important;height:15px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-field input{font-size:15px!important;min-height:32px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-field input{font-size:16px!important;min-height:32px!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-field input::placeholder{font-size:14px!important}
- #headerLoginForm#headerLoginForm.hlogin .hlogin-eye{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-eye{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:none!important}
  #headerLoginForm#headerLoginForm.hlogin .hlogin-eye svg{width:17px!important;height:17px!important}
  /* Small button below the fields row, right-aligned under Password:
     order 2 + fields taking 100% of row 1 forces the wrap. */
@@ -150,3 +150,11 @@ html.hdr-signed-in #headerLoginForm{display:none!important}
 .topbar .header-login-status{top:calc(100% + 8px);right:var(--dups-offset-0, 0);z-index:var(--dups-layer-header-status, 110);max-width:min(360px,80vw);
   white-space:normal;background:var(--ducs-shell-status-bg, #272727);border:1px solid var(--ducs-shell-status-border, #444);color:var(--ink);}
 @media (max-width:760px){.home-page .topbar .header-login-status{position:absolute;top:calc(100% + var(--dups-anchor-gap-status, 4px));right:var(--dups-offset-2, 8px);max-width:calc(100vw - 20px)}}
+
+/* Mobile error hunt (2026-12-17): at 320px the two fields stack so
+   placeholders never clip. */
+@media(max-width:340px){
+ #headerLoginForm#headerLoginForm.hlogin{flex-wrap:wrap!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-fields{flex:1 1 100%!important;flex-wrap:wrap!important}
+ #headerLoginForm#headerLoginForm.hlogin .hlogin-field{flex:1 1 100%!important;width:100%!important}
+}

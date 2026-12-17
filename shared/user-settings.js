@@ -215,6 +215,7 @@ function askMerge(accountSettings){
   }
   document.head.appendChild(style);
   document.body.appendChild(wrap);
+  var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
   var sheet=wrap.querySelector(".drm-settings-dlg");
   /* Playlist Patel open animation: 700ms cubic-bezier(.16,1,.3,1).
      Sheet opacity/transform are not declared in CSS so WAAPI can run. */
@@ -229,7 +230,7 @@ function askMerge(accountSettings){
    setTimeout(closeSheet,900);
   }
   function closeSheet(){
-   var done=function(){wrap.remove();style.remove();resolve(selected);};
+   var done=function(){document.removeEventListener("keydown",onKey,true);document.body.style.overflow=prevOverflow;wrap.remove();style.remove();resolve(selected);};
    /* Playlist Patel close animation: 350ms cubic-bezier(.4,0,1,1). */
    if(sheet.animate){
     var a=sheet.animate(
@@ -239,8 +240,11 @@ function askMerge(accountSettings){
     else setTimeout(done,350);
    }else done();
   }
+  function onKey(e){if(e.key==="Escape"){e.preventDefault();selected=null;closeSheet();}}
+  document.addEventListener("keydown",onKey,true);
   wrap.addEventListener("click",function(e){
    if(closing)return;
+   if(e.target===wrap){selected=null;closeSheet();return;}
    var confirmBtn=e.target.closest("[data-confirm]");
    if(confirmBtn){finish(confirmBtn);return;}
    var card=e.target.closest("[data-choice]");
@@ -254,7 +258,7 @@ function askMerge(accountSettings){
    });
   });
   var focusBtn=wrap.querySelector("[data-confirm]")||wrap.querySelector('[data-choice="account"]');
-  if(focusBtn)focusBtn.focus();
+  if(focusBtn&&window.matchMedia("(hover:hover) and (pointer:fine)").matches)focusBtn.focus({preventScroll:true});
  });
 }
 /* Guest "Settings Sync" dialog: same two owner designs, login invitation. */
@@ -289,6 +293,7 @@ function askGuest(){
   }
   document.head.appendChild(style);
   document.body.appendChild(wrap);
+  var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
   var sheet=wrap.querySelector(".drm-settings-dlg");
   if(sheet.animate)sheet.animate(
    [{opacity:0,transform:"translateY(22px) scale(.965)"},{opacity:1,transform:"translateY(0) scale(1)"}],
@@ -332,6 +337,7 @@ async function openSettings(){
    if(r.ok)account=(await r.json()).settings||null;
  }catch(e){}
  var choice=await askMerge(account);
+ if(!choice)return;
  lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
  if(choice==="account"&&account){
    applySnapshot(account);
@@ -380,7 +386,8 @@ async function initAccount(){
  var decidedRaw=lsGet(DECIDED_PREFIX+user.id+":"+DEV),decided=!!decidedRaw;
  if(account&&meaningful(device)&&!sameSettings(device,account)&&!decided){
    var choice=await askMerge(account);     /* 4C: ask the user */
-   lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
+   if(!choice){/* not now: keep device settings, ask again next load */}
+   else{lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
    if(choice==="account"){
      applySnapshot(account);
      if(!sessionStorage.getItem("drm-settings-reloaded")){
@@ -388,7 +395,7 @@ async function initAccount(){
      }
    }else{
      lastSent="";scheduleSave();           /* device wins -> save to account */
-   }
+   }}
  }else if(account&&(!meaningful(device)||sameSettings(device,account)||decidedRaw!=="device")){
    /* Account extra must reach DRMSettings.get() on every load (chat
       prefs etc.), not only on a fresh device. Old decided="1" records
