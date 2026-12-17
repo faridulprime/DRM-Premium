@@ -190,7 +190,8 @@ html[data-theme="dark"][data-theme] body.home-page.home-page *:hover{text-shadow
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 #dockAvatar{transition:none;cursor:pointer}
 #msgDockHeadMenu{width:260px}
-html[data-theme="dark"] body.home-page,html[data-theme="dark"] body.home-page :is(p,span,a,button,h1,h2,h3,h4,li,td,th,label,input,textarea,select){color:#e5e8eb!important}
+/* Brand title spans excluded: header.css owns their colours (Premium green, </> grey); this force repainted them white. */
+html[data-theme="dark"] body.home-page,html[data-theme="dark"] body.home-page :is(p,span,a,button,h1,h2,h3,h4,li,td,th,label,input,textarea,select):not(.brand-title,.brand-title *){color:#e5e8eb!important}
 html[data-theme="dark"] body.home-page :is(input,textarea)::placeholder{color:#b0b3b8!important}
 html[data-theme="dark"] body.movies-open #dumcHomeCategories .dufn-panel:not([hidden]){background:#252728!important;color:#e5e8eb!important}
 html[data-theme="dark"] body #dumcHomeCategories .dufn-panel .dufn-folder-grid .dufn-folder{background:#252728!important;background-image:none!important;color:#e5e8eb!important;border-color:#3a3c3d!important;text-shadow:none!important}
