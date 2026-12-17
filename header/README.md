@@ -7,7 +7,7 @@ The homepage header lives here. One component = this folder only.
   `<!--DRM-SEARCH-->`, `<!--DRM-AUDIO-PLAYER-->` and
   `<!--DRM-HOMEPAGE-LOGIN-->` slots, plus account controls:
   Owner badge / Upload / Messenger / Notification / Profile).
-  `homepage/homepage.html` and `upload/upload.html` contain only the
+  `homepage/homepage.html` and `upload/Desktop-Upload/desktop-upload.html` contain only the
   `<!--DRM-HEADER-->` placeholder; middleware injects this markup.
 - `header.css` — all header CSS. No other folder may style the header
   (the upload page hiding homepage-only parts is the one exception).
@@ -22,7 +22,7 @@ The homepage header lives here. One component = this folder only.
   wired to the sidebar/panels/drawer. Moving it risks init order.
 - The upload page reuses this header; homepage-only parts (search,
   audio player, login form, role badge, Upload/Messenger/Notification
-  icons) are hidden by `upload/upload.css`, leaving menu, logo and
+  icons) are hidden by `upload/Desktop-Upload/desktop-upload.css` + `upload/Mobile-Upload/mobile-upload.css`, leaving menu, logo and
   profile. Menu/profile clicks use upload's own wiring with the shared
   ids `menuToggle` / `profileMenuToggle`.
 - Other pages deliberately do not use this header: messages, profile,

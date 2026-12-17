@@ -10,7 +10,7 @@ export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","public-profile","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
-  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/upload","/upload/":"/upload/upload","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/drmfinder","/poster-finder/":"/upload/drmfinder","/drmfinder":"/upload/drmfinder","/drmfinder/":"/upload/drmfinder"};
+  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/Desktop-Upload/poster-finder","/poster-finder/":"/upload/Desktop-Upload/poster-finder","/drmfinder":"/upload/Desktop-Upload/poster-finder","/drmfinder/":"/upload/Desktop-Upload/poster-finder"};
   let response;
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     /* Public profile (/<username>): fetch the page, then fall through to the

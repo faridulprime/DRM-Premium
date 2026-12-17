@@ -1,0 +1,54 @@
+# Desktop-Upload
+
+Desktop view of `/upload`, plus the shared markup and logic both
+views run on. Mobile design lives in `../Mobile-Upload/` — see its
+README before touching anything ≤760px.
+
+| File | What |
+|---|---|
+| `desktop-upload.html` | Page markup for **both** views (shared header via `<!--DRM-HEADER-->`, toast via `<!--DRM-TOAST-POPUP-->`) |
+| `desktop-upload.css` | Base + desktop + tablet (761–1240px single-column) CSS; also hides mobile-only elements on desktop |
+| `desktop-upload.js` | Core: auth, data, render, badges/date/country, publish — **loads first** |
+| `desktop-upload-automation.js` | Title suggestions/check; language/format/quality/title auto-detect from links |
+| `desktop-upload-languages.js` | Languages panel (chips + audio formats) |
+| `desktop-upload-poster-rail.js` | Alternative posters rail + mobile Poster Finder panel wiring (same `/api/poster-search`) |
+| `desktop-upload-cast.js` | Actor suggestions, character photo crop, and init — **loads last** |
+| `poster-finder.html/css/js` | Standalone Poster Finder page (`/drmfinder`, old `/poster-finder` works; `/api/poster-search`) |
+
+## Rules
+- Script load order must not change: `desktop-upload.js` →
+  `desktop-upload-automation.js` → `desktop-upload-languages.js` →
+  `desktop-upload-poster-rail.js` → `desktop-upload-cast.js`. All
+  classic scripts sharing one global/lexical scope (`state`, `$`,
+  `render()`, …). Init (`renderAltRail();render();`) sits at the end
+  of `desktop-upload-cast.js` because it loads last.
+- Put a new function in the file whose subject it is.
+- People without a photo show `assets/icons/default-avatar.svg`.
+- `[hidden]` really hides; crop uses actual preview size; rail Title
+  button targets titleInput.
+- Bump the `?v=` version in `desktop-upload.html` for every changed
+  CSS/JS file, or the live page keeps the cached old one.
+
+## Category
+Details has a Category field fed by `/api/categories`; typing a new
+name creates it instantly at upload. Selecting a title auto-sets the
+`suggested_category` from `/api/movie-details` (TMDB: Animation +
+Japanese = Anime, Documentary genre = Documentary, TV = TV Show,
+otherwise Movie); a manual choice wins until a new title is picked.
+DB: `migrations/0023_categories.sql` (seed: Movie, Anime, Web Series,
+TV Show, Documentary).
+
+## Storyline / runtime / cast
+`/api/movie-details` (TMDB) auto-fills overview, runtime and top cast
+(max 8, name + character + photo); publish sends `storyline`,
+`runtime`, `cast[]` and the API saves them to `videos.storyline /
+runtime / cast_json` (`migrations/0024_storyline_runtime_cast.sql`).
+
+## Backfill for old videos
+Owner only: `POST /api/admin/videos/<video-id>/backfill` (with Owner
+session). Fills only **empty** fields from TMDB (storyline, runtime,
+cast_json, and actor_name/actor_photo if empty); never overwrites
+filled fields unless the body is `{"force":true}`. A
+`{"title":"...","year":"2026"}` body overrides the search. Returns
+409 if migration `0024` is not applied, `alreadyComplete:true` when
+nothing is missing.

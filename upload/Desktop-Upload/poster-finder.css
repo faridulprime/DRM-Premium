@@ -1,0 +1,26 @@
+*{box-sizing:border-box}body{margin:0;background:#1c1c1d;color:#f4f4f4;font-family:Sora,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
+a.back{color:#9c9c9e;text-decoration:none;font-size:13px}a.back:hover{color:#fff}
+h1{font-size:28px;margin:14px 0 6px}.sub{color:#9c9c9e;font-size:14px;margin:0 0 22px}
+.search{display:flex;gap:10px}
+.search input{flex:1;min-width:0;height:50px;padding:0 16px;border:1px solid #2e2e30;border-radius:6px;background:#101011;color:#f4f4f4;font:600 15px Sora,sans-serif;outline:none}
+.search input:focus{border-color:#f4f4f4}
+.search button{height:50px;padding:0 24px;border:0;border-radius:6px;background:#fff;color:#0c0c0d;font:800 14px Sora,sans-serif;cursor:pointer}
+.search button:disabled{opacity:.5;cursor:default}
+.status{color:#9c9c9e;font-size:13px;margin:16px 0;min-height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:#252728;border:1px solid #2e2e30;border-radius:6px;overflow:hidden}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#1a1a1b}
+.card .noimg{aspect-ratio:2/3;display:grid;place-items:center;color:#6f6f72;font-size:13px;background:#1a1a1b}
+.card .body{padding:12px}
+.card h3{margin:0 0 4px;font-size:14px;line-height:1.35}
+.meta{color:#9c9c9e;font-size:12px;line-height:1.5}
+.dims{font-family:"JetBrains Mono",monospace;color:#f4f4f4;font-weight:700}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button,.actions a{flex:1;height:36px;display:grid;place-items:center;border-radius:6px;font:700 12px Sora,sans-serif;cursor:pointer;text-decoration:none}
+.copy{border:0;background:#fff;color:#0c0c0d}
+.open{border:1px solid #2e2e30;background:transparent;color:#f4f4f4}
+.open:hover{border-color:#f4f4f4}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}}
+body,body :is(p,span,a,button,h1,h2,h3,h4,li,label,input,textarea,select,div){color:#e5e8eb!important}body :is(a,button):hover{background-color:#3b3d3e!important;border-radius:8px;transition:none!important}
+.drm-logo{display:block;height:37px;width:auto;max-width:46vw}.drm-logo-sm{height:26px}

@@ -17,7 +17,7 @@ go only to its own folder and read that folder's README first.
 | `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, login slot, Upload/Messenger/Notification/Profile) | — |
 | `homepage-login/` | Soft Capsule login form + login feedback — injected into the header and the guest public-profile header | — |
 | `sidebar/` | Navigation drawer — desktop in `sidebar/desktop-sidebar/`, mobile in `sidebar/mobile-sidebar/` (Frosted Glass, **230px**) | — |
-| `upload/` | Upload page + Poster Finder (`drmfinder.html/css/js`) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
+| `upload/` | Upload page: `Desktop-Upload/` (markup, logic, desktop CSS, Poster Finder) + `Mobile-Upload/` (mobile Apple Inset CSS) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
 | `messages/` | `/messages` page + all chat CSS; "Find people online" view in `messages/online-people/` (no separate page) | `/messages` |
 | `notifications/` | Notification bell panel — `notifications.html/css/js` | — |
 | `emoji-picker/` | Emoji picker — `emoji-picker.css/js` + `emoji-order.json` | — |
