@@ -5,7 +5,7 @@ let railUrls=[],altSeq=0;
 function renderAltRail(){
   const rail=$("altRail");
   if(!railUrls.length){rail.innerHTML='<p class="alt-empty">No other posters found yet.</p>';return;}
-  rail.innerHTML=railUrls.map((u,i)=>'<button type="button" class="altthumb'+(u===state.poster?" sel":"")+'" data-i="'+i+'" title="'+(u===state.poster?"Current poster":"Use this poster")+'"><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"></button>').join("");
+  rail.innerHTML=railUrls.map((u,i)=>'<button type="button" class="altthumb'+(u===state.poster?" sel":"")+'" data-i="'+i+'" title="'+(u===state.poster?"Current poster":"Use this poster")+'"><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.parentElement.style.display=\'none\'"><span class="altlbl">Poster '+(i+1)+"</span></button>").join("");
   rail.querySelectorAll(".altthumb").forEach(b=>b.addEventListener("click",()=>{
     const u=railUrls[+b.dataset.i];if(!u)return;
     state.poster=u;state.posterBadge=false;state.altSel=+b.dataset.i;
@@ -60,12 +60,12 @@ async function fetchAlts(){
         '<div class="fbody"><h4>'+esc(x.title)+(x.year?" ("+esc(x.year)+")":"")+'</h4>'+
         '<div class="fmeta">'+esc(x.type)+(x.cast?" · "+esc(x.cast):"")+'</div>'+
         (x.width&&x.height?'<div class="fmeta">'+x.width+" × "+x.height+"</div>":"")+
-        (x.poster?'<div class="factions"><button type="button" class="finder-copy" data-url="'+esc(x.poster)+'">Copy URL</button><a href="'+esc(x.poster)+'" target="_blank" rel="noopener">Open</a></div>':"")+
+        (x.poster?'<div class="factions"><button type="button" class="finder-copy" data-url="'+esc(x.poster)+'">Copy poster</button><a href="'+esc(x.poster)+'" target="_blank" rel="noopener">Open</a></div>':"")+
         "</div></article>"}).join("");
       grid.querySelectorAll(".finder-copy").forEach(function(btn){btn.addEventListener("click",async function(){
         try{await navigator.clipboard.writeText(btn.dataset.url);btn.textContent="Copied ✓"}
         catch(err){btn.textContent="Copy failed"}
-        setTimeout(function(){btn.textContent="Copy URL"},1600);
+        setTimeout(function(){btn.textContent="Copy poster"},1600);
       })});
     }catch(err){st.textContent=err.message||"Search failed."}
     finally{go.disabled=false}

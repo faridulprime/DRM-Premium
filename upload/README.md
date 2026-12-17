@@ -65,3 +65,17 @@ attempt was deleted whole — do not blend it back. Tablet
 (761–1240px) stays single-column; desktop unchanged. [hidden]
 really hides; crop uses actual preview size; rail Title button
 targets titleInput.
+
+Correction (2026-12-17, owner: "এরকম হয়নি"): the zip mapping was right
+but external `!important` rules defeated it on the real page —
+`shared/site-shell.css` forced `body{padding-top:0}` (head slid under
+the fixed topbar) and `#1c1c1d` page bg (not black), `header.css`
+forced topbar padding/gap, and `search.css` / audio-player.css /
+homepage-login.css `display:flex!important` put search + player +
+login inside the mobile topbar. Mobile rules are now scoped
+`html[data-theme] body.upload-page … !important` in `upload.css` to
+win that cascade on this page only — do not remove the scoping or the
+design silently breaks again. Also aligned to the zip: suggestions
+in-flow (not absolute dropdown), no language dropdown button (chips
+direct), rail `.on` step + `<kbd>` tip, poster gradient/meta line,
+alt-poster labels, always-visible pending note, Finder "Copy poster".

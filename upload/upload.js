@@ -66,8 +66,9 @@ function render(){
   const actor=$("fActor").value.trim()||"—";
   $("actorName").textContent=actor;
   const flag=$("flagIcon").textContent,country=$("fCountry").value.trim();
-  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML=esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"));}
+  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML='<span class="meta-desk">'+esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"))+'</span><span class="meta-mob">'+esc([yearOf(),$("fGenre").value.trim(),(country?country+" "+flag:""),state.langs.join(", ")].filter(Boolean).join(" · "))+"</span>";}
   else{$("cardMeta").textContent="Add a title to see the card preview.";}
+  const pmm=$("posterMetaMob");if(pmm)pmm.textContent=[yearOf(),state.movie.dur,($("fCategory").value.trim()||"Movie")].filter(Boolean).join(" · ");
   $("langLabel").textContent=state.langs.length?state.langs.join(", "):"Pick languages";
   /* badges */
   $("titleBadge").classList.toggle("on",state.titleBadge);
@@ -76,7 +77,7 @@ function render(){
   if(state.titleBadge){tn.textContent="✓ Title confirmed.";tn.classList.add("on");}else{tn.textContent="Got the right title? Turn on the blue badge beside it.";tn.classList.remove("on");}
   /* checks */
   const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
-  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">✓ Ready to upload</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
+  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">'+(window.innerWidth<=760?'✓ Ready — '+Object.keys(collectVideoLinks()).length+' link'+(Object.keys(collectVideoLinks()).length===1?"":"s")+' added':'✓ Ready to upload')+'</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
   $("publishBtn").disabled=state.uploading||!(state.titleBadge&&state.posterBadge&&hasVideoLink());
   /* progress: title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 + video link 25 = 100. No free points — 100% needs a video link. */
   let p=0;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
@@ -145,13 +146,13 @@ $("titleBadge").addEventListener("click",()=>{state.titleBadge=!state.titleBadge
 $("posterBadge").addEventListener("click",()=>{state.posterBadge=!state.posterBadge;render();});
 
 /* rail nav + Ctrl+K */
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{const el=$(b.dataset.goto);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.focus({preventScroll:true});}));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-goto]").forEach(x=>x.classList.toggle("on",x===b));const el=$(b.dataset.goto);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.focus({preventScroll:true});}));
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();titleInput.focus();titleInput.select();}});
 
 /* date */
 function updateOrigNote(){
   const changed=$("fDate").value!==state.origDate;
-  $("origText").textContent="Original release: "+state.origDateLong;
+  $("origText").innerHTML='<span class="meta-desk">Original release: '+esc(state.origDateLong)+'</span><span class="meta-mob">Original: '+esc(state.origDateLong)+"</span>";
   $("origNote").classList.toggle("show",changed||document.activeElement===$("fDate"));
 }
 $("fDate").addEventListener("input",()=>{updateOrigNote();render();});
@@ -233,6 +234,7 @@ $("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"
 $("uncutBtn").addEventListener("click",()=>{state.uncut=!state.uncut;render();});
 document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;state.uploadedPending=false;render();}},{capture:true});
 $("queuedContactBtn").addEventListener("click",()=>{location.href="/?find-online=1";});
+const pcb=$("pendingContactBtn");if(pcb)pcb.addEventListener("click",()=>{location.href="/?find-online=1";});
 $("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
 $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});

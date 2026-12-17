@@ -28,6 +28,7 @@ input,select{font-family:inherit;color:inherit}
 .rail-bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .2s}
 .rail-tip{margin-top:18px;background:rgba(255,176,32,.13);border-radius:14px;padding:14px;font-size:13px;line-height:1.6;font-weight:600}
 .rail-tip b{color:var(--acc);font-weight:800}
+.rail-tip kbd{font-family:inherit;font-size:inherit}
 /* ---- centre ---- */
 .studio-main{display:grid;gap:18px;min-width:0}
 h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.08}
@@ -211,7 +212,7 @@ body.up-profile-open .stage{padding-right:340px}
 .up-view:hover{color:var(--acc)}
 #upInbox{border-top:0}.up-inbox-label{display:inline-flex;align-items:center;gap:8px}.up-inbox-badge{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1}.up-inbox-badge[hidden]{display:none}
 .up-det{margin-top:16px}
-.up-det span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--mut);margin-bottom:4px}
+.up-det span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
 .up-det p{font-size:13.5px;margin-bottom:14px;overflow-wrap:anywhere}
 .up-logout{margin-top:22px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:#f0a0a0;font-weight:700;font-size:14px}
 .up-logout:hover{background:var(--panel2)}
@@ -248,13 +249,25 @@ body.up-profile-open .stage{padding-right:340px}
    upload classes/ids. Previous mobile attempt deleted whole, no blend.
    Desktop/tablet unchanged. */
 .panel-finder{display:none}
-.up-auto,.up-foot,.lede-mob{display:none}
+.up-auto,.up-foot,.lede-mob,.hint-mob,.up-pending-mob,.pmeta-mob,.altlbl,.meta-mob{display:none}
 @media(max-width:760px){
  html,body{overflow-x:clip;background:#000}
- body{padding-top:62px;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;color:#e4e6eb}
- header.topbar{height:62px;min-height:62px;padding:12px 16px;gap:10px;background:rgba(28,28,30,.96);border-bottom:0}
+ /* External !important rules (shared/site-shell.css body padding/bg,
+    header.css topbar padding/gap, search.css + audio-player.css +
+    homepage-login.css display:flex) otherwise defeat this design on the
+    real page: content slid under the fixed topbar, page was #1c1c1d not
+    black, and search/player/login sat inside the topbar. Scoped to the
+    upload page + mobile only; desktop/homepage untouched. */
+ html[data-theme] body.upload-page{padding-top:62px!important;background:#000!important;color:#e4e6eb!important;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+ html[data-theme] body.upload-page :is(h2,h3,h4){color:#e4e6eb!important}
+ html[data-theme] body.upload-page header.topbar{height:62px!important;min-height:62px!important;padding:12px 16px!important;gap:10px!important;background:rgba(28,28,30,.96)!important;border-bottom:0!important}
+ html[data-theme] body.upload-page header.topbar :is(.yt-search,.drm-audio-player,#headerLoginForm,#mobileSearchToggle,#mobileIconRow,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none!important}
+ header.topbar .yt-menu-trigger{box-shadow:none}
+ header.topbar .yt-menu-trigger svg{width:20px;height:20px}
+ header.topbar .header-profile-arrow{display:none}
+ header.topbar #profileMenuToggle{overflow:hidden;background:linear-gradient(145deg,#5b6b7c,#33404f)}
  header.topbar .yt-menu-trigger,header.topbar .up-toggle{width:38px;height:38px;min-width:38px;min-height:38px;max-width:38px;max-height:38px;flex:0 0 38px;border-radius:50%;background:#3a3b3c;border:0;color:#fff;font-size:17px}
- header.topbar .brand{flex:1;min-width:0;overflow:hidden;color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+ html[data-theme] body.upload-page header.topbar .brand{flex:1!important;min-width:0;overflow:hidden;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif!important;font-weight:700!important;font-size:14px!important;letter-spacing:0!important;white-space:nowrap}
  header.topbar .brand img,header.topbar .drm-logo{display:none}
  header.topbar .brand::before{content:"\2190  DRM\2013 Premium"}
  header.topbar .account-controls{margin-left:auto;flex:none}
@@ -282,8 +295,7 @@ body.up-profile-open .stage{padding-right:340px}
  .up-view .up-inbox-label{color:#b0b3b8}
  .up-inbox-badge{background:#e41e3f;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
  .up-det{display:grid;grid-template-columns:auto 1fr;margin:0}
- .up-det span{padding:9px 0;border-top:1px solid #333435;font-size:13px;letter-spacing:0;text-transform:capitalize;color:#b0b3b8;font-weight:400;margin:0}
- .up-det span::first-letter{text-transform:uppercase}
+ .up-det span{padding:9px 0;border-top:1px solid #333435;font-size:13px;letter-spacing:0;text-transform:none;color:#b0b3b8;font-weight:400;margin:0}
  .up-det p{padding:9px 0;border-top:1px solid #333435;font-size:13px;font-weight:700;text-align:right;margin:0;overflow-wrap:anywhere}
  .up-logout{width:100%;margin-top:12px;min-height:44px;border:0;border-radius:9px;background:#3a3b3c;color:#fff;font-weight:600;justify-content:center;padding:0}
  body.up-menu-open .stage,body.up-profile-open .stage{padding-left:0;padding-right:0}
@@ -302,13 +314,14 @@ body.up-profile-open .stage{padding-right:340px}
  .rail nav{display:flex;flex-direction:column;gap:0;margin:0}
  .rail nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#e4e6eb;text-align:left;padding:8px 4px;font-size:14px;font-weight:400;min-height:38px;border-radius:0}
  .rail nav .num{width:23px;height:23px;min-width:23px;min-height:23px;max-width:23px;max-height:23px;aspect-ratio:1;border-radius:50%;background:#3a3b3c;border:0;color:#e4e6eb;font-size:12px;font-weight:700;flex:0 0 23px}
- .rail nav button:first-child .num{background:#2d88ff;color:#fff}
+ .rail nav button.on .num{background:#2d88ff;color:#fff}
  .rail-prog-label{display:flex;justify-content:space-between;font-size:12px;font-weight:400;color:#b0b3b8;margin-top:10px}
  .rail-prog-label b{color:#b0b3b8;font-size:12px}
  .rail-bar{height:6px;background:#3a3b3c;border-radius:99px;margin-top:6px;overflow:hidden}
  .rail-bar i{background:#2d88ff;border-radius:99px}
  .rail-tip{font-size:12px;color:#b0b3b8;margin-top:10px;line-height:1.45;background:transparent;padding:0;font-weight:400}
  .rail-tip b{color:#b0b3b8}
+ .rail-tip kbd{background:#171717;border:1px solid #4a4b4c;border-bottom-width:2px;border-radius:5px;padding:1px 5px;font-family:inherit;font-size:11px}
  .panel,.final,.prev-wrap{margin:14px 16px 0;padding:15px;background:#1c1c1e;border:0;border-radius:18px}
  .studio-main .panel-title{order:2}
  .studio-main .panel-links{order:3}
@@ -327,16 +340,18 @@ body.up-profile-open .stage{padding-right:340px}
  .inp,select.inp,.langbtn,#titleInput,#finalTitle{width:100%;min-width:0;min-height:44px;background:#2c2c2e;border:0;border-radius:11px;color:#fff;padding:10px 12px;font-size:14px;font-weight:400;outline:none}
  .inp:focus,.langbtn:focus,#titleInput:focus,#finalTitle:focus{border:0;box-shadow:none}
  #titleInput{font-weight:400;letter-spacing:0}
- .titlerow{gap:9px;align-items:center}
+ .titlerow{gap:9px;align-items:center;flex-wrap:wrap}
  .badgebtn{width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;aspect-ratio:1;flex:0 0 42px;border-radius:50%;border:0;background:#3a3b3c}
  .badgebtn svg{width:23px;height:23px;fill:#8a8d91}
  .badgebtn.on{background:#123a63;box-shadow:none}
  .badgebtn.on svg{fill:#2d88ff}
- .sug{top:calc(100% + 9px);background:#1f2021;border:1px solid #3a3b3c;border-radius:12px;overflow:hidden;max-height:min(350px,60dvh)}
+ .sug{position:static;flex:1 0 100%;margin-top:0;background:#1f2021;border:1px solid #3a3b3c;border-radius:12px;overflow:hidden;max-height:none;box-shadow:none}
+ .actorwrap .sug{margin-top:9px}
+ .sug .r{display:none}
  .sug button{display:flex;gap:11px;align-items:center;background:#1f2021;border-top:1px solid #333435;color:#e4e6eb;padding:9px 11px;min-height:54px;font-size:13.5px}
  .sug button:first-child{border-top:0}
  .sug img,.sug .thumbph{width:30px;height:44px;min-width:30px;flex:0 0 30px;border-radius:5px;object-fit:cover}
- .sug .t{font-size:13.5px;font-weight:400}
+ .sug .t{font-size:13.5px;font-weight:400;color:#e4e6eb}
  .sug small,.sug .m{display:block;color:#b0b3b8;margin-top:2px;font-size:13.5px}
  .titlewarn{color:#f5c33b;background:transparent;border:0;padding:0;margin-top:10px;font-size:12.5px;font-weight:400}
  .badgenote{color:#b0b3b8;font-size:12px;line-height:1.5;margin-top:8px;font-weight:400}
@@ -349,6 +364,8 @@ body.up-profile-open .stage{padding-right:340px}
  .lbadge.dim{background:#333435;color:#b0b3b8;opacity:1}
  .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
  .two .fld{min-width:0}
+ .two .inp{min-width:0}
+ .hint-mob{display:block;font-size:11.5px;color:#b0b3b8;margin-top:5px;line-height:1.4}
  .flag{left:auto;right:11px;top:49px;font-size:17px}
  .flag + .inp{padding-left:12px;padding-right:38px}
  .hint{font-size:11.5px;color:#b0b3b8;font-weight:400;margin-top:5px;line-height:1.4}
@@ -359,7 +376,7 @@ body.up-profile-open .stage{padding-right:340px}
  .uncut-toggle.on{background:#e4e6eb;color:#111;border-color:#e4e6eb}
  .up-auto{display:block;margin-top:13px;background:#1b2733;border:1px solid #2b4258;border-radius:11px;padding:11px 12px;font-size:12.5px;line-height:1.55;color:#c9dcee}
  .up-auto b{color:#fff}
- .langbtn{display:flex;justify-content:space-between;align-items:center;text-align:left}
+ .langbtn{display:none}
  .langpanel{border:0;background:transparent;padding:0;margin-top:10px}
  .langchips{display:flex;flex-wrap:wrap;gap:7px}
  .langchip{min-height:38px;padding:8px 13px;border-radius:999px;border:1px solid #4a4b4c;background:#171717;color:#e4e6eb;font-size:13px;font-weight:400}
@@ -374,16 +391,15 @@ body.up-profile-open .stage{padding-right:340px}
  .prev-head .pl{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb}
  .dup{color:#63d68a;font-size:12px;font-weight:700;white-space:nowrap;background:transparent;padding:0}
  .prev-body{display:block}
- .poster{margin-top:12px;border-radius:14px;border:0;overflow:hidden;position:relative;aspect-ratio:16/10;box-shadow:none}
+ .poster{margin-top:12px;border-radius:14px;border:0;overflow:hidden;position:relative;aspect-ratio:16/10;box-shadow:none;background:radial-gradient(120% 130% at 78% 8%,#a86a35 0,#5d3517 38%,#1d1108 78%)}
+ .poster .ph{display:none!important}
+ .poster .shade{background:radial-gradient(60% 100% at 50% 100%,rgba(0,0,0,.85),transparent 70%);inset:auto -10% -32% -10%;height:62%}
  .pchip{position:absolute;top:10px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);color:#111;border-radius:99px;padding:3px 9px;z-index:2}
  .pchip.rt{left:10px;right:auto;color:#111}
  .pchip.q{right:10px;left:auto}
  .ptitle{left:14px;right:64px;bottom:36px;font-size:30px;font-weight:800;letter-spacing:.04em;color:#f6e3c2;text-shadow:0 2px 14px rgba(0,0,0,.7);overflow-wrap:anywhere}
- .pyear,.pdur,.pmovie{bottom:13px;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:#e8dcc8;text-shadow:none}
- .pyear{left:14px}
- .pdur{left:66px}
- .pdur::before{content:"\00b7 "}
- .pmovie{left:auto;right:64px}
+ .pyear,.pdur,.pmovie{display:none}
+ .pmeta-mob{display:block;position:absolute;left:14px;bottom:13px;z-index:3;font-size:12px;color:#e8dcc8}
  .posterbadge{top:auto;right:10px;bottom:10px;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;aspect-ratio:1;border-radius:50%;border:0;background:#3a3b3c}
  .posterbadge svg{width:22px;height:22px;fill:#8a8d91}
  .posterbadge.on{background:rgba(18,58,99,.94);box-shadow:none}
@@ -398,7 +414,9 @@ body.up-profile-open .stage{padding-right:340px}
  .altrail{width:100%;margin-top:0}
  .altrail h4{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#e4e6eb;margin:13px 0 0}
  .altrail .rail-list{display:flex;gap:9px;margin-top:11px}
- .altthumb{flex:1;min-width:0;height:74px;aspect-ratio:auto;border:0;border-radius:10px;overflow:hidden;padding:0}
+ .altthumb{flex:1;min-width:0;height:auto;aspect-ratio:auto;border:0;border-radius:0;overflow:visible;padding:0;background:none}
+ .altthumb img{width:100%;height:74px;object-fit:cover;border-radius:10px;display:block}
+ .altlbl{display:block;color:#b0b3b8;font-size:11px;margin-top:5px;text-align:center}
  .altthumb.sel{box-shadow:0 0 0 2px #2d88ff}
  .alt-empty{flex:1;text-align:center;padding:14px;border:1px dashed #333435;border-radius:12px;font-size:12px;color:#b0b3b8}
  .altnote{color:#b0b3b8;font-size:12px;line-height:1.5;margin-top:8px}
@@ -413,6 +431,8 @@ body.up-profile-open .stage{padding-right:340px}
  .btn-pub.ready{animation:none;box-shadow:none}
  .btn-ghost{width:100%;min-height:46px;border:1px solid #4a4b4c;border-radius:11px;background:#252728;color:#fff;font-weight:600;font-size:13.5px;padding:0}
  .uploaded-row{margin-top:13px;background:#171717;border-radius:10px;padding:11px 12px;display:block}
+ .up-pending-mob{display:block;margin-top:13px;background:#171717;border-radius:10px;padding:11px 12px;font-size:12.5px;line-height:1.55;color:#b0b3b8}
+ .up-pending-mob b{color:#b0b3b8}
  .uploaded-note,.queued-contact{font-size:12.5px;line-height:1.55;color:#b0b3b8;font-weight:400}
  .mini-btn{min-height:38px;border:0;border-radius:8px;background:#3a3b3c;color:#fff;padding:8px 11px;font-size:12.5px;font-weight:600;margin-top:7px;margin-left:0}
  .panel-finder .finder-row{display:flex;gap:9px;align-items:stretch}
@@ -436,9 +456,12 @@ body.up-profile-open .stage{padding-right:340px}
  .mbox h3{font-size:18px;margin-bottom:0}
  .mbox p{color:#b0b3b8;font-size:13.5px;line-height:1.55;margin:8px 0 14px}
  .mbox .btnrow{margin-top:14px}
+ #pubModal .btn-ghost{grid-column:1/-1;min-height:52px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:15.5px;font-weight:700}
  .cropPrev{width:150px;height:150px;border:3px solid #4a4b4c;margin:14px auto}
  #cropZoom{accent-color:#2d88ff;min-height:38px}
  .sub,.badgenote,.fmtnote,.finalhint,.actorsub,.altnote,.alt-empty,.hint{overflow-wrap:anywhere}
+ .meta-desk{display:none}
+ .meta-mob{display:inline}
 }
 
 /* Panel shadow system (2026-12-17): every floating window/panel gets a

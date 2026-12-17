@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-55">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-16">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-11">
-<link rel="stylesheet" href="/upload/upload.css?v=upload-11">
+<link rel="stylesheet" href="/upload/upload.css?v=upload-12">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-05">
 <script src="/header/header.js?v=header-02"></script>
 </head>
-<body>
+<body class="upload-page">
 <div class="up-backdrop" id="upBackdrop" hidden></div>
 <!--DRM-HEADER-->
 <script src="/header/header.js?v=header-02"></script>
@@ -40,11 +40,11 @@
 <a class="up-view" id="upViewProfile" href="/profile">View Profile <span aria-hidden="true">&rarr;</span></a>
 <a class="up-view" id="upInbox" href="/messages"><span class="up-inbox-label">&#9993; Inbox</span><span id="upInboxBadge" class="up-inbox-badge" hidden></span></a>
 <div class="up-det">
-<span>ABOUT</span><p id="upBio">Not added yet</p>
-<span>DATE OF BIRTH</span><p id="upDob">Not added</p>
-<span>GENDER</span><p id="upGender">Not specified</p>
-<span>LOCATION</span><p id="upLocation">Not added</p>
-<span>EMAIL</span><p id="upEmail">&mdash;</p>
+<span>About</span><p id="upBio">Not added yet</p>
+<span>Date of birth</span><p id="upDob">Not added</p>
+<span>Gender</span><p id="upGender">Not specified</p>
+<span>Location</span><p id="upLocation">Not added</p>
+<span>Email</span><p id="upEmail">&mdash;</p>
 </div>
 <button class="up-logout" id="upLogout" type="button">&#10142; Logout</button>
 </aside>
@@ -55,7 +55,7 @@
   <div class="rail-brand"><img class="drm-logo drm-logo-sm" src="/assets/icons/drm-logo.svg" alt="DRM– Premium. </>" width="149" height="26"></div>
   
   <nav>
-    <button type="button" data-goto="titleInput"><span class="num">1</span>Title</button>
+    <button type="button" class="on" data-goto="titleInput"><span class="num">1</span>Title</button>
     <button type="button" data-goto="fDate"><span class="num">2</span>Details</button>
     <button type="button" data-goto="langBtn"><span class="num">3</span>Languages</button>
     <button type="button" data-goto="fActor"><span class="num">4</span>Lead cast</button>
@@ -63,7 +63,7 @@
   </nav>
   <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">0%</b></div>
   <div class="rail-bar"><i id="progFill" style="width:0%"></i></div>
-  <div class="rail-tip"><b>Fast tip:</b> press Ctrl+K anywhere to jump straight to the title search.</div>
+  <div class="rail-tip"><b>Fast tip:</b> press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to jump straight to the title search.</div>
 </aside>
 
 <main class="studio-main">
@@ -128,7 +128,7 @@
       <label>Category <span class="tag">Auto-detected</span></label>
       <input class="inp" id="fCategory" type="text" value="Movie" placeholder="Category — pick or type a new one" list="categoryList" autocomplete="off">
       <datalist id="categoryList"></datalist>
-      <div class="hint" id="categoryHint"></div>
+      <div class="hint" id="categoryHint"></div><p class="hint-mob">Auto-detected from the title. Type a new name to create a category instantly.</p>
     </div>
     <button type="button" class="uncut-toggle" id="uncutBtn" aria-pressed="false">UNCUT</button>
     <div class="up-auto"><b>Auto-filled from TMDB:</b> storyline, runtime and top cast. Nothing to type — edit anything above and your value wins.</div>
@@ -163,13 +163,14 @@
       <button type="button" class="btn-ghost" id="copyBtn">Copy title</button>
       <button type="button" class="btn-ghost" id="reviveBtn">Revive Title</button>
     </div>
+    <div class="up-pending-mob">Admin upload? It stays <b>pending</b> until a Moderator or Owner approves it.<br><button type="button" class="mini-btn" id="pendingContactBtn">Contact a moderator — click here</button></div>
     <div class="uploaded-row" id="uploadedRow" hidden><p class="uploaded-note" id="uploadedNote"></p><span class="queued-contact" id="queuedContact" hidden>Contact a moderator to approve this card.<button type="button" class="mini-btn" id="queuedContactBtn">Click here</button></span></div>
   </section>
   <section class="panel panel-finder" id="panelFinder">
-    <h3><span class="step">+</span>Poster Finder</h3>
+    <h3><span class="step">＋</span>Poster Finder</h3>
     <p class="sub">Staff only. Search a movie name for HD posters, then copy the URL.</p>
     <form class="finder-row" id="finderForm">
-      <input class="inp" id="finderQ" type="search" placeholder="Movie name…" autocomplete="off">
+      <input class="inp" id="finderQ" type="search" placeholder="Movie name" autocomplete="off">
       <button type="submit" class="finder-search" id="finderGo">Search</button>
     </form>
     <p class="finder-status" id="finderStatus"></p>
@@ -190,7 +191,7 @@
     <div class="ptitle" id="posterTitle">—</div>
     <div class="pyear" id="posterYear"></div>
     <div class="pdur" id="posterDur"></div>
-    <div class="pmovie">Movie</div>
+    <div class="pmovie">Movie</div><div class="pmeta-mob" id="posterMetaMob"></div>
     <button type="button" class="posterbadge" id="posterBadge" title="Confirm the poster" aria-label="Poster verified badge"><svg viewBox="0 0 24 24"><path d="M12 1.8l2.4 2.1 3.1-.5 1 3 2.8 1.5-1 3 1 3-2.8 1.5-1 3-3.1-.5L12 20.9 9.6 18.8l-3.1.5-1-3L2.7 14.9l1-3-1-3 2.8-1.5 1-3 3.1.5L12 1.8zm-1.2 13.9l5-5-1.4-1.4-3.6 3.6-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></button>
   </div>
   <div class="cardtitle" id="cardTitle">Your final title will appear here</div>
@@ -219,10 +220,10 @@
 </div></div>
 <!--DRM-TOAST-POPUP-->
 <script src="/toast-popup/toast-popup.js?v=toast-02"></script>
-<script src="/upload/upload.js?v=upload-11"></script>
+<script src="/upload/upload.js?v=upload-12"></script>
 <script src="/upload/upload-automation.js?v=upload-03"></script>
 <script src="/upload/languages.js?v=upload-01"></script>
-<script src="/upload/poster-rail.js?v=upload-03"></script>
+<script src="/upload/poster-rail.js?v=upload-04"></script>
 <script src="/upload/cast.js?v=upload-04"></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script></body>
 </html>
