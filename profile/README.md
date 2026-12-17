@@ -10,8 +10,11 @@ Two things live here:
 ## Profile menu (pure Facebook-style)
 360px card (mobile `100vw-16px`), background `#242526`, radius 8,
 Segoe font stack, panel shadow. Contents, top to bottom: profile card
-(36px avatar + name only, click goes to own profile), divider,
-**See Full Profile** grey pill (to `/profile`), **Settings & privacy**
+(36px avatar + name only), divider,
+**See Full Profile** grey pill — both the name row and the pill visit
+the signed-in user's own public profile (`/<username>`, set from the
+session user in `homepage.js` `renderAccountProfile`; `/profile` only
+as fallback when the username is unknown), **Settings & privacy**
 (opens the real Settings Sync popup), **Help & support** (slide
 subview: back arrow + title, Telegram contact), **Report a problem**
 (Telegram backup channel, `CTRL B` label; Ctrl/Cmd+B works when signed
