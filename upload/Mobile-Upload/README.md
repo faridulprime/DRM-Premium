@@ -28,8 +28,12 @@ inputs at 14px, chips/format buttons 38px, publish normal-flow
 `#0a84ff` radius-13, modals bottom sheets, suggestions in-flow (not
 absolute dropdown), language chips direct (no dropdown button), rail
 `.on` step + `<kbd>` tip, poster gradient/meta line, alt-poster
-labels, always-visible pending note, Finder "Copy poster". The first
-Apple Inset attempt was deleted whole — do not blend it back.
+labels, always-visible pending note, Finder "Copy poster". Live
+preview poster is portrait 2/3, `min(240px,72vw)` centred in its
+card (owner, 2026-12-17), rating chip top-left, quality chip
+top-right, poster badge bottom-right inside the portrait; desktop
+preview unchanged. The first Apple Inset attempt was deleted
+whole — do not blend it back.
 
 ## Cascade warning — do not remove the scoping
 The override sweep (2026-12-17) deleted the external `!important`

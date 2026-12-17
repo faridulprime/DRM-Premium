@@ -139,13 +139,13 @@
  .prev-head .pl{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb}
  .dup{color:#63d68a;font-size:12px;font-weight:700;white-space:nowrap;background:transparent;padding:0}
  .prev-body{display:block}
- .poster{margin-top:12px;border-radius:14px;border:0;overflow:hidden;position:relative;aspect-ratio:16/10;box-shadow:none;background:radial-gradient(120% 130% at 78% 8%,#a86a35 0,#5d3517 38%,#1d1108 78%)}
+ .poster{width:min(240px,72vw);margin:12px auto 0;border-radius:14px;border:0;overflow:hidden;position:relative;aspect-ratio:2/3;box-shadow:none;background:radial-gradient(120% 130% at 78% 8%,#a86a35 0,#5d3517 38%,#1d1108 78%)}
  .poster .ph{display:none}
  .poster .shade{background:radial-gradient(60% 100% at 50% 100%,rgba(0,0,0,.85),transparent 70%);inset:auto -10% -32% -10%;height:62%}
  .pchip{position:absolute;top:10px;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);color:#111;border-radius:99px;padding:3px 9px;z-index:2}
  .pchip.rt{left:10px;right:auto;color:#111}
  .pchip.q{right:10px;left:auto}
- .ptitle{left:14px;right:64px;bottom:36px;font-size:30px;font-weight:800;letter-spacing:.04em;color:#f6e3c2;text-shadow:0 2px 14px rgba(0,0,0,.7);overflow-wrap:anywhere}
+ .ptitle{left:14px;right:64px;bottom:36px;font-size:25px;line-height:1.08;font-weight:800;letter-spacing:.04em;color:#f6e3c2;text-shadow:0 2px 14px rgba(0,0,0,.7);overflow-wrap:anywhere}
  .pyear,.pdur,.pmovie{display:none}
  .pmeta-mob{display:block;position:absolute;left:14px;bottom:13px;z-index:3;font-size:12px;color:#e8dcc8}
  .posterbadge{top:auto;right:10px;bottom:10px;width:42px;height:42px;min-width:42px;min-height:42px;max-width:42px;max-height:42px;aspect-ratio:1;border-radius:50%;border:0;background:#3a3b3c}
