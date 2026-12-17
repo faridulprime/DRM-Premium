@@ -157,8 +157,16 @@
  .avatar{width:46px;height:46px;min-width:46px;min-height:46px;max-width:46px;max-height:46px;aspect-ratio:1;flex:0 0 46px;border-radius:50%;border:0;background:linear-gradient(145deg,#8a6a4a,#46321f)}
  .avatar .pen{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:#e4e6eb;color:#111;font-size:11px}
  .actorname{font-size:14px;font-weight:700}
- .actorsub{color:#b0b3b8;display:block;line-height:1.4;margin-top:2px;font-size:12px}
+ /* Extra helper texts deleted on mobile (owner, 2026-12-17): the
+    actor-photo note and More-posters note are shared markup with
+    desktop, so they are not rendered here; desktop keeps them.
+    .cardmeta only shows its real meta line (.meta-mob, set by JS
+    once title data exists) — the empty-state helper text
+    "Add a title to see the card preview." has no .meta-mob and
+    is not rendered. */
+ .actorsub,.altnote{display:none}
  .cardmeta{color:#b0b3b8;font-size:12.5px;margin-top:11px;padding-top:0;border-top:0;font-weight:400;line-height:1.5}
+ .cardmeta:not(:has(.meta-mob)){display:none}
  .altrail{width:100%;margin-top:16px;padding-top:14px;border-top:1px solid #2c2c2e}
  .altrail h4{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb;margin:0}
  .altrail .rail-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:11px}
@@ -169,7 +177,6 @@
  .altthumb.sel::after{content:"\2713";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#2d88ff;color:#fff;font-size:13px;font-weight:800;line-height:22px;text-align:center}
  .altthumb:focus-visible{outline:2px solid #8fc1ff;outline-offset:2px}
  .alt-empty{grid-column:1/-1;text-align:center;padding:11px 12px;border:1px dashed #333435;border-radius:12px;font-size:12px;line-height:1.45;color:#b0b3b8;margin:0}
- .altnote{color:#b0b3b8;font-size:12px;line-height:1.45;margin-top:9px}
  .final .flabel{font-size:11px;letter-spacing:.08em;color:#b0b3b8;font-weight:700;margin-bottom:8px;text-transform:uppercase}
  #finalTitle{margin:0;font-weight:400;line-height:1.35;letter-spacing:0}
  .finalhint{color:#b0b3b8;font-size:12px;line-height:1.5;margin:8px 0 0}
@@ -209,7 +216,7 @@
  #pubModal .btn-ghost{grid-column:1/-1;min-height:52px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:15.5px;font-weight:700}
  .cropPrev{width:150px;height:150px;border:3px solid #4a4b4c;margin:14px auto}
  #cropZoom{accent-color:#2d88ff;min-height:38px}
- .sub,.badgenote,.fmtnote,.finalhint,.actorsub,.altnote,.alt-empty,.hint{overflow-wrap:anywhere}
+ .sub,.badgenote,.fmtnote,.finalhint,.alt-empty,.hint{overflow-wrap:anywhere}
  .meta-desk{display:none}
  .meta-mob{display:inline}
 }

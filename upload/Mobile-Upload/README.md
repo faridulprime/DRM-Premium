@@ -35,7 +35,14 @@ top-right, poster badge bottom-right inside the portrait; desktop
 preview unchanged. More posters is a 3-per-row portrait 2/3
 thumbnail grid (tap to use, blue ring + ✓ on the selected poster,
 label chip overlaid); its empty/loading state is one compact dashed
-row, never a tall empty box (owner, 2026-12-17). The first Apple Inset attempt was deleted
+row, never a tall empty box (owner, 2026-12-17). Extra helper texts
+under the preview / More posters are deleted on mobile (owner,
+2026-12-17): the actor-photo note (`.actorsub`), the More-posters
+note (`.altnote`) and the empty-state "Add a title to see the card
+preview." (`.cardmeta` without its real `.meta-mob` line) are not
+rendered here — that markup is shared with desktop, which keeps all
+three; the More posters heading, its short empty state, the final
+title and the real meta line stay. The first Apple Inset attempt was deleted
 whole — do not blend it back.
 
 ## Cascade warning — do not remove the scoping
