@@ -427,7 +427,7 @@ const COMMANDS = {
 
   pending: { level: "moderator", run: async ({ env, chatId }) => {
     const rows = (await env.DB.prepare(
-      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.created_at,u.username AS uploader FROM videos v " +
+      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,v.created_at,u.username AS uploader FROM videos v " +
       "LEFT JOIN users u ON u.id=v.owner_id " +
       "WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC LIMIT 20").all()).results || [];
     if (!rows.length) return "✅ Nothing pending. Queue is clean.";
@@ -437,14 +437,20 @@ const COMMANDS = {
       const kbRows = [];
       for (let i = 0; i < links.length; i += 3)
         kbRows.push(links.slice(i, i + 3).map(l => ({ text: `📋 ${l.quality}`, callback_data: `link:${l.id}` })));
+      if (links.length) kbRows.push([{ text: "·  ·  ·", callback_data: "noop" }]);
       kbRows.push([
         { text: "✅ Approve", callback_data: `approve:${r.id}` },
         { text: "🚫 Reject", callback_data: `reject:${r.id}` },
         { text: "👀 View Card", callback_data: `view:${r.id}` },
       ]);
       const kb = { inline_keyboard: kbRows };
-      const caption = `• <code>${esc(String(r.id).slice(0, 8))}</code> <b>${esc(r.title)}</b> (${esc(r.category || "")}) by @${esc(r.uploader || "?")}` +
-        (links.length ? `\n🔗 ${links.length} link(s) — quality button-এ click করলে link আসবে, tap করলেই copy হবে।` : "\n⚠️ No download links.");
+      const meta = [r.category, r.release_date ? String(r.release_date).slice(0, 4) : "", r.rating ? `⭐ ${r.rating}` : "", r.runtime ? `⏱ ${r.runtime} min` : ""].filter(Boolean).join("  ·  ");
+      const story = r.storyline ? String(r.storyline).slice(0, 220) + (String(r.storyline).length > 220 ? "…" : "") : "";
+      const caption = `<b>${esc(r.title)}</b>\n\n` +
+        (meta ? `${esc(meta)}\n` : "") +
+        `👤 Uploaded by @${esc(r.uploader || "?")}\n` +
+        (story ? `\n${esc(story)}\n` : "") +
+        (links.length ? `\n🔗 ${links.length} quality link — button-এ click করলে link আসবে, tap করলেই copy হবে।` : "\n⚠️ No download links.");
       const poster = /^https:\/\//.test(r.thumbnail_url || "") ? r.thumbnail_url : "";
       let sent = false;
       if (poster) {
