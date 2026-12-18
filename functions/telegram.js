@@ -398,6 +398,16 @@ export async function onRequestPost(context) {
   return new Response("ok");
 }
 
-export async function onRequest() {
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  if (url.searchParams.get("setup") === "webhook") {
+    const env = context.env;
+    const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url: "https://drmpremium.bond/telegram", secret_token: env.TELEGRAM_WEBHOOK_SECRET, allowed_updates: ["message", "callback_query"], drop_pending_updates: false }),
+    });
+    const data = await r.json().catch(() => ({}));
+    return Response.json({ ok: !!data.ok, description: data.description || null });
+  }
   return new Response("DRM– Premium Telegram control bot webhook.", { status: 200 });
 }
