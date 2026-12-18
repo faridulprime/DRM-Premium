@@ -25,7 +25,6 @@ const FALLBACK_SECTIONS=[
 const bn=n=>Number(n||0).toLocaleString("en-US");
 let adminHeartbeat=null;
 let builderStyleConfig={};
-function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`;}
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function releaseLabel(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));return m?Number(m[3])+" "+RELEASE_MONTHS_SHORT[Number(m[2])-1]+" "+m[1]:"";}
 /* Section heading colours (automatic): the main title's colour system — all

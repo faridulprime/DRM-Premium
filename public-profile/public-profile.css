@@ -25,13 +25,7 @@ body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page 
 .row{display:flex;gap:10px;align-items:center;color:#E4E6EB;font-size:15px;padding:5px 0}
 .row span{color:#B0B3B8}
 .bio{text-align:center;color:#E4E6EB;padding-bottom:10px}
-.post{margin-bottom:16px}
-.posthead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.pavatar{position:relative;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1;flex:none;border-radius:50%;background:#3A3B3C;display:grid;place-items:center;font-weight:700;overflow:hidden}
-.pavatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .pname{font-weight:600;font-size:15px}.ptime{color:#B0B3B8;font-size:13px}
-.post img.poster{width:100%;border-radius:8px;display:block}
-.ptitle{font-size:16px;font-weight:600;margin:10px 0 2px}
 .empty{color:#B0B3B8;text-align:center;padding:28px 10px;font-size:15px}
 .badge{width:22px;height:22px;vertical-align:-3px}
 @media(max-width:760px){.cols{grid-template-columns:1fr}.cover{height:180px}.avatar{width:128px;height:128px;font-size:48px}h1{font-size:26px}.head{margin-top:-20px}}
@@ -129,3 +123,7 @@ html,body{overflow-x:clip}
 .followline{flex-wrap:wrap}
 #notificationButton:not([hidden]){display:grid}
 .btn.sm{min-height:36px}
+
+/* Uploads use the shared content-card grid: 6 per row desktop,
+   2 per row mobile (content-card.css owns the columns). */
+.uploads{margin-top:16px}

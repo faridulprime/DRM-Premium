@@ -3,8 +3,7 @@
    template fragment (content-card.html, injected by middleware as
    <!--DRM-CONTENT-CARD-->) is read lazily on first render.
    Dependencies (classic scripts, shared global scope, resolved at
-   call time): shared DRMUtils.esc() (shared/utils.js), homepage.js's
-   thumb(). Reads window.__currentUser.
+   call time): shared DRMUtils.esc() (shared/utils.js), its own thumb(). Reads window.__currentUser.
    Real data only: rating (top-left), quality type (top-right badge,
    from the quality field / description / title), category (type badge,
    bottom-left — no two badges share a corner), genre parsed from
@@ -13,6 +12,7 @@
    actor_name/actor_photo. Missing data renders nothing. */
 (function(){
 let templateHTML=null;
+function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`;}
 function fillTemplate(values){
  if(templateHTML===null){
   const tpl=document.getElementById("drmContentCardTemplate");
