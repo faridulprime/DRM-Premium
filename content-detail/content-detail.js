@@ -235,7 +235,7 @@ function initContentDetail(){
   }
   const share=e.target.closest("[data-share]");
   if(share){
-   const url=location.href;
+   const vid=new URL(location).searchParams.get("v");const ttl=document.querySelector("#detailTitle")?.textContent||"title";const slug=ttl.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"title";const url=vid?location.origin+"/title/"+slug+"-"+vid:location.href;
    try{
     if(navigator.share){await navigator.share({title:document.title,url});}
     else{await navigator.clipboard.writeText(url);const n=share.parentElement.querySelector(".dshare-note");if(n){n.hidden=false;setTimeout(()=>n.hidden=true,2200);}}

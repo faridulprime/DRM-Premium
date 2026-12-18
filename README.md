@@ -32,7 +32,7 @@ go only to its own folder and read that folder's README first.
 | `stats/` | Owner-only download stats — views/downloads by content, link/quality, country, day | `/stats` |
 | `dmca/` | Public copyright/DMCA policy — takedown, counter-notice, repeat infringer, §512(f) | `/dmca` |
 | `legal/` | Terms of Use + Privacy Policy — static premium pages, shared `legal.css` | `/terms`, `/privacy` |
-| `robots.txt` | Crawler rules (private routes disallowed) + sitemap pointer; `/sitemap.xml` is dynamic in middleware (static pages + published content `/?v=<id>`) | `/robots.txt`, `/sitemap.xml` |
+| `robots.txt` | Crawler rules (private routes disallowed) + sitemap pointer; `/sitemap.xml` is dynamic in middleware (static pages + published content `/title/<slug>-<id>` SEO pages (all categories)) | `/robots.txt`, `/sitemap.xml` |
 | `content-detail/` | ALL content detail windows — `content-detail.html/css/js` | — |
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |

@@ -11,8 +11,13 @@ Must stay at the repo root — Cloudflare Pages requires it.
   without drawer/toast/notifications/shell markup.
   New page = new folder + one `pages` line + the name in `known`
   (+ reserved username in the API). `/sitemap.xml` is generated here
-  dynamically: static pages + published/approved content deep links
-  (`/?v=<id>`), static-list fallback if D1 fails, 1h cache.
+  dynamically: static pages + published/approved content SEO pages
+  (`/title/<slug>-<id>`, all categories), static-list fallback if D1
+  fails, 1h cache. `/title/<slug>-<id>` is server-rendered here:
+  meta/OG/canonical/JSON-LD (Movie/TVSeries/CreativeWork by category),
+  poster, storyline, signed `/go` download buttons (raw links never
+  exposed), link back to homepage detail (`/?v=<id>`). Detail Share
+  copies this SEO URL. `title`/`content` are reserved usernames.
   `robots.txt` is a static root file pointing at it.
 - `api/[[path]].js` — the whole API (`/api/*`). Notes for editors:
   the URL variable is `u` — never redeclare it. The avatar handler
