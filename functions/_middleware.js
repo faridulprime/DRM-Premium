@@ -3,7 +3,7 @@
  * API and other non-HTML responses pass through unchanged.
  */
 const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-39">';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-15" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-16" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
 
 export async function onRequest(context) {
