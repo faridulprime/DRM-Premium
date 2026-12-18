@@ -10,6 +10,8 @@
    that telegram_id. Outsiders get a sarcastic reply and no information.
    Adding a feature = one new entry in COMMANDS below (see README). */
 
+import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
+
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
 const OUTSIDER_LINES = [
@@ -105,7 +107,7 @@ async function resolveAccess(env, from) {
   ).bind(id, username, level, grantedBy, nowSec()).run();
   await env.DB.prepare("DELETE FROM telegram_grants WHERE username=?").bind(username).run().catch(() => {});
   await audit(env, { id, username }, "claim_access", `${level} via ${grantedBy}`);
-  return { id, username, level };
+  return { id, username, level, claimed: true };
 }
 
 async function siteUser(env, raw) {
@@ -380,6 +382,15 @@ export async function onRequestPost(context) {
     }
     const out = await cmd.run({ env, actor, chatId, args: rest ? rest.split(/\s+/) : [], rest });
     if (out) await reply(env, chatId, out, ["start","help"].includes(name));
+    if (name === "start" && actor.claimed && actor.username === "drm_mominur") {
+      try {
+        const bin = Uint8Array.from(atob(MOMINUR_VOICE_B64), c => c.charCodeAt(0));
+        const form = new FormData();
+        form.append("chat_id", String(chatId));
+        form.append("voice", new Blob([bin], { type: "audio/mpeg" }), "voice.mp3");
+        await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
+      } catch (e) { console.warn("mominur voice failed", String(e?.message || e)); }
+    }
   } catch (e) {
     console.error("telegram bot error", String(e?.message || e));
     await reply(env, chatId, "⚠️ Something broke on my side. Try again in a moment.").catch(() => {});
