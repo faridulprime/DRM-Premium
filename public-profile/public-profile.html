@@ -195,7 +195,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  '<div class="row">🛡️ <span>Role</span> '+roleLabel(p.role)+' at DRM– Premium</div>'+
  (joined?'<div class="row">🕐 <span>Joined</span> '+joined+'</div>':"")+
  '</div></aside></div><section class="uploads">'+posts+'</section>';
-document.getElementById("app").addEventListener("click",e=>{const c=e.target.closest(".uploads .card[data-id],.uploads [data-video-id]");const id=c&&(c.dataset.id||c.dataset.videoId);if(id)location.href="/?v="+encodeURIComponent(id);});
+document.getElementById("app").addEventListener("click",e=>{const c=e.target.closest(".uploads .video-card[data-id]");const id=c&&c.dataset.id;if(id)location.href="/?v="+encodeURIComponent(id);});
 }).catch(()=>{document.getElementById("app").innerHTML='<div class="card empty" style="margin-top:32px">Profile could not be loaded.</div>';});
 </script>
 <!--DRM-CONTENT-CARD-->
