@@ -383,7 +383,7 @@ function openAccountMenu(open){
  const sidebar=$("#ytSidebar"),backdrop=$("#sidebarBackdrop"),toggle=$("#menuToggle");if(!sidebar||!toggle)return;
  const mobile=window.matchMedia("(max-width: 760px)").matches,state=Boolean(open);
  clearTimeout(accountMenuCloseTimer);
- if(mobile&&window.DRMMotion){window.DRMMotion.drawer({sidebar,backdrop,toggle,open:state,variant:"signup"});return;}
+ if(mobile&&window.DRMAnimations){window.DRMAnimations.drawer({sidebar,backdrop,toggle,open:state,variant:"signup"});return;}
  /* Match Admin's state transition: reset to the closed frame, force layout,
     then apply the same sidebar-open trigger before adding the mobile overlay state. */
  sidebar.classList.remove("mobile-open");

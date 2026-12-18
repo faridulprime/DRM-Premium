@@ -364,7 +364,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
         if name != "profile":
             link_count = page.locator('link[rel="stylesheet"][href*="/assets/motion/motion.css"]').count()
             if link_count != 1:
-                fail(f"{name}/{viewport_name}: expected one DUME stylesheet link, found {link_count}")
+                fail(f"{name}/{viewport_name}: expected one Shared animation controller stylesheet link, found {link_count}")
 
         metrics = page.evaluate(
             """() => {
@@ -1524,7 +1524,7 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
     page = context.new_page()
     try:
         page.goto(base_url + route, wait_until="load", timeout=30000)
-        page.wait_for_function("() => Boolean(window.DRMMotion)", timeout=10000)
+        page.wait_for_function("() => Boolean(window.DRMAnimations)", timeout=10000)
         page.locator(toggle).dispatch_event("click")
         page.wait_for_function(
             """({toggle, sidebar}) => {
@@ -1539,7 +1539,7 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
         )
         transition = page.locator(sidebar).evaluate("(el) => getComputedStyle(el).transitionDuration")
         durations = [value.strip() for value in transition.split(",")]
-        motion_config = page.evaluate("() => window.DRMMotion.config")
+        motion_config = page.evaluate("() => window.DRMAnimations.config")
 
         def duration_ms(value: str) -> float:
             if value.endswith("ms"):
@@ -1566,7 +1566,7 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
         ):
             fail(
                 f"{name}/{mode}: computed transition durations {actual_durations}ms "
-                f"do not match DUME token durations {expected_durations}ms"
+                f"do not match Shared animation controller token durations {expected_durations}ms"
             )
         if page.locator(backdrop).evaluate("(el) => el.hidden"):
             fail(f"{name}/{mode}: backdrop remained hidden while drawer was open")
@@ -1690,7 +1690,7 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
             arg={"toggle": toggle},
             timeout=5000,
         )
-        # DUME keeps the mobile-open class until its transition cleanup timer
+        # Shared animation controller keeps the mobile-open class until its transition cleanup timer
         # expires (duration + 40ms); wait for the actual lifecycle completion.
         page.wait_for_function(
             """({sidebar}) => !document.querySelector(sidebar)?.classList.contains("mobile-open")
@@ -1726,8 +1726,8 @@ def inspect_breakpoint(browser, base_url, name, config):
             arg={"toggle": toggle},
             timeout=5000,
         )
-        if page.locator(sidebar).evaluate("(el) => el.classList.contains('dume-mobile-drawer')"):
-            fail(f"{name}/breakpoint-761: mobile DUME controller incorrectly took the desktop path")
+        if page.locator(sidebar).evaluate("(el) => el.classList.contains('drm-motion-mobile-drawer')"):
+            fail(f"{name}/breakpoint-761: mobile Shared animation controller controller incorrectly took the desktop path")
     except Exception as exc:
         fail(f"{name}/breakpoint-761: desktop-side menu behavior failed: {type(exc).__name__}: {exc}")
     finally:
@@ -1771,9 +1771,9 @@ def inspect_resize_transition(browser, base_url, name, config):
                 && !document.body.classList.contains("drawer-open")
                 && !document.body.classList.contains("sidebar-open")
                 && !panel?.classList.contains("mobile-open")
-                && !panel?.classList.contains("dume-mobile-drawer")
+                && !panel?.classList.contains("drm-motion-mobile-drawer")
                 && overlay?.hidden === true
-                && !overlay?.classList.contains("dume-mobile-backdrop")
+                && !overlay?.classList.contains("drm-motion-mobile-backdrop")
                 && !overlay?.classList.contains("is-closing");
             }""",
             arg={"toggle": toggle, "sidebar": sidebar, "backdrop": backdrop},
@@ -1822,9 +1822,9 @@ def inspect_resize_transition(browser, base_url, name, config):
                 bodyDrawerOpen: document.body.classList.contains("drawer-open"),
                 bodySidebarOpen: document.body.classList.contains("sidebar-open"),
                 mobileOpen: panel?.classList.contains("mobile-open"),
-                dumeDrawer: panel?.classList.contains("dume-mobile-drawer"),
+                dumeDrawer: panel?.classList.contains("drm-motion-mobile-drawer"),
                 backdropHidden: overlay?.hidden,
-                backdropDume: overlay?.classList.contains("dume-mobile-backdrop"),
+                backdropDume: overlay?.classList.contains("drm-motion-mobile-backdrop"),
                 backdropClosing: overlay?.classList.contains("is-closing")
               };
             }""",
@@ -2115,7 +2115,7 @@ def inspect_live_overlay_interactions(browser, base_url):
         context.close()
 
 def inspect_dufs_dropdown_lifecycle(browser, base_url):
-    """Exercise all seven DUFS category dropdowns and their DUME lifecycle."""
+    """Exercise all seven DUFS category dropdowns and their Shared animation controller lifecycle."""
     scenarios = [
         ("desktop-normal", 1440, 900, False),
         ("mobile-normal", 390, 844, False),
@@ -2158,12 +2158,12 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
             page.wait_for_function(
                 "() => document.querySelectorAll('#dumcHomeCategories .dufn-tab').length === 7"
             )
-            config = page.evaluate("() => window.DRMMotion?.config || null")
+            config = page.evaluate("() => window.DRMAnimations?.config || null")
             if not config:
-                fail(f"movies/DUFS/{scenario}: DUME controller did not load")
+                fail(f"movies/DUFS/{scenario}: Shared animation controller controller did not load")
                 continue
             if bool(config["reducedMotion"]) != reduced_motion:
-                fail(f"movies/DUFS/{scenario}: reduced-motion preference was not reflected by DUME")
+                fail(f"movies/DUFS/{scenario}: reduced-motion preference was not reflected by Shared animation controller")
 
             for key in keys:
                 tab = page.locator(f'[data-category-menu="{key}"]')
@@ -2244,17 +2244,17 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                         fail(f"movies/DUFS/{scenario}: {key} animated despite reduced-motion preference")
                 else:
                     if not opening["running"]:
-                        fail(f"movies/DUFS/{scenario}: {key} did not use the DUME opening animation")
+                        fail(f"movies/DUFS/{scenario}: {key} did not use the Shared animation controller opening animation")
                     for timing in opening["running"]:
                         if abs(float(timing["duration"]) - float(config["dropdownDuration"])) > 1:
-                            fail(f"movies/DUFS/{scenario}: {key} opening duration does not match the DUME token")
+                            fail(f"movies/DUFS/{scenario}: {key} opening duration does not match the Shared animation controller token")
                         heights = [float(frame.get("height", "0px").replace("px", "")) for frame in timing["frames"]]
                         if len(heights) < 2 or heights[0] > 1 or heights[-1] <= heights[0]:
                             fail(f"movies/DUFS/{scenario}: {key} opening did not expand the actual list area from 0px to its full height")
                         if float(timing["duration"]) != 700 or float(config["dropdownDuration"]) != float(config["drawerDuration"]):
-                            fail(f"movies/DUFS/{scenario}: {key} opening does not match the Movies-page 700ms DUME extended-area motion")
+                            fail(f"movies/DUFS/{scenario}: {key} opening does not match the Movies-page 700ms Shared animation controller extended-area motion")
                         if [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", timing["easing"])] != [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", config["dropdownEasing"])] :
-                            fail(f"movies/DUFS/{scenario}: {key} opening easing does not match the DUME token")
+                            fail(f"movies/DUFS/{scenario}: {key} opening easing does not match the Shared animation controller token")
                     page.wait_for_timeout(float(config["dropdownDuration"]) + 30)
 
                 tab.dispatch_event("click")
@@ -2283,17 +2283,17 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                     if closing["hidden"] or closing["ariaHidden"] != "true" or not closing["inert"]:
                         fail(f"movies/DUFS/{scenario}: {key} did not remain visible-but-inert during its exit animation")
                     if not closing["running"]:
-                        fail(f"movies/DUFS/{scenario}: {key} did not use the DUME closing animation")
+                        fail(f"movies/DUFS/{scenario}: {key} did not use the Shared animation controller closing animation")
                     for timing in closing["running"]:
                         heights = [float(frame.get("height", "0px").replace("px", "")) for frame in timing["frames"]]
                         if len(heights) < 2 or heights[0] <= 0 or heights[-1] > 1:
                             fail(f"movies/DUFS/{scenario}: {key} closing did not collapse the actual list area back to 0px")
                         if float(timing["duration"]) != 700:
-                            fail(f"movies/DUFS/{scenario}: {key} closing does not match the Movies-page 700ms DUME extended-area motion")
+                            fail(f"movies/DUFS/{scenario}: {key} closing does not match the Movies-page 700ms Shared animation controller extended-area motion")
                         if abs(float(timing["duration"]) - float(config["dropdownDuration"])) > 1:
-                            fail(f"movies/DUFS/{scenario}: {key} closing duration differs from opening/DUME token")
+                            fail(f"movies/DUFS/{scenario}: {key} closing duration differs from opening/Shared animation controller token")
                         if [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", timing["easing"])] != [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", config["dropdownEasing"])] :
-                            fail(f"movies/DUFS/{scenario}: {key} closing easing differs from opening/DUME token")
+                            fail(f"movies/DUFS/{scenario}: {key} closing easing differs from opening/Shared animation controller token")
 
                 page.wait_for_function(
                     "key => document.querySelector('#dufnFolderPanel-' + key)?.hidden === true",
@@ -2419,7 +2419,7 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                 timeout=3000,
             )
 
-            # Explicit close, outside click and Escape all use the shared DUME exit.
+            # Explicit close, outside click and Escape all use the shared Shared animation controller exit.
             close_tab = page.locator('[data-category-menu="subtitles"]')
             close_tab.dispatch_event("click")
             page.wait_for_function("() => !document.querySelector('#dufnFolderPanel-subtitles').hidden")
@@ -2487,7 +2487,7 @@ def main() -> int:
     print(
         f"PASS: {checks - 1} page/viewport checks across {len(PAGES)} pages plus 1 dynamic Live Users overlay interaction suite and 1 DUFS dropdown lifecycle suite; "
         "DUCS contrast samples; DUSS/DUPS/DUCS token loading; keyboard focus; "
-        "DUME normal/reduced-motion drawer lifecycle, rapid-toggle recovery, 760/761px breakpoint, mobile-to-desktop resize cleanup, Live Users shared-overlay state guards and dynamic drawer/modal/native-dialog lifecycle, close-animation scroll-lock retention, restriction-to-drawer hand-off, fixed-overlay containing-block ancestry, and DUFS click-toggle, symmetric open/close animation, rapid-toggle cancellation, outside-click/Escape, seven-category consistency and reduced-motion behavior."
+        "Shared animation controller normal/reduced-motion drawer lifecycle, rapid-toggle recovery, 760/761px breakpoint, mobile-to-desktop resize cleanup, Live Users shared-overlay state guards and dynamic drawer/modal/native-dialog lifecycle, close-animation scroll-lock retention, restriction-to-drawer hand-off, fixed-overlay containing-block ancestry, and DUFS click-toggle, symmetric open/close animation, rapid-toggle cancellation, outside-click/Escape, seven-category consistency and reduced-motion behavior."
     )
     print(
         "LIMITATION: 720px is a 200%-zoom layout-width proxy, not native browser zoom. "
