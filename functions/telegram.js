@@ -583,7 +583,7 @@ export async function onRequestPost(context) {
       return new Response("ok");
     }
     if (BUTTON_PROMPTS[text]) { await reply(env, chatId, BUTTON_PROMPTS[text], true); return new Response("ok"); }
-    const effective = BUTTON_COMMANDS[text] ? "/" + BUTTON_COMMANDS[text] : text;
+    const effective = BUTTON_COMMANDS[text] ? "/" + BUTTON_COMMANDS[text] : text.replace(/^@\w+\s*(?=\/)/, "");
     const match = effective.match(/^\/([a-z0-9_]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
     if (!match) { await reply(env, chatId, HELP, true); return new Response("ok"); }
     const name = match[1].toLowerCase();
