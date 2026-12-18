@@ -41,7 +41,6 @@ const MENU = {
     [{ text: "🎵 Audio" }, { text: "❓ Help" }],
   ],
   resize_keyboard: true,
-  is_persistent: true,
 };
 const BUTTON_COMMANDS = {
   "⏳ Pending Uploads": "pending",
