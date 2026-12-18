@@ -1,0 +1,42 @@
+/* Adsterra Social Bar loader — homepage + public profiles only
+   (script tags sit just above </body> in those two pages; deliberately
+   NOT on /go, /upload, /messages, /profile or /signup).
+   Staff bypass: owner/admin/moderator never load the ad script, so
+   staff browsing stays clean and staff impressions never pollute the
+   ad account. The cached header role answers instantly; if a signed-in
+   hint exists without a role, /api/auth/me decides before loading.
+   Guests and members load it. URL lives in ad-config.js only. */
+(function () {
+  "use strict";
+  var cfg = window.DRMAdConfig || {};
+  var src = cfg.socialBarScriptUrl || "";
+  if (!/^https:\/\//i.test(src)) return;
+  var STAFF = ["owner", "admin", "moderator"];
+
+  function load() {
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    document.body.appendChild(s);
+  }
+
+  var current = window.__currentUser;
+  if (current && STAFF.indexOf(current.role) !== -1) return;
+
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem("drm-header-state") || "null"); } catch (e) { cached = null; }
+  if (cached && STAFF.indexOf(cached.role) !== -1) return;
+  if (!cached) { load(); return; } /* guest */
+  if (cached.role) { load(); return; } /* signed-in member */
+
+  /* Signed-in hint but no cached role: ask the API, load only if the
+     account is not staff. On any failure, stay ad-free rather than
+     risk showing ads to staff. */
+  fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var role = d && d.authenticated && d.user && d.user.role;
+      if (STAFF.indexOf(role) === -1) load();
+    })
+    .catch(function () { /* no ads on uncertainty */ });
+})();

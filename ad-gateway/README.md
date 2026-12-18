@@ -10,14 +10,28 @@ the `video_links` row. The raw URL is released only by
   ring countdown, ad slot, Continue button). Auto-redirects when the
   countdown ends; the button is the manual fallback.
 - `ad-config.js` — **the one config file**: countdown seconds,
-  frequency cap, and the Adsterra/Monetag interstitial + social-bar
-  script URLs. Both script URLs are empty until an ad account exists;
-  empty = no ad script loads, gateway is countdown-only. Paste the
-  network's script URL there, bump `?v=go-01` in `go.html`, done.
-  `countdownSeconds` must match `GO_COUNTDOWN_SECONDS` in
-  `functions/api/[[path]].js` — the API enforces the wait server-side
-  (early resolve gets 425), so editing only the client changes nothing.
-- Staff bypass: Owner/Admin/Moderator resolve instantly, no countdown.
+  frequency cap, and the Adsterra script URLs (live since 2026-12-18).
+  Empty string = that format is off. `countdownSeconds` must match
+  `GO_COUNTDOWN_SECONDS` and `frequencyCapSeconds` must match
+  `GO_CAP_SECONDS` in `functions/api/[[path]].js` — the API enforces
+  the wait server-side (early resolve gets 425), so editing only the
+  client changes nothing. After editing, bump `?v=go-NN` wherever the
+  config/loader tags appear (`go.html`, `homepage/homepage.html`,
+  `public-profile/public-profile.html`).
+- **Popunder** (`popunderScriptUrl`) loads **only on `/go`** and only
+  when the API returns a real wait — staff bypass and the cap window
+  return `wait_seconds:0` and never load it. A `drm_popunder_at`
+  localStorage stamp in `go.js` additionally caps it to once per
+  10 minutes per device even if the visitor abandons the gateway
+  before resolving.
+- **Social Bar** (`socialBarScriptUrl`) loads via `social-bar.js`,
+  whose tags sit just above `</body>` in `homepage/homepage.html` and
+  `public-profile/public-profile.html` only — deliberately not on
+  `/go`, `/upload`, `/messages`, `/profile` or `/signup`.
+- **Staff bypass (both formats):** Owner/Admin/Moderator never load
+  either ad script. The Social Bar loader reads the cached header
+  role first and falls back to `/api/auth/me` when a signed-in hint
+  has no role; on uncertainty it stays ad-free.
 - Frequency cap: after a resolved download the API sets a signed
   `drm_ad_seen` cookie (10 minutes); inside that window the next
   download skips the countdown. One wait per 10 minutes per device.

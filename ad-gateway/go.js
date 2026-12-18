@@ -1,8 +1,13 @@
 /* Ad gateway (/go): reads the signed token, asks the API for title /
-   quality / wait (never the raw URL), runs the countdown with the ad
-   slot live, then resolves and redirects. Staff and the 10-minute
-   frequency cap arrive as wait_seconds:0 and go straight through.
-   If anything fails, the button stays as the manual fallback. */
+   quality / wait (never the raw URL), runs the countdown, then
+   resolves and redirects. The Adsterra popunder (ad-config.js) loads
+   ONLY here and ONLY when the API says a real wait applies — staff
+   bypass and the 10-minute frequency cap arrive as wait_seconds:0,
+   so they never load it. A localStorage stamp also caps the popunder
+   to once per frequencyCapSeconds per device even if the visitor
+   abandons the gateway before resolving (the signed drm_ad_seen
+   cookie is only set on resolve). If anything fails, the button
+   stays as the manual fallback. */
 (function () {
   "use strict";
   var cfg = window.DRMAdConfig || {};
@@ -19,15 +24,19 @@
   var resolveToken = "";
   var resolving = false;
 
-  function injectAds() {
-    var slot = document.getElementById("goAd");
-    [cfg.interstitialScriptUrl, cfg.socialBarScriptUrl].forEach(function (src) {
-      if (!src || !/^https:\/\//i.test(src)) return;
-      var s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      slot.appendChild(s);
-    });
+  function injectPopunder() {
+    var src = cfg.popunderScriptUrl || "";
+    if (!/^https:\/\//i.test(src)) return;
+    var capMs = Math.max(0, Number(cfg.frequencyCapSeconds) || 600) * 1000;
+    try {
+      var last = Number(localStorage.getItem("drm_popunder_at") || 0);
+      if (last && Date.now() - last < capMs) return;
+      localStorage.setItem("drm_popunder_at", String(Date.now()));
+    } catch (e) { /* storage blocked: server cap still applies */ }
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    document.getElementById("goAd").appendChild(s);
   }
 
   function fail(message) {
@@ -71,7 +80,6 @@
   btn.addEventListener("click", resolve);
 
   if (!token) { fail("This download link is missing its code."); return; }
-  injectAds();
 
   fetch("/api/go/" + encodeURIComponent(token), { credentials: "same-origin" })
     .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -99,6 +107,8 @@
         resolve();
         return;
       }
+      /* Real wait = not staff, not inside the cap window: popunder. */
+      injectPopunder();
       var left = wait;
       countEl.textContent = String(left);
       ringFill.style.strokeDashoffset = String(CIRC * (1 - 1 / wait));
