@@ -35,8 +35,8 @@ const DEFAULT_SETTINGS={site_name:"FRAME",hero_eyebrow:"EDITOR'S PICK",hero_titl
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...headers}});
 const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
-function displayDufsFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";if(label.toUpperCase()==="DUMC")return "DUFS";return label}
-const displayDumcFolderName=displayDufsFolderName;
+function displayMovieFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";return label}
+const displayMovieFolderName=displayMovieFolderName;
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../DRM-AudioPlayer-v1.0/audio-catalog.js";
 
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -112,7 +112,7 @@ async function newSession(id,env){const token=b64(crypto.getRandomValues(new Uin
 // *_secret, *token*, passwords...). Poster/TMDB lookups run server-side
 // and read the key from env/D1 directly; the frontend only gets a boolean.
 const SECRET_SETTING_KEY=/(^|_)(api_?key|secret|token|password|passwd|credential|private_?key)(_|$)|(_key|_secret)$/i;
-async function settings(env){const rows=await env.DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};let hasTmdbKey=!!env.TMDB_API_KEY;for(const r of rows.results||[]){const key=String(r.key||"");if(key==="tmdb_api_key"&&r.value)hasTmdbKey=true;if(key!=="ui_customization_config"&&!key.startsWith("dumc_folder_name_override:")&&!SECRET_SETTING_KEY.test(key))out[key]=r.value}out.has_tmdb_key=hasTmdbKey;return out}
+async function settings(env){const rows=await env.DB.prepare("SELECT key,value FROM settings").all(),out={...DEFAULT_SETTINGS};let hasTmdbKey=!!env.TMDB_API_KEY;for(const r of rows.results||[]){const key=String(r.key||"");if(key==="tmdb_api_key"&&r.value)hasTmdbKey=true;if(key!=="ui_customization_config"&&!key.startsWith("movie_folder_name_override:")&&!SECRET_SETTING_KEY.test(key))out[key]=r.value}out.has_tmdb_key=hasTmdbKey;return out}
 function originOK(req){const origin=req.headers.get("Origin");return !!origin&&origin===new URL(req.url).origin}
 async function sendVerificationEmail(env,{to,code,type="user-registration",expiresInMinutes=10,expiresAt,reason}){
  const apiKey=env.RESEND_API_KEY;
@@ -134,11 +134,9 @@ async function sendVerificationEmail(env,{to,code,type="user-registration",expir
 }
 async function handle(req,env){
  const u=new URL(req.url),p=u.pathname.replace(/^\/api\/?/,"").split("/").filter(Boolean),m=req.method;
- if(p[0]==="dufs"&&p[1]==="system"&&p.length===2&&m==="GET")return json({system:"DUFS",name:"DRM Universal Folder System",version:"1.0.0",api:{public:"/api/dufs",admin:"/api/admin/dufs"},taxonomy:"/shared/taxonomy.json",storage:{provider:"Cloudflare D1",legacySchema:"dumc_*"},compatibility:{legacyNamespace:"/api/dumc",status:"supported"}});
+ 
  if(!env.DB)return fail("D1 database binding DB is not configured. Follow the setup guide.",503);
- // DUFS is the canonical public/API namespace; DUMC routes remain as compatibility aliases.
- if(p[0]==="dufs")p[0]="dumc";
- if(p[0]==="admin"&&p[1]==="dufs")p[1]="dumc";
+ 
  if(m!=="GET"){if(!originOK(req))return fail("Cross-origin request blocked.",403);if(!(req.headers.get("content-type")||"").toLowerCase().includes("application/json"))return fail("JSON content type required.",415)}
  if(p[0]==="presence"&&m==="POST"){
   const now=Math.floor(Date.now()/1000),visitor=await getSession(req,env);
@@ -255,19 +253,19 @@ async function handle(req,env){
  if(p[0]==="auth"&&p[1]==="logout"&&m==="POST"){const t=cookieToken(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await hash(t)).run();return json({ok:true},200,{"set-cookie":clearCookie()})}
  const sessionUser=await getSession(req,env);if(sessionUser){const now=Math.floor(Date.now()/1000),restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(sessionUser.id,now).first();if(restriction&&!(p[0]==="auth"&&p[1]==="access-state"))return json({error:"Account access is restricted.",restricted:true,restriction:{type:restriction.restriction_type,expiresAt:restriction.expires_at,reason:restriction.reason,createdAt:restriction.created_at}},423)}
 
- if(p[0]==="dumc"&&p[1]==="folder-name-overrides"&&p.length===2&&m==="GET"){
+ if(p[0]==="movie-library"&&p[1]==="folder-name-overrides"&&p.length===2&&m==="GET"){
   try{
-   const prefix="dumc_folder_name_override:";
+   const prefix="movie_folder_name_override:";
    const rows=await env.DB.prepare("SELECT key,value FROM settings WHERE substr(key,1,?)=?").bind(prefix.length,prefix).all();
    const overrides={};
    for(const row of rows.results||[]){
     const id=String(row.key||"").slice(prefix.length);
-    if(/^[A-Za-z0-9_-]{1,120}$/.test(id)&&typeof row.value==="string"&&row.value.length<=100)overrides[id]=displayDumcFolderName(row.value);
+    if(/^[A-Za-z0-9_-]{1,120}$/.test(id)&&typeof row.value==="string"&&row.value.length<=100)overrides[id]=displayMovieFolderName(row.value);
    }
    return json({overrides});
   }catch{return fail("Folder name overrides are unavailable.",503)}
  }
- if(p[0]==="dumc"&&p[1]==="browse"&&m==="GET"){
+ if(p[0]==="movie-library"&&p[1]==="browse"&&m==="GET"){
   const folderId=(u.searchParams.get("folder_id")||"").trim().slice(0,120)||null;
   const searchTerm=(u.searchParams.get("q")||"").trim().slice(0,100);
   const yearParam=(u.searchParams.get("year")||"").trim();
@@ -276,41 +274,41 @@ async function handle(req,env){
   const limit=Number.isFinite(requestedLimit)?Math.min(60,Math.max(1,Math.floor(requestedLimit))):36;
   const offset=Number.isFinite(requestedOffset)?Math.min(1000000,Math.max(0,Math.floor(requestedOffset))):0;
   try{
-   const folders=await env.DB.prepare(`SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='dumc_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,
+   const folders=await env.DB.prepare(`SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,
     (SELECT COUNT(DISTINCT v.id) FROM videos v
       WHERE v.published=1 AND (
-       EXISTS(SELECT 1 FROM dumc_movies dm WHERE dm.video_id=v.id AND
+       EXISTS(SELECT 1 FROM movie_metadata dm WHERE dm.video_id=v.id AND
         (dm.original_language_folder_id=f.id OR dm.industry_folder_id=f.id OR dm.production_country_folder_id=f.id))
-       OR EXISTS(SELECT 1 FROM dumc_movie_folder_assignments a WHERE a.video_id=v.id AND a.folder_id=f.id)
+       OR EXISTS(SELECT 1 FROM movie_folder_assignments a WHERE a.video_id=v.id AND a.folder_id=f.id)
       )
     ) AS movie_count
-    FROM dumc_folders f WHERE f.is_archived=0 ORDER BY f.parent_id,f.sort_order,name`).all();
-   const byId=new Map((folders.results||[]).map(x=>[x.id,{...x,name:displayDumcFolderName(x.name),children:[]}]));
+    FROM movie_folders f WHERE f.is_archived=0 ORDER BY f.parent_id,f.sort_order,name`).all();
+   const byId=new Map((folders.results||[]).map(x=>[x.id,{...x,name:displayMovieFolderName(x.name),children:[]}]));
    const roots=[];
    for(const node of byId.values()){if(node.parent_id&&byId.has(node.parent_id))byId.get(node.parent_id).children.push(node);else if(!node.parent_id)roots.push(node);}
    let movieSql=`SELECT v.id,v.title,v.category,v.youtube_id,v.thumbnail_url,v.description,v.featured,v.release_date,v.created_at,
       dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year
-     FROM videos v LEFT JOIN dumc_movies dm ON dm.video_id=v.id WHERE v.published=1`;
+     FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE v.published=1`;
    const binds=[];
    if(searchTerm){movieSql+=" AND lower(v.title||' '||coalesce(v.description,'')||' '||coalesce(v.category,'')) LIKE ?";binds.push("%"+searchTerm.toLowerCase()+"%");}
    if(folderId==="ARCHIVED")return fail("Archived movies are not available in public browsing.",404);
    if(folderId==="FEATURED"){movieSql+=" AND v.featured=1";}
-   else if(folderId==="UNCLASSIFIED"){movieSql+=" AND (dm.video_id IS NULL OR (dm.original_language_folder_id IS NULL AND dm.industry_folder_id IS NULL AND dm.production_country_folder_id IS NULL AND NOT EXISTS(SELECT 1 FROM dumc_movie_folder_assignments a WHERE a.video_id=v.id)))";}
+   else if(folderId==="UNCLASSIFIED"){movieSql+=" AND (dm.video_id IS NULL OR (dm.original_language_folder_id IS NULL AND dm.industry_folder_id IS NULL AND dm.production_country_folder_id IS NULL AND NOT EXISTS(SELECT 1 FROM movie_folder_assignments a WHERE a.video_id=v.id)))";}
    else if(/^YEAR_[0-9]{4}$/.test(folderId)){movieSql+=" AND dm.release_year=?";binds.push(Number(folderId.slice(5)));}
    else if(/^YEAR_[0-9]{4}S$/.test(folderId)){const decade=Number(folderId.slice(5,9));movieSql+=" AND dm.release_year BETWEEN ? AND ?";binds.push(decade,decade+9);}
    else if(folderId==="YEAR_BEFORE_1960"){movieSql+=" AND dm.release_year<1960";}
    else if(folderId==="YEAR_UNKNOWN_YEAR"){movieSql+=" AND dm.release_year IS NULL";}
-   else if(folderId&&!["01_MOVIE_LIBRARY","ALL_MOVIES","DUMC","08_RELEASE_YEARS"].includes(folderId)){
+   else if(folderId&&!["01_MOVIE_LIBRARY","ALL_MOVIES","MOVIE_LIBRARY_ROOT","08_RELEASE_YEARS"].includes(folderId)){
     movieSql+=` AND EXISTS(
      WITH RECURSIVE descendants(id) AS (
-      SELECT id FROM dumc_folders WHERE id=? AND is_archived=0
-      UNION ALL SELECT f.id FROM dumc_folders f JOIN descendants d ON f.parent_id=d.id WHERE f.is_archived=0
+      SELECT id FROM movie_folders WHERE id=? AND is_archived=0
+      UNION ALL SELECT f.id FROM movie_folders f JOIN descendants d ON f.parent_id=d.id WHERE f.is_archived=0
      )
      SELECT 1 WHERE
       dm.original_language_folder_id IN (SELECT id FROM descendants)
       OR dm.industry_folder_id IN (SELECT id FROM descendants)
       OR dm.production_country_folder_id IN (SELECT id FROM descendants)
-      OR EXISTS(SELECT 1 FROM dumc_movie_folder_assignments a WHERE a.video_id=v.id AND a.folder_id IN (SELECT id FROM descendants))
+      OR EXISTS(SELECT 1 FROM movie_folder_assignments a WHERE a.video_id=v.id AND a.folder_id IN (SELECT id FROM descendants))
     )`;
     binds.push(folderId);
    }
@@ -319,8 +317,8 @@ async function handle(req,env){
    movieSql+=" ORDER BY v.featured DESC,v.created_at DESC LIMIT ? OFFSET ?";
    binds.push(limit,offset);
    const movies=await env.DB.prepare(movieSql).bind(...binds).all();
-   return json({system:"DUFS",version:"1.0.0",folders:roots,movies:movies.results||[],folder_id:folderId,year:yearParam||null,limit,offset});
-  }catch{return fail("DUFS folder database is not installed yet. Apply the existing folder schema migration.",503)}
+   return json({feature:"movie-library",version:"1.0.0",folders:roots,movies:movies.results||[],folder_id:folderId,year:yearParam||null,limit,offset});
+  }catch{return fail("Movie library database is not installed yet. Apply the existing folder schema migration.",503)}
  }
  if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+rows.map(()=>"?").join(",")+") ORDER BY video_id,sort_order").bind(...rows.map(x=>x.id)).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
  if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
@@ -851,24 +849,24 @@ async function handle(req,env){
  const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Admin login required.",401);
 
 
- if(p[0]==="admin"&&p[1]==="dumc"){
+ if(p[0]==="admin"&&p[1]==="movie-library"){
   if(p.length===3&&p[2]==="folder-name-overrides"&&m==="PUT"){
    if(user.role!=="owner")return fail("Only the Owner can rename folders.",403);
-   const d=await readBody(req),folderId=String(d?.folder_id||"").trim(),name=displayDumcFolderName(String(d?.name||"").normalize("NFC"));
+   const d=await readBody(req),folderId=String(d?.folder_id||"").trim(),name=displayMovieFolderName(String(d?.name||"").normalize("NFC"));
    if(!/^[A-Za-z0-9_-]{1,120}$/.test(folderId))return fail("Folder ID is invalid.",400);
    if(!textOK(name,100)||Array.from(name).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127))return fail("Folder name must be 1–100 characters.",400);
-   const folder=await env.DB.prepare("SELECT id,parent_id,is_archived FROM dumc_folders WHERE id=?").bind(folderId).first();
+   const folder=await env.DB.prepare("SELECT id,parent_id,is_archived FROM movie_folders WHERE id=?").bind(folderId).first();
    const missingYearParent=folderId==="YEAR_1956"||folderId==="YEAR_1957"||folderId==="YEAR_1958"||folderId==="YEAR_1959"?"YEAR_BEFORE_1960":null;
    if(!folder&&!missingYearParent)return fail("Folder not found. Refresh the page and try again.",404);
    if(folder&&Number(folder.is_archived))return fail("Archived folders cannot be renamed.",404);
    const parentId=folder?.parent_id||missingYearParent;
    if(parentId){
-    const siblings=await env.DB.prepare("SELECT f.id,f.name,s.value AS override_name FROM dumc_folders f LEFT JOIN settings s ON s.key=?||f.id WHERE f.parent_id=? AND f.is_archived=0 AND f.id<>?").bind("dumc_folder_name_override:",parentId,folderId).all();
-    const displayName=value=>displayDumcFolderName(value);
+    const siblings=await env.DB.prepare("SELECT f.id,f.name,s.value AS override_name FROM movie_folders f LEFT JOIN settings s ON s.key=?||f.id WHERE f.parent_id=? AND f.is_archived=0 AND f.id<>?").bind("movie_folder_name_override:",parentId,folderId).all();
+    const displayName=value=>displayMovieFolderName(value);
     if(parentId==="YEAR_BEFORE_1960"){
      for(const year of ["1956","1957","1958","1959"]){
       const siblingId="YEAR_"+year;if(siblingId===folderId)continue;
-      const savedName=await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind("dumc_folder_name_override:"+siblingId).first();
+      const savedName=await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind("movie_folder_name_override:"+siblingId).first();
       siblings.results.push({id:siblingId,name:year,override_name:savedName?.value||null});
      }
     }
@@ -876,16 +874,16 @@ async function handle(req,env){
     const duplicate=(siblings.results||[]).some(row=>displayName(row.override_name||row.name).toLocaleLowerCase()===target);
     if(duplicate)return fail("Another folder with the same name exists in this folder.",409);
    }
-   const key="dumc_folder_name_override:"+folderId;
+   const key="movie_folder_name_override:"+folderId;
    try{
     await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key,name).run();
     const saved=await env.DB.prepare("SELECT value FROM settings WHERE key=?").bind(key).first();
     if(saved?.value!==name)return fail("Folder name save could not be verified.",500);
-   }catch(e){console.error("DUMC folder rename failed",String(e?.message||e));return fail("Folder name could not be saved.",409)}
+   }catch(e){console.error("Movie folder rename failed",String(e?.message||e));return fail("Folder name could not be saved.",409)}
    return json({ok:true,folder_id:folderId,name});
   }
   const canAccessVideo=async(videoId)=>!!(await env.DB.prepare("SELECT id FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(videoId,user.role,user.id).first());
-  const canAccessFolder=async(folderId)=>await env.DB.prepare("SELECT id,parent_id,name,description,kind,sort_order,is_system,owner_id,is_archived FROM dumc_folders WHERE id=? AND is_archived=0 AND (is_system=1 OR owner_id=? OR ?='owner')").bind(folderId,user.id,user.role).first();
+  const canAccessFolder=async(folderId)=>await env.DB.prepare("SELECT id,parent_id,name,description,kind,sort_order,is_system,owner_id,is_archived FROM movie_folders WHERE id=? AND is_archived=0 AND (is_system=1 OR owner_id=? OR ?='owner')").bind(folderId,user.id,user.role).first();
   const folderParent=async(folderId,parentId)=>{const f=await canAccessFolder(folderId);return !!f&&f.parent_id===parentId};
   const folderRelations={
    dubbed_language:"04_DUBBED_MOVIES",genre:"05_GENRES",country:"06_COUNTRIES",
@@ -893,56 +891,56 @@ async function handle(req,env){
    artwork:"10_ARTWORK",metadata:"11_METADATA"
   };
   if(p.length===3&&p[2]==="folders"&&m==="GET"){
-   const rows=await env.DB.prepare("SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='dumc_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,f.is_system,f.owner_id,f.is_archived,COUNT(DISTINCT a.video_id) AS movie_count FROM dumc_folders f LEFT JOIN dumc_movie_folder_assignments a ON a.folder_id=f.id WHERE f.is_archived=0 AND (f.is_system=1 OR f.owner_id=? OR ?='owner') GROUP BY f.id ORDER BY f.parent_id,f.sort_order,name").bind(user.id,user.role).all();
-   const byId=new Map((rows.results||[]).map(x=>[x.id,{...x,name:displayDumcFolderName(x.name),children:[]}]));
+   const rows=await env.DB.prepare("SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,f.is_system,f.owner_id,f.is_archived,COUNT(DISTINCT a.video_id) AS movie_count FROM movie_folders f LEFT JOIN movie_folder_assignments a ON a.folder_id=f.id WHERE f.is_archived=0 AND (f.is_system=1 OR f.owner_id=? OR ?='owner') GROUP BY f.id ORDER BY f.parent_id,f.sort_order,name").bind(user.id,user.role).all();
+   const byId=new Map((rows.results||[]).map(x=>[x.id,{...x,name:displayMovieFolderName(x.name),children:[]}]));
    const roots=[];
    for(const node of byId.values()){if(node.parent_id&&byId.has(node.parent_id))byId.get(node.parent_id).children.push(node);else if(!node.parent_id)roots.push(node);}
-   return json({system:"DUFS",version:"1.0.0",folders:roots,total:(rows.results||[]).length});
+   return json({feature:"movie-library",version:"1.0.0",folders:roots,total:(rows.results||[]).length});
   }
   if(p.length===3&&p[2]==="folders"&&m==="POST"){
    const d=await readBody(req);if(!textOK(d?.name,100)||!textOK(d?.parent_id,120))return fail("Folder name and parent_id are required.",400);
    const parent=await canAccessFolder(d.parent_id);if(!parent)return fail("Parent folder not found or not accessible.",404);
    const id="custom_"+crypto.randomUUID(),now=Math.floor(Date.now()/1000);
-   try{await env.DB.prepare("INSERT INTO dumc_folders(id,parent_id,name,description,kind,sort_order,is_system,owner_id,is_archived,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,0,?,?)") .bind(id,parent.id,displayDumcFolderName(d.name),String(d.description||"").slice(0,500),"Custom",Number.isInteger(d.sort_order)?d.sort_order:now,0,user.id,now,now).run();}
+   try{await env.DB.prepare("INSERT INTO movie_folders(id,parent_id,name,description,kind,sort_order,is_system,owner_id,is_archived,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,0,?,?)") .bind(id,parent.id,displayMovieFolderName(d.name),String(d.description||"").slice(0,500),"Custom",Number.isInteger(d.sort_order)?d.sort_order:now,0,user.id,now,now).run();}
    catch{return fail("A folder with this name already exists at this level.",409)}
    return json({ok:true,id},201);
   }
   if(p.length===4&&p[2]==="folders"&&m==="PATCH"){
-   const d=await readBody(req),old=await env.DB.prepare("SELECT id FROM dumc_folders WHERE id=? AND is_system=0 AND is_archived=0 AND (?='owner' OR owner_id=?)").bind(p[3],user.role,user.id).first();
+   const d=await readBody(req),old=await env.DB.prepare("SELECT id FROM movie_folders WHERE id=? AND is_system=0 AND is_archived=0 AND (?='owner' OR owner_id=?)").bind(p[3],user.role,user.id).first();
    if(!old)return fail("Custom folder not found.",404);
    if(d?.name!==undefined&&!textOK(d.name,100))return fail("Folder name must be 1–100 characters.",400);
    if(d?.description!==undefined&&(typeof d.description!=="string"||d.description.length>500))return fail("Folder description is too long.",400);
    if(d?.sort_order!==undefined&&(!Number.isInteger(d.sort_order)||d.sort_order<0||d.sort_order>2147483647))return fail("Folder sort_order must be a non-negative integer.",400);
    const now=Math.floor(Date.now()/1000);
-   try{await env.DB.prepare("UPDATE dumc_folders SET name=COALESCE(?,name),description=COALESCE(?,description),sort_order=COALESCE(?,sort_order),updated_at=? WHERE id=? AND (?='owner' OR owner_id=?)").bind(d.name===undefined?null:displayDumcFolderName(d.name.trim()),d.description===undefined?null:d.description,d.sort_order===undefined?null:d.sort_order,now,p[3],user.role,user.id).run();}
+   try{await env.DB.prepare("UPDATE movie_folders SET name=COALESCE(?,name),description=COALESCE(?,description),sort_order=COALESCE(?,sort_order),updated_at=? WHERE id=? AND (?='owner' OR owner_id=?)").bind(d.name===undefined?null:displayMovieFolderName(d.name.trim()),d.description===undefined?null:d.description,d.sort_order===undefined?null:d.sort_order,now,p[3],user.role,user.id).run();}
    catch{return fail("Folder name conflicts with another folder.",409)}
    return json({ok:true});
   }
   if(p.length===4&&p[2]==="folders"&&m==="DELETE"){
-   const old=await env.DB.prepare("SELECT id FROM dumc_folders WHERE id=? AND is_system=0 AND owner_id=? AND is_archived=0").bind(p[3],user.id).first();if(!old)return fail("Custom folder not found.",404);
+   const old=await env.DB.prepare("SELECT id FROM movie_folders WHERE id=? AND is_system=0 AND owner_id=? AND is_archived=0").bind(p[3],user.id).first();if(!old)return fail("Custom folder not found.",404);
    const [children,assignments]=await Promise.all([
-    env.DB.prepare("SELECT COUNT(*) AS n FROM dumc_folders WHERE parent_id=? AND is_archived=0").bind(p[3]).first(),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM dumc_movie_folder_assignments WHERE folder_id=?").bind(p[3]).first()
+    env.DB.prepare("SELECT COUNT(*) AS n FROM movie_folders WHERE parent_id=? AND is_archived=0").bind(p[3]).first(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM movie_folder_assignments WHERE folder_id=?").bind(p[3]).first()
    ]);
    if(Number(children.n)||Number(assignments.n))return fail("Folder has subfolders or movie assignments. Move them before deleting.",409);
-   await env.DB.prepare("UPDATE dumc_folders SET is_archived=1,updated_at=? WHERE id=? AND (?='owner' OR owner_id=?)").bind(Math.floor(Date.now()/1000),p[3],user.role,user.id).run();
+   await env.DB.prepare("UPDATE movie_folders SET is_archived=1,updated_at=? WHERE id=? AND (?='owner' OR owner_id=?)").bind(Math.floor(Date.now()/1000),p[3],user.role,user.id).run();
    return json({ok:true,archived:true});
   }
   if(p.length===3&&p[2]==="movies"&&m==="GET"){
    const limit=Math.min(100,Math.max(1,Number(u.searchParams.get("limit")||50))),offset=Math.max(0,Number(u.searchParams.get("offset")||0));
-   const rows=await env.DB.prepare("SELECT v.id,v.title,v.category,v.youtube_id,v.thumbnail_url,v.description,v.featured,v.published,v.release_date,v.created_at,v.updated_at,dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year,dm.runtime_seconds FROM videos v LEFT JOIN dumc_movies dm ON dm.video_id=v.id WHERE (?='owner' OR v.owner_id=?) ORDER BY v.created_at DESC LIMIT ? OFFSET ?").bind(user.role,user.id,limit,offset).all();
+   const rows=await env.DB.prepare("SELECT v.id,v.title,v.category,v.youtube_id,v.thumbnail_url,v.description,v.featured,v.published,v.release_date,v.created_at,v.updated_at,dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year,dm.runtime_seconds FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE (?='owner' OR v.owner_id=?) ORDER BY v.created_at DESC LIMIT ? OFFSET ?").bind(user.role,user.id,limit,offset).all();
    const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE (?='owner' OR owner_id=?)").bind(user.role,user.id).first();
    return json({movies:rows.results||[],total:Number(total.n||0),limit,offset});
   }
   if(p.length===4&&p[2]==="movies"&&m==="GET"){
    const videoId=p[3];if(!await canAccessVideo(videoId))return fail("Movie not found or not accessible.",404);
    const [movie,assignments,audio,subtitles]=await Promise.all([
-    env.DB.prepare("SELECT v.id,v.title,v.category,v.youtube_id,v.thumbnail_url,v.description,v.featured,v.published,v.release_date,v.created_at,v.updated_at,dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year,dm.runtime_seconds,dm.metadata_json FROM videos v LEFT JOIN dumc_movies dm ON dm.video_id=v.id WHERE v.id=?").bind(videoId).first(),
-    env.DB.prepare("SELECT a.folder_id,a.relation_type,COALESCE((SELECT value FROM settings WHERE key='dumc_folder_name_override:'||f.id),f.name) AS name,f.parent_id FROM dumc_movie_folder_assignments a JOIN dumc_folders f ON f.id=a.folder_id WHERE a.video_id=? ORDER BY a.relation_type,name").bind(videoId).all(),
-    env.DB.prepare("SELECT id,language_folder_id,track_type,label,asset_key,source_url,is_default,sort_order FROM dumc_audio_tracks WHERE video_id=? ORDER BY track_type,sort_order").bind(videoId).all(),
-    env.DB.prepare("SELECT id,language_folder_id,label,asset_key,source_url,is_default FROM dumc_subtitles WHERE video_id=? ORDER BY language_folder_id").bind(videoId).all()
+    env.DB.prepare("SELECT v.id,v.title,v.category,v.youtube_id,v.thumbnail_url,v.description,v.featured,v.published,v.release_date,v.created_at,v.updated_at,dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year,dm.runtime_seconds,dm.metadata_json FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE v.id=?").bind(videoId).first(),
+    env.DB.prepare("SELECT a.folder_id,a.relation_type,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.parent_id FROM movie_folder_assignments a JOIN movie_folders f ON f.id=a.folder_id WHERE a.video_id=? ORDER BY a.relation_type,name").bind(videoId).all(),
+    env.DB.prepare("SELECT id,language_folder_id,track_type,label,asset_key,source_url,is_default,sort_order FROM movie_audio_tracks WHERE video_id=? ORDER BY track_type,sort_order").bind(videoId).all(),
+    env.DB.prepare("SELECT id,language_folder_id,label,asset_key,source_url,is_default FROM movie_subtitles WHERE video_id=? ORDER BY language_folder_id").bind(videoId).all()
    ]);
-   return json({movie,assignments:(assignments.results||[]).map(x=>({...x,name:displayDumcFolderName(x.name)})),audioTracks:audio.results||[],subtitles:subtitles.results||[]});
+   return json({movie,assignments:(assignments.results||[]).map(x=>({...x,name:displayMovieFolderName(x.name)})),audioTracks:audio.results||[],subtitles:subtitles.results||[]});
   }
   if(p.length===4&&p[2]==="movies"&&m==="PUT"){
    const videoId=p[3];if(!await canAccessVideo(videoId))return fail("Movie not found or not accessible.",404);
@@ -956,7 +954,7 @@ async function handle(req,env){
    if(d.runtime_seconds!==undefined&&d.runtime_seconds!==null&&(!Number.isInteger(d.runtime_seconds)||d.runtime_seconds<1||d.runtime_seconds>100000))return fail("Runtime is outside the accepted range.",400);
    const metadata=d.metadata===undefined?{}:d.metadata;if(!metadata||typeof metadata!=="object"||Array.isArray(metadata)||Object.keys(metadata).length>50||JSON.stringify(metadata).length>8000)return fail("Metadata must be a small JSON object.",400);
    const now=Math.floor(Date.now()/1000);
-   await env.DB.prepare("INSERT INTO dumc_movies(video_id,original_language_folder_id,industry_folder_id,production_country_folder_id,release_year,runtime_seconds,metadata_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(video_id) DO UPDATE SET original_language_folder_id=excluded.original_language_folder_id,industry_folder_id=excluded.industry_folder_id,production_country_folder_id=excluded.production_country_folder_id,release_year=excluded.release_year,runtime_seconds=excluded.runtime_seconds,metadata_json=excluded.metadata_json,updated_at=excluded.updated_at").bind(videoId,d.original_language_folder_id??null,d.industry_folder_id??null,d.production_country_folder_id??null,d.release_year??null,d.runtime_seconds??null,JSON.stringify(metadata),now,now).run();
+   await env.DB.prepare("INSERT INTO movie_metadata(video_id,original_language_folder_id,industry_folder_id,production_country_folder_id,release_year,runtime_seconds,metadata_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(video_id) DO UPDATE SET original_language_folder_id=excluded.original_language_folder_id,industry_folder_id=excluded.industry_folder_id,production_country_folder_id=excluded.production_country_folder_id,release_year=excluded.release_year,runtime_seconds=excluded.runtime_seconds,metadata_json=excluded.metadata_json,updated_at=excluded.updated_at").bind(videoId,d.original_language_folder_id??null,d.industry_folder_id??null,d.production_country_folder_id??null,d.release_year??null,d.runtime_seconds??null,JSON.stringify(metadata),now,now).run();
    return json({ok:true,video_id:videoId});
   }
   if(p.length===5&&p[2]==="movies"&&p[4]==="folders"&&m==="PUT"){
@@ -967,10 +965,10 @@ async function handle(req,env){
     if(!item||!allowed.includes(item.relation_type)||typeof item.folder_id!=="string"||seen.has(item.relation_type+":"+item.folder_id))return fail("Invalid or duplicate folder assignment.",400);
     seen.add(item.relation_type+":"+item.folder_id);
     if(!await folderParent(item.folder_id,folderRelations[item.relation_type]))return fail("Folder does not match relation type: "+item.relation_type,400);
-    stmts.push(env.DB.prepare("INSERT INTO dumc_movie_folder_assignments(video_id,folder_id,relation_type,created_by,created_at) VALUES(?,?,?,?,?)").bind(videoId,item.folder_id,item.relation_type,user.id,now));
+    stmts.push(env.DB.prepare("INSERT INTO movie_folder_assignments(video_id,folder_id,relation_type,created_by,created_at) VALUES(?,?,?,?,?)").bind(videoId,item.folder_id,item.relation_type,user.id,now));
    }
    await env.DB.batch([
-    env.DB.prepare("DELETE FROM dumc_movie_folder_assignments WHERE video_id=?").bind(videoId),
+    env.DB.prepare("DELETE FROM movie_folder_assignments WHERE video_id=?").bind(videoId),
     ...stmts
    ]);
    return json({ok:true,assignment_count:items.length});
@@ -982,13 +980,13 @@ async function handle(req,env){
    if(!sourceUrl)return fail("Provide an HTTPS audio source URL. Media files are not uploaded to this website.",400);
    try{const parsed=new URL(sourceUrl);if(parsed.protocol!=="https:"||parsed.username||parsed.password||sourceUrl.length>2000)return fail("Audio source must be a valid HTTPS URL.",400)}catch{return fail("Audio source URL is invalid.",400)}
    const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000),label=String(d.label||"").trim().slice(0,100),isDefault=d.is_default===true?1:0;
-   const stmts=[];if(isDefault)stmts.push(env.DB.prepare("UPDATE dumc_audio_tracks SET is_default=0 WHERE video_id=? AND track_type=?").bind(videoId,d.track_type));
-   stmts.push(env.DB.prepare("INSERT INTO dumc_audio_tracks(id,video_id,language_folder_id,track_type,label,asset_key,source_url,is_default,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(id,videoId,d.language_folder_id,d.track_type,label,null,sourceUrl,isDefault,Number.isInteger(d.sort_order)?d.sort_order:now,now,now));
+   const stmts=[];if(isDefault)stmts.push(env.DB.prepare("UPDATE movie_audio_tracks SET is_default=0 WHERE video_id=? AND track_type=?").bind(videoId,d.track_type));
+   stmts.push(env.DB.prepare("INSERT INTO movie_audio_tracks(id,video_id,language_folder_id,track_type,label,asset_key,source_url,is_default,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(id,videoId,d.language_folder_id,d.track_type,label,null,sourceUrl,isDefault,Number.isInteger(d.sort_order)?d.sort_order:now,now,now));
    await env.DB.batch(stmts);return json({ok:true,id},201);
   }
   if(p.length===6&&p[2]==="movies"&&p[4]==="audio"&&m==="DELETE"){
    const videoId=p[3];if(!await canAccessVideo(videoId))return fail("Movie not found or not accessible.",404);
-   const result=await env.DB.prepare("DELETE FROM dumc_audio_tracks WHERE id=? AND video_id=?").bind(p[5],videoId).run();
+   const result=await env.DB.prepare("DELETE FROM movie_audio_tracks WHERE id=? AND video_id=?").bind(p[5],videoId).run();
    return result.meta.changes?json({ok:true}):fail("Audio track not found.",404);
   }
   if(p.length===5&&p[2]==="movies"&&p[4]==="subtitles"&&m==="POST"){
@@ -998,16 +996,16 @@ async function handle(req,env){
    if(!sourceUrl)return fail("Provide an HTTPS subtitle source URL. Subtitle files are not uploaded to this website.",400);
    try{const parsed=new URL(sourceUrl);if(parsed.protocol!=="https:"||parsed.username||parsed.password||sourceUrl.length>2000)return fail("Subtitle source must be a valid HTTPS URL.",400)}catch{return fail("Subtitle source URL is invalid.",400)}
    const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000),label=String(d.label||"").trim().slice(0,100),isDefault=d.is_default===true?1:0;
-   const stmts=[];if(isDefault)stmts.push(env.DB.prepare("UPDATE dumc_subtitles SET is_default=0 WHERE video_id=?").bind(videoId));
-   stmts.push(env.DB.prepare("INSERT INTO dumc_subtitles(id,video_id,language_folder_id,label,asset_key,source_url,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,videoId,d.language_folder_id,label,null,sourceUrl,isDefault,now,now));
+   const stmts=[];if(isDefault)stmts.push(env.DB.prepare("UPDATE movie_subtitles SET is_default=0 WHERE video_id=?").bind(videoId));
+   stmts.push(env.DB.prepare("INSERT INTO movie_subtitles(id,video_id,language_folder_id,label,asset_key,source_url,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,videoId,d.language_folder_id,label,null,sourceUrl,isDefault,now,now));
    await env.DB.batch(stmts);return json({ok:true,id},201);
   }
   if(p.length===6&&p[2]==="movies"&&p[4]==="subtitles"&&m==="DELETE"){
   const videoId=p[3];if(!await canAccessVideo(videoId))return fail("Movie not found or not accessible.",404);
-  const result=await env.DB.prepare("DELETE FROM dumc_subtitles WHERE id=? AND video_id=?").bind(p[5],videoId).run();
+  const result=await env.DB.prepare("DELETE FROM movie_subtitles WHERE id=? AND video_id=?").bind(p[5],videoId).run();
   return result.meta.changes?json({ok:true}):fail("Subtitle not found.",404);
  }
- return fail("DUFS route not found.",404);
+ return fail("Movie library route not found.",404);
 }
 
  // Owner-only website builder APIs.
@@ -1099,10 +1097,10 @@ async function handle(req,env){
   const vid=crypto.randomUUID(),now=Date.now();
   try{await env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto,storyline,runtime,castJson).run();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;await env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto).run();}
   for(let k=0;k<links.length;k++){await env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,links[k].quality,links[k].url,k,now).run();}
-  try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO dumc_movies(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("DUMC migration is not applied; movie metadata row will be created on first DUMC edit.");}
+  try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
   return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
- if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category and a valid YouTube ID are required.");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("This category is not under your control.",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}if(d&&Object.prototype.hasOwnProperty.call(d,"storyline")){sets.push("storyline=?");vals.push(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"runtime")){sets.push("runtime=?");vals.push(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"cast")){const cl=(Array.isArray(d.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));sets.push("cast_json=?");vals.push(cl.length?JSON.stringify(cl):"");}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE dumc_movies SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("Video not found.",404)}
+ if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category and a valid YouTube ID are required.");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("This category is not under your control.",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}if(d&&Object.prototype.hasOwnProperty.call(d,"storyline")){sets.push("storyline=?");vals.push(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"runtime")){sets.push("runtime=?");vals.push(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"cast")){const cl=(Array.isArray(d.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));sets.push("cast_json=?");vals.push(cl.length?JSON.stringify(cl):"");}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("Video not found.",404)}
  // Backfill (2026-12-14): owner-only. Fills storyline/runtime/cast_json
  // (and actor_name/actor_photo) from TMDB for an existing video, only where
  // empty. Optional JSON body: {force:true} overwrites, {title,year} override
