@@ -157,7 +157,7 @@ async function loadTaxonomy(){
   window.MovieFolderNameOverrides=folderNameOverrides;
   window.MovieFoldersRefresh=()=>{renderCategories();updateCount()};
   window.MovieFoldersHomepage=Object.freeze({version:"1.0.0",refresh:window.MovieFoldersRefresh,getFolderOverrides:()=>({...folderNameOverrides})});
-  window.Movie LibraryRefresh=window.MovieFoldersRefresh;
+  window.MovieLibraryRefresh=window.MovieFoldersRefresh;
   renderCategories();updateCount();
  }catch(e){
   $("#movieLibraryStatus").textContent="Folder taxonomy could not be loaded. Refresh the page.";

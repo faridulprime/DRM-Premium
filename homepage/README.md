@@ -1,33 +1,65 @@
 # Homepage
 
-The `/` page. Read the root README first — most homepage surfaces are
-components injected from their own folders.
+The `/` page (also `/index.html`), mapped in `functions/_middleware.js`.
+Read the root README first — most homepage surfaces are components
+injected from their own folders.
 
 ## Files
-- `homepage.html` — page markup plus the middleware placeholders
-  (`<!--DRM-HEADER-->`, `<!--DRM-HEADER-CSS-->`, `<!--DRM-SIDEBAR-->`,
+- `homepage.html` — page markup, the Chats panel / message dock markup,
+  and exactly these middleware placeholders:
+  `<!--DRM-HEADER-->`, `<!--DRM-HEADER-CSS-->`, `<!--DRM-SIDEBAR-->`,
   `<!--DRM-NOTIFICATIONS-->`, `<!--DRM-CONTENT-CARD-->`,
   `<!--DRM-CONTENT-DETAIL-->`, `<!--DRM-CAST-->`,
-  `<!--DRM-ONLINE-PEOPLE-->`, `<!--DRM-TOAST-POPUP-->`,
-  `<!--DRM-PROFILE-MENU-->`) and the Chats panel / message dock markup. Never delete a
-  placeholder or paste fragment markup in its place.
+  `<!--DRM-ONLINE-PEOPLE-->`, `<!--DRM-ONLINE-PEOPLE-OVERLAYS-->`,
+  `<!--DRM-TOAST-POPUP-->`, `<!--DRM-PROFILE-MENU-->`.
+  Never delete a placeholder or paste fragment markup in its place.
+  More placeholders arrive inside injected fragments (search, audio
+  player and homepage login inside `header/header.html`; mobile sidebar
+  inside `sidebar/desktop-sidebar/desktop-sidebar.html`) — the
+  middleware resolves those too.
+  **Never write a placeholder marker literally inside an HTML comment:**
+  its closing dashes end the comment early and the rest of the comment
+  renders as visible text under the header (this happened 2026-12-18).
   **Before pushing, verify this file is non-empty** — a truncated
   homepage once blanked the site.
 - `homepage.css` — homepage-only CSS. Component CSS lives in each
   component's folder; do not style components from here.
 - `homepage.js` — homepage logic: render/sections/filters, header
-  click wiring, Chats panel + dock logic,
-  presence heartbeat (10s). Classic script sharing scope with the
-  component scripts loaded around it — load order matters.
-- `folders/service.js` — movie-library API client and taxonomy loader.
-- `folders/navigation.js` — folder/category navigation, filtering and home folder sections.
-- `folders/taxonomy.json` — feature-owned movie folder taxonomy.
+  click wiring, Chats panel + dock logic, presence heartbeat (10s),
+  and the hidden Website Builder (`#siteBuilder`) draft editor.
+  Classic script sharing scope with the component scripts loaded
+  around it — load order matters.
+- `folders/` — the movie-library folder feature; see
+  `folders/README.md`. `folders/service.js` is the
+  `/api/movie-library` client, `folders/navigation.js` the folder
+  navigation/grid, `folders/taxonomy.json` the static taxonomy.
 
-Content comes only from the real `/api/videos` — there are no demo
-cards or fake trailers. Search matching is in `search/`; cards in
-`content-card/`; the detail window in `content-detail/`; chat CSS in
-`messages/`; the profile menu (markup/CSS/logic) in `profile/profile-menu.*` —
-this page only carries its placeholder and calls
-`window.DRMProfileMenu`.
+## What is on the page
+- Content comes only from the real `/api/videos` (approved, published)
+  plus `/api/categories` and `/api/settings` — no demo cards or fake
+  trailers. Default sections are Latest Released and Top Rated.
+- Cards are `content-card/`, the detail window `content-detail/`,
+  search matching `search/`, chat CSS `messages/`.
+- Brand title is the Terminal Cursor text wordmark
+  (`DRM–` white, `Premium.` hacker green `#00e676`, `</>` grey,
+  blinking cursor), styled in `header/header.css` — not an SVG logo.
+  The hero markup exists but `.hero{display:none}` in `homepage.css`
+  hides it, so the page opens on the content sections.
+- Login is the Soft Capsule form from `homepage-login/`, injected
+  through the header fragment; this folder does not own it.
+- The profile menu (markup/CSS/logic) is `profile/profile-menu.*` —
+  this page only carries its placeholder and calls
+  `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).
+- Category filter (`#categoryFilter`) is the shared dropdown
+  component (`/dropdown/`, design 02 Apple Frosted); options rebuild
+  from real categories with slug values, `?category=` deep-link kept.
+  It is not a native `<select>` — the only native select left on the
+  page is `#sbPage` inside the hidden Website Builder.
 
-- Category filter (`#categoryFilter`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted); options rebuild from real categories with slug values, `?category=` deep-link kept. No native `<select>`.
+## Deleted — do not reintroduce
+- `homepage/tab-editor.js` (Add Tab editor) and the `/api/tabs`
+  routes — deleted 2026-12-18. It was loaded nowhere and depended on
+  the deleted edit-mode pen; the category dropdown above is the
+  current system.
+- `homepage/folder-system.js` and `homepage/home-folders.js` —
+  replaced by `folders/service.js` + `folders/navigation.js`.
