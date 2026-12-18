@@ -426,6 +426,14 @@
       "depends_on": [
         "0017_moderation.sql"
       ]
+    },
+    {
+      "order": 39,
+      "file": "0037_video_links_update_count.sql",
+      "purpose": "How many times a download link was updated via Telegram bot.",
+      "depends_on": [
+        "0036_video_links_updated.sql"
+      ]
     }
   ]
 }
