@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>DRM– Profile. &lt;/&gt;</title>
+<style id="hdrCritical"><!--DRM-HEADER-CSS--></style>
+<script src="/header/header.js?v=header-03"></script>
+<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-41">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-02">
+<link rel="stylesheet" href="/header/header.css?v=header-17">
+<link rel="stylesheet" href="/search/search.css?v=search-07">
+<link rel="stylesheet" href="/profile/profile-menu.css?v=profile-menu-02">
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-13">
 <link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-25">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-06">
@@ -14,10 +20,12 @@
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-57">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-09">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-29">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-30">
 </head>
 <body class="public-profile-page">
-<header class="top"><button class="yt-menu-trigger" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ytSidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button><a class="brand" href="/" aria-label="DRM– Premium. </> — Homepage"><span class="brand-title"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></a><!--DRM-AUDIO-PLAYER--><!--DRM-HOMEPAGE-LOGIN--><button id="notificationButton" type="button" hidden data-notif-auto aria-label="Notifications" data-tip="Notifications" data-tip-align="right"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 9.5a9 9 0 1 1 18 0v2.927c0 1.69.475 3.345 1.37 4.778a1.5 1.5 0 0 1-1.272 2.295h-4.625a4.5 4.5 0 0 1-8.946 0H2.902a1.5 1.5 0 0 1-1.272-2.295A9.01 9.01 0 0 0 3 12.43V9.5zm6.55 10a2.5 2.5 0 0 0 4.9 0h-4.9z"/></svg><span id="notificationBadge" hidden></span></button></header>
+<!--DRM-HEADER-->
+<script src="/header/header.js?v=header-03"></script>
+<!--DRM-PROFILE-MENU-->
 <!--DRM-SIDEBAR-->
 <main class="wrap" id="app"><div class="empty">Loading profile…</div></main>
 <div class="fl-backdrop" id="flBackdrop" hidden>
@@ -196,12 +204,16 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  (joined?'<div class="row">🕐 <span>Joined</span> '+joined+'</div>':"")+
  '</div></aside></div>';
  const upSec=document.createElement("section");upSec.className="uploads";upSec.innerHTML=posts;app.after(upSec);
+document.getElementById("messengerButton")?.addEventListener("click",()=>{location.href="/messages";});
+document.getElementById("search")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();location.href="/?q="+encodeURIComponent(e.target.value.trim());}});
 document.addEventListener("click",e=>{const c=e.target.closest(".video-card[data-id]");const id=c&&c.dataset.id;if(id)location.href="/?v="+encodeURIComponent(id);});
 }).catch(()=>{document.getElementById("app").innerHTML='<div class="card empty" style="margin-top:32px">Profile could not be loaded.</div>';});
 </script>
 <!--DRM-CONTENT-CARD-->
 <!--DRM-TOAST-POPUP-->
 <script src="/content-card/content-card.js?v=content-card-07" defer></script>
+<script src="/profile/profile-menu.js?v=profile-menu-02" defer></script>
+<script src="/shared/site-shell.js?v=site-shell-20" defer></script>
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-06" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
