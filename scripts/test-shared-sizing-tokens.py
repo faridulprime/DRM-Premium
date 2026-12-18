@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for active DUSS token definitions and consumers.
+"""Static checks for active shared sizing tokens token definitions and consumers.
 
 This test follows the current shared token file and feature-owned stylesheets.
 It deliberately does not validate the retired assets/css/pages/ stylesheet set.
@@ -56,7 +56,7 @@ def check_balanced_braces(path: str, source: str) -> None:
 
 
 def main() -> int:
-    tokens = read("shared/sizing-tokens.css")
+    tokens = read("shared/tokens/sizing.css")
     css_paths = [
         "homepage/homepage.css",
         "header/header.css",
@@ -68,35 +68,35 @@ def main() -> int:
     css = {path: read(path) for path in css_paths}
 
     token_values = {
-        "--duss-touch-target-min": "2.75rem",
-        "--duss-icon-size-sidebar-glyph": "1.25rem",
-        "--duss-icon-size-sidebar-glyph-mobile": "1.1875rem",
-        "--duss-icon-size-profile-brand": "1.875rem",
-        "--duss-icon-size-profile-brand-mobile": "1.6875rem",
-        "--duss-page-gutter-home-desktop": "1.375rem",
-        "--duss-card-padding-lg": "var(--duss-space-6)",
+        "--drm-size-touch-target-min": "2.75rem",
+        "--drm-size-icon-size-sidebar-glyph": "1.25rem",
+        "--drm-size-icon-size-sidebar-glyph-mobile": "1.1875rem",
+        "--drm-size-icon-size-profile-brand": "1.875rem",
+        "--drm-size-icon-size-profile-brand-mobile": "1.6875rem",
+        "--drm-size-page-gutter-home-desktop": "1.375rem",
+        "--drm-size-card-padding-lg": "var(--drm-size-space-6)",
     }
     for name, expected in token_values.items():
         check_token(tokens, name, expected)
 
     consumers = {
-        "--duss-touch-target-min": [
+        "--drm-size-touch-target-min": [
             "homepage/homepage.css",
             "header/header.css",
             "sidebar/desktop-sidebar/desktop-sidebar.css",
             "profile/profile.css",
             "messages/messages.css",
         ],
-        "--duss-icon-size-sidebar-glyph": [
+        "--drm-size-icon-size-sidebar-glyph": [
             "sidebar/desktop-sidebar/desktop-sidebar.css",
         ],
-        "--duss-icon-size-sidebar-glyph-mobile": [
+        "--drm-size-icon-size-sidebar-glyph-mobile": [
             "sidebar/desktop-sidebar/desktop-sidebar.css",
         ],
-        "--duss-icon-size-profile-brand": ["profile/profile.css"],
-        "--duss-icon-size-profile-brand-mobile": ["profile/profile.css"],
-        "--duss-page-gutter-home-desktop": ["homepage/homepage.css"],
-        "--duss-card-padding-lg": ["profile/profile.css"],
+        "--drm-size-icon-size-profile-brand": ["profile/profile.css"],
+        "--drm-size-icon-size-profile-brand-mobile": ["profile/profile.css"],
+        "--drm-size-page-gutter-home-desktop": ["homepage/homepage.css"],
+        "--drm-size-card-padding-lg": ["profile/profile.css"],
     }
     for name, paths in consumers.items():
         for path in paths:
@@ -114,17 +114,17 @@ def main() -> int:
     for path in templates:
         html = read(path)
         links = re.findall(
-            r'<link\b[^>]*href=["\']/?shared/sizing-tokens\.css\?v=(duss-[^"\']+)["\'][^>]*>',
+            r'<link\b[^>]*href=["\']/?shared/sizing-tokens\.css\?v=(sizing-[^"\']+)["\'][^>]*>',
             html,
             flags=re.IGNORECASE,
         )
-        if links != ["duss-10"]:
-            fail(f"{path}: expected one shared DUSS duss-10 link, found {links}")
+        if links != ["sizing-10"]:
+            fail(f"{path}: expected one shared shared sizing tokens sizing-10 link, found {links}")
         if "/assets/sizing/" in html:
             fail(f"{path}: legacy assets/sizing stylesheet is still linked")
 
     print(
-        f"PASS: {len(token_values)} DUSS token definitions, "
+        f"PASS: {len(token_values)} shared sizing tokens token definitions, "
         f"{sum(map(len, consumers.values()))} active selector references, "
         f"{len(css_paths)} feature-owned CSS brace checks, and "
         f"{len(templates)} active template cache-key checks."
