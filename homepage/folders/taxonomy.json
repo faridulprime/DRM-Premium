@@ -1,7 +1,6 @@
 {
   "version": "1.0.0",
-  "system": "DUMC",
-  "full_name": "DRM Universal Movie Section",
+  "full_name": "Movie Library",
   "parent": "Movies",
   "classification_model": "hybrid-hierarchical-metadata",
   "rules": [
@@ -12,10 +11,10 @@
     "Folder IDs are stable; display names may change without changing identity.",
     "Unknown metadata remains unknown and must not be inferred."
   ],
-  "id": "DUMC",
-  "name": "DUMC",
+  "id": "MOVIE_LIBRARY_ROOT",
+  "name": "Movie Library",
   "kind": "Root",
-  "description": "DRM Universal Movie Section — the unified movie classification and folder catalog.",
+  "description": "Movie classification and folder catalog.",
   "children": [
     {
       "id": "00_SYSTEM",
@@ -26,7 +25,7 @@
         {
           "id": "README",
           "name": "README",
-          "description": "DUMC overview and operating rules."
+          "description": "Movie library overview and operating rules."
         },
         {
           "id": "TAXONOMY",
