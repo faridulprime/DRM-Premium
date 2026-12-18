@@ -169,8 +169,8 @@
  .poster-card .sp-views-sub{bottom:38px}
  .content-detail-dialog .poster-card .sp-cat{bottom:12px;right:12px;background:#c2185b;color:#fff}
  .sheet-body{padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px))}
- /* Related: 3 per row on mobile (30 Latest cards), Bubble Pop badges */
- .detail-related-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+ /* Related: 2 per row on mobile (30 Latest cards), Bubble Pop badges */
+ .detail-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
  .rel-thumb{border-radius:16px 16px 16px 6px;border:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
  .content-detail-dialog .rel-bdg{background:#fff;color:#1c1c1e;border:none;box-shadow:0 4px 10px rgba(0,0,0,.3);backdrop-filter:none;-webkit-backdrop-filter:none}
  .content-detail-dialog .rel-rate{color:#b45309}
