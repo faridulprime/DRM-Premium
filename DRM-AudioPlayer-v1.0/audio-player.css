@@ -123,12 +123,12 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
 /* Mobile: capsule below icon row, inset 20px from both screen edges
    (the header's own 20px inline padding; no player side margin). */
 @media(max-width:760px){
- body.home-page header:is(.topbar,.top)>.drm-audio-player{
+ body header:is(.topbar,.top)>.drm-audio-player{
   grid-column:1/-1;grid-row:4;justify-self:stretch;
   width:auto;min-width:0;max-width:none;
   margin:20px 0 0;padding:0;gap:3px;border-radius:0;border:0;box-shadow:none}
- body.home-page header:is(.topbar,.top)>.drm-audio-player:not(.is-ready),
- body.home-page header:is(.topbar,.top)>.drm-audio-player.is-unavailable{display:none}
+ body header:is(.topbar,.top)>.drm-audio-player:not(.is-ready),
+ body header:is(.topbar,.top)>.drm-audio-player.is-unavailable{display:none}
  header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:36px minmax(0,1fr) 36px;gap:9px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:clamp(6px,2.4vw,14px);padding:2px 10px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:28px;height:28px;min-width:28px;min-height:28px}

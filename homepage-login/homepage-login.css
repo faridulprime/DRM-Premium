@@ -74,7 +74,7 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
    inside their own capsule background; Login/Join button separate
    below, outside that background, as its own pill. */
 @media(max-width:760px){
- html[data-theme] body.home-page header.topbar>#headerLoginForm.hlogin:not([hidden]){
+ html[data-theme] body header.topbar>#headerLoginForm.hlogin:not([hidden]){
   grid-column:1/-1;grid-row:5;justify-self:stretch;
   width:100%;max-width:none;margin:8px 0 0}
  /* Form itself transparent: fields row is its own capsule, button sits
@@ -109,10 +109,10 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
 }
 
 /* Component ownership phase 2 (2026-12-15): moved verbatim from navigation.css/touch-targets.css/header.css; this component is styled only here. */
-body.home-page:has(#headerLoginForm[hidden]),body.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0}
+body:has(#headerLoginForm[hidden]),body:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0}
 @media(min-width:1101px){.topbar #headerLoginForm[hidden]{visibility:hidden}}
 
-@media(max-width:760px){html body.home-page:has(#headerLoginForm:not([hidden])) header.topbar{min-height:182px}}
+@media(max-width:760px){html body:has(#headerLoginForm:not([hidden])) header.topbar{min-height:182px}}
 @media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .topbar{min-height:128px}}
 @media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px}}
 
