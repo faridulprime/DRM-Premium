@@ -1377,5 +1377,3 @@ setInterval(()=>{if(window.__currentUser)loadNotifications();},15000);
 
 
 $("#notificationOptions")?.addEventListener("click",e=>{e.stopPropagation();const m=$("#notificationOptionsMenu");if(m)m.hidden=!m.hidden;});$("#notificationOptionsMenu")?.addEventListener("click",e=>{const b=e.target.closest("[data-nopt]");if(!b)return;$("#notificationOptionsMenu").hidden=true;if(b.dataset.nopt==="read"){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})}).then(()=>{loadNotifications();msgToast("All notifications marked as read.");});}else msgToast(b.dataset.nopt==="settings"?"Notification settings are coming soon.":"Notifications");});
-
-(()=>{const move=()=>{const badge=$("#headerRoleBadge"),brush=$("#uiCustomizationBtn"),up=$("#uploadButton");if(badge&&brush&&brush.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",brush);if(brush&&up&&up.previousElementSibling!==brush)brush.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();
