@@ -127,16 +127,17 @@ async function titlePage(context,path){
   const cat=v.category||"Content";
   const desc=(v.storyline||v.description||"").replace(/\s+/g," ").slice(0,300)||("Watch and download "+v.title+(year?" ("+year+")":"")+" — "+cat+" on DRM– Premium.");
   const poster=v.thumbnail_url||base+"/favicon.svg";
+  const keywords=[v.title,(year?v.title+" "+year:""),v.title+" download",(year?v.title+" "+year+" download":""),cat+" download","Free "+cat+" Download","drmpremium","DRM Premium","DRM– Premium","Free Movie Download","Free Anime Download","Web Series Download"].filter(Boolean).join(", ");
   const type=/series|show|anime|tv/i.test(cat)?"TVSeries":(/movie|film/i.test(cat)?"Movie":"CreativeWork");
   let cast=[];try{cast=JSON.parse(v.cast_json||"[]")}catch(e){}
-  const ld={"@context":"https://schema.org","@type":type,name:v.title,url:canon,image:poster,description:desc,genre:cat,
+  const ld={"@context":"https://schema.org","@type":type,name:v.title,url:canon,image:poster,description:desc,genre:cat,keywords:keywords,
     ...(year?{datePublished:v.release_date}:{}),
     ...(v.rating?{aggregateRating:{"@type":"AggregateRating",ratingValue:v.rating,bestRating:10,ratingCount:1}}:{}),
     ...(cast.length?{actor:cast.slice(0,10).map(c=>({"@type":"Person",name:c.name||c}))}:{})};
   const dl=await Promise.all(links.map(async l=>'<a class="dl" href="/go?t='+await goTokenMw(context.env,l.id)+'">Download '+escHtml(l.quality||"")+'</a>'));
   const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     +'<title>'+escHtml(v.title)+(year?' ('+year+')':'')+' — '+escHtml(cat)+' Download | DRM– Premium</title>'
-    +'<meta name="description" content="'+escHtml(desc)+'"><link rel="canonical" href="'+canon+'">'
+    +'<meta name="description" content="'+escHtml(desc)+'"><meta name="keywords" content="'+escHtml(keywords)+'"><link rel="canonical" href="'+canon+'">'
     +'<meta property="og:type" content="video.movie"><meta property="og:title" content="'+escHtml(v.title)+'"><meta property="og:description" content="'+escHtml(desc)+'"><meta property="og:image" content="'+escHtml(poster)+'"><meta property="og:url" content="'+canon+'">'
     +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escHtml(v.title)+'"><meta name="twitter:image" content="'+escHtml(poster)+'">'
     +'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,"\\u003c")+'</script>'

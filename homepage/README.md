@@ -44,6 +44,13 @@ injected from their own folders.
   `https://drmpremium.bond/`, Open Graph + Twitter card, and JSON-LD
   WebSite (SearchAction `/?q=…`, wired in `search/search.js`) +
   Organization. Title: `DRM– Premium. </> — Movies, Anime & Web Series`.
+  Custom brand tags (2026-12-18): meta keywords + JSON-LD `keywords`/
+  `alternateName` (`drmpremium`, `DRM Premium`, `Free Movie Download`,
+  `Free Anime Download`, `Web Series Download`, …); `/title/…` pages
+  build keywords from title/year/category + brand tags. Honest note:
+  Google ignores meta keywords for ranking — the real SEO weight is in
+  the title, description, sitemap and content pages; keywords are kept
+  for other engines/social scrapers that still read them.
 - Brand title is the Terminal Cursor text wordmark
   (`DRM–` white, `Premium.` hacker green `#00e676`, `</>` grey,
   blinking cursor), styled in `header/header.css` — not an SVG logo.
