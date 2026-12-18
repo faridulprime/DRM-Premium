@@ -330,7 +330,7 @@ const COMMANDS = {
         { inline_keyboard: [[
           { text: "✅ Approve", callback_data: `approve:${r.id}` },
           { text: "🚫 Reject", callback_data: `reject:${r.id}` },
-          { text: "👀 View Card", url: `https://drmpremium.bond/?v=${r.id}` },
+          { text: "👀 View Card", callback_data: `view:${r.id}` },
         ]] });
     }
     return null;
@@ -383,7 +383,31 @@ export async function onRequestPost(context) {
       const actor = await resolveAccess(env, cq.from);
       if (!actor) { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Access denied 🤣" }); return new Response("ok"); }
       const [action, id] = String(cq.data || "").split(":");
-      if ((action === "approve" || action === "reject") && id) {
+      if (action === "view" && id) {
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
+        const v = await env.DB.prepare(
+          "SELECT v.*,u.username AS uploader FROM videos v LEFT JOIN users u ON u.id=v.owner_id WHERE v.id=?"
+        ).bind(id).first();
+        const chat = cq.message?.chat?.id;
+        if (v && chat) {
+          const links = (await env.DB.prepare("SELECT quality FROM video_links WHERE video_id=?").bind(id).all().catch(() => ({ results: [] }))).results || [];
+          const caption =
+            `🎬 <b>${esc(v.title)}</b>\n` +
+            `📂 ${esc(v.category || "-")}${v.year ? " · " + esc(v.year) : ""}${v.rating ? " · ⭐ " + esc(v.rating) : ""}\n` +
+            `👤 by @${esc(v.uploader || "?")} · ${esc(v.approval_status || "approved")}\n` +
+            (links.length ? `⬇️ ${links.map(l => esc(l.quality || "link")).join(", ")}\n` : "") +
+            (v.storyline ? `\n${esc(String(v.storyline).slice(0, 600))}` : "");
+          const kb = { inline_keyboard: [[
+            { text: "✅ Approve", callback_data: `approve:${v.id}` },
+            { text: "🚫 Reject", callback_data: `reject:${v.id}` },
+          ]] };
+          const poster = v.poster_url || v.thumbnail_url || v.image_url;
+          if (poster && /^https:\/\//.test(poster)) {
+            const pr = await tg(env, "sendPhoto", { chat_id: chat, photo: poster, caption, parse_mode: "HTML", reply_markup: kb });
+            if (!pr.ok) await reply(env, chat, caption, kb);
+          } else await reply(env, chat, caption, kb);
+        }
+      } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
         if (cq.message?.chat?.id) await reply(env, cq.message.chat.id, out);
