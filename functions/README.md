@@ -9,7 +9,11 @@ Must stay at the repo root — Cloudflare Pages requires it.
   **The `/<username>` public-profile route must fall through to
   placeholder injection** — an early asset return leaves profile pages
   without drawer/toast/notifications/shell markup.
-  New page = new folder + one `pages` line + the name in `known`.
+  New page = new folder + one `pages` line + the name in `known`
+  (+ reserved username in the API). `/sitemap.xml` is generated here
+  dynamically: static pages + published/approved content deep links
+  (`/?v=<id>`), static-list fallback if D1 fails, 1h cache.
+  `robots.txt` is a static root file pointing at it.
 - `api/[[path]].js` — the whole API (`/api/*`). Notes for editors:
   the URL variable is `u` — never redeclare it. The avatar handler
   (`/api/admin/users/<id>/avatar`) must stay **before** the admin

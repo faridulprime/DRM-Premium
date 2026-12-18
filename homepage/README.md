@@ -40,6 +40,10 @@ injected from their own folders.
   trailers. Default sections are Latest Released and Top Rated.
 - Cards are `content-card/`, the detail window `content-detail/`,
   search matching `search/`, chat CSS `messages/`.
+- SEO head (2026-12-18): description, robots index/follow, canonical
+  `https://drmpremium.bond/`, Open Graph + Twitter card, and JSON-LD
+  WebSite (SearchAction `/?q=…`, wired in `search/search.js`) +
+  Organization. Title: `DRM– Premium. </> — Movies, Anime & Web Series`.
 - Brand title is the Terminal Cursor text wordmark
   (`DRM–` white, `Premium.` hacker green `#00e676`, `</>` grey,
   blinking cursor), styled in `header/header.css` — not an SVG logo.

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /go
+Disallow: /stats
+Disallow: /upload
+Disallow: /messages
+Disallow: /profile
+Disallow: /poster-finder
+Disallow: /drmfinder
+
+Sitemap: https://drmpremium.bond/sitemap.xml

@@ -13,9 +13,10 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer>
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","homepage-login","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","stats","dmca","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  if (path === "/sitemap.xml") return sitemapXml(context);
+  const known = new Set(["","admin","homepage","homepage-login","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","stats","dmca","terms","privacy","legal","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
-  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/go":"/ad-gateway/go","/go/":"/ad-gateway/go","/stats":"/stats/stats","/stats/":"/stats/stats","/dmca":"/dmca/dmca","/dmca/":"/dmca/dmca","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
+  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/go":"/ad-gateway/go","/go/":"/ad-gateway/go","/stats":"/stats/stats","/stats/":"/stats/stats","/dmca":"/dmca/dmca","/dmca/":"/dmca/dmca","/terms":"/legal/terms","/terms/":"/legal/terms","/privacy":"/legal/privacy","/privacy/":"/legal/privacy","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
   let response;
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     /* Public profile (/<username>): fetch the page, then fall through to the
@@ -93,4 +94,34 @@ export async function onRequest(context) {
     statusText: response.statusText,
     headers
   });
+}
+
+/* Dynamic sitemap: static pages + every published/approved content
+   deep link (/?v=<id>, opened by homepage.js). Falls back to the
+   static list if D1 is unavailable — never a 500 for crawlers. */
+async function sitemapXml(context) {
+  const base = "https://drmpremium.bond";
+  const urls = [
+    { loc: base + "/", freq: "daily", pri: "1.0" },
+    { loc: base + "/signup", freq: "monthly", pri: "0.5" },
+    { loc: base + "/terms", freq: "monthly", pri: "0.3" },
+    { loc: base + "/privacy", freq: "monthly", pri: "0.3" },
+    { loc: base + "/dmca", freq: "monthly", pri: "0.3" }
+  ];
+  try {
+    const rows = (await context.env.DB.prepare(
+      "SELECT id, COALESCE(updated_at, created_at) AS ts FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 5000"
+    ).all()).results || [];
+    for (const v of rows) {
+      const d = v.ts ? new Date(Number(v.ts)) : null;
+      urls.push({ loc: base + "/?v=" + encodeURIComponent(v.id), freq: "weekly", pri: "0.8",
+        mod: d && !isNaN(d) ? d.toISOString().slice(0, 10) : "" });
+    }
+  } catch (e) { /* static list only */ }
+  const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map(u => "  <url><loc>" + u.loc.replace(/&/g, "&amp;") + "</loc>" +
+      (u.mod ? "<lastmod>" + u.mod + "</lastmod>" : "") +
+      "<changefreq>" + u.freq + "</changefreq><priority>" + u.pri + "</priority></url>").join("\n") +
+    "\n</urlset>\n";
+  return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
