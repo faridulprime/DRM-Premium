@@ -388,8 +388,13 @@ export async function onRequestPost(context) {
         const form = new FormData();
         form.append("chat_id", String(chatId));
         form.append("voice", new Blob([bin], { type: "audio/mpeg" }), "voice.mp3");
-        await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
-      } catch (e) { console.warn("mominur voice failed", String(e?.message || e)); }
+        const vr = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
+        const vd = await vr.json().catch(() => ({}));
+        await audit(env, actor, vd.ok ? "mominur_voice_sent" : "mominur_voice_failed", vd.ok ? "voice welcome delivered" : String(vd.description || vr.status));
+      } catch (e) {
+        console.warn("mominur voice failed", String(e?.message || e));
+        await audit(env, actor, "mominur_voice_failed", String(e?.message || e)).catch(() => {});
+      }
     }
   } catch (e) {
     console.error("telegram bot error", String(e?.message || e));
