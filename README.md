@@ -17,7 +17,7 @@ go only to its own folder and read that folder's README first.
 | `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, login slot, Upload/Messenger/Notification/Profile) | — |
 | `homepage-login/` | Soft Capsule login form + login feedback — injected into the header and the guest public-profile header | — |
 | `sidebar/` | Navigation drawer — desktop in `sidebar/desktop-sidebar/`, mobile in `sidebar/mobile-sidebar/` (Frosted Glass, **230px**) | — |
-| `upload/` | Upload page: `Desktop-Upload/` (markup, logic, desktop CSS, Poster Finder) + `Mobile-Upload/` (mobile Apple Inset CSS) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
+| `upload/` | Upload page: `Desktop-Upload/` (markup, logic, desktop CSS) + `Mobile-Upload/` (mobile Apple Inset CSS) + `poster-finder/` (shared poster-search client and standalone page) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
 | `messages/` | `/messages` page + all chat CSS; "Find people online" view in `messages/online-people/` (no separate page) | `/messages` |
 | `notifications/` | Notification bell panel — `notifications.html/css/js` | — |
 | `emoji-picker/` | Emoji picker — `emoji-picker.css/js` + `emoji-order.json` | — |
@@ -31,7 +31,7 @@ go only to its own folder and read that folder's README first.
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |
 | `search/` | Homepage search — `search.html/css/js` | — |
-| `shared/` | Tokens and base only + Settings Sync (`user-settings.js`) | — |
+| `shared/` | Site-wide runtime helpers, design tokens and Settings Sync (`user-settings.js`) | — |
 | `assets/icons/` | `drm-logo.svg`, `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
 | `assets/fonts/`, `assets/emoji/` | Binary font / emoji files (on GitHub; a text-only local copy may not contain them) | — |
 | `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — must stay at repo root | `/api/*` |
@@ -72,8 +72,8 @@ History only; none of this exists in the current site:
 ## নিয়ম / Rules
 
 1. **One component = one folder.** A component's CSS/JS lives only in its own
-   folder; no other folder may style it. `shared/` holds only colour/size
-   tokens and base rules. Breaking this causes "I changed the code but
+   folder; no other folder may style it. `shared/` holds site-wide runtime
+   helpers and base tokens; feature-specific reusable code stays in that feature's folder. Breaking this causes "I changed the code but
    nothing moved" bugs (another folder's rule wins the cascade).
 2. **Version bump:** after editing a CSS/JS file, bump its `?v=` version in
    every HTML file that loads it (grep the old version). Middleware forces
