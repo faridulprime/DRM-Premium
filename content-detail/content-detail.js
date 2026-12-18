@@ -174,7 +174,7 @@ function detailHTML(v){
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
   +story+cast
   +`<div class="sheet-actions"><button type="button" class="ghost" data-share aria-label="Share this title">${ICON_SHARE}<span>Share</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
-  +trailer+downloads+rel
+  +trailer+downloads+'<div class="detail-ad-mobile" hidden aria-label="Advertisement"></div><div class="detail-ad-mobile" hidden aria-label="Advertisement"></div>'+rel
   +`</div></div>`;
 }
 function openContentDetail(v){
@@ -182,7 +182,7 @@ function openContentDetail(v){
  if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
- if(window.DRMDetailAd&&window.DRMDetailAd.mount)body.querySelectorAll(".detail-ad").forEach(function(el){window.DRMDetailAd.mount(el)});
+ if(window.DRMDetailAd&&window.DRMDetailAd.mount)body.querySelectorAll(".detail-ad,.detail-ad-mobile").forEach(function(el){window.DRMDetailAd.mount(el)});
  if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(body);
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  if(dialog.open){dialog.scrollTop=0;}else{drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}

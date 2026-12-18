@@ -38,6 +38,7 @@
    loads it and never shows the slot. */
 .detail-ad{width:300px;height:250px;margin:18px auto 22px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
 .detail-ad[hidden]{display:none}
+.detail-ad-mobile{display:none}
 .sheet-body{padding:26px 28px 28px;min-width:0}
 .content-detail-dialog .sheet-body h3{font-size:clamp(24px,3.4vw,36px);line-height:1.15;font-weight:880;margin:0;color:#f2f3f5;overflow-wrap:anywhere}
 .sheet-body .sub{color:#a7adb5;font-size:14px;margin-top:5px;font-weight:600}
@@ -145,6 +146,9 @@
  .content-detail-dialog{--acc:#ff5c7a;width:100%;max-width:100%;max-height:94dvh;border-radius:34px 34px 0 0;border-bottom:none;background:linear-gradient(160deg,#33363b,#232527);margin:auto auto 0}
  .sheet-grid{grid-template-columns:1fr}
  .detail-ad{display:none}
+ .detail-ad-mobile{width:300px;max-width:100%;height:250px;margin:18px auto 0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+ .detail-ad-mobile:not([hidden]){display:block}
+ .detail-ad-mobile iframe{max-width:100%}
  /* Poster as a tall portrait premium card (owner screenshot): starts
     below the close button (14px top + 42px button + 8px gap = 64px),
     centered at ~70% width, 2/3 aspect, Bubble Pop corner. */

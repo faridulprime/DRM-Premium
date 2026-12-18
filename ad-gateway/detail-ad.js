@@ -34,7 +34,8 @@
 
   function mount(slot) {
     if (!slot) return;
-    if (!window.matchMedia("(min-width: 761px)").matches) return;
+    var mobile = window.matchMedia("(max-width: 760px)").matches;
+    if (slot.classList.contains("detail-ad-mobile") !== mobile) return;
     var current = window.__currentUser;
     if (current && STAFF.indexOf(current.role) !== -1) return;
     var cached = null;
