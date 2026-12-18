@@ -17,34 +17,6 @@
   "description": "Movie classification and folder catalog.",
   "children": [
     {
-      "id": "00_SYSTEM",
-      "name": "00_SYSTEM",
-      "kind": "System",
-      "description": "System definitions, rules, schemas and versioned taxonomy documentation.",
-      "children": [
-        {
-          "id": "README",
-          "name": "README",
-          "description": "DUMC overview and operating rules."
-        },
-        {
-          "id": "TAXONOMY",
-          "name": "TAXONOMY",
-          "description": "Canonical folder and classification definitions."
-        },
-        {
-          "id": "SCHEMAS",
-          "name": "SCHEMAS",
-          "description": "Future metadata and storage schemas."
-        },
-        {
-          "id": "CHANGELOG",
-          "name": "CHANGELOG",
-          "description": "Version history and taxonomy changes."
-        }
-      ]
-    },
-    {
       "id": "01_MOVIE_LIBRARY",
       "name": "01_MOVIE_LIBRARY",
       "description": "Canonical movie records and their primary media assets.",
