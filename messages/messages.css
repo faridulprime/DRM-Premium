@@ -311,7 +311,7 @@
 .msg-dock-head{border-bottom:1px solid #3e4042}
 @media(max-width:760px){html body.home-page .msg-icon-btn{width:40px;height:44px}}
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-ctl,html body.home-page .msg-dock .msg-dock-tool,html body.home-page .msg-dock .msg-dock-send{width:40px;height:40px;min-height:40px}}
-@media(max-width:760px){html body.home-page .msg-dock-hoverctl{opacity:1;gap:2px}}
+@media(max-width:760px){html body.home-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}html body.home-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}}
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-hctl{width:40px;height:40px;min-height:40px}}
 @media(max-width:760px){html body.home-page .msg-dock-bubblewrap{max-width:calc(100% - 132px)}}
 @media(max-width:760px){body .msg-chat-head-x{opacity:1;width:32px;height:32px}}

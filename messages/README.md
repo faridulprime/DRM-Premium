@@ -79,6 +79,8 @@ the restricted sender is not told. Menu surface `#242526`, rows 52px,
 - Hover/focus actions beside a bubble: react / reply / more, exact
   16px `#b0b3b8` icons, transparent buttons (grey circle only on
   hover/focus/open). Incoming actions on the right, outgoing on the left.
+  Mobile (≤760px): actions are hidden until that message is tapped
+  (`.actions-open` on its row; tapping elsewhere/another message closes).
 
 ## Dock head name menu
 Clicking the peer name opens a **344×302px** card (`#252728`, radius 12,
