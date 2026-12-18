@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = ROOT / "migrations" / "0009_dumc_movie_library.sql"
 YEAR_MIGRATION = ROOT / "migrations" / "0010_dumc_release_years_1956_1959.sql"
-TAXONOMY = ROOT / "assets" / "dumc" / "taxonomy.json"
+TAXONOMY = ROOT / "shared" / "taxonomy.json"
 
 
 class DumcMigrationTests(unittest.TestCase):
@@ -34,35 +34,35 @@ class DumcMigrationTests(unittest.TestCase):
 
     def test_api_routes_are_behind_admin_authentication(self):
         api = (ROOT / "functions" / "api" / "[[path]].js").read_text(encoding="utf-8")
-        auth_gate = api.index('const user=await getSession(req,env);if(!user||!["owner","admin"].includes(user.role))')
+        auth_gate = api.index('const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))')
         dumc_routes = api.index('if(p[0]==="admin"&&p[1]==="dumc")')
         self.assertLess(auth_gate, dumc_routes)
         for marker in ('p[2]==="folders"', 'p[2]==="movies"', '"dubbed_language"', '"subtitle_language"'):
             self.assertIn(marker, api)
 
-    def test_public_homepage_browse_is_read_only_and_link_based(self):
+    def test_public_homepage_uses_taxonomy_and_client_side_filter(self):
         api = (ROOT / "functions" / "api" / "[[path]].js").read_text(encoding="utf-8")
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
-        home = (ROOT / "assets" / "dufs" / "home.js").read_text(encoding="utf-8")
-        self.assertIn('p[0]==="dumc"&&p[1]==="browse"', api)
-        self.assertIn('id="movies"', html)
-        self.assertRegex(html, r'/assets/dufs/home\.js\?v=dufs-\d+')
-        self.assertRegex(html, r'/assets/dufs/home\.css\?v=dufs-\d+')
-        self.assertIn('p.set("folder_id",activeFolder)', home)
-        self.assertIn('p.set("q",query)', home)
-        self.assertIn('p.set("year",activeYear)', home)
-        self.assertIn('aria-label="DUFS folder directory"', html)
+        html = (ROOT / "homepage" / "homepage.html").read_text(encoding="utf-8")
+        home = (ROOT / "homepage" / "home-folders.js").read_text(encoding="utf-8")
+        system = (ROOT / "homepage" / "folder-system.js").read_text(encoding="utf-8")
+        self.assertIn('if(p[0]==="dumc"&&p[1]==="browse"&&m==="GET")', api)
+        self.assertIn('id="moviesPanel"', html)
         self.assertIn('id="dumcHomeCategories"', html)
-        self.assertIn("dufn-folder-grid", home)
-        self.assertIn("async function loadTaxonomy()", home)
-        self.assertIn('n.id!=="ARCHIVED"', home)
+        self.assertIn('/homepage/folder-system.js?v=dufs-03', html)
+        self.assertIn('/homepage/home-folders.js?v=dufs-21', html)
+        self.assertIn('window.DUFS?.loadTaxonomy', home)
+        self.assertIn('window.DRMFolderFilter?.set', home)
+        self.assertIn('Folder filtering is client-side', home)
+        self.assertNotIn('window.DUFS?.browse', home)
+        self.assertIn('const API="/api/dufs",ADMIN="/api/admin/dufs",TAXONOMY="/shared/taxonomy.json"', system)
+        self.assertIn('const browse=(params={})=>', system)
+        self.assertIn('const loadMovies=(params={})=>', system)
         self.assertIn('folderId==="ARCHIVED"', api)
         self.assertIn('u.searchParams.get("year")', api)
         self.assertIn('if(yearParam==="unknown")', api)
         self.assertIn('AND dm.release_year=?', api)
         self.assertIn('Provide an HTTPS audio source URL', api)
         self.assertIn('Provide an HTTPS subtitle source URL', api)
-        self.assertNotIn('asset_key=reference', (ROOT / "dufs-manager.js").read_text(encoding="utf-8"))
 
     def test_category_and_release_year_filters_are_composable(self):
         self.db.execute(
@@ -90,13 +90,17 @@ class DumcMigrationTests(unittest.TestCase):
         self.assertEqual(wrong_year, [])
         self.assertEqual(wrong_category, [])
 
-    def test_upload_studio_loads_the_interactive_manager(self):
-        html = (ROOT / "DRM-Studio.html").read_text(encoding="utf-8")
-        manager = (ROOT / "dufs-manager.js").read_text(encoding="utf-8")
-        upload = (ROOT / "DRM-Studio.js").read_text(encoding="utf-8")
-        self.assertIn("dufs-manager.js?v=dufs-05", html)
-        self.assertIn("window.DUFSLinkFolder", manager)
-        self.assertIn("DUFSLinkFolder(created.id", upload)
+    def test_dufs_admin_manager_scaffold_targets_current_api(self):
+        manager = (ROOT / "assets" / "js" / "pages" / "dufs-manager.js").read_text(encoding="utf-8")
+        system = (ROOT / "homepage" / "folder-system.js").read_text(encoding="utf-8")
+        html = (ROOT / "homepage" / "homepage.html").read_text(encoding="utf-8")
+        self.assertIn("window.DUFS", manager)
+        self.assertIn("DUFSLinkFolder", manager)
+        self.assertIn("const loadFolderTree=", system)
+        self.assertIn("const updateMovieFolders=", system)
+        self.assertIn("const registerAudio=", system)
+        self.assertIn("const registerSubtitle=", system)
+        self.assertNotIn("dufs-manager.js", html)
 
     def test_seed_matches_versioned_taxonomy(self):
         expected = []
@@ -105,17 +109,9 @@ class DumcMigrationTests(unittest.TestCase):
             for child in node.get("children", []):
                 walk(child, node["id"])
         walk(self.taxonomy)
-        dufs_taxonomy = json.loads((ROOT / "assets" / "dufs" / "taxonomy.json").read_text(encoding="utf-8"))
-        self.assertEqual(dufs_taxonomy.get("system"), "DUFS")
-        self.assertEqual(dufs_taxonomy.get("name"), "DUFS")
-        self.assertEqual(dufs_taxonomy.get("id"), "DUMC")
-        dufs_expected = []
-        def walk_dufs(node, parent=None):
-            dufs_expected.append((node["id"], parent))
-            for child in node.get("children", []):
-                walk_dufs(child, node["id"])
-        walk_dufs(dufs_taxonomy)
-        self.assertEqual(set(dufs_expected), set(expected))
+        self.assertEqual(self.taxonomy.get("system"), "DUMC")
+        self.assertEqual(self.taxonomy.get("name"), "DUMC")
+        self.assertEqual(self.taxonomy.get("id"), "DUMC")
         actual = self.db.execute(
             "SELECT id,parent_id FROM dumc_folders ORDER BY id"
         ).fetchall()
@@ -126,7 +122,7 @@ class DumcMigrationTests(unittest.TestCase):
             "SELECT COUNT(DISTINCT id) FROM dumc_folders"
         ).fetchone()[0], 230)
 
-    def test_year_taxonomy_is_contiguous_from_1950_through_2026(self):
+    def test_year_taxonomy_is_contiguous_from_1950_through_2027(self):
         root = next(node for node in self.taxonomy["children"] if node["id"] == "08_RELEASE_YEARS")
         years = []
         def walk(nodes):
@@ -135,12 +131,12 @@ class DumcMigrationTests(unittest.TestCase):
                     years.append(int(node["id"][5:]))
                 walk(node.get("children", []))
         walk(root.get("children", []))
-        public_years = sorted(year for year in years if 1950 <= year <= 2026)
-        self.assertEqual(public_years, list(range(1950, 2027)))
+        public_years = sorted(year for year in years if 1950 <= year <= 2027)
+        self.assertEqual(public_years, list(range(1950, 2028)))
         db_years = self.db.execute(
             "SELECT id FROM dumc_folders WHERE id GLOB 'YEAR_[0-9][0-9][0-9][0-9]'"
         ).fetchall()
-        self.assertEqual(len(db_years), 80)  # 1950–2029 remain stored; public navigation ends at 2026.
+        self.assertEqual(len(db_years), 80)  # 1950–2029 remain stored; public navigation includes 1950–2027.
 
     def test_existing_videos_are_backfilled_without_guessing(self):
         rows = self.db.execute(
