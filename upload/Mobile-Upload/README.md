@@ -20,8 +20,8 @@ Design: black page, sticky borderless topbar with back-link text,
 drawer/profile as in-flow margin-12 radius-14 cards (not side
 drawers), head → rail/progress → Title → Video Links → Details →
 Languages/cast → live preview → final/publish → Poster Finder
-panel (same `/api/poster-search` as `/drmfinder`, wired in
-`desktop-upload-poster-rail.js`). Every card is full width with the
+panel (same shared `/api/poster-search` client as desktop Title suggestions
+and `/drmfinder`; request code lives in `../poster-finder/poster-search.js`). Every card is full width with the
 original Apple Inset rhythm (owner, 2026-12-17): rail
 `margin:14px 16px 2px; padding:13px`, every panel / final / preview
 `margin:14px 16px 0; padding:15px`, `width:auto` +
