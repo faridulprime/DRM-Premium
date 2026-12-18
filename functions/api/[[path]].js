@@ -658,7 +658,18 @@ async function handle(req,env){
    const px=peers[pid],fl=flags[pid];
    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
   }
-  for(const c of convs){if(c.last_sender_id===user.id&&c.last_read_at&&(await chatSettingsFor(c.peer_id)).chatReadReceipts===false)c.last_read_at=null;}
+  const receiptPeerIds=[...new Set(convs.filter(c=>c.last_sender_id===user.id&&c.last_read_at).map(c=>c.peer_id))];
+  const receiptSettings={};
+  if(receiptPeerIds.length){
+   try{
+    const placeholders=receiptPeerIds.map(()=>" ? ").join(",").replace(/ /g,"");
+    const rows=await env.DB.prepare("SELECT user_id,settings_json FROM user_settings WHERE user_id IN ("+placeholders+")").bind(...receiptPeerIds).all();
+    for(const row of rows.results||[]){
+     try{const extra=JSON.parse(row.settings_json)?.extra;receiptSettings[row.user_id]=extra&&typeof extra==="object"?extra:{};}catch{receiptSettings[row.user_id]={};}
+    }
+   }catch{}
+  }
+  for(const c of convs){if(c.last_sender_id===user.id&&c.last_read_at&&receiptSettings[c.peer_id]?.chatReadReceipts===false)c.last_read_at=null;}
   const folder_counts={archived:0,spam:0,restricted:0,blocked:0};
   for(const c of convs)if(folder_counts[c.folder]!==undefined)folder_counts[c.folder]++;
   return json({conversations:convs.filter(c=>c.folder===folder),folder,folder_counts,needsMigration});
