@@ -446,10 +446,28 @@ const COMMANDS = {
       const caption = `• <code>${esc(String(r.id).slice(0, 8))}</code> <b>${esc(r.title)}</b> (${esc(r.category || "")}) by @${esc(r.uploader || "?")}` +
         (links.length ? `\n🔗 ${links.length} link(s) — quality button-এ click করলেই link clipboard-এ copy হবে।` : "\n⚠️ No download links.");
       const poster = /^https:\/\//.test(r.thumbnail_url || "") ? r.thumbnail_url : "";
+      let sent = false;
       if (poster) {
         const pr = await tg(env, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML", reply_markup: kb });
-        if (!pr.ok) await reply(env, chatId, caption, kb);
-      } else await reply(env, chatId, caption, kb);
+        sent = !!pr.ok;
+        if (!sent) console.warn("pending sendPhoto failed", pr.description || "");
+      }
+      if (!sent) {
+        const mr = await tg(env, "sendMessage", { chat_id: chatId, text: caption, parse_mode: "HTML", reply_markup: kb });
+        sent = !!mr.ok;
+        if (!sent) console.warn("pending sendMessage failed", mr.description || "");
+      }
+      if (!sent) {
+        /* copy_text buttons reject links over 256 chars: fall back to
+           tappable code links (tap copies in Telegram) + action row. */
+        const linkLines = links.map(l => `📋 <b>${esc(l.quality)}</b>\n<code>${esc(l.url)}</code>`).join("\n");
+        await reply(env, chatId, caption + (linkLines ? "\n" + linkLines : ""),
+          { inline_keyboard: [[
+            { text: "✅ Approve", callback_data: `approve:${r.id}` },
+            { text: "🚫 Reject", callback_data: `reject:${r.id}` },
+            { text: "👀 View Card", callback_data: `view:${r.id}` },
+          ]] });
+      }
     }
     return null;
   } },
