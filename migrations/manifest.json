@@ -418,6 +418,14 @@
       "order": 37,
       "file": "0035_telegram_outsiders.sql",
       "purpose": "Per-outsider command counter for escalating bot replies."
+    },
+    {
+      "order": 38,
+      "file": "0036_video_links_updated.sql",
+      "purpose": "Marks download links updated via Telegram bot (blue badge).",
+      "depends_on": [
+        "0017_moderation.sql"
+      ]
     }
   ]
 }

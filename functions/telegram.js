@@ -271,10 +271,10 @@ const HELP = [
    ctx = {env, actor, chatId, args, rest}. Return a string to reply. */
 
 async function sendPendingCard(env, chatId, r, updatedLinkId) {
-  const links = (await env.DB.prepare("SELECT id,quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
+  const links = (await env.DB.prepare("SELECT id,quality,url,updated_at FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
   const kbRows = [];
   for (let i = 0; i < links.length; i += 3)
-    kbRows.push(links.slice(i, i + 3).map(l => ({ text: `${l.id === updatedLinkId ? "🔵" : "🔴"} ${l.quality}`, callback_data: `link:${l.id}` })));
+    kbRows.push(links.slice(i, i + 3).map(l => ({ text: `${(l.id === updatedLinkId || l.updated_at) ? "🔵" : "🔴"} ${l.quality}`, callback_data: `link:${l.id}` })));
   if (links.length) kbRows.push([{ text: "·  ·  ·", callback_data: "noop" }]);
   kbRows.push([
     { text: "✅ Approve", callback_data: `approve:${r.id}` },
@@ -471,7 +471,7 @@ const COMMANDS = {
     if (!linkId || !/^https:\/\/\S+$/.test(url)) return "Usage: /updatelink <link-id> <new https link>";
     const l = await env.DB.prepare("SELECT id,video_id,quality FROM video_links WHERE id=?").bind(linkId).first().catch(() => null);
     if (!l) return "❌ Link not found.";
-    await env.DB.prepare("UPDATE video_links SET url=? WHERE id=?").bind(url, linkId).run();
+    await env.DB.prepare("UPDATE video_links SET url=?,updated_at=? WHERE id=?").bind(url, nowSec(), linkId).run();
     await audit(env, actor, "link_updated", `${l.quality} link updated for video ${l.video_id}`);
     await reply(env, chatId, `🔵 <b>${esc(l.quality)}</b> link updated.`);
     const r = await env.DB.prepare(
