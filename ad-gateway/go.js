@@ -100,6 +100,26 @@
     }
   }
 
+  function injectSideBanners() {
+    var src = cfg.sideBannerScriptUrl || "";
+    if (!/^https:\/\//i.test(src) || !cfg.sideBannerKey) return;
+    if (!window.matchMedia("(min-width:1100px)").matches) return;
+    ["goSideLeft", "goSideRight"].forEach(function (id) {
+      var slot = document.getElementById(id);
+      if (!slot || slot.firstChild) return;
+      var frame = document.createElement("iframe");
+      frame.title = "Advertisement";
+      frame.width = String(Number(cfg.sideBannerWidth) || 160);
+      frame.height = String(Number(cfg.sideBannerHeight) || 600);
+      frame.setAttribute("scrolling", "no");
+      frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+        "<scr" + "ipt>atOptions={key:'" + cfg.sideBannerKey + "',format:'iframe',height:" + (Number(cfg.sideBannerHeight) || 600) + ",width:" + (Number(cfg.sideBannerWidth) || 160) + ",params:{}};</scr" + "ipt>" +
+        "<scr" + "ipt src='" + src + "'></scr" + "ipt></body></html>";
+      slot.appendChild(frame);
+      slot.hidden = false;
+    });
+  }
+
   function fail(message) {
     titleEl.textContent = "Link unavailable";
     statusEl.textContent = message;
@@ -171,6 +191,7 @@
       /* Real wait = not staff, not inside the cap window: ads. */
       injectPopunder();
       injectNativeAndBanner();
+      injectSideBanners();
       injectMonetag(cfg.monetagVignette, "");
       injectMonetag(cfg.monetagOnClick, "drm_monetag_onclick_at");
       var left = wait;
