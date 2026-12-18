@@ -101,6 +101,8 @@ def main() -> int:
     taxonomy = json.loads((ROOT / "homepage/folders/taxonomy.json").read_text(encoding="utf-8"))
     if taxonomy.get("id") != "MOVIE_LIBRARY_ROOT" or taxonomy.get("name") != "Movie Library":
         fail("Movie-library taxonomy still exposes the retired root identity")
+    if any(node.get("id") == "00_SYSTEM" for node in taxonomy.get("children", [])):
+        fail("Internal system-documentation folders remain in the movie taxonomy")
 
     print(f"PASS: {len(RUNTIME_FILES)} runtime files, {len(RETIRED_PATHS)} retired paths and relocated API/assets verified.")
     print("NOTE: Historical applied migration filenames are intentionally excluded and remain immutable.")
