@@ -36,7 +36,7 @@ const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{stat
 const fail=(message,status=400)=>json({error:message},status);
 function safeJsonArray(value){try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[]}catch{return []}}
 function displayMovieFolderName(value){const clean=String(value??"").replaceAll("_"," ").trim();const label=clean.split(" ").map(part=>part.toLowerCase()==="cinema"?"Movies":part).join(" ");if(label.toLowerCase()==="dhallywood")return "Bangla Movies";return label}
-const displayMovieFolderName=displayMovieFolderName;
+
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../../DRM-AudioPlayer-v1.0/audio-catalog.js";
 
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
