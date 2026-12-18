@@ -258,12 +258,12 @@ function applyAuroraDock(){
  /* Mobile Phase A: folder tabs/panel stay in flow (homepage.css), so the
     fixed bottom dock inline styles must never be applied <=760px. */
  if(window.innerWidth<=760){
-  document.querySelectorAll(".dufn-panel,.dufn-tab-wrap,.dufn-folder-grid").forEach(el=>el.removeAttribute("style"));
+  document.querySelectorAll(".folder-nav-panel,.folder-nav-tab-wrap,.folder-nav-folder-grid").forEach(el=>el.removeAttribute("style"));
   return;
  }
  const set=(el,prop,val)=>el.style.setProperty(prop,val);
  if(!document.body.classList.contains("movies-open"))return;
- document.querySelectorAll(".dufn-panel,.dufn-tab-wrap").forEach(panel=>{
+ document.querySelectorAll(".folder-nav-panel,.folder-nav-tab-wrap").forEach(panel=>{
   if(panel.hidden)return;
   set(panel,"position","fixed");set(panel,"left","50%");set(panel,"bottom","96px");set(panel,"top","auto");
   set(panel,"transform","translateX(-50%)");set(panel,"z-index","299");
@@ -273,7 +273,7 @@ function applyAuroraDock(){
   set(panel,"border-radius","14px");set(panel,"padding","14px");
   set(panel,"box-shadow","0 24px 48px -24px rgba(20,18,12,.28)");
  });
- document.querySelectorAll(".dufn-folder-grid").forEach(grid=>{
+ document.querySelectorAll(".folder-nav-folder-grid").forEach(grid=>{
   set(grid,"display","grid");set(grid,"grid-template-columns","repeat(auto-fill,minmax(204px,1fr))");
   set(grid,"gap","8px");set(grid,"width","100%");
  });
@@ -854,10 +854,10 @@ const auroraObserver=new MutationObserver(()=>{
  if(auroraApplying||!document.body.classList.contains("movies-open"))return;
  auroraApplying=true;requestAnimationFrame(()=>{applyAuroraDock();auroraApplying=false;});
 });
-const auroraRoot=document.querySelector("#dumcHomeCategories");
+const auroraRoot=document.querySelector("#movieLibraryCategories");
 if(auroraRoot)auroraObserver.observe(auroraRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
 /* The on-demand keep-alive inside applyAuroraDock() owns the single 400ms refresh. */
-document.addEventListener("click",e=>{if(e.target.closest?.(".dufn-tab"))[60,250,600,1200].forEach(t=>setTimeout(applyAuroraDock,t));});
+document.addEventListener("click",e=>{if(e.target.closest?.(".folder-nav-tab"))[60,250,600,1200].forEach(t=>setTimeout(applyAuroraDock,t));});
 
 /* ===== Messenger (Facebook dark-mode style, 2026-12-12) ===== */
 let msgPanelTimer=null,msgDockTimer=null,msgDockPeer=null,msgDockName="",msgDockAvatar="",msgDockLastKey="",msgPanelCache=[];
