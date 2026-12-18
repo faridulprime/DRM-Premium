@@ -269,6 +269,35 @@ const HELP = [
 
 /* Command registry: name -> {level: 'moderator'|'owner', run(ctx)}.
    ctx = {env, actor, chatId, args, rest}. Return a string to reply. */
+
+async function sendPendingCard(env, chatId, r, updatedLinkId) {
+  const links = (await env.DB.prepare("SELECT id,quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
+  const kbRows = [];
+  for (let i = 0; i < links.length; i += 3)
+    kbRows.push(links.slice(i, i + 3).map(l => ({ text: `${l.id === updatedLinkId ? "🔵" : "📋"} ${l.quality}`, callback_data: `link:${l.id}` })));
+  if (links.length) kbRows.push([{ text: "·  ·  ·", callback_data: "noop" }]);
+  kbRows.push([
+    { text: "✅ Approve", callback_data: `approve:${r.id}` },
+    { text: "🚫 Reject", callback_data: `reject:${r.id}` },
+    { text: "👀 View Card", callback_data: `view:${r.id}` },
+  ]);
+  const kb = { inline_keyboard: kbRows };
+  const meta = [r.category, r.release_date ? String(r.release_date).slice(0, 4) : "", r.rating ? `⭐ ${r.rating}` : "", r.runtime ? `⏱ ${r.runtime} min` : ""].filter(Boolean).join("  ·  ");
+  const story = r.storyline ? String(r.storyline).slice(0, 220) + (String(r.storyline).length > 220 ? "…" : "") : "";
+  const caption = `<b>${esc(r.title)}</b>\n\n` +
+    (meta ? `${esc(meta)}\n` : "") +
+    `👤 Uploaded by @${esc(r.uploader || "?")}` +
+    (story ? `\n\n${esc(story)}` : "") +
+    (links.length ? "" : "\n\n⚠️ No download links.");
+  const poster = /^https:\/\//.test(r.thumbnail_url || "") ? r.thumbnail_url : "";
+  let sent = false;
+  if (poster) {
+    const pr = await tg(env, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML", reply_markup: kb });
+    sent = !!pr.ok;
+  }
+  if (!sent) await reply(env, chatId, caption, kb);
+}
+
 const COMMANDS = {
   start: { level: "moderator", run: async ({ actor }) =>
     `👑 Welcome, @${esc(actor.username)} — level: <b>${esc(actor.level)}</b>\n\n${HELP}` },
@@ -432,33 +461,23 @@ const COMMANDS = {
       "WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC LIMIT 20").all()).results || [];
     if (!rows.length) return "✅ Nothing pending. Queue is clean.";
     await reply(env, chatId, `⏳ <b>Pending uploads (${rows.length})</b>`);
-    for (const r of rows) {
-      const links = (await env.DB.prepare("SELECT id,quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
-      const kbRows = [];
-      for (let i = 0; i < links.length; i += 3)
-        kbRows.push(links.slice(i, i + 3).map(l => ({ text: `📋 ${l.quality}`, callback_data: `link:${l.id}` })));
-      if (links.length) kbRows.push([{ text: "·  ·  ·", callback_data: "noop" }]);
-      kbRows.push([
-        { text: "✅ Approve", callback_data: `approve:${r.id}` },
-        { text: "🚫 Reject", callback_data: `reject:${r.id}` },
-        { text: "👀 View Card", callback_data: `view:${r.id}` },
-      ]);
-      const kb = { inline_keyboard: kbRows };
-      const meta = [r.category, r.release_date ? String(r.release_date).slice(0, 4) : "", r.rating ? `⭐ ${r.rating}` : "", r.runtime ? `⏱ ${r.runtime} min` : ""].filter(Boolean).join("  ·  ");
-      const story = r.storyline ? String(r.storyline).slice(0, 220) + (String(r.storyline).length > 220 ? "…" : "") : "";
-      const caption = `<b>${esc(r.title)}</b>\n\n` +
-        (meta ? `${esc(meta)}\n` : "") +
-        `👤 Uploaded by @${esc(r.uploader || "?")}\n` +
-        (story ? `\n${esc(story)}\n` : "") +
-        (links.length ? `\n🔗 ${links.length} quality link — button-এ click করলে link আসবে, tap করলেই copy হবে।` : "\n⚠️ No download links.");
-      const poster = /^https:\/\//.test(r.thumbnail_url || "") ? r.thumbnail_url : "";
-      let sent = false;
-      if (poster) {
-        const pr = await tg(env, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML", reply_markup: kb });
-        sent = !!pr.ok;
-      }
-      if (!sent) await reply(env, chatId, caption, kb);
-    }
+    for (const r of rows) await sendPendingCard(env, chatId, r, null);
+    return null;
+  } },
+
+  updatelink: { level: "moderator", run: async ({ env, actor, chatId, args }) => {
+    const linkId = String(args[0] || "").trim();
+    const url = String(args[1] || "").trim();
+    if (!linkId || !/^https:\/\/\S+$/.test(url)) return "Usage: /updatelink <link-id> <new https link>";
+    const l = await env.DB.prepare("SELECT id,video_id,quality FROM video_links WHERE id=?").bind(linkId).first().catch(() => null);
+    if (!l) return "❌ Link not found.";
+    await env.DB.prepare("UPDATE video_links SET url=? WHERE id=?").bind(url, linkId).run();
+    await audit(env, actor, "link_updated", `${l.quality} link updated for video ${l.video_id}`);
+    await reply(env, chatId, `🔵 <b>${esc(l.quality)}</b> link updated.`);
+    const r = await env.DB.prepare(
+      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,u.username AS uploader FROM videos v LEFT JOIN users u ON u.id=v.owner_id WHERE v.id=?"
+    ).bind(l.video_id).first().catch(() => null);
+    if (r) await sendPendingCard(env, chatId, r, linkId);
     return null;
   } },
 
@@ -536,7 +555,8 @@ export async function onRequestPost(context) {
       } else if (action === "link" && id) {
         const l = await env.DB.prepare("SELECT quality,url FROM video_links WHERE id=?").bind(id).first().catch(() => null);
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: l ? `${l.quality} link below — tap to copy` : "Link not found" });
-        if (l && cq.message?.chat?.id) await reply(env, cq.message.chat.id, `📋 <b>${esc(l.quality)}</b>\n<code>${esc(l.url)}</code>`);
+        if (l && cq.message?.chat?.id) await reply(env, cq.message.chat.id, `📋 <b>${esc(l.quality)}</b>\n<code>${esc(l.url)}</code>`,
+          { inline_keyboard: [[{ text: "✏️ Update this link", switch_inline_query_current_chat: `/updatelink ${id} ` }]] });
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
