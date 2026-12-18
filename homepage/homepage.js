@@ -856,7 +856,7 @@ const auroraObserver=new MutationObserver(()=>{
 });
 const auroraRoot=document.querySelector("#dumcHomeCategories");
 if(auroraRoot)auroraObserver.observe(auroraRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
-setInterval(()=>{if(document.body.classList.contains("movies-open"))applyAuroraDock();},400);
+/* The on-demand keep-alive inside applyAuroraDock() owns the single 400ms refresh. */
 document.addEventListener("click",e=>{if(e.target.closest?.(".dufn-tab"))[60,250,600,1200].forEach(t=>setTimeout(applyAuroraDock,t));});
 
 /* ===== Messenger (Facebook dark-mode style, 2026-12-12) ===== */
@@ -1135,4 +1135,4 @@ document.addEventListener("click",e=>{const m=$("#msgPanelOptionsMenu");if(m&&!m
 
 
 
-(()=>{const move=()=>{const badge=$("#headerRoleBadge"),up=$("#uploadButton");if(up?.closest("#mobileIconRow"))return;if(badge&&up&&up.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();
+/* Header markup already places the role badge directly before Upload. */
