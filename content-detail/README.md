@@ -61,6 +61,11 @@ same-height spacer keeps positions unchanged). Related = 30 Latest
 Released cards, newest `release_date` first, current title excluded;
 mobile related grid is 3 per row. Telegram backup link
 (https://t.me/DRM_Backup) sits under the download buttons.
+Desktop left column: poster card, then a 300x250 ad slot
+(`.detail-ad`, hidden until `ad-gateway/detail-ad.js` confirms
+desktop + non-staff; mobile never loads/shows it) filling the empty
+space under the poster beside Related. Ad config lives only in
+`ad-gateway/ad-config.js`.
 Poster sizing: stored `thumbnail_url` is usually TMDB `w500`
 (sometimes external / YouTube `hqdefault`). For TMDB URLs only,
 `posterSrc()` in `content-detail.js` swaps the `/t/p/<size>/`

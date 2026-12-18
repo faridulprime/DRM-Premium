@@ -168,7 +168,7 @@ function detailHTML(v){
     only when the stored URL was original (retina desktop). Eager
     (default) — it is the dialog's main visual. */
  const mainPoster=posterSrc(thumb(v),[500,780],500,"(max-width:760px) min(70vw,280px), 372px");
- return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div>`
+ return `<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
   +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
@@ -182,6 +182,7 @@ function openContentDetail(v){
  if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
+ if(window.DRMDetailAd&&window.DRMDetailAd.mount)window.DRMDetailAd.mount(body.querySelector(".detail-ad"));
  if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(body);
  const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
  if(dialog.open){dialog.scrollTop=0;}else{drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}

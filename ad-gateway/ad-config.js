@@ -3,6 +3,9 @@
    profiles via social-bar.js; popunderScriptUrl, nativeScriptUrl and
    bannerScriptUrl load ONLY on the /go gateway via go.js, and only
    on a real countdown wait (never staff / cap window).
+   detailBanner* is the 300x250 banner in the desktop content-detail
+   left column under the poster (detail-ad.js; desktop only, staff
+   bypass, injected once per detail open).
    Monetag: monetagInPagePush loads with the Social Bar on the
    homepage and public profiles; monetagVignette and
    monetagOnClick load ONLY on /go on a real wait (OnClick also
@@ -23,6 +26,10 @@ window.DRMAdConfig = {
   bannerKey: "a44b71e8df5f8e7663af124ca725edc4",
   bannerWidth: 728,
   bannerHeight: 90,
+  detailBannerScriptUrl: "https://bancadeltempoidea.org/22/b72fc89b0a69fd9a6aa7edd025a69800",
+  detailBannerKey: "b72fc89b0a69fd9a6aa7edd025a69800",
+  detailBannerWidth: 300,
+  detailBannerHeight: 250,
   monetagInPagePush: { zone: "12519364", src: "https://nap5k.com/tag.min.js" },
   monetagVignette: { zone: "12519369", src: "https://n6wxm.com/vignette.min.js" },
   monetagOnClick: { zone: "12519371", src: "https://al5sm.com/tag.min.js" }

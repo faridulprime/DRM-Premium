@@ -1,0 +1,55 @@
+/* Desktop content-detail 300x250 banner (Adsterra, ad-config.js
+   detailBanner*) — fills the empty left column under the poster in
+   the detail dialog, beside Related as the sheet scrolls.
+   Rules: desktop only (<=760px never loads, slot stays hidden),
+   staff bypass (owner/admin/moderator never load it, same cached-
+   role + /api/auth/me fallback as social-bar.js, ad-free on
+   uncertainty), injected once per detail open (the slot element is
+   rebuilt with the detail body, so each open gets one fresh load —
+   never a duplicate inside the same slot). */
+(function () {
+  "use strict";
+  var STAFF = ["owner", "admin", "moderator"];
+
+  function inject(slot) {
+    var cfg = window.DRMAdConfig || {};
+    var src = cfg.detailBannerScriptUrl || "";
+    if (!/^https:\/\//i.test(src) || !cfg.detailBannerKey) return;
+    if (!slot || slot.dataset.detailAdLoaded) return;
+    slot.dataset.detailAdLoaded = "1";
+    slot.hidden = false;
+    window.atOptions = {
+      key: cfg.detailBannerKey,
+      format: "iframe",
+      height: Number(cfg.detailBannerHeight) || 250,
+      width: Number(cfg.detailBannerWidth) || 300,
+      params: {}
+    };
+    var s = document.createElement("script");
+    s.src = src;
+    s.setAttribute("data-cfasync", "false");
+    slot.appendChild(s);
+  }
+
+  function mount(slot) {
+    if (!slot) return;
+    if (!window.matchMedia("(min-width: 761px)").matches) return;
+    var current = window.__currentUser;
+    if (current && STAFF.indexOf(current.role) !== -1) return;
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem("drm-header-state") || "null"); } catch (e) { cached = null; }
+    if (cached && STAFF.indexOf(cached.role) !== -1) return;
+    if (!cached || cached.role) { inject(slot); return; }
+    /* Signed-in hint but no cached role: ask the API, load only if
+       the account is not staff and the slot is still in the dialog. */
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var role = d && d.authenticated && d.user && d.user.role;
+        if (STAFF.indexOf(role) === -1 && slot.isConnected) inject(slot);
+      })
+      .catch(function () { /* no ads on uncertainty */ });
+  }
+
+  window.DRMDetailAd = { mount: mount };
+})();

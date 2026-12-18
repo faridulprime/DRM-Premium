@@ -30,6 +30,12 @@ the `video_links` row. The raw URL is released only by
   visible ad slot on the `/go` countdown page, under the same
   real-wait-only rule as the popunder. The banner scales down to fit
   mobile width (no overflow); its height shrinks with the scale.
+- **Detail banner 300x250** (`detailBannerScriptUrl` +
+  `detailBannerKey`) fills the empty desktop content-detail left
+  column under the poster (beside Related on scroll), loaded by
+  `detail-ad.js` (tag in `homepage/homepage.html` only). Desktop
+  only — mobile (<=760px) never loads it and the slot stays hidden;
+  staff bypass like every format; injected once per detail open.
 - **Social Bar** (`socialBarScriptUrl`) loads via `social-bar.js`,
   whose tags sit just above `</body>` in `homepage/homepage.html` and
   `public-profile/public-profile.html` only — deliberately not on
