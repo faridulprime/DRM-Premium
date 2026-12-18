@@ -13,10 +13,10 @@ README before touching anything ≤760px.
 | `desktop-upload-languages.js` | Languages panel (chips + audio formats) |
 | `desktop-upload-poster-rail.js` | Alternative posters rail + mobile Poster Finder panel wiring (same `/api/poster-search`) |
 | `desktop-upload-cast.js` | Actor suggestions, character photo crop, and init — **loads last** |
-| `poster-finder.html/css/js` | Standalone Poster Finder page (`/drmfinder`, old `/poster-finder` works; `/api/poster-search`) |
+| `../poster-finder/` | Shared `/api/poster-search` client + standalone Poster Finder page (`/drmfinder`; `/poster-finder` remains an alias) |
 
 ## Rules
-- Script load order must not change: `desktop-upload.js` →
+- Script load order must not change: `desktop-upload.js` → `/upload/poster-finder/poster-search.js` →
   `desktop-upload-automation.js` → `desktop-upload-languages.js` →
   `desktop-upload-poster-rail.js` → `desktop-upload-cast.js`. All
   classic scripts sharing one global/lexical scope (`state`, `$`,
@@ -33,6 +33,13 @@ README before touching anything ≤760px.
   this CSS. Never patch a leak in `mobile-upload.css`.
 - Bump the `?v=` version in `desktop-upload.html` for every changed
   CSS/JS file, or the live page keeps the cached old one.
+
+## Poster Finder
+The shared request client in `../poster-finder/poster-search.js` is loaded
+before title suggestions and the alternate-poster rail. Desktop Title
+suggestions, More posters, the mobile Finder panel and the standalone Finder
+all use the same `/api/poster-search` request implementation. The standalone
+page and its CSS/renderer live together in `../poster-finder/`.
 
 ## Category
 Details has a Category field fed by `/api/categories`; typing a new
