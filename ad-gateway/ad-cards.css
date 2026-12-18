@@ -1,0 +1,13 @@
+/* Homepage ad cards — only the ad-specific bits live here; the card
+   shell itself is the real content-card design (content-card.css).
+   The provider creative fills the poster area; the small Ad badge
+   sits top-right where a quality badge would be on a real card. */
+.ad-card{cursor:default}
+.ad-card .ad-card-slot{position:absolute;inset:0;overflow:hidden;background:#17181a}
+.ad-card .ad-card-slot iframe.ad-card-frame{position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%) scale(1.85)}
+.ad-card .ad-card-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.ad-card .bdg.ad-badge{top:8px;right:8px;background:rgba(10,10,12,.58);color:#fff;text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
+@media(max-width:760px){
+ .ad-card .bdg.ad-badge{background:#fff;color:#1c1c1e}
+ .ad-card .ad-card-slot iframe.ad-card-frame{transform:translate(-50%,-50%) scale(1.05)}
+}

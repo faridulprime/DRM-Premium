@@ -36,5 +36,12 @@ window.DRMAdConfig = {
   detailBannerHeight: 250,
   monetagInPagePush: { zone: "", src: "" } /* OFF 2026-12-19 owner order, same reason */,
   monetagVignette: { zone: "12519369", src: "https://n6wxm.com/vignette.min.js" },
-  monetagOnClick: { zone: "12519371", src: "https://al5sm.com/tag.min.js" }
+  monetagOnClick: { zone: "12519371", src: "https://al5sm.com/tag.min.js" },
+  /* Homepage ad cards (ad-cards.js): one entry per provider, rotated
+     per slot + per page load. type "banner" = atOptions iframe
+     (key/script/width/height); type "script" = plain zone script
+     (script, optional zone/containerId). Empty = no ad cards. */
+  adCardProviders: [
+    { name: "Adsterra", type: "banner", key: "aa64b122ab001595b1d85419a9d1be98", script: "https://bancadeltempoidea.org/22/aa64b122ab001595b1d85419a9d1be98", width: 160, height: 300 }
+  ]
 };
