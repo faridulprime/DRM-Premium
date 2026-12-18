@@ -9,7 +9,7 @@ function showAvatar(src){const box=$("#avatarPreview");box.innerHTML=src?'<img a
 function fileToDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("The image could not be read."));reader.readAsDataURL(file)})}
 /* ================= SECTION: Load profile ================= */
 async function loadProfile(){
- const res=await fetch("/api/profile",{credentials:"same-origin"});if(res.status===401){location.href="/";return}const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not load the profile.");
+ const res=await fetch("/api/profile",{credentials:"same-origin"});if(res.status===401||res.status===423){location.href="/";return}const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not load the profile.");
  const p=data.profile||{};$("#fullName").value=p.full_name||"";$("#bio").value=p.bio||"";$("#dateOfBirth").value=p.date_of_birth||"";genderDropdown.value=p.gender||"";$("#location").value=p.location||"";if(p.avatar_url)showAvatar(p.avatar_url);else $("#removeAvatar").hidden=true;
 }
 $("#avatarInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setStatus("Use only JPG, PNG or WebP images.",true);e.target.value="";return}if(file.size>2*1024*1024){setStatus("Profile picture must be at most 2 MB.",true);e.target.value="";return}try{selectedAvatar=await fileToDataURL(file);removeExistingAvatar=false;showAvatar(selectedAvatar);setStatus("Image selected. Press Save profile to save it.")}catch(err){setStatus(err.message,true)}});

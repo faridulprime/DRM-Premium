@@ -2,8 +2,13 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-40">';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-17" defer></script>';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-41">';
+/* Shared helpers (DRMUtils.esc / DRMUtils.timeAgo). Classic script in
+   <head> on purpose: it must execute before every page/component
+   script — defer, classic, and the public-profile inline script
+   alike. Bump this version after editing shared/utils.js. */
+const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-01"></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-18" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
 
 export async function onRequest(context) {
@@ -63,11 +68,15 @@ export async function onRequest(context) {
       html = html.replace("<!--DRM-ONLINE-PEOPLE-OVERLAYS-->", () => opOverlays || "");
     }
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-40");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-41");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");
+  html = html.replace(/(\/shared\/utils\.js\?v=)[^"'\s>]*/g, "$1utils-01");
 
   if (!html.includes("/shared/site-shell.css")) {
     html = html.replace("</head>", SHELL_CSS + "</head>");
+  }
+  if (!html.includes("/shared/utils.js")) {
+    html = html.replace("</head>", UTILS_SCRIPT + "</head>");
   }
   if (!html.includes("/shared/site-shell.js")) {
     html = html.replace("</body>", SHELL_SCRIPT + "</body>");

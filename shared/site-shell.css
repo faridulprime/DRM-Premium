@@ -5,7 +5,16 @@
  --drm-motion-ease-close:cubic-bezier(.4,0,1,1);
  --drm-motion-dur-open:700ms;
  --drm-motion-dur-close:350ms;
- --drm-size-profile-drawer-width:240px}
+ --drm-size-profile-drawer-width:240px;
+ /* The one panel shadow for every floating panel/popup/menu (light
+    shadow + 1px ring so it reads apart from the background).
+    Components use box-shadow:var(--drm-panel-shadow); never copy the
+    value. Exception: dropdown/'s gallery-exact Apple Frosted shadow
+    (no ring) stays its own --shadow in dropdown.css. This file is
+    middleware-injected into every HTML page, so the token resolves
+    on pages that do not link it themselves (upload, public profile,
+    poster finder) too. */
+ --drm-panel-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
 /* Html background owner for the whole site (overscroll colour).
    Page folders must not restyle html; homepage.css scopes its
    #252728 variant with html:has(body.home-page), mobile upload

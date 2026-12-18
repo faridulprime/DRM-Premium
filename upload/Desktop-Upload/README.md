@@ -67,6 +67,10 @@ nothing is missing.
 
 - Quality (`#fQuality`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted): automation/restore set `qualityDropdown.value`, user pick sets `manualQuality`. Category (`#fCategory`) is its free-text combobox — typing a new category must keep working. No native `<select>`/`<datalist>`.
 
+The header Logout POSTs `/api/auth/logout` with a JSON content-type +
+body (the API 415s non-JSON writes; without it the session was never
+cleared server-side).
+
 ## After a completed upload (owner rule, 2026-12-17)
 When the publish request succeeds — published live **or** accepted as
 pending approval — the success modal/toast shows briefly (~1.6s),

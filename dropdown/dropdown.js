@@ -17,11 +17,6 @@
   var uid = 0;
   var openRoots = new Set();
 
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-    });
-  }
   function closeAll(except) {
     openRoots.forEach(function (r) { if (r !== except) r._drmClose(); });
   }
@@ -51,7 +46,7 @@
   function rowHTML(opt, selected) {
     return '<button type="button" class="drm-dd-row' + (selected ? " selected" : "") +
       '" role="option" tabindex="-1" aria-selected="' + selected +
-      '" data-value="' + esc(opt.value) + '"><span class="drm-dd-lbl">' + esc(opt.label) +
+      '" data-value="' + DRMUtils.esc(opt.value) + '"><span class="drm-dd-lbl">' + DRMUtils.esc(opt.label) +
       '</span><span class="drm-dd-check" aria-hidden="true">' + CHECK + "</span></button>";
   }
 
@@ -65,11 +60,11 @@
     root.innerHTML =
       '<button type="button" class="drm-dd-field" aria-haspopup="listbox" aria-expanded="false"' +
       ' aria-controls="' + id + '-menu"' +
-      (opts.label ? ' aria-label="' + esc(opts.label) + '"' : "") + ">" +
+      (opts.label ? ' aria-label="' + DRMUtils.esc(opts.label) + '"' : "") + ">" +
       '<span class="drm-dd-value"></span><span class="drm-dd-chev" aria-hidden="true">' + CHEV + "</span></button>" +
       '<div class="drm-dd-menu" role="listbox" id="' + id + '-menu"' +
-      (opts.label ? ' aria-label="' + esc(opts.label) + '"' : "") + "></div>" +
-      (opts.name ? '<input type="hidden" name="' + esc(opts.name) + '">' : "");
+      (opts.label ? ' aria-label="' + DRMUtils.esc(opts.label) + '"' : "") + "></div>" +
+      (opts.name ? '<input type="hidden" name="' + DRMUtils.esc(opts.name) + '">' : "");
     var field = root.querySelector(".drm-dd-field");
     var valueEl = root.querySelector(".drm-dd-value");
     var menu = root.querySelector(".drm-dd-menu");
@@ -207,7 +202,7 @@
         var selected = s === input.value.trim();
         return '<button type="button" class="drm-dd-row' + (selected ? " selected" : "") +
           (i === active ? " active" : "") + '" role="option" tabindex="-1" aria-selected="' +
-          selected + '" data-value="' + esc(s) + '"><span class="drm-dd-lbl">' + esc(s) +
+          selected + '" data-value="' + DRMUtils.esc(s) + '"><span class="drm-dd-lbl">' + DRMUtils.esc(s) +
           '</span><span class="drm-dd-check" aria-hidden="true">' + CHECK + "</span></button>";
       }).join("");
       return list;

@@ -328,7 +328,7 @@ $("#suLoginForm")?.addEventListener("submit",submitLogin);
 (async()=>{
  try{
   const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
-  if(access?.restricted&&access.restriction?.type==="suspend"){if(signupHandoff)signupHandoff.password="";return;}
+  if(access?.restricted){if(signupHandoff)signupHandoff.password="";location.replace("/");return;}
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).catch(()=>({authenticated:false}));
   if(me.authenticated){
    $("#suSignedInName").textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";

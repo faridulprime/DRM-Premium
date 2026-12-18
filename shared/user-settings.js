@@ -426,7 +426,7 @@ window.DRMSettings={
  snapshot:snapshot,
  reset:async function(){                  /* 9A */
    eraseBrowserSettings();
-   if(user){try{await origFetch("/api/user-settings",{method:"DELETE",credentials:"same-origin"});}catch(e){}}
+   if(user){try{await origFetch("/api/user-settings",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});}catch(e){}}
    location.reload();
  },
  user:function(){return user;},

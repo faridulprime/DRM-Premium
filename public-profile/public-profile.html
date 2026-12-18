@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="/sidebar/mobile-sidebar/mobile-sidebar.css?v=mmm-25">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-06">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/notifications/notifications.css?v=notif-20">
+<link rel="stylesheet" href="/notifications/notifications.css?v=notif-21">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-17">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
-<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-56">
+<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-57">
 <link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-27">
 </head>
 <body class="public-profile-page">
@@ -33,7 +33,6 @@
  </div>
 </div>
 <script>
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const u=new URLSearchParams(location.search).get("u")||decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));
 const roleLabel=r=>({owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"}[r]||"Member");
 const fmt=n=>Number(n||0).toLocaleString("en-US");
@@ -87,12 +86,12 @@ async function openList(type){
   if(!r.ok)throw new Error(d.error||"Could not load the list.");
   if(!d.users||!d.users.length){list.innerHTML='<div class="empty">'+(type==="followers"?"No followers yet.":"Not following anyone yet.")+'</div>';return;}
   list.innerHTML=d.users.map(x=>{
-   const av='<img src="/assets/icons/default-avatar.svg" alt="">'+(x.avatar_url?'<img src="'+esc(x.avatar_url)+'" alt="" onerror="this.remove()">':"");
+   const av='<img src="/assets/icons/default-avatar.svg" alt="">'+(x.avatar_url?'<img src="'+DRMUtils.esc(x.avatar_url)+'" alt="" onerror="this.remove()">':"");
    const bd2=["admin","moderator","owner"].includes(x.role)?'<img class="badge sm" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
-   const btn=x.is_self?"":'<button type="button" class="btn sm '+(x.is_following?"is-following":"blue")+'" data-follow-user="'+esc(x.username)+'" aria-pressed="'+!!x.is_following+'">'+followLabelHTML(x.is_following,false)+'</button>';
-   return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+'</span><span class="fl-meta"><span class="pname">'+esc(x.name)+bd2+'</span><span class="ptime">@'+esc(x.username)+(x.bio?" · "+esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
+   const btn=x.is_self?"":'<button type="button" class="btn sm '+(x.is_following?"is-following":"blue")+'" data-follow-user="'+DRMUtils.esc(x.username)+'" aria-pressed="'+!!x.is_following+'">'+followLabelHTML(x.is_following,false)+'</button>';
+   return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+'</span><span class="fl-meta"><span class="pname">'+DRMUtils.esc(x.name)+bd2+'</span><span class="ptime">@'+DRMUtils.esc(x.username)+(x.bio?" · "+DRMUtils.esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
   }).join("");
- }catch(e){list.innerHTML='<div class="empty">'+esc(e.message||"Could not load the list.")+'</div>';}
+ }catch(e){list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Could not load the list.")+'</div>';}
 }
 function closeList(){document.getElementById("flBackdrop").hidden=true;document.body.style.overflow="";}
 document.addEventListener("click",e=>{
@@ -110,7 +109,7 @@ let psSeq=0,psTimer=0;
 function psRow(v){
  const yr=v.release_date?String(v.release_date).slice(0,4):"";
  const meta=[v.category,yr,v.rating?"★ "+v.rating:""].filter(Boolean).join(" · ");
- return '<a class="ps-row" href="/?v='+encodeURIComponent(v.id)+'">'+(v.thumbnail_url?'<img src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':'<span class="ps-noimg">▶</span>')+'<span class="ps-meta"><span class="ps-title">'+esc(v.title)+'</span>'+(meta?'<span class="ptime">'+esc(meta)+'</span>':"")+'</span><span class="ps-go">›</span></a>';
+ return '<a class="ps-row" href="/?v='+encodeURIComponent(v.id)+'">'+(v.thumbnail_url?'<img src="'+DRMUtils.esc(v.thumbnail_url)+'" alt="" loading="lazy">':'<span class="ps-noimg">▶</span>')+'<span class="ps-meta"><span class="ps-title">'+DRMUtils.esc(v.title)+'</span>'+(meta?'<span class="ptime">'+DRMUtils.esc(meta)+'</span>':"")+'</span><span class="ps-go">›</span></a>';
 }
 async function psSearch(){
  const q=document.getElementById("psInput").value.trim(),seq=++psSeq,list=document.getElementById("psList");
@@ -120,8 +119,8 @@ async function psSearch(){
   const d=await r.json().catch(()=>({}));
   if(seq!==psSeq)return;
   if(!r.ok)throw new Error(d.error||"Search failed.");
-  list.innerHTML=d.results&&d.results.length?d.results.map(psRow).join(""):'<div class="empty">No uploads match “'+esc(q)+'”.</div>';
- }catch(e){if(seq===psSeq)list.innerHTML='<div class="empty">'+esc(e.message||"Search failed.")+'</div>';}
+  list.innerHTML=d.results&&d.results.length?d.results.map(psRow).join(""):'<div class="empty">No uploads match “'+DRMUtils.esc(q)+'”.</div>';
+ }catch(e){if(seq===psSeq)list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Search failed.")+'</div>';}
 }
 function openSearch(){
  if(!profile)return;
@@ -174,24 +173,24 @@ function closeSearch(){const bd=document.getElementById("psBackdrop");bd.classLi
 })();
 fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{
  const app=document.getElementById("app");
- if(!ok||!d.user){app.innerHTML='<div class="card empty" style="margin-top:32px"><h2 style="color:#E4E6EB">This content isn\'t available</h2>The user @'+esc(u)+' could not be found.<br><br><a href="/">Go to homepage</a></div>';return;}
+ if(!ok||!d.user){app.innerHTML='<div class="card empty" style="margin-top:32px"><h2 style="color:#E4E6EB">This content isn\'t available</h2>The user @'+DRMUtils.esc(u)+' could not be found.<br><br><a href="/">Go to homepage</a></div>';return;}
  const p=d.user;profile=p;viewer=d.viewer||null;if(viewer){window.__currentUser=viewer;window.loadNotifications?.();}
  
  document.title=p.name+" | DRM– Premium. </>";
  const badge=["admin","moderator","owner"].includes(p.role)?'<img class="badge" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
  const joined=p.joined?new Date(p.joined>1e12?p.joined:p.joined*1000).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"";
- const avatar='<img src="/assets/icons/default-avatar.svg" alt="'+esc(p.name)+' profile photo">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" onerror="this.remove()">':"");
- const posts=(d.uploads||[]).length?d.uploads.map(v=>'<article class="card post"><div class="posthead"><span class="pavatar">'+avatar+'</span><span><span class="pname">'+esc(p.name)+badge+'</span><div class="ptime">'+new Date((v.created_at||0)*1000).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'</div></span></div>'+(v.thumbnail_url?'<img class="poster" src="'+esc(v.thumbnail_url)+'" alt="" loading="lazy">':"")+'<div class="ptitle">'+esc(v.title)+'</div>'+(v.rating?'<div class="ptime">★ '+esc(v.rating)+'</div>':"")+'</article>').join(""):'<div class="card empty">No posts yet.</div>';
+ const avatar='<img src="/assets/icons/default-avatar.svg" alt="'+DRMUtils.esc(p.name)+' profile photo">'+(p.avatar_url?'<img src="'+DRMUtils.esc(p.avatar_url)+'" alt="" onerror="this.remove()">':"");
+ const posts=(d.uploads||[]).length?d.uploads.map(v=>'<article class="card post"><div class="posthead"><span class="pavatar">'+avatar+'</span><span><span class="pname">'+DRMUtils.esc(p.name)+badge+'</span><div class="ptime">'+new Date((v.created_at||0)*1000).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'</div></span></div>'+(v.thumbnail_url?'<img class="poster" src="'+DRMUtils.esc(v.thumbnail_url)+'" alt="" loading="lazy">':"")+'<div class="ptitle">'+DRMUtils.esc(v.title)+'</div>'+(v.rating?'<div class="ptime">★ '+DRMUtils.esc(v.rating)+'</div>':"")+'</article>').join(""):'<div class="card empty">No posts yet.</div>';
  app.innerHTML=
  '<div class="cover"></div>'+
- '<section class="head"><div class="avatar">'+avatar+'</div><div class="namebox"><h1>'+esc(p.name)+badge+'</h1><div class="sub">@'+esc(p.username)+' · '+roleLabel(p.role)+'</div>'+
+ '<section class="head"><div class="avatar">'+avatar+'</div><div class="namebox"><h1>'+DRMUtils.esc(p.name)+badge+'</h1><div class="sub">@'+DRMUtils.esc(p.username)+' · '+roleLabel(p.role)+'</div>'+
  countsHTML()+
- (p.bio?'<div class="intro">'+esc(p.bio)+'</div>':"")+
+ (p.bio?'<div class="intro">'+DRMUtils.esc(p.bio)+'</div>':"")+
  '</div>'+
  '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="'+(viewer?"/messages?with="+encodeURIComponent(p.id):"/signup")+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
   '<nav class="tabs"><span class="tab on" aria-current="page">All</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<span class="tab">More ▾</span></nav>'+
   '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
- (p.location?'<div class="row">📍 <span>Lives in</span> '+esc(p.location)+'</div>':"")+
+ (p.location?'<div class="row">📍 <span>Lives in</span> '+DRMUtils.esc(p.location)+'</div>':"")+
  '<div class="row">🛡️ <span>Role</span> '+roleLabel(p.role)+' at DRM– Premium</div>'+
  (joined?'<div class="row">🕐 <span>Joined</span> '+joined+'</div>':"")+
  '</div></aside><section>'+posts+'</section></div>';
@@ -203,8 +202,8 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-02" defer></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
-<script src="/notifications/notifications.js?v=notif-18" defer></script>
-<script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-50" defer></script>
+<script src="/notifications/notifications.js?v=notif-19" defer></script>
+<script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-51" defer></script>
 <!--DRM-NOTIFICATIONS-->
 </body>
 </html>

@@ -59,7 +59,7 @@ h2 span{color:var(--acc)}
 .titlewarn.show{display:flex}
 .badgenote{font-size:13px;color:var(--mut);font-weight:600;margin-top:10px}
 .badgenote.on{color:var(--blue);font-weight:800}
-.sug{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1.5px solid var(--bd);border-radius:16px;max-height:350px;overflow:auto;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);z-index:40;display:none}
+.sug{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1.5px solid var(--bd);border-radius:16px;max-height:350px;overflow:auto;box-shadow:var(--drm-panel-shadow);z-index:40;display:none}
 .sug.open{display:block}
 .sug button{display:flex;gap:13px;align-items:center;width:100%;background:transparent;border:0;padding:10px 14px;min-height:66px;text-align:left}
 .sug button:hover,.sug button.active{background:rgba(255,176,32,.1)}
@@ -166,7 +166,7 @@ h2 span{color:var(--acc)}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:16px}
 .modal.open{display:grid}
-.mbox{background:var(--panel);border:1px solid var(--bd);border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);padding:24px;max-width:440px;width:100%}
+.mbox{background:var(--panel);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--drm-panel-shadow);padding:24px;max-width:440px;width:100%}
 .mbox h3{font-size:19px;font-weight:800;margin-bottom:8px}
 .mbox p{font-size:14px;color:var(--mut);line-height:1.6;margin-bottom:16px}
 .mbox .btnrow{justify-content:flex-end}

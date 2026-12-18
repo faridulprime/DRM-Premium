@@ -5,6 +5,17 @@ rule names a component (header, card, dock, drawer…), it belongs in
 that component's folder. Breaking this is what caused the old
 "changed the code but nothing moved" override wars.
 
+- `utils.js` — **the** shared client helpers: `DRMUtils.esc(value)`
+  (HTML/attribute escaping incl. single quote; null/undefined → "")
+  and `DRMUtils.timeAgo(value, {unit:"s"|"ms", style, suffix, days,
+  justNow, dateFormat})`. Middleware injects it as a classic script
+  before `</head>` on every HTML page, so it runs before defer,
+  classic and inline page scripts alike — bump its version constant
+  in `functions/_middleware.js` after editing. No component may keep
+  its own esc/time-ago copy (13 + 4 duplicates deleted 2026-12-18).
+  Units: messages `created_at`/`last_at` are epoch seconds;
+  notifications `created_at` and upload `uploadedAt` are milliseconds
+  — always state `unit` at the call site.
 - `theme.css`, `theme-mode.css/js`, `site-shell.css/js` — global theme and shell behavior.
   The site runs on its baked default dark design (header `#252728`,
   body `#1c1c1d`); there is no light mode and no UI Customization.
@@ -17,11 +28,14 @@ that component's folder. Breaking this is what caused the old
   `site-shell.css` also owns the generic base (`*` box-sizing,
   `body` margin, `[hidden]` force) — moved from `header/header.css`
   2026-12-18; middleware injects this file into every HTML page.
+  `site-shell.css` also owns the one panel-shadow token
+  `--drm-panel-shadow` (every floating panel/popup/menu uses
+  `box-shadow:var(--drm-panel-shadow)`; dropdown's gallery-exact
+  no-ring shadow is the only exception, in `dropdown.css`).
   `user-settings.js` restores the desktop `sidebar-open` state only
   on pages that have a drawer (`#ytSidebar` / `#signupSidebar`).
 - `tokens/sizing.css`, `tokens/positioning.css`, `tokens/colors/` — shared design values.
 - `animations/drawer-controller.js` — shared drawer/dropdown transitions.
-- `scrolling/scrollbars.css/js` — custom scrollbar behavior.
 - Movie-library taxonomy and API client live under `homepage/folders/`, not in shared.
 - Reusable code used by only one feature belongs inside that feature's folder.
   Example: Upload's Poster Finder request client and standalone page live in
@@ -33,6 +47,9 @@ that component's folder. Breaking this is what caused the old
   asked once whether to keep device or account settings. Logout
   erases browser preferences. Passwords/tokens are never stored.
   Chat/notification/display preferences ride in its `extra` store.
+  Reset (`DRMSettings.reset`) DELETEs the account copy with a JSON
+  content-type + body — the API 415s non-JSON writes, and without the
+  header the account copy silently survived every reset.
   Middleware injects this script before `</body>` — bump its version
   constant in `functions/_middleware.js` after editing.
   Preview trigger: `?settings-popup=1`.

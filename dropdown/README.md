@@ -17,7 +17,7 @@ unreachable Website Builder section on the homepage.
 ```html
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-03">
 <div id="myDropdown"></div>
-<script src="/dropdown/dropdown.js?v=dropdown-03"></script>
+<script src="/dropdown/dropdown.js?v=dropdown-04"></script>
 <script>
   const dd = DRMDropdown.create(document.getElementById("myDropdown"), {
     label: "Quality",                 // aria-label

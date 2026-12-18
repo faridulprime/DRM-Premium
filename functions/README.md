@@ -23,3 +23,24 @@ Must stay at the repo root — Cloudflare Pages requires it.
   (`RESEND_API_KEY`, from `verification@drmpremium.bond`) — the old
   `google-apps-script/` (`Code.gs`) was deleted completely
   2026-12-18; do not reintroduce it or a `DRM_OTP_TOKEN`.
+- Logical rules (2026-12-18): public browse/`/api/videos` return only
+  `published=1` **and** approved videos (folder counts too). Pending
+  cards + download links are visible to Owner/Moderator (all) and to
+  the uploader Admin (own only) — never to other Admins. An Admin edit
+  always (re-)pends and unpublishes the video (approved → pending,
+  rejected → pending; the request's `published` flag is ignored, so an
+  Admin can never self-live a pending card); Owner/Moderator edits keep
+  the current approval status. A moderation verdict only applies from
+  `pending` (conditional UPDATE; repeat verdicts get 409 and send no
+  duplicate notification). Thread reads return the newest page
+  (`?limit=` ≤100, `?before=<created_at>:<id>` cursor, `has_more` /
+  `next_cursor`); seen-marking happens only on the latest page.
+  Conversations are per-peer latest + true unread (window functions,
+  no global LIMIT). Caller-sized `IN (...)` lists are chunked at 50
+  (`inQuery`) — D1 caps bound variables at 100. Login failures are
+  throttled per account / IP / account+IP (`login_rate_limits`,
+  migration `0030`; hashed keys only; fail-safe unthrottled until the
+  migration is applied to production). A banned/suspended session is
+  not signed in: `auth/me` returns `authenticated:false` +
+  `restricted:true`, other APIs 423, presence is not published;
+  `auth/access-state` + logout still work.

@@ -50,7 +50,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-repeat.is-rotating svg{animation:
 header:is(.topbar,.top)>.drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(85,170,255,.16);color:var(--dap-blue)}
 /* Volume popup (vertical, Soft Capsule) */
 header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{position:relative;display:flex;align-items:center}
-header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:absolute;z-index:70;top:43px;bottom:auto;left:50%;transform:translate(-50%,0);transform-origin:50% 0;width:46px;height:auto;flex-direction:column;gap:6px;background:#222528;border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;padding:10px 6px 8px;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:absolute;z-index:70;top:43px;bottom:auto;left:50%;transform:translate(-50%,0);transform-origin:50% 0;width:46px;height:auto;flex-direction:column;gap:6px;background:#222528;border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;padding:10px 6px 8px;box-shadow:var(--drm-panel-shadow)}
 /* Hover opens (.is-open via JS); click pins it open (.is-pinned, no
    auto-close) until clicked again / outside click / Escape. Hover-only:
    4s after the mouse leaves icon+popup it closes; timer paused while
@@ -72,7 +72,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-volume::-moz-range-thumb{width:11
 header:is(.topbar,.top)>.drm-audio-player .dap-error{display:none;font-size:11px;color:#ffb3a8;text-align:center}
 header:is(.topbar,.top)>.drm-audio-player .dap-error:not([hidden]){display:block}
 /* Playlist popup (Soft Capsule surface; Patel open/close animation in JS) */
-header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 12px);right:0;left:auto;width:min(320px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(340px,calc(100dvh - 230px));padding:8px;background:#202326;border:1px solid rgba(255,255,255,.15);border-radius:11px;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);color:#cbd1d6;z-index:80;text-align:left;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 12px);right:0;left:auto;width:min(320px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(340px,calc(100dvh - 230px));padding:8px;background:#202326;border:1px solid rgba(255,255,255,.15);border-radius:11px;box-shadow:var(--drm-panel-shadow);color:#cbd1d6;z-index:80;text-align:left;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel::-webkit-scrollbar{display:none;width:0;height:0}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#a9d6ff}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-count{font-weight:600;color:#89939c;text-transform:none;letter-spacing:0}

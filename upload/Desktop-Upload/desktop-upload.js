@@ -21,7 +21,7 @@ document.getElementById("profileMenuToggle")?.addEventListener("click",function(
 document.getElementById("upProfileClose")?.addEventListener("click",function(){upToggleDrawer("profile",false);});
 document.getElementById("upBackdrop")?.addEventListener("click",function(){upToggleDrawer("menu",false);upToggleDrawer("profile",false);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){upToggleDrawer("menu",false);upToggleDrawer("profile",false);}});
-document.getElementById("upLogout").addEventListener("click",function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).then(function(){location.replace("/");}).catch(function(){location.replace("/");});});
+document.getElementById("upLogout").addEventListener("click",function(){fetch("/api/auth/logout",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({})}).then(function(){location.replace("/");}).catch(function(){location.replace("/");});});
 
 /* data */
 const MOVIES={
@@ -41,10 +41,8 @@ let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photo
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
 
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function fmtDateLong(iso){const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;return d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}
-function relAgo(ts){const s=Math.max(0,Math.floor((Date.now()-ts)/1000));if(s<60)return"just now";const m=Math.floor(s/60);if(m<60)return m+" min ago";const h=Math.floor(m/60);if(h<24)return h+"h "+(m%60)+"m ago";return Math.floor(h/24)+"d ago";}
-function renderUploadedNote(){const row=$("uploadedRow"),n=$("uploadedNote"),c=$("queuedContact");if(!row||!n)return;if(!state.uploadedAt){row.hidden=true;n.textContent="";if(c)c.hidden=true;return;}n.textContent=(state.uploadedPending?"Queued ":"Uploaded ")+relAgo(state.uploadedAt)+" · "+new Date(state.uploadedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});row.hidden=false;if(c)c.hidden=!state.uploadedPending;}
+function renderUploadedNote(){const row=$("uploadedRow"),n=$("uploadedNote"),c=$("queuedContact");if(!row||!n)return;if(!state.uploadedAt){row.hidden=true;n.textContent="";if(c)c.hidden=true;return;}n.textContent=(state.uploadedPending?"Queued ":"Uploaded ")+DRMUtils.timeAgo(state.uploadedAt,{unit:"ms",style:"long"})+" · "+new Date(state.uploadedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});row.hidden=false;if(c)c.hidden=!state.uploadedPending;}
 setInterval(()=>{if(state.uploadedAt)renderUploadedNote();},30000);
 
 /* final title + progress + checks */
@@ -72,7 +70,7 @@ function render(){
   const actor=$("fActor").value.trim()||"—";
   $("actorName").textContent=actor;
   const flag=$("flagIcon").textContent,country=$("fCountry").value.trim();
-  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML='<span data-view="desktop">'+esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"))+'</span><span data-view="mobile">'+esc([yearOf(),$("fGenre").value.trim(),(country?country+" "+flag:""),state.langs.join(", ")].filter(Boolean).join(" · "))+"</span>";}
+  if(baseName()||country||$("fGenre").value.trim()||$("fDate").value){$("cardMeta").innerHTML='<span data-view="desktop">'+DRMUtils.esc(flag+" "+country+" · "+$("fGenre").value)+"<br>"+DRMUtils.esc(($("fDate").value?fmtDateLong($("fDate").value):"—")+" · "+(state.movie.dur||"—")+" · IMDb ★ "+(state.movie.rating||"—"))+'</span><span data-view="mobile">'+DRMUtils.esc([yearOf(),$("fGenre").value.trim(),(country?country+" "+flag:""),state.langs.join(", ")].filter(Boolean).join(" · "))+"</span>";}
   else{$("cardMeta").innerHTML='<span data-view="desktop">Add a title to see the card preview.</span>';}
   const pmm=$("posterMetaMob");if(pmm)pmm.textContent=[yearOf(),state.movie.dur,($("fCategory").value.trim()||"Movie")].filter(Boolean).join(" · ");
   $("langLabel").textContent=state.langs.length?state.langs.join(", "):"Pick languages";
@@ -96,7 +94,7 @@ function render(){
   else{$("publishBtn").textContent="Upload Now";}
   /* avatar */
   const av=$("avatarBtn"),ph=photos[actor]||state.movie.actorPhoto;
-  if(ph){av.innerHTML='<img src="'+esc(ph)+'" alt=""><span class="pen">✎</span>';}
+  if(ph){av.innerHTML='<img src="'+DRMUtils.esc(ph)+'" alt=""><span class="pen">✎</span>';}
   else{av.innerHTML='<img src="/assets/icons/default-avatar.svg" alt="">'+'<span class="pen">✎</span>';av.style.background="";}
   $("cropPh").innerHTML='<img src="/assets/icons/default-avatar.svg" alt="" style="width:100%;height:100%;object-fit:cover">';
   /* poster */
@@ -158,7 +156,7 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 /* date */
 function updateOrigNote(){
   const changed=$("fDate").value!==state.origDate;
-  $("origText").innerHTML='<span data-view="desktop">Original release: '+esc(state.origDateLong)+'</span><span data-view="mobile">Original: '+esc(state.origDateLong)+"</span>";
+  $("origText").innerHTML='<span data-view="desktop">Original release: '+DRMUtils.esc(state.origDateLong)+'</span><span data-view="mobile">Original: '+DRMUtils.esc(state.origDateLong)+"</span>";
   $("origNote").classList.toggle("show",changed||document.activeElement===$("fDate"));
 }
 $("fDate").addEventListener("input",()=>{updateOrigNote();render();});
@@ -175,7 +173,7 @@ function checkCountry(){
   const exact=Object.keys(COUNTRIES).find(k=>k.toLowerCase()===v.toLowerCase());
   if(exact){$("flagIcon").textContent=COUNTRIES[exact];hint.className="hint";hint.innerHTML="";render();return;}
   let best=null,bd=99;for(const k of Object.keys(COUNTRIES)){const d=lev(v.toLowerCase(),k.toLowerCase());if(d<bd){bd=d;best=k;}}
-  if(best&&bd<=3){$("flagIcon").textContent="🏳️";hint.className="hint show";hint.innerHTML='Did you mean <button type="button" id="fixCountry">'+COUNTRIES[best]+" "+esc(best)+"</button>?";const fb=$("fixCountry");if(fb)fb.addEventListener("click",()=>{$("fCountry").value=best;$("flagIcon").textContent=COUNTRIES[best];hint.className="hint";hint.innerHTML="";render();});}
+  if(best&&bd<=3){$("flagIcon").textContent="🏳️";hint.className="hint show";hint.innerHTML='Did you mean <button type="button" id="fixCountry">'+COUNTRIES[best]+" "+DRMUtils.esc(best)+"</button>?";const fb=$("fixCountry");if(fb)fb.addEventListener("click",()=>{$("fCountry").value=best;$("flagIcon").textContent=COUNTRIES[best];hint.className="hint";hint.innerHTML="";render();});}
   else{$("flagIcon").textContent="🏳️";hint.className="hint err show";hint.textContent="That country name looks off — check the spelling.";}
   render();
 }

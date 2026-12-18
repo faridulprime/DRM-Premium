@@ -14,7 +14,7 @@ Font everywhere in chat: `"Segoe UI Historic","Segoe UI",Helvetica,Arial,
 sans-serif` (Bengali falls back to the system font, e.g. Nirmala UI on
 Windows). People without a photo show `assets/icons/default-avatar.svg`.
 Every floating chat panel/menu uses the panel shadow system
-(root README rule 7).
+(root README rule 8).
 
 ## Chats panel
 - Anchor: the panel starts right below the **Messenger icon**
@@ -105,5 +105,12 @@ the message (flips below if there is no space) with exactly:
   Owner/Moderators get a notification. Own messages cannot be reported.
 The old Copy/Open/Delete menu items are deleted (a delete-for-everyone
 API still exists but is not in the menu).
+
+Thread history (2026-12-18): the dock and `/messages` load the newest
+page first (50) and load older pages by cursor when scrolled to the
+top; polling merges the latest page without dropping loaded history
+or yanking the scroll position. The Chats list is per-peer latest
+message + full unread count — one busy chat can no longer push other
+conversations out of the list.
 
 Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px; ≤380px voice/sticker tools hidden so attach/GIF/send fit.

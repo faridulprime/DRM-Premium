@@ -4,14 +4,14 @@
 const titleSug=$("titleSug"),titleInput=$("titleInput");
 let sugItems=[],sugIdx=-1,apiTimer=null,apiSeq=0;
 function thumbHTML(m){
-  if(m.poster)return '<img src="'+esc(m.poster)+'" alt="">';
-  return '<span class="thumbph" style="background:'+hueFor(m.title)+'">'+esc((m.title[0]||"?").toUpperCase())+"</span>";
+  if(m.poster)return '<img src="'+DRMUtils.esc(m.poster)+'" alt="">';
+  return '<span class="thumbph" style="background:'+hueFor(m.title)+'">'+DRMUtils.esc((m.title[0]||"?").toUpperCase())+"</span>";
 }
 function renderSug(items){
   sugItems=items;sugIdx=-1;
   state.postersArrived=items.some(m=>m.poster);
   if(!items.length){titleSug.classList.remove("open");titleSug.innerHTML="";return;}
-  titleSug.innerHTML=items.slice(0,7).map((m,i)=>'<button type="button" data-i="'+i+'">'+thumbHTML(m)+'<span><span class="t">'+esc(m.title)+" ("+m.year+')</span><span class="m" style="display:block">'+esc(m.flag||"")+" "+esc(m.country||"")+" · "+esc(m.genre||"")+'</span></span><span class="r">★ '+(m.rating||"—")+"</span></button>").join("");
+  titleSug.innerHTML=items.slice(0,7).map((m,i)=>'<button type="button" data-i="'+i+'">'+thumbHTML(m)+'<span><span class="t">'+DRMUtils.esc(m.title)+" ("+m.year+')</span><span class="m" style="display:block">'+DRMUtils.esc(m.flag||"")+" "+DRMUtils.esc(m.country||"")+" · "+DRMUtils.esc(m.genre||"")+'</span></span><span class="r">★ '+(m.rating||"—")+"</span></button>").join("");
   titleSug.classList.add("open");
   titleSug.querySelectorAll("button").forEach(b=>b.addEventListener("mousedown",e=>{e.preventDefault();pickSug(+b.dataset.i);}));
 }
@@ -22,7 +22,8 @@ function localMatches(q){
 }
 async function fetchApi(q,seq){
   try{
-    const d=await window.DRMPosterSearch.search(q);if(seq!==apiSeq)return;
+    const r=await fetch("/api/poster-search?q="+encodeURIComponent(q),{credentials:"same-origin"});
+    if(!r.ok)return;const d=await r.json();if(seq!==apiSeq)return;
     const list=(d.results||d.posters||d||[]);
     if(!Array.isArray(list)||!list.length)return;
     const items=list.slice(0,7).map(x=>{const t=(x.title||x.name||"");const y=x.year||(x.releaseDate?String(x.releaseDate).slice(0,4):"");return {title:t,year:y||"",country:x.country||"",flag:"",genre:x.genre||"",rating:x.rating||"",date:"",dateLong:"",dur:x.runtime||"",actor:x.cast?String(x.cast).split(",")[0]:"",quality:"WEB-DL",poster:x.poster||x.image||x.url||""};}).filter(x=>x.title);
@@ -46,7 +47,7 @@ async function checkTitleKnown(){
   }catch{}
   if(!ok){
     try{
-      const ps=await window.DRMPosterSearch.search(name).catch(()=>null);
+      const ps=await fetch("/api/poster-search?q="+encodeURIComponent(name),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null);
       if(seq!==titleCheckSeq)return;
       const list=ps?(ps.results||ps.posters||[]):[];
       if(list.some(x=>norm(x.title)===norm(name)))ok=true;
@@ -149,7 +150,7 @@ async function maybeFillTitleFromLink(raw,srcLabel){
     let poster=canon?canon.poster:"",posterMatched=false;
     if(!poster){
       try{
-        const ps=await window.DRMPosterSearch.search(finalTitle).catch(()=>null);
+        const ps=await fetch("/api/poster-search?q="+encodeURIComponent(finalTitle),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null);
         const list=ps?(ps.results||ps.posters||[]):[];
         const m=list.find(x=>norm(x.title)===norm(finalTitle))||(list.length===1?list[0]:null);
         if(m){poster=m.poster||m.image||m.url||"";posterMatched=true;}
@@ -209,6 +210,6 @@ function renderLinkBadges(id,label){
   const info=detectLinkInfo($(id).value);
   const locked=!!(state.langSource&&state.langSource!==label);
   const ignored=locked&&info.langs.some(l=>!state.langs.includes(l));
-  box.innerHTML=info.langs.map(l=>'<span class="lbadge lang">'+esc(l)+'</span>').join("")+info.explicitFmts.map(f=>'<span class="lbadge fmt">'+esc(f)+'</span>').join("")+(info.quality?'<span class="lbadge qual">'+esc(info.quality)+'</span>':"")+(ignored?'<span class="lbadge dim">ignored</span>':"");
+  box.innerHTML=info.langs.map(l=>'<span class="lbadge lang">'+DRMUtils.esc(l)+'</span>').join("")+info.explicitFmts.map(f=>'<span class="lbadge fmt">'+DRMUtils.esc(f)+'</span>').join("")+(info.quality?'<span class="lbadge qual">'+DRMUtils.esc(info.quality)+'</span>':"")+(ignored?'<span class="lbadge dim">ignored</span>':"");
   box.classList.toggle("show",!!(info.langs.length||info.explicitFmts.length||info.quality||ignored));
 }

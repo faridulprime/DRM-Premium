@@ -47,6 +47,11 @@ injected from their own folders.
   hides it, so the page opens on the content sections.
 - Login is the Soft Capsule form from `homepage-login/`, injected
   through the header fragment; this folder does not own it.
+- Pending cards in the Movies panel: Owner/Moderator see all pending;
+  an Admin sees only their own pending cards (API-scoped, links
+  included). Banned and suspended accounts both get the full-screen
+  restriction screen (ban = no countdown) and are treated as signed
+  out everywhere else — never the signed-in UI with failing APIs.
 - The profile menu (markup/CSS/logic) is `profile/profile-menu.*` —
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).

@@ -13,7 +13,6 @@ let roots=[],activeFolder="",activeYear="",movies=[],offset=0,query="",loading=f
 let folderNameOverrides={};
 window.MovieFolderNameOverrides=folderNameOverrides;
 window.MovieFolderNameOverrides=folderNameOverrides;
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const folderName=s=>window.MovieFolders?.displayFolderName(s)||String(s??"").replace(/^\\d+_/,"").replaceAll("_"," ").trim();
 const thumb=v=>v.thumbnail_url||(v.youtube_id?"https://img.youtube.com/vi/"+encodeURIComponent(v.youtube_id)+"/hqdefault.jpg":"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM");
 const folderIcon='<svg class="movie-library-folder-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 5h7.2l2 2H22v13H2z" fill="currentColor"/></svg>';
@@ -120,11 +119,11 @@ function toggleMenu(key){
 function renderPanel(g){
  if(!g)return "";
  const list=items(g),isYear=g.key==="year";
- return '<section class="folder-nav-panel" id="folder-navFolderPanel-'+esc(g.key)+'" aria-label="'+esc(g.title)+' folder list" hidden inert aria-hidden="true">'+
- '<header class="folder-nav-panel-head"><div class="folder-nav-panel-count">'+list.length+' Folders</div><button type="button" class="folder-nav-panel-close" data-close-menu aria-label="Close '+esc(g.title)+' folder list">×</button></header>'+
+ return '<section class="folder-nav-panel" id="folder-navFolderPanel-'+DRMUtils.esc(g.key)+'" aria-label="'+DRMUtils.esc(g.title)+' folder list" hidden inert aria-hidden="true">'+
+ '<header class="folder-nav-panel-head"><div class="folder-nav-panel-count">'+list.length+' Folders</div><button type="button" class="folder-nav-panel-close" data-close-menu aria-label="Close '+DRMUtils.esc(g.title)+' folder list">×</button></header>'+
  '<div class="folder-nav-folder-grid">'+list.map(n=>{
   const baseLabel=isYear?String(n.year):folderName(n.name),label=folderName(folderNameOverrides[n.id]||baseLabel),selected=isYear?activeYear===String(n.year):activeFolder===n.id,isFutureYear=isYear&&n.year>2026;
-  return '<button type="button" class="movie-library-nav-item folder-nav-folder'+(selected?' active':'')+(isFutureYear?' folder-nav-future-year':'')+'" data-folder-id="'+esc(n.id)+'" data-folder-group="'+esc(g.key)+'" data-folder-label="'+esc(label)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+esc(n.id)+'" data-category-label="'+esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'">'+folderIcon+'<span>'+esc(label)+'</span></button>'
+  return '<button type="button" class="movie-library-nav-item folder-nav-folder'+(selected?' active':'')+(isFutureYear?' folder-nav-future-year':'')+'" data-folder-id="'+DRMUtils.esc(n.id)+'" data-folder-group="'+DRMUtils.esc(g.key)+'" data-folder-label="'+DRMUtils.esc(label)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+DRMUtils.esc(n.id)+'" data-category-label="'+DRMUtils.esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'">'+folderIcon+'<span>'+DRMUtils.esc(label)+'</span></button>'
  }).join("")+'</div></section>'
 }
 function folderGroupTabIcon(key){
@@ -143,14 +142,14 @@ function renderCategories(){
  const gs=groups();
  if(activeMenu&&!gs.some(g=>g.key===activeMenu)){activeMenu="";document.body.classList.remove("folder-nav-focus-mode","folder-nav-focus-closing")}
  nav.innerHTML='<div class="folder-nav-tabs" role="group" aria-label="Movie folder categories">'+gs.map(g=>
-  '<button type="button" class="folder-nav-tab'+(activeMenu===g.key?' is-open':'')+'" data-category-menu="'+g.key+'" aria-expanded="'+(activeMenu===g.key)+'" aria-controls="folder-navFolderPanel-'+g.key+'">'+folderGroupTabIcon(g.key)+'<span class="tab-label">'+esc(g.title)+'</span><svg class="folder-nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+  '<button type="button" class="folder-nav-tab'+(activeMenu===g.key?' is-open':'')+'" data-category-menu="'+g.key+'" aria-expanded="'+(activeMenu===g.key)+'" aria-controls="folder-navFolderPanel-'+g.key+'">'+folderGroupTabIcon(g.key)+'<span class="tab-label">'+DRMUtils.esc(g.title)+'</span><svg class="folder-nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
  ).join('')+'<span class="movie-library-home-count" id="movieLibraryCount">'+count().toLocaleString("en-US")+' folders · '+movies.length.toLocaleString("en-US")+' movies</span></div>'+gs.map(renderPanel).join('');
  syncMenuState(true);
 }
 function updateCount(){const el=$("#movieLibraryCount");if(el)el.textContent=count().toLocaleString("en-US")+" folders · "+(typeof videos!=="undefined"&&Array.isArray(videos)?videos.length:movies.length).toLocaleString("en-US")+" movies"}
 async function loadTaxonomy(){
  try{
-  const d=window.MovieFolders?.loadTaxonomy?await window.MovieFolders.loadTaxonomy():await (async()=>{const response=await fetch("/shared/taxonomy.json",{cache:"no-cache"});if(!response.ok)throw Error("MovieFolders taxonomy unavailable");return response.json()})();
+  const d=window.MovieFolders?.loadTaxonomy?await window.MovieFolders.loadTaxonomy():await (async()=>{const response=await fetch("/homepage/folders/taxonomy.json",{cache:"no-cache"});if(!response.ok)throw Error("MovieFolders taxonomy unavailable");return response.json()})();
   if(!d||!Array.isArray(d.children))throw Error("MovieFolders taxonomy unavailable");roots=d.children||[];
   try{folderNameOverrides=window.MovieFolders?.loadOverrides?await window.MovieFolders.loadOverrides():{};}catch{folderNameOverrides={}}
   window.MovieFolderNameOverrides=folderNameOverrides;
@@ -164,7 +163,7 @@ async function loadTaxonomy(){
   nav.innerHTML='<p class="movie-library-nav-empty">Folder categories unavailable.</p>';
  }
 }
-function renderMovies(){host.innerHTML=movies.length?movies.map(v=>'<article class="movie-library-movie-card" data-movie-id="'+esc(v.id)+'"><button type="button" class="movie-library-movie-open" data-movie-id="'+esc(v.id)+'" aria-label="Play '+esc(v.title)+'"><img src="'+esc(thumb(v))+'" alt="" loading="lazy" decoding="async"><span class="movie-library-movie-play" aria-hidden="true">▶</span></button><div class="movie-library-movie-copy"><h3>'+esc(v.title)+'</h3><p>'+esc(v.description||v.category||"Watch movie")+'</p>'+(v.release_year?'<small>'+esc(v.release_year)+'</small>':"")+'</div></article>').join(""):'<p class="empty movie-library-empty">'+(query?"No matches found.":"No published movies in this category and year yet.")+'</p>';updateCount();$("#movieLibraryMore").hidden=!hasMore||Boolean(query)}
+function renderMovies(){host.innerHTML=movies.length?movies.map(v=>'<article class="movie-library-movie-card" data-movie-id="'+DRMUtils.esc(v.id)+'"><button type="button" class="movie-library-movie-open" data-movie-id="'+DRMUtils.esc(v.id)+'" aria-label="Play '+DRMUtils.esc(v.title)+'"><img src="'+DRMUtils.esc(thumb(v))+'" alt="" loading="lazy" decoding="async"><span class="movie-library-movie-play" aria-hidden="true">▶</span></button><div class="movie-library-movie-copy"><h3>'+DRMUtils.esc(v.title)+'</h3><p>'+DRMUtils.esc(v.description||v.category||"Watch movie")+'</p>'+(v.release_year?'<small>'+DRMUtils.esc(v.release_year)+'</small>':"")+'</div></article>').join(""):'<p class="empty movie-library-empty">'+(query?"No matches found.":"No published movies in this category and year yet.")+'</p>';updateCount();$("#movieLibraryMore").hidden=!hasMore||Boolean(query)}
 /* Folder filtering is client-side over the real /api/videos array
    (homepage.js window.DRMFolderFilter) — the MovieFolders folder database is not
    installed, so browsing it only ever returned an empty grid. The folder

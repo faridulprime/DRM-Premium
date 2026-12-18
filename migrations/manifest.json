@@ -354,6 +354,18 @@
         "Data-preserving rename migration; legacy migration files remain immutable history for databases where they have already been applied.",
         "Apply to production D1 before deploying API code that reads or writes the renamed movie-library tables."
       ]
+    },
+    {
+      "order": 32,
+      "file": "0030_login_rate_limit.sql",
+      "purpose": "Login failure throttle buckets (login_rate_limits): per-account, per-IP and per-account+IP failure counts with a 15-minute lock; keys are SHA-256 hashes only.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe.",
+        "API is fail-safe before this is applied (login unthrottled, no errors); apply to production D1 to enable throttling."
+      ]
     }
   ]
 }

@@ -25,7 +25,7 @@
   padding:8px 8px 12px;box-sizing:border-box;border-radius:8px;
   background:#242526;background-color:#242526;background-image:none;
   backdrop-filter:none;-webkit-backdrop-filter:none;border:0;
-  box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);
+  box-shadow:var(--drm-panel-shadow);
   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;
   color:#e4e6eb;text-align:left;
@@ -97,7 +97,7 @@ body.profile-drawer-open{overflow:hidden}
 #profileDrawer .profile-drawer-subbody>a:hover{background:#3b3d3e;border-radius:8px;transition:none}
 
 /* Desktop drawer open: profile column shifts right of the sidebar. */
-@media(min-width:761px){body.profile-page.sidebar-open main.profile-shell{--shell-left-offset:var(--drm-size-sidebar-dynamic-width,var(--drm-size-sidebar-width,240px));
+@media(min-width:761px){body.profile-page.sidebar-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
   --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
   width:var(--shell-open-width);max-width:760px;
   margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)));

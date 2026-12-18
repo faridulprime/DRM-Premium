@@ -1,6 +1,5 @@
 const form=document.getElementById("form"),q=document.getElementById("q"),go=document.getElementById("go"),
 statusEl=document.getElementById("status"),grid=document.getElementById("grid");
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 form.addEventListener("submit",async e=>{
   e.preventDefault();
   const query=q.value.trim(); if(query.length<2){statusEl.textContent="Enter a movie name.";return}
@@ -11,14 +10,14 @@ form.addEventListener("submit",async e=>{
     statusEl.textContent=results.length?results.length+" result(s) — choose the correct movie.":"No results found. Check the name and try again.";
     grid.innerHTML=results.map(x=>`
       <article class="card">
-        ${x.poster?`<img src="${esc(x.poster)}" alt="${esc(x.title)} poster" loading="lazy">`:`<div class="noimg">No poster</div>`}
+        ${x.poster?`<img src="${DRMUtils.esc(x.poster)}" alt="${DRMUtils.esc(x.title)} poster" loading="lazy">`:`<div class="noimg">No poster</div>`}
         <div class="body">
-          <h3>${esc(x.title)}${x.year?" ("+esc(x.year)+")":""}</h3>
-          <div class="meta">${esc(x.type)}${x.cast?" · "+esc(x.cast):""}</div>
+          <h3>${DRMUtils.esc(x.title)}${x.year?" ("+DRMUtils.esc(x.year)+")":""}</h3>
+          <div class="meta">${DRMUtils.esc(x.type)}${x.cast?" · "+DRMUtils.esc(x.cast):""}</div>
           ${x.width&&x.height?`<div class="meta dims">${x.width} × ${x.height}</div>`:""}
           ${x.poster?`<div class="actions">
-            <button class="copy" type="button" data-url="${esc(x.poster)}">Copy URL</button>
-            <a class="open" href="${esc(x.poster)}" target="_blank" rel="noopener">Open</a>
+            <button class="copy" type="button" data-url="${DRMUtils.esc(x.poster)}">Copy URL</button>
+            <a class="open" href="${DRMUtils.esc(x.poster)}" target="_blank" rel="noopener">Open</a>
           </div>`:""}
         </div>
       </article>`).join("");

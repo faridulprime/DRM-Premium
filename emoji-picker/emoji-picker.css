@@ -9,7 +9,7 @@
 /* ---- picker (floating popover above the composer) ---- */
 .emoji-picker{position:absolute;right:-14px;bottom:calc(100% + 2px);z-index:210;width:340px;max-width:calc(100vw - 16px);height:min(313px,calc(100dvh - 24px));color:#e2e5e9;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .emoji-picker[hidden]{display:none}
-.emoji-picker-card{height:calc(100% - 12px);display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+.emoji-picker-card{height:calc(100% - 12px);display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:#252728;box-shadow:var(--drm-panel-shadow)}
 .emoji-picker-tail{position:absolute;right:20px;bottom:0;width:21px;height:12px;display:block;transform:scaleX(-1);filter:drop-shadow(rgba(0,0,0,.35) 0 2px 3px)}
 .emoji-picker-search{flex:none;height:36px;padding:6px 8px 2px;box-sizing:border-box}
 .emoji-picker-search-inner{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}

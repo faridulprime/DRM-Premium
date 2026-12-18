@@ -23,7 +23,8 @@ the file list below.
 (sets `--card-ar` from the poster's real ratio), `fitAll(root?)`.
 
 ## Dependencies
-Uses homepage.js's `esc()` and `thumb()`, and reads
+Uses the shared `DRMUtils.esc()` (`shared/utils.js`) and
+homepage.js's `thumb()`, and reads
 `window.__currentUser` (pending-card Approve button). The template is
 read lazily on first render, so cards do not render without middleware
 injection. Card/cast-row/Approve click handlers stay in

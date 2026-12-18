@@ -26,7 +26,8 @@ line to the file list below.
 close/download/related binding; homepage.js calls it), `html(video)`.
 
 ## Dependencies
-Uses homepage.js's `$`, `esc()`, `thumb()`, `releaseLabel()`,
+Uses homepage.js's `$`, `thumb()`, `releaseLabel()`, the shared
+`DRMUtils.esc()` (`shared/utils.js`),
 `drmDialogOpen/Close()`, `bindDialogScroll()` and the `videos` array,
 plus `window.DRMContentCard.fitAll()` for related posters. Card-click
 delegation, the `?v=` deep link and `[data-close]` routing stay in

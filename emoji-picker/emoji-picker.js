@@ -14,7 +14,6 @@ var TONE_KEY="drm-emoji-tone",RECENT_KEY="drm-emoji-recent",RECENT_MAX=24;
 var IMG_BASE=BASE; /* record.image is "images/xxxx.png" */
 
 function charFromUnicode(u){return u.split("-").map(function(h){return String.fromCodePoint(parseInt(h,16));}).join("");}
-function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function nextCh(s,i){ /* one code point as a string; lone surrogates stay a single unit */
  var cp=s.codePointAt(i);
  if(cp>=0xD800&&cp<=0xDFFF)return {ch:s[i],len:1};
@@ -72,11 +71,11 @@ function variantFor(rec,tone){
 
 /* ---------- message rendering ---------- */
 var renderCache=new Map();
-function imgTag(rec,cls){return '<img class="'+(cls||"msg-emoji")+'" src="'+escapeHtml(rec.img)+'" alt="'+escapeHtml(rec.char)+'" title="'+escapeHtml(rec.name||rec.char)+'" loading="lazy" draggable="false">';}
+function imgTag(rec,cls){return '<img class="'+(cls||"msg-emoji")+'" src="'+DRMUtils.esc(rec.img)+'" alt="'+DRMUtils.esc(rec.char)+'" title="'+DRMUtils.esc(rec.name||rec.char)+'" loading="lazy" draggable="false">';}
 function renderText(text){
  if(text==null||text==="")return "";
  var cached=renderCache.get(text);if(cached!==undefined)return cached;
- var esc=escapeHtml(text),out;
+ var esc=DRMUtils.esc(text),out;
  if(!trieRoot){out=esc;}
  else{
   out="";var i=0;
@@ -116,7 +115,7 @@ function emojiOnly(text){
 function inlineImg(emojiChar){ /* one emoji char -> <img> or the escaped char */
  if(!emojiChar)return "";
  var rec=byChar.get(emojiChar);
- return rec?imgTag(rec):escapeHtml(emojiChar);
+ return rec?imgTag(rec):DRMUtils.esc(emojiChar);
 }
 function insertAtCursor(input,charStr){
  if(!input)return;
@@ -156,14 +155,14 @@ function createPicker(opts){
  var searchQ="",openState=false,caret=null,activeSection="smileys",builtFor="";
  function cellHtml(rec){
   var label=(rec.name||rec.unicode).replace(/_/g," ");
-  return '<button type="button" role="gridcell" class="emoji-cell" data-unicode="'+escapeHtml(rec.unicode)+'" aria-label="'+escapeHtml(label)+'"><img src="'+escapeHtml(rec.img)+'" alt="'+escapeHtml(rec.char)+'" loading="lazy" draggable="false"></button>';
+  return '<button type="button" role="gridcell" class="emoji-cell" data-unicode="'+DRMUtils.esc(rec.unicode)+'" aria-label="'+DRMUtils.esc(label)+'"><img src="'+DRMUtils.esc(rec.img)+'" alt="'+DRMUtils.esc(rec.char)+'" loading="lazy" draggable="false"></button>';
  }
  function sectionHtml(id,label,recs){
-  return '<div class="emoji-section" data-section="'+id+'"><div class="emoji-section-head">'+escapeHtml(label)+'</div><div class="emoji-section-grid">'+recs.map(cellHtml).join("")+'</div></div>';
+  return '<div class="emoji-section" data-section="'+id+'"><div class="emoji-section-head">'+DRMUtils.esc(label)+'</div><div class="emoji-section-grid">'+recs.map(cellHtml).join("")+'</div></div>';
  }
  function renderCats(){
   catsEl.innerHTML=SECTIONS.map(function(s){
-   return '<button type="button" aria-pressed="'+(s.id===activeSection)+'" class="emoji-cat'+(s.id===activeSection?" active":"")+'" data-section="'+s.id+'" data-label="'+escapeHtml(s.label)+'" aria-label="'+escapeHtml(s.label)+'">'+s.icon+'</button>';
+   return '<button type="button" aria-pressed="'+(s.id===activeSection)+'" class="emoji-cat'+(s.id===activeSection?" active":"")+'" data-section="'+s.id+'" data-label="'+DRMUtils.esc(s.label)+'" aria-label="'+DRMUtils.esc(s.label)+'">'+s.icon+'</button>';
   }).join("");
  }
  function renderGrid(){
@@ -177,7 +176,7 @@ function createPicker(opts){
    }
    scored.sort(function(a,b){return a.score-b.score;});
    var hits=scored.slice(0,300).map(function(x){return x.r;});
-   gridEl.innerHTML=hits.length?'<div class="emoji-section-grid">'+hits.map(cellHtml).join("")+'</div>':'<div class="emoji-picker-state">No emoji found for &ldquo;'+escapeHtml(searchQ)+'&rdquo;.</div>';
+   gridEl.innerHTML=hits.length?'<div class="emoji-section-grid">'+hits.map(cellHtml).join("")+'</div>':'<div class="emoji-picker-state">No emoji found for &ldquo;'+DRMUtils.esc(searchQ)+'&rdquo;.</div>';
    gridEl.scrollTop=0;builtFor="search:"+searchQ;return;
   }
   var recent=getRecent();

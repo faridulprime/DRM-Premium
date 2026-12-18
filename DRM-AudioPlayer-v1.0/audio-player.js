@@ -62,9 +62,8 @@ function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--v
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
 function currentTrackId(){var t=currentTrack();return t?t.id:null;}
-function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DRMOwner===true);}
+function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DUFSOwner===true);}
 function fmtDur(sec){if(!Number.isFinite(sec)||sec<=0)return "";sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
-function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function showError(msg){if(errorEl){errorEl.textContent=msg||"";errorEl.hidden=!msg;}}
 function setTitle(t){if(!titleEl)return;titleEl.textContent=t?t.title:"No track";titleEl.title=t?(t.title+(t.artist?" \u2014 "+t.artist:"")):"No track";if(artistEl){artistEl.textContent=t&&t.artist?t.artist:"";artistEl.hidden=!(t&&t.artist);}}
 function setRepeatMode(mode,animate){
@@ -227,13 +226,13 @@ function renderPlaylist(){
   var t=tracks[i],rank=(t.rank===1||t.rank===2||t.rank===3)?t.rank:null;
   var star="";
   if(owner){
-   star='<button type="button" class="dap-pl-star'+(rank?(" rank-"+rank):"")+'" data-id="'+escHtml(t.id)+'" aria-label="Rank song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span class="dap-pl-rank-num">'+(rank||"")+'</span></button>';
+   star='<button type="button" class="dap-pl-star'+(rank?(" rank-"+rank):"")+'" data-id="'+DRMUtils.esc(t.id)+'" aria-label="Rank song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span class="dap-pl-rank-num">'+(rank||"")+'</span></button>';
   }
   var dur=durations[t.id]?fmtDur(durations[t.id]):"--:--";
-  html+='<div class="dap-pl-row'+(i===currentIndex?" is-playing":"")+'" role="option" data-id="'+escHtml(t.id)+'" data-index="'+i+'">'
+  html+='<div class="dap-pl-row'+(i===currentIndex?" is-playing":"")+'" role="option" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
    +star
-   +'<div class="dap-pl-meta"><span class="dap-pl-title">'+escHtml(t.title)+'</span>'
-   +(t.artist?'<span class="dap-pl-artist">'+escHtml(t.artist)+'</span>':"")
+   +'<div class="dap-pl-meta"><span class="dap-pl-title">'+DRMUtils.esc(t.title)+'</span>'
+   +(t.artist?'<span class="dap-pl-artist">'+DRMUtils.esc(t.artist)+'</span>':"")
    +'</div><span class="dap-pl-dur">'+dur+'</span></div>';
  }
  plList.innerHTML=html;

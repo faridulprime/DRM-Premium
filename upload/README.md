@@ -31,6 +31,9 @@ pending note, footer) live in the same markup, hidden on desktop by
 | `Mobile-Upload/` | design 02 Apple Inset rules + cascade warning — read before editing mobile |
 | `poster-finder/` | shared `/api/poster-search` client, standalone Finder page, CSS and renderer |
 
+The old `upload/index.html` (Upload Studio) was deleted 2026-12-18;
+`/upload` serves only `Desktop-Upload/desktop-upload.html`.
+
 Completed upload (live or pending accepted) shows success briefly,
 then leaves `/upload` for the homepage on both mobile and PC;
 failure stays on `/upload` with the error. See

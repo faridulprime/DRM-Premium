@@ -32,7 +32,7 @@ go only to its own folder and read that folder's README first.
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |
 | `search/` | Homepage search — `search.html/css/js` | — |
-| `shared/` | Site-wide runtime helpers, tokens, drawer animation, scrollbar behavior and Settings Sync (`user-settings.js`) | — |
+| `shared/` | Site-wide runtime helpers (`utils.js` = `DRMUtils.esc`/`timeAgo`), tokens, drawer animation, scrollbar behavior and Settings Sync (`user-settings.js`) | — |
 | `assets/icons/` | `drm-logo.svg`, `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
 | `assets/fonts/`, `assets/emoji/` | Binary font / emoji files (on GitHub; a text-only local copy may not contain them) | — |
 | `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — must stay at repo root | `/api/*` |
@@ -44,7 +44,10 @@ go only to its own folder and read that folder's README first.
 
 Roles: guest, Member, Admin (uploads stay pending until approved), Moderator
 (approves, above Admin), Owner (approves). The Upload button shows only to
-Admin/Moderator/Owner. There is no Cloudflare R2 (no payment method there) —
+Admin/Moderator/Owner. Pending cards/download links: Owner/Moderator see
+all, an Admin only their own; an Admin edit re-pends + unpublishes the
+video, and a verdict only applies from pending. Public lists show only
+approved + published videos. There is no Cloudflare R2 (no payment method there) —
 do not propose it.
 
 ## যা আর নেই / Deleted — do not reintroduce
@@ -73,6 +76,20 @@ History only; none of this exists in the current site:
   (`sendVerificationEmail` in `functions/api/[[path]].js`, from
   `verification@drmpremium.bond`). Do not reintroduce Google Apps
   Script or a `DRM_OTP_TOKEN` anywhere.
+- **Duplicate/dead files removed 2026-12-18** — `shared/taxonomy.json`
+  (old DUMC copy; the one canonical taxonomy is
+  `homepage/folders/taxonomy.json`, 224 shared nodes field-identical,
+  root renamed `MOVIE_LIBRARY_ROOT`, `00_SYSTEM` subtree already
+  deleted by migration 0029), `emoji-picker/emoji-order.json`
+  (byte-identical duplicate; the picker loads
+  `assets/emoji/order.json`), `upload/index.html` (old Upload Studio
+  page; `/upload` serves `upload/Desktop-Upload/desktop-upload.html`),
+  `assets/js/pages/live-users.js` and `assets/js/pages/color-hacker.js`
+  (loaded nowhere), `shared/mobile-ui-ux-fixes.css` (only loaded by the
+  deleted `upload/index.html`), and `shared/scrolling/scrollbars.js/css`
+  (JS had a `window.Custom scrollbar` syntax error and no element
+  carried `data-drm-scrollbar`; its homepage/signup tags were removed).
+  Do not reintroduce any of them.
 
 ## নিয়ম / Rules
 
@@ -82,8 +99,10 @@ History only; none of this exists in the current site:
    nothing moved" bugs (another folder's rule wins the cascade).
 2. **Version bump:** after editing a CSS/JS file, bump its `?v=` version in
    every HTML file that loads it (grep the old version). Middleware forces
-   only `site-shell.css/js` and injects `user-settings.js` — bump those
-   constants in `functions/_middleware.js` too.
+   `site-shell.css/js`, injects `shared/utils.js` (classic script before
+   `</head>`, so `DRMUtils` exists before every page/component script)
+   and `user-settings.js` — bump those constants in
+   `functions/_middleware.js` too.
 3. **Middleware placeholders** (`<!--DRM-HEADER-->`, `<!--DRM-SIDEBAR-->`, …)
    are how fragments get injected. Never delete a placeholder or paste the
    fragment markup into a page instead. Fragment paths are clean (no
@@ -108,10 +127,23 @@ History only; none of this exists in the current site:
    signup OTP reduced-motion `animation-delay` (beats the inline delay
    JS sets per node) — each commented where it lives.
 8. Every floating panel/popup/menu gets the panel shadow so it reads apart
-   from the background: `0 12px 28px rgba(0,0,0,.35), 0 2px 8px
-   rgba(0,0,0,.25)` + 1px `rgba(255,255,255,.08)` ring.
-8. All content cards stay in `content-card/` and all detail windows in
+   from the background: `box-shadow:var(--drm-panel-shadow)` — the one
+   token, defined in `shared/site-shell.css` (middleware-injected into
+   every page). Never copy the value into a component. Only exception:
+   `dropdown/`'s gallery-exact Apple Frosted shadow (no ring) stays its
+   own `--shadow` in `dropdown.css`.
+9. **One shared helper, no copies:** HTML escaping is
+   `DRMUtils.esc()` and relative time is `DRMUtils.timeAgo(value,
+   {unit:"s"|"ms", …})`, both in `shared/utils.js` (middleware-injected
+   before `</head>`). The 13 per-component `esc` copies and 4 time-ago
+   variants were deleted 2026-12-18 — do not reintroduce a local copy.
+   State the unit at every `timeAgo` call: messages timestamps are
+   epoch **seconds**, notifications/upload timestamps are
+   **milliseconds**. The server-side email escape in
+   `functions/api/[[path]].js` stays separate (Workers cannot load the
+   client file).
+10. All content cards stay in `content-card/` and all detail windows in
    `content-detail/` — new types are new files there, never new top-level
    folders. See those READMEs.
-9. Migration files are never renamed or edited after applying; add a new
+11. Migration files are never renamed or edited after applying; add a new
    numbered file and a `manifest.json` entry instead.

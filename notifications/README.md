@@ -43,7 +43,7 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   `notifAutoRefresh`); Open Notifications (resets filter/search,
   reloads the full list). Menus close on outside click / panel close.
 - Panel, options menu, settings sub-view, row menu and detail card all
-  use the panel shadow system (root README rule 7).
+  use the panel shadow system (root README rule 8).
 - The public-profile bell is an exact copy of the homepage desktop bell
   and shows only when signed in (guests get no bell). Opening the bell
   panel on the homepage closes the Messenger panel.

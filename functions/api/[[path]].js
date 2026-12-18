@@ -81,6 +81,30 @@ function ratingValue(v){if(v==null||v==="")return null;const n=Number(v);return 
 function sectionOK(d){if(!d||typeof d!=="object")return null;const title=typeof d.title==="string"?d.title.trim():"";if(!title||title.length>60)return null;const sortBy=["release_date","rating","title"].includes(d.sort_by)?d.sort_by:"release_date";const sortDir=d.sort_dir==="asc"?"asc":"desc";let cats=Array.isArray(d.categories)?d.categories.filter(c=>typeof c==="string"&&c.trim().length>0&&c.trim().length<=50).map(c=>c.trim()):[];if(!cats.length||cats.includes("all"))cats=["all"];const limit=Number.isFinite(Number(d.card_limit))?Math.max(1,Math.min(60,Math.floor(Number(d.card_limit)))):30;const visible=d.visible===false||d.visible===0?0:1;return {title,sort_by:sortBy,sort_dir:sortDir,categories:JSON.stringify(cats),card_limit:limit,visible};}
 async function adminsExist(DB){const r=await DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first();return Number(r.n)>0}
 async function getSession(req,env){const token=cookieToken(req);if(!token)return null;const now=Math.floor(Date.now()/1000);return await env.DB.prepare("SELECT u.id,u.email,u.username,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await hash(token),now).first()}
+/* D1 caps bound variables per statement (100). Every IN (...) built from a
+   caller-sized id list goes through here in chunks of 50, so 100+ videos /
+   peers / messages cannot crash the query. sqlFn(placeholders) builds the
+   SQL; extraBinds are appended after each chunk. */
+async function inQuery(env,ids,sqlFn,extraBinds=[]){
+ const unique=[...new Set((ids||[]).filter(Boolean))],out=[];
+ for(let i=0;i<unique.length;i+=50){
+  const chunk=unique.slice(i,i+50);
+  const r=await env.DB.prepare(sqlFn(chunk.map(()=>"?").join(","))).bind(...chunk,...extraBinds).all();
+  out.push(...(r.results||[]));
+ }
+ return out;
+}
+async function videoLinksById(env,ids){
+ const byId={};
+ const links=await inQuery(env,ids,ph=>"SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+ph+") ORDER BY video_id,sort_order");
+ for(const l of links)(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url,sort_order:l.sort_order});
+ return byId;
+}
+async function activeRestriction(env,userId){
+ const now=Math.floor(Date.now()/1000);
+ return await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(userId,now).first();
+}
+const restrictionJson=r=>r?{type:r.restriction_type,expiresAt:r.expires_at,reason:r.reason,createdAt:r.created_at}:null;
 // Mini audio player: preference key is user:<id> when logged in, else ip:<sha256-hex of the IP>.
 // The raw IP is never stored — only its SHA-256 hex. IP is a fallback only; the
 // reliable keys are the account (logged in) and localStorage (guest) on the client.
@@ -118,6 +142,7 @@ async function handle(req,env){
  if(m!=="GET"){if(!originOK(req))return fail("Cross-origin request blocked.",403);if(!(req.headers.get("content-type")||"").toLowerCase().includes("application/json"))return fail("JSON content type required.",415)}
  if(p[0]==="presence"&&m==="POST"){
   const now=Math.floor(Date.now()/1000),visitor=await getSession(req,env);
+   if(visitor&&await activeRestriction(env,visitor.id)){await env.DB.prepare("DELETE FROM visitor_presence WHERE presence_key=?").bind("u:"+visitor.id).run().catch(()=>{});await env.DB.prepare("DELETE FROM admin_presence WHERE user_id=?").bind(visitor.id).run().catch(()=>{});return json({ok:true,restricted:true});}
   /* Active Status OFF (chat settings): never publish presence, and
      remove any row already there so the online list drops them now. */
   if(visitor){const d=await readBody(req).catch(()=>null);let activeOff=d?.active===false;if(!activeOff){try{const sr=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(visitor.id).first();const extra=sr?JSON.parse(sr.settings_json)?.extra:null;if(extra&&extra.chatActiveStatus===false)activeOff=true;}catch{}}if(activeOff){await env.DB.prepare("DELETE FROM visitor_presence WHERE presence_key=?").bind("u:"+visitor.id).run().catch(()=>{});await env.DB.prepare("DELETE FROM admin_presence WHERE user_id=?").bind(visitor.id).run().catch(()=>{});return json({ok:true,active:false});}}
@@ -215,21 +240,49 @@ async function handle(req,env){
   const isEmail=identifier.includes("@")&&!identifier.startsWith("@");
   const username=identifier.replace(/^@/,"");
   if(typeof d?.password!=="string"||(isEmail?!emailOK(identifier):!/^[a-zA-Z0-9_]{3,30}$/.test(username)))return fail("Email/Username and password are required.");
-  const now=Math.floor(Date.now()/1000);
+   const now=Math.floor(Date.now()/1000);
+   /* Login throttle (0030): failure buckets per account, per IP and per
+      account+IP pair; keys are SHA-256 hashes, raw IP/identifier never
+      stored. Fail-safe: if the table is not applied yet (or D1 errors),
+      login proceeds exactly as before instead of locking everyone out. */
+   const loginIp=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
+   const acctKey="acct:"+await hexHash((isEmail?identifier.toLowerCase():username.toLowerCase()));
+   const ipKey=loginIp?"ip:"+await hexHash(loginIp):null;
+   const pairKey="pair:"+await hexHash(acctKey+"|"+(loginIp||"unknown"));
+   const throttleBuckets=[[pairKey,5],[acctKey,20],...(ipKey?[[ipKey,50]]:[])];
+   try{
+    const locked=await inQuery(env,throttleBuckets.map(b=>b[0]),ph=>"SELECT bucket_key,locked_until FROM login_rate_limits WHERE bucket_key IN ("+ph+") AND locked_until>?",[now]);
+    if(locked.length){const retry=Math.max(1,Math.max(...locked.map(r=>Number(r.locked_until)))-now);return json({error:"Too many login attempts. Try again later."},429,{"retry-after":String(retry)});}
+   }catch(e){console.warn("login throttle check unavailable",String(e?.message||e));}
+   const recordLoginFailure=async()=>{
+    try{
+     for(const [key,limit] of throttleBuckets){
+      await env.DB.prepare("INSERT INTO login_rate_limits(bucket_key,attempts,window_start,locked_until,updated_at) VALUES(?,1,?,0,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=CASE WHEN ?-window_start>=900 THEN 1 ELSE attempts+1 END,window_start=CASE WHEN ?-window_start>=900 THEN ? ELSE window_start END,locked_until=CASE WHEN (CASE WHEN ?-window_start>=900 THEN 1 ELSE attempts+1 END)>=? THEN ?+900 ELSE locked_until END,updated_at=?")
+       .bind(key,now,now,now,now,now,now,limit,now,now).run();
+     }
+     await env.DB.prepare("DELETE FROM login_rate_limits WHERE updated_at<?").bind(now-86400).run();
+    }catch(e){console.warn("login throttle record unavailable",String(e?.message||e));}
+   };
   const user=isEmail
    ?await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE email=? COLLATE NOCASE").bind(identifier.toLowerCase()).first()
    :await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
-  if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("Incorrect credentials.",401);}
-  if(user.email_verified===0||!await verifyPassword(d.password,user.password_hash))return fail("Incorrect credentials.",401);
+   if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");await recordLoginFailure();return fail("Incorrect credentials.",401);}
+   if(!await verifyPassword(d.password,user.password_hash)){await recordLoginFailure();return fail("Incorrect credentials.",401);}
+   if(user.email_verified===0)return fail("Incorrect credentials.",401);
+   try{await inQuery(env,[pairKey,acctKey],ph=>"DELETE FROM login_rate_limits WHERE bucket_key IN ("+ph+") RETURNING bucket_key");}catch{}
   const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
   if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"This account has been permanently banned.":("This account is temporarily suspended. Try again: "+until),403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();
   const token=await newSession(user.id,env);return json({ok:true},200,{"set-cookie":cookie(token)});
  }
- if(p[0]==="auth"&&p[1]==="access-state"&&m==="GET"){const u=await getSession(req,env);if(!u)return json({authenticated:false,restricted:false});const now=Math.floor(Date.now()/1000),r=await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(u.id,now).first();return json({authenticated:true,restricted:!!r,user:u,restriction:r?{type:r.restriction_type,expiresAt:r.expires_at,reason:r.reason,createdAt:r.created_at}:null})}
- if(p[0]==="auth"&&p[1]==="me"&&m==="GET"){const u=await getSession(req,env);return json(u?{authenticated:true,user:u}:{authenticated:false})}
+  if(p[0]==="auth"&&p[1]==="access-state"&&m==="GET"){const u=await getSession(req,env);if(!u)return json({authenticated:false,restricted:false});const r=await activeRestriction(env,u.id);return json({authenticated:!r,restricted:!!r,user:r?null:u,restriction:restrictionJson(r)})}
+  /* A banned/suspended session is NOT signed in anywhere: auth/me reports
+     authenticated:false (+ the restriction) so no page renders signed-in
+     UI that then breaks on 423s. The homepage reads access-state and
+     shows the ban/suspension screen instead. */
+  if(p[0]==="auth"&&p[1]==="me"&&m==="GET"){const u=await getSession(req,env);if(!u)return json({authenticated:false});const r=await activeRestriction(env,u.id);return json(r?{authenticated:false,restricted:true,restriction:restrictionJson(r)}:{authenticated:true,user:u})}
  if(p[0]==="auth"&&p[1]==="logout"&&m==="POST"){const t=cookieToken(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await hash(t)).run();return json({ok:true},200,{"set-cookie":clearCookie()})}
- const sessionUser=await getSession(req,env);if(sessionUser){const now=Math.floor(Date.now()/1000),restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(sessionUser.id,now).first();if(restriction&&!(p[0]==="auth"&&p[1]==="access-state"))return json({error:"Account access is restricted.",restricted:true,restriction:{type:restriction.restriction_type,expiresAt:restriction.expires_at,reason:restriction.reason,createdAt:restriction.created_at}},423)}
+ const sessionUser=await getSession(req,env);if(sessionUser){const restriction=await activeRestriction(env,sessionUser.id);if(restriction&&!(p[0]==="auth"&&p[1]==="access-state"))return json({error:"Account access is restricted.",restricted:true,restriction:restrictionJson(restriction)},423)}
 
  if(p[0]==="movie-library"&&p[1]==="folder-name-overrides"&&p.length===2&&m==="GET"){
   try{
@@ -254,7 +307,7 @@ async function handle(req,env){
   try{
    const folders=await env.DB.prepare(`SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,
     (SELECT COUNT(DISTINCT v.id) FROM videos v
-      WHERE v.published=1 AND (
+      WHERE v.published=1 AND COALESCE(v.approval_status,'approved')='approved' AND (
        EXISTS(SELECT 1 FROM movie_metadata dm WHERE dm.video_id=v.id AND
         (dm.original_language_folder_id=f.id OR dm.industry_folder_id=f.id OR dm.production_country_folder_id=f.id))
        OR EXISTS(SELECT 1 FROM movie_folder_assignments a WHERE a.video_id=v.id AND a.folder_id=f.id)
@@ -266,7 +319,7 @@ async function handle(req,env){
    for(const node of byId.values()){if(node.parent_id&&byId.has(node.parent_id))byId.get(node.parent_id).children.push(node);else if(!node.parent_id)roots.push(node);}
    let movieSql=`SELECT v.id,v.title,v.category,v.youtube_id,v.thumbnail_url,v.description,v.featured,v.release_date,v.created_at,
       dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year
-     FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE v.published=1`;
+     FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE v.published=1 AND COALESCE(v.approval_status,'approved')='approved'`;
    const binds=[];
    if(searchTerm){movieSql+=" AND lower(v.title||' '||coalesce(v.description,'')||' '||coalesce(v.category,'')) LIKE ?";binds.push("%"+searchTerm.toLowerCase()+"%");}
    if(folderId==="ARCHIVED")return fail("Archived movies are not available in public browsing.",404);
@@ -298,7 +351,7 @@ async function handle(req,env){
    return json({feature:"movie-library",version:"1.0.0",folders:roots,movies:movies.results||[],folder_id:folderId,year:yearParam||null,limit,offset});
   }catch{return fail("Movie library database is not installed yet. Apply the existing folder schema migration.",503)}
  }
- if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+rows.map(()=>"?").join(",")+") ORDER BY video_id,sort_order").bind(...rows.map(x=>x.id)).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
+ if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=(byId[v.id]||[]).map(l=>({quality:l.quality,url:l.url}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
  if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
  if(p[0]==="settings"&&m==="GET")return json(await settings(env));
  if(p[0]==="poster-search"&&m==="GET"){const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Only Admins and the Owner can search for posters.",403);const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("Enter a movie name.",400);
@@ -455,7 +508,7 @@ async function handle(req,env){
   if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
   const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
   if(!row)return fail("User not found.",404);
-  const ups=(await env.DB.prepare("SELECT id,title,thumbnail_url,rating,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND approval_status='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
+  const ups=(await env.DB.prepare("SELECT id,title,thumbnail_url,rating,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
@@ -469,7 +522,7 @@ async function handle(req,env){
   const q=String(u.searchParams.get("q")||"").trim().slice(0,120);
   const terms=q.split(/\s+/).filter(Boolean).slice(0,6);
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
-  let sql="SELECT id,title,thumbnail_url,rating,category,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND approval_status='approved'";
+  let sql="SELECT id,title,thumbnail_url,rating,category,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'";
   const binds=[row.id];
   for(const t of terms){sql+=" AND lower(title) LIKE ? ESCAPE '\\'";binds.push("%"+escLike(t.toLowerCase())+"%");}
   sql+=" ORDER BY created_at DESC LIMIT 30";
@@ -602,20 +655,30 @@ async function handle(req,env){
   try{const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked,spam,restricted,updated_at FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]=x;}
   catch{needsMigration=true;const fr=(await env.DB.prepare("SELECT peer_id,muted,archived,blocked,updated_at FROM conversation_flags WHERE user_id=?").bind(user.id).all()).results||[];for(const x of fr)flags[x.peer_id]={...x,spam:0,restricted:0};}
   const folderOf=fl=>fl?.blocked?"blocked":fl?.restricted?"restricted":fl?.spam?"spam":fl?.archived?"archived":"chats";
-  const rows=(await env.DB.prepare("SELECT id,sender_id,recipient_id,body,created_at,read_at FROM messages WHERE (sender_id=? OR recipient_id=?) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at DESC LIMIT 200").bind(user.id,user.id,user.id).all()).results||[];
-  const peerIds=[...new Set([...rows.map(r=>r.sender_id===user.id?r.recipient_id:r.sender_id),...Object.keys(flags)])];
-  const peers={};
-  if(peerIds.length){
-   const pr=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+peerIds.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...peerIds).all()).results||[];
-   for(const x of pr)peers[x.id]=x;
-  }
-  const convs=[];
-  for(const r of rows){
-   const pid=r.sender_id===user.id?r.recipient_id:r.sender_id;
-   let c=convs.find(x=>x.peer_id===pid);
-   if(!c){const px=peers[pid]||{},fl=flags[pid]||{};c={muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:0};convs.push(c);}
-   if(r.recipient_id===user.id&&!r.read_at)c.unread++;
-  }
+   /* Per-peer latest + true unread in SQL. The old global LIMIT 200 meant
+      one busy chat pushed every other conversation (and its unread count)
+      out of the list. ROW_NUMBER picks each peer's newest visible message;
+      the window SUM counts all unread from that peer, however old. */
+   const rows=(await env.DB.prepare(
+    "WITH visible AS (SELECT id,sender_id,recipient_id,body,created_at,read_at,"+
+    "CASE WHEN sender_id=? THEN recipient_id ELSE sender_id END AS peer_id "+
+    "FROM messages WHERE (sender_id=? OR recipient_id=?) "+
+    "AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)),"+
+    "ranked AS (SELECT *,ROW_NUMBER() OVER (PARTITION BY peer_id ORDER BY created_at DESC,id DESC) AS rn,"+
+    "SUM(CASE WHEN recipient_id=? AND read_at IS NULL THEN 1 ELSE 0 END) OVER (PARTITION BY peer_id) AS unread_count FROM visible) "+
+    "SELECT id,sender_id,recipient_id,body,created_at,read_at,peer_id,unread_count FROM ranked WHERE rn=1 ORDER BY created_at DESC,id DESC"
+   ).bind(user.id,user.id,user.id,user.id,user.id).all()).results||[];
+   const peerIds=[...new Set([...rows.map(r=>r.peer_id),...Object.keys(flags)])];
+   const peers={};
+   if(peerIds.length){
+    const pr=await inQuery(env,peerIds,ph=>"SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+ph+")");
+    for(const x of pr)peers[x.id]=x;
+   }
+   const convs=[];
+   for(const r of rows){
+    const pid=r.peer_id,px=peers[pid]||{},fl=flags[pid]||{};
+    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:Number(r.unread_count||0)});
+   }
   /* Blocked/Restricted/Spam/Archived lists also show flagged accounts
      with no message history (e.g. blocked before ever chatting). */
   for(const pid of Object.keys(flags)){
@@ -623,7 +686,8 @@ async function handle(req,env){
    const px=peers[pid],fl=flags[pid];
    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
   }
-  const receiptPeerIds=[...new Set(convs.filter(c=>c.last_sender_id===user.id&&c.last_read_at).map(c=>c.peer_id))];
+   convs.sort((a,b)=>b.last_at-a.last_at);
+   const receiptPeerIds=[...new Set(convs.filter(c=>c.last_sender_id===user.id&&c.last_read_at).map(c=>c.peer_id))];
   const receiptSettings={};
   if(receiptPeerIds.length){
    try{
@@ -644,17 +708,33 @@ async function handle(req,env){
   if(!peerId)return fail("Choose a conversation.",400);
   const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(peerId).first();
   if(!peer)return fail("That user was not found.",404);
-  const now=Math.floor(Date.now()/1000);
-  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
-  const receiptsOff=(await chatSettingsFor(peerId)).chatReadReceipts===false;
-  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at ASC LIMIT 200").bind(user.id,peerId,peerId,user.id,user.id).all()).results||[];
-  const mids=rows.map(r=>r.id);
-  let reactById={};
-  if(mids.length){const rr=(await env.DB.prepare("SELECT message_id,emoji,user_id FROM message_reactions WHERE message_id IN ("+mids.map(()=>" ? ").join(",").replace(/ /g,"")+")").bind(...mids).all()).results||[];for(const x of rr){(reactById[x.message_id]=reactById[x.message_id]||[]).push(x);}}
-  const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
-  let replyById={};
-  if(replyIds.length){const rp=(await env.DB.prepare("SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+replyIds.map(()=>" ? ").join(",").replace(/ /g,"")+") AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=m.id)").bind(...replyIds,user.id).all()).results||[];for(const x of rp)replyById[x.id]=x;}
-  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};})});
+   /* Newest page first (the old ASC LIMIT 200 hid every message after the
+      first 200). ?limit=1..100 (default 50); ?before=<created_at>:<id>
+      cursor loads the next older page. Response carries has_more +
+      next_cursor; messages are returned oldest->newest within the page.
+      Seen-marking only on the latest page (no cursor): loading older
+      history must not mark a just-arrived, unseen message as read. */
+   const rawLimit=Number(u.searchParams.get("limit")||50);
+   const limit=Number.isFinite(rawLimit)?Math.min(100,Math.max(1,Math.floor(rawLimit))):50;
+   const beforeRaw=(u.searchParams.get("before")||"").trim();
+   let beforeAt=null,beforeId="";
+   if(beforeRaw){const cut=beforeRaw.indexOf(":");beforeAt=Number(cut>0?beforeRaw.slice(0,cut):beforeRaw);beforeId=cut>0?beforeRaw.slice(cut+1):"";if(!Number.isFinite(beforeAt)||beforeAt<0)return fail("Invalid message cursor.",400);}
+   const now=Math.floor(Date.now()/1000);
+   if(beforeAt===null)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
+   const receiptsOff=(await chatSettingsFor(peerId)).chatReadReceipts===false;
+   const cursorSql=beforeAt===null?"":" AND (created_at<? OR (created_at=? AND id<?))";
+   const cursorBinds=beforeAt===null?[]:[beforeAt,beforeAt,beforeId];
+   const fetched=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)"+cursorSql+" ORDER BY created_at DESC,id DESC LIMIT ?").bind(user.id,peerId,peerId,user.id,user.id,...cursorBinds,limit+1).all()).results||[];
+   const hasMore=fetched.length>limit;
+   const rows=fetched.slice(0,limit).reverse();
+   const nextCursor=hasMore&&rows.length?Number(rows[0].created_at)+":"+rows[0].id:null;
+   const mids=rows.map(r=>r.id);
+   let reactById={};
+   if(mids.length){const rr=await inQuery(env,mids,ph=>"SELECT message_id,emoji,user_id FROM message_reactions WHERE message_id IN ("+ph+")");for(const x of rr){(reactById[x.message_id]=reactById[x.message_id]||[]).push(x);}}
+   const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
+   let replyById={};
+   if(replyIds.length){const rp=await inQuery(env,replyIds,ph=>"SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+ph+") AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=m.id)",[user.id]);for(const x of rp)replyById[x.id]=x;}
+  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
@@ -781,9 +861,7 @@ async function handle(req,env){
    const rows=await env.DB.prepare("SELECT v.*,u.email AS owner_email,u.username AS owner_username FROM videos v LEFT JOIN users u ON u.id=v.owner_id WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC").all();
    const list=rows.results||[];
    if(list.length){
-    const ids=list.map(x=>x.id);
-    const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+ids.map(()=>" ? ").join(",").replace(/ /g,"")+ ") ORDER BY video_id,sort_order").bind(...ids).all().catch(()=>({results:[]}));
-    const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url,sort_order:l.sort_order});}
+     const byId=await videoLinksById(env,list.map(x=>x.id)).catch(()=>({}));
     for(const v of list)v.video_links=byId[v.id]||[];
    }
    return json(list);
@@ -794,7 +872,11 @@ async function handle(req,env){
    const target=await env.DB.prepare("SELECT id,approval_status,title,owner_id FROM videos WHERE id=?").bind(id).first();
    if(!target)return fail("Video not found.",404);
    const verdict=p[1]==="approve"?"approved":"rejected";
-   await env.DB.prepare("UPDATE videos SET approval_status=?,published=?,updated_at=? WHERE id=?").bind(verdict,verdict==="approved"?1:0,Date.now(),id).run();
+    /* Only a pending video can receive a verdict. The conditional UPDATE
+       is the guard (not the read above): a second/concurrent verdict, or
+       approve-after-reject, changes 0 rows and sends no notification. */
+    const upd=await env.DB.prepare("UPDATE videos SET approval_status=?,published=?,updated_at=? WHERE id=? AND COALESCE(approval_status,'approved')='pending'").bind(verdict,verdict==="approved"?1:0,Date.now(),id).run();
+    if(!upd.meta.changes)return fail("This upload is no longer pending, so it cannot be "+(verdict==="approved"?"approved":"rejected")+" again.",409);
    await env.DB.prepare("UPDATE notifications SET read_at=? WHERE video_id=? AND type='pending_upload' AND read_at IS NULL").bind(Date.now(),id).run().catch(()=>{});
    if(target.owner_id&&target.owner_id!==mUser.id)await notify(env,[target.owner_id],verdict,id,target.title,verdict==="approved"?"Your upload was approved and is now live.":"Your upload was rejected by a moderator.",mUser.id);
    return json({ok:true,id,approval_status:verdict});
@@ -1036,7 +1118,13 @@ async function handle(req,env){
  if(p[0]==="admin"&&p[1]==="presence"&&m==="POST"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO admin_presence(user_id,last_seen) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_seen=excluded.last_seen").bind(user.id,now).run();await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-45).run();return json({ok:true})}
  if(p[0]==="admin"&&p[1]==="analytics"&&m==="GET"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-45).run();const [online,admins,posts,tabs]=await Promise.all([env.DB.prepare("SELECT COUNT(*) AS n FROM admin_presence p JOIN users u ON u.id=p.user_id WHERE u.role IN ('owner','admin') AND p.last_seen>=?").bind(now-30).first(),env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first(),env.DB.prepare("SELECT u.id,u.email,u.role,u.created_at,COUNT(v.id) AS post_count FROM users u LEFT JOIN videos v ON v.owner_id=u.id WHERE u.role IN ('owner','admin') GROUP BY u.id ORDER BY post_count DESC,u.created_at ASC").all(),env.DB.prepare("SELECT tab,COUNT(*) AS view_count FROM analytics_events GROUP BY tab ORDER BY view_count DESC").all()]);const labels={home:"Home page",browse:"Videos",references:"References",articles:"Articles",books:"Books",admin:"Admin",overview:"Overview",videos:"Admin Videos",categories:"Categories",site:"Website Settings",admins:"Users & Admins"};const tabRows=(tabs.results||[]).map(x=>({label:labels[x.tab]||x.tab,view_count:Number(x.view_count)}));return json({online_count:Number(online.n),admin_count:Number(admins.n),total_posts:(posts.results||[]).reduce((n,x)=>n+Number(x.post_count),0),total_tab_views:tabRows.reduce((n,x)=>n+x.view_count,0),admins:(posts.results||[]).map(x=>({email:x.email,role:x.role,created_at:x.created_at,post_count:Number(x.post_count)})),tabs:tabRows})}
 
- if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT * FROM videos WHERE (?='owner' OR ?='moderator' OR owner_id=? OR COALESCE(approval_status,'approved')='pending') ORDER BY created_at DESC").bind(user.role,user.role,user.id).all();const rows=r.results||[];if(rows.length){const ids=rows.map(x=>x.id);try{const links=await env.DB.prepare("SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+ids.map(()=>" ? ").join(",").replace(/ /g,"")+ ") ORDER BY video_id,sort_order").bind(...ids).all();const byId={};for(const l of (links.results||[])){(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url,sort_order:l.sort_order});}for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
+ if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="GET"){
+   /* Pending cards + their download links: Owner/Moderator see all pending;
+      an Admin sees only their OWN uploads (incl. own pending). The old
+      "OR pending" clause handed every admin every pending card and link. */
+   const r=await env.DB.prepare("SELECT * FROM videos WHERE (?='owner' OR ?='moderator' OR owner_id=?) ORDER BY created_at DESC").bind(user.role,user.role,user.id).all();const rows=r.results||[];
+   if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}
+   return json(rows)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="POST"){
   const d=await readBody(req),id=yt(d?.youtube_id||"");
   const QUALITY_ORDER=["480P","720P","720P HEVC","1080P","1080P HEVC","2K","4K"];
@@ -1067,7 +1155,27 @@ async function handle(req,env){
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
   return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
- if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category and a valid YouTube ID are required.");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");const cat=await env.DB.prepare("SELECT id FROM categories WHERE name=? AND (?='owner' OR owner_id=?)").bind(d.category.trim(),user.role,user.id).first();if(!cat)return fail("This category is not under your control.",403);const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,d.published===false?0:1];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}if(d&&Object.prototype.hasOwnProperty.call(d,"storyline")){sets.push("storyline=?");vals.push(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"runtime")){sets.push("runtime=?");vals.push(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"cast")){const cl=(Array.isArray(d.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));sets.push("cast_json=?");vals.push(cl.length?JSON.stringify(cl):"");}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?)").bind(...vals,p[2],user.role,user.id).run();if(hasRd&&rd&&r.meta.changes){try{await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}return r.meta.changes?json({ok:true}):fail("Video not found.",404)}
+ if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category and a valid YouTube ID are required.");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");/* Category must exist, but need not be owned by the editor: upload already
+      lets an admin file into an existing (e.g. Owner-created) category, and
+      requiring category ownership here made such videos uneditable by their
+      own uploader. Video ownership is checked separately below. */
+   const cat=await env.DB.prepare("SELECT id FROM categories WHERE lower(name)=lower(?)").bind(d.category.trim()).first();if(!cat)return fail("This category does not exist.",400);
+   /* Edit + approval: an Admin edit ALWAYS (re-)pends the video and
+      unpublishes it — approved -> pending for re-review, pending stays
+      pending, rejected -> pending — and the published flag in the request
+      is ignored, so an admin can never self-live a pending card.
+      Owner/Moderator edits keep the current approval_status (they are the
+      approvers); a non-approved video stays unpublished either way. */
+   const existing=await env.DB.prepare("SELECT id,approval_status FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).first();
+   if(!existing)return fail("Video not found.",404);
+   const wasStatus=existing.approval_status||"approved",isAdminEdit=user.role==="admin";
+   const nextStatus=isAdminEdit?"pending":wasStatus;
+   const nextPublished=isAdminEdit?0:(nextStatus==="approved"?(d.published===false?0:1):0);
+   const sets=["title=?","category=?","youtube_id=?","thumbnail_url=?","description=?","featured=?","published=?","approval_status=?"],vals=[d.title.trim(),d.category.trim(),id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,nextPublished,nextStatus];if(d&&Object.prototype.hasOwnProperty.call(d,"rating")){sets.push("rating=?");vals.push(ratingValue(d.rating));}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_name")&&textOK(d.actor_name,100)){sets.push("actor_name=?");vals.push(String(d.actor_name).trim());}if(d&&Object.prototype.hasOwnProperty.call(d,"actor_photo")){sets.push("actor_photo=?");vals.push((typeof d.actor_photo==="string"&&/^https?:\/\//i.test(d.actor_photo.trim()))?d.actor_photo.trim().slice(0,1000):"");}if(hasRd){sets.push("release_date=?");vals.push(rd);}if(d&&Object.prototype.hasOwnProperty.call(d,"storyline")){sets.push("storyline=?");vals.push(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"runtime")){sets.push("runtime=?");vals.push(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):"");}if(d&&Object.prototype.hasOwnProperty.call(d,"cast")){const cl=(Array.isArray(d.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));sets.push("cast_json=?");vals.push(cl.length?JSON.stringify(cl):"");}sets.push("updated_at=?");vals.push(Date.now());const r=await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=? AND (?='owner' OR owner_id=?) AND COALESCE(approval_status,'approved')=?").bind(...vals,p[2],user.role,user.id,wasStatus).run();
+   if(!r.meta.changes)return fail("This video changed while you were editing it. Refresh and try again.",409);
+   if(hasRd&&rd){try{await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}
+   if(isAdminEdit&&wasStatus!=="pending"){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",p[2],d.title.trim(),"Edited upload awaiting approval",user.id);}
+   return json({ok:true,approval_status:nextStatus,published:nextPublished})}
  // Backfill (2026-12-14): owner-only. Fills storyline/runtime/cast_json
  // (and actor_name/actor_photo) from TMDB for an existing video, only where
  // empty. Optional JSON body: {force:true} overwrites, {title,year} override

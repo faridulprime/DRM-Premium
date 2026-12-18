@@ -4,7 +4,8 @@
    content-detail.css switches sheet <=760px.
    Interface: window.DRMContentDetail {open,close,init,html}.
    Dependencies (classic scripts, shared global scope, resolved at call
-   time): $, esc(), thumb(), releaseLabel(), drmDialogOpen(),
+   time): homepage.js's $, thumb(), releaseLabel(), shared
+   DRMUtils.esc() (shared/utils.js), drmDialogOpen(),
    drmDialogClose(), bindDialogScroll(), videos array.
    Data: real fields from GET /api/videos — title, category, rating,
    release_date, actor_name/actor_photo, storyline, runtime, cast[]
@@ -67,7 +68,7 @@ const ICON_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ICON_DL_CIRCLE='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M7 10.5 12 15.5 17 10.5"/><path d="M5 19.5h14"/></svg>';
 const ICON_CHECK='<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
 const RING_SVG='<svg class="ringSvg" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/></svg>';
-function dlLabel(q){const t=String(q||"Download").trim();const m=t.match(/^(\S+)\s+(.+)$/);return m?`${esc(m[1])} <em>${esc(m[2])}</em>`:esc(t);}
+function dlLabel(q){const t=String(q||"Download").trim();const m=t.match(/^(\S+)\s+(.+)$/);return m?`${DRMUtils.esc(m[1])} <em>${DRMUtils.esc(m[2])}</em>`:DRMUtils.esc(t);}
 const ICON_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>';
 const ICON_SEND='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2c-.9.35-.85 1.65.1 1.95l4.6 1.45 1.8 5.6c.28.85 1.4 1.05 2 .35l2.5-2.9 4.9 3.6c.75.55 1.85.15 2.05-.75l2.3-15.3c.16-1.05-.9-1.85-1.85-1.5zM8.6 12.6l9.7-6.1c.25-.16.5.22.28.42l-8.2 7.4-.35 3.1z"/></svg>';
 function viewsLabel(v){
@@ -89,26 +90,26 @@ function detailHTML(v){
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
  const links=Array.isArray(v.video_links)?v.video_links.filter(l=>l&&/^https?:\/\//i.test(l.url||"")):[];
  const chips=[];
- if(v.rating)chips.push(`<span class="fact gold">${ICON_STAR}${esc(String(v.rating))} / 10</span>`);
- if(v.category)chips.push(`<span class="fact">${esc(String(v.category).toUpperCase())}</span>`);
- if(genre&&genre.toLowerCase()!==String(v.category||"").toLowerCase())chips.push(`<span class="fact">${esc(genre)}</span>`);
- const views=viewsLabel(v);if(views)chips.push(`<span class="fact">${ICON_EYE}${esc(views)} views</span>`);
- if(year)chips.push(`<span class="fact">${ICON_CAL}${esc(year)}</span>`);
- const runtime=runtimeLabel(v.runtime||meta.runtime);if(runtime)chips.push(`<span class="fact">${ICON_CLOCK}${esc(runtime)}</span>`);
- if(quality)chips.push(`<span class="fact">${esc(quality)}</span>`);
- if(meta.audio)chips.push(`<span class="fact">${esc(meta.audio)}</span>`);
- if(meta.country)chips.push(`<span class="fact">${esc(meta.country)}</span>`);
- if(v.release_date)chips.push(`<span class="fact">Released ${esc(releaseLabel(v.release_date))}</span>`);
+ if(v.rating)chips.push(`<span class="fact gold">${ICON_STAR}${DRMUtils.esc(String(v.rating))} / 10</span>`);
+ if(v.category)chips.push(`<span class="fact">${DRMUtils.esc(String(v.category).toUpperCase())}</span>`);
+ if(genre&&genre.toLowerCase()!==String(v.category||"").toLowerCase())chips.push(`<span class="fact">${DRMUtils.esc(genre)}</span>`);
+ const views=viewsLabel(v);if(views)chips.push(`<span class="fact">${ICON_EYE}${DRMUtils.esc(views)} views</span>`);
+ if(year)chips.push(`<span class="fact">${ICON_CAL}${DRMUtils.esc(year)}</span>`);
+ const runtime=runtimeLabel(v.runtime||meta.runtime);if(runtime)chips.push(`<span class="fact">${ICON_CLOCK}${DRMUtils.esc(runtime)}</span>`);
+ if(quality)chips.push(`<span class="fact">${DRMUtils.esc(quality)}</span>`);
+ if(meta.audio)chips.push(`<span class="fact">${DRMUtils.esc(meta.audio)}</span>`);
+ if(meta.country)chips.push(`<span class="fact">${DRMUtils.esc(meta.country)}</span>`);
+ if(v.release_date)chips.push(`<span class="fact">Released ${DRMUtils.esc(releaseLabel(v.release_date))}</span>`);
  const trailer=v.youtube_id
-  ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
+  ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${DRMUtils.esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
   :"";
  const downloads=links.length
-  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
+  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${DRMUtils.esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
  const cast=castPeople.length
-  ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy"></span>`}<div><div class="pn">${esc(c.name)}</div>${c.character?`<div class="pr">${esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
+  ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
   :"";
- const story=storyline?`<p class="syn">${esc(storyline)}</p>`:"";
+ const story=storyline?`<p class="syn">${DRMUtils.esc(storyline)}</p>`:"";
  /* Related = Latest Released: newest release_date first (missing dates
     last, same ordering as the homepage section), current title excluded,
     up to 30 cards. */
@@ -125,26 +126,26 @@ function detailHTML(v){
    /* One badge per corner, same as the main content card: rating
       top-left, quality top-right, type bottom-left, genre bottom-right.
       Views (only if the API provides them) stack above the type. */
-   const rb=[r.rating?`<span class="rel-bdg rel-rate">★ ${esc(String(r.rating))}</span>`:"",
-    rQual?`<span class="rel-bdg rel-qual">${esc(rQual)}</span>`:"",
-    rViews?`<span class="rel-bdg rel-views${r.category?" rel-views-sub":""}">${ICON_EYE} ${esc(rViews)}</span>`:"",
-    r.category?`<span class="rel-bdg rel-type">${esc(String(r.category))}</span>`:"",
-    rGenre?`<span class="rel-bdg rel-cat">${esc(rGenre)}</span>`:""].join("");
-   return `<button type="button" class="detail-related-card" data-detail-id="${esc(r.id)}" aria-label="Open ${esc(r.title)}"><span class="rel-thumb"><img src="${esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${esc(r.title)}</span><span class="rel-sub">${r.release_date?esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+esc(r.category):""}</span></button>`;
+   const rb=[r.rating?`<span class="rel-bdg rel-rate">★ ${DRMUtils.esc(String(r.rating))}</span>`:"",
+    rQual?`<span class="rel-bdg rel-qual">${DRMUtils.esc(rQual)}</span>`:"",
+    rViews?`<span class="rel-bdg rel-views${r.category?" rel-views-sub":""}">${ICON_EYE} ${DRMUtils.esc(rViews)}</span>`:"",
+    r.category?`<span class="rel-bdg rel-type">${DRMUtils.esc(String(r.category))}</span>`:"",
+    rGenre?`<span class="rel-bdg rel-cat">${DRMUtils.esc(rGenre)}</span>`:""].join("");
+   return `<button type="button" class="detail-related-card" data-detail-id="${DRMUtils.esc(r.id)}" aria-label="Open ${DRMUtils.esc(r.title)}"><span class="rel-thumb"><img src="${DRMUtils.esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${DRMUtils.esc(r.title)}</span><span class="rel-sub">${r.release_date?DRMUtils.esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+DRMUtils.esc(r.category):""}</span></button>`;
   }).join("")}</div></section>`
   :"";
  const sub=[genre,category].filter(Boolean).join(" • ");
  /* Poster card badges, one per corner (same as the main content card):
     rating top-left, quality top-right, type bottom-left, genre
     bottom-right; views stack above the type when the API provides them. */
- const spBadges=[v.rating?`<span class="bdg sp-rate">${ICON_STAR} ${esc(String(v.rating))}</span>`:"",
-  quality?`<span class="bdg sp-qual">${esc(quality)}</span>`:"",
-  views?`<span class="bdg sp-views${category?" sp-views-sub":""}">${ICON_EYE} ${esc(views)} views</span>`:"",
-  category?`<span class="bdg sp-type">${esc(String(category))}</span>`:"",
-  genre?`<span class="bdg b-cat sp-cat">${esc(genre.split(",")[0].trim())}</span>`:""].join("");
- return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges}</div></div>`
-  +`<div class="sheet-body"><h3 id="detailTitle">${esc(v.title)}</h3>`
-  +(sub?`<div class="sub">${esc(sub)}</div>`:"")
+ const spBadges=[v.rating?`<span class="bdg sp-rate">${ICON_STAR} ${DRMUtils.esc(String(v.rating))}</span>`:"",
+  quality?`<span class="bdg sp-qual">${DRMUtils.esc(quality)}</span>`:"",
+  views?`<span class="bdg sp-views${category?" sp-views-sub":""}">${ICON_EYE} ${DRMUtils.esc(views)} views</span>`:"",
+  category?`<span class="bdg sp-type">${DRMUtils.esc(String(category))}</span>`:"",
+  genre?`<span class="bdg b-cat sp-cat">${DRMUtils.esc(genre.split(",")[0].trim())}</span>`:""].join("");
+ return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges}</div></div>`
+  +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
+  +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
   +story+cast
   +`<div class="sheet-actions"><button type="button" class="ghost" data-share aria-label="Share this title">${ICON_SHARE}<span>Share</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`

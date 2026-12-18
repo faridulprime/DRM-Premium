@@ -3,7 +3,8 @@
    template fragment (content-card.html, injected by middleware as
    <!--DRM-CONTENT-CARD-->) is read lazily on first render.
    Dependencies (classic scripts, shared global scope, resolved at
-   call time): esc(), thumb(). Reads window.__currentUser.
+   call time): shared DRMUtils.esc() (shared/utils.js), homepage.js's
+   thumb(). Reads window.__currentUser.
    Real data only: rating (top-left), quality type (top-right badge,
    from the quality field / description / title), category (type badge,
    bottom-left — no two badges share a corner), genre parsed from
@@ -61,27 +62,27 @@ function videoCardHTML(v){
  const category=String(v.category||"").trim();
  const genre=genreOf(v);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year?String(v.year):"");
- const ratingBadge=v.rating?`<span class="bdg b-rate">${STAR}${esc(String(v.rating))}</span>`:"";
+ const ratingBadge=v.rating?`<span class="bdg b-rate">${STAR}${DRMUtils.esc(String(v.rating))}</span>`:"";
  /* One badge per corner: rating top-left, quality top-right,
     content type bottom-left, category bottom-right. Views stack
     above the type badge when both exist. */
  const quality=qualityTypeOf(v);
- const qualBadge=quality?`<span class="bdg b-qual">${esc(quality)}</span>`:"";
- const typeBadge=category?`<span class="bdg b-type">${esc(category)}</span>`:"";
- const catBadge=genre?`<span class="bdg b-cat">${esc(genre.split(",")[0].trim())}</span>`:"";
+ const qualBadge=quality?`<span class="bdg b-qual">${DRMUtils.esc(quality)}</span>`:"";
+ const typeBadge=category?`<span class="bdg b-type">${DRMUtils.esc(category)}</span>`:"";
+ const catBadge=genre?`<span class="bdg b-cat">${DRMUtils.esc(genre.split(",")[0].trim())}</span>`:"";
  const views=viewsLabel(v);
- const viewsBadge=views?`<span class="bdg b-views${category?" b-views-sub":""}">${EYE}${esc(views)}</span>`:"";
+ const viewsBadge=views?`<span class="bdg b-views${category?" b-views-sub":""}">${EYE}${DRMUtils.esc(views)}</span>`:"";
  const rm=String(v.description||"").match(/Runtime:\s*([^|]+)/i);
  const runtime=v.runtime?( /^\d+$/.test(String(v.runtime).trim())?Math.floor(Number(v.runtime)/60)+"h "+(Number(v.runtime)%60)+"m":String(v.runtime).trim()):(rm?rm[1].trim():"");
  const metaParts=[year,runtime,genre.split(",")[0].trim()].filter(Boolean);
- const metaLine=metaParts.length?`<div class="meta">${esc(metaParts.join(" • "))}</div>`:"";
+ const metaLine=metaParts.length?`<div class="meta">${DRMUtils.esc(metaParts.join(" • "))}</div>`:"";
  const lead=leadActor(v);
  const roleLine=[lead.role,year].filter(Boolean).join(" • ");
- const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${esc(v.id)}" aria-label="View cast of ${esc(v.title)}"><span class="av">${lead.photo?`<img src="${esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<img src="/assets/icons/default-avatar.svg" alt="" loading="lazy">`}</span><span class="who"><span class="an">${esc(lead.name)}</span>${roleLine?`<span class="ar">${esc(roleLine)}</span>`:""}</span></button>`:"";
+ const actorRow=lead.name?`<button type="button" class="card-cast actor" data-cast-id="${DRMUtils.esc(v.id)}" aria-label="View cast of ${DRMUtils.esc(v.title)}"><span class="av">${lead.photo?`<img src="${DRMUtils.esc(lead.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:`<img src="/assets/icons/default-avatar.svg" alt="" loading="lazy">`}</span><span class="who"><span class="an">${DRMUtils.esc(lead.name)}</span>${roleLine?`<span class="ar">${DRMUtils.esc(roleLine)}</span>`:""}</span></button>`:"";
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
- const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${esc(v.id)}">Approve</button>`:""):"";
- return fillTemplate({pendingClass:isPending?" pending-card":"",id:esc(v.id),thumb:esc(thumb(v)),ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,title:esc(v.title),metaLine,actorRow,pendingLine});
+ const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${DRMUtils.esc(v.id)}">Approve</button>`:""):"";
+ return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(thumb(v)),ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
    stay as no-ops for interface compat. */
