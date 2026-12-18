@@ -124,7 +124,7 @@ def main() -> int:
             fail(f"{path}: legacy assets/sizing stylesheet is still linked")
 
     print(
-        f"PASS: {len(token_values)} shared sizing tokens token definitions, "
+        f"PASS: {len(token_values)} shared sizing token definitions, "
         f"{sum(map(len, consumers.values()))} active selector references, "
         f"{len(css_paths)} feature-owned CSS brace checks, and "
         f"{len(templates)} active template cache-key checks."
