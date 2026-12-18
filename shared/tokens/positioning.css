@@ -2,10 +2,10 @@
  * Token foundation only. No selectors are overridden and no existing
  * component geometry is changed until each consumer is audited and migrated.
  *
- * Ownership: Positioning owns coordinate placement, positioning context, logical
- * offsets, anchoring intent, and stacking layers. Sizing tokens cover flow/grid/flex
- * layout geometry, dimensions, spacing, and responsive sizing. Animation behavior belongs in shared/animations;
- * motion and transforms. Color owns color.
+ * These tokens cover coordinate placement, positioning context, logical offsets,
+ * anchoring and stacking layers. Flow/grid/flex geometry, dimensions, spacing
+ * and responsive sizing remain in the shared sizing tokens. Animation and
+ * transform behavior lives in shared/animations; color values live in shared theme styles.
  */
 :root {
   /* Logical offset scale — values are reusable primitives, not mandates. */
