@@ -30,11 +30,34 @@ class MovieLibraryMigrationTests(unittest.TestCase):
         """)
         cls.db.executescript(cls.sql)
         cls.db.executescript(cls.year_sql)
+        cls.db.execute(
+            "INSERT INTO settings(key,value) VALUES(?,?)",
+            ("dumc_folder_name_override:DUMC", "Root name"),
+        )
         cls.db.executescript(cls.rename_sql)
 
     @classmethod
     def tearDownClass(cls):
         cls.db.close()
+
+    def test_schema_uses_feature_owned_names_and_preserves_overrides(self):
+        tables = {
+            row[0] for row in self.db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        self.assertTrue({
+            "movie_folders", "movie_metadata", "movie_folder_assignments",
+            "movie_audio_tracks", "movie_subtitles",
+        }.issubset(tables))
+        self.assertFalse(any(name.startswith("dumc_") for name in tables))
+        saved = self.db.execute(
+            "SELECT value FROM settings WHERE key='movie_folder_name_override:MOVIE_LIBRARY_ROOT'"
+        ).fetchone()
+        self.assertEqual(saved[0], "Root name")
+        self.assertIsNone(self.db.execute(
+            "SELECT value FROM settings WHERE key='dumc_folder_name_override:DUMC'"
+        ).fetchone())
 
     def test_api_routes_are_behind_admin_authentication(self):
         api = (ROOT / "functions" / "api" / "[[path]].js").read_text(encoding="utf-8")
