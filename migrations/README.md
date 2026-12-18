@@ -1,7 +1,7 @@
 # Migrations (D1)
 
 SQL migrations for the production D1 database. This copy holds
-`0011`–`0032`; `manifest.json` lists the full fresh-database order
+`0011`–`0033`; `manifest.json` lists the full fresh-database order
 from `0001` with each file's purpose.
 
 Rules:
@@ -14,7 +14,10 @@ Rules:
   applied. Several API paths read new columns defensively
   (`needsMigration`) so code can deploy before the migration, but the
   feature stays off until it is applied.
-- Latest: `0032_download_clicks_country.sql` (country column for
+- Latest: `0033_telegram_bot.sql` (Telegram control bot access/audit;
+  webhook needs it applied plus bot secrets — see
+  `telegram-bot/README.md`). Before it:
+  `0032_download_clicks_country.sql` (country column for
   Owner /stats; API records without country until applied).
   Before it: `0031_download_clicks.sql` (ad gateway click counting;
   fail-safe uncounted until applied). Before it:

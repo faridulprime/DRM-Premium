@@ -390,6 +390,18 @@
         "ALTER TABLE ADD COLUMN is not re-runnable once applied.",
         "API records without country until applied (fail-safe); apply to production D1 to start country stats."
       ]
+    },
+    {
+      "order": 35,
+      "file": "0033_telegram_bot.sql",
+      "purpose": "Telegram control bot access (telegram_access keyed by telegram_id, pending telegram_grants claimed on first contact) and telegram_audit log for mutating bot commands.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe.",
+        "Bot webhook (functions/telegram.js) needs this applied plus TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET Pages secrets; see telegram-bot/README.md."
+      ]
     }
   ]
 }
