@@ -18,7 +18,7 @@
 window.DRMAdConfig = {
   countdownSeconds: 8,
   frequencyCapSeconds: 600,
-  socialBarScriptUrl: "https://bancadeltempoidea.org/14/07e13175ce2de4741e18f4b2284c9df3",
+  socialBarScriptUrl: "" /* OFF 2026-12-19 owner order: no popup-style ads on homepage; ad cards replace them */,
   popunderScriptUrl: "https://aarems.org/1/384565946eea2f2da4d6bd17fbd0e4c7",
   nativeScriptUrl: "https://bancadeltempoidea.org/21/4e154dfafaffadf41841be53c01280dc",
   nativeContainerId: "container-4e154dfafaffadf41841be53c01280dc",
@@ -34,7 +34,7 @@ window.DRMAdConfig = {
   sideBannerHeight: 600,
   detailBannerWidth: 300,
   detailBannerHeight: 250,
-  monetagInPagePush: { zone: "12519364", src: "https://nap5k.com/tag.min.js" },
+  monetagInPagePush: { zone: "", src: "" } /* OFF 2026-12-19 owner order, same reason */,
   monetagVignette: { zone: "12519369", src: "https://n6wxm.com/vignette.min.js" },
   monetagOnClick: { zone: "12519371", src: "https://al5sm.com/tag.min.js" }
 };
