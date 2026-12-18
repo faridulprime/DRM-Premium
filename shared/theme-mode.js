@@ -9,7 +9,7 @@
   root.style.colorScheme = "dark";
   try { localStorage.removeItem("drm-theme-mode"); } catch (_) {}
 
-  const tabRippleSelector = ".category-tabs>.category-chip,.dufn-tabs .dufn-tab,.dufn-folder,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button";
+  const tabRippleSelector = ".category-tabs>.category-chip,.folder-nav-tabs .folder-nav-tab,.folder-nav-folder,.live-restrictions-tabs>.live-restriction-tab,.page-tabs>.tab,.type-switch>.type,.device-switch>button";
   function createTabRipple(tab, event) {
     if (!tab || !tab.matches(tabRippleSelector)) return;
     if (event && event.__drmTabRippleHandled) return;
@@ -63,7 +63,7 @@
     if (!sidebar) return;
     const measure = () => {
       const width = sidebar.getBoundingClientRect().width;
-      if (width > 0) root.style.setProperty("--duss-sidebar-dynamic-width", width + "px");
+      if (width > 0) root.style.setProperty("--drm-size-sidebar-dynamic-width", width + "px");
     };
     measure();
     if (typeof ResizeObserver === "function") {

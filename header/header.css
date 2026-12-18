@@ -127,7 +127,7 @@ html[data-theme] body.home-page>header.topbar>#mobileIconRow.mobile-icon-row:not
 @media(max-width:760px){#mobileIconRow{scrollbar-width:none}
 #mobileIconRow::-webkit-scrollbar{display:none;width:0;height:0}}
 
-.topbar a.brand{min-block-size:var(--duss-touch-target-min, 44px);}
+.topbar a.brand{min-block-size:var(--drm-size-touch-target-min, 44px);}
 
 #menuToggle{inline-size:44px;
   block-size:44px;

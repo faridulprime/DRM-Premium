@@ -25,8 +25,8 @@
     if (!sidebar || !toggle) return;
     const state = Boolean(open);
     clearTimeout(closeTimer);
-    if (mobile() && window.DRMMotion) {
-      window.DRMMotion.drawer({ sidebar, backdrop, toggle, open: state, variant: "signup" });
+    if (mobile() && window.DRMAnimations) {
+      window.DRMAnimations.drawer({ sidebar, backdrop, toggle, open: state, variant: "signup" });
       return;
     }
     sidebar.classList.remove("mobile-open");
@@ -75,12 +75,12 @@
       const sidebar = document.getElementById("ytSidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
       const toggle = document.getElementById("menuToggle");
-      if (sidebar && mobile() && window.DRMMotion) {
+      if (sidebar && mobile() && window.DRMAnimations) {
         /* Same animated close as backdrop/outside click. Removing classes
            alone left motion.js inline transform/opacity in place,
            so the drawer stayed on screen and outside clicks then saw it as
            already closed and did nothing. */
-        window.DRMMotion.drawer({ sidebar, backdrop, toggle, open: false });
+        window.DRMAnimations.drawer({ sidebar, backdrop, toggle, open: false });
       } else {
         sidebar?.classList.remove("mobile-open");
         ["transition", "animation", "transform", "opacity", "visibility", "pointer-events", "will-change"]

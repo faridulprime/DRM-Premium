@@ -1,0 +1,9 @@
+/* Custom scrollbar 1.2 — viewport-pinned, slim blue scrollbar.
+   Classes are unique to this component; no force flags needed.
+   [hidden] hiding is owned by the justified rule in shared/theme.css. */
+.drm-scrollbar-managed-scroll{scrollbar-width:none;scrollbar-color:transparent transparent;overscroll-behavior:contain;scroll-behavior:auto}
+.drm-scrollbar-managed-scroll::-webkit-scrollbar{width:0;height:0;display:none}
+.drm-scrollbar-managed-rail{display:block;position:fixed;z-index:2147483000;width:5px;height:100px;min-height:0;padding:0;margin:0;border:0;border-radius:99px;background:rgba(59,130,246,.10);cursor:pointer;touch-action:none;user-select:none;opacity:1;overflow:visible}
+.drm-scrollbar-managed-thumb{position:absolute;display:block;top:0;left:0;width:5px;min-height:28px;height:28px;border:0;border-radius:99px;background:#3B82F6;opacity:.9;cursor:grab;touch-action:none;will-change:top,height;transition:background-color .12s ease}
+.drm-scrollbar-managed-rail:hover .drm-scrollbar-managed-thumb{background:#60A5FA}
+.drm-scrollbar-managed-rail:active .drm-scrollbar-managed-thumb{background:#93C5FD;cursor:grabbing}

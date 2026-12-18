@@ -1,0 +1,36 @@
+/* Color page identity mappings. Descriptive compatibility tokens only:
+   component selectors are not migrated to these values yet. */
+body.home-page {
+  --drm-color-page-bg: var(--drm-color-bg-canvas);
+  --drm-color-page-surface: var(--drm-color-neutral-900);
+  --drm-color-page-text: var(--drm-color-neutral-75);
+  --drm-color-page-muted: var(--drm-color-neutral-450);
+  --drm-color-page-border: var(--drm-color-neutral-800);
+  --drm-color-page-accent: var(--drm-color-brand-blue-400);
+  --drm-color-page-brand-accent: var(--drm-color-brand-blue-400);
+  --drm-color-page-status-success: var(--drm-color-green-400);
+  --drm-color-page-highlight: var(--drm-color-brand-gold-400);
+}
+body.admin-gate-state,
+body.admin-dashboard-state {
+  --drm-color-page-bg: var(--drm-color-bg-canvas);
+  --drm-color-page-surface: var(--drm-color-neutral-900);
+  --drm-color-page-text: var(--drm-color-neutral-75);
+  --drm-color-page-muted: var(--drm-color-neutral-450);
+  --drm-color-page-border: var(--drm-color-neutral-800);
+  --drm-color-page-accent: var(--drm-color-brand-blue-400);
+  --drm-color-page-brand-accent: var(--drm-color-brand-blue-400);
+  --drm-color-page-status-success: var(--drm-color-green-400);
+  --drm-color-page-status-danger: var(--drm-color-red-350);
+}
+body.profile-page {
+  --drm-color-page-bg: var(--drm-color-bg-canvas);
+  --drm-color-page-surface: var(--drm-color-neutral-940);
+  --drm-color-page-text: var(--drm-color-neutral-100);
+  --drm-color-page-muted: var(--drm-color-neutral-400);
+  --drm-color-page-border: var(--drm-color-neutral-800);
+  --drm-color-page-accent: var(--drm-color-green-400);
+  --drm-color-page-brand-accent: var(--drm-color-green-400);
+  --drm-color-page-status-success: var(--drm-color-green-400);
+  --drm-color-page-status-danger: var(--drm-color-red-450);
+}

@@ -97,7 +97,7 @@ body.profile-drawer-open{overflow:hidden}
 #profileDrawer .profile-drawer-subbody>a:hover{background:#3b3d3e;border-radius:8px;transition:none}
 
 /* Desktop drawer open: profile column shifts right of the sidebar. */
-@media(min-width:761px){body.profile-page.sidebar-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
+@media(min-width:761px){body.profile-page.sidebar-open main.profile-shell{--shell-left-offset:var(--drm-size-sidebar-dynamic-width,var(--drm-size-sidebar-width,240px));
   --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
   width:var(--shell-open-width);max-width:760px;
   margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)));

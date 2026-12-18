@@ -13,7 +13,7 @@ go only to its own folder and read that folder's README first.
 
 | Folder | কী / What | URL |
 |---|---|---|
-| `homepage/` | Homepage — `homepage.html/css/js`, `folder-system.js`, `home-folders.js`. Chat panel/dock markup + logic also live in `homepage.html/js`; their CSS is in `messages/` | `/` |
+| `homepage/` | Homepage — `homepage.html/css/js`, `folders/service.js`, `folders/navigation.js`, `folders/taxonomy.json`. Chat panel/dock markup + logic also live in `homepage.html/js`; their CSS is in `messages/` | `/` |
 | `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, login slot, Upload/Messenger/Notification/Profile) | — |
 | `homepage-login/` | Soft Capsule login form + login feedback — injected into the header and the guest public-profile header | — |
 | `sidebar/` | Navigation drawer — desktop in `sidebar/desktop-sidebar/`, mobile in `sidebar/mobile-sidebar/` (Frosted Glass, **230px**) | — |
@@ -31,11 +31,11 @@ go only to its own folder and read that folder's README first.
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |
 | `search/` | Homepage search — `search.html/css/js` | — |
-| `shared/` | Site-wide runtime helpers, design tokens and Settings Sync (`user-settings.js`) | — |
+| `shared/` | Site-wide runtime helpers, tokens, drawer animation, scrollbar behavior and Settings Sync (`user-settings.js`) | — |
 | `assets/icons/` | `drm-logo.svg`, `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
 | `assets/fonts/`, `assets/emoji/` | Binary font / emoji files (on GitHub; a text-only local copy may not contain them) | — |
 | `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — must stay at repo root | `/api/*` |
-| `migrations/` | D1 migrations `0011`–`0028` in this copy + `manifest.json` (full order from `0001`) | — |
+| `migrations/` | D1 migrations `0011`–`0029` in this copy + `manifest.json` (full order from `0001`) | — |
 | `docs/` | Design notes (`docs/TOAST-DESIGN.md`) | — |
 | `.github/workflows/` | `audio-catalog.yml` — regenerates `audio/catalog.json` on audio pushes | — |
 | `_headers` | Cloudflare cache rules — must stay at root | — |

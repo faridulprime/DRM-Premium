@@ -1,6 +1,6 @@
 {
   "manifest_version": 1,
-  "purpose": "Documentation-only inventory and fresh-database execution order for existing D1 SQL migrations, including DUMC.",
+  "purpose": "Documentation-only inventory and fresh-database execution order for D1 migrations.",
   "execution_policy": {
     "automatic": false,
     "wrangler_migrations_configured": false,
@@ -105,7 +105,7 @@
     {
       "order": 11,
       "file": "0009_dumc_movie_library.sql",
-      "purpose": "Create DUMC folder taxonomy, canonical movie metadata, multi-folder assignments, audio tracks and subtitles; seed 226 stable taxonomy nodes and backfill metadata rows for existing videos.",
+      "purpose": "Historical initial movie-folder and metadata schema; migration 0029 renames its tables and indexes to feature-owned movie-library names.",
       "depends_on": [
         "0001_admin.sql",
         "0002_owner_roles_and_content_ownership.sql"
@@ -113,19 +113,21 @@
       "notes": [
         "Additive migration; does not alter existing videos or categories.",
         "Existing video metadata remains unknown unless verified; no language/industry is inferred.",
-        "Apply only after confirming the target D1 migration history."
+        "Apply only after confirming the target D1 migration history.",
+        "Legacy table names are retained only in this immutable historical migration; current runtime code uses movie_* names."
       ]
     },
     {
       "order": 12,
       "file": "0010_dumc_release_years_1956_1959.sql",
-      "purpose": "Add the missing 1956–1959 release-year folders under the pre-1960 year group, completing the public 1950–2026 range.",
+      "purpose": "Historical release-year additions to the original movie-folder schema; migration 0029 renames the affected tables and indexes.",
       "depends_on": [
         "0009_dumc_movie_library.sql"
       ],
       "notes": [
         "Additive and idempotent; inserts only four system folder records.",
-        "Existing 2027–2029 taxonomy nodes remain stored but are excluded from the public Year selector."
+        "Existing 2027–2029 taxonomy nodes remain stored but are excluded from the public Year selector.",
+        "This file remains immutable migration history; current runtime code uses movie_* table names."
       ]
     },
     {
@@ -338,6 +340,19 @@
       "notes": [
         "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe.",
         "Applied to production drmdatabase 2026-12-17 (both tables verified present)."
+      ]
+    },
+    {
+      "order": 31,
+      "file": "0029_movie_library_schema_names.sql",
+      "purpose": "Rename the former universal movie-collection tables, indexes, root folder ID and folder-name setting keys to feature-owned movie-library names without deleting movie data.",
+      "depends_on": [
+        "0009_dumc_movie_library.sql",
+        "0010_dumc_release_years_1956_1959.sql"
+      ],
+      "notes": [
+        "Data-preserving rename migration; legacy migration files remain immutable history for databases where they have already been applied.",
+        "Apply to production D1 before deploying API code that reads or writes the renamed movie-library tables."
       ]
     }
   ]

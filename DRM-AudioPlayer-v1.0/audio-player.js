@@ -62,7 +62,7 @@ function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--v
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
 function currentTrackId(){var t=currentTrack();return t?t.id:null;}
-function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DUFSOwner===true);}
+function isOwnerUser(){return isOwner||(typeof window!=="undefined"&&window.DRMOwner===true);}
 function fmtDur(sec){if(!Number.isFinite(sec)||sec<=0)return "";sec=Math.round(sec);var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s;}
 function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function showError(msg){if(errorEl){errorEl.textContent=msg||"";errorEl.hidden=!msg;}}

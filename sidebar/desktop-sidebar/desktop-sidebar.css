@@ -8,9 +8,9 @@
 .mmm-head{display:none}
 .sidebar-close{display:none}
 
-.yt-sidebar{position:fixed;z-index:var(--dups-layer-sidebar,95);
-  top:var(--duss-header-height-desktop,64px);bottom:var(--dups-offset-0,0);left:var(--dups-offset-0,0);
-  width:var(--duss-sidebar-width,240px);display:flex;flex-direction:column;
+.yt-sidebar{position:fixed;z-index:var(--drm-position-layer-sidebar,95);
+  top:var(--drm-size-header-height-desktop,64px);bottom:var(--drm-position-offset-0,0);left:var(--drm-position-offset-0,0);
+  width:var(--drm-size-sidebar-width,240px);display:flex;flex-direction:column;
   overflow-y:auto;padding:8px 12px 24px;background:#1c1c1d;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
   scrollbar-width:thin;opacity:0;transform:translateX(-110%);visibility:hidden;
   pointer-events:none;will-change:transform,opacity;
@@ -26,8 +26,8 @@ body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-open{opacity:1;transform:transl
 .sidebar-backdrop.is-closing{opacity:0;pointer-events:none;transition:opacity 350ms cubic-bezier(.4,0,1,1)}
 .sidebar-primary,.sidebar-section{flex:0 0 auto;padding:4px 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line)}
 
-.side-link{height:var(--duss-nav-item-height,42px);min-block-size:var(--duss-touch-target-min,44px);
-  display:flex;align-items:center;gap:var(--duss-nav-item-gap,20px);padding:0 12px;
+.side-link{height:var(--drm-size-nav-item-height,42px);min-block-size:var(--drm-size-touch-target-min,44px);
+  display:flex;align-items:center;gap:var(--drm-size-nav-item-gap,20px);padding:0 12px;
   border:0;border-radius:0;background:transparent;color:#A6A4A6;text-decoration:none;
   font-size:14px;font-weight:500;white-space:nowrap;text-shadow:none;
   transition:color .22s ease,text-shadow .22s ease}
@@ -35,8 +35,8 @@ body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-open{opacity:1;transform:transl
 button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:pointer}
 .yt-sidebar .side-link:hover{background:#3b3d3e;border-radius:8px;color:#F3F0ED;transform:translateX(3px);transition:none}
 .yt-sidebar .side-link.active{color:#F3F0ED;font-weight:700}
-.side-icon{width:var(--duss-nav-icon-size,24px);flex:0 0 var(--duss-nav-icon-size,24px);
-  text-align:center;font-size:var(--duss-icon-size-sidebar-glyph,20px);color:#E2E5EB}
+.side-icon{width:var(--drm-size-nav-icon-size,24px);flex:0 0 var(--drm-size-nav-icon-size,24px);
+  text-align:center;font-size:var(--drm-size-icon-size-sidebar-glyph,20px);color:#E2E5EB}
 .sidebar-heading{padding:8px 12px 10px;font-size:16px;font-weight:700;color:#E2E5EB}
 
 .drm-social-icons{display:flex;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
@@ -58,20 +58,20 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
 /* Desktop: opening the drawer pushes page content right.
    homepage.css scopes its main#home margin:0 to the closed state. */
 @media(min-width:761px){
-  body.sidebar-open main:not(.profile-shell){margin-left:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));margin-right:0}
+  body.sidebar-open main:not(.profile-shell){margin-left:var(--drm-size-sidebar-dynamic-width,var(--drm-size-sidebar-width,240px));margin-right:0}
   body.sidebar-open main{transition:margin-left 700ms cubic-bezier(.16,1,.3,1),margin-right 700ms cubic-bezier(.16,1,.3,1)}
 }
 
 @media(max-width:760px){
-  .yt-sidebar{z-index:var(--dups-layer-sidebar-mobile,120);top:var(--dups-offset-0,0);
+  .yt-sidebar{z-index:var(--drm-position-layer-sidebar-mobile,120);top:var(--drm-position-offset-0,0);
     width:min(205px,72vw);max-width:min(205px,72vw);padding:18px 12px}
-  body:is(.home-page,.public-profile-page) .yt-sidebar{z-index:var(--dups-layer-home-sidebar-mobile,300);padding:14px 12px 18px}
+  body:is(.home-page,.public-profile-page) .yt-sidebar{z-index:var(--drm-position-layer-home-sidebar-mobile,300);padding:14px 12px 18px}
   body:is(.home-page,.public-profile-page) .side-link{min-height:48px;height:auto;padding:10px 12px;gap:16px;font-size:14px}
-  body:is(.home-page,.public-profile-page) .side-icon{font-size:var(--duss-icon-size-sidebar-glyph-mobile,19px)}
+  body:is(.home-page,.public-profile-page) .side-icon{font-size:var(--drm-size-icon-size-sidebar-glyph-mobile,19px)}
   body:is(.home-page,.public-profile-page) .sidebar-heading{font-size:15px}
-  .sidebar-backdrop:not([hidden]){display:block;position:fixed;z-index:var(--dups-layer-sidebar-backdrop,110);
-    inset:var(--dups-offset-0,0);background:rgba(0,0,0,.58)}
-  body:is(.home-page,.public-profile-page).drawer-open .sidebar-backdrop:not([hidden]){z-index:var(--dups-layer-home-sidebar-backdrop,290)}
+  .sidebar-backdrop:not([hidden]){display:block;position:fixed;z-index:var(--drm-position-layer-sidebar-backdrop,110);
+    inset:var(--drm-position-offset-0,0);background:rgba(0,0,0,.58)}
+  body:is(.home-page,.public-profile-page).drawer-open .sidebar-backdrop:not([hidden]){z-index:var(--drm-position-layer-home-sidebar-backdrop,290)}
   /* Mobile drawer motion (home/public #ytSidebar): slower fade than desktop. */
   body:is(.home-page,.public-profile-page) #ytSidebar{opacity:0;transform:translateX(-110%);visibility:hidden;pointer-events:none;
     transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 700ms}

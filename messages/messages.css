@@ -357,7 +357,7 @@
 /* Messages page topbar/back/notice — moved here from the deleted
    live-users.css, which this page used to borrow them from. */
 .msg-topbar{position:relative;box-sizing:border-box;width:100%;height:62px;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 22px;border-bottom:1px solid rgba(255,255,255,.055);background:#111216}
-.msg-topbar .brand{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;gap:11px;line-height:1;margin:0;color:var(--ink);text-decoration:none;font-size:17px;white-space:nowrap;min-block-size:var(--duss-touch-target-min,44px);transition:opacity 220ms ease,transform 260ms cubic-bezier(.2,.8,.2,1)}
+.msg-topbar .brand{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;gap:11px;line-height:1;margin:0;color:var(--ink);text-decoration:none;font-size:17px;white-space:nowrap;min-block-size:var(--drm-size-touch-target-min,44px);transition:opacity 220ms ease,transform 260ms cubic-bezier(.2,.8,.2,1)}
 .msg-topbar .brand:active{transform:scale(.985)}
 .msg-topbar .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:5px;padding:4px 7px;border:1px solid rgba(131,239,165,.2);border-radius:7px;background:rgba(131,239,165,.10);color:#83efa5;font-family:'Space Grotesk',Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:.015em;white-space:nowrap;text-shadow:none}
 @media(max-width:760px){.msg-topbar .brand-admin-suffix{padding:3px 5px}}

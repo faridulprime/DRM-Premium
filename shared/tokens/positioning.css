@@ -1,0 +1,137 @@
+/* Shared positioning tokens — v0.1.0
+ * Token foundation only. No selectors are overridden and no existing
+ * component geometry is changed until each consumer is audited and migrated.
+ *
+ * These tokens cover coordinate placement, positioning context, logical offsets,
+ * anchoring and stacking layers. Flow/grid/flex geometry, dimensions, spacing
+ * and responsive sizing remain in the shared sizing tokens. Animation and
+ * transform behavior lives in shared/animations; color values live in shared theme styles.
+ */
+:root {
+  /* Logical offset scale — values are reusable primitives, not mandates. */
+  --drm-position-offset-0: 0;
+  --drm-position-offset-1: 0.25rem;
+  --drm-position-offset-2: 0.5rem;
+  --drm-position-offset-3: 0.75rem;
+  --drm-position-offset-4: 1rem;
+  --drm-position-offset-6: 1.5rem;
+  --drm-position-offset-8: 2rem;
+
+  /* Semantic placement offsets. */
+  --drm-position-inset-edge: var(--drm-position-offset-4);
+  --drm-position-inset-edge-compact: var(--drm-position-offset-2);
+  --drm-position-overlay-inset: var(--drm-position-offset-4);
+  --drm-position-floating-clearance: var(--drm-position-offset-3);
+
+  /* Explicit stacking scale. Keep values sparse to allow local composition. */
+  --drm-position-layer-base: 0;
+  --drm-position-layer-raised: 10;
+  --drm-position-layer-sticky: 100;
+  --drm-position-layer-dropdown: 200;
+  --drm-position-layer-overlay: 300;
+  --drm-position-layer-drawer: 400;
+  --drm-position-layer-modal: 500;
+  --drm-position-layer-popover: 600;
+  --drm-position-layer-tooltip: 700;
+  --drm-position-layer-toast: 800;
+  --drm-position-layer-critical: 900;
+
+  /* Audited viewport placement coordinates for Live Users overlays. */
+  --drm-position-anchor-live-drawer-top: 51.1%;
+  --drm-position-anchor-live-drawer-left: calc(54.4% - 90px);
+  --drm-position-anchor-live-drawer-top-compact: 50%;
+  --drm-position-anchor-live-drawer-left-compact: 50%;
+  --drm-position-viewport-center: 50%;
+
+  /* Shared category-bar anchor; responsive/state overrides are consumer-scoped. */
+  --drm-position-anchor-category-bar-top: var(--drm-size-header-height-desktop, 64px);
+
+  /* Profile drawer displacement of the fixed Category Bar. */
+  --drm-position-anchor-profile-drawer-clearance: 390px;
+
+  /* Profile completion overlay anchors. */
+  --drm-position-anchor-profile-complete-top: 74px;
+  --drm-position-anchor-profile-complete-center: 50%;
+  --drm-position-anchor-profile-backdrop-inset: var(--drm-position-offset-0);
+
+  /* Visual editor fixed anchors; preserve existing desktop/mobile coordinates. */
+
+  /* Live Users presence indicator micro-anchor. */
+  --drm-position-anchor-live-presence-edge: -1px;
+
+  /* Homepage hero decorative anchors. */
+  --drm-position-anchor-hero-corner-edge: var(--drm-position-offset-0);
+  --drm-position-anchor-hero-overlay-inset: var(--drm-position-offset-0);
+
+  /* Registration dialog close-control anchor. */
+  --drm-position-anchor-register-close-top: 17px;
+  --drm-position-anchor-register-close-right: 18px;
+
+  /* Live Users fixed notice anchor. */
+  --drm-position-anchor-live-notice-center: 50%;
+  --drm-position-anchor-live-notice-bottom: 18px;
+  --drm-position-anchor-live-notice-left-compact: 10px;
+  --drm-position-anchor-live-notice-right-compact: 10px;
+
+  /* Anchor relationship spacing. */
+  --drm-position-anchor-gap-xs: 0.25rem;
+  --drm-position-anchor-gap-status: var(--drm-position-anchor-gap-xs);
+  --drm-position-anchor-header-login-status-gap: 8px;
+  --drm-position-anchor-gap-sm: 0.5rem;
+  --drm-position-anchor-gap-md: 0.75rem;
+  --drm-position-anchor-gap-lg: 1rem;
+
+  /* Alignment reference values for positioned elements. */
+  --drm-position-align-start: start;
+  --drm-position-align-center: center;
+  --drm-position-align-end: end;
+
+  /* Audited shared-shell and profile overlay layers.
+     These aliases preserve the existing numeric stacking order. */
+  --drm-position-layer-category-bar: 90;
+  --drm-position-layer-sidebar: 95;
+  --drm-position-layer-page-header: 100;
+  --drm-position-layer-header-status: 110;
+  --drm-position-layer-sidebar-backdrop: 110;
+  --drm-position-layer-sidebar-mobile: 120;
+  --drm-position-layer-home-header-mobile: 150;
+  --drm-position-layer-profile-backdrop: 180;
+  --drm-position-layer-profile-drawer: 181;
+  --drm-position-layer-home-sidebar-backdrop: 290;
+  --drm-position-layer-home-sidebar-mobile: 300;
+
+  /* Audited floating UI and editor layers; preserve current numeric order. */
+  --drm-position-layer-live-header: 130;
+  --drm-position-layer-live-highlight: 115;
+  --drm-position-layer-live-drawer: 120;
+  --drm-position-layer-live-backdrop: 110;
+  --drm-position-layer-live-notice: 140;
+  --drm-position-layer-live-avatar: 1;
+  --drm-position-layer-live-presence: 2;
+  --drm-position-layer-live-effect: 5;
+  --drm-position-layer-live-effect-base: 4;
+  --drm-position-layer-live-effect-top: 6;
+  --drm-position-layer-site-builder: 1000;
+  --drm-position-layer-register-dialog: 1001;
+  --drm-position-layer-suspension-screen: 100000;
+  --drm-position-layer-profile-complete-backdrop: 10040;
+  --drm-position-layer-profile-complete-bar: 10050;
+  --drm-position-layer-studio-sidebar: 5;
+  --drm-position-layer-studio-inspector: 2;
+  --drm-position-layer-builder-inspector: 2;
+
+  /* Responsive Website Builder inspector anchors within its fixed shell. */
+  --drm-position-anchor-builder-inspector-top: 66px;
+  --drm-position-anchor-builder-inspector-right: var(--drm-position-offset-0);
+  --drm-position-anchor-builder-inspector-bottom: 34px;
+  --drm-position-layer-builder-live-overlay: 20;
+  --drm-position-layer-live-dialog-sticky-header: 1;
+  --drm-position-anchor-live-dialog-sticky-header-top: var(--drm-position-offset-0);
+}
+
+@media (max-width: 760px) {
+  :root { --drm-position-anchor-category-bar-top: var(--drm-size-header-height-mobile, 58px); }
+}
+
+/* Positioning intentionally ships no global position, inset, z-index, or transform
+   rules. Consumers opt into semantic tokens only after component review. */

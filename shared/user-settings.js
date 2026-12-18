@@ -360,12 +360,12 @@ async function openSettings(){
 document.addEventListener("click",function(e){
  if(!e.target.closest||!e.target.closest("[data-settings-sync]"))return;
  /* Close the menu first so the popup floats over the page. On mobile route
-    through DRMMotion: stripping classes alone left its inline
+    through DRMAnimations: stripping classes alone left its inline
     inline transform/opacity behind and the drawer stayed visible. */
  var sb=document.getElementById("ytSidebar");
  var t=document.getElementById("menuToggle");
- if(sb&&sb.classList.contains("mobile-open")&&window.matchMedia("(max-width: 760px)").matches&&window.DRMMotion){
-  window.DRMMotion.drawer({sidebar:sb,backdrop:document.getElementById("sidebarBackdrop"),toggle:t,open:false});
+ if(sb&&sb.classList.contains("mobile-open")&&window.matchMedia("(max-width: 760px)").matches&&window.DRMAnimations){
+  window.DRMAnimations.drawer({sidebar:sb,backdrop:document.getElementById("sidebarBackdrop"),toggle:t,open:false});
  }else{
   document.body.classList.remove("sidebar-open","drawer-open");
   if(sb){sb.classList.remove("mobile-open");["transition","animation","transform","opacity","visibility","pointer-events","will-change"].forEach(function(prop){sb.style.removeProperty(prop);});}
