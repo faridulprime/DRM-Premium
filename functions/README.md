@@ -18,4 +18,8 @@ Must stay at the repo root — Cloudflare Pages requires it.
   privacy-gated (see `public-profile/README.md`). Presence respects
   the Active Status setting; chat folders (spam/restricted) and
   message remove/report are enforced here. Never expose secrets
-  (e.g. the TMDB key) in API responses.
+  (e.g. the TMDB key) in API responses. Verification/notice email is
+  sent by `sendVerificationEmail` through the **Resend API**
+  (`RESEND_API_KEY`, from `verification@drmpremium.bond`) — the old
+  `google-apps-script/` (`Code.gs`) was deleted completely
+  2026-12-18; do not reintroduce it or a `DRM_OTP_TOKEN`.

@@ -63,6 +63,11 @@ History only; none of this exists in the current site:
 - **Sticky/pinned audio player** — cancelled 2026-12-17. The player scrolls
   away with the page.
 - Initial-letter avatar fallbacks — replaced by `assets/icons/default-avatar.svg`.
+- **`google-apps-script/`** (`Code.gs`) — deleted completely 2026-12-18.
+  Verification and notice emails go through the **Resend API**
+  (`sendVerificationEmail` in `functions/api/[[path]].js`, from
+  `verification@drmpremium.bond`). Do not reintroduce Google Apps
+  Script or a `DRM_OTP_TOKEN` anywhere.
 
 ## নিয়ম / Rules
 
