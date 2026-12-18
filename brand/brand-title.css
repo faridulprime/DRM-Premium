@@ -1,4 +1,7 @@
-/* Brand wordmark component: design 17 Terminal Cursor (title-examples-20),
+/* Brand logo mark: design 12 Cinema Ticket (logo-designs-20), exact
+   shapes in brand/logo.svg; shown before the wordmark via ::before so
+   every .brand-title surface carries it. Wordmark: design 17 Terminal
+   Cursor (title-examples-20),
    exact values. One owner: this file. Every page showing .brand-title
    loads it; no page folder may copy these rules. Page-scoped size tweaks
    (signup mobile header) stay in that page folder, loading after this.
@@ -17,3 +20,5 @@ html.drm-reduce-motion .brand-title .bt-cursor{animation:none}
    red Suspended variant is homepage-scoped in homepage/homepage.css. */
 .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:5px;padding:4px 7px;border:1px solid rgba(131,239,165,.2);border-radius:7px;background:rgba(131,239,165,.10);color:#83efa5;font-family:'Space Grotesk',Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:.015em;white-space:nowrap;text-shadow:none}
 @media(max-width:760px){.brand-admin-suffix{padding:3px 5px}}
+
+.brand-title::before{content:"";display:inline-block;width:1.9em;height:1.9em;margin-right:.45em;vertical-align:-.55em;border-radius:.45em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%231a1512%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2229%22%20width%3D%2268%22%20height%3D%2242%22%20rx%3D%229%22%20fill%3D%22%23f3e9d7%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2250%22%20r%3D%227.5%22%20fill%3D%22%231a1512%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2250%22%20r%3D%227.5%22%20fill%3D%22%231a1512%22%2F%3E%3Cpath%20d%3D%22M63%2033v34%22%20stroke%3D%22%231a1512%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%225%205%22%2F%3E%3Cpath%20d%3D%22M36%2039v22l18-11Z%22%20fill%3D%22%2317181a%22%2F%3E%3Ccircle%20cx%3D%2273.5%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%2300a86b%22%2F%3E%3C%2Fsvg%3E") center/cover no-repeat}
