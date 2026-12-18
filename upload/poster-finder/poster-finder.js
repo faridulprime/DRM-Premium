@@ -6,9 +6,7 @@ form.addEventListener("submit",async e=>{
   const query=q.value.trim(); if(query.length<2){statusEl.textContent="Enter a movie name.";return}
   go.disabled=true; statusEl.textContent="Searching IMDb…"; grid.innerHTML="";
   try{
-    const r=await fetch("/api/poster-search?q="+encodeURIComponent(query),{credentials:"same-origin"});
-    const data=await r.json().catch(()=>({}));
-    if(!r.ok) throw new Error(data.error||"Search failed.");
+    const data=await window.DRMPosterSearch.search(query);
     const results=data.results||[];
     statusEl.textContent=results.length?results.length+" result(s) — choose the correct movie.":"No results found. Check the name and try again.";
     grid.innerHTML=results.map(x=>`

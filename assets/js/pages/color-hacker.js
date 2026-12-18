@@ -1,4 +1,4 @@
-/* Settings + UI Customization — owner-only controls (2026-12-05, Maria's call).
+/* Color Settings — owner-only controls (2026-12-05, Maria's call).
    Version: ch-dark-only-3 — Aristotle Taxonomy Sidebar (design 03 from the
    settings-layout-designs gallery, picked by Maria 2026-12-07: "3 number").
    Left sidebar taxonomy (Colour System / Palettes / Advanced / Presets),
@@ -10,11 +10,8 @@
    - On load it paints the saved theme: localStorage fast path, then GET /api/theme
      (public). The theme is written into a <style id="drmThemeVars"> element with
      a single dark-mode rule.
-   - When the owner is logged in AND edit mode is on (pen clicked — body gets
-     .section-editing on the homepage, .dulm-editing on /movies), a "Settings"
-     button appears in the header right after the search form. The separate
-     "UI Customization" launcher appears for the authenticated Owner without
-     requiring edit mode. window.DRMAnim is used for window animations
+   - When the owner is logged in AND edit mode is on, a "Settings"
+     button appears in the header. window.DRMAnim is used for window animations
      when available.
    - Picking a colour repaints the LIVE page instantly (preview). Nothing is saved
      until Save changes (POST /api/theme). Cancel / red close / backdrop / Escape
@@ -217,174 +214,7 @@
     return document.querySelector("header.topbar form.global-search");
   }
 
-  /* ---------- Owner-only UI Customization v2.0 launcher ---------- */
-  let uiCustomizationBtn = null;
-  let uiCustomizationDialog = null;
-  let uiCustomizationFrame = null;
-  let uiFullscreenHost = null;
-  let uiFullscreenHidden = [];
-  let uiFullscreenScrollY = 0;
-  function openUiCustomization(){
-    if(!isOwner()) return;
-    if(!uiCustomizationDialog){
-      uiCustomizationDialog = document.createElement("dialog");
-      uiCustomizationDialog.id = "drmUiCustomizationDialog";
-      uiCustomizationDialog.setAttribute("aria-label", "DRM Premium UI Customization v2.0");
-      const frame = document.createElement("iframe");
-      uiCustomizationFrame = frame;
-      frame.title = "DRM Premium UI Customization v2.0";
-      frame.src = "/ui-customization/?v=ui-dark-only-39";
-      frame.loading = "eager";
-      frame.setAttribute("allowtransparency", "true");
-      frame.setAttribute("allowfullscreen", "");
-      frame.setAttribute("allow", "fullscreen");
-      /* Loading veil + close button: a slow/failed iframe must never leave
-         the owner staring at a blank dimmed page with no way out. */
-      const veil = document.createElement("div");
-      veil.className = "drm-ui-customization-veil";
-      veil.setAttribute("role", "status");
-      veil.setAttribute("aria-live", "polite");
-      veil.innerHTML = '<div class="drm-ui-customization-spinner" aria-hidden="true"></div><p>Loading UI Customization…</p>';
-      const veilClose = document.createElement("button");
-      veilClose.type = "button";
-      veilClose.className = "drm-ui-customization-veil-close";
-      veilClose.setAttribute("aria-label", "Close UI Customization");
-      veilClose.textContent = "×";
-      veilClose.addEventListener("click", () => { if (uiCustomizationDialog.open) uiCustomizationDialog.close(); });
-      veil.appendChild(veilClose);
-      const veilTimer = setTimeout(() => {
-        const note = veil.querySelector("p");
-        if (note) note.textContent = "Still loading… check your connection, or close and reopen.";
-      }, 10000);
-      frame.addEventListener("load", () => {
-        clearTimeout(veilTimer);
-        veil.remove();
-        try {
-          const child = frame.contentDocument;
-          if (!child) return;
-          for (const element of [child.documentElement, child.body].filter(Boolean)) {
-            element.style.setProperty("background", "transparent", "important");
-            element.style.setProperty("background-color", "transparent", "important");
-            element.style.setProperty("background-image", "none", "important");
-            element.style.setProperty("filter", "none", "important");
-          }
-        } catch (_) {}
-      });
-      uiCustomizationDialog.appendChild(frame);
-      uiCustomizationDialog.appendChild(veil);
-      document.body.appendChild(uiCustomizationDialog);
-      uiCustomizationDialog.addEventListener("cancel", event => {
-        event.preventDefault();
-        try { uiCustomizationFrame?.contentWindow?.postMessage({type:"drm-ui-customization-request-close"}, window.location.origin); } catch (_) {}
-      });
-      uiCustomizationDialog.addEventListener("close", () => {
-        if(!uiFullscreenHost){
-          document.documentElement.style.overflow = "";
-          document.body.style.overflow = "";
-          window.DRMRestoreUIPreferences?.();
-        }
-      });
-    }
-    const wasOpen = uiCustomizationDialog.open;
-    if(!wasOpen && !uiFullscreenHost){
-      document.documentElement.style.overflow = "hidden";
-      document.body.style.overflow = "hidden";
-      uiCustomizationDialog.showModal();
-    }
-    /* The dialog/iframe are reused across opens, so tell the iframe to
-       resynchronise with the saved profile on every open — otherwise
-       discarded edits resurrect and other-tab saves stay stale (2026-12-08).
-       On the very first open the iframe may not be listening yet; its own
-       initial load covers that case. */
-    if(!wasOpen){
-      const frame = uiCustomizationDialog.querySelector("iframe");
-      try { frame?.contentWindow?.postMessage({type:"drm-ui-customization-opened"}, window.location.origin); } catch (_) {}
-    }
-  }
-  window.addEventListener("message", event => {
-    if(event.origin !== window.location.origin || !uiCustomizationDialog) return;
-    const frame = uiCustomizationFrame;
-    if(event.source !== frame?.contentWindow) return;
-    if(event.data?.type === "drm-ui-fullscreen-scroll-top"){ window.scrollTo({top:0,behavior:"smooth"}); return; }
-    if(event.data?.type === "drm-ui-fullscreen-wheel"){ window.scrollBy(0, Number(event.data.deltaY) || 0); return; }
-    if(event.data?.type === "drm-ui-fullscreen"){
-      if(event.data.on && !uiFullscreenHost){
-        uiFullscreenScrollY = window.scrollY;
-        uiFullscreenHost = document.createElement("div");
-        uiFullscreenHost.id = "drmUiFullscreenHost";
-        uiFullscreenHost.style.cssText = "position:relative;width:100%;background:#0b0c10;transition:opacity .35s ease;opacity:0";
-        document.body.appendChild(uiFullscreenHost);
-        uiFullscreenHidden = [...document.body.children].filter(el => el !== uiFullscreenHost && el.tagName !== "SCRIPT")
-          .map(el => [el, el.style.display]);
-        for(const [el] of uiFullscreenHidden) el.style.display = "none";
-        frame.style.cssText = "display:block;width:100%;border:0;transition:height .35s ease";
-        frame.style.height = Math.max(window.innerHeight, Number(event.data.height) || 0) + "px";
-        uiFullscreenHost.appendChild(frame);
-        if(uiCustomizationDialog.open) uiCustomizationDialog.close();
-        document.documentElement.style.overflow = "auto";
-        document.body.style.overflow = "auto";
-        window.scrollTo(0, 0);
-        requestAnimationFrame(() => { uiFullscreenHost.style.opacity = "1"; });
-      } else if(event.data.on && uiFullscreenHost){
-        frame.style.height = Math.max(window.innerHeight, Number(event.data.height) || 0) + "px";
-      } else if(!event.data.on && uiFullscreenHost){
-        frame.removeAttribute("style");
-        uiCustomizationDialog.appendChild(frame);
-        for(const [el, display] of uiFullscreenHidden) el.style.display = display;
-        uiFullscreenHidden = [];
-        uiFullscreenHost.remove(); uiFullscreenHost = null;
-        document.documentElement.style.overflow = "";
-        document.body.style.overflow = "";
-        if(!uiCustomizationDialog.open) uiCustomizationDialog.showModal();
-        window.scrollTo(0, uiFullscreenScrollY);
-      }
-      return;
-    }
-    if(event.data?.type === "drm-ui-customization-preview" && event.data.preferences) window.DRMApplyUIPreferences?.(event.data.preferences, {preview:true});
-    if(event.data?.type === "drm-ui-customization-commit" && event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
-    if(event.data?.type === "drm-ui-customization-revert"){
-      /* The iframe sends the authoritative saved preferences; commit them as
-         the baseline instead of trusting the parent's possibly stale copy. */
-      if(event.data.preferences) window.DRMCommitUIPreferences?.(event.data.preferences);
-      else window.DRMRestoreUIPreferences?.();
-    }
-    if(event.data && event.data.type === "drm-ui-customization-close"){
-      if(uiFullscreenHost){
-        frame.removeAttribute("style");
-        uiCustomizationDialog.appendChild(frame);
-        for(const [el, display] of uiFullscreenHidden) el.style.display = display;
-        uiFullscreenHidden = [];
-        uiFullscreenHost.remove(); uiFullscreenHost = null;
-        window.scrollTo(0, uiFullscreenScrollY);
-      } else if(uiCustomizationDialog.open) uiCustomizationDialog.close();
-    }
-  });
-  function syncUiCustomizationButton(){
-    if(!isOwner()){
-      if(uiCustomizationBtn) uiCustomizationBtn.hidden = true;
-      if(uiCustomizationDialog && uiCustomizationDialog.open) uiCustomizationDialog.close();
-      return;
-    }
-    if(!uiCustomizationBtn){
-      uiCustomizationBtn = document.getElementById("uiCustomizationBtn") || document.createElement("button");
-      uiCustomizationBtn.type = "button";
-      uiCustomizationBtn.id = "uiCustomizationBtn";
-      uiCustomizationBtn.setAttribute("aria-label", "Open UI Customization Design Studio version 2.0");
-      uiCustomizationBtn.setAttribute("aria-haspopup", "dialog");
-      uiCustomizationBtn.setAttribute("data-tip","UI Customization");uiCustomizationBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-8 8H7v-5l8-8zM5 19c-1 1-2 1-2 1s0-1 1-2"/></svg>';
-      if(!uiCustomizationBtn.dataset.bound){uiCustomizationBtn.dataset.bound="1";uiCustomizationBtn.addEventListener("click", openUiCustomization);}
-    }
-    const player = $("#headerRoleBadge") || $("#drmAudioPlayer");
-    const anchor = player || headerSearchForm();
-    if(!anchor) return; /* Header is still rendering; auth/DOM observers retry. */
-    if(!uiCustomizationBtn.isConnected || (player && uiCustomizationBtn.previousElementSibling !== player)){
-      anchor.insertAdjacentElement("afterend", uiCustomizationBtn);
-    }
-    uiCustomizationBtn.hidden = false;
-  }
-
-  function syncButton(){
-    syncUiCustomizationButton();
+    function syncButton(){
     const show = isOwner() && isEditMode();
     if(show){
       if(!chBtn){

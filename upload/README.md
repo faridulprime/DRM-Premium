@@ -9,9 +9,10 @@ publish. The header Upload button shows only to Admin/Moderator/Owner.
 
 ```
 upload/
-  README.md                 this index — no loose code files here
-  Desktop-Upload/           desktop view: markup, all logic, desktop CSS
-  Mobile-Upload/            mobile view: Apple Inset design CSS
+  README.md                 this index
+  Desktop-Upload/           Upload page markup, core logic, desktop CSS
+  Mobile-Upload/            Upload page mobile-only Apple Inset CSS
+  poster-finder/            shared search client + standalone Finder page
 ```
 
 One DOM, one logic set, two designs. `/upload` serves
@@ -28,6 +29,7 @@ pending note, footer) live in the same markup, hidden on desktop by
 |---|---|
 | `Desktop-Upload/` | markup, script load order, Poster Finder, category/TMDB/backfill rules |
 | `Mobile-Upload/` | design 02 Apple Inset rules + cascade warning — read before editing mobile |
+| `poster-finder/` | shared `/api/poster-search` client, standalone Finder page, CSS and renderer |
 
 Completed upload (live or pending accepted) shows success briefly,
 then leaves `/upload` for the homepage on both mobile and PC;

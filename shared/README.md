@@ -1,14 +1,14 @@
 # Shared
 
-Tokens and base only. **No component may be styled from here** — if a
+Site-wide runtime helpers and design tokens. **No component may be styled from here** — if a
 rule names a component (header, card, dock, drawer…), it belongs in
 that component's folder. Breaking this is what caused the old
 "changed the code but nothing moved" override wars.
 
-- `theme.css`, `theme-mode.css/js`, `colors/` — colour tokens/mapping.
+- `theme.css`, `theme-mode.css/js`, `colors/` — global colour tokens/mapping.
   The site runs on its baked default dark design (header `#252728`,
   body `#1c1c1d`); there is no light mode and no UI Customization.
-- `site-shell.css/js` — base shell rules. `site-shell.css` owns the
+- `site-shell.css/js` — global shell rules and shared navigation/dialog helpers. `site-shell.css` owns the
   html background (`#1c1c1d`); page folders must not restyle `html`
   (homepage/mobile-upload scope their variant with `html:has(body…)`). Middleware forces their
   `?v=` versions (`functions/_middleware.js` constants) — bump there.
@@ -16,6 +16,9 @@ that component's folder. Breaking this is what caused the old
   deleted; do not re-add glow or transparent-button resets.
 - `sizing-tokens.css`, `positioning-tokens.css`, `scrollbar.css/js`,
   `motion.js`, `taxonomy.json` — shared tokens/utilities/data.
+- Reusable code used by only one feature belongs inside that feature's folder.
+  Example: Upload's Poster Finder request client and standalone page live in
+  `upload/poster-finder/`, not in global `shared/`.
 - `user-settings.js` — **Settings Sync**. Guests: device-only
   (localStorage, no server calls). Signed-in: account-synced via
   `GET/POST/DELETE /api/user-settings` (migration
