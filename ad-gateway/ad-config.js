@@ -1,11 +1,17 @@
-/* Ad config — the ONE place ad settings live (2026-12-18, Adsterra).
-   socialBarScriptUrl loads on the homepage and public profiles via
-   social-bar.js; popunderScriptUrl, nativeScriptUrl and
+/* Ad config — the ONE place ad settings live (2026-12-18).
+   Adsterra: socialBarScriptUrl loads on the homepage and public
+   profiles via social-bar.js; popunderScriptUrl, nativeScriptUrl and
    bannerScriptUrl load ONLY on the /go gateway via go.js, and only
    on a real countdown wait (never staff / cap window).
-   Empty string = that format is off. countdownSeconds must match
-   GO_COUNTDOWN_SECONDS in functions/api/[[path]].js (the API enforces
-   it server-side); frequencyCapSeconds must match GO_CAP_SECONDS. */
+   Monetag: monetagInPagePush loads with the Social Bar on the
+   homepage and public profiles; monetagVignette and
+   monetagOnClick load ONLY on /go on a real wait (OnClick also
+   device-capped once per frequencyCapSeconds). Each Monetag entry
+   is the dataset.zone pattern: { zone, src }.
+   Empty string / empty zone = that format is off.
+   countdownSeconds must match GO_COUNTDOWN_SECONDS in
+   functions/api/[[path]].js (the API enforces it server-side);
+   frequencyCapSeconds must match GO_CAP_SECONDS. */
 window.DRMAdConfig = {
   countdownSeconds: 8,
   frequencyCapSeconds: 600,
@@ -16,5 +22,8 @@ window.DRMAdConfig = {
   bannerScriptUrl: "https://bancadeltempoidea.org/22/a44b71e8df5f8e7663af124ca725edc4",
   bannerKey: "a44b71e8df5f8e7663af124ca725edc4",
   bannerWidth: 728,
-  bannerHeight: 90
+  bannerHeight: 90,
+  monetagInPagePush: { zone: "12519364", src: "https://nap5k.com/tag.min.js" },
+  monetagVignette: { zone: "12519369", src: "https://n6wxm.com/vignette.min.js" },
+  monetagOnClick: { zone: "12519371", src: "https://al5sm.com/tag.min.js" }
 };

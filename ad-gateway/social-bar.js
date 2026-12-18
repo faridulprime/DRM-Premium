@@ -1,23 +1,36 @@
-/* Adsterra Social Bar loader — homepage + public profiles only
-   (script tags sit just above </body> in those two pages; deliberately
-   NOT on /go, /upload, /messages, /profile or /signup).
-   Staff bypass: owner/admin/moderator never load the ad script, so
+/* Homepage + public-profile ad loader — Adsterra Social Bar and
+   Monetag In-Page Push only (script tags sit just above </body> in
+   those two pages; deliberately NOT on /go, /upload, /messages,
+   /profile or /signup).
+   Staff bypass: owner/admin/moderator never load any ad script, so
    staff browsing stays clean and staff impressions never pollute the
-   ad account. The cached header role answers instantly; if a signed-in
-   hint exists without a role, /api/auth/me decides before loading.
-   Guests and members load it. URL lives in ad-config.js only. */
+   ad accounts. The cached header role answers instantly; if a
+   signed-in hint exists without a role, /api/auth/me decides before
+   loading. Guests and members load. URLs/zones live in
+   ad-config.js only. */
 (function () {
   "use strict";
   var cfg = window.DRMAdConfig || {};
   var src = cfg.socialBarScriptUrl || "";
-  if (!/^https:\/\//i.test(src)) return;
+  var push = cfg.monetagInPagePush || {};
+  var hasSocial = /^https:\/\//i.test(src);
+  var hasPush = /^https:\/\//i.test(push.src || "") && !!push.zone;
+  if (!hasSocial && !hasPush) return;
   var STAFF = ["owner", "admin", "moderator"];
 
   function load() {
-    var s = document.createElement("script");
-    s.src = src;
-    s.async = true;
-    document.body.appendChild(s);
+    if (hasSocial) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      document.body.appendChild(s);
+    }
+    if (hasPush) {
+      var p = document.createElement("script");
+      p.dataset.zone = String(push.zone);
+      p.src = push.src;
+      document.body.appendChild(p);
+    }
   }
 
   var current = window.__currentUser;

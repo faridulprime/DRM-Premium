@@ -10,8 +10,9 @@ the `video_links` row. The raw URL is released only by
   ring countdown, ad slot, Continue button). Auto-redirects when the
   countdown ends; the button is the manual fallback.
 - `ad-config.js` — **the one config file**: countdown seconds,
-  frequency cap, and the Adsterra script URLs (live since 2026-12-18).
-  Empty string = that format is off. `countdownSeconds` must match
+  frequency cap, Adsterra script URLs and Monetag `{zone, src}`
+  entries (both networks live since 2026-12-18).
+  Empty string / empty zone = that format is off. `countdownSeconds` must match
   `GO_COUNTDOWN_SECONDS` and `frequencyCapSeconds` must match
   `GO_CAP_SECONDS` in `functions/api/[[path]].js` — the API enforces
   the wait server-side (early resolve gets 425), so editing only the
@@ -33,8 +34,16 @@ the `video_links` row. The raw URL is released only by
   whose tags sit just above `</body>` in `homepage/homepage.html` and
   `public-profile/public-profile.html` only — deliberately not on
   `/go`, `/upload`, `/messages`, `/profile` or `/signup`.
-- **Staff bypass (all formats):** Owner/Admin/Moderator never load
-  any ad script. The Social Bar loader reads the cached header
+- **Monetag In-Page Push** (`monetagInPagePush`, zone `12519364`)
+  loads with the Social Bar via the same `social-bar.js` loader on
+  homepage + public profiles only, `dataset.zone` pattern.
+- **Monetag Vignette** (`monetagVignette`, zone `12519369`) and
+  **Monetag OnClick** (`monetagOnClick`, zone `12519371`) load only
+  on `/go` on a real wait, same rule as the Adsterra popunder;
+  OnClick additionally has a `drm_monetag_onclick_at` localStorage
+  stamp capping it to once per 10 minutes per device.
+- **Staff bypass (all formats, both networks):** Owner/Admin/
+  Moderator never load any ad script. The homepage/profile loader reads the cached header
   role first and falls back to `/api/auth/me` when a signed-in hint
   has no role; on uncertainty it stays ad-free.
 - Frequency cap: after a resolved download the API sets a signed

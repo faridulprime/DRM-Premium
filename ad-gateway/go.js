@@ -1,10 +1,11 @@
 /* Ad gateway (/go): reads the signed token, asks the API for title /
    quality / wait (never the raw URL), runs the countdown, then
    resolves and redirects. The Adsterra popunder, native banner and
-   728x90 banner (ad-config.js) load ONLY here and ONLY when the API
-   says a real wait applies — staff bypass and the 10-minute
-   frequency cap arrive as wait_seconds:0, so they never load them.
-   A localStorage stamp also caps the popunder to once per
+   728x90 banner plus Monetag Vignette and OnClick (ad-config.js)
+   load ONLY here and ONLY when the API says a real wait applies —
+   staff bypass and the 10-minute frequency cap arrive as
+   wait_seconds:0, so they never load them. localStorage stamps also
+   cap the popunder and Monetag OnClick to once per
    frequencyCapSeconds per device even if the visitor abandons the
    gateway before resolving (the signed drm_ad_seen cookie is only
    set on resolve). If anything fails, the button stays as the
@@ -37,6 +38,22 @@
     var s = document.createElement("script");
     s.src = src;
     s.async = true;
+    document.body.appendChild(s);
+  }
+
+  function injectMonetag(entry, stampKey) {
+    if (!entry || !/^https:\/\//i.test(entry.src || "") || !entry.zone) return;
+    if (stampKey) {
+      var capMs = Math.max(0, Number(cfg.frequencyCapSeconds) || 600) * 1000;
+      try {
+        var last = Number(localStorage.getItem(stampKey) || 0);
+        if (last && Date.now() - last < capMs) return;
+        localStorage.setItem(stampKey, String(Date.now()));
+      } catch (e) { /* storage blocked: server cap still applies */ }
+    }
+    var s = document.createElement("script");
+    s.dataset.zone = String(entry.zone);
+    s.src = entry.src;
     document.body.appendChild(s);
   }
 
@@ -154,6 +171,8 @@
       /* Real wait = not staff, not inside the cap window: ads. */
       injectPopunder();
       injectNativeAndBanner();
+      injectMonetag(cfg.monetagVignette, "");
+      injectMonetag(cfg.monetagOnClick, "drm_monetag_onclick_at");
       var left = wait;
       countEl.textContent = String(left);
       ringFill.style.strokeDashoffset = String(CIRC * (1 - 1 / wait));
