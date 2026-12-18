@@ -1135,4 +1135,4 @@ document.addEventListener("click",e=>{const m=$("#msgPanelOptionsMenu");if(m&&!m
 
 
 
-(()=>{const move=()=>{const badge=$("#headerRoleBadge"),up=$("#uploadButton");if(up?.closest("#mobileIconRow"))return;if(badge&&up&&up.previousElementSibling!==badge)badge.insertAdjacentElement("afterend",up);};move();setInterval(move,2000);})();
+/* Header markup already places the role badge directly before Upload. */
