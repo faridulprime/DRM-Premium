@@ -1,0 +1,26 @@
+/* Ad gateway (/go) — own component, no other folder styles it. */
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#1c1c1d;color:#e5e8eb;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.go-wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+.go-brand{font-size:15px;text-decoration:none;margin-bottom:26px}
+.go-card{width:min(440px,100%);background:#242526;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:28px 24px 24px;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+.go-poster{width:132px;margin:0 auto 16px;border-radius:14px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.go-poster img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}
+.go-eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b0b3b8}
+.go-title{margin:0;font-size:21px;line-height:1.3;font-weight:650}
+.go-quality{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:999px;background:#3a3b3c;color:#e5e8eb;font-size:13px;font-weight:600}
+.go-ring{position:relative;width:120px;height:120px;margin:22px auto 6px}
+.go-ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.go-ring-track{fill:none;stroke:#3a3b3c;stroke-width:8}
+.go-ring-fill{fill:none;stroke:#00e676;stroke-width:8;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s linear}
+.go-count{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;font-weight:700}
+.go-status{margin:6px 0 0;color:#b0b3b8;font-size:14px;min-height:20px}
+.go-ad{margin:18px auto 0;min-height:0;display:grid;place-items:center}
+.go-ad:empty{display:none}
+.go-btn{margin-top:20px;width:100%;min-height:50px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:16px;font-weight:650;cursor:pointer;transition:opacity .2s,transform .15s}
+.go-btn:disabled{background:#3a3b3c;color:#8a8d91;cursor:not-allowed}
+.go-btn:not(:disabled):hover{opacity:.92}
+.go-btn:not(:disabled):active{transform:scale(.985)}
+.go-note{margin:14px 0 0;color:#8a8d91;font-size:12.5px;line-height:1.5}
+.go-back{display:inline-block;margin-top:16px;color:#5aa7ff;text-decoration:none;font-size:14px}
+@media (prefers-reduced-motion:reduce){.go-ring-fill{transition:none}.go-btn{transition:none}}

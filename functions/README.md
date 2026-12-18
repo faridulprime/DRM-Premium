@@ -44,6 +44,12 @@ Must stay at the repo root — Cloudflare Pages requires it.
   not signed in: `auth/me` returns `authenticated:false` +
   `restricted:true`, other APIs 423, presence is not published;
   `auth/access-state` + logout still work.
+- Ad gateway: `GET /api/go/<token>` (title/quality/wait, never the
+  raw URL) + `POST /api/go/<token>/resolve` (countdown enforced
+  server-side, 425 if early; staff bypass; signed 10-minute
+  `drm_ad_seen` frequency-cap cookie; views/downloads counted in
+  `download_clicks`, migration `0031`, fail-safe until applied).
+  Public `/api/videos` video_links are `{id, quality, go}` only.
 - Public list cache (speed phase 4, 2026-12-18): exact-path
   `GET /api/videos` and `GET /api/categories` only (extra path segments
   bypass it, uncached, as before) are cached 20s in the isolate

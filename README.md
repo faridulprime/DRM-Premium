@@ -28,6 +28,7 @@ go only to its own folder and read that folder's README first.
 | `DRM-AudioPlayer-v1.0/` | Soft Capsule audio player — html/css/js + `audio-catalog.js` | — |
 | `audio/` | Song files (binary, added on GitHub) + `catalog.json` manifest; playlist auto-discovers them | `/audio/<file>` |
 | `content-card/` | ALL content cards — `content-card.html/css/js` | — |
+| `ad-gateway/` | Download ad gateway — countdown page + `ad-config.js` (the one ad config file); raw links never reach the browser | `/go` |
 | `content-detail/` | ALL content detail windows — `content-detail.html/css/js` | — |
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |

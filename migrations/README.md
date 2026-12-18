@@ -1,7 +1,7 @@
 # Migrations (D1)
 
 SQL migrations for the production D1 database. This copy holds
-`0011`–`0030`; `manifest.json` lists the full fresh-database order
+`0011`–`0031`; `manifest.json` lists the full fresh-database order
 from `0001` with each file's purpose.
 
 Rules:
@@ -14,7 +14,9 @@ Rules:
   applied. Several API paths read new columns defensively
   (`needsMigration`) so code can deploy before the migration, but the
   feature stays off until it is applied.
-- Latest: `0030_login_rate_limit.sql` (login failure throttle buckets;
+- Latest: `0031_download_clicks.sql` (ad gateway click counting;
+  fail-safe uncounted until applied). Before it:
+  `0030_login_rate_limit.sql` (login failure throttle buckets;
   the API is fail-safe unthrottled until it is applied to production).
   Before it: `0029_movie_library_schema_names.sql` (data-preserving
   rename of the former collection schema),

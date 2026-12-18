@@ -366,6 +366,18 @@
         "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe.",
         "API is fail-safe before this is applied (login unthrottled, no errors); apply to production D1 to enable throttling."
       ]
+    },
+    {
+      "order": 33,
+      "file": "0031_download_clicks.sql",
+      "purpose": "Ad gateway (/go) click counting (download_clicks): one row per gateway view and resolved download; guest user_id NULL, no IP or raw URL stored.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe.",
+        "API is fail-safe before this is applied (counting skipped, downloads work); apply to production D1 to start counting."
+      ]
     }
   ]
 }

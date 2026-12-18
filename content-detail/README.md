@@ -47,7 +47,9 @@ buttons are design 03 Neon Ring on desktop AND mobile: a plain click
 plays the full animation (~1050ms) plus 300ms before opening the link
 in a new tab, so everyone sees the design — do not optimise that delay
 away. Repeat clicks during the animation are ignored; middle/Cmd/Ctrl
-click opens normally at once.
+click opens normally at once. Buttons open the signed `/go` ad
+gateway (`ad-gateway/`), never the raw link — public
+`/api/videos` returns `{id, quality, go}` only.
 Desktop sheet max 1180×680; the poster is an inset premium card that
 scrolls up with the content (not sticky); the scrollbar is hidden but
 scrolling works. Mobile poster is a tall portrait card (~70% width,

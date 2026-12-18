@@ -10,7 +10,7 @@
    Data: real fields from GET /api/videos — title, category, rating,
    release_date, actor_name/actor_photo, storyline, runtime, cast[]
    ({name,character,photo}; cast_json parsed server-side, parsed here
-   too as fallback), youtube_id, video_links[] ({quality,url}), and
+   too as fallback), youtube_id, video_links[] ({id,quality,go} — signed /go gateway path, never the raw URL), and
    description which upload composes as
    "Country: X | Genre: Y | Audio: Z | Cast: W | Runtime: R" (parsed).
    Sections render only when their data exists — no fake trailer,
@@ -107,7 +107,7 @@ function detailHTML(v){
  const castPeople=castList(v,meta);
  const quality=qualityTypeOf(v,meta);
  const year=v.release_date?String(v.release_date).slice(0,4):(v.year||"");
- const links=Array.isArray(v.video_links)?v.video_links.filter(l=>l&&/^https?:\/\//i.test(l.url||"")):[];
+ const links=Array.isArray(v.video_links)?v.video_links.filter(l=>l&&/^\/go\?t=/.test(l.go||"")):[];
  const chips=[];
  if(v.rating)chips.push(`<span class="fact gold">${ICON_STAR}${DRMUtils.esc(String(v.rating))} / 10</span>`);
  if(v.category)chips.push(`<span class="fact">${DRMUtils.esc(String(v.category).toUpperCase())}</span>`);
@@ -123,7 +123,7 @@ function detailHTML(v){
   ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${DRMUtils.esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
   :"";
  const downloads=links.length
-  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${DRMUtils.esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
+  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
  const cast=castPeople.length
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy" decoding="async"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`

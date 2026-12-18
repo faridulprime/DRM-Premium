@@ -1,5 +1,5 @@
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
-const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -96,9 +96,47 @@ async function inQuery(env,ids,sqlFn,extraBinds=[]){
 }
 async function videoLinksById(env,ids){
  const byId={};
- const links=await inQuery(env,ids,ph=>"SELECT video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+ph+") ORDER BY video_id,sort_order");
- for(const l of links)(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url,sort_order:l.sort_order});
+ const links=await inQuery(env,ids,ph=>"SELECT id,video_id,quality,url,sort_order FROM video_links WHERE video_id IN ("+ph+") ORDER BY video_id,sort_order");
+ for(const l of links)(byId[l.video_id]=byId[l.video_id]||[]).push({id:l.id,quality:l.quality,url:l.url,sort_order:l.sort_order,go:"/go?t="+await goToken(env,l.id,"link",Math.floor(Date.now()/1000))});
  return byId;
+}
+
+/* Ad gateway (/go): download buttons never carry the raw link. Public
+   /api/videos returns only {id,quality,go} where go is an HMAC-signed
+   opaque token naming the video_links row; the raw URL is released
+   only by POST /api/go/<token>/resolve after the countdown, or at
+   once for staff (owner/admin/moderator) and inside the 10-minute
+   frequency-cap cookie window. Ad scripts live in
+   ad-gateway/ad-config.js (empty until an ad account exists). */
+const GO_COUNTDOWN_SECONDS=8,GO_CAP_SECONDS=600,GO_COOKIE="drm_ad_seen";
+async function goSign(env,payload){
+ const secret=String(env.SESSION_SECRET||"drm-go-gateway");
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ return b64(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(payload)));
+}
+async function goToken(env,linkId,purpose,iat){
+ const payload="v1."+linkId+"."+purpose+"."+iat;
+ return payload+"."+await goSign(env,payload);
+}
+async function goParse(env,token){
+ const parts=String(token||"").split(".");
+ if(parts.length!==5||parts[0]!=="v1"||!/^[A-Za-z0-9_-]{8,80}$/.test(parts[1])||!["link","resolve"].includes(parts[2])||!/^\d+$/.test(parts[3]))return null;
+ const payload=parts.slice(0,4).join("."),want=await goSign(env,payload);
+ let d=want.length^parts[4].length;for(let i=0;i<Math.max(want.length,parts[4].length);i++)d|=(want.charCodeAt(i)||0)^(parts[4].charCodeAt(i)||0);
+ return d===0?{linkId:parts[1],purpose:parts[2],iat:Number(parts[3])}:null;
+}
+async function goCapActive(req,env){
+ const raw=(req.headers.get("Cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(GO_COOKIE+"="))?.slice(GO_COOKIE.length+1)||"";
+ const [ts,sig]=raw.split(".");
+ if(!/^\d+$/.test(ts||"")||!sig)return false;
+ const want=await goSign(env,"cap."+ts);
+ let d=want.length^sig.length;for(let i=0;i<Math.max(want.length,sig.length);i++)d|=(want.charCodeAt(i)||0)^(sig.charCodeAt(i)||0);
+ return d===0&&Math.floor(Date.now()/1000)-Number(ts)<GO_CAP_SECONDS;
+}
+async function goCount(env,row,userId,event){
+ try{await env.DB.prepare("INSERT INTO download_clicks(id,video_id,link_id,quality,user_id,event,created_at) VALUES(?,?,?,?,?,?,?)")
+  .bind(crypto.randomUUID(),row.video_id,row.id,row.quality||"",userId||null,event,Math.floor(Date.now()/1000)).run();}
+ catch(e){console.warn("download_clicks unavailable (migration 0031?)",String(e?.message||e));}
 }
 /* Public list cache (speed phase 4): GET /api/videos and /api/categories
    only — never admin/moderation/pending or any per-user payload. Both
@@ -394,7 +432,30 @@ async function handle(req,env){
    return json({feature:"movie-library",version:"1.0.0",folders:roots,movies:movies.results||[],folder_id:folderId,year:yearParam||null,limit,offset});
   }catch{return fail("Movie library database is not installed yet. Apply the existing folder schema migration.",503)}
  }
- if(p[0]==="videos"&&m==="GET"){const loadVideos=async()=>{let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=(byId[v.id]||[]).map(l=>({quality:l.quality,url:l.url}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return rows};return p.length===1?cachedPublicList(req,sessionUser,"videos",loadVideos):json(await loadVideos())}
+
+ if(p[0]==="go"&&p.length===2&&m==="GET"){
+  const parsed=await goParse(env,p[1]);if(!parsed||parsed.purpose!=="link")return fail("This download link is invalid.",404);
+  const row=await env.DB.prepare("SELECT l.id,l.video_id,l.quality,v.title,v.thumbnail_url,v.published,v.approval_status FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.id=?").bind(parsed.linkId).first();
+  const staff=sessionUser&&["owner","admin","moderator"].includes(sessionUser.role);
+  if(!row||(!staff&&!(row.published===1&&(!row.approval_status||row.approval_status==="approved"))))return fail("This download is no longer available.",404);
+  const capped=!staff&&await goCapActive(req,env);
+  const wait=staff||capped?0:GO_COUNTDOWN_SECONDS;
+  await goCount(env,row,sessionUser?.id,"view");
+  return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,resolve_token:await goToken(env,row.id,"resolve",Math.floor(Date.now()/1000))});
+ }
+ if(p[0]==="go"&&p.length===3&&p[2]==="resolve"&&m==="POST"){
+  const parsed=await goParse(env,p[1]);if(!parsed||parsed.purpose!=="resolve")return fail("This download link is invalid.",404);
+  const row=await env.DB.prepare("SELECT l.id,l.video_id,l.quality,l.url,v.published,v.approval_status FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.id=?").bind(parsed.linkId).first();
+  const staff=sessionUser&&["owner","admin","moderator"].includes(sessionUser.role);
+  if(!row||!/^https?:\/\//i.test(row.url||"")||(!staff&&!(row.published===1&&(!row.approval_status||row.approval_status==="approved"))))return fail("This download is no longer available.",404);
+  const capped=!staff&&await goCapActive(req,env);
+  const now=Math.floor(Date.now()/1000),remaining=GO_COUNTDOWN_SECONDS-(now-parsed.iat);
+  if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
+  await goCount(env,row,sessionUser?.id,"download");
+  const capValue=now+"."+await goSign(env,"cap."+now);
+  return json({ok:true,url:row.url},200,{"set-cookie":GO_COOKIE+"="+capValue+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+GO_CAP_SECONDS});
+ }
+ if(p[0]==="videos"&&m==="GET"){const loadVideos=async()=>{let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=(byId[v.id]||[]).map(l=>({id:l.id,quality:l.quality,go:l.go}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return rows};return p.length===1?cachedPublicList(req,sessionUser,"videos",loadVideos):json(await loadVideos())}
  if(p[0]==="categories"&&m==="GET"){
   const loadCategories=async()=>{
    const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();

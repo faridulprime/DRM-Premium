@@ -1,0 +1,122 @@
+/* Ad gateway (/go): reads the signed token, asks the API for title /
+   quality / wait (never the raw URL), runs the countdown with the ad
+   slot live, then resolves and redirects. Staff and the 10-minute
+   frequency cap arrive as wait_seconds:0 and go straight through.
+   If anything fails, the button stays as the manual fallback. */
+(function () {
+  "use strict";
+  var cfg = window.DRMAdConfig || {};
+  var token = new URLSearchParams(location.search).get("t") || "";
+  var titleEl = document.getElementById("goTitle");
+  var qualityEl = document.getElementById("goQuality");
+  var posterEl = document.getElementById("goPoster");
+  var posterImg = document.getElementById("goPosterImg");
+  var countEl = document.getElementById("goCount");
+  var ringFill = document.getElementById("goRingFill");
+  var statusEl = document.getElementById("goStatus");
+  var btn = document.getElementById("goBtn");
+  var CIRC = 326.7;
+  var resolveToken = "";
+  var resolving = false;
+
+  function injectAds() {
+    var slot = document.getElementById("goAd");
+    [cfg.interstitialScriptUrl, cfg.socialBarScriptUrl].forEach(function (src) {
+      if (!src || !/^https:\/\//i.test(src)) return;
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      slot.appendChild(s);
+    });
+  }
+
+  function fail(message) {
+    titleEl.textContent = "Link unavailable";
+    statusEl.textContent = message;
+    countEl.textContent = "!";
+    btn.disabled = true;
+    btn.textContent = "This link cannot be opened";
+  }
+
+  function resolve() {
+    if (resolving || !resolveToken) return;
+    resolving = true;
+    btn.disabled = true;
+    btn.textContent = "Opening your download…";
+    statusEl.textContent = "Your link is ready.";
+    fetch("/api/go/" + encodeURIComponent(resolveToken) + "/resolve", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+      credentials: "same-origin"
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      if (res.ok && res.d && /^https?:\/\//i.test(res.d.url || "")) {
+        location.replace(res.d.url);
+        return;
+      }
+      resolving = false;
+      btn.disabled = false;
+      btn.textContent = "Continue to download";
+      statusEl.textContent = (res.d && res.d.error) || "Something went wrong. Tap the button to try again.";
+    }).catch(function () {
+      resolving = false;
+      btn.disabled = false;
+      btn.textContent = "Continue to download";
+      statusEl.textContent = "Network problem. Tap the button to try again.";
+    });
+  }
+
+  btn.addEventListener("click", resolve);
+
+  if (!token) { fail("This download link is missing its code."); return; }
+  injectAds();
+
+  fetch("/api/go/" + encodeURIComponent(token), { credentials: "same-origin" })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (res) {
+      if (!res.ok || !res.d || !res.d.ok) {
+        fail((res.d && res.d.error) || "This download is no longer available.");
+        return;
+      }
+      var d = res.d;
+      resolveToken = d.resolve_token || "";
+      titleEl.textContent = d.title || "Your download";
+      document.title = (d.title || "Download") + " — DRM– Premium";
+      if (d.quality) { qualityEl.textContent = d.quality; qualityEl.hidden = false; }
+      if (d.poster) {
+        posterImg.src = d.poster;
+        posterImg.onerror = function () { posterEl.hidden = true; };
+        posterEl.hidden = false;
+      }
+      var wait = Math.max(0, Math.floor(Number(d.wait_seconds) || 0));
+      if (!wait) {
+        countEl.textContent = "✓";
+        ringFill.style.strokeDashoffset = "0";
+        statusEl.textContent = d.bypass ? "Staff bypass — opening directly…" : "Opening your download…";
+        btn.disabled = false;
+        resolve();
+        return;
+      }
+      var left = wait;
+      countEl.textContent = String(left);
+      ringFill.style.strokeDashoffset = String(CIRC * (1 - 1 / wait));
+      statusEl.textContent = "Please wait " + wait + " seconds…";
+      var timer = setInterval(function () {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(timer);
+          countEl.textContent = "✓";
+          ringFill.style.strokeDashoffset = "0";
+          statusEl.textContent = "Your link is ready.";
+          btn.disabled = false;
+          setTimeout(resolve, 600);
+          return;
+        }
+        countEl.textContent = String(left);
+        ringFill.style.strokeDashoffset = String(CIRC * (left / wait));
+      }, 1000);
+    })
+    .catch(function () { fail("Network problem. Please reload this page."); });
+})();
