@@ -1,0 +1,311 @@
+/* DRM Universal Sizing System (Sizing) — v0.8.0
+ * Semantic sizing tokens are introduced incrementally. Component geometry
+ * remains unchanged unless an audited selector explicitly consumes a token.
+ */
+:root{
+  /* Typography */
+  --drm-size-font-size-micro: 0.625rem;
+  --drm-size-font-size-xs: 0.75rem;
+  --drm-size-font-size-sm: 0.875rem;
+  --drm-size-font-size-base: 1rem;
+  --drm-size-font-size-md: 1.125rem;
+  --drm-size-font-size-lg: 1.25rem;
+  --drm-size-font-size-xl: 1.5rem;
+  --drm-size-font-size-2xl: 1.875rem;
+  --drm-size-font-size-3xl: 2.25rem;
+  --drm-size-font-size-4xl: 3rem;
+  --drm-size-font-size-5xl: 3.75rem;
+  --drm-size-line-height-tight: 1.2;
+  --drm-size-line-height-snug: 1.35;
+  --drm-size-line-height-normal: 1.5;
+  --drm-size-line-height-relaxed: 1.65;
+  --drm-size-font-weight-regular: 400;
+  --drm-size-font-weight-medium: 500;
+  --drm-size-font-weight-semibold: 600;
+  --drm-size-font-weight-bold: 700;
+
+  /* Spacing */
+  --drm-size-space-1: 0.25rem;
+  --drm-size-space-2: 0.5rem;
+  --drm-size-space-3: 0.75rem;
+  --drm-size-space-4: 1rem;
+  --drm-size-space-5: 1.25rem;
+  --drm-size-space-6: 1.5rem;
+  --drm-size-space-8: 2rem;
+  --drm-size-space-10: 2.5rem;
+  --drm-size-space-12: 3rem;
+  --drm-size-space-16: 4rem;
+  --drm-size-space-20: 5rem;
+  --drm-size-space-24: 6rem;
+
+  /* Icon geometry */
+  --drm-size-icon-size-xs: 0.75rem;
+  --drm-size-icon-size-sm: 0.875rem;
+  --drm-size-icon-size-md: 1rem;
+  --drm-size-icon-size-lg: 1.125rem;
+  --drm-size-icon-size-xl: 1.25rem;
+  --drm-size-icon-size-2xl: 1.5rem;
+  --drm-size-icon-size-3xl: 1.75rem;
+  --drm-size-icon-size-4xl: 2rem;
+  --drm-size-icon-size-5xl: 2.5rem;
+  --drm-size-icon-size-6xl: 3rem;
+
+  /* Controls and touch targets */
+  --drm-size-control-height-compact: 2rem;
+  --drm-size-control-height-sm: 2.25rem;
+  --drm-size-control-height-md: 2.5rem;
+  --drm-size-control-height-comfort: 2.75rem;
+  --drm-size-control-height-touch: 3rem;
+  --drm-size-control-height-lg: 3.25rem;
+  --drm-size-touch-target-min: 2.75rem;
+  --drm-size-touch-target-comfort: 3rem;
+  --drm-size-control-padding-x-sm: 0.75rem;
+  --drm-size-control-padding-x-md: 1rem;
+  --drm-size-control-padding-x-lg: 1.25rem;
+
+  /* Badge presets */
+  --drm-size-badge-height-xs: 1.125rem;
+  --drm-size-badge-height-sm: 1.375rem;
+  --drm-size-badge-height-md: 1.625rem;
+  --drm-size-badge-height-lg: 1.875rem;
+  --drm-size-badge-font-size-xs: var(--drm-size-font-size-micro);
+  --drm-size-badge-font-size-sm: 0.6875rem;
+  --drm-size-badge-font-size-md: var(--drm-size-font-size-xs);
+  --drm-size-badge-font-size-lg: var(--drm-size-font-size-sm);
+
+  /* Avatar presets */
+  --drm-size-avatar-size-xs: 1.5rem;
+  --drm-size-avatar-size-sm: 2rem;
+  --drm-size-avatar-size-md: 2.5rem;
+  --drm-size-avatar-size-lg: 3rem;
+  --drm-size-avatar-size-xl: 4rem;
+  --drm-size-avatar-size-2xl: 5rem;
+
+  /* Surface geometry */
+  --drm-size-radius-xs: 0.25rem;
+  --drm-size-radius-sm: 0.5rem;
+  --drm-size-radius-md: 0.75rem;
+  --drm-size-radius-lg: 1rem;
+  --drm-size-radius-xl: 1.25rem;
+  --drm-size-radius-2xl: 1.5rem;
+  --drm-size-radius-pill: 999px;
+  --drm-size-card-padding-sm: var(--drm-size-space-3);
+  --drm-size-card-padding-md: var(--drm-size-space-4);
+  --drm-size-card-padding-lg: var(--drm-size-space-6);
+
+  /* Responsive layout */
+  --drm-size-page-gutter-mobile: var(--drm-size-space-4);
+  --drm-size-page-gutter-tablet: var(--drm-size-space-6);
+  --drm-size-page-gutter-desktop: var(--drm-size-space-8);
+  --drm-size-grid-gap-sm: var(--drm-size-space-3);
+  --drm-size-grid-gap-md: var(--drm-size-space-4);
+  --drm-size-grid-gap-lg: var(--drm-size-space-6);
+  --drm-size-container-max-reading: 72ch;
+  --drm-size-container-max-content: 80rem;
+
+  /* Density hooks: opt-in only; no global density is applied. */
+  --drm-size-density-space-factor: 1;
+  --drm-size-density-control-factor: 1;
+}
+
+@media (max-width: 760px){
+  :root{ --drm-size-page-gutter: var(--drm-size-page-gutter-mobile); }
+}
+@media (min-width: 761px) and (max-width: 1023px){
+  :root{ --drm-size-page-gutter: var(--drm-size-page-gutter-tablet); }
+}
+@media (min-width: 1024px){
+  :root{ --drm-size-page-gutter: var(--drm-size-page-gutter-desktop); }
+}
+
+
+/* Sizing v0.2 — semantic component aliases and first migration layer.
+   Keep page composition local; centralize reusable sizing decisions here. */
+:root{
+  /* Semantic typography */
+  --drm-size-text-micro: var(--drm-size-font-size-micro);
+  --drm-size-text-caption: var(--drm-size-font-size-xs);
+  --drm-size-text-secondary: var(--drm-size-font-size-sm);
+  --drm-size-text-body: var(--drm-size-font-size-base);
+  --drm-size-text-emphasis: var(--drm-size-font-size-md);
+  --drm-size-heading-section: var(--drm-size-font-size-lg);
+  --drm-size-heading-card: var(--drm-size-font-size-xl);
+  --drm-size-heading-page: var(--drm-size-font-size-2xl);
+  --drm-size-heading-hero: var(--drm-size-font-size-3xl);
+
+  /* Semantic control geometry */
+  --drm-size-control-height-nav: 2.75rem;
+  --drm-size-control-height-field: 2.75rem;
+  --drm-size-control-height-field-mobile: 2.875rem;
+  --drm-size-control-height-action: 2.75rem;
+  --drm-size-control-height-action-mobile: 2.875rem;
+  --drm-size-control-height-icon: 2.75rem;
+  --drm-size-control-padding-inline: var(--drm-size-space-3);
+  --drm-size-control-gap: var(--drm-size-space-2);
+  --drm-size-field-gap: var(--drm-size-space-2);
+  --drm-size-form-row-gap: var(--drm-size-space-4);
+
+  /* Semantic component geometry */
+  --drm-size-header-height-desktop: 4rem;
+  --drm-size-header-height-mobile: 3.625rem;
+  --drm-size-sidebar-width: 15rem;
+  --drm-size-modal-width-sm: 28.75rem;
+  --drm-size-modal-width-md: 40rem;
+  --drm-size-modal-width-lg: 56.25rem;
+  --drm-size-card-gap: var(--drm-size-space-4);
+  --drm-size-section-gap: var(--drm-size-space-8);
+  --drm-size-table-cell-padding-y: var(--drm-size-space-3);
+  --drm-size-table-cell-padding-x: var(--drm-size-space-4);
+  --drm-size-tooltip-max-width: 20rem;
+  --drm-size-toast-max-width: 24rem;
+
+  /* Explicit exceptions preserve established visual identity. */
+  --drm-size-home-auth-height: 1.875rem;
+  --drm-size-home-auth-height-mobile: 1.75rem;
+  --drm-size-profile-avatar-size: 5.5rem;
+  --drm-size-profile-avatar-size-mobile: 4.25rem;
+}
+
+/* First migration: shared form controls use semantic typography and geometry.
+   Component-specific widths, colors, and layout remain owned by page styles. */
+
+
+:where(.admin-main) .panel
+:where(input:not([type="checkbox"])){
+  min-height: var(--drm-size-control-height-field);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 760px){
+  :where(.admin-main) .panel
+  :where(input:not([type="checkbox"])){
+    min-height: var(--drm-size-control-height-field-mobile);
+  }
+
+  
+
+  
+}
+
+
+/* Sizing v0.3 — shared site shell geometry.
+   Values mirror the audited legacy dimensions; this layer centralizes them
+   without changing the rendered sizes. */
+:root{
+  --drm-size-header-height-desktop: 4rem;
+  --drm-size-header-height-mobile: 3.625rem;
+  --drm-size-category-bar-height-desktop: 3.25rem;
+  --drm-size-category-bar-height-mobile: 3.125rem;
+  --drm-size-home-shell-offset-desktop: calc(var(--drm-size-header-height-desktop) + var(--drm-size-category-bar-height-desktop));
+  --drm-size-home-shell-offset-mobile: calc(var(--drm-size-header-height-mobile) + var(--drm-size-category-bar-height-mobile));
+  --drm-size-sidebar-width: 15rem;
+  --drm-size-sidebar-width-mobile-max: 17.5rem;
+  --drm-size-nav-trigger-size-desktop: 2.5rem;
+  --drm-size-nav-trigger-size-mobile: 2.375rem;
+  --drm-size-nav-item-height: 2.625rem;
+  --drm-size-nav-item-gap: 1.25rem;
+  --drm-size-nav-icon-size: 1.5rem;
+  --drm-size-category-gap: 0.75rem;
+  --drm-size-category-chip-padding-y: 0.5rem;
+  --drm-size-category-chip-padding-x: 0.8125rem;
+  --drm-size-category-chip-text: 0.8125rem;
+  --drm-size-brand-icon-size-desktop: 1.75rem;
+  --drm-size-brand-icon-size-mobile: 1.5625rem;
+  --drm-size-page-gutter-home-desktop: 1.375rem;
+  --drm-size-page-gutter-home-mobile: 0.75rem;
+}
+
+
+/* Sizing v0.4 — semantic role-badge geometry.
+   Token values map exactly to the current role-badge cascade. This is a
+   source-level migration only; it does not intentionally alter rendered sizes. */
+:root{
+  --drm-size-role-badge-gap: 0.375rem;
+  --drm-size-role-badge-padding-y: 0.25rem;
+  --drm-size-role-badge-padding-x: 0.5rem;
+  --drm-size-role-badge-radius: 999px;
+  --drm-size-role-badge-font-size: 0.6875rem;
+  --drm-size-role-badge-line-height: 1.2;
+  --drm-size-role-badge-font-weight: 650;
+  --drm-size-role-badge-letter-spacing: 0.035em;
+
+  --drm-size-role-badge-dashboard-padding-y: 0.4375rem;
+  --drm-size-role-badge-dashboard-padding-x: 0.6875rem;
+  --drm-size-role-badge-dashboard-font-size: 0.6875rem;
+  --drm-size-role-badge-dashboard-letter-spacing: 0.08em;
+
+  --drm-size-role-badge-mobile-min-height: 1.375rem;
+  --drm-size-role-badge-mobile-padding-y: 0.1875rem;
+  --drm-size-role-badge-mobile-padding-x: 0.4375rem;
+  --drm-size-role-badge-mobile-font-size: 0.6875rem;
+
+  --drm-size-role-badge-live-padding-y: 0.125rem;
+  --drm-size-role-badge-live-padding-x: 0.4375rem;
+  --drm-size-role-badge-live-font-size: 0.5625rem;
+  --drm-size-role-badge-live-letter-spacing: 0.015em;
+
+  --drm-size-role-badge-drawer-padding-y: 0.3125rem;
+  --drm-size-role-badge-drawer-padding-x: 0.5rem;
+  --drm-size-role-badge-drawer-font-size: 0.5625rem;
+
+  --drm-size-role-badge-studio-font-size: 0.625rem;
+}
+
+
+/* Sizing v0.5 — Admin action-button geometry.
+   Values mirror the audited Admin action and row-action cascade. */
+:root{
+  --drm-size-button-admin-padding-y: 0.625rem;
+  --drm-size-button-admin-padding-x: 1rem;
+  --drm-size-button-admin-radius: 999px;
+  --drm-size-button-admin-font-size: 0.875rem;
+  --drm-size-button-admin-font-size-mobile: 0.8125rem;
+  --drm-size-button-admin-font-weight: 600;
+  --drm-size-button-admin-small-padding-y: 0.5rem;
+  --drm-size-button-admin-small-padding-x: 0.8125rem;
+  --drm-size-button-admin-row-padding-y: 0.5rem;
+  --drm-size-button-admin-row-padding-x: 0.75rem;
+  --drm-size-button-admin-mobile-min-height: 2.625rem;
+  --drm-size-button-admin-row-mobile-min-height: 2.375rem;
+}
+
+
+/* Sizing v0.6 — audited icon geometry.
+   Semantic variants preserve the existing source dimensions exactly. */
+:root{
+  --drm-size-icon-size-nav-menu: 1.5rem;
+  --drm-size-icon-size-search-default: 1.3125rem;
+  --drm-size-icon-size-auth-field: 1rem;
+  --drm-size-icon-size-auth-field-compact: 0.875rem;
+  --drm-size-icon-size-sidebar-logout: 1.375rem;
+  --drm-size-icon-size-sidebar-glyph: 1.25rem;
+  --drm-size-icon-size-sidebar-glyph-mobile: 1.1875rem;
+  --drm-size-icon-size-home-search-mobile: 1.0625rem;
+  --drm-size-icon-size-home-search-compact: 0.9375rem;
+  --drm-size-icon-size-admin-search-compact: 1rem;
+  --drm-size-icon-size-live-search: 0.9375rem;
+  --drm-size-icon-size-profile-brand: 1.875rem;
+  --drm-size-icon-size-profile-brand-mobile: 1.6875rem;
+  --drm-size-icon-size-field-glyph: 0.9375rem;
+  /* Sizing v0.7 — audited component variants and icon slots. */
+  /* Legacy component exceptions retained until a visual redesign is approved. */
+  --drm-size-icon-size-live-role: 0.6875rem;
+  --drm-size-icon-size-profile-drawer-logout: 0.9375rem;
+  --drm-size-icon-size-profile-complete-brand: 1rem;
+  --drm-size-icon-size-profile-complete-brand-mobile: 0.875rem;
+  --drm-size-icon-slot-size-live-drawer-action: 1.4375rem;
+  --drm-size-icon-size-live-drawer-action: 0.75rem;
+}
+
+/* Sizing v0.8 — 44px interactive-target consumer foundation (touch-targets.css). */

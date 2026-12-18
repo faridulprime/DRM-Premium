@@ -63,7 +63,7 @@
     if (!sidebar) return;
     const measure = () => {
       const width = sidebar.getBoundingClientRect().width;
-      if (width > 0) root.style.setProperty("--duss-sidebar-dynamic-width", width + "px");
+      if (width > 0) root.style.setProperty("--drm-size-sidebar-dynamic-width", width + "px");
     };
     measure();
     if (typeof ResizeObserver === "function") {

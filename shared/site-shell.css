@@ -5,7 +5,7 @@
  --drm-motion-ease-close:cubic-bezier(.4,0,1,1);
  --drm-motion-dur-open:700ms;
  --drm-motion-dur-close:350ms;
- --duss-profile-drawer-width:240px}
+ --drm-size-profile-drawer-width:240px}
 /* Html background owner for the whole site (overscroll colour).
    Page folders must not restyle html; homepage.css scopes its
    #252728 variant with html:has(body.home-page), mobile upload
@@ -21,13 +21,13 @@ html[data-theme="dark"]{--drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#252
 html[data-theme="dark"] body{background:#1c1c1d;color:var(--drm-ink);
   --paper:#252728;--surface:#252728;--surface-hover:#202126;--ink:var(--drm-ink);
   --muted:#A6A4A6;--line:var(--drm-border);--accent:#BCCDE3;
-  --ducs-page-bg:#252728;--ducs-page-surface:#252728;--ducs-page-text:#F3F0ED;
-  --ducs-page-muted:#A6A4A6;--ducs-page-border:rgba(235,238,245,.10);
-  --ducs-border-subtle:var(--drm-border);
-  --ducs-live-status-danger:var(--drm-danger);
-  --ducs-live-warning-text:var(--drm-warning);
-  --ducs-action-primary:var(--drm-info);
-  --ducs-focus-ring:var(--drm-info)}
+  --drm-color-page-bg:#252728;--drm-color-page-surface:#252728;--drm-color-page-text:#F3F0ED;
+  --drm-color-page-muted:#A6A4A6;--drm-color-page-border:rgba(235,238,245,.10);
+  --drm-color-border-subtle:var(--drm-border);
+  --drm-color-live-status-danger:var(--drm-danger);
+  --drm-color-live-warning-text:var(--drm-warning);
+  --drm-color-action-primary:var(--drm-info);
+  --drm-color-focus-ring:var(--drm-info)}
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)}
 .drm-name{font-family:"Manrope",sans-serif;font-weight:800;white-space:nowrap;text-shadow:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}

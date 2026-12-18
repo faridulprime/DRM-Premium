@@ -26,17 +26,17 @@ html{scroll-behavior:auto}
 }
 body{transition:padding-left 700ms cubic-bezier(.16,1,.3,1),padding-right 350ms cubic-bezier(.4,0,1,1)}
 :root{--brand-title-size:21px;
-  --brand-icon-size:var(--duss-brand-icon-size-desktop, 28px)}
+  --brand-icon-size:var(--drm-size-brand-icon-size-desktop, 28px)}
 @media(max-width:760px){
-:root{--brand-title-size:18px;--brand-icon-size:var(--duss-brand-icon-size-mobile, 25px)}
+:root{--brand-title-size:18px;--brand-icon-size:var(--drm-size-brand-icon-size-mobile, 25px)}
 }
 :root{--type-body:16px;--type-secondary:14px;--type-meta:12px;--type-label:14px}
 /* Role badge geometry only. Role colours are owned by the components
    that render badges: header/header.css (.role-badge--*) and
    messages/online-people/online-people.css (.op-role/.op-chip). */
-.role-badge{display:inline-flex;align-items:center;justify-content:center;gap:var(--duss-role-badge-gap, 6px);width:max-content;max-width:100%;
- padding:var(--duss-role-badge-padding-y, 4px) var(--duss-role-badge-padding-x, 8px);border:1px solid transparent;border-radius:var(--duss-role-badge-radius, 999px);font-size:var(--duss-role-badge-font-size, 11px);line-height:var(--duss-role-badge-line-height, 1.2);
- font-weight:var(--duss-role-badge-font-weight, 650);letter-spacing:var(--duss-role-badge-letter-spacing, .035em);white-space:nowrap;text-shadow:none;box-shadow:none}
+.role-badge{display:inline-flex;align-items:center;justify-content:center;gap:var(--drm-size-role-badge-gap, 6px);width:max-content;max-width:100%;
+ padding:var(--drm-size-role-badge-padding-y, 4px) var(--drm-size-role-badge-padding-x, 8px);border:1px solid transparent;border-radius:var(--drm-size-role-badge-radius, 999px);font-size:var(--drm-size-role-badge-font-size, 11px);line-height:var(--drm-size-role-badge-line-height, 1.2);
+ font-weight:var(--drm-size-role-badge-font-weight, 650);letter-spacing:var(--drm-size-role-badge-letter-spacing, .035em);white-space:nowrap;text-shadow:none;box-shadow:none}
 @media (max-width:760px){
 html,body{max-width:100%;overflow-x:clip}
 img,video,iframe,canvas,svg{max-width:100%}
