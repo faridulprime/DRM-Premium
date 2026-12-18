@@ -33,8 +33,31 @@ async function tg(env, method, payload) {
   });
   return res.json().catch(() => ({}));
 }
-const reply = (env, chatId, text) =>
-  tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true });
+const MENU = {
+  keyboard: [
+    [{ text: "⏳ Pending Uploads" }, { text: "🏆 Top Categories" }],
+    [{ text: "👥 Bot Access" }, { text: "📊 User Report" }],
+    [{ text: "👑 Role Control" }, { text: "✉️ Message User" }],
+    [{ text: "🎵 Audio" }, { text: "❓ Help" }],
+  ],
+  resize_keyboard: true,
+  is_persistent: true,
+};
+const BUTTON_COMMANDS = {
+  "⏳ Pending Uploads": "pending",
+  "🏆 Top Categories": "topcat",
+  "👥 Bot Access": "access",
+  "❓ Help": "help",
+};
+const BUTTON_PROMPTS = {
+  "📊 User Report": "📊 কার report দেখবে?\n<code>/user @siteusername</code>",
+  "👑 Role Control": "👑 Role বদলাতে:\n<code>/promote @siteusername admin</code>\n<code>/promote @siteusername moderator</code>\n<code>/demote @siteusername</code>",
+  "✉️ Message User": "✉️ Message পাঠাতে:\n<code>/msg @siteusername তোমার message</code>",
+  "🎵 Audio": "🎵 Audio add/delete + star rating Phase 2-তে আসছে।",
+};
+const reply = (env, chatId, text, withMenu) =>
+  tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
+    ...(withMenu ? { reply_markup: MENU } : {}) });
 
 async function audit(env, actor, action, detail) {
   try {
@@ -320,8 +343,10 @@ export async function onRequestPost(context) {
       await reply(env, chatId, line);
       return new Response("ok");
     }
-    const match = text.match(/^\/([a-z0-9_]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
-    if (!match) { await reply(env, chatId, HELP); return new Response("ok"); }
+    if (BUTTON_PROMPTS[text]) { await reply(env, chatId, BUTTON_PROMPTS[text], true); return new Response("ok"); }
+    const effective = BUTTON_COMMANDS[text] ? "/" + BUTTON_COMMANDS[text] : text;
+    const match = effective.match(/^\/([a-z0-9_]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i);
+    if (!match) { await reply(env, chatId, HELP, true); return new Response("ok"); }
     const name = match[1].toLowerCase();
     const rest = (match[2] || "").trim();
     const cmd = COMMANDS[name];
@@ -331,7 +356,7 @@ export async function onRequestPost(context) {
       return new Response("ok");
     }
     const out = await cmd.run({ env, actor, chatId, args: rest ? rest.split(/\s+/) : [], rest });
-    if (out) await reply(env, chatId, out);
+    if (out) await reply(env, chatId, out, ["start","help"].includes(name));
   } catch (e) {
     console.error("telegram bot error", String(e?.message || e));
     await reply(env, chatId, "⚠️ Something broke on my side. Try again in a moment.").catch(() => {});
