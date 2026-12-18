@@ -310,7 +310,13 @@
 .msg-dock-peer{padding:8px 10px 8px 8px}
 .msg-dock-head{border-bottom:1px solid #3e4042}
 @media(max-width:760px){html body.home-page .msg-icon-btn{width:40px;height:44px}}
-@media(max-width:760px){html body.home-page .msg-dock .msg-dock-ctl,html body.home-page .msg-dock .msg-dock-tool,html body.home-page .msg-dock .msg-dock-send{width:40px;height:40px;min-height:40px}}
+/* Mobile composer centre line (2026-12-18): the 40px touch row must
+   be 40px everywhere — tools, field pill, emoji and send share one
+   bottom edge and one centre line (20px from the bottom). Send keeps
+   no margin-bottom (the desktop 28px button needed 4px to centre on
+   the 36px field); tool width stays 32px so the 136px/72px tools
+   group still fits its buttons exactly. */
+@media(max-width:760px){html body.home-page .msg-dock .msg-dock-ctl,html body.home-page .msg-dock .msg-dock-send{width:40px;height:40px;min-height:40px}html body.home-page .msg-dock .msg-dock-send{margin-bottom:0}html body.home-page .msg-dock .msg-dock-tools{height:40px}html body.home-page .msg-dock .msg-dock-tool{height:40px;min-height:40px}html body.home-page .msg-dock .msg-dock-fieldwrap{min-height:40px}html body.home-page .msg-dock .msg-dock-fieldwrap textarea{padding-top:10px;padding-bottom:10px}html body.home-page .msg-dock .msg-dock-emoji{width:40px;height:40px;min-width:40px;min-height:40px}}
 @media(max-width:760px){html body.home-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}html body.home-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}}
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-hctl{width:40px;height:40px;min-height:40px}}
 @media(max-width:760px){html body.home-page .msg-dock-bubblewrap{max-width:calc(100% - 132px)}}

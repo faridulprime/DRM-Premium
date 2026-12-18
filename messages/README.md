@@ -115,4 +115,4 @@ or yanking the scroll position. The Chats list is per-peer latest
 message + full unread count — one busy chat can no longer push other
 conversations out of the list.
 
-Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px; ≤380px voice/sticker tools hidden so attach/GIF/send fit.
+Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px; ≤380px voice/sticker tools hidden so attach/GIF/send fit. Mobile composer is one 40px row: tools, field pill, emoji and send share the same bottom edge and centre line (send has no margin-bottom on mobile; tool width stays 32px so the tools group fits exactly).
