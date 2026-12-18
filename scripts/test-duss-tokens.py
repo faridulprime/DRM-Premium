@@ -24,7 +24,7 @@ def read(path: str) -> str:
 
 def check_token(tokens: str, name: str, expected: str) -> None:
     matches = re.findall(
-        rf"^\\s*{re.escape(name)}\\s*:\\s*([^;]+);",
+        rf"^\s*{re.escape(name)}\s*:\s*([^;]+);",
         tokens,
         flags=re.MULTILINE,
     )
@@ -36,13 +36,13 @@ def check_token(tokens: str, name: str, expected: str) -> None:
 
 
 def check_reference(source: str, name: str, path: str) -> None:
-    if not re.search(rf"var\\(\\s*{re.escape(name)}(?:\\s*[,)]", source):
+    if not re.search(rf"var\(\s*{re.escape(name)}(?:\s*[,)]", source):
         fail(f"{path}: missing semantic reference to {name}")
 
 
 def check_balanced_braces(path: str, source: str) -> None:
-    clean = re.sub(r"/\\*[\\s\\S]*?\\*/", "", source)
-    clean = re.sub(r"""'(?:\\\\.|[^'\\\\])*'|"(?:\\\\.|[^"\\\\])*" """, "", clean)
+    clean = re.sub(r"/\*[\s\S]*?\*/", "", source)
+    clean = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"", "", clean)
     depth = 0
     for char in clean:
         if char == "{":
@@ -114,7 +114,7 @@ def main() -> int:
     for path in templates:
         html = read(path)
         links = re.findall(
-            r'<link\\b[^>]*href=["\\']/?shared/sizing-tokens\\.css\\?v=(duss-[^"\\']+)["\\'][^>]*>',
+            r'<link\b[^>]*href=["\']/?shared/sizing-tokens\.css\?v=(duss-[^"\']+)["\'][^>]*>',
             html,
             flags=re.IGNORECASE,
         )
