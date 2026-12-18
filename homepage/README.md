@@ -19,8 +19,9 @@ components injected from their own folders.
   click wiring, Chats panel + dock logic,
   presence heartbeat (10s). Classic script sharing scope with the
   component scripts loaded around it — load order matters.
-- `folder-system.js`, `home-folders.js` — folder/category filtering
-  (`DRMFolderFilter`) and home folder sections.
+- `folders/service.js` — movie-library API client and taxonomy loader.
+- `folders/navigation.js` — folder/category navigation, filtering and home folder sections.
+- `folders/taxonomy.json` — feature-owned movie folder taxonomy.
 
 Content comes only from the real `/api/videos` — there are no demo
 cards or fake trailers. Search matching is in `search/`; cards in

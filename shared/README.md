@@ -5,7 +5,7 @@ rule names a component (header, card, dock, drawer…), it belongs in
 that component's folder. Breaking this is what caused the old
 "changed the code but nothing moved" override wars.
 
-- `theme.css`, `theme-mode.css/js`, `colors/` — global colour tokens/mapping.
+- `theme.css`, `theme-mode.css/js`, `site-shell.css/js` — global theme and shell behavior.
   The site runs on its baked default dark design (header `#252728`,
   body `#1c1c1d`); there is no light mode and no UI Customization.
 - `site-shell.css/js` — global shell rules and shared navigation/dialog helpers. `site-shell.css` owns the
@@ -14,8 +14,10 @@ that component's folder. Breaking this is what caused the old
   `?v=` versions (`functions/_middleware.js` constants) — bump there.
   The old base reset that made buttons transparent with text glow was
   deleted; do not re-add glow or transparent-button resets.
-- `sizing-tokens.css`, `positioning-tokens.css`, `scrollbar.css/js`,
-  `motion.js`, `taxonomy.json` — shared tokens/utilities/data.
+- `tokens/sizing.css`, `tokens/positioning.css`, `tokens/colors/` — shared design values.
+- `animations/drawer-controller.js` — shared drawer/dropdown transitions.
+- `scrolling/scrollbars.css/js` — custom scrollbar behavior.
+- Movie-library taxonomy and API client live under `homepage/folders/`, not in shared.
 - Reusable code used by only one feature belongs inside that feature's folder.
   Example: Upload's Poster Finder request client and standalone page live in
   `upload/poster-finder/`, not in global `shared/`.
