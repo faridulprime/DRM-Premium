@@ -274,7 +274,7 @@ async function sendPendingCard(env, chatId, r, updatedLinkId) {
   const links = (await env.DB.prepare("SELECT id,quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
   const kbRows = [];
   for (let i = 0; i < links.length; i += 3)
-    kbRows.push(links.slice(i, i + 3).map(l => ({ text: `${l.id === updatedLinkId ? "🔵" : "📋"} ${l.quality}`, callback_data: `link:${l.id}` })));
+    kbRows.push(links.slice(i, i + 3).map(l => ({ text: `${l.id === updatedLinkId ? "🔵" : "🔴"} ${l.quality}`, callback_data: `link:${l.id}` })));
   if (links.length) kbRows.push([{ text: "·  ·  ·", callback_data: "noop" }]);
   kbRows.push([
     { text: "✅ Approve", callback_data: `approve:${r.id}` },
