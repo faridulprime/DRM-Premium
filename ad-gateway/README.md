@@ -24,12 +24,17 @@ the `video_links` row. The raw URL is released only by
   localStorage stamp in `go.js` additionally caps it to once per
   10 minutes per device even if the visitor abandons the gateway
   before resolving.
+- **Native Banner** (`nativeScriptUrl` + `nativeContainerId`) and
+  **728x90 Banner** (`bannerScriptUrl` + `bannerKey`) show in the
+  visible ad slot on the `/go` countdown page, under the same
+  real-wait-only rule as the popunder. The banner scales down to fit
+  mobile width (no overflow); its height shrinks with the scale.
 - **Social Bar** (`socialBarScriptUrl`) loads via `social-bar.js`,
   whose tags sit just above `</body>` in `homepage/homepage.html` and
   `public-profile/public-profile.html` only — deliberately not on
   `/go`, `/upload`, `/messages`, `/profile` or `/signup`.
-- **Staff bypass (both formats):** Owner/Admin/Moderator never load
-  either ad script. The Social Bar loader reads the cached header
+- **Staff bypass (all formats):** Owner/Admin/Moderator never load
+  any ad script. The Social Bar loader reads the cached header
   role first and falls back to `/api/auth/me` when a signed-in hint
   has no role; on uncertainty it stays ad-free.
 - Frequency cap: after a resolved download the API sets a signed

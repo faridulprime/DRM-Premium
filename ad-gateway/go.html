@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Your download is almost ready — DRM– Premium</title>
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-01">
-<link rel="stylesheet" href="/ad-gateway/go.css?v=go-01">
+<link rel="stylesheet" href="/ad-gateway/go.css?v=go-03">
 </head>
 <body>
 <main class="go-wrap">
@@ -27,16 +27,20 @@
     </div>
     <p class="go-status" id="goStatus">Please wait a few seconds…</p>
 
-    <!-- Ad slot: the Adsterra popunder from ad-config.js injects here,
-         only on a real countdown wait (never staff / cap window). -->
-    <div class="go-ad" id="goAd" aria-label="Advertisement"></div>
+    <!-- Ad slots: Adsterra native + 728x90 banner from ad-config.js
+         inject here, only on a real countdown wait (never staff /
+         cap window). The popunder script also loads from go.js. -->
+    <div class="go-ad" id="goAd" aria-label="Advertisement" hidden>
+      <div class="go-ad-native" id="goAdNative"></div>
+      <div class="go-ad-banner" id="goAdBanner"><div class="go-ad-banner-inner" id="goAdBannerInner"></div></div>
+    </div>
 
     <button type="button" class="go-btn" id="goBtn" disabled>Continue to download</button>
     <p class="go-note">Ads keep DRM– Premium free. One short wait, then your link opens automatically.</p>
     <a class="go-back" href="/">← Back to homepage</a>
   </section>
 </main>
-<script src="/ad-gateway/ad-config.js?v=go-02"></script>
-<script src="/ad-gateway/go.js?v=go-02" defer></script>
+<script src="/ad-gateway/ad-config.js?v=go-03"></script>
+<script src="/ad-gateway/go.js?v=go-03" defer></script>
 </body>
 </html>

@@ -15,8 +15,13 @@ body{margin:0;min-height:100dvh;background:#1c1c1d;color:#e5e8eb;font-family:"Se
 .go-ring-fill{fill:none;stroke:#00e676;stroke-width:8;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset 1s linear}
 .go-count{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;font-weight:700}
 .go-status{margin:6px 0 0;color:#b0b3b8;font-size:14px;min-height:20px}
-.go-ad{margin:18px auto 0;min-height:0;display:grid;place-items:center}
-.go-ad:empty{display:none}
+.go-ad{margin:18px auto 0;display:grid;gap:14px;justify-items:center}
+.go-ad[hidden]{display:none}
+.go-ad-native{width:100%;min-height:90px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.03)}
+.go-ad-native:empty{display:none}
+.go-ad-banner{width:100%;overflow:hidden;display:grid;justify-items:center}
+.go-ad-banner-inner{width:728px;height:90px;flex:none;transform-origin:top center}
+.go-ad-banner-inner iframe{display:block;border:0}
 .go-btn{margin-top:20px;width:100%;min-height:50px;border:0;border-radius:13px;background:#0a84ff;color:#fff;font-size:16px;font-weight:650;cursor:pointer;transition:opacity .2s,transform .15s}
 .go-btn:disabled{background:#3a3b3c;color:#8a8d91;cursor:not-allowed}
 .go-btn:not(:disabled):hover{opacity:.92}

@@ -1,13 +1,14 @@
 /* Ad gateway (/go): reads the signed token, asks the API for title /
    quality / wait (never the raw URL), runs the countdown, then
-   resolves and redirects. The Adsterra popunder (ad-config.js) loads
-   ONLY here and ONLY when the API says a real wait applies — staff
-   bypass and the 10-minute frequency cap arrive as wait_seconds:0,
-   so they never load it. A localStorage stamp also caps the popunder
-   to once per frequencyCapSeconds per device even if the visitor
-   abandons the gateway before resolving (the signed drm_ad_seen
-   cookie is only set on resolve). If anything fails, the button
-   stays as the manual fallback. */
+   resolves and redirects. The Adsterra popunder, native banner and
+   728x90 banner (ad-config.js) load ONLY here and ONLY when the API
+   says a real wait applies — staff bypass and the 10-minute
+   frequency cap arrive as wait_seconds:0, so they never load them.
+   A localStorage stamp also caps the popunder to once per
+   frequencyCapSeconds per device even if the visitor abandons the
+   gateway before resolving (the signed drm_ad_seen cookie is only
+   set on resolve). If anything fails, the button stays as the
+   manual fallback. */
 (function () {
   "use strict";
   var cfg = window.DRMAdConfig || {};
@@ -36,7 +37,50 @@
     var s = document.createElement("script");
     s.src = src;
     s.async = true;
-    document.getElementById("goAd").appendChild(s);
+    document.body.appendChild(s);
+  }
+
+  function injectNativeAndBanner() {
+    var wrap = document.getElementById("goAd");
+    var nativeSrc = cfg.nativeScriptUrl || "";
+    var bannerSrc = cfg.bannerScriptUrl || "";
+    if (!/^https:\/\//i.test(nativeSrc) && !/^https:\/\//i.test(bannerSrc)) return;
+    wrap.hidden = false;
+    if (/^https:\/\//i.test(nativeSrc) && cfg.nativeContainerId) {
+      var box = document.getElementById("goAdNative");
+      var container = document.createElement("div");
+      container.id = cfg.nativeContainerId;
+      box.appendChild(container);
+      var ns = document.createElement("script");
+      ns.src = nativeSrc;
+      ns.async = true;
+      ns.setAttribute("data-cfasync", "false");
+      box.appendChild(ns);
+    }
+    if (/^https:\/\//i.test(bannerSrc) && cfg.bannerKey) {
+      var inner = document.getElementById("goAdBannerInner");
+      var bw = Number(cfg.bannerWidth) || 728;
+      var bh = Number(cfg.bannerHeight) || 90;
+      window.atOptions = {
+        key: cfg.bannerKey,
+        format: "iframe",
+        height: bh,
+        width: bw,
+        params: {}
+      };
+      var bs = document.createElement("script");
+      bs.src = bannerSrc;
+      bs.setAttribute("data-cfasync", "false");
+      inner.appendChild(bs);
+      var fit = function () {
+        var avail = wrap.clientWidth || bw;
+        var scale = Math.min(1, avail / bw);
+        inner.style.transform = "scale(" + scale + ")";
+        inner.parentElement.style.height = Math.round(bh * scale) + "px";
+      };
+      fit();
+      window.addEventListener("resize", fit);
+    }
   }
 
   function fail(message) {
@@ -107,8 +151,9 @@
         resolve();
         return;
       }
-      /* Real wait = not staff, not inside the cap window: popunder. */
+      /* Real wait = not staff, not inside the cap window: ads. */
       injectPopunder();
+      injectNativeAndBanner();
       var left = wait;
       countEl.textContent = String(left);
       ringFill.style.strokeDashoffset = String(CIRC * (1 - 1 / wait));
