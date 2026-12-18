@@ -527,20 +527,9 @@ function closeVolume(){
   a.onfinish=done;
  }else done();
 }
-muteBtn.addEventListener("pointerenter",function(ev){
- if(ev.pointerType&&ev.pointerType!=="mouse")return; /* touch: tap pins */
- volumeIconHover=true;
- if(!volumeIsOpen()||volumeClosing)openVolume(false); /* hover-open, unpinned */
- else clearVolumeFade(); /* hovering the icon pauses the auto-close */
-});
-muteBtn.addEventListener("pointerleave",function(ev){
- if(ev.pointerType&&ev.pointerType!=="mouse")return;
- volumeIconHover=false;
- scheduleVolumeFade();
-});
 muteBtn.addEventListener("click",function(){
- if(volumePinned)closeVolume(); /* second click: unpin + close */
- else openVolume(true); /* click pins (from closed or hover-open) */
+ if(volumeIsOpen()&&!volumeClosing)closeVolume(); /* click toggles: open only on click, never on hover */
+ else openVolume(true);
 });
 if(volumePop){
  volumePop.addEventListener("pointerenter",function(ev){
@@ -594,8 +583,8 @@ volumeEl.addEventListener("input",function(){applyVolume(volumeEl.value);});
    volume 0/100%. Scroll up = louder, down = quieter; one standard
    wheel notch (~100px) = 10%, trackpad deltas stay proportional.
    Ctrl+wheel (browser zoom) is untouched. */
-if(volumePop)volumePop.addEventListener("wheel",function(ev){
- if(!volumeIsOpen()||volumeClosing||ev.ctrlKey)return;
+player.addEventListener("wheel",function(ev){
+ if(ev.ctrlKey)return; /* wheel anywhere on the player adjusts volume; page never scrolls */
  ev.preventDefault();
  var dy=ev.deltaY||0;
  if(ev.deltaMode===1)dy*=16;
