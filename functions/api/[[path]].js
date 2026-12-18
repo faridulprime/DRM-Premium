@@ -648,7 +648,8 @@ async function handle(req,env){
   if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
   const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
   if(!row)return fail("User not found.",404);
-  const ups=(await env.DB.prepare("SELECT id,title,thumbnail_url,rating,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
+  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
+  for(const v of ups){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}delete v.cast_json}
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}

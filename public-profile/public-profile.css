@@ -126,4 +126,5 @@ html,body{overflow-x:clip}
 
 /* Uploads use the shared content-card grid: 6 per row desktop,
    2 per row mobile (content-card.css owns the columns). */
-.uploads{margin-top:16px}
+.uploads{margin:16px 0 48px;padding:0 22px}
+@media(max-width:760px){.uploads{padding:0 12px}}
