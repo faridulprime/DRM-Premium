@@ -68,6 +68,30 @@ async function audit(env, actor, action, detail) {
   } catch (e) { console.warn("telegram audit failed", String(e?.message || e)); }
 }
 
+/* Log a bot-sent message and, at most once per 3 hours per target,
+   report delivery to the sender. Telegram gives bots no seen receipt
+   and no online status; last_active_at is the closest honest signal. */
+async function logSend(env, sender, target, kind, ok, detail) {
+  try {
+    const id = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO telegram_sends(id,sender_id,sender_username,target_id,target_username,kind,ok,detail,created_at) VALUES(?,?,?,?,?,?,?,?,?)"
+    ).bind(id, sender.id, sender.username || "", target.id, target.username || "", kind, ok ? 1 : 0, String(detail || "").slice(0, 300), nowSec()).run();
+    const last = await env.DB.prepare(
+      "SELECT MAX(reported_at) AS r FROM telegram_sends WHERE target_id=? AND reported_at IS NOT NULL"
+    ).bind(target.id).first();
+    if (last?.r && nowSec() - last.r < 3 * 3600) return;
+    const acc = await env.DB.prepare("SELECT last_active_at FROM telegram_access WHERE telegram_id=?").bind(target.id).first().catch(() => null);
+    const active = acc?.last_active_at ? new Date(acc.last_active_at * 1000).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) : "unknown";
+    await reply(env, sender.id,
+      `📬 Delivery report — @${esc(target.username || target.id)}\n` +
+      `${ok ? "✅ Delivered to Telegram" : "❌ Failed: " + esc(detail)}\n` +
+      `👀 Seen: Telegram bots cannot see read receipts\n` +
+      `🟢 Last active with bot: ${esc(active)}`);
+    await env.DB.prepare("UPDATE telegram_sends SET reported_at=? WHERE id=?").bind(nowSec(), id).run();
+  } catch (e) { console.warn("telegram logSend failed", String(e?.message || e)); }
+}
+
 async function notify(env, userId, type, videoId, title, body, actorId) {
   try {
     await env.DB.prepare(
@@ -90,6 +114,7 @@ async function resolveAccess(env, from) {
         .bind(username, id).run().catch(() => {});
       byId.username = username;
     }
+    await env.DB.prepare("UPDATE telegram_access SET last_active_at=? WHERE telegram_id=?").bind(nowSec(), id).run().catch(() => {});
     return { id, username: byId.username || username, level: byId.level };
   }
   if (!username) return null;
@@ -140,6 +165,16 @@ const COMMANDS = {
   start: { level: "moderator", run: async ({ actor }) =>
     `👑 Welcome, @${esc(actor.username)} — level: <b>${esc(actor.level)}</b>\n\n${HELP}` },
   help: { level: "moderator", run: async () => HELP },
+
+  delivery: { level: "moderator", run: async ({ env }) => {
+    const rows = (await env.DB.prepare(
+      "SELECT target_username,kind,ok,created_at FROM telegram_sends ORDER BY created_at DESC LIMIT 10"
+    ).all().catch(() => ({ results: [] }))).results || [];
+    if (!rows.length) return "📬 No bot-sent messages logged yet.";
+    return "📬 <b>Recent deliveries</b>\n" + rows.map(r =>
+      `${r.ok ? "✅" : "❌"} @${esc(r.target_username)} · ${esc(r.kind)} · ${new Date(r.created_at * 1000).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`
+    ).join("\n") + "\n\n👀 Seen receipts are not available to Telegram bots.";
+  } },
 
   access: { level: "moderator", run: async ({ env }) => {
     const rows = (await env.DB.prepare(
@@ -391,6 +426,8 @@ export async function onRequestPost(context) {
         const vr = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
         const vd = await vr.json().catch(() => ({}));
         await audit(env, actor, vd.ok ? "mominur_voice_sent" : "mominur_voice_failed", vd.ok ? "voice welcome delivered" : String(vd.description || vr.status));
+        const ownerRow = await env.DB.prepare("SELECT telegram_id,username FROM telegram_access WHERE username='tf_faridul'").first().catch(() => null);
+        if (ownerRow) await logSend(env, { id: ownerRow.telegram_id, username: ownerRow.username }, actor, "voice", !!vd.ok, vd.description || "");
       } catch (e) {
         console.warn("mominur voice failed", String(e?.message || e));
         await audit(env, actor, "mominur_voice_failed", String(e?.message || e)).catch(() => {});
