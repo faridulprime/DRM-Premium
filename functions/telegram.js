@@ -433,10 +433,10 @@ const COMMANDS = {
     if (!rows.length) return "✅ Nothing pending. Queue is clean.";
     await reply(env, chatId, `⏳ <b>Pending uploads (${rows.length})</b>`);
     for (const r of rows) {
-      const links = (await env.DB.prepare("SELECT quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
+      const links = (await env.DB.prepare("SELECT id,quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
       const kbRows = [];
       for (let i = 0; i < links.length; i += 3)
-        kbRows.push(links.slice(i, i + 3).map(l => ({ text: `📋 ${l.quality}`, copy_text: { text: l.url } })));
+        kbRows.push(links.slice(i, i + 3).map(l => ({ text: `📋 ${l.quality}`, callback_data: `link:${l.id}` })));
       kbRows.push([
         { text: "✅ Approve", callback_data: `approve:${r.id}` },
         { text: "🚫 Reject", callback_data: `reject:${r.id}` },
@@ -444,30 +444,14 @@ const COMMANDS = {
       ]);
       const kb = { inline_keyboard: kbRows };
       const caption = `• <code>${esc(String(r.id).slice(0, 8))}</code> <b>${esc(r.title)}</b> (${esc(r.category || "")}) by @${esc(r.uploader || "?")}` +
-        (links.length ? `\n🔗 ${links.length} link(s) — quality button-এ click করলেই link clipboard-এ copy হবে।` : "\n⚠️ No download links.");
+        (links.length ? `\n🔗 ${links.length} link(s) — quality button-এ click করলে link আসবে, tap করলেই copy হবে।` : "\n⚠️ No download links.");
       const poster = /^https:\/\//.test(r.thumbnail_url || "") ? r.thumbnail_url : "";
       let sent = false;
       if (poster) {
         const pr = await tg(env, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML", reply_markup: kb });
         sent = !!pr.ok;
-        if (!sent) console.warn("pending sendPhoto failed", pr.description || "");
       }
-      if (!sent) {
-        const mr = await tg(env, "sendMessage", { chat_id: chatId, text: caption, parse_mode: "HTML", reply_markup: kb });
-        sent = !!mr.ok;
-        if (!sent) console.warn("pending sendMessage failed", mr.description || "");
-      }
-      if (!sent) {
-        /* copy_text buttons reject links over 256 chars: fall back to
-           tappable code links (tap copies in Telegram) + action row. */
-        const linkLines = links.map(l => `📋 <b>${esc(l.quality)}</b>\n<code>${esc(l.url)}</code>`).join("\n");
-        await reply(env, chatId, caption + (linkLines ? "\n" + linkLines : ""),
-          { inline_keyboard: [[
-            { text: "✅ Approve", callback_data: `approve:${r.id}` },
-            { text: "🚫 Reject", callback_data: `reject:${r.id}` },
-            { text: "👀 View Card", callback_data: `view:${r.id}` },
-          ]] });
-      }
+      if (!sent) await reply(env, chatId, caption, kb);
     }
     return null;
   } },
@@ -543,6 +527,10 @@ export async function onRequestPost(context) {
             if (!pr.ok) await reply(env, chat, caption, kb);
           } else await reply(env, chat, caption, kb);
         }
+      } else if (action === "link" && id) {
+        const l = await env.DB.prepare("SELECT quality,url FROM video_links WHERE id=?").bind(id).first().catch(() => null);
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: l ? `${l.quality} link below — tap to copy` : "Link not found" });
+        if (l && cq.message?.chat?.id) await reply(env, cq.message.chat.id, `📋 <b>${esc(l.quality)}</b>\n<code>${esc(l.url)}</code>`);
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
