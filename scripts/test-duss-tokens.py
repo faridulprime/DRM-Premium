@@ -36,7 +36,7 @@ def check_token(tokens: str, name: str, expected: str) -> None:
 
 
 def check_reference(source: str, name: str, path: str) -> None:
-    if not re.search(rf"var\(\s*{re.escape(name)}(?:\s*[,)]", source):
+    if not re.search(rf"var\(\s*{re.escape(name)}(?:\s*,|\s*\))", source):
         fail(f"{path}: missing semantic reference to {name}")
 
 
