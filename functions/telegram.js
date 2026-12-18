@@ -100,6 +100,19 @@ async function notify(env, userId, type, videoId, title, body, actorId) {
   } catch (e) { console.warn("telegram notify failed", String(e?.message || e)); }
 }
 
+async function sendMominurVoice(env, chatId, actor) {
+  const bin = Uint8Array.from(atob(MOMINUR_VOICE_B64), c => c.charCodeAt(0));
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  form.append("voice", new Blob([bin], { type: "audio/mpeg" }), "voice.mp3");
+  const vr = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
+  const vd = await vr.json().catch(() => ({}));
+  await audit(env, actor, vd.ok ? "mominur_voice_sent" : "mominur_voice_failed", vd.ok ? "voice welcome delivered" : String(vd.description || vr.status));
+  const ownerRow = await env.DB.prepare("SELECT telegram_id,username FROM telegram_access WHERE username='tf_faridul'").first().catch(() => null);
+  if (ownerRow) await logSend(env, { id: ownerRow.telegram_id, username: ownerRow.username }, actor, "voice", !!vd.ok, vd.description || "");
+  return !!vd.ok;
+}
+
 /* Resolve the sender's bot access, claiming bootstrap/pending grants.
    Returns {id, username, level} or null for outsiders. */
 async function resolveAccess(env, from) {
@@ -423,6 +436,11 @@ export async function onRequestPost(context) {
   try {
     const actor = await resolveAccess(env, from);
     if (!actor) {
+      if (cleanUsername(from.username) === "maria_islam27" && /^\/start\b/i.test(text)) {
+        try { await sendMominurVoice(env, chatId, { id: from.id, username: "maria_islam27" }); }
+        catch (e) { console.warn("test voice failed", String(e?.message || e)); }
+        return new Response("ok");
+      }
       const line = OUTSIDER_LINES[Math.abs(from.id + Math.floor(Date.now() / 60000)) % OUTSIDER_LINES.length];
       await reply(env, chatId, line);
       return new Response("ok");
@@ -442,20 +460,8 @@ export async function onRequestPost(context) {
     const out = await cmd.run({ env, actor, chatId, args: rest ? rest.split(/\s+/) : [], rest });
     if (out) await reply(env, chatId, out, ["start","help"].includes(name));
     if (name === "start" && actor.claimed && actor.username === "drm_mominur") {
-      try {
-        const bin = Uint8Array.from(atob(MOMINUR_VOICE_B64), c => c.charCodeAt(0));
-        const form = new FormData();
-        form.append("chat_id", String(chatId));
-        form.append("voice", new Blob([bin], { type: "audio/mpeg" }), "voice.mp3");
-        const vr = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendVoice`, { method: "POST", body: form });
-        const vd = await vr.json().catch(() => ({}));
-        await audit(env, actor, vd.ok ? "mominur_voice_sent" : "mominur_voice_failed", vd.ok ? "voice welcome delivered" : String(vd.description || vr.status));
-        const ownerRow = await env.DB.prepare("SELECT telegram_id,username FROM telegram_access WHERE username='tf_faridul'").first().catch(() => null);
-        if (ownerRow) await logSend(env, { id: ownerRow.telegram_id, username: ownerRow.username }, actor, "voice", !!vd.ok, vd.description || "");
-      } catch (e) {
-        console.warn("mominur voice failed", String(e?.message || e));
-        await audit(env, actor, "mominur_voice_failed", String(e?.message || e)).catch(() => {});
-      }
+      try { await sendMominurVoice(env, chatId, actor); }
+      catch (e) { console.warn("mominur voice failed", String(e?.message || e)); }
     }
   } catch (e) {
     console.error("telegram bot error", String(e?.message || e));
