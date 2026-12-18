@@ -49,6 +49,25 @@ function qualityTypeOf(v,meta){
  const r=title.match(/\b(4K|2160p|1080p|720p|480p)\b/i);
  return r?r[1].toUpperCase():"";
 }
+/* Poster sizing (speed): stored thumbnail_url is usually a TMDB
+   w500 poster (upload/API), sometimes an external URL or the YouTube
+   hqdefault fallback from thumb(). Only TMDB URLs can be resized —
+   swap the /t/p/<size>/ segment (poster sizes w92..w780/original)
+   and offer srcset candidates capped at the stored width, so we
+   never fetch larger than before (original counts as uncapped, so
+   an original now loads at most w780 here instead of full size).
+   Non-TMDB URLs pass through untouched. TMDB has no documented
+   WebP format parameter, so none is added. */
+function posterSrc(url,widths,preferred,sizes){
+ const m=String(url||"").match(/^(https?:\/\/image\.tmdb\.org\/t\/p\/)(w\d+|original)(\/[^?#\s"']+)$/i);
+ if(!m)return{src:String(url||""),attrs:""};
+ const stored=m[2].toLowerCase()==="original"?Infinity:parseInt(m[2].slice(1),10);
+ const cands=widths.filter(w=>w<=stored);
+ if(!cands.length)return{src:String(url),attrs:""};
+ const at=w=>m[1]+"w"+w+m[3];
+ return{src:at(cands.includes(preferred)?preferred:cands[cands.length-1]),
+  attrs:` srcset="${cands.map(w=>DRMUtils.esc(at(w))+" "+w+"w").join(", ")}" sizes="${sizes}"`};
+}
 function runtimeLabel(r){
  const t=String(r||"").trim();if(!t)return "";
  if(/^\d+$/.test(t)){const n=Number(t);return Math.floor(n/60)+"h "+(n%60)+"m";}
@@ -107,7 +126,7 @@ function detailHTML(v){
   ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${DRMUtils.esc(l.url)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
  const cast=castPeople.length
-  ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
+  ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy" decoding="async"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
   :"";
  const story=storyline?`<p class="syn">${DRMUtils.esc(storyline)}</p>`:"";
  /* Related = Latest Released: newest release_date first (missing dates
@@ -131,7 +150,8 @@ function detailHTML(v){
     rViews?`<span class="rel-bdg rel-views${r.category?" rel-views-sub":""}">${ICON_EYE} ${DRMUtils.esc(rViews)}</span>`:"",
     r.category?`<span class="rel-bdg rel-type">${DRMUtils.esc(String(r.category))}</span>`:"",
     rGenre?`<span class="rel-bdg rel-cat">${DRMUtils.esc(rGenre)}</span>`:""].join("");
-   return `<button type="button" class="detail-related-card" data-detail-id="${DRMUtils.esc(r.id)}" aria-label="Open ${DRMUtils.esc(r.title)}"><span class="rel-thumb"><img src="${DRMUtils.esc(thumb(r))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/400x600/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${DRMUtils.esc(r.title)}</span><span class="rel-sub">${r.release_date?DRMUtils.esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+DRMUtils.esc(r.category):""}</span></button>`;
+   const relPoster=posterSrc(thumb(r),[342,500],342,"(max-width:760px) 30vw, 140px");
+   return `<button type="button" class="detail-related-card" data-detail-id="${DRMUtils.esc(r.id)}" aria-label="Open ${DRMUtils.esc(r.title)}"><span class="rel-thumb"><img src="${DRMUtils.esc(relPoster.src)}"${relPoster.attrs} alt="" width="240" height="360" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://placehold.co/240x360/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${DRMUtils.esc(r.title)}</span><span class="rel-sub">${r.release_date?DRMUtils.esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+DRMUtils.esc(r.category):""}</span></button>`;
   }).join("")}</div></section>`
   :"";
  const sub=[genre,category].filter(Boolean).join(" • ");
@@ -143,7 +163,12 @@ function detailHTML(v){
   views?`<span class="bdg sp-views${category?" sp-views-sub":""}">${ICON_EYE} ${DRMUtils.esc(views)} views</span>`:"",
   category?`<span class="bdg sp-type">${DRMUtils.esc(String(category))}</span>`:"",
   genre?`<span class="bdg b-cat sp-cat">${DRMUtils.esc(genre.split(",")[0].trim())}</span>`:""].join("");
- return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(thumb(v))}" alt="" onerror="this.remove()">${spBadges}</div></div>`
+ /* Main poster shows ~292-372px wide on desktop, min(70%,280px) on
+    mobile: w342 covers 1x, w500 retina mobile / most desktop, w780
+    only when the stored URL was original (retina desktop). Eager
+    (default) — it is the dialog's main visual. */
+ const mainPoster=posterSrc(thumb(v),[500,780],500,"(max-width:760px) min(70vw,280px), 372px");
+ return `<div class="sheet-grid"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
   +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")

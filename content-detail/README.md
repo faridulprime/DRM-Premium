@@ -59,3 +59,15 @@ same-height spacer keeps positions unchanged). Related = 30 Latest
 Released cards, newest `release_date` first, current title excluded;
 mobile related grid is 3 per row. Telegram backup link
 (https://t.me/DRM_Backup) sits under the download buttons.
+Poster sizing: stored `thumbnail_url` is usually TMDB `w500`
+(sometimes external / YouTube `hqdefault`). For TMDB URLs only,
+`posterSrc()` in `content-detail.js` swaps the `/t/p/<size>/`
+segment and emits `srcset` capped at the stored width — main poster
+w342/w500 (w780 only if stored was `original`, which previously
+loaded full-size), `sizes="(max-width:760px) min(70vw,280px),
+372px"`, eager + `decoding=async`; related posters w185/w342,
+`sizes="(max-width:760px) 30vw, 140px"`, still `loading=lazy` +
+`decoding=async`. Nothing loads larger than before; non-TMDB URLs
+pass through untouched; TMDB has no documented WebP format
+parameter, so none is used. Cast photos stay TMDB `w185` (next
+profile size down, w45, is too small for the 42px avatar at retina).

@@ -68,3 +68,11 @@ injected from their own folders.
   current system.
 - `homepage/folder-system.js` and `homepage/home-folders.js` —
   replaced by `folders/service.js` + `folders/navigation.js`.
+- Speed (2026-12-18): Messenger panel/dock CSS, online-people
+  CSS/JS and emoji-picker CSS/JS are NOT in the homepage head —
+  `ensureMsgAssets()` in `homepage.js` loads them on first
+  Messenger/dock open (initial referenced JS/CSS 572KB → 458KB).
+  Do not re-add those tags to `homepage.html`. Broken shared-token
+  links (`/shared/tokens/*`, 404) and the missing
+  `drawer-controller.js` tag were deleted site-wide; the unused
+  Outfit font family was removed from the Google Fonts request.

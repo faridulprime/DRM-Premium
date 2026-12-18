@@ -100,6 +100,49 @@ async function videoLinksById(env,ids){
  for(const l of links)(byId[l.video_id]=byId[l.video_id]||[]).push({quality:l.quality,url:l.url,sort_order:l.sort_order});
  return byId;
 }
+/* Public list cache (speed phase 4): GET /api/videos and /api/categories
+   only — never admin/moderation/pending or any per-user payload. Both
+   payloads are role-invariant public data (videos are filtered in SQL to
+   published=1 AND approved; categories expose no owner/private fields),
+   so no pending or private row can enter an entry. The key still names
+   the visibility scope and the caller's role bucket, so a future
+   role-dependent field cannot silently share an entry across roles.
+   Neither handler reads a query parameter, so the query string is
+   canonicalised out of the key (including it would only fragment or
+   poison the cache); extra path segments bypass the cache entirely.
+   Entries live 20s in this isolate, concurrent misses share one load,
+   and every successful video/category/link write below bumps the
+   version and clears the map, so this isolate never serves a pre-write
+   list to a request that starts after the write. Other isolates, and a
+   shared cache holding the anonymous s-maxage copy, converge within the
+   same 20s TTL — that bounded staleness is the accepted trade. */
+const PUBLIC_LIST_TTL_MS=20000;
+let publicListVersion=0;
+const publicListCache=new Map();
+function bumpPublicLists(){publicListVersion++;publicListCache.clear()}
+function publicListResponse(req,sessionUser,body){
+ /* Shared-cache permission is anonymous-only: no session user and no
+    session cookie at all. Signed-in responses stay no-store, exactly as
+    before, even though the body itself is the same public list. */
+ const anonymous=!sessionUser&&!cookieToken(req);
+ return new Response(body,{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":anonymous?"public, max-age=0, s-maxage=20":"no-store","x-content-type-options":"nosniff"}});
+}
+async function cachedPublicList(req,sessionUser,name,load){
+ const role=!sessionUser?"anonymous":["owner","admin","moderator","user"].includes(sessionUser.role)?sessionUser.role:"other";
+ const key=publicListVersion+":"+name+":visibility=public:role="+role;
+ let entry=publicListCache.get(key);
+ if(!entry||entry.expires<=Date.now()){
+  const version=publicListVersion;
+  const promise=(async()=>JSON.stringify(await load()))();
+  entry={promise,expires:Date.now()+PUBLIC_LIST_TTL_MS};
+  /* A write that lands while load() is in flight bumps the version and
+     clears the map; only store while this entry still belongs to the
+     current version, so a pre-write snapshot cannot repopulate it. */
+  if(version===publicListVersion)publicListCache.set(key,entry);
+  promise.catch(()=>{if(publicListCache.get(key)===entry)publicListCache.delete(key)});
+ }
+ return publicListResponse(req,sessionUser,await entry.promise);
+}
 async function activeRestriction(env,userId){
  const now=Math.floor(Date.now()/1000);
  return await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(userId,now).first();
@@ -351,8 +394,14 @@ async function handle(req,env){
    return json({feature:"movie-library",version:"1.0.0",folders:roots,movies:movies.results||[],folder_id:folderId,year:yearParam||null,limit,offset});
   }catch{return fail("Movie library database is not installed yet. Apply the existing folder schema migration.",503)}
  }
- if(p[0]==="videos"&&m==="GET"){let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=(byId[v.id]||[]).map(l=>({quality:l.quality,url:l.url}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return json(rows)}
- if(p[0]==="categories"&&m==="GET"){const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();return json((r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")})))}
+ if(p[0]==="videos"&&m==="GET"){const loadVideos=async()=>{let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=(byId[v.id]||[]).map(l=>({quality:l.quality,url:l.url}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return rows};return p.length===1?cachedPublicList(req,sessionUser,"videos",loadVideos):json(await loadVideos())}
+ if(p[0]==="categories"&&m==="GET"){
+  const loadCategories=async()=>{
+   const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();
+   return (r.results||[]).map(c=>({...c,slug:c.slug||String(c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}));
+  };
+  return p.length===1?cachedPublicList(req,sessionUser,"categories",loadCategories):json(await loadCategories());
+ }
  if(p[0]==="settings"&&m==="GET")return json(await settings(env));
  if(p[0]==="poster-search"&&m==="GET"){const user=await getSession(req,env);if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Only Admins and the Owner can search for posters.",403);const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("Enter a movie name.",400);
   const fetchSug=async query=>{try{const r=await fetch("https://v3.sg.media-imdb.com/suggestion/"+encodeURIComponent(query[0].toLowerCase())+"/"+encodeURIComponent(query.toLowerCase())+".json",{headers:{"user-agent":"Mozilla/5.0"}});if(!r.ok)return[];const d=await r.json();return Array.isArray(d?.d)?d.d:[]}catch{return[]}};
@@ -879,7 +928,7 @@ async function handle(req,env){
     if(!upd.meta.changes)return fail("This upload is no longer pending, so it cannot be "+(verdict==="approved"?"approved":"rejected")+" again.",409);
    await env.DB.prepare("UPDATE notifications SET read_at=? WHERE video_id=? AND type='pending_upload' AND read_at IS NULL").bind(Date.now(),id).run().catch(()=>{});
    if(target.owner_id&&target.owner_id!==mUser.id)await notify(env,[target.owner_id],verdict,id,target.title,verdict==="approved"?"Your upload was approved and is now live.":"Your upload was rejected by a moderator.",mUser.id);
-   return json({ok:true,id,approval_status:verdict});
+   bumpPublicLists();return json({ok:true,id,approval_status:verdict});
   }
   return fail("Moderation route not found.",404);
  }
@@ -1154,7 +1203,7 @@ async function handle(req,env){
   for(let k=0;k<links.length;k++){await env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,links[k].quality,links[k].url,k,now).run();}
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
-  return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
+  bumpPublicLists();return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="PUT"){const d=await readBody(req),id=yt(d?.youtube_id);if(!textOK(d?.title,120)||!textOK(d?.category,50)||!id)return fail("Title, category and a valid YouTube ID are required.");const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD)।");/* Category must exist, but need not be owned by the editor: upload already
       lets an admin file into an existing (e.g. Owner-created) category, and
       requiring category ownership here made such videos uneditable by their
@@ -1175,7 +1224,7 @@ async function handle(req,env){
    if(!r.meta.changes)return fail("This video changed while you were editing it. Refresh and try again.",409);
    if(hasRd&&rd){try{await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}
    if(isAdminEdit&&wasStatus!=="pending"){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",p[2],d.title.trim(),"Edited upload awaiting approval",user.id);}
-   return json({ok:true,approval_status:nextStatus,published:nextPublished})}
+   bumpPublicLists();return json({ok:true,approval_status:nextStatus,published:nextPublished})}
  // Backfill (2026-12-14): owner-only. Fills storyline/runtime/cast_json
  // (and actor_name/actor_photo) from TMDB for an existing video, only where
  // empty. Optional JSON body: {force:true} overwrites, {title,year} override
@@ -1218,14 +1267,14 @@ async function handle(req,env){
   put("cast_json",castList.length?JSON.stringify(castList):"","cast");
   put("actor_name",castList[0]?.name||"","actor_name");
   put("actor_photo",castList[0]?.photo||"","actor_photo");
-  if(sets.length){sets.push("updated_at=?");vals.push(Date.now());await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=?").bind(...vals,v.id).run();}
+  if(sets.length){sets.push("updated_at=?");vals.push(Date.now());await env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=?").bind(...vals,v.id).run();bumpPublicLists();}
   return json({ok:true,id:v.id,filled,found:true,matched:{title:det.title||det.name||searchTitle,year:yearOfX(pick),media_type:mediaType}});
  }
- if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){const r=await env.DB.prepare("DELETE FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("Video not found or it is not yours.",404)}
+ if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){const r=await env.DB.prepare("DELETE FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();if(r.meta.changes)bumpPublicLists();return r.meta.changes?json({ok:true}):fail("Video not found or it is not yours.",404)}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories WHERE (?='owner' OR owner_id=?) ORDER BY sort_order,name").bind(user.role,user.id).all();return json(r.results||[])}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="POST"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(id,d.name.trim(),user.id,Date.now()).run()}catch{return fail("This category already exists.",409)}return json({ok:true,id},201)}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("Category not found or it is not yours.",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=? AND (?='owner' OR owner_id=?)").bind(d.name.trim(),old.name,user.role,user.id)]);}catch{return fail("Another category has this name.",409)}return json({ok:true})}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="DELETE"){const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE category=(SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)) AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id,user.role,user.id).first();if(Number(n.n)>0)return fail("This category has videos. Move the videos to another category first.",409);const r=await env.DB.prepare("DELETE FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();return r.meta.changes?json({ok:true}):fail("Category not found or it is not yours.",404)}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="POST"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO categories(id,name,owner_id,sort_order) VALUES(?,?,?,?)").bind(id,d.name.trim(),user.id,Date.now()).run()}catch{return fail("This category already exists.",409)}bumpPublicLists();return json({ok:true,id},201)}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("Category not found or it is not yours.",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=? AND (?='owner' OR owner_id=?)").bind(d.name.trim(),old.name,user.role,user.id)]);}catch{return fail("Another category has this name.",409)}bumpPublicLists();return json({ok:true})}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="DELETE"){const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE category=(SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)) AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id,user.role,user.id).first();if(Number(n.n)>0)return fail("This category has videos. Move the videos to another category first.",409);const r=await env.DB.prepare("DELETE FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();if(r.meta.changes)bumpPublicLists();return r.meta.changes?json({ok:true}):fail("Category not found or it is not yours.",404)}
  if(p[0]==="admin"&&p[1]==="settings"&&m==="PUT"){if(user.role!=="owner")return fail("Only the Owner can change website settings.",403);const d=await readBody(req),keys=["site_name","hero_eyebrow","hero_title","hero_description","library_eyebrow","library_title","footer_text","hero_image","accent_color","show_hero","show_library","visual_editor_config"],stmts=[];for(const k of keys){const maxLength=k==="visual_editor_config"?25000:1000;if(typeof d?.[k]!=="string"||d[k].length>maxLength)continue;if(k==="hero_image"&&d[k]&&!/^https:\/\//i.test(d[k]))return fail("Hero image must be an HTTPS URL.");if(k==="accent_color"&&!/^#[0-9a-f]{6}$/i.test(d[k]))return fail("Accent color is invalid.");if(k==="visual_editor_config"){if(d[k].length>25000)return fail("Visual editor configuration is too large.");let cfg;try{cfg=JSON.parse(d[k]);}catch{return fail("Visual editor data is invalid.");}if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Visual editor data is invalid.");for(const item of Object.values(cfg)){const s=item?.style,sh=s?.shadow;if(typeof item?.selector!=="string"||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("Visual editor style values are invalid.");}}stmts.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,d[k]))}if(stmts.length)await env.DB.batch(stmts);return json({ok:true})}
  if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can manage accounts.",403);const r=await env.DB.prepare("SELECT u.id,u.email,u.username,u.role,u.email_verified,u.created_at,up.full_name AS name,up.avatar_key,up.updated_at AS profile_updated_at,r.restriction_type,r.expires_at AS restriction_expires_at,r.reason AS restriction_reason FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN user_restrictions r ON r.user_id=u.id ORDER BY u.created_at").all();return json((r.results||[]).map(row=>{const {avatar_key,profile_updated_at,...safe}=row;return {...safe,avatar_url:avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(profile_updated_at||0):null}}))}
  if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="activity"&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can view activity history.",403);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target)return fail("User not found.",404);const rows=await env.DB.prepare("SELECT hour_start,last_seen FROM user_activity_hours WHERE user_id=? AND hour_start>=? ORDER BY hour_start DESC LIMIT 2160").bind(p[2],Math.floor(Date.now()/1000)-7776000).all();return json({hours:rows.results||[],window_days:90})}

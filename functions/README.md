@@ -44,3 +44,22 @@ Must stay at the repo root — Cloudflare Pages requires it.
   not signed in: `auth/me` returns `authenticated:false` +
   `restricted:true`, other APIs 423, presence is not published;
   `auth/access-state` + logout still work.
+- Public list cache (speed phase 4, 2026-12-18): exact-path
+  `GET /api/videos` and `GET /api/categories` only (extra path segments
+  bypass it, uncached, as before) are cached 20s in the isolate
+  (`cachedPublicList`), keyed by version + list + `visibility=public` +
+  role bucket (anonymous/user/admin/moderator/owner/other); neither
+  handler reads a query parameter, so the query string is canonicalised
+  out of the key. Both payloads are role-invariant public data — videos
+  stay SQL-filtered to `published=1` and approved, categories expose no
+  owner fields — so no pending/admin/private row can enter an entry,
+  and admin/moderation routes are never cached. Anonymous responses
+  (no session user, no session cookie) carry
+  `Cache-Control: public, max-age=0, s-maxage=20`; signed-in responses
+  stay `no-store`. Every successful video/category/link write
+  (create, edit, delete, backfill, moderation verdict, category
+  create/rename/delete) calls `bumpPublicLists()` — version bump plus
+  map clear — so this isolate serves no pre-write list to a request
+  starting after the write; other isolates and any shared-cache copy
+  converge within the 20s TTL. Do not add a per-user or pending field
+  to these two payloads without removing them from this cache.

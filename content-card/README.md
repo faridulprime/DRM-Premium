@@ -47,3 +47,12 @@ deleted — do not add text/button glow back.
 Poster loading: the poster img is eager (no `loading=lazy`, no
 `fetchpriority=low`). Lazy+low left below-fold sections (Top Rated)
 solid black until hover/scroll triggered the load — do not re-add.
+Poster sizing: stored `thumbnail_url` is usually TMDB `w500`
+(sometimes external / YouTube `hqdefault`). For TMDB URLs only,
+`posterSrc()` in `content-card.js` swaps the `/t/p/<size>/` segment
+and emits `srcset` w185/w342/w500 capped at the stored width (src
+w342, `sizes="(max-width:760px) 46vw, 16vw"`, `decoding=async`), so
+phones/small screens download a smaller file and nothing ever loads
+larger than before. Non-TMDB URLs pass through untouched; TMDB has
+no documented WebP format parameter, so none is used. The img
+`onerror` removes `srcset` before swapping in the placeholder.

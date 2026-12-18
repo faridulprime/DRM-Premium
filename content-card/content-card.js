@@ -20,6 +20,27 @@ function fillTemplate(values){
  }
  return templateHTML.replace(/\{\{(\w+)\}\}/g,(m,key)=>key in values?values[key]:m);
 }
+/* Poster sizing (speed): stored thumbnail_url is usually a TMDB
+   w500 poster (upload/API), sometimes an external URL or the YouTube
+   hqdefault fallback from thumb(). Only TMDB URLs can be resized —
+   swap the /t/p/<size>/ segment (poster sizes w92..w780/original)
+   and offer srcset candidates capped at the stored width, so we
+   never fetch larger than before (original counts as uncapped).
+   Card shows ~46vw on mobile (2/row), ~16vw on desktop (6/row):
+   w185 covers 1x mobile, w342 most screens, w500 retina desktop.
+   Non-TMDB URLs pass through untouched. TMDB has no documented
+   WebP format parameter, so none is added. Loading stays eager —
+   see content-card.html (black-poster fix). */
+function posterSrc(url){
+ const m=String(url||"").match(/^(https?:\/\/image\.tmdb\.org\/t\/p\/)(w\d+|original)(\/[^?#\s"']+)$/i);
+ if(!m)return{src:String(url||""),attrs:""};
+ const stored=m[2].toLowerCase()==="original"?Infinity:parseInt(m[2].slice(1),10);
+ const widths=[342,500] /* quality floor: no w185, retina-safe */.filter(w=>w<=stored);
+ if(!widths.length)return{src:String(url),attrs:""};
+ const at=w=>m[1]+"w"+w+m[3];
+ return{src:at(widths[widths.length-1]) /* default = largest, high quality */,
+  attrs:` srcset="${widths.map(w=>DRMUtils.esc(at(w))+" "+w+"w").join(", ")}" sizes="(max-width:760px) 46vw, 16vw"`};
+}
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
 /* Quality type for the top-right badge (e.g. "4K WEB-DL", "WEB-DL"):
@@ -82,7 +103,8 @@ function videoCardHTML(v){
  const isPending=v.approval_status==="pending";
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${DRMUtils.esc(v.id)}">Approve</button>`:""):"";
- return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(thumb(v)),ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
+ const poster=posterSrc(thumb(v));
+ return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
    stay as no-ops for interface compat. */
