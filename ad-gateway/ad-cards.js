@@ -5,7 +5,8 @@
    rating / category badges and one small "Ad" badge top-right.
    Placement: desktop (6/row) one ad card per row at a staggered
    column cycling 6,5,4 so it never lines up with the row above or
-   below; mobile (2/row) one ad card after every 12 real cards.
+   below; mobile (2/row) ad cards after 12, then 7, then 13, then 6
+   real cards (owner order 2026-12-19: irregular spacing).
    Providers rotate per slot and per page load (ad-config.js
    adCardProviders) so the same ad does not repeat. Staff bypass:
    owner/admin/moderator never see or load ad cards (same cached-
@@ -99,7 +100,13 @@
   function adPositions(realCount, mobile) {
     var pos = [];
     if (mobile) {
-      for (var n = 12; n < realCount; n += 12) pos.push(n);
+      var gaps = [12, 7, 13, 6], at = 0, gi = 0;
+      while (true) {
+        at += gaps[gi % gaps.length];
+        if (at >= realCount) break;
+        pos.push(at);
+        gi++;
+      }
       return pos;
     }
     var cols = [6, 5, 4], row = 0, placed = 0;
