@@ -59,18 +59,8 @@ UPDATE movie_subtitles SET language_folder_id='MOVIE_LIBRARY_ROOT' WHERE languag
 DELETE FROM movie_folders WHERE id='DUMC';
 
 -- Remove the former system-documentation subtree; it is not movie taxonomy.
-WITH RECURSIVE system_nodes(id) AS (
- SELECT id FROM movie_folders WHERE id='00_SYSTEM'
- UNION ALL
- SELECT f.id FROM movie_folders f JOIN system_nodes s ON f.parent_id=s.id
-)
-UPDATE movie_folders SET parent_id=NULL WHERE id IN (SELECT id FROM system_nodes);
-WITH RECURSIVE system_nodes(id) AS (
- SELECT id FROM movie_folders WHERE id='00_SYSTEM'
- UNION ALL
- SELECT f.id FROM movie_folders f JOIN system_nodes s ON f.parent_id=s.id
-)
-DELETE FROM movie_folders WHERE id IN (SELECT id FROM system_nodes);
+DELETE FROM movie_folders WHERE id IN ('README','TAXONOMY','SCHEMAS','CHANGELOG');
+DELETE FROM movie_folders WHERE id='00_SYSTEM';
 
 UPDATE settings
  SET key='movie_folder_name_override:' || substr(key,length('dumc_folder_name_override:')+1)
