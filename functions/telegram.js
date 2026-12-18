@@ -427,19 +427,29 @@ const COMMANDS = {
 
   pending: { level: "moderator", run: async ({ env, chatId }) => {
     const rows = (await env.DB.prepare(
-      "SELECT v.id,v.title,v.category,v.created_at,u.username AS uploader FROM videos v " +
+      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.created_at,u.username AS uploader FROM videos v " +
       "LEFT JOIN users u ON u.id=v.owner_id " +
       "WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC LIMIT 20").all()).results || [];
     if (!rows.length) return "✅ Nothing pending. Queue is clean.";
     await reply(env, chatId, `⏳ <b>Pending uploads (${rows.length})</b>`);
     for (const r of rows) {
-      await reply(env, chatId,
-        `• <code>${esc(String(r.id).slice(0, 8))}</code> ${esc(r.title)} (${esc(r.category || "")}) by @${esc(r.uploader || "?")}`,
-        { inline_keyboard: [[
-          { text: "✅ Approve", callback_data: `approve:${r.id}` },
-          { text: "🚫 Reject", callback_data: `reject:${r.id}` },
-          { text: "👀 View Card", callback_data: `view:${r.id}` },
-        ]] });
+      const links = (await env.DB.prepare("SELECT quality,url FROM video_links WHERE video_id=? ORDER BY sort_order").bind(r.id).all().catch(() => ({ results: [] }))).results || [];
+      const kbRows = [];
+      for (let i = 0; i < links.length; i += 3)
+        kbRows.push(links.slice(i, i + 3).map(l => ({ text: `📋 ${l.quality}`, copy_text: { text: l.url } })));
+      kbRows.push([
+        { text: "✅ Approve", callback_data: `approve:${r.id}` },
+        { text: "🚫 Reject", callback_data: `reject:${r.id}` },
+        { text: "👀 View Card", callback_data: `view:${r.id}` },
+      ]);
+      const kb = { inline_keyboard: kbRows };
+      const caption = `• <code>${esc(String(r.id).slice(0, 8))}</code> <b>${esc(r.title)}</b> (${esc(r.category || "")}) by @${esc(r.uploader || "?")}` +
+        (links.length ? `\n🔗 ${links.length} link(s) — quality button-এ click করলেই link clipboard-এ copy হবে।` : "\n⚠️ No download links.");
+      const poster = /^https:\/\//.test(r.thumbnail_url || "") ? r.thumbnail_url : "";
+      if (poster) {
+        const pr = await tg(env, "sendPhoto", { chat_id: chatId, photo: poster, caption, parse_mode: "HTML", reply_markup: kb });
+        if (!pr.ok) await reply(env, chatId, caption, kb);
+      } else await reply(env, chatId, caption, kb);
     }
     return null;
   } },
