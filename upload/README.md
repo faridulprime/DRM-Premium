@@ -28,3 +28,8 @@ pending note, footer) live in the same markup, hidden on desktop by
 |---|---|
 | `Desktop-Upload/` | markup, script load order, Poster Finder, category/TMDB/backfill rules |
 | `Mobile-Upload/` | design 02 Apple Inset rules + cascade warning — read before editing mobile |
+
+Completed upload (live or pending accepted) shows success briefly,
+then leaves `/upload` for the homepage on both mobile and PC;
+failure stays on `/upload` with the error. See
+`Desktop-Upload/README.md`.

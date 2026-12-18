@@ -59,3 +59,14 @@ filled fields unless the body is `{"force":true}`. A
 nothing is missing.
 
 - Quality (`#fQuality`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted): automation/restore set `qualityDropdown.value`, user pick sets `manualQuality`. Category (`#fCategory`) is its free-text combobox — typing a new category must keep working. No native `<select>`/`<datalist>`.
+
+## After a completed upload (owner rule, 2026-12-17)
+When the publish request succeeds — published live **or** accepted as
+pending approval — the success modal/toast shows briefly (~1.6s),
+the Upload Now button stays locked (`state.redirecting`, no double
+submit, typing cannot re-arm it), then the page leaves `/upload` for
+the homepage (`location.href="/"`). The modal button reads
+"Go to homepage" and goes immediately. This lives in the shared
+publish handler in `desktop-upload.js`, so mobile and PC behave
+identically. A failed upload never redirects: it stays on `/upload`
+with the error modal and the button re-enabled.

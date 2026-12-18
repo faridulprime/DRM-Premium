@@ -36,7 +36,7 @@ const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
 const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
-const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uploading:false,uncut:false,categoryManual:false,categoryDetected:""};
+const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uploading:false,redirecting:false,uncut:false,categoryManual:false,categoryDetected:""};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
 function hueFor(name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;return HUES[h%HUES.length];}
@@ -84,7 +84,7 @@ function render(){
   /* checks */
   const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
   $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">'+(window.innerWidth<=760?'✓ Ready — '+Object.keys(collectVideoLinks()).length+' link'+(Object.keys(collectVideoLinks()).length===1?"":"s")+' added':'✓ Ready to upload')+'</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
-  $("publishBtn").disabled=state.uploading||!(state.titleBadge&&state.posterBadge&&hasVideoLink());
+  $("publishBtn").disabled=state.uploading||state.redirecting||!(state.titleBadge&&state.posterBadge&&hasVideoLink());
   /* progress: title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 + video link 25 = 100. No free points — 100% needs a video link. */
   let p=0;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
   if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
@@ -190,12 +190,13 @@ LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();
 
 /* publish / copy / reset */
 $("publishBtn").addEventListener("click",async()=>{
-  if(state.uploading||$("publishBtn").disabled)return;
+  if(state.uploading||state.redirecting||$("publishBtn").disabled)return;
   if(!effTitle()){toast("Pick a title first.","warning");return;}
   if(effTitle().length>120){toast("Final title is too long (max 120 characters). Shorten it first.","warning");return;}
   if(($("fCategory").value.trim()||"Movie").length>50){toast("Category name is too long (max 50 characters).","warning");return;}
   const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://","warning");return;}
   const btn=$("publishBtn");state.uploading=true;btn.disabled=true;btn.textContent="Uploading…";
+  let succeeded=false;
   try{
     const genre=$("fGenre").value.trim();
     const langs=state.langs.map(l=>l+" "+(state.fmts[l]||"ORG")).join(", ");
@@ -220,26 +221,39 @@ $("publishBtn").addEventListener("click",async()=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
     const pending=d.approval_status==="pending";
+    succeeded=true;state.redirecting=true;
     state.uploadedAt=Date.now();state.uploadedPending=pending;
     $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
-    $("pubText").textContent=pending
+    $("pubText").textContent=(pending
       ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
-      :"“"+effTitle()+"” is live on the site now.";
+      :"“"+effTitle()+"” is live on the site now.")+" Taking you to the homepage…";
+    $("pubClose").textContent="Go to homepage";
     $("pubModal").classList.add("open");
-    if(pending)toast("Uploaded — pending approval.");
+    toast(pending?"Uploaded — pending approval.":"Uploaded — live now.");
   }catch(e){
     $("pubTitle").textContent="Upload failed";
     $("pubText").textContent=String(e.message||e);
+    $("pubClose").textContent="Close";
     $("pubModal").classList.add("open");
   }
-  state.uploading=false;btn.textContent="Upload Now";render();
+  state.uploading=false;
+  if(succeeded){
+    /* Upload complete (published or pending accepted): keep the button
+       locked so it cannot submit twice, show the success state briefly,
+       then leave /upload for the homepage. Same shared logic, so mobile
+       and PC behave identically. Failure never reaches here. */
+    btn.disabled=true;render();
+    setTimeout(()=>{location.href="/";},1600);
+  }else{
+    btn.textContent="Upload Now";render();
+  }
 });
-$("pubClose").addEventListener("click",()=>$("pubModal").classList.remove("open"));
+$("pubClose").addEventListener("click",()=>{if(state.redirecting)location.href="/";else $("pubModal").classList.remove("open");});
 $("uncutBtn").addEventListener("click",()=>{state.uncut=!state.uncut;render();});
-document.addEventListener("input",()=>{if(state.uploadedAt){state.uploadedAt=null;state.uploadedPending=false;render();}},{capture:true});
+document.addEventListener("input",()=>{if(state.redirecting)return;if(state.uploadedAt){state.uploadedAt=null;state.uploadedPending=false;render();}},{capture:true});
 $("queuedContactBtn").addEventListener("click",()=>{location.href="/?find-online=1";});
 const pcb=$("pendingContactBtn");if(pcb)pcb.addEventListener("click",()=>{location.href="/?find-online=1";});
-$("pubModal").addEventListener("click",e=>{if(e.target===$("pubModal"))$("pubModal").classList.remove("open");});
+$("pubModal").addEventListener("click",e=>{if(e.target!==$("pubModal"))return;if(state.redirecting)location.href="/";else $("pubModal").classList.remove("open");});
 $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;state.finalOverride=v.trim()?v.trim():null;render();});
 $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});
 $("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
