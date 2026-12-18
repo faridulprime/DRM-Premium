@@ -2,7 +2,13 @@
 
 Three things live here:
 - The own-profile page at `/profile` (`profile.html` + `profile.js`,
-  styled by `profile.css`, which also holds the profile-complete bar).
+  styled by `profile.css`).
+- The profile-complete bar (`profile-complete-bar.html/css/js`):
+  middleware injects the fragment into the homepage at the
+  profile-complete placeholder; the homepage loads its CSS/JS and
+  calls `window.DRMProfileCompleteBar.show()` after registration.
+  Moved out of `homepage.html/js` + `profile.css` 2026-12-18, so the
+  homepage no longer loads the whole own-profile page CSS.
 - The header profile menu as one component in this folder:
   `profile-menu.html` (markup fragment), `profile-menu.css` (styles),
   `profile-menu.js` (logic). Middleware injects the fragment wherever

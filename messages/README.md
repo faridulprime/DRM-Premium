@@ -2,7 +2,9 @@
 
 All chat CSS lives here (`messages.css`): the `/messages` page, the
 homepage Chats panel and the message dock. No other folder may style
-`.msg-*` (the emoji button/glyphs belong to `emoji-picker/`, the header
+`.msg-*` (rendered emoji glyphs `.msg-emoji` belong to `emoji-picker/`,
+the composer emoji buttons `.msg-dock-emoji`/`.msg-emoji-btn` live
+here since 2026-12-18, the header
 Messenger button to `header/`). Chat panel/dock markup and logic live in
 `homepage/homepage.html` + `homepage/homepage.js`; the `/messages` page
 is `messages.html` + `messages.js` in this folder.

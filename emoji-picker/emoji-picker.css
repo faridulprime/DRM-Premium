@@ -29,14 +29,7 @@
 .emoji-cat.active{color:#2d88ff}
 .emoji-cat::after{content:attr(data-label);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:7px 10px;border-radius:8px;background:#e4e6eb;color:#050505;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s ease .35s}
 .emoji-cat:hover::after{opacity:1}
-/* ---- composer emoji buttons (dock + inbox) ---- */
-.msg-dock-emoji{flex:none;width:36px;height:36px;min-width:36px;min-height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
-.msg-dock-emoji:hover{background:#3a3b3c;color:#e2e5e9}
-.msg-dock-emoji svg{display:block}
-.msg-emoji-btn{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
-.msg-emoji-btn:hover{background:#3a3b3c;color:#e2e5e9}
-.msg-emoji-btn svg{display:block}
-
+/* Composer emoji buttons (.msg-dock-emoji/.msg-emoji-btn) live in messages/messages.css — they are messages buttons, not picker UI. */
 @media(max-width:760px){.emoji-picker{position:fixed;left:8px;right:8px;width:auto;max-width:340px;margin-inline:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px));height:min(313px,calc(100dvh - 118px))}}
 
 /* Mobile error hunt (2026-12-17): no hover labels on touch, landscape fit. */

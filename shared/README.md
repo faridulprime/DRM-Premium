@@ -14,6 +14,11 @@ that component's folder. Breaking this is what caused the old
   `?v=` versions (`functions/_middleware.js` constants) — bump there.
   The old base reset that made buttons transparent with text glow was
   deleted; do not re-add glow or transparent-button resets.
+  `site-shell.css` also owns the generic base (`*` box-sizing,
+  `body` margin, `[hidden]` force) — moved from `header/header.css`
+  2026-12-18; middleware injects this file into every HTML page.
+  `user-settings.js` restores the desktop `sidebar-open` state only
+  on pages that have a drawer (`#ytSidebar` / `#signupSidebar`).
 - `tokens/sizing.css`, `tokens/positioning.css`, `tokens/colors/` — shared design values.
 - `animations/drawer-controller.js` — shared drawer/dropdown transitions.
 - `scrolling/scrollbars.css/js` — custom scrollbar behavior.

@@ -4,9 +4,10 @@ The header login form. Middleware injects `homepage-login.html` at
 `<!--DRM-HOMEPAGE-LOGIN-->` (homepage header via `header/header.html`,
 and the guest public-profile header). Styled only by
 `homepage-login.css` + `login-feedback.css`, driven by
-`homepage-login.js` + `login-feedback.js`. Some other pages load the
-CSS for shared field styling; the form itself only appears where the
-placeholder is.
+`homepage-login.js` + `login-feedback.js`. Only pages where the form
+appears load these files (homepage header, guest public-profile
+header). Signup/messages/profile/upload stopped loading them
+2026-12-18 — no form markup there (upload hides the injected form).
 
 - Design: Soft Capsule; fields and button are **38px** high, desktop
   and mobile. Placeholder: **Email/Username** — either works,

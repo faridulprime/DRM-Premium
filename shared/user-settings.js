@@ -68,7 +68,12 @@ function applyExtra(){
  if(extra.language)document.documentElement.lang=extra.language;
  document.documentElement.classList.toggle("drm-reduce-motion",!!extra.displayReduceMotion);
  document.documentElement.classList.toggle("drm-larger-text",!!extra.displayLargerText);
- if(typeof extra.sidebarOpen==="boolean"&&window.innerWidth>760){
+ /* Only pages that actually have a drawer (homepage/public profile
+    #ytSidebar, signup #signupSidebar) may restore the open state.
+    On drawer-less pages (messages/profile/upload) the class pushed
+    <main> 240px right via desktop-sidebar.css and then got saved back
+    as a false preference. */
+ if(typeof extra.sidebarOpen==="boolean"&&window.innerWidth>760&&document.querySelector("#ytSidebar,#signupSidebar")){
    document.body&&document.body.classList.toggle("sidebar-open",extra.sidebarOpen);
  }
 }
@@ -101,7 +106,7 @@ Storage.prototype.removeItem=function(k){
 };
 /* Sidebar state (desktop). */
 function watchSidebar(){
- if(!document.body)return;
+ if(!document.body||!document.querySelector("#ytSidebar,#signupSidebar"))return;
  var last=document.body.classList.contains("sidebar-open");
  new MutationObserver(function(){
    var now=document.body.classList.contains("sidebar-open");

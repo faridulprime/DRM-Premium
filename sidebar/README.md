@@ -7,8 +7,10 @@ Settings Sync / Follow Us / DRM– Backup.
 ## Structure
 - `desktop-sidebar/` — desktop drawer (`desktop-sidebar.html/css/js`).
   Middleware injects the markup at `<!--DRM-SIDEBAR-->` (homepage +
-  public profile). Its CSS is also loaded by messages, profile and
-  signup pages.
+  public profile). Its CSS is also loaded by the signup page (its own
+  drawer copy). Messages/profile stopped loading it 2026-12-18 —
+  they have no drawer markup, and the restored `sidebar-open` state
+  pushed their `<main>` 240px right.
 - `mobile-sidebar/` — mobile (≤760px) drawer (`mobile-sidebar.html/
   css/js`), Design 02 Frosted Glass: floating, **230px** wide,
   `top:58px` below the menu button, 34px frosted close disc in the

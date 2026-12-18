@@ -2,13 +2,13 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-39">';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-16" defer></script>';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-40">';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-17" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
-  const known = new Set(["","admin","homepage","homepage-login","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","homepage-login","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
   let response;
@@ -31,17 +31,18 @@ export async function onRequest(context) {
   if (!contentType.includes("text/html")) return response;
 
   let html = await response.text();
-  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->") || html.includes("<!--DRM-ONLINE-PEOPLE-->") || html.includes("<!--DRM-PROFILE-MENU-->")) {
+  if (html.includes("<!--DRM-HEADER-->") || html.includes("<!--DRM-HEADER-CSS-->") || html.includes("<!--DRM-SIDEBAR-->") || html.includes("<!--DRM-NOTIFICATIONS-->") || html.includes("<!--DRM-SEARCH-->") || html.includes("<!--DRM-CONTENT-CARD-->") || html.includes("<!--DRM-CONTENT-DETAIL-->") || html.includes("<!--DRM-CAST-->") || html.includes("<!--DRM-HOMEPAGE-LOGIN-->") || html.includes("<!--DRM-TOAST-POPUP-->") || html.includes("<!--DRM-AUDIO-PLAYER-->") || html.includes("<!--DRM-ONLINE-PEOPLE-->") || html.includes("<!--DRM-PROFILE-MENU-->") || html.includes("<!--DRM-PROFILE-COMPLETE-BAR-->")) {
     const asset = async (p) => {
       const u = new URL(context.request.url); u.pathname = p; u.search = "";
       const r = await context.env.ASSETS.fetch(new Request(u, context.request));
       return r.ok ? await r.text() : "";
     };
-    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml, profileMenuHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/desktop-sidebar/desktop-sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-sidebar/mobile-sidebar"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people"), asset("/profile/profile-menu")]);
+    const [headerHtml, headerCss, sidebarHtml, notifHtml, searchHtml, contentCardHtml, contentDetailHtml, castHtml, homepageLoginHtml, mobileMenuHtml, toastHtml, audioPlayerHtml, onlinePeopleHtml, profileMenuHtml, profileCompleteBarHtml] = await Promise.all([asset("/header/header"), asset("/header/header.css"), asset("/sidebar/desktop-sidebar/desktop-sidebar"), asset("/notifications/notifications"), asset("/search/search"), asset("/content-card/content-card"), asset("/content-detail/content-detail"), asset("/cast/cast"), asset("/homepage-login/homepage-login"), asset("/sidebar/mobile-sidebar/mobile-sidebar"), asset("/toast-popup/toast-popup"), asset("/DRM-AudioPlayer-v1.0/audio-player"), asset("/messages/online-people/online-people"), asset("/profile/profile-menu"), asset("/profile/profile-complete-bar")]);
     if (headerHtml) html = html.replace("<!--DRM-HEADER-->", () => headerHtml);
     if (headerCss) html = html.replace("<!--DRM-HEADER-CSS-->", () => headerCss.split("/* Component ownership phase 1")[0]);
     if (sidebarHtml) html = html.replace("<!--DRM-SIDEBAR-->", () => sidebarHtml);
     if (profileMenuHtml) html = html.replace("<!--DRM-PROFILE-MENU-->", () => profileMenuHtml);
+    if (profileCompleteBarHtml) html = html.replace("<!--DRM-PROFILE-COMPLETE-BAR-->", () => profileCompleteBarHtml);
     if (mobileMenuHtml) html = html.replace("<!--DRM-MOBILE-SIDEBAR-->", () => mobileMenuHtml);
     if (notifHtml) html = html.replace("<!--DRM-NOTIFICATIONS-->", () => notifHtml);
     if (searchHtml) html = html.replace("<!--DRM-SEARCH-->", () => searchHtml);
@@ -62,7 +63,7 @@ export async function onRequest(context) {
       html = html.replace("<!--DRM-ONLINE-PEOPLE-OVERLAYS-->", () => opOverlays || "");
     }
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-39");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-40");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");
 
   if (!html.includes("/shared/site-shell.css")) {

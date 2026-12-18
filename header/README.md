@@ -37,7 +37,7 @@ The homepage header lives here. One component = this folder only.
 - Bump the `header.css?v=` / `header.js?v=` version in every page after
   editing (grep the old version).
 - No overrides (root rule 7): no inline styles in `header.html`, no
-  `!important` in `header.css` except `[hidden]`. `header.js` unhides
+  `!important` in `header.css`. `header.js` unhides
   the signed-in buttons (JS owns hidden state). Page-specific header
   designs (signup compact mobile bar, upload fixed/Apple Inset bar)
   are scoped by body class in those page folders and load after
@@ -53,7 +53,11 @@ The homepage header lives here. One component = this folder only.
   `#3fb68b` blinking `1.15s steps(1)` (off under Reduce motion /
   prefers-reduced-motion). `.brand-title-lg` = headline
   `clamp(25px,6.6vw,41px)`. Old SVG logo wordmark deleted from brand
-  spots; public-profile + poster-finder carry an exact scoped copy
+  spots. The wordmark CSS itself lives in `brand/brand-title.css`
+  (moved 2026-12-18; the public-profile/poster-finder copies were
+  deleted) — every wordmark page loads that file, including this
+  header's pages. Generic base (`*` box-sizing, `body` margin,
+  `[hidden]`) lives in `shared/site-shell.css`, not here.
   (they do not load header.css).
 - Profile avatar: exact **40×40px circle**, desktop and mobile,
   `object-fit:cover` centred. No photo = `assets/icons/default-avatar.svg`

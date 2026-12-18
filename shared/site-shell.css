@@ -11,6 +11,16 @@
    #252728 variant with html:has(body.home-page), mobile upload
    scopes #000 the same way. */
 html{background:#1c1c1d;scroll-padding-top:12px}
+/* Generic base (moved 2026-12-18 from header/header.css, where it leaked
+   to every header page; duplicates in profile/public-profile/poster-finder
+   deleted). Middleware injects this file into every HTML page, so these
+   three rules are truly site-wide. No content-box anywhere in the repo,
+   so the universal border-box cannot flip a component. */
+*{box-sizing:border-box}
+body{margin:0}
+/* Justified force: [hidden] must beat component display values
+   (grid/flex on the icon buttons), which the UA rule cannot. */
+[hidden]{display:none!important}
 html body main{transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)}
 html body{padding-top:0}
 html[data-theme="dark"]{--drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#252728;--drm-ink:#F3F0ED;

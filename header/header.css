@@ -1,22 +1,4 @@
-/* Brand title: design 17 Terminal Cursor (title-examples-20), exact values.
-   Header size 14.5px; .brand-title-lg = headline clamp(25px,6.6vw,41px). */
-.brand-title{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;font-weight:600;letter-spacing:-.04em;line-height:1.12;white-space:nowrap;color:#f5f6f7;font-size:14.5px}
-.brand-title .bt-a,.brand-title .bt-b,.brand-title .bt-dot,.brand-title .bt-c{display:inline-block}
-.brand-title .bt-b,.brand-title .bt-dot{color:#00e676}
-.brand-title .bt-c{color:#65676b;margin-left:.3em;font-size:.9em}
-.brand-title .bt-cursor{display:inline-block;width:.52em;height:.95em;background:#3fb68b;margin-left:.28em;vertical-align:-.12em;animation:bt-blink 1.15s steps(1) infinite}
-@keyframes bt-blink{50%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.brand-title .bt-cursor{animation:none}}
-html.drm-reduce-motion .brand-title .bt-cursor{animation:none}
-.brand-title-lg{font-size:clamp(25px,6.6vw,41px)}
-.brand-title-sm{font-size:12px}
-
-*{box-sizing:border-box}
-body{margin:0;}
 body.home-page{font-family:Arial,Helvetica,sans-serif}
-/* Justified force: [hidden] must beat component display values
-   (grid/flex on the icon buttons), which the UA rule cannot. */
-[hidden]{display:none!important}
 header.topbar{align-items:center;height:64px;min-height:64px;margin:0;}
 
 .header-role-badge{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:999px;font-weight:650;letter-spacing:.035em;white-space:nowrap}
@@ -26,7 +8,7 @@ header.topbar{align-items:center;height:64px;min-height:64px;margin:0;}
 .role-badge--member{color:#c6d8ea;background:rgba(70,90,115,.35);border-color:rgba(160,190,220,.45)}
 #uploadButton,#messengerButton,#notificationButton{position:relative;flex:0 0 40px;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e2e5e9;place-items:center;cursor:pointer;text-decoration:none}
 
-/* No force flags below except [hidden] above. Page-specific header
+/* No force flags in this file ([hidden] base lives in shared/site-shell.css). Page-specific header
    designs live in their page folders scoped by body class
    (signup/mobile-signup.css, upload/*-upload.css) and load after
    this file, so they win by specificity + order. The /messages
@@ -37,7 +19,6 @@ html:not(.hdr-staff) #uploadButton{display:none}
 html.hdr-signed-in #headerRoleBadge{display:inline-flex}
 #mobileIconRow.mobile-icon-row{display:none}
 /* Component ownership phase 1/2 (2026-12-15): header rules live here only; search/login/audio rules live in their own folders. */
-.suspension-brand .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:3px;padding:4px 7px;border:1px solid rgba(248,113,113,.28);border-radius:7px;background:rgba(239,68,68,.13);color:#f87171;font-size:13px;font-weight:600;letter-spacing:-.02em}
 html body.home-page header.topbar>.yt-menu-trigger{color:#E4E6EB}
 
 html[data-theme="dark"] body.home-page button.yt-menu-trigger{overflow:visible}
@@ -115,14 +96,10 @@ html[data-theme] body.home-page>header.topbar>#mobileIconRow.mobile-icon-row:not
 .topbar .brand{display:inline-flex;align-items:center;gap:11px;line-height:1;transition:opacity 220ms ease,transform 260ms cubic-bezier(.2,.8,.2,1)}
 .topbar .brand:hover{opacity:.9}
 .topbar .brand:active{transform:scale(.985)}
-.topbar .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:5px;padding:4px 7px;border:1px solid rgba(131,239,165,.2);border-radius:7px;background:rgba(131,239,165,.10);color:#83efa5;font-family:'Space Grotesk',Arial,sans-serif;font-weight:600;letter-spacing:.015em;white-space:nowrap;text-shadow:none}
-@media(max-width:760px){
-.topbar .brand-admin-suffix{padding:3px 5px}}
 .profile-menu-toggle{justify-content:center;}
 
 .profile-menu-toggle span{font:600 15px 'Space Grotesk',sans-serif}
 @media(max-width:760px){.topbar .account-controls{display:flex}}
-.topbar .brand-admin-suffix{font-size:12px}
 
 @media(max-width:760px){#mobileIconRow{scrollbar-width:none}
 #mobileIconRow::-webkit-scrollbar{display:none;width:0;height:0}}
