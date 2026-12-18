@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for active shared sizing tokens token definitions and consumers.
+"""Static checks for active shared sizing token definitions and consumers.
 
 This test follows the current shared token file and feature-owned stylesheets.
 It deliberately does not validate the retired assets/css/pages/ stylesheet set.
@@ -114,12 +114,12 @@ def main() -> int:
     for path in templates:
         html = read(path)
         links = re.findall(
-            r'<link\b[^>]*href=["\']/?shared/sizing-tokens\.css\?v=(sizing-[^"\']+)["\'][^>]*>',
+            r'<link\b[^>]*href=["\']/?shared/tokens/sizing\.css\?v=(sizing-[^"\']+)["\'][^>]*>',
             html,
             flags=re.IGNORECASE,
         )
         if links != ["sizing-10"]:
-            fail(f"{path}: expected one shared shared sizing tokens sizing-10 link, found {links}")
+            fail(f"{path}: expected one shared sizing token link with cache key sizing-10, found {links}")
         if "/assets/sizing/" in html:
             fail(f"{path}: legacy assets/sizing stylesheet is still linked")
 
