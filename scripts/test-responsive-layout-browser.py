@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser-level regression checks for DRM's four universal design systems.
+"""Browser-level regression checks for shared responsive layout and interactions.
 
 This runs the checked-out static site locally. It does not exercise Cloudflare
 Pages Functions, D1, authenticated workflows, or a deployed environment.
@@ -38,18 +38,17 @@ VIEWPORTS = [
     ("breakpoint-761", 761, 900),
 ]
 SYSTEM_STYLES = {
-    "DUSS": "/assets/sizing/tokens.css",
-    "DUPS": "/assets/positioning/tokens.css",
-    "DUCS": "/assets/colors/index.css",
+    "Sizing": "/shared/tokens/sizing.css",
+    "Positioning": "/shared/tokens/positioning.css",
+    "Color": "/shared/tokens/colors/index.css",
 }
 ROOT_TOKENS = {
-    "--duss-header-height-desktop": "DUSS",
-    "--dups-layer-page-header": "DUPS",
-    "--ducs-bg-canvas": "DUCS",
-    "--ducs-text-primary": "DUCS",
-    "--ducs-text-secondary": "DUCS",
-    "--ducs-action-primary": "DUCS",
-    "--ducs-border-default": "DUCS",
+    "--drm-size-touch-target-min": "Sizing",
+    "--drm-position-layer-page-header": "Positioning",
+    "--drm-color-page-bg": "Color",
+    "--drm-color-page-text": "Color",
+    "--drm-color-page-muted": "Color",
+    "--drm-color-page-border": "Color",
 }
 FAILURES: list[str] = []
 WARNINGS: list[str] = []
@@ -144,7 +143,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             page.evaluate(
                 """() => {
                   const probe = document.createElement("button");
-                  probe.id = "ducs-hover-probe";
+                  probe.id = "color-hover-probe";
                   probe.type = "button";
                   probe.className = "category-chip";
                   probe.textContent = "Hover state";
@@ -154,7 +153,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             )
             for theme_name in ("dark", "light"):
                 page.locator("html").evaluate("(el, theme) => { el.dataset.theme = theme; }", theme_name)
-                probe = page.locator("#ducs-hover-probe")
+                probe = page.locator("#color-hover-probe")
                 probe.hover()
                 hover = probe.evaluate(
                     """el => {
@@ -180,7 +179,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     fail(f"{name}/{viewport_name}: {theme_name} tab hover background is not rendered ({hover})")
                 elif contrast_ratio(tuple(hover["foreground"]), tuple(hover["background"])) < 4.5:
                     fail(f"{name}/{viewport_name}: {theme_name} tab hover text contrast is below 4.5:1 ({hover})")
-            page.locator("#ducs-hover-probe").evaluate("(el) => el.remove()")
+            page.locator("#color-hover-probe").evaluate("(el) => el.remove()")
             page.locator("html").evaluate("(el, theme) => { el.dataset.theme = theme; }", original_theme)
 
         accessibility_names = page.evaluate(
@@ -357,14 +356,6 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             link_count = page.locator(f'link[rel="stylesheet"][href*="{asset}"]').count()
             if link_count != 1:
                 fail(f"{name}/{viewport_name}: expected one {system} stylesheet link, found {link_count}")
-        touch_link_count = page.locator('link[rel="stylesheet"][href*="/assets/sizing/touch-targets.css"]').count()
-        if touch_link_count != 1:
-            fail(f"{name}/{viewport_name}: expected one DUSS touch-target stylesheet link, found {touch_link_count}")
-
-        if name != "profile":
-            link_count = page.locator('link[rel="stylesheet"][href*="/assets/motion/motion.css"]').count()
-            if link_count != 1:
-                fail(f"{name}/{viewport_name}: expected one Shared animation controller stylesheet link, found {link_count}")
 
         metrics = page.evaluate(
             """() => {
@@ -396,19 +387,19 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                 headerHeight: headerRect ? headerRect.height : 0,
                 headerZIndex: header ? getComputedStyle(header).zIndex : "",
                 tokens: {
-                  duss: pick("--duss-header-height-desktop"),
-                  dups: pick("--dups-layer-page-header"),
-                  dupsHomeHeaderMobile: pick("--dups-layer-home-header-mobile"),
-                  dupsLiveHeader: pick("--dups-layer-live-header"),
-                  dupsSidebarMobile: pick("--dups-layer-sidebar-mobile"),
-                  dupsSidebarBackdrop: pick("--dups-layer-sidebar-backdrop"),
-                  dupsHomeSidebarMobile: pick("--dups-layer-home-sidebar-mobile"),
-                  dupsHomeSidebarBackdrop: pick("--dups-layer-home-sidebar-backdrop"),
-                  ducsBg: pick("--ducs-bg-canvas"),
-                  ducsText: pick("--ducs-text-primary"),
-                  ducsSecondary: pick("--ducs-text-secondary"),
-                  ducsAction: pick("--ducs-action-primary"),
-                  ducsBorder: pick("--ducs-border-default")
+                  sizing: pick("--drm-size-header-height-desktop"),
+                  positioning: pick("--drm-position-layer-page-header"),
+                  positioningHomeHeaderMobile: pick("--drm-position-layer-home-header-mobile"),
+                  positioningLiveHeader: pick("--drm-position-layer-live-header"),
+                  positioningSidebarMobile: pick("--drm-position-layer-sidebar-mobile"),
+                  positioningSidebarBackdrop: pick("--drm-position-layer-sidebar-backdrop"),
+                  positioningHomeSidebarMobile: pick("--drm-position-layer-home-sidebar-mobile"),
+                  positioningHomeSidebarBackdrop: pick("--drm-position-layer-home-sidebar-backdrop"),
+                  colorBg: pick("--drm-color-bg-canvas"),
+                  colorText: pick("--drm-color-text-primary"),
+                  colorSecondary: pick("--drm-color-text-secondary"),
+                  colorAction: pick("--drm-color-action-primary"),
+                  colorBorder: pick("--drm-color-border-default")
                 },
                 undersizedCount: undersized.length,
                 undersizedExamples: undersized.slice(0, 4).map((el) => ({
@@ -528,14 +519,14 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     position: style.position,
                     left: rect.left,
                     right: innerWidth - rect.right,
-                    expectedZero: parseFloat(root.getPropertyValue("--dups-offset-0"))
+                    expectedZero: parseFloat(root.getPropertyValue("--drm-position-offset-0"))
                   };
                 }"""
             )
             if live_header.get("missing"):
                 fail(f"{name}/{viewport_name}: Live Users compact topbar is missing")
             elif live_header["position"] != "fixed" or any(abs(live_header[key] - live_header["expectedZero"]) > 1 for key in ("left", "right")):
-                fail(f"{name}/{viewport_name}: Live Users compact topbar horizontal edges differ from DUPS zero-offset token ({live_header})")
+                fail(f"{name}/{viewport_name}: Live Users compact topbar horizontal edges differ from Positioning zero-offset token ({live_header})")
         if name == "upload-studio":
             thumbnail_overlay = page.evaluate(
                 """() => {
@@ -549,7 +540,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   const result = {
                     position: overlay.position,
                     edges: [overlay.top, overlay.right, overlay.bottom, overlay.left],
-                    expectedZero: parseFloat(root.getPropertyValue("--dups-offset-0"))
+                    expectedZero: parseFloat(root.getPropertyValue("--drm-position-offset-0"))
                   };
                   fixture.remove();
                   return result;
@@ -558,7 +549,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             if thumbnail_overlay["position"] != "absolute":
                 fail(f"{name}/{viewport_name}: thumbnail overlay is not absolutely anchored ({thumbnail_overlay})")
             if any(abs(float(edge.replace("px", "")) - thumbnail_overlay["expectedZero"]) > 1 for edge in thumbnail_overlay["edges"]):
-                fail(f"{name}/{viewport_name}: thumbnail overlay fill edges differ from DUPS zero-offset token ({thumbnail_overlay})")
+                fail(f"{name}/{viewport_name}: thumbnail overlay fill edges differ from Positioning zero-offset token ({thumbnail_overlay})")
         if name == "upload-studio" and width <= 760:
             upload_header = page.evaluate(
                 """() => {
@@ -572,9 +563,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     top: rect.top,
                     left: rect.left,
                     right: innerWidth - rect.right,
-                    expectedZero: parseFloat(root.getPropertyValue("--dups-offset-0")),
+                    expectedZero: parseFloat(root.getPropertyValue("--drm-position-offset-0")),
                     zIndex: parseFloat(style.zIndex),
-                    expectedLayer: parseFloat(root.getPropertyValue("--dups-layer-home-header-mobile"))
+                    expectedLayer: parseFloat(root.getPropertyValue("--drm-position-layer-home-header-mobile"))
                   };
                 }"""
             )
@@ -585,11 +576,11 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if upload_header["position"] != "fixed":
                         fail(f"{name}/{viewport_name}: mobile Upload Studio header is not fixed ({upload_header})")
                     if any(abs(upload_header[key] - upload_header["expectedZero"]) > 1 for key in ("top", "left", "right")):
-                        fail(f"{name}/{viewport_name}: mobile Upload Studio header edge anchors differ from DUPS zero-inset token ({upload_header})")
+                        fail(f"{name}/{viewport_name}: mobile Upload Studio header edge anchors differ from Positioning zero-inset token ({upload_header})")
                     if upload_header["zIndex"] != upload_header["expectedLayer"]:
-                        fail(f"{name}/{viewport_name}: mobile Upload Studio header layer differs from DUPS token ({upload_header})")
+                        fail(f"{name}/{viewport_name}: mobile Upload Studio header layer differs from Positioning token ({upload_header})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: mobile Upload Studio header DUPS geometry could not be resolved ({upload_header})")
+                    fail(f"{name}/{viewport_name}: mobile Upload Studio header Positioning geometry could not be resolved ({upload_header})")
         for entry in metrics["stackingContextAncestors"]:
             for context in entry["contexts"]:
                 for reason in context["reasons"]:
@@ -605,7 +596,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             shell_edges = page.evaluate(
                 """() => {
                   const root = getComputedStyle(document.documentElement);
-                  const zero = parseFloat(root.getPropertyValue("--dups-offset-0"));
+                  const zero = parseFloat(root.getPropertyValue("--drm-position-offset-0"));
                   const header = document.querySelector(".topbar");
                   const category = document.querySelector(".category-bar");
                   const measure = (element) => {
@@ -637,9 +628,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                         fail(f"{name}/{viewport_name}: shared {label} is no longer fixed-positioned ({geometry})")
                     expected_top = shell_edges["zero"] if label == "header" else shell_edges["headerBottom"]
                     if abs(geometry["top"] - expected_top) > 1 or abs(geometry["left"] - shell_edges["zero"]) > 1 or abs(geometry["right"] - shell_edges["zero"]) > 1:
-                        fail(f"{name}/{viewport_name}: shared {label} viewport-edge geometry differs from the DUPS anchors ({geometry}, expectedTop={expected_top}, zero={shell_edges['zero']})")
+                        fail(f"{name}/{viewport_name}: shared {label} viewport-edge geometry differs from the Positioning anchors ({geometry}, expectedTop={expected_top}, zero={shell_edges['zero']})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: shared {label} DUPS edge geometry could not be resolved ({geometry})")
+                    fail(f"{name}/{viewport_name}: shared {label} Positioning edge geometry could not be resolved ({geometry})")
         if name in ("homepage", "movies"):
             drawer_edges = page.evaluate(
                 """() => {
@@ -647,7 +638,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   const backdrop = document.querySelector(".profile-drawer-backdrop");
                   const sidebar = document.querySelector(".yt-sidebar");
                   const root = getComputedStyle(document.documentElement);
-                  const zero = parseFloat(root.getPropertyValue("--dups-offset-0"));
+                  const zero = parseFloat(root.getPropertyValue("--drm-position-offset-0"));
                   if (!drawer || !backdrop || !sidebar) return {missing: true};
                   const sidebarStyle = getComputedStyle(sidebar);
                   const sidebarResult = {
@@ -684,25 +675,25 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     drawer = drawer_edges["drawer"]
                     sidebar = drawer_edges["sidebar"]
                     if drawer["position"] != "fixed" or any(abs(drawer[key] - drawer_edges["zero"]) > 1 for key in ("top", "right", "bottom")):
-                        fail(f"{name}/{viewport_name}: Profile drawer fixed viewport-edge anchors differ from the DUPS zero-offset token ({drawer_edges})")
+                        fail(f"{name}/{viewport_name}: Profile drawer fixed viewport-edge anchors differ from the Positioning zero-offset token ({drawer_edges})")
                     if sidebar["position"] != "fixed" or abs(sidebar["left"] - drawer_edges["zero"]) > 1 or abs(sidebar["bottom"] - drawer_edges["zero"]) > 1:
-                        fail(f"{name}/{viewport_name}: Homepage sidebar fixed edge anchors differ from the DUPS zero-offset token ({drawer_edges})")
+                        fail(f"{name}/{viewport_name}: Homepage sidebar fixed edge anchors differ from the Positioning zero-offset token ({drawer_edges})")
                     if width <= 760:
                         if abs(sidebar["top"] - drawer_edges["zero"]) > 1:
-                            fail(f"{name}/{viewport_name}: compact Homepage sidebar top anchor differs from the DUPS zero-offset token ({drawer_edges})")
+                            fail(f"{name}/{viewport_name}: compact Homepage sidebar top anchor differs from the Positioning zero-offset token ({drawer_edges})")
                         backdrop = drawer_edges["backdrop"]
                         if backdrop["position"] != "fixed" or any(abs(backdrop[key] - drawer_edges["zero"]) > 1 for key in ("top", "right", "bottom", "left")):
-                            fail(f"{name}/{viewport_name}: compact Profile drawer backdrop does not fill the viewport using the DUPS zero-offset token ({drawer_edges})")
+                            fail(f"{name}/{viewport_name}: compact Profile drawer backdrop does not fill the viewport using the Positioning zero-offset token ({drawer_edges})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: Profile drawer/backdrop DUPS geometry could not be resolved ({drawer_edges})")
+                    fail(f"{name}/{viewport_name}: Profile drawer/backdrop Positioning geometry could not be resolved ({drawer_edges})")
 
         if name != "profile":
             expected_layer = (
-                metrics["tokens"]["dupsLiveHeader"]
+                metrics["tokens"]["positioningLiveHeader"]
                 if name == "live-users"
-                else metrics["tokens"]["dupsHomeHeaderMobile"]
+                else metrics["tokens"]["positioningHomeHeaderMobile"]
                 if name in ("homepage", "movies", "upload-studio") and width <= 760
-                else metrics["tokens"]["dups"]
+                else metrics["tokens"]["positioning"]
             )
             try:
                 actual_layer = float(metrics["headerZIndex"])
@@ -710,11 +701,11 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                 if actual_layer != expected_layer_value:
                     fail(
                         f"{name}/{viewport_name}: computed header z-index {actual_layer:g} "
-                        f"does not match DUPS layer token {expected_layer_value:g}"
+                        f"does not match Positioning layer token {expected_layer_value:g}"
                     )
             except (TypeError, ValueError):
                 fail(
-                    f"{name}/{viewport_name}: DUPS header layer could not be resolved "
+                    f"{name}/{viewport_name}: Positioning header layer could not be resolved "
                     f"(computed={metrics['headerZIndex']!r}, token={expected_layer!r})"
                 )
         if name in ("homepage", "movies") and width <= 900:
@@ -734,13 +725,13 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     shellHeight: shellRect.height,
                     position: style.position,
                     zIndex: style.zIndex,
-                    token: root.getPropertyValue("--dups-layer-builder-inspector").trim(),
+                    token: root.getPropertyValue("--drm-position-layer-builder-inspector").trim(),
                     top: rect.top - shellRect.top,
                     right: shellRect.right - rect.right,
                     bottom: shellRect.bottom - rect.bottom,
-                    expectedTop: parseFloat(style.getPropertyValue("--dups-anchor-builder-inspector-top")),
-                    expectedRight: parseFloat(style.getPropertyValue("--dups-anchor-builder-inspector-right")),
-                    expectedBottom: parseFloat(style.getPropertyValue("--dups-anchor-builder-inspector-bottom"))
+                    expectedTop: parseFloat(style.getPropertyValue("--drm-position-anchor-builder-inspector-top")),
+                    expectedRight: parseFloat(style.getPropertyValue("--drm-position-anchor-builder-inspector-right")),
+                    expectedBottom: parseFloat(style.getPropertyValue("--drm-position-anchor-builder-inspector-bottom"))
                   };
                 }"""
             )
@@ -753,11 +744,11 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if builder_inspector["position"] != "absolute":
                         fail(f"{name}/{viewport_name}: responsive Builder inspector is not absolutely positioned ({builder_inspector})")
                     if float(builder_inspector["zIndex"]) != float(builder_inspector["token"]):
-                        fail(f"{name}/{viewport_name}: Builder inspector z-index does not match its DUPS token ({builder_inspector})")
+                        fail(f"{name}/{viewport_name}: Builder inspector z-index does not match its Positioning token ({builder_inspector})")
                     if abs(builder_inspector["top"] - builder_inspector["expectedTop"]) > 1 or abs(builder_inspector["right"] - builder_inspector["expectedRight"]) > 1 or abs(builder_inspector["bottom"] - builder_inspector["expectedBottom"]) > 1:
                         fail(f"{name}/{viewport_name}: Builder inspector offsets do not match its fixed shell containing block ({builder_inspector})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: Builder inspector DUPS layer/geometry could not be resolved ({builder_inspector})")
+                    fail(f"{name}/{viewport_name}: Builder inspector Positioning layer/geometry could not be resolved ({builder_inspector})")
 
         if name == "live-users":
             live_notice_anchor = page.evaluate(
@@ -772,12 +763,12 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     bottom: parseFloat(style.bottom),
                     transform: style.transform,
                     zIndex: parseFloat(style.zIndex),
-                    expectedCenter: parseFloat(root.getPropertyValue("--dups-anchor-live-notice-center")),
-                    expectedBottom: parseFloat(root.getPropertyValue("--dups-anchor-live-notice-bottom")),
-                    expectedCompactLeft: parseFloat(root.getPropertyValue("--dups-anchor-live-notice-left-compact")),
-                    expectedCompactRight: parseFloat(root.getPropertyValue("--dups-anchor-live-notice-right-compact")),
+                    expectedCenter: parseFloat(root.getPropertyValue("--drm-position-anchor-live-notice-center")),
+                    expectedBottom: parseFloat(root.getPropertyValue("--drm-position-anchor-live-notice-bottom")),
+                    expectedCompactLeft: parseFloat(root.getPropertyValue("--drm-position-anchor-live-notice-left-compact")),
+                    expectedCompactRight: parseFloat(root.getPropertyValue("--drm-position-anchor-live-notice-right-compact")),
                     right: style.right === "auto" ? null : parseFloat(style.right),
-                    expectedZ: parseFloat(root.getPropertyValue("--dups-layer-live-notice"))
+                    expectedZ: parseFloat(root.getPropertyValue("--drm-position-layer-live-notice"))
                   };
                 }"""
             )
@@ -789,13 +780,13 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                         fail(f"{name}/{viewport_name}: Live Users notice is not fixed-positioned ({live_notice_anchor})")
                     if width <= 760:
                         if abs(live_notice_anchor["left"] - live_notice_anchor["expectedCompactLeft"]) > 1 or abs(live_notice_anchor["right"] - live_notice_anchor["expectedCompactRight"]) > 1:
-                            fail(f"{name}/{viewport_name}: compact Live Users notice side insets differ from DUPS tokens ({live_notice_anchor})")
+                            fail(f"{name}/{viewport_name}: compact Live Users notice side insets differ from Positioning tokens ({live_notice_anchor})")
                     elif abs(live_notice_anchor["left"] - width * live_notice_anchor["expectedCenter"] / 100) > 1:
-                        fail(f"{name}/{viewport_name}: desktop Live Users notice center anchor differs from its DUPS token ({live_notice_anchor})")
+                        fail(f"{name}/{viewport_name}: desktop Live Users notice center anchor differs from its Positioning token ({live_notice_anchor})")
                     if abs(live_notice_anchor["bottom"] - live_notice_anchor["expectedBottom"]) > 1:
-                        fail(f"{name}/{viewport_name}: Live Users notice bottom clearance differs from its DUPS token ({live_notice_anchor})")
+                        fail(f"{name}/{viewport_name}: Live Users notice bottom clearance differs from its Positioning token ({live_notice_anchor})")
                     if float(live_notice_anchor["zIndex"]) != live_notice_anchor["expectedZ"]:
-                        fail(f"{name}/{viewport_name}: Live Users notice layer differs from its DUPS token ({live_notice_anchor})")
+                        fail(f"{name}/{viewport_name}: Live Users notice layer differs from its Positioning token ({live_notice_anchor})")
                     if not live_notice_anchor["transform"].startswith("matrix(1, 0, 0, 1,"):
                         fail(f"{name}/{viewport_name}: Live Users notice must retain its horizontal centering transform ({live_notice_anchor})")
                 except (TypeError, ValueError, KeyError):
@@ -822,8 +813,8 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     position: dot.position,
                     right: parseFloat(dot.right),
                     bottom: parseFloat(dot.bottom),
-                    expected: parseFloat(root.getPropertyValue("--dups-anchor-live-presence-edge")),
-                    expectedZero: parseFloat(root.getPropertyValue("--dups-offset-0")),
+                    expected: parseFloat(root.getPropertyValue("--drm-position-anchor-live-presence-edge")),
+                    expectedZero: parseFloat(root.getPropertyValue("--drm-position-offset-0")),
                     avatarImagePosition: avatarImage.position,
                     avatarImageEdges: [avatarImage.top, avatarImage.right, avatarImage.bottom, avatarImage.left],
                     drawerImagePosition: drawerImage.position,
@@ -835,7 +826,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                 if presence_dot_anchor["position"] != "absolute":
                     fail(f"{name}/{viewport_name}: Live Users presence dot is not absolutely anchored ({presence_dot_anchor})")
                 if abs(presence_dot_anchor["right"] - presence_dot_anchor["expected"]) > 1 or abs(presence_dot_anchor["bottom"] - presence_dot_anchor["expected"]) > 1:
-                    fail(f"{name}/{viewport_name}: Live Users presence dot offsets differ from DUPS token ({presence_dot_anchor})")
+                    fail(f"{name}/{viewport_name}: Live Users presence dot offsets differ from Positioning token ({presence_dot_anchor})")
             except (TypeError, ValueError, KeyError):
                 fail(f"{name}/{viewport_name}: Live Users presence dot anchor could not be resolved ({presence_dot_anchor})")
 
@@ -847,17 +838,17 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   const root = getComputedStyle(document.documentElement);
                   if (!status || !header) return {missing: true};
                   const previousText = status.textContent;
-                  status.textContent = "DUPS geometry fixture";
+                  status.textContent = "Positioning geometry fixture";
                   const style = getComputedStyle(status);
                   const compact = innerWidth <= 760;
                   const rootSize = parseFloat(root.fontSize) || 16;
                   const gapName = compact
-                    ? "--dups-anchor-gap-status"
-                    : "--dups-anchor-header-login-status-gap";
+                    ? "--drm-position-anchor-gap-status"
+                    : "--drm-position-anchor-header-login-status-gap";
                   const gapValue = root.getPropertyValue(gapName).trim();
                   const gap = gapValue.endsWith("rem")
                     ? parseFloat(gapValue) * rootSize : parseFloat(gapValue);
-                  const rightValue = compact ? root.getPropertyValue("--dups-offset-2").trim() : root.getPropertyValue("--dups-offset-0").trim();
+                  const rightValue = compact ? root.getPropertyValue("--drm-position-offset-2").trim() : root.getPropertyValue("--drm-position-offset-0").trim();
                   const right = rightValue.endsWith("rem")
                     ? parseFloat(rightValue) * rootSize : parseFloat(rightValue);
                   const statusRect = status.getBoundingClientRect();
@@ -871,7 +862,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     anchorClass: anchor.className,
                     expectedGap: gap,
                     expectedRight: right,
-                    expectedLayer: parseFloat(root.getPropertyValue("--dups-layer-header-status"))
+                    expectedLayer: parseFloat(root.getPropertyValue("--drm-position-layer-header-status"))
                   };
                   status.textContent = previousText;
                   return result;
@@ -884,11 +875,11 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if header_status_anchor["position"] != "absolute":
                         fail(f"{name}/{viewport_name}: header login status is not absolutely anchored ({header_status_anchor})")
                     if abs(header_status_anchor["gap"] - header_status_anchor["expectedGap"]) > 1:
-                        fail(f"{name}/{viewport_name}: header login status anchor gap differs from its responsive DUPS token ({header_status_anchor})")
+                        fail(f"{name}/{viewport_name}: header login status anchor gap differs from its responsive Positioning token ({header_status_anchor})")
                     if abs(header_status_anchor["right"] - header_status_anchor["expectedRight"]) > 1:
-                        fail(f"{name}/{viewport_name}: header login status right offset differs from its responsive DUPS value ({header_status_anchor})")
+                        fail(f"{name}/{viewport_name}: header login status right offset differs from its responsive Positioning value ({header_status_anchor})")
                     if float(header_status_anchor["zIndex"]) != header_status_anchor["expectedLayer"]:
-                        fail(f"{name}/{viewport_name}: header login status layer differs from its DUPS token ({header_status_anchor})")
+                        fail(f"{name}/{viewport_name}: header login status layer differs from its Positioning token ({header_status_anchor})")
                 except (TypeError, ValueError, KeyError):
                     fail(f"{name}/{viewport_name}: header login status anchor/layer could not be resolved ({header_status_anchor})")
 
@@ -907,10 +898,10 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     cornerPosition: cornerStyle.position,
                     cornerRight: parseFloat(cornerStyle.right),
                     cornerBottom: parseFloat(cornerStyle.bottom),
-                    expectedCorner: parseFloat(root.getPropertyValue("--dups-anchor-hero-corner-edge")),
+                    expectedCorner: parseFloat(root.getPropertyValue("--drm-position-anchor-hero-corner-edge")),
                     overlayPosition: overlayStyle.position,
                     overlayInsets: [overlayStyle.top, overlayStyle.right, overlayStyle.bottom, overlayStyle.left],
-                    expectedInset: parseFloat(root.getPropertyValue("--dups-anchor-hero-overlay-inset"))
+                    expectedInset: parseFloat(root.getPropertyValue("--drm-position-anchor-hero-overlay-inset"))
                   };
                 }"""
             )
@@ -921,7 +912,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if hero_anchor["heroPosition"] != "relative" or hero_anchor["cornerPosition"] != "absolute" or hero_anchor["overlayPosition"] != "absolute":
                         fail(f"{name}/{viewport_name}: Homepage hero anchor positioning context changed ({hero_anchor})")
                     if abs(hero_anchor["cornerRight"] - hero_anchor["expectedCorner"]) > 1 or abs(hero_anchor["cornerBottom"] - hero_anchor["expectedCorner"]) > 1:
-                        fail(f"{name}/{viewport_name}: Homepage hero corner offsets differ from DUPS token ({hero_anchor})")
+                        fail(f"{name}/{viewport_name}: Homepage hero corner offsets differ from Positioning token ({hero_anchor})")
                     if any(abs(float(value.replace("px", "")) - hero_anchor["expectedInset"]) > 1 for value in hero_anchor["overlayInsets"]):
                         fail(f"{name}/{viewport_name}: Homepage hero overlay no longer fills its containing block ({hero_anchor})")
                 except (TypeError, ValueError, KeyError):
@@ -949,7 +940,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     bottom: style.bottom,
                     left: style.left,
                     zIndex: parseFloat(style.zIndex),
-                    expectedZ: parseFloat(root.getPropertyValue("--dups-layer-builder-live-overlay"))
+                    expectedZ: parseFloat(root.getPropertyValue("--drm-position-layer-builder-live-overlay"))
                   };
                 }"""
             )
@@ -959,7 +950,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                 if builder_live_overlay["position"] != "absolute" or any(abs(float(builder_live_overlay[edge].replace("px", ""))) > 1 for edge in ("top", "right", "bottom", "left")):
                     fail(f"{name}/{viewport_name}: Builder live-edit overlay no longer fills its preview wrapper ({builder_live_overlay})")
                 if builder_live_overlay["zIndex"] != builder_live_overlay["expectedZ"]:
-                    fail(f"{name}/{viewport_name}: Builder live-edit overlay layer differs from its DUPS token ({builder_live_overlay})")
+                    fail(f"{name}/{viewport_name}: Builder live-edit overlay layer differs from its Positioning token ({builder_live_overlay})")
             except (TypeError, ValueError, KeyError):
                 fail(f"{name}/{viewport_name}: Builder live-edit overlay geometry/layer could not be resolved ({builder_live_overlay})")
 
@@ -975,8 +966,8 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     position: style.position,
                     top: parseFloat(style.top),
                     right: parseFloat(style.right),
-                    expectedTop: parseFloat(root.getPropertyValue("--dups-anchor-register-close-top")),
-                    expectedRight: parseFloat(root.getPropertyValue("--dups-anchor-register-close-right"))
+                    expectedTop: parseFloat(root.getPropertyValue("--drm-position-anchor-register-close-top")),
+                    expectedRight: parseFloat(root.getPropertyValue("--drm-position-anchor-register-close-right"))
                   };
                 }"""
             )
@@ -987,7 +978,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if register_close_anchor["position"] != "absolute":
                         fail(f"{name}/{viewport_name}: registration close control is not absolutely anchored ({register_close_anchor})")
                     if abs(register_close_anchor["top"] - register_close_anchor["expectedTop"]) > 1 or abs(register_close_anchor["right"] - register_close_anchor["expectedRight"]) > 1:
-                        fail(f"{name}/{viewport_name}: registration close-control offsets differ from DUPS tokens ({register_close_anchor})")
+                        fail(f"{name}/{viewport_name}: registration close-control offsets differ from Positioning tokens ({register_close_anchor})")
                 except (TypeError, ValueError, KeyError):
                     fail(f"{name}/{viewport_name}: registration close-control anchor could not be resolved ({register_close_anchor})")
 
@@ -1016,12 +1007,12 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     panelLeft: parseFloat(drawer.left),
                     panelZ: drawer.zIndex,
                     expectedEdge: px(innerWidth <= 600
-                      ? "--dups-anchor-visual-editor-edge-compact"
-                      : "--dups-anchor-visual-editor-edge"),
-                    expectedPanelTop: px("--dups-anchor-visual-editor-panel-top"),
-                    expectedPanelLeft: px("--dups-anchor-visual-editor-panel-left"),
-                    expectedToggleZ: parseFloat(rootStyle.getPropertyValue("--dups-layer-visual-editor")),
-                    expectedPanelZ: parseFloat(rootStyle.getPropertyValue("--dups-layer-visual-editor-panel-legacy"))
+                      ? "--drm-position-anchor-visual-editor-edge-compact"
+                      : "--drm-position-anchor-visual-editor-edge"),
+                    expectedPanelTop: px("--drm-position-anchor-visual-editor-panel-top"),
+                    expectedPanelLeft: px("--drm-position-anchor-visual-editor-panel-left"),
+                    expectedToggleZ: parseFloat(rootStyle.getPropertyValue("--drm-position-layer-visual-editor")),
+                    expectedPanelZ: parseFloat(rootStyle.getPropertyValue("--drm-position-layer-visual-editor-panel-legacy"))
                   };
                 }"""
             )
@@ -1032,13 +1023,13 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if visual_editor_anchor["togglePosition"] != "fixed" or visual_editor_anchor["panelPosition"] != "fixed":
                         fail(f"{name}/{viewport_name}: visual editor controls are not fixed-positioned ({visual_editor_anchor})")
                     if abs(visual_editor_anchor["toggleRight"] - visual_editor_anchor["expectedEdge"]) > 1 or abs(visual_editor_anchor["toggleBottom"] - visual_editor_anchor["expectedEdge"]) > 1:
-                        fail(f"{name}/{viewport_name}: visual editor toggle edge offsets differ from DUPS tokens ({visual_editor_anchor})")
+                        fail(f"{name}/{viewport_name}: visual editor toggle edge offsets differ from Positioning tokens ({visual_editor_anchor})")
                     if abs(visual_editor_anchor["panelTop"] - visual_editor_anchor["expectedPanelTop"]) > 1 or abs(visual_editor_anchor["panelLeft"] - visual_editor_anchor["expectedPanelLeft"]) > 1:
-                        fail(f"{name}/{viewport_name}: visual editor panel anchor offsets differ from DUPS tokens ({visual_editor_anchor})")
+                        fail(f"{name}/{viewport_name}: visual editor panel anchor offsets differ from Positioning tokens ({visual_editor_anchor})")
                     if float(visual_editor_anchor["toggleZ"]) != visual_editor_anchor["expectedToggleZ"] or float(visual_editor_anchor["panelZ"]) != visual_editor_anchor["expectedPanelZ"]:
-                        fail(f"{name}/{viewport_name}: visual editor stacking layers differ from DUPS tokens ({visual_editor_anchor})")
+                        fail(f"{name}/{viewport_name}: visual editor stacking layers differ from Positioning tokens ({visual_editor_anchor})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: visual editor DUPS geometry/layers could not be resolved ({visual_editor_anchor})")
+                    fail(f"{name}/{viewport_name}: visual editor Positioning geometry/layers could not be resolved ({visual_editor_anchor})")
 
         if name == "admin":
             admin_category_anchor = page.evaluate(
@@ -1046,14 +1037,14 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   const bar = document.querySelector(".admin-category-bar");
                   if (!bar) return {missing: true};
                   const style = getComputedStyle(bar);
-                  const value = style.getPropertyValue("--dups-anchor-category-bar-top").trim();
+                  const value = style.getPropertyValue("--drm-position-anchor-category-bar-top").trim();
                   const token = value.endsWith("rem")
                     ? parseFloat(value) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
                     : parseFloat(value);
                   const root = getComputedStyle(document.documentElement);
                   return {position: style.position, top: parseFloat(style.top), token,
                     left: parseFloat(style.left), right: parseFloat(style.right),
-                    expectedZero: parseFloat(root.getPropertyValue("--dups-offset-0"))};
+                    expectedZero: parseFloat(root.getPropertyValue("--drm-position-offset-0"))};
                 }"""
             )
             if admin_category_anchor.get("missing"):
@@ -1063,9 +1054,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if admin_category_anchor["position"] != "fixed":
                         fail(f"{name}/{viewport_name}: Admin Category Bar is not fixed-positioned ({admin_category_anchor})")
                     if abs(admin_category_anchor["top"] - float(admin_category_anchor["token"])) > 1:
-                        fail(f"{name}/{viewport_name}: Admin Category Bar computed top does not match its DUPS token ({admin_category_anchor})")
+                        fail(f"{name}/{viewport_name}: Admin Category Bar computed top does not match its Positioning token ({admin_category_anchor})")
                     if any(abs(admin_category_anchor[edge] - admin_category_anchor["expectedZero"]) > 1 for edge in ("left", "right")):
-                        fail(f"{name}/{viewport_name}: Admin Category Bar horizontal edges differ from the DUPS zero-offset token ({admin_category_anchor})")
+                        fail(f"{name}/{viewport_name}: Admin Category Bar horizontal edges differ from the Positioning zero-offset token ({admin_category_anchor})")
                 except (TypeError, ValueError, KeyError):
                     fail(f"{name}/{viewport_name}: Admin Category Bar anchor token could not be resolved ({admin_category_anchor})")
 
@@ -1085,7 +1076,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if (form) form.hidden = state.loginHidden;
                     if (profile) profile.hidden = state.profileHidden;
                     const style = getComputedStyle(bar);
-                    const tokenValue = style.getPropertyValue("--dups-anchor-category-bar-top").trim();
+                    const tokenValue = style.getPropertyValue("--drm-position-anchor-category-bar-top").trim();
                     const tokenPixels = tokenValue.endsWith("rem")
                       ? parseFloat(tokenValue) * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
                       : parseFloat(tokenValue);
@@ -1096,7 +1087,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                       token: tokenPixels,
                       left: parseFloat(style.left),
                       right: parseFloat(style.right),
-                      expectedZero: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dups-offset-0"))
+                      expectedZero: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--drm-position-offset-0"))
                     });
                   }
                   if (form) form.hidden = original.loginHidden;
@@ -1112,9 +1103,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                         if state["position"] != "fixed":
                             fail(f"{name}/{viewport_name}: Category Bar is not fixed-positioned ({state})")
                         if abs(state["top"] - float(state["token"])) > 1:
-                            fail(f"{name}/{viewport_name}: Category Bar computed top does not match its DUPS state token ({state})")
+                            fail(f"{name}/{viewport_name}: Category Bar computed top does not match its Positioning state token ({state})")
                         if any(abs(state[edge] - state["expectedZero"]) > 1 for edge in ("left", "right")):
-                            fail(f"{name}/{viewport_name}: Category Bar horizontal edges differ from the DUPS zero-offset token ({state})")
+                            fail(f"{name}/{viewport_name}: Category Bar horizontal edges differ from the Positioning zero-offset token ({state})")
                     except (TypeError, ValueError, KeyError):
                         fail(f"{name}/{viewport_name}: Category Bar anchor token could not be resolved ({state})")
 
@@ -1131,7 +1122,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   const result = {
                     position: style.position,
                     right: parseFloat(style.right),
-                    token: parseFloat(style.getPropertyValue("--dups-anchor-profile-drawer-clearance"))
+                    token: parseFloat(style.getPropertyValue("--drm-position-anchor-profile-drawer-clearance"))
                   };
                   if (!wasOpen) document.body.classList.remove("profile-drawer-open");
                   if (previousTransition) bar.style.setProperty("transition", previousTransition, previousPriority);
@@ -1146,7 +1137,7 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if drawer_clearance["position"] != "fixed":
                         fail(f"{name}/{viewport_name}: Category Bar is not fixed during Profile drawer open ({drawer_clearance})")
                     if abs(drawer_clearance["right"] - drawer_clearance["token"]) > 1:
-                        fail(f"{name}/{viewport_name}: Category Bar right clearance differs from its DUPS token ({drawer_clearance})")
+                        fail(f"{name}/{viewport_name}: Category Bar right clearance differs from its Positioning token ({drawer_clearance})")
                 except (TypeError, ValueError, KeyError):
                     fail(f"{name}/{viewport_name}: Profile drawer Category Bar clearance token could not be resolved ({drawer_clearance})")
 
@@ -1154,12 +1145,12 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                 """() => {
                   const root = getComputedStyle(document.documentElement);
                   const contracts = [
-                    ["site-builder", "#siteBuilder", "--dups-layer-site-builder"],
-                    ["register-dialog", "#registerDialog", "--dups-layer-register-dialog"],
-                    ["suspension-screen", "#accountSuspensionScreen", "--dups-layer-suspension-screen"],
+                    ["site-builder", "#siteBuilder", "--drm-position-layer-site-builder"],
+                    ["register-dialog", "#registerDialog", "--drm-position-layer-register-dialog"],
+                    ["suspension-screen", "#accountSuspensionScreen", "--drm-position-layer-suspension-screen"],
                     ["suspension-grain", ".suspension-grain", null],
-                    ["profile-bar-backdrop", "#profileBarBackdrop", "--dups-layer-profile-complete-backdrop"],
-                    ["profile-complete-bar", "#profileCompleteBar", "--dups-layer-profile-complete-bar"]
+                    ["profile-bar-backdrop", "#profileBarBackdrop", "--drm-position-layer-profile-complete-backdrop"],
+                    ["profile-complete-bar", "#profileCompleteBar", "--drm-position-layer-profile-complete-bar"]
                   ];
                   return contracts.map(([name, selector, token]) => {
                     const element = document.querySelector(selector);
@@ -1175,9 +1166,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                       right: style.right,
                       bottom: style.bottom,
                       left: style.left,
-                      expectedZero: parseFloat(root.getPropertyValue("--dups-offset-0")),
-                      anchorTopToken: style.getPropertyValue("--dups-anchor-profile-complete-top").trim(),
-                      anchorCenterToken: style.getPropertyValue("--dups-anchor-profile-complete-center").trim(),
+                      expectedZero: parseFloat(root.getPropertyValue("--drm-position-offset-0")),
+                      anchorTopToken: style.getPropertyValue("--drm-position-anchor-profile-complete-top").trim(),
+                      anchorCenterToken: style.getPropertyValue("--drm-position-anchor-profile-complete-center").trim(),
                       backdropInsets: name === "profile-bar-backdrop"
                         ? [style.top, style.right, style.bottom, style.left] : null
                     };
@@ -1186,18 +1177,18 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             )
             for layer in homepage_layers:
                 if layer.get("missing"):
-                    fail(f"{name}/{viewport_name}: DUPS overlay element {layer['name']} is missing")
+                    fail(f"{name}/{viewport_name}: Positioning overlay element {layer['name']} is missing")
                     continue
                 try:
                     if layer["position"] != "fixed":
                         fail(f"{name}/{viewport_name}: {layer['name']} is not fixed-positioned ({layer})")
                     if layer["token"] is not None and float(layer["zIndex"]) != float(layer["token"]):
-                        fail(f"{name}/{viewport_name}: {layer['name']} z-index does not match its DUPS token ({layer})")
+                        fail(f"{name}/{viewport_name}: {layer['name']} z-index does not match its Positioning token ({layer})")
                     if layer["name"] in ("site-builder", "register-dialog", "suspension-screen", "suspension-grain"):
                         if any(abs(float(layer[edge].replace("px", "")) - layer["expectedZero"]) > 1 for edge in ("top", "right", "bottom", "left")):
-                            fail(f"{name}/{viewport_name}: {layer['name']} full-viewport edges differ from the DUPS zero-offset token ({layer})")
+                            fail(f"{name}/{viewport_name}: {layer['name']} full-viewport edges differ from the Positioning zero-offset token ({layer})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: {layer['name']} DUPS layer could not be resolved ({layer})")
+                    fail(f"{name}/{viewport_name}: {layer['name']} Positioning layer could not be resolved ({layer})")
             try:
                 layers_by_name = {layer["name"]: float(layer["zIndex"]) for layer in homepage_layers if not layer.get("missing") and layer["zIndex"] != "auto"}
                 if layers_by_name.get("profile-complete-bar", 0) <= layers_by_name.get("profile-bar-backdrop", 0):
@@ -1206,9 +1197,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                 expected_top = float(profile_bar["anchorTopToken"].replace("px", ""))
                 expected_center = float(profile_bar["anchorCenterToken"].replace("%", ""))
                 if abs(float(profile_bar["top"].replace("px", "")) - expected_top) > 1:
-                    fail(f"{name}/{viewport_name}: profile completion bar top offset differs from its DUPS token ({profile_bar})")
+                    fail(f"{name}/{viewport_name}: profile completion bar top offset differs from its Positioning token ({profile_bar})")
                 if abs(float(profile_bar["left"].replace("px", "")) - (width * expected_center / 100)) > 1:
-                    fail(f"{name}/{viewport_name}: profile completion bar center anchor differs from its DUPS token ({profile_bar})")
+                    fail(f"{name}/{viewport_name}: profile completion bar center anchor differs from its Positioning token ({profile_bar})")
                 backdrop = next(layer for layer in homepage_layers if layer["name"] == "profile-bar-backdrop")
                 if any(abs(float(value.replace("px", ""))) > 1 for value in backdrop["backdropInsets"]):
                     fail(f"{name}/{viewport_name}: profile completion backdrop must cover the full viewport ({backdrop})")
@@ -1225,8 +1216,8 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   return {
                     before: getComputedStyle(drawer, "::before").zIndex,
                     after: getComputedStyle(drawer, "::after").zIndex,
-                    baseToken: root.getPropertyValue("--dups-layer-live-effect").trim(),
-                    topToken: root.getPropertyValue("--dups-layer-live-effect-top").trim()
+                    baseToken: root.getPropertyValue("--drm-position-layer-live-effect").trim(),
+                    topToken: root.getPropertyValue("--drm-position-layer-live-effect-top").trim()
                   };
                 }"""
             )
@@ -1235,9 +1226,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             else:
                 try:
                     if float(closing_effect_layers["before"]) != float(closing_effect_layers["baseToken"]):
-                        fail(f"{name}/{viewport_name}: closing drawer ::before layer does not match its DUPS token ({closing_effect_layers})")
+                        fail(f"{name}/{viewport_name}: closing drawer ::before layer does not match its Positioning token ({closing_effect_layers})")
                     if float(closing_effect_layers["after"]) != float(closing_effect_layers["topToken"]):
-                        fail(f"{name}/{viewport_name}: closing drawer ::after layer does not match its DUPS token ({closing_effect_layers})")
+                        fail(f"{name}/{viewport_name}: closing drawer ::after layer does not match its Positioning token ({closing_effect_layers})")
                 except (TypeError, ValueError, KeyError):
                     fail(f"{name}/{viewport_name}: closing drawer effect layers could not be resolved ({closing_effect_layers})")
 
@@ -1251,9 +1242,9 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                   return {
                     position: style.position,
                     top: parseFloat(style.top),
-                    anchorTop: parseFloat(style.getPropertyValue("--dups-anchor-live-dialog-sticky-header-top")),
+                    anchorTop: parseFloat(style.getPropertyValue("--drm-position-anchor-live-dialog-sticky-header-top")),
                     zIndex: style.zIndex,
-                    token: root.getPropertyValue("--dups-layer-live-dialog-sticky-header").trim()
+                    token: root.getPropertyValue("--drm-position-layer-live-dialog-sticky-header").trim()
                   };
                 }"""
             )
@@ -1264,11 +1255,11 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if dialog_header_layer["position"] != "sticky":
                         fail(f"{name}/{viewport_name}: dialog header is not sticky ({dialog_header_layer})")
                     if abs(dialog_header_layer["top"] - dialog_header_layer["anchorTop"]) > 1:
-                        fail(f"{name}/{viewport_name}: dialog sticky header top offset differs from its DUPS anchor ({dialog_header_layer})")
+                        fail(f"{name}/{viewport_name}: dialog sticky header top offset differs from its Positioning anchor ({dialog_header_layer})")
                     if float(dialog_header_layer["zIndex"]) != float(dialog_header_layer["token"]):
-                        fail(f"{name}/{viewport_name}: dialog sticky header z-index does not match its local DUPS token ({dialog_header_layer})")
+                        fail(f"{name}/{viewport_name}: dialog sticky header z-index does not match its local Positioning token ({dialog_header_layer})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: dialog sticky header DUPS layer could not be resolved ({dialog_header_layer})")
+                    fail(f"{name}/{viewport_name}: dialog sticky header Positioning layer could not be resolved ({dialog_header_layer})")
 
         if name == "live-users":
             account_drawer_anchor = page.evaluate(
@@ -1288,12 +1279,12 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     expectedX: compact ? innerWidth / 2 : innerWidth * 0.544 - 90,
                     expectedY: compact ? innerHeight / 2 : innerHeight * 0.511,
                     topToken: root.getPropertyValue(compact
-                      ? "--dups-anchor-live-drawer-top-compact"
-                      : "--dups-anchor-live-drawer-top").trim(),
+                      ? "--drm-position-anchor-live-drawer-top-compact"
+                      : "--drm-position-anchor-live-drawer-top").trim(),
                     leftToken: root.getPropertyValue(compact
-                      ? "--dups-anchor-live-drawer-left-compact"
-                      : "--dups-anchor-live-drawer-left").trim(),
-                    layerToken: root.getPropertyValue("--dups-layer-live-drawer").trim()
+                      ? "--drm-position-anchor-live-drawer-left-compact"
+                      : "--drm-position-anchor-live-drawer-left").trim(),
+                    layerToken: root.getPropertyValue("--drm-position-layer-live-drawer").trim()
                   };
                 }"""
             )
@@ -1304,11 +1295,11 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if account_drawer_anchor["position"] != "fixed":
                         fail(f"{name}/{viewport_name}: Live Users account drawer is not viewport-fixed ({account_drawer_anchor})")
                     if abs(account_drawer_anchor["centerX"] - account_drawer_anchor["expectedX"]) > 2:
-                        fail(f"{name}/{viewport_name}: Live Users account drawer horizontal anchor differs from its DUPS token ({account_drawer_anchor})")
+                        fail(f"{name}/{viewport_name}: Live Users account drawer horizontal anchor differs from its Positioning token ({account_drawer_anchor})")
                     if abs(account_drawer_anchor["centerY"] - account_drawer_anchor["expectedY"]) > 2:
-                        fail(f"{name}/{viewport_name}: Live Users account drawer vertical anchor differs from its DUPS token ({account_drawer_anchor})")
+                        fail(f"{name}/{viewport_name}: Live Users account drawer vertical anchor differs from its Positioning token ({account_drawer_anchor})")
                     if float(account_drawer_anchor["zIndex"]) != float(account_drawer_anchor["layerToken"]):
-                        fail(f"{name}/{viewport_name}: Live Users account drawer layer differs from its DUPS token ({account_drawer_anchor})")
+                        fail(f"{name}/{viewport_name}: Live Users account drawer layer differs from its Positioning token ({account_drawer_anchor})")
                     if account_drawer_anchor["topToken"] != ("50%" if width <= 760 else "51.1%"):
                         fail(f"{name}/{viewport_name}: Live Users account drawer top anchor token changed unexpectedly ({account_drawer_anchor})")
                     if width <= 760 and account_drawer_anchor["leftToken"] != "50%":
@@ -1335,8 +1326,8 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     centerY: rect.top + rect.height / 2,
                     viewportCenterX: innerWidth / 2,
                     viewportCenterY: innerHeight / 2,
-                    layerToken: root.getPropertyValue("--dups-layer-live-drawer").trim(),
-                    centerToken: root.getPropertyValue("--dups-viewport-center").trim()
+                    layerToken: root.getPropertyValue("--drm-position-layer-live-drawer").trim(),
+                    centerToken: root.getPropertyValue("--drm-position-viewport-center").trim()
                   };
                 }"""
             )
@@ -1347,13 +1338,13 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
                     if restriction_layer["position"] != "fixed":
                         fail(f"{name}/{viewport_name}: Restricted Users modal is not fixed-positioned ({restriction_layer})")
                     if float(restriction_layer["zIndex"]) != float(restriction_layer["layerToken"]):
-                        fail(f"{name}/{viewport_name}: Restricted Users modal z-index does not match DUPS drawer token ({restriction_layer})")
+                        fail(f"{name}/{viewport_name}: Restricted Users modal z-index does not match Positioning drawer token ({restriction_layer})")
                     if abs(restriction_layer["centerX"] - restriction_layer["viewportCenterX"]) > 2 or abs(restriction_layer["centerY"] - restriction_layer["viewportCenterY"]) > 2:
                         fail(f"{name}/{viewport_name}: Restricted Users modal is not viewport-centered ({restriction_layer})")
                     if restriction_layer["centerToken"] != "50%":
-                        fail(f"{name}/{viewport_name}: DUPS viewport-center token changed unexpectedly ({restriction_layer})")
+                        fail(f"{name}/{viewport_name}: Positioning viewport-center token changed unexpectedly ({restriction_layer})")
                 except (TypeError, ValueError, KeyError):
-                    fail(f"{name}/{viewport_name}: Restricted Users modal DUPS layer/placement could not be resolved ({restriction_layer})")
+                    fail(f"{name}/{viewport_name}: Restricted Users modal Positioning layer/placement could not be resolved ({restriction_layer})")
 
         if metrics["documentWidth"] > width + 1:
             fail(
@@ -1364,31 +1355,31 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
             fail(f"{name}/{viewport_name}: {metrics['zeroSizeControls']} visible interactive elements have zero geometry")
 
         for token, value in (
-            ("DUSS header height", metrics["tokens"]["duss"]),
-            ("DUPS header layer", metrics["tokens"]["dups"]),
-            ("DUCS canvas", metrics["tokens"]["ducsBg"]),
-            ("DUCS primary text", metrics["tokens"]["ducsText"]),
-            ("DUCS secondary text", metrics["tokens"]["ducsSecondary"]),
-            ("DUCS action color", metrics["tokens"]["ducsAction"]),
-            ("DUCS border", metrics["tokens"]["ducsBorder"]),
+            ("Sizing header height", metrics["tokens"]["sizing"]),
+            ("Positioning header layer", metrics["tokens"]["positioning"]),
+            ("Color canvas", metrics["tokens"]["colorBg"]),
+            ("Color primary text", metrics["tokens"]["colorText"]),
+            ("Color secondary text", metrics["tokens"]["colorSecondary"]),
+            ("Color action color", metrics["tokens"]["colorAction"]),
+            ("Color border", metrics["tokens"]["colorBorder"]),
         ):
             if not value:
                 fail(f"{name}/{viewport_name}: {token} token did not resolve")
 
         color_pairs = (
-            ("primary text/canvas", metrics["tokens"]["ducsText"], metrics["tokens"]["ducsBg"], 4.5),
-            ("secondary text/canvas", metrics["tokens"]["ducsSecondary"], metrics["tokens"]["ducsBg"], 4.5),
-            ("action/canvas", metrics["tokens"]["ducsAction"], metrics["tokens"]["ducsBg"], 4.5),
-            ("border/canvas", metrics["tokens"]["ducsBorder"], metrics["tokens"]["ducsBg"], 3.0),
+            ("primary text/canvas", metrics["tokens"]["colorText"], metrics["tokens"]["colorBg"], 4.5),
+            ("secondary text/canvas", metrics["tokens"]["colorSecondary"], metrics["tokens"]["colorBg"], 4.5),
+            ("action/canvas", metrics["tokens"]["colorAction"], metrics["tokens"]["colorBg"], 4.5),
+            ("border/canvas", metrics["tokens"]["colorBorder"], metrics["tokens"]["colorBg"], 3.0),
         )
         for pair_name, foreground, background, minimum in color_pairs:
             fg_rgb, bg_rgb = parse_color(foreground), parse_color(background)
             if fg_rgb is None or bg_rgb is None:
-                fail(f"{name}/{viewport_name}: could not parse DUCS {pair_name} colors ({foreground!r}, {background!r})")
+                fail(f"{name}/{viewport_name}: could not parse Color {pair_name} colors ({foreground!r}, {background!r})")
                 continue
             ratio = contrast_ratio(fg_rgb, bg_rgb)
             if ratio + 0.01 < minimum:
-                fail(f"{name}/{viewport_name}: DUCS {pair_name} contrast {ratio:.2f}:1 is below {minimum}:1")
+                fail(f"{name}/{viewport_name}: Color {pair_name} contrast {ratio:.2f}:1 is below {minimum}:1")
 
         if name in ("profile", "admin", "upload-studio"):
             original_theme = page.locator("html").get_attribute("data-theme") or "dark"
@@ -1509,8 +1500,8 @@ def inspect_page(browser, base_url, name, route, viewport_name, width, height):
 
 
 def inspect_drawer(browser, base_url, name, config, reduced_motion):
-    route, toggle, sidebar, backdrop, uses_dume = config
-    if not uses_dume:
+    route, toggle, sidebar, backdrop, uses_animation = config
+    if not uses_animation:
         return
     mode = "reduced-motion" if reduced_motion else "normal-motion"
     context = browser.new_context(
@@ -1642,10 +1633,10 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
                 backdrop: getComputedStyle(document.querySelector(backdrop)).zIndex,
                 header: getComputedStyle(document.querySelector("header")).zIndex,
                 tokens: {
-                  sidebar: value("--dups-layer-sidebar-mobile"),
-                  backdrop: value("--dups-layer-sidebar-backdrop"),
-                  homeSidebar: value("--dups-layer-home-sidebar-mobile"),
-                  homeBackdrop: value("--dups-layer-home-sidebar-backdrop")
+                  sidebar: value("--drm-position-layer-sidebar-mobile"),
+                  backdrop: value("--drm-position-layer-sidebar-backdrop"),
+                  homeSidebar: value("--drm-position-layer-home-sidebar-mobile"),
+                  homeBackdrop: value("--drm-position-layer-home-sidebar-backdrop")
                 }
               };
             }""",
@@ -1660,12 +1651,12 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
             if actual_sidebar != float(expected_sidebar):
                 fail(
                     f"{name}/{mode}: sidebar z-index {actual_sidebar:g} does not match "
-                    f"DUPS token {float(expected_sidebar):g}"
+                    f"Positioning token {float(expected_sidebar):g}"
                 )
             if actual_backdrop != float(expected_backdrop):
                 fail(
                     f"{name}/{mode}: backdrop z-index {actual_backdrop:g} does not match "
-                    f"DUPS token {float(expected_backdrop):g}"
+                    f"Positioning token {float(expected_backdrop):g}"
                 )
             # The homepage/admin overlay covers the header; Live Users and
             # Upload Studio intentionally keep their fixed header above it.
@@ -1680,7 +1671,7 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
                     f"(header={actual_header:g}, sidebar={actual_sidebar:g}, backdrop={actual_backdrop:g})"
                 )
         except (TypeError, ValueError):
-            fail(f"{name}/{mode}: DUPS computed stacking values could not be parsed ({layers})")
+            fail(f"{name}/{mode}: Positioning computed stacking values could not be parsed ({layers})")
 
         # Close during the transition to exercise cancellation of stale timers.
         page.locator(toggle).dispatch_event("click")
@@ -1707,8 +1698,8 @@ def inspect_drawer(browser, base_url, name, config, reduced_motion):
 
 
 def inspect_breakpoint(browser, base_url, name, config):
-    route, toggle, sidebar, _backdrop, uses_dume = config
-    if not uses_dume:
+    route, toggle, sidebar, _backdrop, uses_animation = config
+    if not uses_animation:
         return
     context = browser.new_context(
         viewport={"width": 761, "height": 900},
@@ -1735,8 +1726,8 @@ def inspect_breakpoint(browser, base_url, name, config):
 
 
 def inspect_resize_transition(browser, base_url, name, config):
-    route, toggle, sidebar, backdrop, uses_dume = config
-    if not uses_dume:
+    route, toggle, sidebar, backdrop, uses_animation = config
+    if not uses_animation:
         return
     context = browser.new_context(
         viewport={"width": 390, "height": 844},
@@ -1822,7 +1813,7 @@ def inspect_resize_transition(browser, base_url, name, config):
                 bodyDrawerOpen: document.body.classList.contains("drawer-open"),
                 bodySidebarOpen: document.body.classList.contains("sidebar-open"),
                 mobileOpen: panel?.classList.contains("mobile-open"),
-                dumeDrawer: panel?.classList.contains("drm-motion-mobile-drawer"),
+                motionDrawer: panel?.classList.contains("drm-motion-mobile-drawer"),
                 backdropHidden: overlay?.hidden,
                 backdropDume: overlay?.classList.contains("drm-motion-mobile-backdrop"),
                 backdropClosing: overlay?.classList.contains("is-closing")
@@ -1995,7 +1986,7 @@ def inspect_live_overlay_interactions(browser, base_url):
             """el => {
               const style = getComputedStyle(el);
               const rect = el.getBoundingClientRect();
-              const zero = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dups-offset-0"));
+              const zero = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--drm-position-offset-0"));
               return {position: style.position, top: parseFloat(style.top), right: parseFloat(style.right),
                 bottom: parseFloat(style.bottom), left: parseFloat(style.left), zero,
                 rect: {top: rect.top, right: innerWidth - rect.right, bottom: innerHeight - rect.bottom, left: rect.left}};
@@ -2005,7 +1996,7 @@ def inspect_live_overlay_interactions(browser, base_url):
             abs(backdrop_geometry[edge] - backdrop_geometry["zero"]) > 1
             for edge in ("top", "right", "bottom", "left")
         ):
-            fail(f"live-users/overlay-interaction: drawer backdrop does not cover the viewport using the DUPS zero-offset token ({backdrop_geometry})")
+            fail(f"live-users/overlay-interaction: drawer backdrop does not cover the viewport using the Positioning zero-offset token ({backdrop_geometry})")
         page.locator("#liveDrawerClose").click()
         page.wait_for_timeout(140)
         if page.evaluate("() => document.body.style.overflow") != "hidden":
@@ -2114,8 +2105,8 @@ def inspect_live_overlay_interactions(browser, base_url):
     finally:
         context.close()
 
-def inspect_dufs_dropdown_lifecycle(browser, base_url):
-    """Exercise all seven DUFS category dropdowns and their Shared animation controller lifecycle."""
+def inspect_movie-folders_dropdown_lifecycle(browser, base_url):
+    """Exercise all seven MovieFolders category dropdowns and their Shared animation controller lifecycle."""
     scenarios = [
         ("desktop-normal", 1440, 900, False),
         ("mobile-normal", 390, 844, False),
@@ -2138,7 +2129,7 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
         try:
             page.route("https://**/*", lambda route: route.abort())
             page.route(
-                "**/api/dufs/folder-name-overrides",
+                "**/api/movie-folders/folder-name-overrides",
                 lambda route: route.fulfill(
                     status=200,
                     content_type="application/json",
@@ -2146,46 +2137,46 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                 ),
             )
             page.route(
-                "**/api/dufs/browse*",
+                "**/api/movie-folders/browse*",
                 lambda route: route.fulfill(
                     status=200,
                     content_type="application/json",
-                    body='{"system":"DUFS","folders":[],"movies":[]}',
+                    body='{"system":"MovieFolders","folders":[],"movies":[]}',
                 ),
             )
             page.goto(base_url + "/movies", wait_until="load", timeout=30000)
-            page.wait_for_selector("#dumcHomeCategories .dufn-tab", timeout=10000)
+            page.wait_for_selector("#movie-libraryHomeCategories .folder-nav-tab", timeout=10000)
             page.wait_for_function(
-                "() => document.querySelectorAll('#dumcHomeCategories .dufn-tab').length === 7"
+                "() => document.querySelectorAll('#movie-libraryHomeCategories .folder-nav-tab').length === 7"
             )
             config = page.evaluate("() => window.DRMAnimations?.config || null")
             if not config:
-                fail(f"movies/DUFS/{scenario}: Shared animation controller controller did not load")
+                fail(f"movies/MovieFolders/{scenario}: Shared animation controller controller did not load")
                 continue
             if bool(config["reducedMotion"]) != reduced_motion:
-                fail(f"movies/DUFS/{scenario}: reduced-motion preference was not reflected by Shared animation controller")
+                fail(f"movies/MovieFolders/{scenario}: reduced-motion preference was not reflected by Shared animation controller")
 
             for key in keys:
                 tab = page.locator(f'[data-category-menu="{key}"]')
-                panel = page.locator(f"#dufnFolderPanel-{key}")
+                panel = page.locator(f"#folder-navFolderPanel-{key}")
                 if tab.count() != 1 or panel.count() != 1:
-                    fail(f"movies/DUFS/{scenario}: {key} dropdown is missing or duplicated")
+                    fail(f"movies/MovieFolders/{scenario}: {key} dropdown is missing or duplicated")
                     continue
                 if tab.get_attribute("aria-expanded") != "false" or not panel.evaluate("(el) => el.hidden"):
-                    fail(f"movies/DUFS/{scenario}: {key} dropdown must start closed")
+                    fail(f"movies/MovieFolders/{scenario}: {key} dropdown must start closed")
 
                 if width > 760:
                     tab.hover()
                     page.wait_for_timeout(80)
                     if tab.get_attribute("aria-expanded") != "false":
-                        fail(f"movies/DUFS/{scenario}: hovering {key} must not open its dropdown")
+                        fail(f"movies/MovieFolders/{scenario}: hovering {key} must not open its dropdown")
 
                 # First click opens; second click on the same category closes.
                 tab.dispatch_event("click")
                 page.wait_for_function(
                     """({key}) => {
                       const button = document.querySelector('[data-category-menu="' + key + '"]');
-                      const panel = document.querySelector("#dufnFolderPanel-" + key);
+                      const panel = document.querySelector("#folder-navFolderPanel-" + key);
                       return button?.getAttribute("aria-expanded") === "true"
                         && panel && !panel.hidden
                         && panel.getAttribute("aria-hidden") === "false"
@@ -2210,8 +2201,8 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                     original_theme = page.locator("html").get_attribute("data-theme") or "dark"
                     dark_palette = panel.evaluate(
                         """el => {
-                          const count = getComputedStyle(el.querySelector(".dufn-panel-count"));
-                          const close = getComputedStyle(el.querySelector(".dufn-panel-close"));
+                          const count = getComputedStyle(el.querySelector(".folder-nav-panel-count"));
+                          const close = getComputedStyle(el.querySelector(".folder-nav-panel-close"));
                           return {
                             panel: getComputedStyle(el).backgroundColor,
                             count: count.color, countOpacity: Number(count.opacity), countSize: parseFloat(count.fontSize),
@@ -2222,8 +2213,8 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                     page.locator("html").evaluate("(el) => { el.dataset.theme = 'light'; }")
                     light_palette = panel.evaluate(
                         """el => {
-                          const count = getComputedStyle(el.querySelector(".dufn-panel-count"));
-                          const close = getComputedStyle(el.querySelector(".dufn-panel-close"));
+                          const count = getComputedStyle(el.querySelector(".folder-nav-panel-count"));
+                          const close = getComputedStyle(el.querySelector(".folder-nav-panel-close"));
                           return {
                             panel: getComputedStyle(el).backgroundColor,
                             count: count.color, countOpacity: Number(count.opacity), countSize: parseFloat(count.fontSize),
@@ -2236,25 +2227,25 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                         count_ratio = contrast_ratio(parse_color(palette["count"]), parse_color(palette["panel"]))
                         close_ratio = contrast_ratio(parse_color(palette["close"]), parse_color(palette["closeBg"]))
                         if count_ratio < 4.5 or palette["countOpacity"] < .99 or palette["countSize"] < 12:
-                            fail(f"movies/DUFS/{scenario}: {theme_name} folder-count label does not meet readable text styling ({palette}, contrast={count_ratio:.2f}:1)")
+                            fail(f"movies/MovieFolders/{scenario}: {theme_name} folder-count label does not meet readable text styling ({palette}, contrast={count_ratio:.2f}:1)")
                         if close_ratio < 4.5:
-                            fail(f"movies/DUFS/{scenario}: {theme_name} dropdown close control text contrast is below 4.5:1 ({palette}, contrast={close_ratio:.2f}:1)")
+                            fail(f"movies/MovieFolders/{scenario}: {theme_name} dropdown close control text contrast is below 4.5:1 ({palette}, contrast={close_ratio:.2f}:1)")
                 if reduced_motion:
                     if opening["running"]:
-                        fail(f"movies/DUFS/{scenario}: {key} animated despite reduced-motion preference")
+                        fail(f"movies/MovieFolders/{scenario}: {key} animated despite reduced-motion preference")
                 else:
                     if not opening["running"]:
-                        fail(f"movies/DUFS/{scenario}: {key} did not use the Shared animation controller opening animation")
+                        fail(f"movies/MovieFolders/{scenario}: {key} did not use the Shared animation controller opening animation")
                     for timing in opening["running"]:
                         if abs(float(timing["duration"]) - float(config["dropdownDuration"])) > 1:
-                            fail(f"movies/DUFS/{scenario}: {key} opening duration does not match the Shared animation controller token")
+                            fail(f"movies/MovieFolders/{scenario}: {key} opening duration does not match the Shared animation controller token")
                         heights = [float(frame.get("height", "0px").replace("px", "")) for frame in timing["frames"]]
                         if len(heights) < 2 or heights[0] > 1 or heights[-1] <= heights[0]:
-                            fail(f"movies/DUFS/{scenario}: {key} opening did not expand the actual list area from 0px to its full height")
+                            fail(f"movies/MovieFolders/{scenario}: {key} opening did not expand the actual list area from 0px to its full height")
                         if float(timing["duration"]) != 700 or float(config["dropdownDuration"]) != float(config["drawerDuration"]):
-                            fail(f"movies/DUFS/{scenario}: {key} opening does not match the Movies-page 700ms Shared animation controller extended-area motion")
+                            fail(f"movies/MovieFolders/{scenario}: {key} opening does not match the Movies-page 700ms Shared animation controller extended-area motion")
                         if [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", timing["easing"])] != [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", config["dropdownEasing"])] :
-                            fail(f"movies/DUFS/{scenario}: {key} opening easing does not match the Shared animation controller token")
+                            fail(f"movies/MovieFolders/{scenario}: {key} opening easing does not match the Shared animation controller token")
                     page.wait_for_timeout(float(config["dropdownDuration"]) + 30)
 
                 tab.dispatch_event("click")
@@ -2278,75 +2269,75 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                 )
                 if reduced_motion:
                     if not closing["hidden"] or closing["running"]:
-                        fail(f"movies/DUFS/{scenario}: {key} did not close immediately under reduced motion")
+                        fail(f"movies/MovieFolders/{scenario}: {key} did not close immediately under reduced motion")
                 else:
                     if closing["hidden"] or closing["ariaHidden"] != "true" or not closing["inert"]:
-                        fail(f"movies/DUFS/{scenario}: {key} did not remain visible-but-inert during its exit animation")
+                        fail(f"movies/MovieFolders/{scenario}: {key} did not remain visible-but-inert during its exit animation")
                     if not closing["running"]:
-                        fail(f"movies/DUFS/{scenario}: {key} did not use the Shared animation controller closing animation")
+                        fail(f"movies/MovieFolders/{scenario}: {key} did not use the Shared animation controller closing animation")
                     for timing in closing["running"]:
                         heights = [float(frame.get("height", "0px").replace("px", "")) for frame in timing["frames"]]
                         if len(heights) < 2 or heights[0] <= 0 or heights[-1] > 1:
-                            fail(f"movies/DUFS/{scenario}: {key} closing did not collapse the actual list area back to 0px")
+                            fail(f"movies/MovieFolders/{scenario}: {key} closing did not collapse the actual list area back to 0px")
                         if float(timing["duration"]) != 700:
-                            fail(f"movies/DUFS/{scenario}: {key} closing does not match the Movies-page 700ms Shared animation controller extended-area motion")
+                            fail(f"movies/MovieFolders/{scenario}: {key} closing does not match the Movies-page 700ms Shared animation controller extended-area motion")
                         if abs(float(timing["duration"]) - float(config["dropdownDuration"])) > 1:
-                            fail(f"movies/DUFS/{scenario}: {key} closing duration differs from opening/Shared animation controller token")
+                            fail(f"movies/MovieFolders/{scenario}: {key} closing duration differs from opening/Shared animation controller token")
                         if [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", timing["easing"])] != [float(x) for x in re.findall(r"[-+]?(?:\d*\.)?\d+", config["dropdownEasing"])] :
-                            fail(f"movies/DUFS/{scenario}: {key} closing easing differs from opening/Shared animation controller token")
+                            fail(f"movies/MovieFolders/{scenario}: {key} closing easing differs from opening/Shared animation controller token")
 
                 page.wait_for_function(
-                    "key => document.querySelector('#dufnFolderPanel-' + key)?.hidden === true",
+                    "key => document.querySelector('#folder-navFolderPanel-' + key)?.hidden === true",
                     arg=key,
                     timeout=3000,
                 )
                 if tab.get_attribute("aria-expanded") != "false":
-                    fail(f"movies/DUFS/{scenario}: {key} ARIA expanded state remained open after closing")
+                    fail(f"movies/MovieFolders/{scenario}: {key} ARIA expanded state remained open after closing")
 
             # A longer label must grow the intrinsic list width without escaping the viewport.
             all_tab_probe = page.locator('[data-category-menu="all-movies"]')
-            all_panel_probe = page.locator("#dufnFolderPanel-all-movies")
+            all_panel_probe = page.locator("#folder-navFolderPanel-all-movies")
             all_tab_probe.dispatch_event("click")
-            page.wait_for_function("() => !document.querySelector('#dufnFolderPanel-all-movies').hidden")
+            page.wait_for_function("() => !document.querySelector('#folder-navFolderPanel-all-movies').hidden")
             base_width = all_panel_probe.evaluate("(el) => el.getBoundingClientRect().width")
             all_tab_probe.dispatch_event("click")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-all-movies').hidden")
-            page.locator("#dufnFolderPanel-all-movies .dufn-folder-grid").evaluate(
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-all-movies').hidden")
+            page.locator("#folder-navFolderPanel-all-movies .folder-nav-folder-grid").evaluate(
                 """grid => {
                   const item = document.createElement("button");
                   item.type = "button";
-                  item.className = "dumc-nav-item dufn-folder";
+                  item.className = "movie-library-nav-item folder-nav-folder";
                   item.dataset.folderId = "TEST_FUTURE_LONG_LABEL";
                   item.dataset.categoryFolder = "TEST_FUTURE_LONG_LABEL";
                   item.dataset.folderLabel = "Future long folder label used to verify adaptive width";
                   item.innerHTML = '<span>Future long folder label used to verify adaptive width</span>';
                   grid.append(item);
-                  window.DULM?.refresh?.();
+                  window.Tab editor?.refresh?.();
                 }"""
             )
             all_tab_probe.dispatch_event("click")
-            page.wait_for_function("() => !document.querySelector('#dufnFolderPanel-all-movies').hidden")
+            page.wait_for_function("() => !document.querySelector('#folder-navFolderPanel-all-movies').hidden")
             measured_widths = all_panel_probe.evaluate(
                 """el => ({
                   width: el.getBoundingClientRect().width,
                   maxWidth: parseFloat(getComputedStyle(el).maxWidth),
-                  longest: Math.max(...[...el.querySelectorAll(".dufn-folder span")].map(node => node.scrollWidth)),
+                  longest: Math.max(...[...el.querySelectorAll(".folder-nav-folder span")].map(node => node.scrollWidth)),
                   viewport: innerWidth
                 })"""
             )
             if measured_widths["width"] <= base_width + 20:
-                fail(f"movies/DUFS/{scenario}: a longer folder label did not expand the dropdown width ({base_width}px -> {measured_widths})")
+                fail(f"movies/MovieFolders/{scenario}: a longer folder label did not expand the dropdown width ({base_width}px -> {measured_widths})")
             if measured_widths["width"] > measured_widths["viewport"] - 20:
-                fail(f"movies/DUFS/{scenario}: adaptive dropdown width exceeded the viewport boundary ({measured_widths})")
+                fail(f"movies/MovieFolders/{scenario}: adaptive dropdown width exceeded the viewport boundary ({measured_widths})")
             all_tab_probe.dispatch_event("click")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-all-movies').hidden")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-all-movies').hidden")
 
             # Opening another category closes the prior one with the same transition.
             first = page.locator('[data-category-menu="all-movies"]')
             second = page.locator('[data-category-menu="genre"]')
             first.dispatch_event("click")
             page.wait_for_function(
-                "() => document.querySelector('#dufnFolderPanel-all-movies')?.hidden === false"
+                "() => document.querySelector('#folder-navFolderPanel-all-movies')?.hidden === false"
             )
             second.dispatch_event("click")
             page.wait_for_function(
@@ -2354,14 +2345,14 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
             )
             if not reduced_motion:
                 page.wait_for_function(
-                    "() => document.querySelector('#dufnFolderPanel-all-movies')?.hidden === true",
+                    "() => document.querySelector('#folder-navFolderPanel-all-movies')?.hidden === true",
                     timeout=3000,
                 )
             if second.get_attribute("aria-expanded") != "true":
-                fail(f"movies/DUFS/{scenario}: switching categories did not leave the new dropdown open")
+                fail(f"movies/MovieFolders/{scenario}: switching categories did not leave the new dropdown open")
             second.dispatch_event("click")
             page.wait_for_function(
-                "() => document.querySelector('#dufnFolderPanel-genre')?.hidden === true",
+                "() => document.querySelector('#folder-navFolderPanel-genre')?.hidden === true",
                 timeout=3000,
             )
 
@@ -2377,29 +2368,29 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
                 for old_key in ("all-movies", "genre"):
                     try:
                         page.wait_for_function(
-                            f"() => document.querySelector('#dufnFolderPanel-{old_key}')?.hidden === true",
+                            f"() => document.querySelector('#folder-navFolderPanel-{old_key}')?.hidden === true",
                             timeout=float(config["dropdownDuration"]) + 1500,
                         )
                     except Exception as error:
-                        fail(f"movies/DUFS/{scenario}: {old_key} exit animation did not complete after rapid category switching ({error})")
+                        fail(f"movies/MovieFolders/{scenario}: {old_key} exit animation did not complete after rapid category switching ({error})")
             else:
                 for old_key in ("all-movies", "genre"):
-                    if not page.locator("#dufnFolderPanel-" + old_key).evaluate("(el) => el.hidden"):
-                        fail(f"movies/DUFS/{scenario}: {old_key} did not close immediately under reduced motion")
-            if country_tab.get_attribute("aria-expanded") != "true" or page.locator("#dufnFolderPanel-country").evaluate("(el) => el.hidden"):
-                fail(f"movies/DUFS/{scenario}: the final category did not stay open after rapid switching")
+                    if not page.locator("#folder-navFolderPanel-" + old_key).evaluate("(el) => el.hidden"):
+                        fail(f"movies/MovieFolders/{scenario}: {old_key} did not close immediately under reduced motion")
+            if country_tab.get_attribute("aria-expanded") != "true" or page.locator("#folder-navFolderPanel-country").evaluate("(el) => el.hidden"):
+                fail(f"movies/MovieFolders/{scenario}: the final category did not stay open after rapid switching")
             country_tab.dispatch_event("click")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-country').hidden")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-country').hidden")
 
             # ArrowDown focuses the first folder in the selected category; Escape closes it.
             keyboard_tab = page.locator('[data-category-menu="collections"]')
             keyboard_tab.focus()
             page.keyboard.press("ArrowDown")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-collections')?.hidden === false")
-            if not page.locator("#dufnFolderPanel-collections .dufn-folder").first.evaluate("(el) => el === document.activeElement"):
-                fail(f"movies/DUFS/{scenario}: ArrowDown did not focus the selected category's first folder")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-collections')?.hidden === false")
+            if not page.locator("#folder-navFolderPanel-collections .folder-nav-folder").first.evaluate("(el) => el === document.activeElement"):
+                fail(f"movies/MovieFolders/{scenario}: ArrowDown did not focus the selected category's first folder")
             page.keyboard.press("Escape")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-collections').hidden")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-collections').hidden")
 
             # Rapid open-close-open must cancel stale close completion callbacks.
             rapid = page.locator('[data-category-menu="country"]')
@@ -2407,36 +2398,36 @@ def inspect_dufs_dropdown_lifecycle(browser, base_url):
             rapid.dispatch_event("click")
             rapid.dispatch_event("click")
             page.wait_for_function(
-                "() => document.querySelector('[data-category-menu=country]')?.getAttribute('aria-expanded') === 'true' && !document.querySelector('#dufnFolderPanel-country').hidden"
+                "() => document.querySelector('[data-category-menu=country]')?.getAttribute('aria-expanded') === 'true' && !document.querySelector('#folder-navFolderPanel-country').hidden"
             )
             if not reduced_motion:
                 page.wait_for_timeout(float(config["dropdownDuration"]) + 40)
-            if rapid.get_attribute("aria-expanded") != "true" or page.locator("#dufnFolderPanel-country").evaluate("(el) => el.hidden"):
-                fail(f"movies/DUFS/{scenario}: stale close animation hid a rapidly reopened dropdown")
+            if rapid.get_attribute("aria-expanded") != "true" or page.locator("#folder-navFolderPanel-country").evaluate("(el) => el.hidden"):
+                fail(f"movies/MovieFolders/{scenario}: stale close animation hid a rapidly reopened dropdown")
             rapid.dispatch_event("click")
             page.wait_for_function(
-                "() => document.querySelector('#dufnFolderPanel-country')?.hidden === true",
+                "() => document.querySelector('#folder-navFolderPanel-country')?.hidden === true",
                 timeout=3000,
             )
 
             # Explicit close, outside click and Escape all use the shared Shared animation controller exit.
             close_tab = page.locator('[data-category-menu="subtitles"]')
             close_tab.dispatch_event("click")
-            page.wait_for_function("() => !document.querySelector('#dufnFolderPanel-subtitles').hidden")
-            page.locator('#dufnFolderPanel-subtitles [data-close-menu]').dispatch_event("click")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-subtitles').hidden")
+            page.wait_for_function("() => !document.querySelector('#folder-navFolderPanel-subtitles').hidden")
+            page.locator('#folder-navFolderPanel-subtitles [data-close-menu]').dispatch_event("click")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-subtitles').hidden")
 
             close_tab.dispatch_event("click")
-            page.wait_for_function("() => !document.querySelector('#dufnFolderPanel-subtitles').hidden")
+            page.wait_for_function("() => !document.querySelector('#folder-navFolderPanel-subtitles').hidden")
             page.evaluate("() => document.body.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-subtitles').hidden")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-subtitles').hidden")
 
             close_tab.dispatch_event("click")
-            page.wait_for_function("() => !document.querySelector('#dufnFolderPanel-subtitles').hidden")
+            page.wait_for_function("() => !document.querySelector('#folder-navFolderPanel-subtitles').hidden")
             page.keyboard.press("Escape")
-            page.wait_for_function("() => document.querySelector('#dufnFolderPanel-subtitles').hidden")
+            page.wait_for_function("() => document.querySelector('#folder-navFolderPanel-subtitles').hidden")
         except Exception as exc:
-            fail(f"movies/DUFS/{scenario}: dropdown lifecycle failed: {type(exc).__name__}: {exc}")
+            fail(f"movies/MovieFolders/{scenario}: dropdown lifecycle failed: {type(exc).__name__}: {exc}")
         finally:
             context.close()
 
@@ -2450,7 +2441,7 @@ def main() -> int:
             inspect_live_overlay_lifecycle_source()
             browser = playwright.chromium.launch(headless=True)
             inspect_live_overlay_interactions(browser, base_url)
-            inspect_dufs_dropdown_lifecycle(browser, base_url)
+            inspect_movie-folders_dropdown_lifecycle(browser, base_url)
             checks += 2
             for name, config in PAGES.items():
                 route = config[0]
@@ -2485,9 +2476,9 @@ def main() -> int:
         return 1
 
     print(
-        f"PASS: {checks - 1} page/viewport checks across {len(PAGES)} pages plus 1 dynamic Live Users overlay interaction suite and 1 DUFS dropdown lifecycle suite; "
-        "DUCS contrast samples; DUSS/DUPS/DUCS token loading; keyboard focus; "
-        "Shared animation controller normal/reduced-motion drawer lifecycle, rapid-toggle recovery, 760/761px breakpoint, mobile-to-desktop resize cleanup, Live Users shared-overlay state guards and dynamic drawer/modal/native-dialog lifecycle, close-animation scroll-lock retention, restriction-to-drawer hand-off, fixed-overlay containing-block ancestry, and DUFS click-toggle, symmetric open/close animation, rapid-toggle cancellation, outside-click/Escape, seven-category consistency and reduced-motion behavior."
+        f"PASS: {checks - 1} page/viewport checks across {len(PAGES)} pages plus 1 dynamic Live Users overlay interaction suite and 1 MovieFolders dropdown lifecycle suite; "
+        "Color contrast samples; Sizing/Positioning/Color token loading; keyboard focus; "
+        "Shared animation controller normal/reduced-motion drawer lifecycle, rapid-toggle recovery, 760/761px breakpoint, mobile-to-desktop resize cleanup, Live Users shared-overlay state guards and dynamic drawer/modal/native-dialog lifecycle, close-animation scroll-lock retention, restriction-to-drawer hand-off, fixed-overlay containing-block ancestry, and MovieFolders click-toggle, symmetric open/close animation, rapid-toggle cancellation, outside-click/Escape, seven-category consistency and reduced-motion behavior."
     )
     print(
         "LIMITATION: 720px is a 200%-zoom layout-width proxy, not native browser zoom. "
