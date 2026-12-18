@@ -1,0 +1,31 @@
+/* Owner download stats (/stats). Component-owned: stats/ only. */
+*{box-sizing:border-box}
+body{margin:0;background:#1c1c1d;color:#e5e8eb;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.st-wrap{max-width:980px;margin:0 auto;padding:28px 20px 56px}
+.st-head h1{margin:18px 0 6px;font-size:32px;letter-spacing:-.02em}
+.st-sub{margin:0;color:#b0b3b8}
+.st-range{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.st-range button{border:1px solid rgba(255,255,255,.14);background:#252728;color:#e5e8eb;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+.st-range button.is-on{background:#0866ff;border-color:#0866ff;color:#fff}
+.st-state{color:#b0b3b8;margin:28px 0}
+.st-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.st-card{background:#242526;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+.st-card span{display:block;color:#b0b3b8;font-size:13px}
+.st-card strong{display:block;margin-top:6px;font-size:30px}
+.st-panel{background:#242526;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+.st-panel h2{margin:0 0 14px;font-size:19px}
+.st-chart{display:flex;align-items:flex-end;gap:3px;height:120px;margin-bottom:16px}
+.st-bar{flex:1;min-width:3px;background:linear-gradient(180deg,#00e676,#0866ff);border-radius:4px 4px 0 0}
+.st-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.st-row:first-child{border-top:0}
+.st-row img{width:40px;height:56px;object-fit:cover;border-radius:8px;background:#3a3b3c;flex:none}
+.st-row-main{flex:1;min-width:0}
+.st-row-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-row-sub{color:#b0b3b8;font-size:13px;margin-top:2px}
+.st-num{text-align:right;flex:none}
+.st-num strong{display:block}
+.st-num span{color:#b0b3b8;font-size:12px}
+.st-empty{color:#b0b3b8}
+.st-back{display:inline-block;margin-top:18px;color:#5aa7ff;text-decoration:none}
+[hidden]{display:none!important}
+@media(max-width:700px){.st-cards{grid-template-columns:repeat(2,1fr)}.st-head h1{font-size:26px}}

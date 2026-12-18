@@ -29,6 +29,7 @@ go only to its own folder and read that folder's README first.
 | `audio/` | Song files (binary, added on GitHub) + `catalog.json` manifest; playlist auto-discovers them | `/audio/<file>` |
 | `content-card/` | ALL content cards — `content-card.html/css/js` | — |
 | `ad-gateway/` | Download ad gateway — countdown page + `ad-config.js` (the one ad config file); raw links never reach the browser | `/go` |
+| `stats/` | Owner-only download stats — views/downloads by content, link/quality, country, day | `/stats` |
 | `content-detail/` | ALL content detail windows — `content-detail.html/css/js` | — |
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |
@@ -37,7 +38,7 @@ go only to its own folder and read that folder's README first.
 | `assets/icons/` | `drm-logo.svg`, `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
 | `assets/fonts/`, `assets/emoji/` | Binary font / emoji files (on GitHub; a text-only local copy may not contain them) | — |
 | `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — must stay at repo root | `/api/*` |
-| `migrations/` | D1 migrations `0011`–`0029` in this copy + `manifest.json` (full order from `0001`) | — |
+| `migrations/` | D1 migrations `0011`–`0032` in this copy + `manifest.json` (full order from `0001`) | — |
 | `docs/` | Design notes (`docs/TOAST-DESIGN.md`) | — |
 | `.github/workflows/` | `audio-catalog.yml` — regenerates `audio/catalog.json` on audio pushes | — |
 | `_headers` | Cloudflare cache rules — must stay at root | — |

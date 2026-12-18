@@ -42,7 +42,9 @@ the `video_links` row. The raw URL is released only by
   download skips the countdown. One wait per 10 minutes per device.
 - Click counting: gateway views + resolved downloads go to
   `download_clicks` (migration `0031`, fail-safe until applied —
-  counting is skipped, downloads still work). No IP, no raw URL stored.
+  counting is skipped, downloads still work). Country (two-letter,
+  `req.cf.country`, migration `0032`) is recorded for the Owner
+  `/stats` page (`stats/`); no IP, no raw URL stored.
 - Pending/rejected videos resolve only for staff; everyone else 404.
 - `go` and `ad-gateway` are reserved usernames and known middleware
   segments, so `/go` can never be a public profile.

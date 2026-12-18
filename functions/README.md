@@ -48,7 +48,11 @@ Must stay at the repo root — Cloudflare Pages requires it.
   raw URL) + `POST /api/go/<token>/resolve` (countdown enforced
   server-side, 425 if early; staff bypass; signed 10-minute
   `drm_ad_seen` frequency-cap cookie; views/downloads counted in
-  `download_clicks`, migration `0031`, fail-safe until applied).
+  `download_clicks`, migration `0031`, fail-safe until applied;
+  country from `req.cf.country`, migration `0032`, no IP stored).
+- Download stats: `GET /api/stats/downloads?days=7|30|90|0` —
+  **Owner only**; totals + by day/content/link-quality/country
+  aggregates for the `/stats` page (`stats/`).
   Public `/api/videos` video_links are `{id, quality, go}` only.
 - Public list cache (speed phase 4, 2026-12-18): exact-path
   `GET /api/videos` and `GET /api/categories` only (extra path segments

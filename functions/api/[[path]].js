@@ -1,5 +1,5 @@
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
-const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","stats","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -134,9 +134,17 @@ async function goCapActive(req,env){
  let d=want.length^sig.length;for(let i=0;i<Math.max(want.length,sig.length);i++)d|=(want.charCodeAt(i)||0)^(sig.charCodeAt(i)||0);
  return d===0&&Math.floor(Date.now()/1000)-Number(ts)<GO_CAP_SECONDS;
 }
-async function goCount(env,row,userId,event){
+async function goCount(req,env,row,userId,event){
+ /* Country only (Cloudflare req.cf.country, two-letter code) — the IP
+    itself is never stored. Migration 0032 adds the column; until it
+    is applied the insert retries without country (fail-safe). */
+ const country=/^[A-Z]{2}$/.test(req?.cf?.country||"")?req.cf.country:"";
+ const base=[crypto.randomUUID(),row.video_id,row.id,row.quality||"",userId||null,event,Math.floor(Date.now()/1000)];
+ try{await env.DB.prepare("INSERT INTO download_clicks(id,video_id,link_id,quality,user_id,event,created_at,country) VALUES(?,?,?,?,?,?,?,?)")
+  .bind(...base,country).run();return;}
+ catch(e){if(!/country|no such column/i.test(String(e?.message||e))){console.warn("download_clicks unavailable (migration 0031?)",String(e?.message||e));return;}}
  try{await env.DB.prepare("INSERT INTO download_clicks(id,video_id,link_id,quality,user_id,event,created_at) VALUES(?,?,?,?,?,?,?)")
-  .bind(crypto.randomUUID(),row.video_id,row.id,row.quality||"",userId||null,event,Math.floor(Date.now()/1000)).run();}
+  .bind(...base).run();}
  catch(e){console.warn("download_clicks unavailable (migration 0031?)",String(e?.message||e));}
 }
 /* Public list cache (speed phase 4): GET /api/videos and /api/categories
@@ -441,7 +449,7 @@ async function handle(req,env){
   if(!row||(!staff&&!(row.published===1&&(!row.approval_status||row.approval_status==="approved"))))return fail("This download is no longer available.",404);
   const capped=!staff&&await goCapActive(req,env);
   const wait=staff||capped?0:GO_COUNTDOWN_SECONDS;
-  await goCount(env,row,sessionUser?.id,"view");
+  await goCount(req,env,row,sessionUser?.id,"view");
   return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,resolve_token:await goToken(env,row.id,"resolve",Math.floor(Date.now()/1000))});
  }
  if(p[0]==="go"&&p.length===3&&p[2]==="resolve"&&m==="POST"){
@@ -452,9 +460,30 @@ async function handle(req,env){
   const capped=!staff&&await goCapActive(req,env);
   const now=Math.floor(Date.now()/1000),remaining=GO_COUNTDOWN_SECONDS-(now-parsed.iat);
   if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
-  await goCount(env,row,sessionUser?.id,"download");
+  await goCount(req,env,row,sessionUser?.id,"download");
   const capValue=now+"."+await goSign(env,"cap."+now);
   return json({ok:true,url:row.url},200,{"set-cookie":GO_COOKIE+"="+capValue+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+GO_CAP_SECONDS});
+ }
+ if(p[0]==="stats"&&p[1]==="downloads"&&p.length===2&&m==="GET"){
+  if(!sessionUser||sessionUser.role!=="owner")return fail("Owner only.",403);
+  const daysParam=Number(u.searchParams.get("days"));
+  const days=[7,30,90].includes(daysParam)?daysParam:daysParam===0?0:30;
+  const since=days?Math.floor(Date.now()/1000)-days*86400:0;
+  const agg="SUM(event='view') AS views,SUM(event='download') AS downloads";
+  try{
+   const totals=await env.DB.prepare("SELECT "+agg+" FROM download_clicks WHERE created_at>=?").bind(since).first();
+   const byDay=(await env.DB.prepare("SELECT date(created_at,'unixepoch') AS day,"+agg+" FROM download_clicks WHERE created_at>=? GROUP BY day ORDER BY day").bind(since).all()).results||[];
+   const byContent=(await env.DB.prepare("SELECT c.video_id,v.title,v.thumbnail_url,"+agg.replaceAll("event","c.event")+" FROM download_clicks c LEFT JOIN videos v ON v.id=c.video_id WHERE c.created_at>=? GROUP BY c.video_id ORDER BY downloads DESC,views DESC LIMIT 50").bind(since).all()).results||[];
+   const byLink=(await env.DB.prepare("SELECT c.link_id,c.quality,v.title,"+agg.replaceAll("event","c.event")+" FROM download_clicks c LEFT JOIN videos v ON v.id=c.video_id WHERE c.created_at>=? GROUP BY c.link_id,c.quality ORDER BY downloads DESC,views DESC LIMIT 50").bind(since).all()).results||[];
+   let byCountry=[];
+   try{byCountry=(await env.DB.prepare("SELECT country,"+agg+" FROM download_clicks WHERE created_at>=? GROUP BY country ORDER BY downloads DESC,views DESC LIMIT 100").bind(since).all()).results||[];}catch(e){if(!/country|no such column/i.test(String(e?.message||e)))throw e;}
+   const num=r=>({views:Number(r?.views||0),downloads:Number(r?.downloads||0)});
+   return json({ok:true,days,totals:num(totals),
+    by_day:byDay.map(r=>({day:r.day,...num(r)})),
+    by_content:byContent.map(r=>({video_id:r.video_id,title:r.title||"",thumbnail_url:r.thumbnail_url||"",...num(r)})),
+    by_link:byLink.map(r=>({link_id:r.link_id,quality:r.quality||"",title:r.title||"",...num(r)})),
+    by_country:byCountry.map(r=>({country:r.country||"",...num(r)}))});
+  }catch(e){if(/download_clicks|no such table/i.test(String(e?.message||e)))return json({ok:true,days,totals:{views:0,downloads:0},by_day:[],by_content:[],by_link:[],by_country:[]});throw e;}
  }
  if(p[0]==="videos"&&m==="GET"){const loadVideos=async()=>{let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}for(const v of (r.results||[])){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}}const rows=r.results||[];if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=(byId[v.id]||[]).map(l=>({id:l.id,quality:l.quality,go:l.go}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}return rows};return p.length===1?cachedPublicList(req,sessionUser,"videos",loadVideos):json(await loadVideos())}
  if(p[0]==="categories"&&m==="GET"){

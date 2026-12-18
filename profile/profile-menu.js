@@ -112,6 +112,8 @@ function setIdentity(user, profile) {
  ["#profileDrawerView", "#profileDrawerSeeAll"].forEach(sel => { const link = $(sel); if (link) link.href = ownProfileHref; });
  const img = $("#drawerAvatarImage");
  if (img) img.src = profile?.avatar_url || "/assets/icons/default-avatar.svg";
+ const statsLink = $("#profileDrawerStats");
+ if (statsLink) statsLink.hidden = user?.role !== "owner";
  const name = $("#drawerFullName");
  if (name) name.textContent = profile?.full_name || "Profile not completed";
 }
