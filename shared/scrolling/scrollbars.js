@@ -1,10 +1,10 @@
 (()=>{"use strict";
-const SELECTOR='[data-dusb="true"]',instances=new WeakMap(),active=new Set();
+const SELECTOR='[data-drm-scrollbar="true"]',instances=new WeakMap(),active=new Set();
 function enhance(el){
  if(!(el instanceof HTMLElement)||instances.has(el))return;
- el.classList.add("dusb-managed-scroll");
- const rail=document.createElement("div");rail.className="dusb-rail dusb-managed-rail";rail.setAttribute("role","scrollbar");rail.setAttribute("aria-label","List scrollbar");rail.setAttribute("aria-orientation","vertical");
- const thumb=document.createElement("span");thumb.className="dusb-thumb dusb-managed-thumb";thumb.setAttribute("aria-hidden","true");rail.append(thumb);document.body.append(rail);
+ el.classList.add("drm-scrollbar-managed-scroll");
+ const rail=document.createElement("div");rail.className="drm-scrollbar-rail drm-scrollbar-managed-rail";rail.setAttribute("role","scrollbar");rail.setAttribute("aria-label","List scrollbar");rail.setAttribute("aria-orientation","vertical");
+ const thumb=document.createElement("span");thumb.className="drm-scrollbar-thumb drm-scrollbar-managed-thumb";thumb.setAttribute("aria-hidden","true");rail.append(thumb);document.body.append(rail);
  let frame=0,drag=null;
  const measure=()=>{
   const rect=el.getBoundingClientRect(),view=el.clientHeight,total=el.scrollHeight,max=Math.max(0,total-view);
@@ -49,6 +49,6 @@ function enhance(el){
 }
 function cleanupTree(node){if(!(node instanceof Element))return;for(const el of active){if(el===node||node.contains(el)){instances.get(el)?.cleanup();active.delete(el);instances.delete(el)}}}
 function scan(root=document){if(root.matches?.(SELECTOR))enhance(root);root.querySelectorAll?.(SELECTOR).forEach(enhance)}
-function start(){scan();const mo=new MutationObserver(records=>records.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)});r.removedNodes.forEach(cleanupTree)}));mo.observe(document.body,{childList:true,subtree:true});window.DUSB={refresh:scan,update:()=>active.forEach(el=>instances.get(el)?.update()),version:"1.2.0"}}
+function start(){scan();const mo=new MutationObserver(records=>records.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)});r.removedNodes.forEach(cleanupTree)}));mo.observe(document.body,{childList:true,subtree:true});window.Custom scrollbar={refresh:scan,update:()=>active.forEach(el=>instances.get(el)?.update()),version:"1.2.0"}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
