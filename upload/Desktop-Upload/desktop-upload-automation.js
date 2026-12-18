@@ -22,8 +22,7 @@ function localMatches(q){
 }
 async function fetchApi(q,seq){
   try{
-    const r=await fetch("/api/poster-search?q="+encodeURIComponent(q),{credentials:"same-origin"});
-    if(!r.ok)return;const d=await r.json();if(seq!==apiSeq)return;
+    const d=await window.DRMPosterSearch.search(q);if(seq!==apiSeq)return;
     const list=(d.results||d.posters||d||[]);
     if(!Array.isArray(list)||!list.length)return;
     const items=list.slice(0,7).map(x=>{const t=(x.title||x.name||"");const y=x.year||(x.releaseDate?String(x.releaseDate).slice(0,4):"");return {title:t,year:y||"",country:x.country||"",flag:"",genre:x.genre||"",rating:x.rating||"",date:"",dateLong:"",dur:x.runtime||"",actor:x.cast?String(x.cast).split(",")[0]:"",quality:"WEB-DL",poster:x.poster||x.image||x.url||""};}).filter(x=>x.title);
@@ -47,7 +46,7 @@ async function checkTitleKnown(){
   }catch{}
   if(!ok){
     try{
-      const ps=await fetch("/api/poster-search?q="+encodeURIComponent(name),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null);
+      const ps=await window.DRMPosterSearch.search(name).catch(()=>null);
       if(seq!==titleCheckSeq)return;
       const list=ps?(ps.results||ps.posters||[]):[];
       if(list.some(x=>norm(x.title)===norm(name)))ok=true;
@@ -150,7 +149,7 @@ async function maybeFillTitleFromLink(raw,srcLabel){
     let poster=canon?canon.poster:"",posterMatched=false;
     if(!poster){
       try{
-        const ps=await fetch("/api/poster-search?q="+encodeURIComponent(finalTitle),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null);
+        const ps=await window.DRMPosterSearch.search(finalTitle).catch(()=>null);
         const list=ps?(ps.results||ps.posters||[]):[];
         const m=list.find(x=>norm(x.title)===norm(finalTitle))||(list.length===1?list[0]:null);
         if(m){poster=m.poster||m.image||m.url||"";posterMatched=true;}
