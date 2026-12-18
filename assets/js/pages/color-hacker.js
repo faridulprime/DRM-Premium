@@ -202,12 +202,12 @@
   let chBtn = null;
   function isOwner(){
     /* app.js derives this flag only from the authoritative /api/auth/me response. */
-    return window.DUFSOwner === true;
+    return window.DRMOwner === true;
   }
   function isEditMode(){
     if(document.body.classList.contains("section-editing")) return true; /* homepage (app.js) */
-    if(document.body.classList.contains("dulm-editing")) return true;    /* /movies (DULM) */
-    if(window.DULM && window.DULM.editing) return true;
+    if(document.body.classList.contains("tab-editor-editing")) return true;    /* /movies (tab editor) */
+    if(window.DRMTabEditor && window.DRMTabEditor.editing) return true;
     return false;
   }
   function headerSearchForm(){

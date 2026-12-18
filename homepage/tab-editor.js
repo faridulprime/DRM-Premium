@@ -8,7 +8,7 @@
      edit-mode UI on top: the black "Add Tab" button at the end of the strip
      (after Movies) and a small pen on every custom tab.
    - Both appear ONLY when the owner is logged in AND edit mode is on (pen
-     clicked — body .section-editing on the homepage, .dulm-editing on /movies).
+     clicked — body .section-editing on the homepage, .tab-editor-editing on /movies).
    - Clicking "Add Tab" opens the dialog in create mode; clicking a tab's pen
      opens the SAME dialog in edit mode (rename, type, target, icon, order,
      visible, delete). Patel open/close via window.DRMAnim; feedback via DRM Toast.
@@ -103,14 +103,14 @@
 
   /* ---------- Owner + edit mode (same checks as Color Hacker) ---------- */
   function isOwner(){
-    if(window.DUFSOwner === true) return true;
+    if(window.DRMOwner === true) return true;
     const pen = $("#visualEditorToggle");
     return !!pen && pen.dataset.owner === "true";
   }
   function isEditMode(){
     if(document.body.classList.contains("section-editing")) return true; /* homepage (app.js) */
-    if(document.body.classList.contains("dulm-editing")) return true;    /* /movies (DULM) */
-    if(window.DULM && window.DULM.editing) return true;
+    if(document.body.classList.contains("tab-editor-editing")) return true;    /* /movies (tab editor) */
+    if(window.DRMTabEditor && window.DRMTabEditor.editing) return true;
     return false;
   }
   function getTabs(){
