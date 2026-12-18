@@ -47,6 +47,19 @@
     slot.appendChild(frame);
   }
 
+  function mountExoclick(slot, p) {
+    var ins = document.createElement("ins");
+    ins.className = "eas6a97888e2 ad-card-ins";
+    ins.dataset.zoneid = String(p.zoneid);
+    slot.appendChild(ins);
+    var s = document.createElement("script");
+    s.async = true;
+    s.type = "application/javascript";
+    s.src = "https://a.magsrv.com/ad-provider.js";
+    s.onload = function () { (window.AdProvider = window.AdProvider || []).push({ serve: {} }); };
+    slot.appendChild(s);
+  }
+
   function mountScript(slot, p) {
     if (p.containerId) {
       var box = document.createElement("div");
@@ -75,6 +88,7 @@
     card.querySelector(".title").textContent = title;
     var slot = card.querySelector(".ad-card-slot");
     if (p.type === "banner" && p.key && /^https:\/\//i.test(p.script || "")) mountBanner(slot, p);
+    else if (p.type === "exoclick" && p.zoneid) mountExoclick(slot, p);
     else if (/^https:\/\//i.test(p.script || "")) mountScript(slot, p);
     return card;
   }
