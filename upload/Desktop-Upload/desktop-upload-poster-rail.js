@@ -20,7 +20,7 @@ async function fetchAlts(){
   try{
     const [d,ps]=await Promise.all([
       fetch("/api/alt-posters?q="+encodeURIComponent(name+(year?" ("+year+")":"")),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null),
-      fetch("/api/poster-search?q="+encodeURIComponent(name),{credentials:"same-origin"}).then(r=>r.json()).catch(()=>null)
+      window.DRMPosterSearch.search(name).catch(()=>null)
     ]);
     if(seq!==altSeq)return;
     if(!d)throw new Error("alt-posters failed");
@@ -49,9 +49,7 @@ async function fetchAlts(){
     var query=q.value.trim();if(query.length<2){st.textContent="Enter a movie name.";return}
     go.disabled=true;st.textContent="Searching IMDb…";grid.innerHTML="";
     try{
-      var r=await fetch("/api/poster-search?q="+encodeURIComponent(query),{credentials:"same-origin"});
-      var data=await r.json().catch(function(){return{}});
-      if(!r.ok)throw new Error(data.error||"Search failed.");
+      var data=await window.DRMPosterSearch.search(query);
       var results=data.results||[];
       st.textContent=results.length?results.length+" result(s) — choose the correct movie.":"No results found. Check the name and try again.";
       grid.innerHTML=results.map(function(x){
