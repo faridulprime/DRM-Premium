@@ -2,8 +2,9 @@
 
 Shared Facebook-style emoji picker for the chat dock (homepage) and
 `/messages`. Data: `/assets/emoji/emoji.json` + PNG artwork (GitHub
-binaries); messages store plain Unicode. Order data:
-`emoji-order.json` in this folder.
+binaries); messages store plain Unicode. Category order data is
+`/assets/emoji/order.json` beside `emoji.json`. The picker loads both
+files from `/assets/emoji/`; keep this folder focused on picker UI code.
 
 Exact measurements: **340×313** popover (301px card + 12px tail arrow),
 card background `#252728`, radius 12px. Search row 340×36,
