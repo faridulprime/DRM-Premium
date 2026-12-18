@@ -10,5 +10,5 @@ The database tables are feature-owned names (`movie_folders`, `movie_metadata`,
 `movie_folder_assignments`, `movie_audio_tracks`, `movie_subtitles`).
 The data-preserving schema rename is migration `0029_movie_library_schema_names.sql`.
 
-Do not recreate a universal folder framework or add cross-feature aliases here.
+Do not recreate a cross-feature folder framework or add cross-feature aliases here.
 Reusable site-wide behavior belongs in `shared/`; movie-specific behavior stays here.
