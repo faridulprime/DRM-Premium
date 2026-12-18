@@ -14,6 +14,9 @@ Three things live here:
   `.profile-drawer` / `#profileDrawer` (the menu toggle button itself
   belongs to `header/`). Never paste the menu markup into a page or
   override its rules from another folder — update the root code here.
+  Never write a placeholder marker literally inside an HTML comment in
+  any fragment: its closing dashes end the comment early and the rest
+  renders as stray text on the page (fixed 2026-12-18).
 
 ## Profile menu (pure Facebook-style)
 360px card (mobile `100vw-16px`), background `#242526`, radius 8,

@@ -1,6 +1,8 @@
 <!-- Profile menu component: markup owned by profile/ (profile-menu.html/css/js).
-     Injected by functions/_middleware.js wherever <!--DRM-PROFILE-MENU--> appears.
-     No other folder may style or drive .profile-drawer / #profileDrawer. -->
+     Injected by functions/_middleware.js at the DRM-PROFILE-MENU placeholder.
+     No other folder may style or drive .profile-drawer / #profileDrawer.
+     Never write a placeholder marker literally inside a comment like this:
+     its closing dashes end the comment early and the rest renders as text. -->
 <div id="profileDrawerBackdrop" class="profile-drawer-backdrop" hidden></div>
 <aside id="profileDrawer" class="profile-drawer" role="dialog" aria-modal="false" aria-label="Your profile" aria-hidden="true" tabindex="-1" inert>
  <div class="profile-drawer-views" id="profileDrawerViews">
