@@ -136,7 +136,7 @@ class DumcMigrationTests(unittest.TestCase):
         db_years = self.db.execute(
             "SELECT id FROM dumc_folders WHERE id GLOB 'YEAR_[0-9][0-9][0-9][0-9]'"
         ).fetchall()
-        self.assertEqual(len(db_years), 80)  # 1950–2029 remain stored; public navigation ends at 2026.
+        self.assertEqual(len(db_years), 80)  # 1950–2029 remain stored; public navigation includes 1950–2027.
 
     def test_existing_videos_are_backfilled_without_guessing(self):
         rows = self.db.execute(
