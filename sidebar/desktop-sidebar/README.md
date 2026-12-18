@@ -1,7 +1,7 @@
 # Desktop Sidebar
 
 Desktop navigation drawer: Home / Movies / Settings Sync / Follow Us /
-DRM– Backup. `desktop-sidebar.html` is middleware-injected at
+Copyright-DMCA (`/dmca`) / DRM– Backup. `desktop-sidebar.html` is middleware-injected at
 `<!--DRM-SIDEBAR-->` (homepage + public profile) and contains the
 `<!--DRM-MOBILE-SIDEBAR-->` placeholder for the mobile brand header.
 `desktop-sidebar.css` is loaded by homepage, public profile and
