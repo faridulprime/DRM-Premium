@@ -56,7 +56,7 @@ const BUTTON_PROMPTS = {
 };
 const reply = (env, chatId, text, withMenu) =>
   tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
-    ...(withMenu ? { reply_markup: MENU } : {}) });
+    ...(withMenu === true ? { reply_markup: MENU } : withMenu ? { reply_markup: withMenu } : {}) });
 
 async function audit(env, actor, action, detail) {
   try {
@@ -280,15 +280,23 @@ const COMMANDS = {
     ).join("\n");
   } },
 
-  pending: { level: "moderator", run: async ({ env }) => {
+  pending: { level: "moderator", run: async ({ env, chatId }) => {
     const rows = (await env.DB.prepare(
       "SELECT v.id,v.title,v.category,v.created_at,u.username AS uploader FROM videos v " +
       "LEFT JOIN users u ON u.id=v.owner_id " +
       "WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC LIMIT 20").all()).results || [];
     if (!rows.length) return "✅ Nothing pending. Queue is clean.";
-    return "⏳ <b>Pending uploads</b>\n" + rows.map(r =>
-      `• <code>${esc(String(r.id).slice(0, 8))}</code> ${esc(r.title)} (${esc(r.category || "")}) by @${esc(r.uploader || "?")}`
-    ).join("\n") + "\n\n/approve &lt;id&gt; · /reject &lt;id&gt;";
+    await reply(env, chatId, `⏳ <b>Pending uploads (${rows.length})</b>`);
+    for (const r of rows) {
+      await reply(env, chatId,
+        `• <code>${esc(String(r.id).slice(0, 8))}</code> ${esc(r.title)} (${esc(r.category || "")}) by @${esc(r.uploader || "?")}`,
+        { inline_keyboard: [[
+          { text: "✅ Approve", callback_data: `approve:${r.id}` },
+          { text: "🚫 Reject", callback_data: `reject:${r.id}` },
+          { text: "👀 View Card", url: `https://drmpremium.bond/?v=${r.id}` },
+        ]] });
+    }
+    return null;
   } },
 
   approve: { level: "moderator", run: (ctx) => verdict(ctx, "approved") },
@@ -332,6 +340,22 @@ export async function onRequestPost(context) {
     return new Response("forbidden", { status: 403 });
   let update;
   try { update = await request.json(); } catch { return new Response("bad request", { status: 400 }); }
+  if (update.callback_query) {
+    const cq = update.callback_query;
+    try {
+      const actor = await resolveAccess(env, cq.from);
+      if (!actor) { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Access denied 🤣" }); return new Response("ok"); }
+      const [action, id] = String(cq.data || "").split(":");
+      if ((action === "approve" || action === "reject") && id) {
+        const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
+        if (cq.message?.chat?.id) await reply(env, cq.message.chat.id, out);
+      } else {
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
+      }
+    } catch (e) { console.error("telegram callback error", String(e?.message || e)); }
+    return new Response("ok");
+  }
   const message = update.message || update.edited_message;
   const from = message?.from, chatId = message?.chat?.id, text = String(message?.text || "").trim();
   if (!from || !chatId || !text) return new Response("ok");
