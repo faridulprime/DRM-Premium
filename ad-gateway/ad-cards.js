@@ -61,6 +61,22 @@
     slot.appendChild(s);
   }
 
+  function mountJuicy(slot, p) {
+    /* JuicyAds code uses a fixed ins id, so each slot gets its own
+       iframe document (same pattern as banner) to avoid duplicate ids. */
+    var frame = document.createElement("iframe");
+    frame.title = "Advertisement";
+    frame.setAttribute("scrolling", "no");
+    frame.className = "ad-card-frame";
+    frame.style.width = "300px";
+    frame.style.height = "262px";
+    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+      "<scr" + "ipt data-cfasync=false async src='https://poweredby.jads.co/js/jads.js'></scr" + "ipt>" +
+      "<ins id='" + p.zoneid + "' data-width='300' data-height='262'></ins>" +
+      "<scr" + "ipt data-cfasync=false async>(adsbyjuicy=window.adsbyjuicy||[]).push({adzone:" + Number(p.zoneid) + "});</scr" + "ipt></body></html>";
+    slot.appendChild(frame);
+  }
+
   function mountScript(slot, p) {
     if (p.containerId) {
       var box = document.createElement("div");
@@ -90,6 +106,7 @@
     var slot = card.querySelector(".ad-card-slot");
     if (p.type === "banner" && p.key && /^https:\/\//i.test(p.script || "")) mountBanner(slot, p);
     else if (p.type === "exoclick" && p.zoneid) mountExoclick(slot, p);
+    else if (p.type === "juicyads" && p.zoneid) mountJuicy(slot, p);
     else if (/^https:\/\//i.test(p.script || "")) mountScript(slot, p);
     return card;
   }
