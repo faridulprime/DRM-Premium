@@ -62,6 +62,10 @@ History only; none of this exists in the current site:
   Clean URLs are mapped in `functions/_middleware.js`.
 - **Sticky/pinned audio player** — cancelled 2026-12-17. The player scrolls
   away with the page.
+- **`homepage/tab-editor.js`** (Add Tab editor) and the `/api/tabs` routes —
+  deleted 2026-12-18. It was loaded nowhere and depended on the deleted
+  edit-mode pen; the homepage category filter is the current system. The
+  historical `tabs` table/migration 0016 remains in D1, unused.
 - Initial-letter avatar fallbacks — replaced by `assets/icons/default-avatar.svg`.
 - **`google-apps-script/`** (`Code.gs`) — deleted completely 2026-12-18.
   Verification and notice emails go through the **Resend API**
