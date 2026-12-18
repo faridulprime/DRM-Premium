@@ -1,4 +1,4 @@
-/* Desktop content-detail 300x250 banner (Adsterra, ad-config.js
+/* Desktop content-detail 300x250 banners (two stacked) (Adsterra, ad-config.js
    detailBanner*) — fills the empty left column under the poster in
    the detail dialog, beside Related as the sheet scrolls.
    Rules: desktop only (<=760px never loads, slot stays hidden),
@@ -18,17 +18,18 @@
     if (!slot || slot.dataset.detailAdLoaded) return;
     slot.dataset.detailAdLoaded = "1";
     slot.hidden = false;
-    window.atOptions = {
-      key: cfg.detailBannerKey,
-      format: "iframe",
-      height: Number(cfg.detailBannerHeight) || 250,
-      width: Number(cfg.detailBannerWidth) || 300,
-      params: {}
-    };
-    var s = document.createElement("script");
-    s.src = src;
-    s.setAttribute("data-cfasync", "false");
-    slot.appendChild(s);
+    var w = Number(cfg.detailBannerWidth) || 300;
+    var h = Number(cfg.detailBannerHeight) || 250;
+    var frame = document.createElement("iframe");
+    frame.title = "Advertisement";
+    frame.width = String(w);
+    frame.height = String(h);
+    frame.setAttribute("scrolling", "no");
+    frame.style.cssText = "display:block;width:" + w + "px;height:" + h + "px;border:0";
+    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+      "<scr" + "ipt>atOptions={key:'" + cfg.detailBannerKey + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</scr" + "ipt>" +
+      "<scr" + "ipt data-cfasync=false src='" + src + "'></scr" + "ipt></body></html>";
+    slot.appendChild(frame);
   }
 
   function mount(slot) {
