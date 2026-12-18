@@ -126,10 +126,12 @@ class MovieLibraryMigrationTests(unittest.TestCase):
         walk(self.taxonomy)
         self.assertEqual(self.taxonomy.get("name"), "Movie Library")
         self.assertEqual(self.taxonomy.get("id"), "MOVIE_LIBRARY_ROOT")
+        self.assertFalse(any(node.get("id") == "00_SYSTEM" for node in self.taxonomy.get("children", [])))
+        self.assertIsNone(self.db.execute("SELECT id FROM movie_folders WHERE id='00_SYSTEM'").fetchone())
         actual = self.db.execute(
             "SELECT id,parent_id FROM movie_folders ORDER BY id"
         ).fetchall()
-        self.assertEqual(len(expected), 230)
+        self.assertEqual(len(expected), 225)
         self.assertEqual(len(actual), len(expected))
         self.assertEqual(set(actual), set(expected))
         self.assertEqual(self.db.execute(
