@@ -1,10 +1,10 @@
-/* DRM Universal Positioning System (Positioning) — v0.1.0
+/* Shared positioning tokens — v0.1.0
  * Token foundation only. No selectors are overridden and no existing
  * component geometry is changed until each consumer is audited and migrated.
  *
  * Ownership: Positioning owns coordinate placement, positioning context, logical
- * offsets, anchoring intent, and stacking layers. Sizing owns flow/grid/flex
- * layout geometry, dimensions, spacing, and responsive sizing. Motion owns
+ * offsets, anchoring intent, and stacking layers. Sizing tokens cover flow/grid/flex
+ * layout geometry, dimensions, spacing, and responsive sizing. Animation behavior belongs in shared/animations;
  * motion and transforms. Color owns color.
  */
 :root {

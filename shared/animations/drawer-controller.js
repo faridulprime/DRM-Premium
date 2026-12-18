@@ -1,5 +1,5 @@
 /* Shared drawer and dropdown animation controller
- * First migration: shared mobile universal-drawer controller.
+ * First migration: shared mobile drawer controller.
  * Desktop drawer layout remains owned by each page's existing CSS.
  */
 (function(){
