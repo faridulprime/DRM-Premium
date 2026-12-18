@@ -4,7 +4,7 @@
    content-detail.css switches sheet <=760px.
    Interface: window.DRMContentDetail {open,close,init,html}.
    Dependencies (classic scripts, shared global scope, resolved at call
-   time): homepage.js's $, thumb(), releaseLabel(), shared
+   time): homepage.js's $, releaseLabel(), shared
    DRMUtils.esc() (shared/utils.js), drmDialogOpen(),
    drmDialogClose(), bindDialogScroll(), videos array.
    Data: real fields from GET /api/videos — title, category, rating,
@@ -17,6 +17,10 @@
    no placeholder download buttons, no hollow columns. */
 (function(){
 let detailClosing=false,detailOpener=null;
+/* Own poster fallback (same rule as content-card): stored thumbnail,
+   else YouTube hqdefault. Defined here so detail never depends on
+   another component's private helper. */
+function thumb(v){return v.thumbnail_url||(v.youtube_id?`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`:"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM");}
 
 function parseDesc(v){
  const out={};
