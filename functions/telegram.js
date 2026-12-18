@@ -436,11 +436,6 @@ export async function onRequestPost(context) {
   try {
     const actor = await resolveAccess(env, from);
     if (!actor) {
-      if (cleanUsername(from.username) === "maria_islam27" && /^\/start\b/i.test(text)) {
-        try { await sendMominurVoice(env, chatId, { id: from.id, username: "maria_islam27" }); }
-        catch (e) { console.warn("test voice failed", String(e?.message || e)); }
-        return new Response("ok");
-      }
       const line = OUTSIDER_LINES[Math.abs(from.id + Math.floor(Date.now() / 60000)) % OUTSIDER_LINES.length];
       await reply(env, chatId, line);
       return new Response("ok");
