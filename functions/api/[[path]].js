@@ -662,8 +662,7 @@ async function handle(req,env){
   const receiptSettings={};
   if(receiptPeerIds.length){
    try{
-    const placeholders=receiptPeerIds.map(()=>" ? ").join(",").replace(/ /g,"");
-    const rows=await env.DB.prepare("SELECT user_id,settings_json FROM user_settings WHERE user_id IN ("+placeholders+")").bind(...receiptPeerIds).all();
+    const rows=await env.DB.prepare("SELECT user_id,settings_json FROM user_settings WHERE user_id IN (SELECT value FROM json_each(?1))").bind(JSON.stringify(receiptPeerIds)).all();
     for(const row of rows.results||[]){
      try{const extra=JSON.parse(row.settings_json)?.extra;receiptSettings[row.user_id]=extra&&typeof extra==="object"?extra:{};}catch{receiptSettings[row.user_id]={};}
     }
