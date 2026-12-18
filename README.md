@@ -20,7 +20,7 @@ go only to its own folder and read that folder's README first.
 | `upload/` | Upload page: `Desktop-Upload/` (markup, logic, desktop CSS) + `Mobile-Upload/` (mobile Apple Inset CSS) + `poster-finder/` (shared poster-search client and standalone page) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
 | `messages/` | `/messages` page + all chat CSS; "Find people online" view in `messages/online-people/` (no separate page) | `/messages` |
 | `notifications/` | Notification bell panel — `notifications.html/css/js` | — |
-| `emoji-picker/` | Emoji picker — `emoji-picker.css/js` + `emoji-order.json` | — |
+| `emoji-picker/` | Emoji picker UI — `emoji-picker.css/js`; data (`emoji.json`, `order.json`, PNG artwork) lives in `assets/emoji/` | — |
 | `profile/` | Own profile page (`/profile`) + profile-menu CSS (`profile.css`) | `/profile` |
 | `public-profile/` | Public profile — `public-profile.html/css` (logic is inline in the HTML) | `/<username>` |
 | `signup/` | Signup/Login page + mobile Midnight Orbit (`mobile-signup.css/js`) | `/signup` |
