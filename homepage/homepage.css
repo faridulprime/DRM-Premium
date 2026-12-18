@@ -162,12 +162,7 @@ body.movies-open .folder-nav-panel:not([hidden]){position:fixed;left:50%;bottom:
 /* Html background owner is shared/site-shell.css (#1c1c1d); the home
    pages keep the header colour #252728 for overscroll, scoped here. */
 html:has(body.home-page){background:#252728}
-[data-tip]{position:relative}
-[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:200;background:#E4E6EB;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
-[data-tip]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
-[data-tip-pos="above"]::after{top:auto;bottom:calc(100% + 8px)}
-[data-tip-align="right"]::after{left:auto;right:0;transform:none}
-[data-tip]::after{padding:7px 10px;border-radius:8px;color:#1C1E21;font-size:13px;font-weight:500}
+/* [data-tip] tooltips: shared/site-shell.css + shared/utils.js (3s auto-hide). */
 
 html[data-theme="dark"] body.home-page *:hover{text-shadow:none}
 

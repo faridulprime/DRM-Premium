@@ -370,8 +370,10 @@ function suTipKey(icon){
  if(href.includes("t.me"))return "telegram";
  return null;
 }
+let suTipTimer=null;
 function suShowTip(icon){
  if(!suTip)return;
+ clearTimeout(suTipTimer);
  const key=suTipKey(icon); if(!key)return;
  const data=suTipData[key];
  suTip.textContent=icon.dataset.tip||"";
@@ -389,8 +391,9 @@ function suShowTip(icon){
  suTip.style.left=Math.round(x)+"px";
  suTip.style.top=Math.round(y)+"px";
  suTip.classList.add("su-show");
+ suTipTimer=setTimeout(suHideTip,3000); /* auto-hide after 3s, mobile + PC */
 }
-function suHideTip(){ if(suTip){suTip.classList.remove("su-show"); suTip.hidden=true;} }
+function suHideTip(){ clearTimeout(suTipTimer); if(suTip){suTip.classList.remove("su-show"); suTip.hidden=true;} }
 const suTipWrap=document.querySelector("#suContainer");
 if(suTipWrap){
  suTipWrap.addEventListener("mouseover",e=>{

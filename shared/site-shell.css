@@ -30,6 +30,19 @@ body{margin:0}
 /* Justified force: [hidden] must beat component display values
    (grid/flex on the icon buttons), which the UA rule cannot. */
 [hidden]{display:none!important}
+/* Tooltip system (2026-12-18): the ONE [data-tip] tooltip for the
+   whole site (homepage/notifications copies deleted). Visibility is
+   JS-driven (.drm-tip-show, shared/utils.js): shows after a short
+   hover/focus delay and ALWAYS auto-hides 3s after appearing, on
+   mobile and PC alike — a CSS :hover tooltip stuck on touch.
+   Signup social icons keep their own portal tooltip (signup/). */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:200;background:#E4E6EB;padding:7px 10px;border-radius:8px;color:#1C1E21;font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
+[data-tip].drm-tip-show::after{opacity:1;visibility:visible}
+[data-tip=""]::after{content:none}
+[data-tip-pos="above"]::after{top:auto;bottom:calc(100% + 8px)}
+[data-tip-align="right"]::after{left:auto;right:0;transform:none}
+.su-social-icon[data-tip]::after{content:none}
 html body main{transition:margin-left 350ms cubic-bezier(.4,0,1,1),margin-right 350ms cubic-bezier(.4,0,1,1)}
 html body{padding-top:0}
 html[data-theme="dark"]{--drm-accent:#FF1717;--drm-accent2:#FF1742;--drm-bg:#252728;--drm-ink:#F3F0ED;

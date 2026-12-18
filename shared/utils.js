@@ -68,4 +68,64 @@
   }
 
   window.DRMUtils = { esc: esc, timeAgo: timeAgo };
+
+  /* Tooltip controller (2026-12-18): every [data-tip] tooltip on the
+     site (CSS in shared/site-shell.css) shows after a 450ms hover /
+     focus delay and ALWAYS auto-hides 3 seconds after appearing —
+     mobile and PC. A pure CSS :hover tooltip stuck on touch (send
+     button "Press enter to send"). A new tooltip resets the timer;
+     leaving/blurring hides at once. Native title= tooltips are
+     converted to data-tip on first hover/focus so they obey the same
+     3s rule instead of the browser's own timing (iframes keep their
+     title: it is an accessibility name, not a tooltip). Signup
+     social icons use their own portal tooltip (signup/signup.js),
+     which carries the same 3s timer. */
+  var tipEl = null, tipDelay = null, tipHide = null;
+  function tipClearTimers() {
+    clearTimeout(tipDelay); clearTimeout(tipHide);
+    tipDelay = tipHide = null;
+  }
+  function tipHideNow() {
+    tipClearTimers();
+    if (tipEl) tipEl.classList.remove("drm-tip-show");
+    tipEl = null;
+  }
+  function tipTarget(node) {
+    if (!node || node.nodeType !== 1 || !node.closest) return null;
+    var el = node.closest("[data-tip], [title]");
+    if (!el || el.tagName === "IFRAME") return null;
+    if (el.classList.contains("su-social-icon")) return null;
+    if (!el.hasAttribute("data-tip") && el.hasAttribute("title")) {
+      el.setAttribute("data-tip", el.getAttribute("title"));
+      el.removeAttribute("title");
+    }
+    return el.getAttribute("data-tip") ? el : null;
+  }
+  function tipArm(el) {
+    if (el === tipEl && (tipDelay || tipHide)) return;
+    tipHideNow();
+    tipEl = el;
+    tipDelay = setTimeout(function () {
+      tipDelay = null;
+      if (!tipEl) return;
+      tipEl.classList.add("drm-tip-show");
+      tipHide = setTimeout(tipHideNow, 3000);
+    }, 450);
+  }
+  document.addEventListener("pointerover", function (e) {
+    var el = tipTarget(e.target);
+    if (el && !el.contains(e.relatedTarget)) tipArm(el);
+  });
+  document.addEventListener("pointerout", function (e) {
+    if (tipEl && tipEl.contains(e.target) && !tipEl.contains(e.relatedTarget)) tipHideNow();
+  });
+  document.addEventListener("focusin", function (e) {
+    var el = tipTarget(e.target);
+    if (el) tipArm(el);
+  });
+  document.addEventListener("focusout", function (e) {
+    if (tipEl && tipEl.contains(e.target)) tipHideNow();
+  });
+  document.addEventListener("scroll", tipHideNow, true);
+  window.addEventListener("resize", tipHideNow);
 })();

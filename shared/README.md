@@ -16,6 +16,15 @@ that component's folder. Breaking this is what caused the old
   Units: messages `created_at`/`last_at` are epoch seconds;
   notifications `created_at` and upload `uploadedAt` are milliseconds
   — always state `unit` at the call site.
+  `utils.js` also runs the site-wide tooltip controller and
+  `site-shell.css` owns the one `[data-tip]` tooltip style
+  (homepage/notifications copies deleted 2026-12-18): a tooltip
+  shows after a 450ms hover/focus delay and **always auto-hides
+  3 seconds after appearing, mobile and PC**; a new tooltip resets
+  the timer. Native `title=` is converted to `data-tip` on first
+  hover/focus (iframes keep `title`). Never add a CSS `:hover`
+  tooltip — it sticks on touch. Signup social icons keep their own
+  portal tooltip in `signup/`, with the same 3s timer.
 - `theme.css`, `theme-mode.css/js`, `site-shell.css/js` — global theme and shell behavior.
   The site runs on its baked default dark design (header `#252728`,
   body `#1c1c1d`); there is no light mode and no UI Customization.

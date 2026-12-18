@@ -149,11 +149,7 @@ body:is(.home-page,.public-profile-page) #notificationButton.open{background:#24
 body:is(.home-page,.public-profile-page) #notificationButton:active{background:#4f5051;color:#e2e5e9;transition:none}
 body:is(.home-page,.public-profile-page) #notificationButton.open:active{background:#243a52;color:#5aa7ff}
 body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-visible){outline:none;box-shadow:none}
-body.public-profile-page #notificationButton[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);
-  left:auto;right:0;transform:none;z-index:200;background:#E4E6EB;padding:7px 10px;border-radius:8px;color:#1C1E21;
-  font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);
-  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s ease,visibility 0s linear 0s}
-body.public-profile-page #notificationButton[data-tip]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
+/* Bell tooltip: shared [data-tip] system (site-shell.css + utils.js, 3s auto-hide). */
 
 /* Mobile: content-height card flush under the bell icon (JS-measured),
    8px gap on both sides, 12px corners all round, list scrolls inside. */
