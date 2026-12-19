@@ -1,4 +1,4 @@
-# Telegram Control Bot (Phase 1)
+# Telegram Control Bot (@DRM_Office_Bot)
 
 Remote control room for DRM– Premium, from Telegram. The webhook is a
 Cloudflare Pages Function: `functions/telegram.js`, route `POST /telegram`.
@@ -8,7 +8,7 @@ Access/audit tables: migration `0033_telegram_bot.sql`
 ## Setup (one time)
 
 1. **BotFather:** `/newbot` → name `DRM– Premium Control`, username e.g.
-   `drm_premium_control_bot`. Copy the token — never commit it, never
+   `DRM_Office_Bot` (display name DRM– Office. </>). Copy the token — never commit it, never
    paste it in chat.
 2. **Apply migration** `0033_telegram_bot.sql` to production D1
    (`drmdatabase`) before first use.
@@ -60,6 +60,10 @@ talked to the bot: the grant waits in `telegram_grants` and is claimed
 | `/topcat` | moderator | Top categories by gateway views/downloads |
 | `/pending` | moderator | Pending uploads with short ids |
 | `/approve <id>` / `/reject <id>` | moderator | Moderation verdict (only from pending; uploader notified) |
+| `/report` | moderator | Today's views/downloads/uploads/pending/users + top downloads (Asia/Dhaka) |
+| `/search title words` | moderator | Find cards by title (short ids for deletecard) |
+| `/deletecard <id>` | owner | Delete a card + its links, confirm-button first |
+| `/announce text` | owner | Notification to all site users |
 
 Every mutating command writes a `telegram_audit` row.
 
@@ -88,9 +92,10 @@ Rules that keep Phase 2+ safe:
 
 ## Planned (Phase 2+)
 
-Audio add/delete via GitHub, playlist star rating, pending-upload
-push notifications with Approve/Reject buttons, daily report, site
-alerts, announcements.
+Audio add/delete via GitHub, playlist star rating, site-down /
+copyright alerts. (Daily report, announcements, search and card
+delete landed 2026-12-19; pending cards already carry poster,
+quality-link copy/update and Approve/Reject/View Card buttons.)
 
 
 

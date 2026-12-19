@@ -265,6 +265,10 @@ const HELP = [
   "/revoke @tgusername",
   "/promote @siteusername admin|moderator|user (owner-level)",
   "/demote @siteusername (owner-level)",
+  "/report — today's views/downloads/uploads/users",
+  "/search title words — find cards",
+  "/deletecard &lt;id&gt; — delete a card (owner-level, confirm button)",
+  "/announce text — notify all site users (owner-level)",
 ].join("\n");
 
 /* Command registry: name -> {level: 'moderator'|'owner', run(ctx)}.
@@ -481,6 +485,72 @@ const COMMANDS = {
     return null;
   } },
 
+
+  report: { level: "moderator", run: async ({ env }) => {
+    const dayStartSec = Math.floor((Date.now() + 6 * 3600000) / 86400000) * 86400 - 6 * 3600;
+    const clicks = await env.DB.prepare(
+      "SELECT SUM(event='view') AS views, SUM(event='download') AS downloads FROM download_clicks WHERE created_at>=?")
+      .bind(dayStartSec).first().catch(() => null);
+    const uploads = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM videos WHERE created_at>=?")
+      .bind(dayStartSec * 1000).first().catch(() => null);
+    const pendingTotal = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM videos WHERE COALESCE(approval_status,'approved')='pending'").first().catch(() => null);
+    const users = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first().catch(() => null);
+    const top = await env.DB.prepare(
+      "SELECT v.title, COUNT(*) AS n FROM download_clicks c JOIN videos v ON v.id=c.video_id " +
+      "WHERE c.created_at>=? AND c.event='download' GROUP BY c.video_id ORDER BY n DESC LIMIT 3")
+      .bind(dayStartSec).all().catch(() => ({ results: [] }));
+    const lines = [
+      "📊 <b>Today's report</b> (Asia/Dhaka)",
+      `👁 Views: <b>${Number(clicks?.views || 0)}</b> · ⬇ Downloads: <b>${Number(clicks?.downloads || 0)}</b>`,
+      `🃏 Uploads today: <b>${Number(uploads?.n || 0)}</b> · ⏳ Pending total: <b>${Number(pendingTotal?.n || 0)}</b>`,
+      `👥 Site users: <b>${Number(users?.n || 0)}</b>`,
+    ];
+    const topRows = top.results || [];
+    if (topRows.length) lines.push("", "🏆 <b>Top downloads today</b>",
+      ...topRows.map((r, i) => `${i + 1}. ${esc(r.title)} — ${Number(r.n)}`));
+    return lines.join("\n");
+  } },
+
+  search: { level: "moderator", run: async ({ env, rest }) => {
+    const q = rest.trim();
+    if (q.length < 2) return "Usage: /search title words";
+    const rows = (await env.DB.prepare(
+      "SELECT v.id,v.title,v.category,COALESCE(v.approval_status,'approved') AS st,u.username AS uploader " +
+      "FROM videos v LEFT JOIN users u ON u.id=v.owner_id WHERE v.title LIKE ? ORDER BY v.created_at DESC LIMIT 10")
+      .bind("%" + q.replace(/[%_]/g, "") + "%").all().catch(() => ({ results: [] }))).results || [];
+    if (!rows.length) return `🔍 No card matches “${esc(q)}”.`;
+    return `🔍 <b>${rows.length} result${rows.length === 1 ? "" : "s"}</b>\n` + rows.map(r =>
+      `🎬 <b>${esc(r.title)}</b>\n   ${esc(r.category || "-")} · ${esc(r.st)} · by @${esc(r.uploader || "?")} · <code>${esc(String(r.id).slice(0, 8))}</code>`).join("\n");
+  } },
+
+  deletecard: { level: "owner", run: async ({ env, chatId, args }) => {
+    const prefix = String(args[0] || "").trim().toLowerCase();
+    if (prefix.length < 4) return "Usage: /deletecard <id-prefix from /search>";
+    const rows = (await env.DB.prepare(
+      "SELECT id,title FROM videos WHERE lower(id) LIKE ? LIMIT 2").bind(prefix + "%").all().catch(() => ({ results: [] }))).results || [];
+    if (!rows.length) return "No card with that id.";
+    if (rows.length > 1) return "That id prefix matches more than one card — use more characters.";
+    await reply(env, chatId, `🗑 Delete <b>${esc(rows[0].title)}</b>? This removes the card and its download links.`,
+      { inline_keyboard: [[
+        { text: "🗑 Yes, delete", callback_data: `delcard:${rows[0].id}` },
+        { text: "✖ Cancel", callback_data: "noop" },
+      ]] });
+    return null;
+  } },
+
+  announce: { level: "owner", run: async ({ env, actor, rest }) => {
+    const body = rest.trim().slice(0, 500);
+    if (!body) return "Usage: /announce your announcement text";
+    const owner = await siteOwner(env);
+    const users = (await env.DB.prepare("SELECT id FROM users WHERE id<>? LIMIT 500")
+      .bind(owner?.id || "").all().catch(() => ({ results: [] }))).results || [];
+    for (const u of users) await notify(env, u.id, "message", null, "📣 Announcement", body, owner?.id);
+    await audit(env, actor, "announce", `${users.length} users: ${body.slice(0, 120)}`);
+    return `📣 Announcement sent to <b>${users.length}</b> site users.`;
+  } },
+
   approve: { level: "moderator", run: (ctx) => verdict(ctx, "approved") },
   reject: { level: "moderator", run: (ctx) => verdict(ctx, "rejected") },
 };
@@ -557,6 +627,18 @@ export async function onRequestPost(context) {
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: l ? `${l.quality} link below — tap to copy` : "Link not found" });
         if (l && cq.message?.chat?.id) await reply(env, cq.message.chat.id, `📋 <b>${esc(l.quality)}</b>\n<code>${esc(l.url)}</code>`,
           { inline_keyboard: [[{ text: "✏️ Update this link", switch_inline_query_current_chat: `/updatelink ${id} ` }]] });
+      } else if (action === "delcard" && id) {
+        if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
+        const v = await env.DB.prepare("SELECT id,title FROM videos WHERE id=?").bind(id).first().catch(() => null);
+        if (v) {
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM video_links WHERE video_id=?").bind(id),
+            env.DB.prepare("DELETE FROM videos WHERE id=?").bind(id),
+          ]);
+          await audit(env, actor, "deletecard", `${v.id} ${v.title}`);
+        }
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: v ? "Deleted 🗑" : "Already gone" });
+        if (cq.message?.chat?.id) await reply(env, cq.message.chat.id, v ? `🗑 Deleted — <b>${esc(v.title)}</b>` : "That card is already gone.");
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
@@ -615,7 +697,8 @@ export async function onRequest(context) {
     const cmds = await tg(env, "setMyCommands", { commands: [
       { command: "start", description: "Open control room" }, { command: "pending", description: "Pending uploads" },
       { command: "topcat", description: "Top categories" }, { command: "access", description: "Bot access list" },
-      { command: "delivery", description: "Recent deliveries" }, { command: "help", description: "All commands" },
+      { command: "delivery", description: "Recent deliveries" }, { command: "report", description: "Today's report" },
+      { command: "search", description: "Find cards" }, { command: "help", description: "All commands" },
     ] });
     const menu = await tg(env, "setChatMenuButton", { menu_button: { type: "commands" } });
     const me = await tg(env, "getMe", {});
