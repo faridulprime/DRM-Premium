@@ -45,12 +45,11 @@ window.DRMAdConfig = {
      2026-12-19: two blank, unclickable cards). Held out until they
      fill: Adsterra 160x300 (key aa64b122ab001595b1d85419a9d1be98,
      no fill seen) and ExoClick zone 6141190 (compliance review
-     pending). Re-add each here once it serves creative. */
+     pending). Re-add each here once it serves creative. Extra zones JuicyAds
+     1140399/1140400 + ClickAdilla 1510496 exist but were still
+     generating data / blank on 2026-12-19; re-add after warm-up. */
   adCardProviders: [
     { name: "JuicyAds", type: "juicyads", zoneid: "1140397" },
-    { name: "JuicyAds 2", type: "juicyads", zoneid: "1140399" },
-    { name: "JuicyAds 3", type: "juicyads", zoneid: "1140400" },
-    { name: "ClickAdilla", type: "clickadilla", admpid: "476640", bannerid: "1510495" },
-    { name: "ClickAdilla B", type: "clickadilla", admpid: "476640", bannerid: "1510496" }
+    { name: "ClickAdilla", type: "clickadilla", admpid: "476640", bannerid: "1510495" }
   ]
 };
