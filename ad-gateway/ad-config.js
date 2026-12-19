@@ -41,9 +41,12 @@ window.DRMAdConfig = {
      per slot + per page load. type "banner" = atOptions iframe
      (key/script/width/height); type "script" = plain zone script
      (script, optional zone/containerId). Empty = no ad cards. */
+  /* Only providers that actually fill are in rotation (owner report
+     2026-12-19: two blank, unclickable cards). Held out until they
+     fill: Adsterra 160x300 (key aa64b122ab001595b1d85419a9d1be98,
+     no fill seen) and ExoClick zone 6141190 (compliance review
+     pending). Re-add each here once it serves creative. */
   adCardProviders: [
-    { name: "Adsterra", type: "banner", key: "aa64b122ab001595b1d85419a9d1be98", script: "https://bancadeltempoidea.org/22/aa64b122ab001595b1d85419a9d1be98", width: 160, height: 300 },
-    { name: "ExoClick", type: "exoclick", zoneid: "6141190" },
     { name: "JuicyAds", type: "juicyads", zoneid: "1140397" },
     { name: "ClickAdilla", type: "clickadilla", admpid: "476640", bannerid: "1510495" }
   ]
