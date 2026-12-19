@@ -77,6 +77,19 @@
     slot.appendChild(frame);
   }
 
+  function mountClickadilla(slot, p) {
+    var frame = document.createElement("iframe");
+    frame.title = "Advertisement";
+    frame.setAttribute("scrolling", "no");
+    frame.className = "ad-card-frame";
+    frame.style.width = "300px";
+    frame.style.height = "250px";
+    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+      "<scr" + "ipt async src='https://js.wpadmngr.com/static/adManager.js' data-admpid='" + p.admpid + "'></scr" + "ipt>" +
+      "<div data-banner-id='" + p.bannerid + "'></div></body></html>";
+    slot.appendChild(frame);
+  }
+
   function mountScript(slot, p) {
     if (p.containerId) {
       var box = document.createElement("div");
@@ -107,6 +120,7 @@
     if (p.type === "banner" && p.key && /^https:\/\//i.test(p.script || "")) mountBanner(slot, p);
     else if (p.type === "exoclick" && p.zoneid) mountExoclick(slot, p);
     else if (p.type === "juicyads" && p.zoneid) mountJuicy(slot, p);
+    else if (p.type === "clickadilla" && p.bannerid) mountClickadilla(slot, p);
     else if (/^https:\/\//i.test(p.script || "")) mountScript(slot, p);
     return card;
   }
