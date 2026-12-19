@@ -156,9 +156,13 @@
     if (allowed !== true) return;
     var mobile = window.matchMedia("(max-width: 760px)").matches;
     document.querySelectorAll("#videoRows .cards").forEach(function (grid) {
-      grid.querySelectorAll(".ad-card").forEach(function (el) { el.remove(); });
       var real = Array.prototype.slice.call(grid.querySelectorAll(".video-card:not(.ad-card)"));
       if (real.length < 6) return;
+      var sig = (mobile ? "m" : "d") + ":" + real.length + ":" +
+        real.map(function (el) { return el.dataset.id || (el.querySelector(".title") || {}).textContent || ""; }).join("|");
+      if (grid.dataset.adSig === sig && grid.querySelector(".ad-card")) return;
+      grid.dataset.adSig = sig;
+      grid.querySelectorAll(".ad-card").forEach(function (el) { el.remove(); });
       var positions = adPositions(real.length, mobile);
       /* Insert from last to first so earlier indices stay valid. */
       for (var i = positions.length - 1; i >= 0; i--) {
@@ -179,7 +183,12 @@
     if (!rows) return;
     new MutationObserver(function (muts) {
       /* Ignore mutations caused by our own ad-card insertion. */
+      /* Ignore our own ad-card insertion/removal AND anything an ad
+         script injects inside an ad card (ExoClick fills its <ins> in
+         the page DOM) — reacting to that recreated every ad card in a
+         flicker loop. Only real grid changes schedule a refresh. */
       var external = muts.some(function (m) {
+        if (m.target && m.target.closest && m.target.closest(".ad-card")) return false;
         return Array.prototype.some.call(m.addedNodes, function (n) {
           return n.nodeType === 1 && !(n.classList && n.classList.contains("ad-card"));
         }) || Array.prototype.some.call(m.removedNodes, function (n) {
