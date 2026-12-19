@@ -50,6 +50,7 @@ window.DRMAdConfig = {
     { name: "JuicyAds", type: "juicyads", zoneid: "1140397" },
     { name: "JuicyAds 2", type: "juicyads", zoneid: "1140399" },
     { name: "JuicyAds 3", type: "juicyads", zoneid: "1140400" },
-    { name: "ClickAdilla", type: "clickadilla", admpid: "476640", bannerid: "1510495" }
+    { name: "ClickAdilla", type: "clickadilla", admpid: "476640", bannerid: "1510495" },
+    { name: "ClickAdilla B", type: "clickadilla", admpid: "476640", bannerid: "1510496" }
   ]
 };
