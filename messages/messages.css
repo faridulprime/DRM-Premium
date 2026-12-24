@@ -139,7 +139,7 @@
 /* People result floating card — colour 09 Pearl White (picked 2026-12-24),
    profile photo left + name only, right under the search field,
    thin line below it, then chats. */
-.msg-people-card{position:relative;margin:2px 66px 0 26px;width:calc(100% - 92px);padding:0;border-radius:20px;
+.msg-people-card{position:relative;margin:2px 0 0 26px;width:fit-content;max-width:calc(100% - 52px);padding:0;border-radius:20px;
   border:1px solid rgba(255,255,255,.9);background:linear-gradient(115deg,#ffffff,#e8ecf2 45%,#f7f9fc 72%,#d9dee7);color:#23262e;
   box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 22px rgba(255,255,255,.35),inset 0 1px 0 #fff;
   overflow:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1.4),box-shadow .28s,filter .28s}
@@ -152,7 +152,7 @@
 .msg-people-card:hover::after{left:120%}
 .msg-people-card:active{transform:translateY(-1px) scale(.985)}
 .msg-people-line{height:1px;margin:12px 8px 6px;background:linear-gradient(90deg,transparent,rgba(0,230,118,.45),rgba(0,194,255,.45),transparent)}
-.msg-panel-row.msg-panel-person{position:relative;z-index:1;height:47px;min-height:47px;max-height:47px;padding:0 12px 0 8px;gap:10px;color:#23262e}
+.msg-panel-row.msg-panel-person{position:relative;z-index:1;height:47px;min-height:47px;max-height:47px;padding:0 15px 0 8px;gap:10px;color:#23262e}
 .msg-panel-row.msg-panel-person:hover{background:transparent}
 .msg-panel-person .msg-panel-name{color:#23262e;font-weight:750;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 .msg-person-avatar{flex:0 0 32px;width:32px;height:32px;border-radius:50%;overflow:hidden;position:relative;
