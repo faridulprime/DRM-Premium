@@ -138,15 +138,15 @@
 .msg-panel-section{padding:12px 12px 4px;color:#b0b3b8;font-size:13px;font-weight:600}
 /* People result: small floating card right under the search field,
    thin line below it, then chats (owner 2026-12-24). */
-.msg-people-card{margin:2px 8px 0;padding:4px;border-radius:12px;background:#2c3038;border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.msg-people-card{margin:2px 8px 0;padding:2px;border-radius:12px;background:#2c3038;border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
 .msg-people-card .msg-panel-section{padding:6px 8px 2px}
 .msg-people-line{height:1px;margin:10px 8px 6px;background:linear-gradient(90deg,transparent,rgba(0,230,118,.45),rgba(0,194,255,.45),transparent)}
 /* People search rows (2026-12-24, Facebook style): compact, search
    icon circle before the name, profile photo at the far right. */
-.msg-panel-row.msg-panel-person{height:52px;min-height:52px;max-height:52px;padding:6px 8px;gap:12px}
-.msg-person-search{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#00e676,#00c2ff);color:#04222b}
-.msg-person-avatar{flex:0 0 36px;width:36px;height:36px;margin-left:auto;border-radius:50%;overflow:hidden;position:relative}
-.msg-person-avatar img{position:absolute;inset:0;width:36px;height:36px;object-fit:cover;border-radius:50%}
+.msg-panel-row.msg-panel-person{height:40px;min-height:40px;max-height:40px;padding:4px 8px;gap:10px}
+.msg-person-search{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#00e676,#00c2ff);color:#04222b}
+.msg-person-avatar{flex:0 0 28px;width:28px;height:28px;margin-left:auto;border-radius:50%;overflow:hidden;position:relative}
+.msg-person-avatar img{position:absolute;inset:0;width:28px;height:28px;object-fit:cover;border-radius:50%}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{border-top:1px solid #3e4042;text-align:center;flex:none}
 .msg-panel-foot a{color:#2ee6a8;font-size:15px;text-decoration:none;}
