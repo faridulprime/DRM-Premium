@@ -33,7 +33,7 @@ html[data-theme] body .topbar .yt-search>button{
 @media(max-width:760px){html[data-theme] body header.topbar.mobile-search-open>form.yt-search.global-search{grid-row:3}}
 
 html[data-theme="dark"] body .topbar .yt-search{
-  flex:0 1 312px;width:min(312px,100%);min-width:180px;max-width:312px;
+  flex:0 1 252px;width:min(252px,100%);min-width:180px;max-width:252px;
   height:40px;margin:0 auto;border-radius:50px;background:#3a3b3c;
   transition:background .2s ease;}
 html[data-theme="dark"] body .topbar .yt-search:focus-within{background:#4e4f50;}
@@ -55,7 +55,7 @@ html[data-theme="dark"] body .topbar .yt-search>button span{display:inline;white
 @media(max-width:760px){html[data-theme="dark"] body .topbar .yt-search>button.mobile-search-close{flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;}}
 @media(max-width:760px){html[data-theme="dark"] body .topbar .yt-search>button span{display:none}}
 html[data-theme="dark"] body .topbar .yt-search{box-sizing:border-box;display:flex;align-items:center;gap:0;
-  flex:0 1 312px;width:min(312px,100%);min-width:180px;max-width:312px;
+  flex:0 1 252px;width:min(252px,100%);min-width:180px;max-width:252px;
   height:40px;min-height:40px;margin:0 auto;padding:0 8px 0 12px;overflow:hidden;
   border:0;border-radius:50px;background:#3a3b3c;box-shadow:none;}
 html[data-theme="dark"] body .topbar .yt-search>#search{box-sizing:border-box;flex:1 1 auto;min-inline-size:0;
@@ -98,5 +98,5 @@ html[data-theme="dark"] body .global-search>.global-search-submit svg{display:bl
   fill:currentColor;}
 
 @media(max-width:760px){html[data-theme="dark"] body .topbar .global-search>.global-search-submit{flex-basis:44px;width:44px;min-width:44px;height:44px;min-height:44px}}
-@media (min-width:1241px){html[data-theme] body header.topbar>form.yt-search.global-search{flex:0 1 360px;width:100%;max-width:360px;margin:0}}
+@media (min-width:1241px){html[data-theme] body header.topbar>form.yt-search.global-search{flex:0 1 252px;width:100%;max-width:252px;margin:0}}
 
