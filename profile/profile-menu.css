@@ -53,7 +53,7 @@
 #profileDrawer .profile-drawer-name{min-width:0;color:#e4e6eb}
 #profileDrawer .profile-drawer-name strong{display:block;color:#e4e6eb;font-size:17px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #profileDrawer .profile-drawer-divider{height:1px;margin:8px;border:0;background:#3e4042}
-#profileDrawer .profile-drawer-see-all{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 16px);box-sizing:border-box;margin:0 8px 8px;padding:8px 12px;border-radius:6px;background:#3a3b3c;color:#e4e6eb;text-decoration:none;font-size:15px;font-weight:600}
+#profileDrawer .profile-drawer-see-all{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 16px);box-sizing:border-box;margin:0 8px 8px;padding:10px 12px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:#3a3b3c;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;line-height:1.25;letter-spacing:.1px;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
 #profileDrawer .profile-drawer-see-all:hover{background:#4e4f50;transition:none}
 #profileDrawer .profile-drawer-see-all svg{width:16px;height:16px;flex:0 0 16px;fill:currentColor}
 #profileDrawer .profile-drawer-nav{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;margin:0;padding:0;order:initial;flex:none;white-space:normal;overflow:visible;background:transparent}
