@@ -146,6 +146,13 @@
 .msg-people-card:hover{transform:translateY(-2px);box-shadow:0 20px 40px rgba(0,0,0,.6),inset 0 1px 0 #fff}
 .msg-people-card:active{transform:translateY(0) scale(.975)}
 .msg-people-line{height:1px;margin:12px 8px 6px;background:linear-gradient(90deg,transparent,rgba(0,230,118,.45),rgba(0,194,255,.45),transparent)}
+.msg-panel-row.msg-panel-person{height:47px;min-height:47px;max-height:47px;padding:0 9px 0 12px;gap:11px;color:#1b1e24}
+.msg-panel-row.msg-panel-person:hover{background:transparent}
+.msg-panel-person .msg-panel-name{color:#1b1e24;font-weight:600;letter-spacing:.15px}
+.msg-person-search{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#1b1e24;color:#f2f4f7;transition:transform .25s ease}
+.msg-panel-person:hover .msg-person-search{transform:scale(1.08) rotate(-6deg)}
+.msg-person-avatar{flex:0 0 31px;width:31px;height:31px;margin-left:auto;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.25)}
+.msg-person-avatar img{position:absolute;inset:0;width:31px;height:31px;object-fit:cover;border-radius:50%}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{border-top:1px solid #3e4042;text-align:center;flex:none}
 .msg-panel-foot a{color:#2ee6a8;font-size:15px;text-decoration:none;}
