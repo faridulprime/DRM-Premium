@@ -10,26 +10,26 @@ html[data-theme] body .topbar .yt-search>button{
 
 #mobileSearchToggle.mobile-search-toggle,#mobileSearchClose.mobile-search-close{display:none}
 @media(max-width:760px){html[data-theme] body header.topbar>form.yt-search.global-search{grid-column:1/-1;grid-row:2;justify-self:stretch;align-items:stretch;
-  width:100%;min-width:0;max-width:none;height:44px;min-height:44px;margin:8px 0 0;padding:0;gap:0;
-  border:1px solid #3a3c3d;border-radius:12px;background:#1c1c1d;overflow:hidden;box-shadow:none;box-sizing:border-box}}
-@media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#search{display:block;flex:1 1 auto;width:auto;min-width:0;height:42px;min-height:42px;
-  margin:0;padding:0 12px;border:0;border-radius:0;background:transparent;color:#e5e8eb;
-  font-size:16px;line-height:42px;box-shadow:none}}
-@media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#searchSubmit{order:0;flex:0 0 44px;width:44px;min-width:44px;height:42px;min-height:42px;margin:0;padding:0;
-  display:grid;place-items:center;border:0;border-left:1px solid #3a3c3d;border-radius:0;background:#3b3d3e;color:#e5e8eb;box-shadow:none}}
+  width:100%;min-width:0;max-width:none;height:40px;min-height:40px;margin:8px 0 0;padding:0 8px 0 12px;gap:0;
+  border:0;border-radius:50px;background:#3a3b3c;overflow:hidden;box-shadow:none;box-sizing:border-box}}
+@media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#search{display:block;flex:1 1 auto;width:auto;min-width:0;height:40px;min-height:40px;
+  margin:0;padding:7px 8px 9px;border:0;border-radius:50px;background:transparent;color:#e2e5e9;
+  font:400 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;box-shadow:none}}
+@media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#searchSubmit{order:-1;flex:0 0 16px;width:16px;min-width:16px;height:40px;min-height:40px;margin:0;padding:0;
+  display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:#b0b3b8;box-shadow:none}}
 @media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#searchSubmit span{display:none}}
 @media(max-width:760px){html[data-theme] body header.topbar>#mobileSearchToggle{grid-column:3;grid-row:1;display:grid;place-items:center;
   flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;
   margin:0;padding:0;border:0;border-radius:50%;
-  background:#3b3d3e;color:#e5e8eb;cursor:pointer;box-shadow:none}}
+  background:#3a3b3c;color:#e2e5e9;cursor:pointer;box-shadow:none}}
 @media(max-width:760px){html[data-theme] body header.topbar>#mobileSearchToggle:hover,html[data-theme] body header.topbar>#mobileSearchToggle[aria-expanded="true"]{background:#4f5051}}
 @media(max-width:760px){html[data-theme] body header.topbar>#mobileSearchToggle svg{display:block;width:16px;height:16px;fill:currentColor}}
 @media(max-width:760px){html[data-theme] body header.topbar:not(.mobile-search-open)>form.yt-search.global-search{display:none}}
 @media(max-width:760px){html[data-theme] body header.topbar.mobile-search-open>form.yt-search.global-search{grid-column:1/-1;display:flex}}
-@media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#mobileSearchClose{flex:0 0 44px;width:44px;min-width:44px;height:42px;min-height:42px;
+@media(max-width:760px){html[data-theme] body header.topbar>form.yt-search>#mobileSearchClose{flex:0 0 32px;width:32px;min-width:32px;height:40px;min-height:40px;
   margin:0;padding:0;display:grid;place-items:center;
-  border:0;border-left:1px solid #3a3c3d;border-radius:0;
-  background:transparent;color:#e5e8eb;font-size:22px;line-height:1;cursor:pointer;box-shadow:none}}
+  border:0;border-radius:0;
+  background:transparent;color:#b0b3b8;font-size:22px;line-height:1;cursor:pointer;box-shadow:none}}
 @media(max-width:760px){html[data-theme] body header.topbar.mobile-search-open>form.yt-search.global-search{grid-row:3}}
 
 html[data-theme="dark"] body .topbar .yt-search{
