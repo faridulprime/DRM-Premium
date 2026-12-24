@@ -139,7 +139,7 @@
 /* People result floating card — colour 09 Pearl White (picked 2026-12-24),
    profile photo left + name only, right under the search field,
    thin line below it, then chats. */
-.msg-people-card{position:relative;margin:14px auto 0;width:calc(100% - 52px);padding:0;border-radius:14px;
+.msg-people-card{position:relative;margin:2px 66px 0 26px;width:calc(100% - 92px);padding:0;border-radius:20px;
   border:1px solid rgba(255,255,255,.9);background:linear-gradient(115deg,#ffffff,#e8ecf2 45%,#f7f9fc 72%,#d9dee7);color:#23262e;
   box-shadow:0 16px 34px rgba(0,0,0,.5),0 0 22px rgba(255,255,255,.35),inset 0 1px 0 #fff;
   overflow:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1.4),box-shadow .28s,filter .28s}
