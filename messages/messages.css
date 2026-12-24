@@ -138,7 +138,7 @@
 .msg-panel-section{padding:12px 12px 4px;color:#b0b3b8;font-size:13px;font-weight:600}
 /* People result: small floating card right under the search field,
    thin line below it, then chats (owner 2026-12-24). */
-.msg-people-card{margin:2px 8px 0;padding:2px;border-radius:12px;background:#2c3038;border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.msg-people-card{margin:2px 40px 0;padding:2px;border-radius:12px;background:#2c3038;border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
 .msg-people-card .msg-panel-section{padding:6px 8px 2px}
 .msg-people-line{height:1px;margin:10px 8px 6px;background:linear-gradient(90deg,transparent,rgba(0,230,118,.45),rgba(0,194,255,.45),transparent)}
 /* People search rows (2026-12-24, Facebook style): compact, search
