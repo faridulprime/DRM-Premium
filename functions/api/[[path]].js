@@ -752,6 +752,15 @@ async function handle(req,env){
  async function chatSettingsFor(uid){try{const r=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(uid).first();const extra=r?JSON.parse(r.settings_json)?.extra:null;return extra&&typeof extra==="object"?extra:{};}catch{return {}}}
  /* Messages (0019, 2026-12-12): direct messages between site users.
    Any signed-in user can send; Online People "Send Message", Inbox, /messages. */
+ if(p[0]==="messages"&&p[1]==="people-search"&&m==="GET"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const q=String(u.searchParams.get("q")||"").trim().replace(/^@+/,"").slice(0,60).toLowerCase();
+  if(q.length<2)return json({people:[]});
+  const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
+  const like="%"+escLike(q)+"%";
+  const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id<>? AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(user.id,like,like,q,escLike(q)+"%").all()).results||[];
+  return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null}))});
+ }
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in to send messages.",401);
   const d=await readBody(req),to=String(d?.recipient_id||"").trim(),body=String(d?.body||"").trim();

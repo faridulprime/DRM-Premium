@@ -135,6 +135,7 @@
 .msg-panel-row.unread .msg-panel-preview{color:#e4e6eb;font-weight:600}
 .msg-panel-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#0084ff}
 .msg-panel-state{padding:20px 12px;color:#b0b3b8;font-size:13px;line-height:1.6}
+.msg-panel-section{padding:12px 12px 4px;color:#b0b3b8;font-size:13px;font-weight:600}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{border-top:1px solid #3e4042;text-align:center;flex:none}
 .msg-panel-foot a{color:#2d88ff;font-size:15px;text-decoration:none;}
