@@ -136,6 +136,12 @@
 .msg-panel-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#0084ff}
 .msg-panel-state{padding:20px 12px;color:#b0b3b8;font-size:13px;line-height:1.6}
 .msg-panel-section{padding:12px 12px 4px;color:#b0b3b8;font-size:13px;font-weight:600}
+/* People search rows (2026-12-24, Facebook style): compact, search
+   icon circle before the name, profile photo at the far right. */
+.msg-panel-row.msg-panel-person{height:52px;min-height:52px;max-height:52px;padding:6px 8px;gap:12px}
+.msg-person-search{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#3a3b3c;color:#e4e6eb}
+.msg-person-avatar{flex:0 0 36px;width:36px;height:36px;margin-left:auto;border-radius:50%;overflow:hidden;position:relative}
+.msg-person-avatar img{position:absolute;inset:0;width:36px;height:36px;object-fit:cover;border-radius:50%}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{border-top:1px solid #3e4042;text-align:center;flex:none}
 .msg-panel-foot a{color:#2d88ff;font-size:15px;text-decoration:none;}
@@ -336,7 +342,7 @@
 @media(max-width:760px){html body.home-page .msg-panel-search input{font-size:16px}}
 @media(max-width:760px){html body.home-page .msg-panel-back{width:44px;height:44px;min-width:44px;min-height:44px}}
 @media(max-width:760px){html body.home-page .msg-panel-list{min-height:0;padding:0 0 6px}}
-@media(max-width:760px){html body.home-page .msg-panel-row{min-height:72px;height:72px;padding:8px;gap:8px}}
+@media(max-width:760px){html body.home-page .msg-panel-row:not(.msg-panel-person){min-height:72px;height:72px;padding:8px;gap:8px}}
 @media(max-width:760px){html body.home-page .msg-panel-state{padding:20px 12px}}
 @media(max-width:760px){html body.home-page .msg-panel-foot{padding:6px 12px 10px}}
 @media(max-width:760px){html body.home-page .msg-panel-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px}}
