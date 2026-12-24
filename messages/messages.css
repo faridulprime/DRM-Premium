@@ -136,17 +136,16 @@
 .msg-panel-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#00e676}
 .msg-panel-state{padding:20px 12px;color:#b0b3b8;font-size:13px;line-height:1.6}
 .msg-panel-section{padding:12px 12px 4px;color:#b0b3b8;font-size:13px;font-weight:600}
-/* People result: small floating card right under the search field,
-   thin line below it, then chats (owner 2026-12-24). */
-.msg-people-card{margin:2px 40px 0;padding:2px;border-radius:12px;background:#2c3038;border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
-.msg-people-card .msg-panel-section{padding:6px 8px 2px}
-.msg-people-line{height:1px;margin:10px 8px 6px;background:linear-gradient(90deg,transparent,rgba(0,230,118,.45),rgba(0,194,255,.45),transparent)}
-/* People search rows (2026-12-24, Facebook style): compact, search
-   icon circle before the name, profile photo at the far right. */
-.msg-panel-row.msg-panel-person{height:40px;min-height:40px;max-height:40px;padding:4px 8px;gap:10px}
-.msg-person-search{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#00e676,#00c2ff);color:#04222b}
-.msg-person-avatar{flex:0 0 28px;width:28px;height:28px;margin-left:auto;border-radius:50%;overflow:hidden;position:relative}
-.msg-person-avatar img{position:absolute;inset:0;width:28px;height:28px;object-fit:cover;border-radius:50%}
+/* People result floating card — design 09 Platinum Pearl (picked 2026-12-24):
+   search icon + name + profile photo only, right under the search field,
+   thin line below it, then chats. */
+.msg-people-card{margin:10px auto 2px;width:calc(100% - 72px);padding:0;border-radius:14px;
+  background:linear-gradient(165deg,#fdfdfe,#dfe3e9 55%,#c3cad4);color:#1b1e24;
+  box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.12);
+  overflow:hidden;transition:transform .22s cubic-bezier(.2,.9,.3,1.4),box-shadow .22s ease}
+.msg-people-card:hover{transform:translateY(-2px);box-shadow:0 20px 40px rgba(0,0,0,.6),inset 0 1px 0 #fff}
+.msg-people-card:active{transform:translateY(0) scale(.975)}
+.msg-people-line{height:1px;margin:12px 8px 6px;background:linear-gradient(90deg,transparent,rgba(0,230,118,.45),rgba(0,194,255,.45),transparent)}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{border-top:1px solid #3e4042;text-align:center;flex:none}
 .msg-panel-foot a{color:#2ee6a8;font-size:15px;text-decoration:none;}
