@@ -54,10 +54,10 @@
 #profileDrawer .profile-drawer-name strong{display:block;color:#e4e6eb;font-size:17px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #profileDrawer .profile-drawer-divider{height:1px;margin:8px;border:0;background:#3e4042}
 /* See Full Profile — design 16 Border Beam (picked 2026-12-24) */
-#profileDrawer .profile-drawer-see-all{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 16px);height:46px;min-height:46px;box-sizing:border-box;margin:0 8px 10px;padding:0 16px;border:0;border-radius:12px;background:#22242a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,color .25s ease}
+#profileDrawer .profile-drawer-see-all{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 16px);height:46px;min-height:46px;box-sizing:border-box;margin:0 8px 10px;padding:0 16px;border:0;border-radius:12px;background:#2c3038;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,color .25s ease}
 #profileDrawer .profile-drawer-see-all>*{position:relative;z-index:2}
 #profileDrawer .profile-drawer-see-all::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:150%;aspect-ratio:1;background:conic-gradient(from 0deg,transparent 0 80%,#00e676 91%,#00b0ff 97%,transparent 100%);animation:profileBeamSpin 3.5s linear infinite}
-#profileDrawer .profile-drawer-see-all::after{content:"";position:absolute;inset:1.5px;z-index:1;background:#22242a;border-radius:10.5px;transition:background-color .3s ease}
+#profileDrawer .profile-drawer-see-all::after{content:"";position:absolute;inset:1.5px;z-index:1;background:#2c3038;border-radius:10.5px;transition:background-color .3s ease}
 #profileDrawer .profile-drawer-see-all:hover::before{animation-duration:1.2s}
 #profileDrawer .profile-drawer-see-all:active{color:#00e676;transform:scale(.98)}
 #profileDrawer .profile-drawer-see-all:active::before{animation-duration:.55s}
