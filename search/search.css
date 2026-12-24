@@ -54,8 +54,6 @@ html[data-theme="dark"] body .topbar .yt-search>button.mobile-search-close{box-s
 html[data-theme="dark"] body .topbar .yt-search>button.mobile-search-close:hover,html[data-theme="dark"] body .topbar .yt-search>button.mobile-search-close:focus-visible{background:linear-gradient(145deg,#e8d5a7,#ddc384);color:#17140e;
   border:0;box-shadow:0 0 0 2px rgba(214,183,121,.2),0 4px 13px rgba(0,0,0,.3);}
 html[data-theme="dark"] body .topbar .yt-search>button.mobile-search-close:active{transform:scale(.97)}
-html[data-theme="dark"] body .topbar .yt-search>button svg{
-  stroke:currentColor;stroke-width:1.9;filter:none;}
 html[data-theme="dark"] body .topbar .yt-search>button span{display:inline;white-space:nowrap}
 @media(max-width:760px){html[data-theme="dark"] body .topbar .yt-search{flex:1 1 160px;width:auto;max-width:320px;min-width:80px;height:40px;
     margin:0;}}
