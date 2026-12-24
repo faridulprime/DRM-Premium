@@ -66,7 +66,7 @@ html[data-theme] body header.topbar>.account-controls{grid-column:4;grid-row:1;d
 html[data-theme] body header.topbar .account-controls>#profileMenuToggle{flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;border-radius:50%}
 html[data-theme] body header.topbar .account-controls>#profileMenuToggle[hidden]{display:none}
 html[data-theme] body>header.topbar>#mobileIconRow.mobile-icon-row{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;
-  width:100%;margin:8px 0 0;padding:8px 0 0;border-top:1px solid #3a3c3d;box-sizing:border-box}
+  width:100%;margin:8px 0 0;padding:8px 4px 0 0;border-top:1px solid #3a3c3d;box-sizing:border-box}
 html[data-theme] body header.topbar>#mobileIconRow.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){background:#243a52;color:#5aa7ff}
 html[data-theme] body header.topbar>#mobileIconRow.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff}
 html[data-theme] body>header.topbar>#mobileIconRow.mobile-icon-row:not(:has(>:not([hidden]))){display:none}
