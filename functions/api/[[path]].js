@@ -607,7 +607,16 @@ async function handle(req,env){
     targetId=file.id;
    }
   }
-  if(rank!==null){await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank,targetId).run();}
+  /* Rank swap (same as Telegram): holder of the target rank takes
+     this track's old rank, or its list place when unranked. */
+  const me=await env.DB.prepare("SELECT rank,sort_order FROM audio_tracks WHERE id=?").bind(targetId).first().catch(()=>null);
+  if(rank!==null&&me&&me.rank!==rank){
+   const holder=await env.DB.prepare("SELECT id,sort_order FROM audio_tracks WHERE rank=? AND id!=?").bind(rank,targetId).first().catch(()=>null);
+   if(holder){
+    await env.DB.prepare("UPDATE audio_tracks SET rank=?,sort_order=? WHERE id=?").bind(me.rank??null,me.sort_order,holder.id).run();
+    await env.DB.prepare("UPDATE audio_tracks SET sort_order=? WHERE id=?").bind(holder.sort_order,targetId).run();
+   }
+  }
   await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank,targetId).run();
   return json({ok:true});
  }

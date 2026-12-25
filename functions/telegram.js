@@ -779,7 +779,19 @@ export async function onRequestPost(context) {
         const rank = Number(String(cq.data).split(":")[2] || 0);
         const t = await audioTrackByKey(env, id);
         if (t) {
-          if (rank >= 1 && rank <= 3) await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank, t.id).run();
+          /* Rank swap: the track holding the target rank takes this
+             track's old rank (or its place in the list when this
+             track was unranked), so numbers swap instead of the
+             displaced track falling anywhere. */
+          const me = await env.DB.prepare("SELECT rank,sort_order FROM audio_tracks WHERE id=?").bind(t.id).first().catch(() => null);
+          if (rank >= 1 && rank <= 3 && me && me.rank !== rank) {
+            const holder = await env.DB.prepare("SELECT id,sort_order FROM audio_tracks WHERE rank=? AND id!=?").bind(rank, t.id).first().catch(() => null);
+            if (holder) {
+              await env.DB.prepare("UPDATE audio_tracks SET rank=?,sort_order=? WHERE id=?")
+                .bind(me.rank ?? null, me.sort_order, holder.id).run();
+              await env.DB.prepare("UPDATE audio_tracks SET sort_order=? WHERE id=?").bind(holder.sort_order, t.id).run();
+            }
+          }
           await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank >= 1 && rank <= 3 ? rank : null, t.id).run();
           await audit(env, actor, "audio_rank", `${t.title} rank=${rank || "none"}`);
         }
