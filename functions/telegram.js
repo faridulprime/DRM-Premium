@@ -378,6 +378,10 @@ function audioListView(tracks, openId, confirmId) {
     rows.push([{ text: "┄┄┄┄┄┄  MORE TRACKS  ┄┄┄┄┄┄", callback_data: "noop" }]);
     rest.slice(0, 30).forEach(pushTrack);
   }
+  rows.push([
+    { text: "⬆️ Upload", switch_inline_query_current_chat: "/upload " },
+    { text: "🔗 Add by link", switch_inline_query_current_chat: "/addaudio Title | https://" },
+  ]);
   return { text, reply_markup: { inline_keyboard: rows } };
 }
 async function sendAudioList(env, chatId) {
@@ -600,6 +604,9 @@ const COMMANDS = {
 
 
   audio: { level: "owner", run: async ({ env, chatId }) => { await sendAudioList(env, chatId); return null; } },
+
+  upload: { level: "owner", run: async () =>
+    "⬆️ এখন 📎 attach button চেপে audio file-টা বেছে Send করো — playlist-এ নিজে নিজে উঠে যাবে (সর্বোচ্চ 20 MB)।" },
 
   addaudio: { level: "owner", run: async ({ env, actor, chatId, rest }) => {
     const parts = rest.split("|").map(x => x.trim());
