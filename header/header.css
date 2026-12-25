@@ -59,8 +59,6 @@ html[data-theme] body header.topbar>#menuToggle{grid-column:1;grid-row:1;display
   inline-size:40px;block-size:40px;min-inline-size:40px;min-block-size:40px;
   margin:0;padding:0;border:0;border-radius:50%;
   background:#3b3d3e;color:#e5e8eb;cursor:pointer;box-shadow:none}
-html[data-theme] body header.topbar>#menuToggle:hover{background:#4f5051}
-html[data-theme] body header.topbar>#menuToggle[aria-expanded="true"]{background:#243a52;color:#5aa7ff}
 html[data-theme] body header.topbar>#menuToggle svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 html[data-theme] body header.topbar>.account-controls{grid-column:4;grid-row:1;display:flex;align-items:center;justify-content:flex-end;
   gap:0;width:auto;margin:0;position:static;overflow:visible}
@@ -143,8 +141,6 @@ html[data-theme="dark"] body .topbar .account-controls{gap:8px}
     z-index:2;}}
 
 @media (min-width:1241px){html body .topbar{column-gap:18px}}
-html[data-theme="dark"] body :is(.yt-menu-trigger){background:transparent;border-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-html[data-theme="dark"] body :is(.yt-menu-trigger):hover{background:transparent;box-shadow:0 3px 14px rgba(0,0,0,.45)}
 
 /* Component ownership final phase: moved from shared/global files. */
 body .topbar,body .topbar{
