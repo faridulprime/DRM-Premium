@@ -3,11 +3,11 @@
    JS (notifications.js) sets the panel top/max-height inline from the
    bell icon rect; the CSS values here are the pre-JS fallback. */
 #notificationPanel{position:fixed;top:64px;right:16px;width:368px;max-width:calc(100vw - 16px);
-  background:#242526;border-radius:8px;z-index:1200;padding:8px 8px 10px;color:#e5e8eb;
+  background:#242526;border-radius:8px;z-index:1200;padding:8px 4px 10px;color:#e5e8eb;
   display:flex;flex-direction:column;
   box-shadow:var(--drm-panel-shadow)}
 #notificationPanel[hidden]{display:none}
-#notificationPanel .notif-head{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 4px}
+#notificationPanel .notif-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 4px}
 #notificationPanel .notif-head h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.2px;font-weight:700;color:#e5e8eb}
 #notificationPanel #notificationOptions{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#b0b3b8;cursor:pointer;font-size:16px;letter-spacing:2px;transition:none}
 #notificationPanel #notificationOptions:hover{background:#3b3d3e;transition:none}
@@ -43,7 +43,7 @@
 #notificationPanel .notif-setting-row[aria-checked="true"] .notif-switch i{left:23px}
 
 /* All / Unread pills */
-#notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 8px 4px}
+#notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 12px 4px}
 #notificationPanel .notif-pill{border:0;border-radius:99px;min-height:36px;padding:7px 14px;background:transparent;
   color:#e5e8eb;font-size:15px;line-height:1.2;font-weight:600;cursor:pointer;transition:none}
 #notificationPanel .notif-pill:hover{background:#3b3d3e;transition:none}
@@ -52,7 +52,7 @@
 /* List */
 #notificationList{flex:0 1 auto;min-height:0;max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden}
 #notificationPanel .notif-section{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:12px 8px 6px;font-size:17px;line-height:1.2;font-weight:600;color:#e5e8eb}
+  padding:12px 12px 6px;font-size:17px;line-height:1.2;font-weight:600;color:#e5e8eb}
 #notificationPanel .notif-seeall{display:inline-flex;align-items:center;min-height:36px;border:0;background:transparent;
   color:#2d88ff;font-size:15px;font-weight:500;cursor:pointer;padding:4px 8px;
   -webkit-tap-highlight-color:transparent;transition:none}
@@ -178,7 +178,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 8px 2px}
   #notificationPanel .notif-pill{min-height:36px;border-radius:99px;font-size:15px;font-weight:600}
   #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding-bottom:12px}
-  #notificationPanel .notif-section{padding:12px 8px 6px;font-size:17px;font-weight:600}
+  #notificationPanel .notif-section{padding:12px 12px 6px;font-size:17px;font-weight:600}
   #notificationPanel .notif-row{position:relative;align-items:flex-start;gap:12px;padding:10px 8px;padding-right:48px;
     border-radius:8px;min-height:0}
   #notificationPanel .notif-row:hover{background:transparent}
