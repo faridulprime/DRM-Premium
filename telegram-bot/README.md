@@ -64,6 +64,9 @@ talked to the bot: the grant waits in `telegram_grants` and is claimed
 | `/search title words` | moderator | Find cards by title (short ids for deletecard) |
 | `/deletecard <id>` | owner | Delete a card + its links, confirm-button first |
 | `/announce text` | owner | Notification to all site users |
+| `/audio` | owner | Playlist with ⭐1/2/3 rank + 🗑 delete buttons per track |
+| `/addaudio Title \| https://link` | owner | Add a track by link |
+| send audio file | owner | Add track file to GitHub `audio/` (max 20 MB, needs `GITHUB_TOKEN` Pages secret: fine-grained, this repo only, Contents read/write) |
 
 Every mutating command writes a `telegram_audit` row.
 
@@ -92,8 +95,9 @@ Rules that keep Phase 2+ safe:
 
 ## Planned (Phase 2+)
 
-Audio add/delete via GitHub, playlist star rating, site-down /
-copyright alerts. (Daily report, announcements, search and card
+Site-down / copyright alerts. (Audio add/delete + star rating
+landed 2026-12-25; file add/delete on GitHub needs the
+`GITHUB_TOKEN` Pages secret, link add and rank work without it.) (Daily report, announcements, search and card
 delete landed 2026-12-19; pending cards already carry poster,
 quality-link copy/update and Approve/Reject/View Card buttons.)
 

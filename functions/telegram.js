@@ -11,6 +11,7 @@
    Adding a feature = one new entry in COMMANDS below (see README). */
 
 import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
+import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
@@ -142,6 +143,7 @@ const MENU = {
 const BUTTON_COMMANDS = {
   "⏳ Pending Uploads": "pending",
   "🏆 Top Categories": "topcat",
+  "🎵 Audio": "audio",
   "👥 Bot Access": "access",
   "❓ Help": "help",
 };
@@ -149,7 +151,6 @@ const BUTTON_PROMPTS = {
   "📊 User Report": "📊 কার report দেখবে?\n<code>/user @siteusername</code>",
   "👑 Role Control": "👑 Role বদলাতে:\n<code>/promote @siteusername admin</code>\n<code>/promote @siteusername moderator</code>\n<code>/demote @siteusername</code>",
   "✉️ Message User": "✉️ Message পাঠাতে:\n<code>/msg @siteusername তোমার message</code>",
-  "🎵 Audio": "🎵 Audio add/delete + star rating Phase 2-তে আসছে।",
 };
 const reply = (env, chatId, text, withMenu) =>
   tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
@@ -269,6 +270,9 @@ const HELP = [
   "/search title words — find cards",
   "/deletecard &lt;id&gt; — delete a card (owner-level, confirm button)",
   "/announce text — notify all site users (owner-level)",
+  "/audio — playlist: star rank 1/2/3, delete (owner-level)",
+  "/addaudio Title | https://link — add track by link (owner-level)",
+  "🎵 Send an audio file to this bot to add it to the playlist (owner-level, max 20 MB)",
 ].join("\n");
 
 /* Command registry: name -> {level: 'moderator'|'owner', run(ctx)}.
@@ -301,6 +305,63 @@ async function sendPendingCard(env, chatId, r, updatedLinkId) {
   }
   if (!sent) await reply(env, chatId, caption, kb);
 }
+
+
+/* ---- Audio Phase 2 (2026-12-25): playlist list, star rank, delete,
+   add by link, add by sending an audio file. Catalog files from the
+   GitHub audio/ folder are materialized into D1 (same as the site
+   rank API) so rank/delete state persists. File add/delete on GitHub
+   needs the GITHUB_TOKEN Pages secret (contents write, audio/ only
+   by code path); without it the bot says so plainly. ---- */
+async function audioTracks(env) {
+  const catalog = await githubAudioCatalog("https://drmpremium.bond", env).catch(() => ({ tracks: [], authoritative: false }));
+  let rows = (await env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all()).results || [];
+  for (const file of catalog.tracks || []) {
+    const path = canonicalAudioPath(file.url, "https://drmpremium.bond");
+    if (!rows.some(r => canonicalAudioPath(r.url, "https://drmpremium.bond") === path)) {
+      const max = await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM audio_tracks").first();
+      await env.DB.prepare("INSERT OR IGNORE INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)")
+        .bind(file.id, file.title, file.artist || "", file.url, Math.floor(Number(max?.n) || 0) + 1).run().catch(() => {});
+    }
+  }
+  rows = (await env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all()).results || [];
+  return mergeAudioTracks(rows, catalog.tracks || [], "https://drmpremium.bond", catalog.authoritative);
+}
+async function sendAudioList(env, chatId) {
+  const tracks = await audioTracks(env);
+  if (!tracks.length) { await reply(env, chatId, "🎵 Playlist is empty.\n\nAdd: send an audio file here, or\n<code>/addaudio Title | https://link</code>"); return; }
+  await reply(env, chatId, `🎵 <b>Playlist (${tracks.length})</b> — ⭐ rank, 🗑 delete\nAdd: send an audio file here, or <code>/addaudio Title | https://link</code>`);
+  for (const t of tracks.slice(0, 30)) {
+    const kb = { inline_keyboard: [[
+      { text: t.rank === 1 ? "⭐1 ✓" : "⭐1", callback_data: `arank:${t.id}:1` },
+      { text: t.rank === 2 ? "⭐2 ✓" : "⭐2", callback_data: `arank:${t.id}:2` },
+      { text: t.rank === 3 ? "⭐3 ✓" : "⭐3", callback_data: `arank:${t.id}:3` },
+      { text: "✖ rank", callback_data: `arank:${t.id}:0` },
+      { text: "🗑", callback_data: `adel:${t.id}` },
+    ]] };
+    await reply(env, chatId, `${t.rank ? `⭐${t.rank} ` : ""}🎵 <b>${esc(t.title)}</b>${t.artist ? ` — ${esc(t.artist)}` : ""}`, kb);
+  }
+}
+function githubAudioFileName(url) {
+  try {
+    const path = canonicalAudioPath(url, "https://drmpremium.bond") || "";
+    const m = String(path).match(/\/audio\/([^/]+)$/i);
+    return m ? decodeURIComponent(m[1]) : null;
+  } catch { return null; }
+}
+async function githubContents(env, method, path, body) {
+  const res = await fetch(`https://api.github.com/repos/faridulprime/DRM-Premium/contents/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DRM-Premium-Telegram-Bot", "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+const b64encode = (bytes) => { let bin = ""; const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  return btoa(bin); };
 
 const COMMANDS = {
   start: { level: "moderator", run: async ({ actor }) =>
@@ -486,6 +547,21 @@ const COMMANDS = {
   } },
 
 
+  audio: { level: "owner", run: async ({ env, chatId }) => { await sendAudioList(env, chatId); return null; } },
+
+  addaudio: { level: "owner", run: async ({ env, actor, chatId, rest }) => {
+    const parts = rest.split("|").map(x => x.trim());
+    const title = (parts[0] || "").slice(0, 120), url = parts[1] || "";
+    if (!title || !/^https:\/\/\S+$/.test(url)) return "Usage: /addaudio Title | https://link";
+    const max = await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM audio_tracks").first();
+    await env.DB.prepare("INSERT INTO audio_tracks(id,title,artist,url,sort_order,active) VALUES(?,?,?,?,?,1)")
+      .bind(crypto.randomUUID(), title, "", url, Math.floor(Number(max?.n) || 0) + 1).run();
+    await audit(env, actor, "audio_add_link", title);
+    await reply(env, chatId, `✅ Added — <b>${esc(title)}</b>`);
+    await sendAudioList(env, chatId);
+    return null;
+  } },
+
   report: { level: "moderator", run: async ({ env }) => {
     const dayStartSec = Math.floor((Date.now() + 6 * 3600000) / 86400000) * 86400 - 6 * 3600;
     const clicks = await env.DB.prepare(
@@ -639,6 +715,47 @@ export async function onRequestPost(context) {
         }
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: v ? "Deleted 🗑" : "Already gone" });
         if (cq.message?.chat?.id) await reply(env, cq.message.chat.id, v ? `🗑 Deleted — <b>${esc(v.title)}</b>` : "That card is already gone.");
+
+      } else if (action === "arank" && id) {
+        if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
+        const rank = Number(String(cq.data).split(":")[2] || 0);
+        const t = await env.DB.prepare("SELECT id,title FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
+        if (t) {
+          if (rank >= 1 && rank <= 3) await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank, id).run();
+          await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank >= 1 && rank <= 3 ? rank : null, id).run();
+          await audit(env, actor, "audio_rank", `${t.title} rank=${rank || "none"}`);
+        }
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? (rank ? `⭐${rank} — ${t.title}` : `Rank cleared — ${t.title}`) : "Track not found" });
+        if (t && cq.message?.chat?.id) await sendAudioList(env, cq.message.chat.id);
+      } else if (action === "adel" && id) {
+        if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
+        const t = await env.DB.prepare("SELECT id,title FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
+        if (t && cq.message?.chat?.id) await reply(env, cq.message.chat.id,
+          `🗑 Delete <b>${esc(t.title)}</b> from the playlist?`,
+          { inline_keyboard: [[{ text: "🗑 Yes, delete", callback_data: `adelok:${id}` }, { text: "Cancel", callback_data: "noop" }]] });
+      } else if (action === "adelok" && id) {
+        if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
+        const t = await env.DB.prepare("SELECT id,title,url FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
+        let note = "";
+        if (t) {
+          const fileName = githubAudioFileName(t.url);
+          if (fileName && env.GITHUB_TOKEN) {
+            const cur = await githubContents(env, "GET", `audio/${encodeURIComponent(fileName)}?ref=main`);
+            if (cur.ok && cur.data.sha) {
+              const del = await githubContents(env, "DELETE", `audio/${encodeURIComponent(fileName)}`,
+                { message: `Delete audio track ${fileName} via Telegram bot`, sha: cur.data.sha, branch: "main" });
+              note = del.ok ? " File removed from GitHub audio/." : ` GitHub file delete failed (HTTP ${del.status}) — file may return to the playlist.`;
+            }
+          } else if (fileName) note = " ⚠️ GITHUB_TOKEN secret নেই, তাই GitHub audio/ file-টা রয়ে গেছে — গানটা playlist-এ ফিরে আসতে পারে।";
+          await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(id).run();
+          await audit(env, actor, "audio_delete", t.title);
+        }
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? "Deleted 🗑" : "Already gone" });
+        if (cq.message?.chat?.id) {
+          await reply(env, cq.message.chat.id, t ? `🗑 Deleted — <b>${esc(t.title)}</b>.${esc(note)}` : "That track is already gone.");
+          if (t) await sendAudioList(env, cq.message.chat.id);
+        }
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
@@ -651,7 +768,36 @@ export async function onRequestPost(context) {
   }
   const message = update.message || update.edited_message;
   const from = message?.from, chatId = message?.chat?.id, text = String(message?.text || "").trim();
-  if (!from || !chatId || !text) return new Response("ok");
+  if (!from || !chatId) return new Response("ok");
+  const audioFile = message.audio || (message.document && /\.(mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i.test(message.document.file_name || "") ? message.document : null);
+  if (audioFile && !text) {
+    try {
+      const actor = await resolveAccess(env, from);
+      if (!actor) { await reply(env, chatId, OUTSIDER_LINES[0]); return new Response("ok"); }
+      if (actor.level !== "owner") { await reply(env, chatId, "⛔ Owner-level only."); return new Response("ok"); }
+      const size = Number(audioFile.file_size || 0);
+      if (size > 20 * 1024 * 1024) { await reply(env, chatId, "⚠️ File 20 MB-এর বড় — Telegram bot দিয়ে এত বড় file নেওয়া যায় না। Link দিয়ে যোগ করো: <code>/addaudio Title | https://link</code>"); return new Response("ok"); }
+      if (!env.GITHUB_TOKEN) { await reply(env, chatId, "⚠️ Audio file যোগ করতে Cloudflare Pages-এ <b>GITHUB_TOKEN</b> secret লাগবে (fine-grained, শুধু DRM-Premium repo, Contents read/write)। Secret বসিয়ে redeploy করলেই file পাঠালে playlist-এ উঠবে। ততক্ষণ link দিয়ে যোগ করা যাবে: <code>/addaudio Title | https://link</code>"); return new Response("ok"); }
+      const rawName = String(audioFile.file_name || `${audioFile.title || "track"}.mp3`).replace(/[\\/]/g, " ").trim();
+      const fileName = /\.(mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i.test(rawName) ? rawName : `${rawName}.mp3`;
+      const gf = await tg(env, "getFile", { file_id: audioFile.file_id });
+      if (!gf.ok || !gf.result?.file_path) { await reply(env, chatId, "⚠️ Telegram থেকে file-টা পাওয়া গেল না। আবার পাঠাও।"); return new Response("ok"); }
+      const dl = await fetch(`https://api.telegram.org/file/bot${env.TELEGRAM_BOT_TOKEN}/${gf.result.file_path}`);
+      if (!dl.ok) { await reply(env, chatId, "⚠️ File download ব্যর্থ। আবার পাঠাও।"); return new Response("ok"); }
+      const bytes = new Uint8Array(await dl.arrayBuffer());
+      const put = await githubContents(env, "PUT", `audio/${encodeURIComponent(fileName)}`,
+        { message: `Add audio track ${fileName} via Telegram bot`, content: b64encode(bytes), branch: "main" });
+      if (!put.ok) { await reply(env, chatId, `⚠️ GitHub-এ upload ব্যর্থ (HTTP ${put.status})। একই নামের file আগেই থাকলে নাম বদলে পাঠাও।`); return new Response("ok"); }
+      await audit(env, actor, "audio_add_file", fileName);
+      await reply(env, chatId, `✅ Added — <b>${esc(fileName.replace(/\.[^.]+$/, ""))}</b>\nSite deploy হলেই playlist-এ শোনা যাবে (সাধারণত ১ মিনিটের মধ্যে)।`);
+      await sendAudioList(env, chatId);
+    } catch (e) {
+      console.error("telegram audio upload error", String(e?.message || e));
+      await reply(env, chatId, "⚠️ Something broke on my side. Try again in a moment.").catch(() => {});
+    }
+    return new Response("ok");
+  }
+  if (!text) return new Response("ok");
   try {
     const actor = await resolveAccess(env, from);
     if (!actor) {
@@ -698,7 +844,7 @@ export async function onRequest(context) {
       { command: "start", description: "Open control room" }, { command: "pending", description: "Pending uploads" },
       { command: "topcat", description: "Top categories" }, { command: "access", description: "Bot access list" },
       { command: "delivery", description: "Recent deliveries" }, { command: "report", description: "Today's report" },
-      { command: "search", description: "Find cards" }, { command: "help", description: "All commands" },
+      { command: "search", description: "Find cards" }, { command: "audio", description: "Playlist rank/delete" }, { command: "help", description: "All commands" },
     ] });
     const menu = await tg(env, "setChatMenuButton", { menu_button: { type: "commands" } });
     const me = await tg(env, "getMe", {});
