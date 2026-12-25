@@ -16,7 +16,7 @@
 .drm-dd{
   --fbg:rgba(58,58,60,.55);--mbg:var(--drm-menu-bg);--bd:rgba(255,255,255,.09);
   --rad:14px;--mrad:var(--drm-menu-radius);--accent:#0a84ff;--sel:rgba(10,132,255,.18);
-  --hover:rgba(255,255,255,.09);--txt:#e8eaed;--mut:#9aa0a6;
+  --hover:var(--drm-menu-hover);--txt:#e8eaed;--mut:#9aa0a6;
   --row:44px;--fs:14.5px;--fh:48px;--mpad:7px;
   --shadow:0 16px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);
   position:relative;width:100%;min-width:0;color:var(--txt);
