@@ -58,9 +58,8 @@ function qualityTypeOf(v){
  return r?r[1].toUpperCase():"";
 }
 function genreOf(v){
- if(v.genre)return String(v.genre).trim();
- const m=String(v.description||"").match(/Genre:\s*([^|]+)/i);
- return m?m[1].trim():"";
+ const raw=v.genre?String(v.genre).trim():(String(v.description||"").match(/Genre:\s*([^|]+)/i)?.[1].trim()||"");
+ return raw.replace(/Science Fiction/gi,"Sci-Fi");
 }
 function viewsLabel(v){
  const raw=v.views??v.view_count;
