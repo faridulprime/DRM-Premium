@@ -588,10 +588,9 @@
 
 /* Hover fills formerly painted by the deleted site-wide a/button force,
    now owned here. Dock emoji button rules moved from homepage.css. */
-.msg-send-btn:hover,.msg-back-btn:hover,.msg-pop-send:hover,
+.msg-back-btn:hover,.msg-pop-send:hover,
 .msg-state a:hover,.msg-panel-state a:hover,.msg-topbar .brand:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
 .msg-icon-btn:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
-.msg-dock-send:hover{background:var(--drm-menu-hover);transition:none}
 .msg-chat-head-x:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
 .msg-chat-menu .msg-chat-menu-back:hover{background:var(--drm-menu-hover);transition:none}
 /* ---- composer emoji buttons (dock + inbox) ---- */
@@ -611,6 +610,5 @@
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 
 
-.msg-send-btn:hover,.msg-dock-send:hover{background:transparent}
 .msg-send-btn svg,.msg-dock-send svg{animation:drm-send-glow 2.2s ease-in-out infinite}
 @keyframes drm-send-glow{0%,100%{filter:drop-shadow(0 0 2px rgba(90,167,255,.35));transform:scale(1)}50%{filter:drop-shadow(0 0 8px rgba(90,167,255,.95));transform:scale(1.08)}}
