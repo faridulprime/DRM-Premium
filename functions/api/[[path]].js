@@ -195,6 +195,19 @@ async function applyEditPayload(env,vid,pay,extraSets,extraVals){
   await env.DB.batch([...head,...linkInsertStmts(env,vid,pay.links||[],now,false)]);}
 }
 
+/* Pending-edit approve recheck (2026-12-26): a link that was free
+   when the edit was submitted may have gone live on another card
+   while the edit waited. Approving must not put the same download
+   link on two cards, so approve re-runs the duplicate guard
+   (excluding this card) and blocks, naming the other card; the
+   pending edit stays for the moderator to resolve. */
+async function pendingEditDuplicate(env,vid,pay){
+ const urls=[...new Set((pay?.links||[]).map(l=>l.url).filter(Boolean))];
+ if(!urls.length)return null;
+ const dupes=await inQuery(env,urls,ph=>"SELECT l.quality,l.url,v.title FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.url IN ("+ph+") AND l.video_id<>? LIMIT 1",[vid]);
+ return dupes[0]||null;
+}
+
 /* Ad gateway (/go): download buttons never carry the raw link. Public
    /api/videos returns only {id,quality,go} where go is an HMAC-signed
    opaque token naming the video_links row; the raw URL is released
@@ -574,6 +587,9 @@ async function handle(req,env){
    return json({overrides});
   }catch{return fail("Folder name overrides are unavailable.",503)}
  }
+ /* Custom folders are PUBLIC collections (owner decision
+    2026-12-26): every folder, custom ones included, is listed and
+    browsable by guests here. There is no private-folder promise. */
  if(p[0]==="movie-library"&&p[1]==="browse"&&m==="GET"){
   const folderId=(u.searchParams.get("folder_id")||"").trim().slice(0,120)||null;
   const searchTerm=(u.searchParams.get("q")||"").trim().slice(0,100);
@@ -808,7 +824,32 @@ async function handle(req,env){
   if(castCache.size>=200)castCache.delete(castCache.keys().next().value);
   castCache.set(castKey,{exp:Date.now()+3600000,body:castBody});
   return json(castBody)}
- if(p[0]==="home-sections"&&m==="GET"){const user=await getSession(req,env);const isOwner=Boolean(user&&user.role==="owner");const r=await env.DB.prepare(isOwner?"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections ORDER BY sort_order ASC":"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections WHERE visible=1 ORDER BY sort_order ASC").all();return json((r.results||[]).map(x=>({...x,categories:safeJSON(x.categories,["all"])})))}
+ if(p[0]==="home-sections"){
+  const user=await getSession(req,env),isOwner=Boolean(user&&user.role==="owner");
+  if(m==="GET"&&p.length===1){const r=await env.DB.prepare(isOwner?"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections ORDER BY sort_order ASC":"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections WHERE visible=1 ORDER BY sort_order ASC").all();return json((r.results||[]).map(x=>({...x,categories:safeJSON(x.categories,["all"])})))}
+  /* Owner-only section management (2026-12-26): create / edit /
+     hide / reorder / delete homepage sections. sectionOK validates
+     the payload; sort_order is rewritten as 1..n on reorder. */
+  if(!isOwner)return fail("Only the Owner can manage homepage sections.",403);
+  const nowS=Math.floor(Date.now()/1000);
+  if(m==="POST"&&p.length===1){const d=await readBody(req),v=sectionOK(d);if(!v)return fail("Section title is required (max 60 characters).",400);
+   const mx=await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM home_sections").first();
+   const id="sec_"+crypto.randomUUID().slice(0,8);
+   await env.DB.prepare("INSERT INTO home_sections(id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(id,v.title,v.sort_by,v.sort_dir,v.categories,v.card_limit,Number(mx.n||0)+1,v.visible,nowS,nowS).run();
+   return json({ok:true,id},201);}
+  if(m==="POST"&&p.length===2&&p[1]==="reorder"){const d=await readBody(req),ids=Array.isArray(d?.ids)?d.ids.filter(x=>typeof x==="string"&&x.length<=80):null;
+   if(!ids||!ids.length||ids.length>50||new Set(ids).size!==ids.length)return fail("Provide the section ids in their new order.",400);
+   const existing=(await env.DB.prepare("SELECT id FROM home_sections").all()).results||[];
+   if(existing.length!==ids.length||existing.some(x=>!ids.includes(x.id)))return fail("Section list changed. Refresh and try again.",409);
+   await env.DB.batch(ids.map((id,i)=>env.DB.prepare("UPDATE home_sections SET sort_order=?,updated_at=? WHERE id=?").bind(i+1,nowS,id)));
+   return json({ok:true});}
+  if(m==="PUT"&&p.length===2){const d=await readBody(req),v=sectionOK(d);if(!v)return fail("Section title is required (max 60 characters).",400);
+   const r=await env.DB.prepare("UPDATE home_sections SET title=?,sort_by=?,sort_dir=?,categories=?,card_limit=?,visible=?,updated_at=? WHERE id=?").bind(v.title,v.sort_by,v.sort_dir,v.categories,v.card_limit,v.visible,nowS,p[1]).run();
+   return r.meta.changes?json({ok:true}):fail("Section not found.",404);}
+  if(m==="DELETE"&&p.length===2){const r=await env.DB.prepare("DELETE FROM home_sections WHERE id=?").bind(p[1]).run();
+   return r.meta.changes?json({ok:true}):fail("Section not found.",404);}
+  return fail("Home section route not found.",404);
+ }
  // Mini audio player (2026-12-04): playlist tracks + remembered play/pause.
  // Owner star ranking (2026-12-04): audio_tracks.rank (NULL = unranked, 1/2/3 =
  // top 3). GET returns play order (rank 1, 2, 3 first, then unranked by
@@ -1013,6 +1054,8 @@ async function handle(req,env){
   const d=await readBody(req),target=await followTarget(env,d);
   if(!target)return fail("That user was not found.",404);
   if(target.id===viewer.id)return fail("You cannot follow yourself.",400);
+  /* Banned accounts are gone from social surfaces: no new follow. */
+  if(m==="POST"){const ban=await activeRestriction(env,target.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("That user was not found.",404);}
   const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(viewer.id,target.id,target.id,viewer.id).all().catch(()=>({results:[]}));
   if((blk.results||[]).some(r=>r.blocked))return fail("You can't follow this user.",403);
   let following=false;
@@ -1099,7 +1142,7 @@ async function handle(req,env){
   if(q.length<2)return json({people:[]});
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
   const like="%"+escLike(q)+"%";
-  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=?) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id WHERE u.id<>? AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,user.id,like,like,q,escLike(q)+"%").all()).results||[];
+  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=?) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id LEFT JOIN user_restrictions br ON br.user_id=u.id AND br.restriction_type='ban' AND (br.expires_at IS NULL OR br.expires_at>?) WHERE br.user_id IS NULL AND u.id<>? AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,nowSec,user.id,like,like,q,escLike(q)+"%").all()).results||[];
   return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:drmDisplayName(x.full_name,x.serial),avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:!!x.online}))});
  }
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
@@ -1110,6 +1153,9 @@ async function handle(req,env){
   if(!body||body.length>2000)return fail("Write a message (up to 2000 characters).",400);
   const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(to).first();
   if(!peer)return fail("That user was not found.",404);
+  const peerRestriction=await activeRestriction(env,to).catch(()=>null);
+  if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
+  if(peerRestriction?.restriction_type==="suspend")return fail("This user is temporarily unavailable.",403);
   const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(user.id,to,to,user.id).all();
   if((blk.results||[]).some(r=>r.blocked))return fail("You can't message this user.",403);
   const replyTo=String(d?.reply_to_id||"").trim()||null;
@@ -1402,6 +1448,8 @@ async function handle(req,env){
      pay=safeJSON(pe.payload_json,null);
      if(!pay||!Array.isArray(pay.links))return fail("Stored edit is unreadable.",500);
     }
+    if(verdict==="approved"){const dupe=await pendingEditDuplicate(env,id,pay);
+     if(dupe)return fail("Cannot approve: this download link already exists on \""+String(dupe.title||"another card").slice(0,80)+"\" ("+dupe.quality+"). The pending update stays until that is resolved.",409);}
     /* Claim first: conditional DELETE on the exact version read.
        Only one verdict wins; a re-edit landing mid-verdict changes
        updated_at, so this claim misses and that newer edit stays
@@ -1441,7 +1489,7 @@ async function handle(req,env){
 
  if(p[0]==="admin"&&p[1]==="movie-library"){
   if(p.length===3&&p[2]==="folder-name-overrides"&&m==="PUT"){
-   if(user.role!=="owner")return fail("Only the Owner can rename folders.",403);
+   if(!["owner","moderator"].includes(user.role))return fail("Only the Owner or a Moderator can rename folders.",403);
    const d=await readBody(req),folderId=String(d?.folder_id||"").trim(),name=displayMovieFolderName(String(d?.name||"").normalize("NFC"));
    if(!/^[A-Za-z0-9_-]{1,120}$/.test(folderId))return fail("Folder ID is invalid.",400);
    if(!textOK(name,100)||Array.from(name).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)===127))return fail("Folder name must be 1–100 characters.",400);
@@ -1472,8 +1520,13 @@ async function handle(req,env){
    }catch(e){console.error("Movie folder rename failed",String(e?.message||e));return fail("Folder name could not be saved.",409)}
    return json({ok:true,folder_id:folderId,name});
   }
-  const canAccessVideo=async(videoId)=>!!(await env.DB.prepare("SELECT id FROM videos WHERE id=? AND (?='owner' OR owner_id=?)").bind(videoId,user.role,user.id).first());
-  const canAccessFolder=async(folderId)=>await env.DB.prepare("SELECT id,parent_id,name,description,kind,sort_order,is_system,owner_id,is_archived FROM movie_folders WHERE id=? AND is_archived=0 AND (is_system=1 OR owner_id=? OR ?='owner')").bind(folderId,user.id,user.role).first();
+  /* Moderator super power (2026-12-26): Owner-like access across
+     categories and the movie library — every card's metadata and
+     folder assignments, every category. Category DELETE stays
+     Owner-only (settled rule); custom folder delete is
+     Owner/Moderator/creator. */
+  const canAccessVideo=async(videoId)=>!!(await env.DB.prepare("SELECT id FROM videos WHERE id=? AND (? IN ('owner','moderator') OR owner_id=?)").bind(videoId,user.role,user.id).first());
+  const canAccessFolder=async(folderId)=>await env.DB.prepare("SELECT id,parent_id,name,description,kind,sort_order,is_system,owner_id,is_archived FROM movie_folders WHERE id=? AND is_archived=0 AND (is_system=1 OR owner_id=? OR ? IN ('owner','moderator'))").bind(folderId,user.id,user.role).first();
   const folderParent=async(folderId,parentId)=>{const f=await canAccessFolder(folderId);return !!f&&f.parent_id===parentId};
   const folderRelations={
    dubbed_language:"04_DUBBED_MOVIES",genre:"05_GENRES",country:"06_COUNTRIES",
@@ -1481,7 +1534,7 @@ async function handle(req,env){
    artwork:"10_ARTWORK",metadata:"11_METADATA"
   };
   if(p.length===3&&p[2]==="folders"&&m==="GET"){
-   const rows=await env.DB.prepare("SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,f.is_system,f.owner_id,f.is_archived,COUNT(DISTINCT a.video_id) AS movie_count FROM movie_folders f LEFT JOIN movie_folder_assignments a ON a.folder_id=f.id WHERE f.is_archived=0 AND (f.is_system=1 OR f.owner_id=? OR ?='owner') GROUP BY f.id ORDER BY f.parent_id,f.sort_order,name").bind(user.id,user.role).all();
+   const rows=await env.DB.prepare("SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,f.is_system,f.owner_id,f.is_archived,COUNT(DISTINCT a.video_id) AS movie_count FROM movie_folders f LEFT JOIN movie_folder_assignments a ON a.folder_id=f.id WHERE f.is_archived=0 AND (f.is_system=1 OR f.owner_id=? OR ? IN ('owner','moderator')) GROUP BY f.id ORDER BY f.parent_id,f.sort_order,name").bind(user.id,user.role).all();
    const byId=new Map((rows.results||[]).map(x=>[x.id,{...x,name:displayMovieFolderName(x.name),children:[]}]));
    const roots=[];
    for(const node of byId.values()){if(node.parent_id&&byId.has(node.parent_id))byId.get(node.parent_id).children.push(node);else if(!node.parent_id)roots.push(node);}
@@ -1496,30 +1549,30 @@ async function handle(req,env){
    return json({ok:true,id},201);
   }
   if(p.length===4&&p[2]==="folders"&&m==="PATCH"){
-   const d=await readBody(req),old=await env.DB.prepare("SELECT id FROM movie_folders WHERE id=? AND is_system=0 AND is_archived=0 AND (?='owner' OR owner_id=?)").bind(p[3],user.role,user.id).first();
+   const d=await readBody(req),old=await env.DB.prepare("SELECT id FROM movie_folders WHERE id=? AND is_system=0 AND is_archived=0 AND (? IN ('owner','moderator') OR owner_id=?)").bind(p[3],user.role,user.id).first();
    if(!old)return fail("Custom folder not found.",404);
    if(d?.name!==undefined&&!textOK(d.name,100))return fail("Folder name must be 1–100 characters.",400);
    if(d?.description!==undefined&&(typeof d.description!=="string"||d.description.length>500))return fail("Folder description is too long.",400);
    if(d?.sort_order!==undefined&&(!Number.isInteger(d.sort_order)||d.sort_order<0||d.sort_order>2147483647))return fail("Folder sort_order must be a non-negative integer.",400);
    const now=Math.floor(Date.now()/1000);
-   try{await env.DB.prepare("UPDATE movie_folders SET name=COALESCE(?,name),description=COALESCE(?,description),sort_order=COALESCE(?,sort_order),updated_at=? WHERE id=? AND (?='owner' OR owner_id=?)").bind(d.name===undefined?null:displayMovieFolderName(d.name.trim()),d.description===undefined?null:d.description,d.sort_order===undefined?null:d.sort_order,now,p[3],user.role,user.id).run();}
+   try{await env.DB.prepare("UPDATE movie_folders SET name=COALESCE(?,name),description=COALESCE(?,description),sort_order=COALESCE(?,sort_order),updated_at=? WHERE id=? AND (? IN ('owner','moderator') OR owner_id=?)").bind(d.name===undefined?null:displayMovieFolderName(d.name.trim()),d.description===undefined?null:d.description,d.sort_order===undefined?null:d.sort_order,now,p[3],user.role,user.id).run();}
    catch{return fail("Folder name conflicts with another folder.",409)}
    return json({ok:true});
   }
   if(p.length===4&&p[2]==="folders"&&m==="DELETE"){
-   const old=await env.DB.prepare("SELECT id FROM movie_folders WHERE id=? AND is_system=0 AND owner_id=? AND is_archived=0").bind(p[3],user.id).first();if(!old)return fail("Custom folder not found.",404);
+   const old=await env.DB.prepare("SELECT id FROM movie_folders WHERE id=? AND is_system=0 AND is_archived=0 AND (? IN ('owner','moderator') OR owner_id=?)").bind(p[3],user.role,user.id).first();if(!old)return fail("Custom folder not found.",404);
    const [children,assignments]=await Promise.all([
     env.DB.prepare("SELECT COUNT(*) AS n FROM movie_folders WHERE parent_id=? AND is_archived=0").bind(p[3]).first(),
     env.DB.prepare("SELECT COUNT(*) AS n FROM movie_folder_assignments WHERE folder_id=?").bind(p[3]).first()
    ]);
    if(Number(children.n)||Number(assignments.n))return fail("Folder has subfolders or movie assignments. Move them before deleting.",409);
-   await env.DB.prepare("UPDATE movie_folders SET is_archived=1,updated_at=? WHERE id=? AND (?='owner' OR owner_id=?)").bind(Math.floor(Date.now()/1000),p[3],user.role,user.id).run();
+   await env.DB.prepare("UPDATE movie_folders SET is_archived=1,updated_at=? WHERE id=? AND (? IN ('owner','moderator') OR owner_id=?)").bind(Math.floor(Date.now()/1000),p[3],user.role,user.id).run();
    return json({ok:true,archived:true});
   }
   if(p.length===3&&p[2]==="movies"&&m==="GET"){
    const limit=Math.min(100,Math.max(1,Number(u.searchParams.get("limit")||50))),offset=Math.max(0,Number(u.searchParams.get("offset")||0));
-   const rows=await env.DB.prepare("SELECT v.id,v.title,v.category,v.thumbnail_url,v.description,v.featured,v.published,v.release_date,v.created_at,v.updated_at,dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year,dm.runtime_seconds FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE (?='owner' OR v.owner_id=?) ORDER BY v.created_at DESC LIMIT ? OFFSET ?").bind(user.role,user.id,limit,offset).all();
-   const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE (?='owner' OR owner_id=?)").bind(user.role,user.id).first();
+   const rows=await env.DB.prepare("SELECT v.id,v.title,v.category,v.thumbnail_url,v.description,v.featured,v.published,v.release_date,v.created_at,v.updated_at,dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year,dm.runtime_seconds FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE (? IN ('owner','moderator') OR v.owner_id=?) ORDER BY v.created_at DESC LIMIT ? OFFSET ?").bind(user.role,user.id,limit,offset).all();
+   const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE (? IN ('owner','moderator') OR owner_id=?)").bind(user.role,user.id).first();
    return json({movies:rows.results||[],total:Number(total.n||0),limit,offset});
   }
   if(p.length===4&&p[2]==="movies"&&m==="GET"){
@@ -1867,9 +1920,9 @@ async function handle(req,env){
   }
   bumpPublicLists();return json({ok:true});
  }
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories WHERE (?='owner' OR owner_id=?) ORDER BY sort_order,name").bind(user.role,user.id).all();return json(r.results||[])}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories WHERE (? IN ('owner','moderator') OR owner_id=?) ORDER BY sort_order,name").bind(user.role,user.id).all();return json(r.results||[])}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="POST"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const catName=d.name.trim(),catSlug=catName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50).replace(/-+$/,"");if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return fail("Category name is not valid.",400);const dupe=await env.DB.prepare("SELECT id FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();if(dupe)return fail("This category already exists.",409);const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO categories(id,slug,name,owner_id,sort_order) VALUES(?,?,?,?,?)").bind(id,catSlug,catName,user.id,Date.now()).run()}catch{return fail("This category already exists.",409)}bumpPublicLists();return json({ok:true,id,slug:catSlug},201)}
- if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("Category not found or it is not yours.",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=?").bind(d.name.trim(),old.name)]);}catch{return fail("Another category has this name.",409)}bumpPublicLists();return json({ok:true})}
+ if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (? IN ('owner','moderator') OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("Category not found or it is not yours.",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=?").bind(d.name.trim(),old.name)]);}catch{return fail("Another category has this name.",409)}bumpPublicLists();return json({ok:true})}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="DELETE"){if(user.role!=="owner")return fail("Only the Owner can delete a category.",403);const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE category=(SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)) AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id,user.role,user.id).first();if(Number(n.n)>0)return fail("This category has videos. Move the videos to another category first.",409);const r=await env.DB.prepare("DELETE FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();if(r.meta.changes)bumpPublicLists();return r.meta.changes?json({ok:true}):fail("Category not found or it is not yours.",404)}
  if(p[0]==="admin"&&p[1]==="settings"&&m==="PUT"){if(user.role!=="owner")return fail("Only the Owner can change website settings.",403);const d=await readBody(req),keys=["site_name","hero_eyebrow","hero_title","hero_description","library_eyebrow","library_title","footer_text","hero_image","accent_color","show_hero","show_library","visual_editor_config"],stmts=[];for(const k of keys){const maxLength=k==="visual_editor_config"?25000:1000;if(typeof d?.[k]!=="string"||d[k].length>maxLength)continue;if(k==="hero_image"&&d[k]&&!/^https:\/\//i.test(d[k]))return fail("Hero image must be an HTTPS URL.");if(k==="accent_color"&&!/^#[0-9a-f]{6}$/i.test(d[k]))return fail("Accent color is invalid.");if(k==="visual_editor_config"){if(d[k].length>25000)return fail("Visual editor configuration is too large.");let cfg;try{cfg=JSON.parse(d[k]);}catch{return fail("Visual editor data is invalid.");}if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Visual editor data is invalid.");for(const item of Object.values(cfg)){const s=item?.style,sh=s?.shadow;if(typeof item?.selector!=="string"||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("Visual editor style values are invalid.");}}stmts.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,d[k]))}if(stmts.length)await env.DB.batch(stmts);return json({ok:true})}
  if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can manage accounts.",403);const r=await env.DB.prepare("SELECT u.id,u.email,u.username,u.role,u.email_verified,u.created_at,up.full_name AS name,up.avatar_key,up.updated_at AS profile_updated_at,r.restriction_type,r.expires_at AS restriction_expires_at,r.reason AS restriction_reason FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN user_restrictions r ON r.user_id=u.id ORDER BY u.created_at").all();return json((r.results||[]).map(row=>{const {avatar_key,profile_updated_at,...safe}=row;return {...safe,avatar_url:avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(profile_updated_at||0):null}}))}

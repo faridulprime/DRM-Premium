@@ -385,3 +385,20 @@ html[data-theme] body.home-page .drm-section-title .dst-accent{margin-left:.18em
 html[data-theme] body.home-page #home{padding:0 10px}
 html[data-theme] body.home-page #browse{padding-top:12px}
 }
+
+/* Owner homepage-section manager (2026-12-26): frosted panel in the
+   site menu theme, above the section rows. Owner only. */
+.section-manager{margin:14px 0 6px;padding:14px;border-radius:18px;background:rgba(28,28,29,.72);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.section-manager .sm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#fff;font-size:15px}
+.section-manager button{background:#3b3d3e;color:#fff;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:7px 12px;cursor:pointer;font-size:13px}
+.section-manager button:hover:not(:disabled){background:#4f5051}
+.section-manager button:disabled{opacity:.4;cursor:default}
+.section-manager .sm-add{background:#00e676;color:#06281a;font-weight:700;border:0}
+.section-manager .sm-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
+.section-manager input,.section-manager select{background:#3a3b3c;color:#e2e5e9;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:7px 10px;font-size:13px}
+.section-manager .sm-title{flex:1 1 160px}
+.section-manager .sm-cats{flex:1 1 140px}
+.section-manager .sm-limit{width:64px}
+.section-manager .sm-vis{color:#e2e5e9;font-size:13px;display:flex;align-items:center;gap:5px}
+.section-manager .sm-del{background:linear-gradient(180deg,#ff4d4d,#d61f2c);border:0}
+.section-manager .sm-note{color:#b0b3b8;font-size:13px;margin:0}

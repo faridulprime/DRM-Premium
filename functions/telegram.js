@@ -780,6 +780,22 @@ async function verdict({ env, actor, args }, result) {
       try { pay = JSON.parse(pe.payload_json); } catch {}
       if (!pay || !Array.isArray(pay.links)) return "Stored edit is unreadable.";
     }
+    /* Approve recheck (same as site API): a link in this edit may
+       have gone live on another card while it waited — block the
+       approve, name that card, keep the pending edit. */
+    if (result === "approved") {
+      const urls = [...new Set((pay.links || []).map(l => l.url).filter(Boolean))];
+      let dupe = null;
+      for (let i = 0; i < urls.length && !dupe; i += 50) {
+        const chunk = urls.slice(i, i + 50);
+        const r = await env.DB.prepare(
+          "SELECT l.quality,v.title FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.url IN (" +
+          chunk.map(() => "?").join(",") + ") AND l.video_id<>? LIMIT 1"
+        ).bind(...chunk, target.id).first().catch(() => null);
+        if (r) dupe = r;
+      }
+      if (dupe) return `⛔ Cannot approve: this download link already exists on <b>${esc(String(dupe.title || "another card").slice(0, 80))}</b> (${esc(dupe.quality)}). The pending update stays until that is resolved.`;
+    }
     /* Claim first (same guard as site API): conditional DELETE on
        the exact version read — one verdict wins, a re-edit landing
        mid-verdict stays pending instead of being discarded. */

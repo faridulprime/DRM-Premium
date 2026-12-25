@@ -64,6 +64,66 @@ function sortSectionItems(pool,sec){
   return sec.sort_dir==="desc"?db.localeCompare(da):da.localeCompare(db);
  });
 }
+
+/* Owner homepage-section manager (2026-12-26): create / edit /
+   hide / reorder / delete the DB sections rendered above. Owner
+   only — the API enforces it too; this UI never renders for
+   anyone else. Categories: comma-separated slugs, or "all". */
+let sectionManagerBusy=false;
+async function sectionApi(method,path,body){
+ const r=await fetch(path,{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"Section change failed.");
+ return d;
+}
+async function refreshSections(){homeSections=null;homeSectionsPromise=null;await fetchHomeSections(true);render();}
+function ensureSectionManager(){
+ const isOwner=window.__currentUser?.role==="owner";
+ let box=$("#sectionManager");
+ if(!isOwner){if(box)box.remove();return;}
+ if(!box){
+  box=document.createElement("div");box.id="sectionManager";box.className="section-manager";
+  const rows=$("#videoRows");if(!rows)return;rows.before(box);
+  /* Sections may have been fetched as a guest (visible only);
+     refetch as Owner so hidden sections are listed too. */
+  refreshSections().catch(()=>{});
+ }
+ if(sectionManagerBusy||box.dataset.renderedFor===JSON.stringify(homeSections))return;
+ box.dataset.renderedFor=JSON.stringify(homeSections);
+ const secs=homeSections===null?[]:(homeSections||[]);
+ const esc=DRMUtils.esc;
+ box.innerHTML='<div class="sm-head"><strong>Homepage Sections</strong><button type="button" class="sm-add">+ Add section</button></div>'
+  +(homeSections===null?'<p class="sm-note">Sections could not be loaded.</p>':"")
+  +secs.map((sec,i)=>'<div class="sm-row" data-id="'+esc(sec.id)+'">'
+   +'<input class="sm-title" value="'+esc(sec.title)+'" maxlength="60" aria-label="Section title">'
+   +'<select class="sm-sort" aria-label="Sort by">'+["release_date","rating","title"].map(v=>'<option value="'+v+'"'+(sec.sort_by===v?" selected":"")+'>'+({release_date:"Release date",rating:"Rating",title:"Title"})[v]+'</option>').join("")+'</select>'
+   +'<select class="sm-dir" aria-label="Sort direction"><option value="desc"'+(sec.sort_dir!=="asc"?" selected":"")+'>Newest / highest first</option><option value="asc"'+(sec.sort_dir==="asc"?" selected":"")+'>Oldest / lowest first</option></select>'
+   +'<input class="sm-cats" value="'+esc((sec.categories||["all"]).join(", "))+'" aria-label="Categories (comma-separated, or all)" title="Categories: comma-separated slugs, or all">'
+   +'<input class="sm-limit" type="number" min="1" max="60" value="'+(Number(sec.card_limit)||30)+'" aria-label="Card limit">'
+   +'<label class="sm-vis"><input type="checkbox" '+(sec.visible?"checked":"")+'> Visible</label>'
+   +'<button type="button" class="sm-up" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button>'
+   +'<button type="button" class="sm-down" '+(i===secs.length-1?"disabled":"")+' aria-label="Move down">↓</button>'
+   +'<button type="button" class="sm-save">Save</button>'
+   +'<button type="button" class="sm-del">Delete</button>'
+   +'</div>').join("");
+ const run=async(fn)=>{if(sectionManagerBusy)return;sectionManagerBusy=true;try{await fn();await refreshSections();}catch(e){alert(e.message||"Section change failed.");}finally{sectionManagerBusy=false;const b=$("#sectionManager");if(b)delete b.dataset.renderedFor;ensureSectionManager();}};
+ box.querySelector(".sm-add").onclick=()=>run(()=>sectionApi("POST","/api/home-sections",{title:"New Section",sort_by:"release_date",sort_dir:"desc",categories:["all"],card_limit:30,visible:true}));
+ box.querySelectorAll(".sm-row").forEach((row,i)=>{
+  const id=row.dataset.id;
+  row.querySelector(".sm-save").onclick=()=>run(()=>sectionApi("PUT","/api/home-sections/"+encodeURIComponent(id),{
+   title:row.querySelector(".sm-title").value.trim(),
+   sort_by:row.querySelector(".sm-sort").value,
+   sort_dir:row.querySelector(".sm-dir").value,
+   categories:row.querySelector(".sm-cats").value.split(",").map(x=>x.trim()).filter(Boolean),
+   card_limit:Number(row.querySelector(".sm-limit").value)||30,
+   visible:row.querySelector(".sm-vis input").checked}));
+  row.querySelector(".sm-del").onclick=()=>{if(confirm("Delete this homepage section?"))run(()=>sectionApi("DELETE","/api/home-sections/"+encodeURIComponent(id)));};
+  const move=dir=>{const ids=secs.map(x=>x.id);const j=i+dir;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];run(()=>sectionApi("POST","/api/home-sections/reorder",{ids}));};
+  row.querySelector(".sm-up").onclick=()=>move(-1);
+  row.querySelector(".sm-down").onclick=()=>move(1);
+ });
+}
+
 /* Card/hero click opens the content detail (download links live there). */
 function play(v){window.DRMContentDetail?.open(v);}
 /* Content detail popup moved to content-detail/content-detail.js (window.DRMContentDetail). */
@@ -274,6 +334,7 @@ function categoryOptions(){
  return {options:[{value:"all",label:"All categories"}].concat(opts.map(o=>({value:o.slug,label:o.name}))),slugs:opts.map(o=>o.slug),key:opts.map(o=>o.slug).join("\u0000")};
 }
 function render(append=false){
+ ensureSectionManager();
  const cat=slugifyCategory(categoryDropdown.value);
  const opts=categoryOptions();
  if(categoryOptionsKey!==opts.key){

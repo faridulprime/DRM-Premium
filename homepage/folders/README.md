@@ -12,3 +12,8 @@ The data-preserving schema rename is migration `0029_movie_library_schema_names.
 
 Do not recreate a cross-feature folder framework or add cross-feature aliases here.
 Reusable site-wide behavior belongs in `shared/`; movie-specific behavior stays here.
+
+Custom folders are public collections (owner decision 2026-12-26):
+they are listed and browsable by everyone, guests included, through
+`/api/movie-library/browse`. There is no private-folder promise;
+only editing a folder is restricted (creator, Moderator or Owner).
