@@ -452,7 +452,8 @@
 /* Chats row exact (2026-12-17): Facebook 360x72 row, padding 8,
    gap 8, avatar 56, name 15, preview 13 + time, seen 16 avatar
    at right, hover ... 20px icon in 36 circle. */
-.msg-panel-row{height:72px;min-height:72px;max-height:72px;padding:8px;gap:8px;box-sizing:border-box;position:relative}
+.msg-panel-row{height:72px;min-height:72px;max-height:72px;padding:8px;gap:14px;box-sizing:border-box;position:relative}
+.msg-panel-row:not(.msg-panel-person) .msg-panel-avatar{margin-inline:6px}
 .msg-panel-avatar{width:56px;height:56px;min-width:56px;max-width:56px;min-height:56px;max-height:56px}
 .msg-panel-avatar img{border-radius:50%}
 .msg-panel-copy{display:flex;flex-direction:column;justify-content:center;gap:2px}
