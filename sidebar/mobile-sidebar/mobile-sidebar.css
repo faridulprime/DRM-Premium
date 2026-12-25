@@ -78,7 +78,7 @@
     margin:0;padding:0;box-sizing:border-box;text-align:center;
     vertical-align:middle;transform:none;color:inherit}
   body:is(.home-page,.public-profile-page) #ytSidebar .side-icon svg{
-    width:20px;height:20px;display:block;flex:none;
+    width:19px;height:19px;display:block;flex:none;
     margin:0;padding:0;vertical-align:middle;transform:none}
   body:is(.home-page,.public-profile-page) #ytSidebar .side-link.active .side-icon{color:#F53F27}
   body:is(.home-page,.public-profile-page) #ytSidebar .side-link>span:not(.side-icon){
@@ -88,6 +88,9 @@
     transform:none;flex:1 1 auto;min-width:0}
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-link{
     min-height:38px;font-size:14px}
+  body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-icon svg{
+    width:16px;height:16px}
+  body:is(.home-page,.public-profile-page) #ytSidebar .tg-icon{color:#00e676}
   /* Follow Us + backup, glass style */
   body:is(.home-page,.public-profile-page) #ytSidebar .drm-follow-icons{
     display:flex;gap:10px;padding:0 8px;margin:0}
