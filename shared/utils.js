@@ -67,7 +67,16 @@
       : date.toLocaleDateString();
   }
 
-  window.DRMUtils = { esc: esc, timeAgo: timeAgo };
+  /* Verified badge for staff roles — the ONE definition (was copied in
+     homepage.js, messages.js and online-people.js; deduped 2026-12-25).
+     Call DRMUtils.verifiedBadge(role). */
+  function verifiedBadge(role) {
+    return ["admin", "moderator", "owner"].includes(role)
+      ? '<img class="verified-badge" src="/assets/icons/verified-blue.svg?v=2" alt="Verified" title="Verified" style="width:16px;height:16px">'
+      : "";
+  }
+
+  window.DRMUtils = { esc: esc, timeAgo: timeAgo, verifiedBadge: verifiedBadge };
 
   /* Tooltip controller (2026-12-18): every [data-tip] tooltip on the
      site (CSS in shared/site-shell.css) shows after a 450ms hover /

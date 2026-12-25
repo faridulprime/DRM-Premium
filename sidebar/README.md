@@ -1,8 +1,10 @@
 # Sidebar / সাইডবার
 
 One drawer, two forms — desktop and mobile in separate folders so the
-name alone says which is which. Menu (both): Home / Movies /
-Settings Sync / Follow Us / DRM– Backup.
+name alone says which is which. Menu: Home / Movies / Settings Sync / Follow Us / Telegram panel
+(Designer & Coder, CEO, Content Finder, DRM Office, DRM Backup,
+Official Channel) / DRM– Backup / legal links. Design 06 Section
+Cards, 300px wide.
 
 ## Structure
 - `desktop-sidebar/` — desktop drawer (`desktop-sidebar.html/css/js`).
@@ -11,11 +13,12 @@ Settings Sync / Follow Us / DRM– Backup.
   drawer copy). Messages/profile stopped loading it 2026-12-18 —
   they have no drawer markup, and the restored `sidebar-open` state
   pushed their `<main>` 240px right.
-- `mobile-sidebar/` — mobile (≤760px) drawer (`mobile-sidebar.html/
-  css/js`), Design 02 Frosted Glass: floating, **230px** wide,
-  `top:58px` below the menu button, 34px frosted close disc in the
-  corner. Middleware injects its brand header at
-  `<!--DRM-MOBILE-SIDEBAR-->`, which sits inside
+- `mobile-sidebar/` — mobile (≤760px) drawer markup/js
+  (`mobile-sidebar.html/js`). The drawer design is 06 Section Cards,
+  **300px** wide, and its CSS lives merged in
+  `desktop-sidebar/desktop-sidebar.css` (the old empty
+  `mobile-sidebar.css` was deleted 2026-12-25). Middleware injects
+  its brand header at `<!--DRM-MOBILE-SIDEBAR-->`, which sits inside
   `desktop-sidebar.html`.
 
 ## Rules

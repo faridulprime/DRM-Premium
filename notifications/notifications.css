@@ -235,3 +235,8 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 .notif-row-menu-portal .notif-menu-ic{display:inline-grid;place-items:center;width:22px;flex:none}
 .notif-row-menu-portal .notif-menu-danger{color:#ff6b6b}
 @media(max-width:760px){.notif-row-menu-portal button,.notif-row-menu-portal .notif-menu-link{height:44px}}
+
+/* Verified badge baseline (from shared/site-shell.css 2026-12-25). */
+.notif-verified{vertical-align:-2px;flex:none}
+/* Bell display when signed in (from public-profile.css 2026-12-25). */
+#notificationButton:not([hidden]){display:grid}

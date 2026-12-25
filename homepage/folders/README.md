@@ -2,9 +2,9 @@
 
 This folder owns the homepage movie-library feature.
 
-- `service.js` — fetch wrapper and client methods for `/api/movie-library` and `/api/admin/movie-library`.
-- `navigation.js` — folder navigation, menu state, search/filter integration and movie-grid rendering.
-- `taxonomy.json` — canonical static folder taxonomy used for initial navigation and migration checks.
+- `folders-service.js` — fetch wrapper and client methods for `/api/movie-library` and `/api/admin/movie-library`.
+- `folders-navigation.js` — folder navigation, menu state, search/filter integration and movie-grid rendering.
+- `folders-taxonomy.json` — canonical static folder taxonomy used for initial navigation and migration checks.
 
 The database tables are feature-owned names (`movie_folders`, `movie_metadata`,
 `movie_folder_assignments`, `movie_audio_tracks`, `movie_subtitles`).

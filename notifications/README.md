@@ -28,8 +28,8 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   both screen sides, no top gap, 12px rounded corners on all four
   corners; the list scrolls inside past the max-height cap. It never
   takes the whole screen.
-- **Desktop:** 360px card, title + `…`, All/Unread pills, New/Earlier
-  sections with "See all" (resets filter/search), 56px avatar + 28px
+- **Desktop:** 360px card, title + `…`, All/Unread pills, date-group
+  headings (e.g. "Just now", "16 December 2025") with "See all" (resets filter/search), 56px avatar + 28px
   type badge, one flowing 15px text block (bold @username + regular
   text), short time (`4h`/`1d`, blue when unread), row `…` on hover.
   Actor without a photo shows `assets/icons/default-avatar.svg`.

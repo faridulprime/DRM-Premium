@@ -2,10 +2,6 @@
    Picker exact Facebook measurements: 340x313 popover (301 card + 12 tail),
    background #252728, radius 12, search row 340x36 padding-inline 8,
    emoji grid area 340x265, bottom category bar overlaid on grid foot. */
-.msg-emoji{width:20px;height:20px;vertical-align:-4px;display:inline-block}
-.msg-emoji-big .msg-emoji{width:32px;height:32px;vertical-align:-7px}
-.msg-react-chip .msg-emoji{width:16px;height:16px;vertical-align:-3px}
-.msg-conv-preview .msg-emoji,.msg-panel-preview .msg-emoji{width:14px;height:14px;vertical-align:-2px}
 /* ---- picker (floating popover above the composer) ---- */
 .emoji-picker{position:absolute;right:-14px;bottom:calc(100% + 2px);z-index:210;width:340px;max-width:calc(100vw - 16px);height:min(313px,calc(100dvh - 24px));color:#e2e5e9;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .emoji-picker[hidden]{display:none}
@@ -29,7 +25,7 @@
 .emoji-cat.active{color:#2d88ff}
 .emoji-cat::after{content:attr(data-label);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);padding:7px 10px;border-radius:8px;background:#e4e6eb;color:#050505;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s ease .35s}
 .emoji-cat:hover::after{opacity:1}
-/* Composer emoji buttons (.msg-dock-emoji/.msg-emoji-btn) live in messages/messages.css — they are messages buttons, not picker UI. */
+/* Messages emoji sizing/buttons (.msg-emoji etc.) live in messages/messages.css — they are messages UI, not picker UI. */
 @media(max-width:760px){.emoji-picker{position:fixed;left:8px;right:8px;width:auto;max-width:340px;margin-inline:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px));height:min(313px,calc(100dvh - 118px))}}
 
 /* Mobile error hunt (2026-12-17): no hover labels on touch, landscape fit. */

@@ -1,0 +1,11 @@
+<!-- Profile complete bar. Middleware injects this fragment at the
+     profile-complete placeholder in homepage/homepage.html (never write
+     the marker literally inside this comment). Styled only by
+     profile-complete-bar/profile-complete-bar.css, driven by
+     profile-complete-bar/profile-complete-bar.js (window.DRMProfileCompleteBar). -->
+<div id="profileBarBackdrop" class="profile-bar-backdrop" hidden aria-hidden="true"></div>
+<aside id="profileCompleteBar" class="profile-complete-bar" role="status" aria-live="polite" hidden>
+ <p class="profile-bar-message"><span class="profile-welcome">Welcome to</span> <span class="brand-title brand-title-sm"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span></span><span class="profile-welcome">. Please complete your profile.</span></p>
+ <a class="profile-bar-action" href="/profile">Setup Profile</a>
+ <button id="profileBarClose" class="profile-bar-close" type="button" aria-label="Close message">×</button>
+</aside>

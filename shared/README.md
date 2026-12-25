@@ -7,7 +7,8 @@ that component's folder. Breaking this is what caused the old
 
 - `utils.js` — **the** shared client helpers: `DRMUtils.esc(value)`
   (HTML/attribute escaping incl. single quote; null/undefined → "")
-  and `DRMUtils.timeAgo(value, {unit:"s"|"ms", style, suffix, days,
+  `DRMUtils.verifiedBadge(role)` (staff verified badge, deduped
+  2026-12-25) and `DRMUtils.timeAgo(value, {unit:"s"|"ms", style, suffix, days,
   justNow, dateFormat})`. Middleware injects it as a classic script
   before `</head>` on every HTML page, so it runs before defer,
   classic and inline page scripts alike — bump its version constant
@@ -43,8 +44,6 @@ that component's folder. Breaking this is what caused the old
   no-ring shadow is the only exception, in `dropdown.css`).
   `user-settings.js` restores the desktop `sidebar-open` state only
   on pages that have a drawer (`#ytSidebar` / `#signupSidebar`).
-- `tokens/sizing.css`, `tokens/positioning.css`, `tokens/colors/` — shared design values.
-- `animations/drawer-controller.js` — shared drawer/dropdown transitions.
 - Movie-library taxonomy and API client live under `homepage/folders/`, not in shared.
 - Reusable code used by only one feature belongs inside that feature's folder.
   Example: Upload's Poster Finder request client and standalone page live in

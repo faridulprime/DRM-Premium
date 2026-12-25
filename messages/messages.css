@@ -614,3 +614,12 @@
 /* Send icon design 14 Bounce (owner pick 2026-12-25) */
 .msg-send-btn svg,.msg-dock-send svg{animation:drm-send-bounce 1.2s ease-in-out infinite}
 @keyframes drm-send-bounce{50%{transform:translate(3px,-3px)}}
+
+/* Inline emoji sizing in messages (moved from emoji-picker.css
+   2026-12-25: these style messages classes, not picker UI). */
+.msg-emoji{width:20px;height:20px;vertical-align:-4px;display:inline-block}
+.msg-emoji-big .msg-emoji{width:32px;height:32px;vertical-align:-7px}
+.msg-react-chip .msg-emoji{width:16px;height:16px;vertical-align:-3px}
+.msg-conv-preview .msg-emoji,.msg-panel-preview .msg-emoji{width:14px;height:14px;vertical-align:-2px}
+/* Verified badge sits on the name baseline (from shared/site-shell.css). */
+.verified-badge{vertical-align:-2px;flex:none}

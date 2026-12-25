@@ -1,9 +1,10 @@
 # Legal pages
 
-Public **`/terms`** and **`/privacy`** (2026-12-18), linked from the sidebar
-next to Copyright / DMCA. Static premium English pages, one folder:
-`terms.html`, `privacy.html`, shared `legal.css` (same panel system as
-`dmca/`, own `lg-` prefix — no cross-folder styling).
+Public **`/terms`**, **`/privacy`** and **`/dmca`** (2026-12-18), linked
+from the sidebar. Static premium English pages, one folder:
+`terms.html`, `privacy.html`, shared `legal.css` (own `lg-` prefix),
+plus `dmca.html` + `dmca.css` (own `dm-` prefix; moved from the old
+`dmca/` folder 2026-12-25 — the public route stays `/dmca`).
 
 - Terms: service/index nature, accounts, staff-only uploads + approval,
   acceptable use, false-report warning, advertising/countdown,
@@ -12,6 +13,10 @@ next to Copyright / DMCA. Static premium English pages, one folder:
   (content/quality/country/time, **no IP stored**), cookies + ad
   frequency cap, Adsterra/Monetag third-party cookies, no data sale,
   follower privacy, deletion by contact.
-- `terms`, `privacy`, `legal` are reserved usernames and known
+- `terms`, `privacy`, `legal`, `dmca` are reserved usernames and known
   middleware segments; routes map in `functions/_middleware.js`.
 - Update the "Last updated" date on both pages when text changes.
+
+- DMCA: takedown notice, counter-notice, repeat-infringer and
+  false-claim (§512(f)) policy; designated contact on the page.
+  Playbook: `docs/copyright-defense.md`.

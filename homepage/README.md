@@ -25,14 +25,15 @@ injected from their own folders.
 - `homepage.css` — homepage-only CSS. Component CSS lives in each
   component's folder; do not style components from here.
 - `homepage.js` — homepage logic: render/sections/filters, header
-  click wiring, Chats panel + dock logic, presence heartbeat (10s),
-  and the hidden Website Builder (`#siteBuilder`) draft editor.
-  Classic script sharing scope with the component scripts loaded
-  around it — load order matters.
+  click wiring, presence heartbeat (10s). Chats panel + dock logic
+  lives in `messages/messenger.js` and the hidden Website Builder
+  (`#siteBuilder`) in `site-builder/` (both moved out 2026-12-25).
+  Classic scripts sharing scope — load order in `homepage.html`
+  (homepage.js → site-builder.js → messenger.js) matters.
 - `folders/` — the movie-library folder feature; see
-  `folders/README.md`. `folders/service.js` is the
-  `/api/movie-library` client, `folders/navigation.js` the folder
-  navigation/grid, `folders/taxonomy.json` the static taxonomy.
+  `folders/README.md`. `folders/folders-service.js` is the
+  `/api/movie-library` client, `folders/folders-navigation.js` the folder
+  navigation/grid, `folders/folders-taxonomy.json` the static taxonomy.
 
 ## What is on the page
 - Content comes only from the real `/api/videos` (approved, published)
@@ -63,7 +64,7 @@ injected from their own folders.
   included). Banned and suspended accounts both get the full-screen
   restriction screen (ban = no countdown) and are treated as signed
   out everywhere else — never the signed-in UI with failing APIs.
-- The profile menu (markup/CSS/logic) is `profile/profile-menu.*` —
+- The profile menu (markup/CSS/logic) is `profile-menu/profile-menu.*` —
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).
 - Category filter (`#categoryFilter`) is the shared dropdown
@@ -78,10 +79,10 @@ injected from their own folders.
   the deleted edit-mode pen; the category dropdown above is the
   current system.
 - `homepage/folder-system.js` and `homepage/home-folders.js` —
-  replaced by `folders/service.js` + `folders/navigation.js`.
+  replaced by `folders/folders-service.js` + `folders/folders-navigation.js`.
 - Speed (2026-12-18): Messenger panel/dock CSS, online-people
   CSS/JS and emoji-picker CSS/JS are NOT in the homepage head —
-  `ensureMsgAssets()` in `homepage.js` loads them on first
+  `ensureMsgAssets()` in `messages/messenger.js` loads them on first
   Messenger/dock open (initial referenced JS/CSS 572KB → 458KB).
   Do not re-add those tags to `homepage.html`. Broken shared-token
   links (`/shared/tokens/*`, 404) and the missing

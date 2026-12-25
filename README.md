@@ -13,7 +13,7 @@ go only to its own folder and read that folder's README first.
 
 | Folder | কী / What | URL |
 |---|---|---|
-| `homepage/` | Homepage — `homepage.html/css/js`, `folders/service.js`, `folders/navigation.js`, `folders/taxonomy.json`. Chat panel/dock markup + logic also live in `homepage.html/js`; their CSS is in `messages/` | `/` |
+| `homepage/` | Homepage — `homepage.html/css/js`, `folders/folders-service.js`, `folders/folders-navigation.js`, `folders/folders-taxonomy.json`. Chat panel/dock markup lives in `homepage.html`; logic in `messages/messenger.js`, CSS in `messages/`; Website Builder in `site-builder/` | `/` |
 | `brand/` | Wordmark component — `brand-title.css` (design 17 Terminal Cursor + suffix pill); every page showing the wordmark loads it, no copies | — |
 | `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, login slot, Upload/Messenger/Notification/Profile) | — |
 | `homepage-login/` | Soft Capsule login form + login feedback — injected into the header and the guest public-profile header | — |
@@ -30,15 +30,15 @@ go only to its own folder and read that folder's README first.
 | `content-card/` | ALL content cards — `content-card.html/css/js` | — |
 | `ad-gateway/` | Download ad gateway — countdown page + `ad-config.js` (the one ad config file); raw links never reach the browser | `/go` |
 | `stats/` | Owner-only download stats — views/downloads by content, link/quality, country, day | `/stats` |
-| `dmca/` | Public copyright/DMCA policy — takedown, counter-notice, repeat infringer, §512(f) | `/dmca` |
+| `legal/` | Terms, Privacy and Copyright/DMCA policy (`legal/dmca.html`) — takedown, counter-notice, repeat infringer, §512(f) | `/terms` `/privacy` `/dmca` |
 | `legal/` | Terms of Use + Privacy Policy — static premium pages, shared `legal.css` | `/terms`, `/privacy` |
 | `robots.txt` | Crawler rules (private routes disallowed) + sitemap pointer; `/sitemap.xml` is dynamic in middleware (static pages + published content `/title/<slug>-<id>` SEO pages (all categories)) | `/robots.txt`, `/sitemap.xml` |
 | `content-detail/` | ALL content detail windows — `content-detail.html/css/js` | — |
 | `cast/` | Cast window — `cast.html/css/js` | — |
 | `toast-popup/` | The site's only toast (Design 08 Top Banner) | — |
 | `search/` | Homepage search — `search.html/css/js` | — |
-| `shared/` | Site-wide runtime helpers (`utils.js` = `DRMUtils.esc`/`timeAgo`), tokens, drawer animation, scrollbar behavior and Settings Sync (`user-settings.js`) | — |
-| `assets/icons/` | `drm-logo.svg`, `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
+| `shared/` | Site-wide runtime helpers (`utils.js` = `DRMUtils.esc`/`timeAgo`), Settings Sync (`user-settings.js`) | — |
+| `assets/icons/` | `verified-blue.svg`, `follow-icon.svg`, `default-avatar.svg` (shown wherever a person has no profile photo) | — |
 | `assets/fonts/`, `assets/emoji/` | Binary font / emoji files (on GitHub; a text-only local copy may not contain them) | — |
 | `functions/` | Cloudflare API (`functions/api/[[path]].js`) + middleware (`functions/_middleware.js`) — must stay at repo root | `/api/*` |
 | `migrations/` | D1 migrations `0011`–`0032` in this copy + `manifest.json` (full order from `0001`) | — |
@@ -83,7 +83,7 @@ History only; none of this exists in the current site:
   Script or a `DRM_OTP_TOKEN` anywhere.
 - **Duplicate/dead files removed 2026-12-18** — `shared/taxonomy.json`
   (old DUMC copy; the one canonical taxonomy is
-  `homepage/folders/taxonomy.json`, 224 shared nodes field-identical,
+  `homepage/folders/folders-taxonomy.json`, 224 shared nodes field-identical,
   root renamed `MOVIE_LIBRARY_ROOT`, `00_SYSTEM` subtree already
   deleted by migration 0029), `emoji-picker/emoji-order.json`
   (byte-identical duplicate; the picker loads

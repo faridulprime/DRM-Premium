@@ -1,0 +1,120 @@
+/* Profile menu component styles — owned by profile-menu/profile-menu.css.
+   Markup: profile-menu/profile-menu.html. Logic: profile-menu/profile-menu.js.
+   No other folder may style .profile-drawer / #profileDrawer. */
+/* ================= Profile menu — Facebook account menu, pure (owner 2026-12-17) =================
+   Old DRM design deleted completely (no details/chips/email/Inbox/close).
+   Only: 360px card, profile card (36px avatar + name), divider,
+   See Full Profile, Settings & privacy / Help & support /
+   Report a problem (CTRL B) / Display & accessibility / Log out
+   rows. Help/Display slide to a subview (back arrow + title) like
+   Facebook, never inline expand; main view is the default on open.
+   #242526, radius 8, Segoe stack. */
+.profile-drawer-backdrop{display:none}
+@media(max-width:760px){
+  .profile-drawer-backdrop:not([hidden]){display:block;position:fixed;z-index:180;inset:0;
+    background:rgba(0,0,0,.58);opacity:0;transition:opacity 350ms cubic-bezier(.4,0,1,1)}
+  .profile-drawer-backdrop.is-visible{opacity:1;transition:opacity 700ms cubic-bezier(.16,1,.3,1)}
+  .profile-drawer-backdrop.is-closing{opacity:0;transition:opacity 350ms cubic-bezier(.4,0,1,1);pointer-events:none}
+}
+#profileDrawer{
+  position:fixed;z-index:181;
+  right:16px;top:57px;bottom:auto;left:auto;
+  width:min(360px,calc(100vw - 16px));min-width:min(360px,calc(100vw - 16px));max-width:min(360px,calc(100vw - 16px));
+  height:auto;min-height:0;max-height:calc(100dvh - 76px);margin:0;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:8px 8px 12px;box-sizing:border-box;border-radius:8px;
+  background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
+  backdrop-filter:none;-webkit-backdrop-filter:none;border:0;
+  box-shadow:var(--drm-panel-shadow);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;
+  color:#e4e6eb;text-align:left;
+  opacity:0;visibility:hidden;pointer-events:none;will-change:transform,opacity;
+  transform:translateY(8px) scale(.98);transform-origin:top right;
+  transition:transform 350ms cubic-bezier(.4,0,1,1),opacity 350ms cubic-bezier(.4,0,1,1),visibility 0s linear 350ms}
+#profileDrawer::-webkit-scrollbar{display:none}
+#profileDrawer.is-open{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);
+  transition:transform 700ms cubic-bezier(.16,1,.3,1),opacity 520ms ease,visibility 0s linear 0s}
+@media(max-width:760px){
+  #profileDrawer{right:8px;top:58px;max-height:calc(100dvh - 66px);
+    width:min(280px,calc(100vw - 16px));min-width:min(280px,calc(100vw - 16px));max-width:min(280px,calc(100vw - 16px))}
+}
+
+/* Inner menu (was missing entirely: unstyled avatar img at natural size +
+   homepage generic nav{flex row} made a tall black empty panel). */
+#profileDrawer>*{flex:0 0 auto;min-height:0}
+#profileDrawer [hidden]{display:none}
+#profileDrawer .profile-drawer-card{display:block;background:transparent;color:#e4e6eb}
+#profileDrawer .profile-drawer-identity{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;background:transparent;color:#e4e6eb;text-decoration:none}
+#profileDrawer .profile-drawer-identity:hover{background:var(--drm-menu-hover);transition:none}
+#profileDrawer .profile-drawer-avatar{position:relative;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:15px;font-weight:600}
+#profileDrawer .profile-drawer-avatar img{position:absolute;inset:0;width:36px;height:36px;max-width:36px;max-height:36px;object-fit:cover;border-radius:50%}
+#profileDrawer .profile-drawer-name{min-width:0;color:#e4e6eb}
+#profileDrawer .profile-drawer-name strong{display:block;color:#e4e6eb;font-size:17px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profileDrawer .profile-drawer-divider{height:1px;margin:8px;border:0;background:#3e4042}
+/* See Full Profile — design 16 Border Beam (picked 2026-12-24) */
+#profileDrawer .profile-drawer-see-all{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 16px);height:40px;min-height:40px;box-sizing:border-box;margin:0 8px 10px;padding:0 16px;border:0;border-radius:12px;background:#2c3038;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,color .25s ease}
+#profileDrawer .profile-drawer-see-all>*{position:relative;z-index:2}
+#profileDrawer .profile-drawer-see-all::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:150%;aspect-ratio:1;background:conic-gradient(from 0deg,transparent 0 80%,#00e676 91%,#00b0ff 97%,transparent 100%);animation:profileBeamSpin 3.5s linear infinite}
+#profileDrawer .profile-drawer-see-all::after{content:"";position:absolute;inset:1.5px;z-index:1;background:#2c3038;border-radius:10.5px;transition:background-color .3s ease}
+#profileDrawer .profile-drawer-see-all:hover::before{animation-duration:1.2s}
+#profileDrawer .profile-drawer-see-all:active{color:#00e676;transform:scale(.98)}
+#profileDrawer .profile-drawer-see-all:active::before{animation-duration:.55s}
+#profileDrawer .profile-drawer-see-all:active::after{background:#0c2b1c}
+@keyframes profileBeamSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+#profileDrawer .profile-drawer-see-all svg{width:16px;height:16px;flex:0 0 16px;fill:currentColor}
+#profileDrawer .profile-drawer-nav{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;margin:0;padding:0;order:initial;flex:none;white-space:normal;overflow:visible;background:transparent}
+#profileDrawer .profile-drawer-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:52px;margin:0;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-decoration:none;text-align:left;font:inherit;cursor:pointer}
+#profileDrawer .profile-drawer-row:hover{background:var(--drm-menu-hover);transition:none}
+#profileDrawer .profile-drawer-row-icon{width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:#3a3b3c;color:#e4e6eb}
+#profileDrawer .profile-drawer-row-icon svg{width:20px;height:20px;flex:none}
+#profileDrawer .profile-drawer-row-label{flex:1 1 auto;min-width:0;color:#e4e6eb;font-size:15px;line-height:1.3;font-weight:500}
+#profileDrawer .profile-drawer-row-label small{display:block;color:#b0b3b8;font-size:12px;font-weight:400}
+#profileDrawer .profile-drawer-chevron{width:24px;height:24px;flex:0 0 24px;color:#b0b3b8;fill:currentColor}
+/* Slide subviews: main shifts left, subview slides in from the right;
+   container height animates between the two views. */
+#profileDrawer .profile-drawer-views{position:relative;overflow:hidden;transition:height 350ms cubic-bezier(.16,1,.3,1)}
+#profileDrawer .profile-drawer-main{display:block;transition:transform 350ms cubic-bezier(.16,1,.3,1),opacity 350ms ease}
+#profileDrawer .profile-drawer-main.is-shifted{transform:translateX(-28%);opacity:0;pointer-events:none}
+#profileDrawer .profile-drawer-subview{position:absolute;top:0;left:0;right:0;display:block;background:var(--drm-menu-bg);color:#e4e6eb;transform:translateX(100%);transition:transform 350ms cubic-bezier(.16,1,.3,1)}
+#profileDrawer .profile-drawer-subview[hidden]{display:none}
+#profileDrawer .profile-drawer-subview.is-open{transform:translateX(0)}
+#profileDrawer .profile-drawer-subhead{display:flex;align-items:center;gap:8px;padding:4px 4px 8px}
+#profileDrawer .profile-drawer-back{width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#e4e6eb;cursor:pointer}
+#profileDrawer .profile-drawer-back:hover{background:var(--drm-menu-hover);transition:none}
+#profileDrawer .profile-drawer-back svg{width:20px;height:20px;fill:currentColor}
+#profileDrawer .profile-drawer-subhead h3{margin:0;color:#e4e6eb;font-size:20px;line-height:1.25;font-weight:700}
+#profileDrawer .profile-drawer-subbody{padding:0 8px 4px;font-size:14px;line-height:1.45}
+#profileDrawer .profile-drawer-subbody p{margin:0 0 6px;color:#e4e6eb}
+#profileDrawer .profile-drawer-subbody>a{color:#2d88ff;text-decoration:none;font-weight:600}
+#profileDrawer .profile-drawer-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;font:inherit;font-size:15px;cursor:pointer}
+#profileDrawer .profile-drawer-toggle:hover{background:var(--drm-menu-hover);transition:none}
+#profileDrawer .profile-drawer-toggle small{display:block;color:#b0b3b8;font-size:12px}
+#profileDrawer .profile-drawer-switch{position:relative;width:40px;height:24px;flex:0 0 40px;border-radius:999px;background:#4e4f50}
+#profileDrawer .profile-drawer-switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#e4e6eb;transition:left .18s ease}
+#profileDrawer .profile-drawer-toggle[aria-checked="true"] .profile-drawer-switch{background:#0866ff}
+#profileDrawer .profile-drawer-toggle[aria-checked="true"] .profile-drawer-switch i{left:19px}
+#profileDrawer .profile-drawer-logout-area{display:block;margin:0;padding:0;background:transparent}
+#profileDrawer .profile-drawer-logout-status{margin:0;color:#ff8b8b;font-size:12px}
+#profileDrawer .profile-drawer-logout-status:empty{display:none}
+
+
+/* Drawer locks page scroll at every width; help link is a 36px target. */
+body.profile-drawer-open{overflow:hidden}
+#profileDrawer .profile-drawer-subbody>a{display:inline-flex;align-items:center;min-height:36px;padding:4px 2px}
+#profileDrawer .profile-drawer-subbody>a:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
+
+/* Desktop drawer open: profile column shifts right of the sidebar. */
+@media(min-width:761px){body.profile-page.sidebar-open main.profile-shell{--shell-left-offset:var(--duss-sidebar-dynamic-width,var(--duss-sidebar-width,240px));
+  --shell-open-width:min(760px,calc(100% - var(--shell-left-offset) - 32px));
+  width:var(--shell-open-width);max-width:760px;
+  margin-left:calc(var(--shell-left-offset) + max(0px,calc((100% - var(--shell-left-offset) - var(--shell-open-width))/2)));
+  margin-right:0}}
+
+/* Thin premium panel scrollbar */
+#profileDrawer{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#profileDrawer::-webkit-scrollbar{width:4px}
+#profileDrawer::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
+#profileDrawer::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
+#profileDrawer::-webkit-scrollbar-track{background:transparent}

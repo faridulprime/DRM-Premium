@@ -68,9 +68,6 @@ html[data-theme="dark"] body{background:#1c1c1d;color:var(--drm-ink);
   --drm-color-action-primary:var(--drm-info);
   --drm-color-focus-ring:var(--drm-info)}
 html[data-theme="dark"] body :is(h1,h2,h3,h4,h5,h6){color:var(--drm-ink)}
-.drm-name{font-family:"Manrope",sans-serif;font-weight:800;white-space:nowrap;text-shadow:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35)) drop-shadow(0 4px 8px rgba(0,0,0,.25))}
-.drm-name .drm-main{background:linear-gradient(180deg,#FFFFFF,#DFE7F1 45%,#AEBDD1 78%,#E6EDF6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.drm-name .drm-accent{background:linear-gradient(94deg,#FF1717,#FF1742);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 /* Plain element base only; component classes always win over it. */
 button{font:inherit;color:inherit;background:none;border:0}
 html[data-theme] body :is(button,a,[role="button"],input[type="button"],input[type="submit"]):focus-visible{
@@ -84,5 +81,3 @@ html.drm-reduce-motion *,html.drm-reduce-motion *::before,html.drm-reduce-motion
   animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 html.drm-larger-text body{font-size:17px}
 
-/* Verified badge sits on the name baseline everywhere. */
-.verified-badge,.notif-verified{vertical-align:-2px;flex:none}

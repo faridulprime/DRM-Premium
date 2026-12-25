@@ -110,7 +110,6 @@ button.tab{background:none;border:0;font-family:inherit}
 [hidden]{display:none!important}
 html,body{overflow-x:clip}
 .followline{flex-wrap:wrap}
-#notificationButton:not([hidden]){display:grid}
 .btn.sm{min-height:36px}
 
 /* Uploads use the shared content-card grid: 6 per row desktop,

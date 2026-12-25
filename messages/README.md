@@ -2,11 +2,12 @@
 
 All chat CSS lives here (`messages.css`): the `/messages` page, the
 homepage Chats panel and the message dock. No other folder may style
-`.msg-*` (rendered emoji glyphs `.msg-emoji` belong to `emoji-picker/`,
+`.msg-*` (rendered emoji glyph sizing `.msg-emoji` lives here too
+since 2026-12-25,
 the composer emoji buttons `.msg-dock-emoji`/`.msg-emoji-btn` live
 here since 2026-12-18, the header
 Messenger button to `header/`). Chat panel/dock markup and logic live in
-`homepage/homepage.html` + `homepage/homepage.js`; the `/messages` page
+`homepage/homepage.html` + `messages/messenger.js` (moved out of `homepage.js` 2026-12-25); the `/messages` page
 is `messages.html` + `messages.js` in this folder.
 "Find people online" is the `online-people/` subfolder (own README) —
 there is no `/live-users` page (deleted 2026-12-17).
@@ -18,7 +19,7 @@ Every floating chat panel/menu uses the panel shadow system
 
 ## Chats panel
 - Anchor: the panel starts right below the **Messenger icon**
-  (JS `msgPlacePanel` in `homepage/homepage.js`, same pattern as the
+  (JS `msgPlacePanel` in `messages/messenger.js`, same pattern as the
   notifications bell anchor) — mobile flush under the icon with no
   gap, 8px side gaps, overlaying the audio player/content; desktop
   icon bottom + 4px. Content-height with a JS max-height cap
