@@ -86,7 +86,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
 
   body:is(.home-page,.public-profile-page) #ytSidebar{
     left:10px;top:58px;bottom:10px;right:auto;
-    width:min(260px,calc(100vw - 20px));min-width:min(260px,calc(100vw - 20px));max-width:min(260px,calc(100vw - 20px));
+    width:min(300px,calc(100vw - 20px));min-width:min(300px,calc(100vw - 20px));max-width:min(300px,calc(100vw - 20px));
     flex:0 0 auto;height:auto;max-height:none;
     padding:16px 14px 14px;box-sizing:border-box;border-radius:18px;
     background:rgba(28,28,29,.72);
@@ -162,7 +162,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
     margin:0;padding:0;text-align:left;vertical-align:middle;
     transform:none;flex:1 1 auto;min-width:0}
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-link{
-    min-height:38px;font-size:13.5px;gap:10px}
+    min-height:42px;font-size:15px;gap:11px}
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-icon svg{
     width:16px;height:16px}
   body:is(.home-page,.public-profile-page) #ytSidebar .tg-icon{color:#37aee2}
