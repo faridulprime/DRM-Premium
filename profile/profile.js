@@ -18,7 +18,7 @@ $("#removeAvatar").addEventListener("click",()=>{selectedAvatar=null;removeExist
 $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("#saveProfile");button.disabled=true;button.textContent="Saving…";setStatus("");
  try{const payload={full_name:$("#fullName").value.trim(),bio:$("#bio").value.trim(),date_of_birth:$("#dateOfBirth").value,gender:genderDropdown.value,location:$("#location").value.trim()};if(selectedAvatar)payload.avatar_data_url=selectedAvatar;if(removeExistingAvatar)payload.remove_avatar=true;
  const res=await fetch("/api/profile",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not save the profile.");
- selectedAvatar=null;removeExistingAvatar=false;setStatus("Your profile has been saved successfully.");if(data.profile?.avatar_url)showAvatar(data.profile.avatar_url);else showAvatar("");
+ selectedAvatar=null;removeExistingAvatar=false;setStatus("Your profile has been saved successfully.");if(data.profile?.avatar_url)showAvatar(data.profile.avatar_url);else showAvatar("");setTimeout(()=>{if(window.opener)window.close();else location.href="/";},900);
  }catch(err){setStatus(err.message,true)}finally{button.disabled=false;button.textContent="Save profile"}
 });
 loadProfile().catch(e=>setStatus(e.message,true));
