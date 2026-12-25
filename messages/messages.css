@@ -133,9 +133,10 @@
 .msg-panel-avatar{width:56px;height:56px;min-width:56px;max-width:56px;min-height:56px;max-height:56px;aspect-ratio:1;flex:none;border-radius:50%;background:transparent;display:grid;place-items:center;font-size:20px;font-weight:700;overflow:hidden;position:relative}
 .msg-panel-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .msg-panel-copy{flex:1;min-width:0}
-.msg-panel-name{display:block;font-size:15px;font-weight:600;color:#e4e6eb}
+.msg-panel-name{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;line-height:1.32;color:#e4e6eb}
+.msg-panel-handle{display:block;font-size:13px;color:#9a9da3;line-height:1.35;margin-top:1px}
 .msg-panel-row.unread .msg-panel-name{font-weight:700;color:#fff}
-.msg-panel-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#b0b3b8;margin-top:2px}
+.msg-panel-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;line-height:1.5;color:#d8dade;margin-top:5px}
 .msg-panel-row.unread .msg-panel-preview{color:#e4e6eb;font-weight:600}
 .msg-panel-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#2d88ff}
 .msg-panel-state{padding:20px 12px;color:#b0b3b8;font-size:13px;line-height:1.6}
@@ -297,7 +298,8 @@
 /* Chats panel — Facebook exact (owner capture 2026-12-25): 360 wide,
    full height to 8px from the bottom, #242526, footer pinned. */
 #messengerPanel{background:#242526;bottom:8px}#dockWindow{background:#252728}
-.msg-panel-row{cursor:pointer;padding:8px}
+.msg-panel-row{cursor:pointer;padding:15px 14px;margin:0 8px;border-radius:0}
+.msg-panel-row+.msg-panel-row{border-top:1px solid rgba(255,255,255,.07)}
 .msg-panel-row:hover{background:#3a3b3c;transition:none}
 .msg-panel-rowmenu{background:#303132;transition:none}
 .msg-panel-rowmenu:hover{background:#4E4F50;transition:none}
@@ -453,13 +455,13 @@
 /* Chats row exact (2026-12-17): Facebook 360x72 row, padding 8,
    gap 8, avatar 56, name 15, preview 13 + time, seen 16 avatar
    at right, hover ... 20px icon in 36 circle. */
-.msg-panel-row{height:72px;min-height:72px;max-height:72px;padding:8px;gap:14px;box-sizing:border-box;position:relative}
-.msg-panel-row:not(.msg-panel-person) .msg-panel-avatar{margin-inline:6px}
+.msg-panel-row{min-height:72px;padding:15px 14px;gap:12px;box-sizing:border-box;position:relative}
+.msg-panel-row:not(.msg-panel-person) .msg-panel-avatar{margin-inline:0}
 .msg-panel-avatar{width:56px;height:56px;min-width:56px;max-width:56px;min-height:56px;max-height:56px}
-.msg-panel-copy{display:flex;flex-direction:column;justify-content:center;gap:2px}
-.msg-panel-name{font-size:15px;line-height:1.34;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-panel-copy{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;flex:1}
+.msg-panel-name{font-size:16px;line-height:1.32;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-panel-row.unread .msg-panel-name{font-weight:600}
-.msg-panel-preview{font-size:13px;line-height:1.34;margin-top:0}
+.msg-panel-preview{font-size:14.5px;line-height:1.5;margin-top:5px}
 .msg-panel-seen{position:relative;width:16px;height:16px;min-width:16px;max-width:16px;min-height:16px;max-height:16px;aspect-ratio:1;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#3a3b3c;color:#e4e6eb;font-size:9px;font-weight:700}
 .msg-panel-seen img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .msg-panel-row .msg-panel-rowmenu{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;position:absolute;right:16px;top:50%;transform:translateY(-50%)}

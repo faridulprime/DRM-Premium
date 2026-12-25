@@ -208,3 +208,8 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
  html[data-theme] body>header.topbar{flex-wrap:wrap;row-gap:6px;height:auto;padding-block:8px}
  html[data-theme] body header.topbar .drm-audio-player{flex:1 1 240px;min-width:215px}
 }
+
+/* Profile alert dot: blue = normal news, yellow = action needed
+   (pending upload, reports, applications) — owner order 2026-12-25. */
+#profileMenuToggle .profile-alert-dot{position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#0866ff;border:2px solid #252728;z-index:3;pointer-events:none}
+#profileMenuToggle .profile-alert-dot.is-action{background:#f5c518}

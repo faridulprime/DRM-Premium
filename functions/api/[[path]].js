@@ -716,7 +716,8 @@ async function handle(req,env){
   const session=await getSession(req,env);if(!session)return fail("Login required.",401);
   if(p.length===1&&m==="GET"){
    const profile=await env.DB.prepare("SELECT full_name,bio,date_of_birth,gender,location,avatar_key,created_at,updated_at FROM user_profiles WHERE user_id=?").bind(session.id).first();
-   return json({profile:profile?{...profile,avatar_url:profile.avatar_key?"/api/profile/avatar?v="+profile.updated_at:null}:{full_name:"",bio:"",date_of_birth:"",gender:"",location:"",avatar_url:null}});
+   const serialRow=await env.DB.prepare("SELECT rowid AS serial FROM users WHERE id=?").bind(session.id).first();
+   return json({profile:profile?{...profile,serial:Number(serialRow?.serial)||1,avatar_url:profile.avatar_key?"/api/profile/avatar?v="+profile.updated_at:null}:{full_name:"",bio:"",date_of_birth:"",gender:"",location:"",serial:Number(serialRow?.serial)||1,avatar_url:null}});
   }
   if(p.length===2&&p[1]==="avatar"&&m==="GET"){
    if(!env.PROFILE_ASSETS)return fail("Profile image storage is not configured.",503);
@@ -767,8 +768,8 @@ async function handle(req,env){
   if(q.length<2)return json({people:[]});
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
   const like="%"+escLike(q)+"%";
-  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=?) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id WHERE u.id<>? AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,user.id,like,like,q,escLike(q)+"%").all()).results||[];
-  return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:!!x.online}))});
+  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=?) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id WHERE u.id<>? AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,user.id,like,like,q,escLike(q)+"%").all()).results||[];
+  return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:drmDisplayName(x.full_name,x.serial),avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:!!x.online}))});
  }
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in to send messages.",401);
@@ -830,20 +831,20 @@ async function handle(req,env){
    const peerIds=[...new Set([...rows.map(r=>r.peer_id),...Object.keys(flags)])];
    const peers={};
    if(peerIds.length){
-    const pr=await inQuery(env,peerIds,ph=>"SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+ph+")");
+    const pr=await inQuery(env,peerIds,ph=>"SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+ph+")");
     for(const x of pr)peers[x.id]=x;
    }
    const convs=[];
    for(const r of rows){
     const pid=r.peer_id,px=peers[pid]||{},fl=flags[pid]||{};
-    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:Number(r.unread_count||0)});
+    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:Number(r.unread_count||0)});
    }
   /* Blocked/Restricted/Spam/Archived lists also show flagged accounts
      with no message history (e.g. blocked before ever chatting). */
   for(const pid of Object.keys(flags)){
    if(convs.some(c=>c.peer_id===pid)||!peers[pid])continue;
    const px=peers[pid],fl=flags[pid];
-   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:String(px.full_name||"").trim()||px.username||"User",peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
+   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
   }
    convs.sort((a,b)=>b.last_at-a.last_at);
    const receiptPeerIds=[...new Set(convs.filter(c=>c.last_sender_id===user.id&&c.last_read_at).map(c=>c.peer_id))];
@@ -865,7 +866,7 @@ async function handle(req,env){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const peerId=(u.searchParams.get("with")||"").trim();
   if(!peerId)return fail("Choose a conversation.",400);
-  const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(peerId).first();
+  const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(peerId).first();
   if(!peer)return fail("That user was not found.",404);
    /* Newest page first (the old ASC LIMIT 200 hid every message after the
       first 200). ?limit=1..100 (default 50); ?before=<created_at>:<id>
@@ -893,7 +894,7 @@ async function handle(req,env){
    const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
    let replyById={};
    if(replyIds.length){const rp=await inQuery(env,replyIds,ph=>"SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+ph+") AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=m.id)",[user.id]);for(const x of rp)replyById[x.id]=x;}
-  return json({peer:{id:peer.id,name:String(peer.full_name||"").trim()||peer.username||"User",username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor});
+  return json({peer:{id:peer.id,name:drmDisplayName(peer.full_name,peer.serial),username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
@@ -999,13 +1000,15 @@ async function handle(req,env){
   await env.DB.prepare("DELETE FROM messages WHERE id=?").bind(mid).run();
   return json({ok:true});
  }
+ function drmDisplayName(fullName,serial){const n=String(fullName||"").trim();return n||("DRM User "+(Number(serial)||1));}
  async function notify(env,userIds,type,videoId,title,body,actorId){const now=Date.now();for(const uid of [...new Set(userIds.filter(Boolean))]){try{await env.DB.prepare("INSERT INTO notifications(id,user_id,type,video_id,title,body,actor_id,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),uid,type,videoId||null,title,body||"",actorId||null,now).run();}catch(e){console.warn("notify failed",String(e?.message||e));}}}
  if(p[0]==="notifications"){
   const nUser=await getSession(req,env);if(!nUser)return fail("Login required.",401);
   if(p.length===1&&m==="GET"){
-   const rows=(await env.DB.prepare("SELECT n.*,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50").bind(nUser.id).all()).results||[];
+   const rows=(await env.DB.prepare("SELECT n.*,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,u.role AS actor_role,u.rowid AS actor_serial,up.full_name AS actor_full_name,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50").bind(nUser.id).all()).results||[];
    const unread=rows.filter(r=>!r.read_at).length;
-   return json({notifications:rows.map(r=>({...r,actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread});
+   const action_unread=rows.filter(r=>!r.read_at&&/pending|report|apply|application|approval/.test(String(r.type||""))).length;
+   return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread});
   }
   if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
   return fail("Notification route not found.",404);

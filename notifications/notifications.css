@@ -57,8 +57,10 @@
   color:#2d88ff;font-size:15px;font-weight:500;cursor:pointer;padding:4px 8px;
   -webkit-tap-highlight-color:transparent;transition:none}
 #notificationPanel .notif-seeall:hover{border-radius:8px;text-decoration:underline}
-#notificationPanel .notif-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:8px;
-  border-radius:8px;background:transparent;transition:none}
+/* Design 04 Airy Spacious (picked 2026-12-25) */
+#notificationPanel .notif-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:15px 14px;margin:0 8px;
+  border-radius:0;background:transparent;transition:none}
+#notificationPanel .notif-row+.notif-row{border-top:1px solid rgba(255,255,255,.07)}
 #notificationPanel .notif-row:hover{background:#3a3b3c}
 #notificationPanel .notif-row:has(.notif-btn:hover){background:transparent}
 #notificationPanel .notif-avatar{position:relative;flex:0 0 56px;width:56px;height:56px;
@@ -72,10 +74,11 @@
 #notificationPanel .notif-row.is-unread .notif-avatar-badge{border-color:#2f343b}
 #notificationPanel .notif-row:hover .notif-avatar-badge{border-color:#3a3b3c}
 #notificationPanel .notif-main{flex:1;min-width:0}
-#notificationPanel .notif-text{font-size:15px;line-height:1.3333;color:#e5e8eb;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#notificationPanel .notif-text strong{font-weight:600}
+#notificationPanel .notif-name{font-size:16px;font-weight:600;line-height:1.32;color:#e4e6eb;display:flex;align-items:center;gap:5px}
+#notificationPanel .notif-verified{width:15px;height:15px;flex:none}
+#notificationPanel .notif-handle{font-size:13px;color:#9a9da3;line-height:1.35;margin-top:1px}
 #notificationPanel .notif-title{display:inline;min-height:0;border:0;background:transparent;padding:0;margin:0;
-  text-align:left;font-size:15px;font-weight:400;line-height:1.35;cursor:pointer;color:#e5e8eb;border-radius:0;transition:none}
+  text-align:left;font-size:14.5px;font-weight:400;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer;color:#e5e8eb;border-radius:0;transition:none}
 #notificationPanel .notif-title:hover{background:transparent;text-decoration:underline;transition:none}
 #notificationPanel .notif-meta{font-size:13px;line-height:1.3;margin-top:1px;color:#b0b3b8}
 #notificationPanel .notif-time{font-size:13px;line-height:1.3;margin-top:1px;color:#b0b3b8}
