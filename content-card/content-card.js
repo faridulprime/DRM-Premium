@@ -104,7 +104,8 @@ function videoCardHTML(v){
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${DRMUtils.esc(v.id)}">Approve</button>`:""):"";
  const poster=posterSrc(thumb(v));
  let reacted=false;try{reacted=(JSON.parse(localStorage.getItem("drm-card-reacts")||"[]")).includes(String(v.id));}catch(e){}
- const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.4 3.6 3.8 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></button>`;
+ const reactCount=Number(v.react_count||0);
+ const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}">${reactCount?`<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span>`:""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.4 3.6 3.8 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></button>`;
  return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
@@ -125,6 +126,13 @@ document.addEventListener("click",e=>{
  list=on?[...list,id]:list.filter(x=>x!==id);
  try{localStorage.setItem("drm-card-reacts",JSON.stringify(list));}catch(err){}
  btn.classList.toggle("on",on);
+ fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d)return;
+  btn.classList.toggle("on",!!d.reacted);
+  let c=btn.querySelector(".card-react-count");
+  if(d.count>0){if(!c){c=document.createElement("span");c.className="card-react-count";btn.prepend(c);}c.textContent=d.count>=1000?(d.count/1000).toFixed(1).replace(/\.0$/,"")+"K":d.count;}
+  else if(c)c.remove();
+ }).catch(()=>{});
  const card=btn.closest(".video-card");
  if(card){card.classList.remove("card-flip");void card.offsetWidth;card.classList.add("card-flip");}
 },true);
