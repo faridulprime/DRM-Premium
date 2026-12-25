@@ -345,8 +345,7 @@ async function audioTrackByKey(env, key) {
   return rows.length === 1 ? rows[0] : null;
 }
 function audioListView(tracks, openId, confirmId) {
-  const text = `<b>Audio Playlist</b>\n${tracks.length} tracks · top 3 first` +
-    `\n\nSend an audio file here, or <code>/addaudio</code> Title | link`;
+  const text = `<b>Audio Playlist</b>\n${tracks.length} tracks · top 3 first`;
   const rows = [];
   const ranked = tracks.filter(t => t.rank);
   const rest = tracks.filter(t => !t.rank);
@@ -386,7 +385,7 @@ function audioListView(tracks, openId, confirmId) {
 }
 async function sendAudioList(env, chatId) {
   const tracks = await audioTracks(env);
-  if (!tracks.length) { await reply(env, chatId, "<b>Audio Playlist</b>\n0 tracks\n\nSend an audio file here, or <code>/addaudio</code> Title | link"); return; }
+  if (!tracks.length) { await reply(env, chatId, "<b>Audio Playlist</b>\n0 tracks"); return; }
   const view = audioListView(tracks, null, null);
   await reply(env, chatId, view.text, view.reply_markup);
 }
@@ -864,7 +863,7 @@ export async function onRequestPost(context) {
         { message: `Add audio track ${fileName} via Telegram bot`, content: b64encode(bytes), branch: "main" });
       if (!put.ok) { await reply(env, chatId, `⚠️ GitHub-এ upload ব্যর্থ (HTTP ${put.status})। একই নামের file আগেই থাকলে নাম বদলে পাঠাও।`); return new Response("ok"); }
       await audit(env, actor, "audio_add_file", fileName);
-      await reply(env, chatId, `✅ Added — <b>${esc(fileName.replace(/\.[^.]+$/, ""))}</b>\nSite deploy হলেই playlist-এ শোনা যাবে (সাধারণত ১ মিনিটের মধ্যে)।`);
+      await reply(env, chatId, `✅ Added — <b>${esc(fileName.replace(/\.[^.]+$/, ""))}</b>`);
       await sendAudioList(env, chatId);
     } catch (e) {
       console.error("telegram audio upload error", String(e?.message || e));
