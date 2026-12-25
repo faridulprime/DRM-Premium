@@ -201,6 +201,20 @@ const publicListCache=new Map();
 /* IP rate limit (hashed bucket in login_rate_limits, raw IP never
    stored; fail-open if the bucket table is unavailable, like login/
    analytics). Returns true when the caller must be rejected 429. */
+ /* OTP send rules (owner decision 2026-12-26): a code can be resent
+    every 30 seconds, each code stays valid 10 minutes, and at most
+    50 codes per email per day (UTC day) for register and reset. */
+ async function otpDailyCount(env,email,kind,now){
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS otp_send_counts(email TEXT NOT NULL,kind TEXT NOT NULL,day INTEGER NOT NULL,count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(email,kind,day))").run();
+  const day=Math.floor(now/86400);
+  const row=await env.DB.prepare("SELECT count FROM otp_send_counts WHERE email=? AND kind=? AND day=?").bind(email,kind,day).first();
+  return Number(row?.count||0);
+ }
+ async function otpDailyIncrement(env,email,kind,now){
+  const day=Math.floor(now/86400);
+  await env.DB.prepare("INSERT INTO otp_send_counts(email,kind,day,count) VALUES(?,?,?,1) ON CONFLICT(email,kind,day) DO UPDATE SET count=count+1").bind(email,kind,day).run();
+  await env.DB.prepare("DELETE FROM otp_send_counts WHERE day<?").bind(day-2).run();
+ }
 async function ipRateLimited(env,req,prefix,limit,windowSec=60){
  const ip=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
  if(!ip)return false;
@@ -310,15 +324,15 @@ async function handle(req,env){
   const usernameTaken=await env.DB.prepare("SELECT id FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
   if(usernameTaken)return fail("This username is not available.",409);
   const now=Math.floor(Date.now()/1000),ip=req.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(ip+env.SESSION_SECRET);
-  await env.DB.prepare("DELETE FROM user_registration_otps WHERE created_at<?").bind(now-300).run();
+  await env.DB.prepare("DELETE FROM user_registration_otps WHERE expires_at<?").bind(now).run();
   const recent=await env.DB.prepare("SELECT created_at FROM user_registration_otps WHERE email=?").bind(email).first();
-  if(recent&&now-Number(recent.created_at)<60)return fail("Wait 1 minute before requesting a new code.",429);
-  const tries=await env.DB.prepare("SELECT COUNT(*) AS n FROM user_registration_otps WHERE ip_hash=? AND created_at>?").bind(ipHash,now-300).first();
-  if(Number(tries?.n||0)>=5)return fail("Too many code requests from this network. Try again in 15 minutes.",429);
+  if(recent&&now-Number(recent.created_at)<30)return fail("Wait 30 seconds before requesting a new code.",429);
+  if(await otpDailyCount(env,email,"register",now)>=50)return fail("Daily code limit reached. Try again tomorrow.",429);
   const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
   const codeHash=await hash(email+":"+code+":"+env.SESSION_SECRET),passwordHashValue=await makePassword(password);
   await env.DB.prepare("INSERT INTO user_registration_otps(email,username,password_hash,code_hash,ip_hash,expires_at,attempts,created_at) VALUES(?,?,?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET username=excluded.username,password_hash=excluded.password_hash,code_hash=excluded.code_hash,ip_hash=excluded.ip_hash,expires_at=excluded.expires_at,attempts=0,created_at=excluded.created_at").bind(email,username,passwordHashValue,codeHash,ipHash,now+600,now).run();
   try{await sendVerificationEmail(env,{to:email,code,type:"user-registration",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();console.error("Registration email failed",String(e?.message||e));return fail("Could not send the verification email. Check the email service configuration.",502)}
+  await otpDailyIncrement(env,email,"register",now);
   return json({ok:true,message:"A 6-digit verification code has been sent to your email. Enter it within 10 minutes."});
  }
  if(p[0]==="auth"&&p[1]==="register-verify"&&m==="POST"){
@@ -353,16 +367,16 @@ async function handle(req,env){
   if(!emailOK(email))return json(generic);
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS password_reset_otps(email TEXT PRIMARY KEY,user_id TEXT,code_hash TEXT NOT NULL,ip_hash TEXT,expires_at INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL)").run();
   const now=Math.floor(Date.now()/1000),ip=req.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(ip+env.SESSION_SECRET);
-  await env.DB.prepare("DELETE FROM password_reset_otps WHERE created_at<?").bind(now-3600).run();
+  await env.DB.prepare("DELETE FROM password_reset_otps WHERE expires_at<?").bind(now).run();
   const recent=await env.DB.prepare("SELECT created_at FROM password_reset_otps WHERE email=?").bind(email).first();
-  if(recent&&now-Number(recent.created_at)<60)return fail("Wait 1 minute before requesting a new code.",429);
-  const tries=await env.DB.prepare("SELECT COUNT(*) AS n FROM password_reset_otps WHERE ip_hash=? AND created_at>?").bind(ipHash,now-300).first();
-  if(Number(tries?.n||0)>=5)return fail("Too many code requests from this network. Try again in 15 minutes.",429);
+  if(recent&&now-Number(recent.created_at)<30)return fail("Wait 30 seconds before requesting a new code.",429);
+  if(await otpDailyCount(env,email,"reset",now)>=50)return fail("Daily code limit reached. Try again tomorrow.",429);
   const user=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
   const codeHash=await hash("reset:"+email+":"+(user?code:String(random[0]))+":"+env.SESSION_SECRET);
   await env.DB.prepare("INSERT INTO password_reset_otps(email,user_id,code_hash,ip_hash,expires_at,attempts,created_at) VALUES(?,?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET user_id=excluded.user_id,code_hash=excluded.code_hash,ip_hash=excluded.ip_hash,expires_at=excluded.expires_at,attempts=0,created_at=excluded.created_at").bind(email,user?user.id:null,codeHash,ipHash,now+600,now).run();
   if(user){try{await sendVerificationEmail(env,{to:email,code,type:"password-reset",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM password_reset_otps WHERE email=?").bind(email).run();console.error("Password reset email failed",String(e?.message||e));return fail("Could not send the reset email. Check the email service configuration.",502)}}
+  await otpDailyIncrement(env,email,"reset",now);
   return json(generic);
  }
  if(p[0]==="auth"&&p[1]==="reset-verify"&&m==="POST"){
@@ -377,14 +391,12 @@ async function handle(req,env){
   const expected=await hash("reset:"+email+":"+code+":"+env.SESSION_SECRET);
   if(expected!==pending.code_hash){await env.DB.prepare("UPDATE password_reset_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Reset code is incorrect.",403)}
   /* New password + every existing session invalidated + code consumed,
-     in one batch. Login throttle for the account is cleared too. */
-  const acctKey="acct:"+await hexHash(email);
+     in one batch. */
   await env.DB.batch([
    env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(await makePassword(password),pending.user_id),
    env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(pending.user_id),
    env.DB.prepare("DELETE FROM password_reset_otps WHERE email=?").bind(email)
   ]);
-  try{await env.DB.prepare("DELETE FROM login_rate_limits WHERE bucket_key=?").bind(acctKey).run();}catch{}
   return json({ok:true,message:"Password updated. Sign in with your new password."});
  }
  if(p[0]==="auth"&&p[1]==="status"&&m==="GET")return json({configured:await adminsExist(env.DB)});
@@ -433,35 +445,14 @@ async function handle(req,env){
   const username=identifier.replace(/^@/,"");
   if(typeof d?.password!=="string"||(isEmail?!emailOK(identifier):!/^[a-zA-Z0-9_]{3,30}$/.test(username)))return fail("Email/Username and password are required.");
    const now=Math.floor(Date.now()/1000);
-   /* Login throttle (0030): failure buckets per account, per IP and per
-      account+IP pair; keys are SHA-256 hashes, raw IP/identifier never
-      stored. Fail-safe: if the table is not applied yet (or D1 errors),
-      login proceeds exactly as before instead of locking everyone out. */
-   const loginIp=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
-   const acctKey="acct:"+await hexHash((isEmail?identifier.toLowerCase():username.toLowerCase()));
-   const ipKey=loginIp?"ip:"+await hexHash(loginIp):null;
-   const pairKey="pair:"+await hexHash(acctKey+"|"+(loginIp||"unknown"));
-   const throttleBuckets=[[pairKey,5],[acctKey,20],...(ipKey?[[ipKey,50]]:[])];
-   try{
-    const locked=await inQuery(env,throttleBuckets.map(b=>b[0]),ph=>"SELECT bucket_key,locked_until FROM login_rate_limits WHERE bucket_key IN ("+ph+") AND locked_until>?",[now]);
-    if(locked.length){const retry=Math.max(1,Math.max(...locked.map(r=>Number(r.locked_until)))-now);return json({error:"Too many login attempts. Try again later."},429,{"retry-after":String(retry)});}
-   }catch(e){console.warn("login throttle check unavailable",String(e?.message||e));}
-   const recordLoginFailure=async()=>{
-    try{
-     for(const [key,limit] of throttleBuckets){
-      await env.DB.prepare("INSERT INTO login_rate_limits(bucket_key,attempts,window_start,locked_until,updated_at) VALUES(?,1,?,0,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=CASE WHEN ?-window_start>=900 THEN 1 ELSE attempts+1 END,window_start=CASE WHEN ?-window_start>=900 THEN ? ELSE window_start END,locked_until=CASE WHEN (CASE WHEN ?-window_start>=900 THEN 1 ELSE attempts+1 END)>=? THEN ?+900 ELSE locked_until END,updated_at=?")
-       .bind(key,now,now,now,now,now,now,limit,now,now).run();
-     }
-     await env.DB.prepare("DELETE FROM login_rate_limits WHERE updated_at<?").bind(now-86400).run();
-    }catch(e){console.warn("login throttle record unavailable",String(e?.message||e));}
-   };
+   /* No login lockout (owner decision 2026-12-26): repeated wrong
+      passwords never block anyone from signing in. */
   const user=isEmail
    ?await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE email=? COLLATE NOCASE").bind(identifier.toLowerCase()).first()
    :await env.DB.prepare("SELECT id,email,username,password_hash,role,email_verified FROM users WHERE username=? COLLATE NOCASE").bind(username).first();
-   if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");await recordLoginFailure();return fail("Incorrect credentials.",401);}
-   if(!await verifyPassword(d.password,user.password_hash)){await recordLoginFailure();return fail("Incorrect credentials.",401);}
+   if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("Incorrect credentials.",401);}
+   if(!await verifyPassword(d.password,user.password_hash))return fail("Incorrect credentials.",401);
    if(user.email_verified===0)return fail("Incorrect credentials.",401);
-   try{await inQuery(env,[pairKey,acctKey],ph=>"DELETE FROM login_rate_limits WHERE bucket_key IN ("+ph+") RETURNING bucket_key");}catch{}
   const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
   if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"This account has been permanently banned.":("This account is temporarily suspended. Try again: "+until),403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();

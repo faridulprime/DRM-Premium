@@ -126,7 +126,7 @@
       ],
       "notes": [
         "Additive and idempotent; inserts only four system folder records.",
-        "Existing 2027–2029 taxonomy nodes remain stored but are excluded from the public Year selector.",
+        "Existing 2027\u20132029 taxonomy nodes remain stored but are excluded from the public Year selector.",
         "This file remains immutable migration history; current runtime code uses movie_* table names."
       ]
     },
@@ -162,7 +162,7 @@
       ],
       "notes": [
         "INSERT OR IGNORE seed; re-running is safe.",
-        "Already applied to production drmdatabase (2026-12-04). Songs are MP3 files under /audio/ in the repo, served by Cloudflare Pages — no R2."
+        "Already applied to production drmdatabase (2026-12-04). Songs are MP3 files under /audio/ in the repo, served by Cloudflare Pages \u2014 no R2."
       ]
     },
     {
@@ -198,7 +198,7 @@
       ],
       "notes": [
         "CREATE TABLE IF NOT EXISTS + CREATE INDEX IF NOT EXISTS; re-running is safe.",
-        "Historical only — no editor, API route or frontend reads this table. Do not build on it."
+        "Historical only \u2014 no editor, API route or frontend reads this table. Do not build on it."
       ]
     },
     {
@@ -463,6 +463,15 @@
       ],
       "notes": [
         "ALTER TABLE ADD COLUMN is not re-runnable once applied. API fails safe to legacy upsert until applied."
+      ]
+    },
+    {
+      "order": 43,
+      "file": "0041_otp_send_counts.sql",
+      "purpose": "otp_send_counts for the 50-codes-per-email-per-day OTP limit (register + password reset).",
+      "depends_on": [],
+      "notes": [
+        "CREATE TABLE IF NOT EXISTS; re-running is safe. API also creates lazily."
       ]
     }
   ]
