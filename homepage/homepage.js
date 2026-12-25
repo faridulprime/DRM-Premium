@@ -571,16 +571,16 @@ function drmOpenSocial(icon){
 function initSidebarSocial(){
  const wrap=document.querySelector("#ytSidebar");if(!wrap)return;
  wrap.addEventListener("click",e=>{
-  const copyIcon=e.target?.closest?.(".drm-social-icon[data-copy]");
+  const copyIcon=e.target?.closest?.(".drm-follow-icon[data-copy]");
   if(copyIcon){drmCopyEmail(copyIcon);return;}
-  const icon=e.target?.closest?.(".drm-social-icon[data-href]");
+  const icon=e.target?.closest?.(".drm-follow-icon[data-href]");
   if(icon)drmOpenSocial(icon);
  });
  wrap.addEventListener("keydown",e=>{
   if(!(e.key==="Enter"||e.key===" "))return;
-  const copyIcon=e.target?.closest?.(".drm-social-icon[data-copy]");
+  const copyIcon=e.target?.closest?.(".drm-follow-icon[data-copy]");
   if(copyIcon){e.preventDefault();drmCopyEmail(copyIcon);return;}
-  const icon=e.target?.closest?.(".drm-social-icon[data-href]");
+  const icon=e.target?.closest?.(".drm-follow-icon[data-href]");
   if(icon){e.preventDefault();drmOpenSocial(icon);}
  });
 }

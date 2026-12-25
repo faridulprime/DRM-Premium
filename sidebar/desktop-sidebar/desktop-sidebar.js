@@ -25,8 +25,8 @@
     if (!sidebar || !toggle) return;
     const state = Boolean(open);
     clearTimeout(closeTimer);
-    if (mobile() && window.DRMAnimations) {
-      window.DRMAnimations.drawer({ sidebar, backdrop, toggle, open: state, variant: "signup" });
+    if (mobile() && window.DRMMotion) {
+      window.DRMMotion.drawer({ sidebar, backdrop, toggle, open: state, variant: "signup" });
       return;
     }
     sidebar.classList.remove("mobile-open");
@@ -75,12 +75,12 @@
       const sidebar = document.getElementById("ytSidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
       const toggle = document.getElementById("menuToggle");
-      if (sidebar && mobile() && window.DRMAnimations) {
+      if (sidebar && mobile() && window.DRMMotion) {
         /* Same animated close as backdrop/outside click. Removing classes
            alone left motion.js inline transform/opacity in place,
            so the drawer stayed on screen and outside clicks then saw it as
            already closed and did nothing. */
-        window.DRMAnimations.drawer({ sidebar, backdrop, toggle, open: false });
+        window.DRMMotion.drawer({ sidebar, backdrop, toggle, open: false });
       } else {
         sidebar?.classList.remove("mobile-open");
         ["transition", "animation", "transform", "opacity", "visibility", "pointer-events", "will-change"]
@@ -95,7 +95,7 @@
     if (e.target?.closest?.("#menuToggle")) { setOpen(!isOpen()); return; }
     if (e.target?.id === "sidebarBackdrop") { setOpen(false); return; }
     if (e.target?.closest?.("#ytSidebar .side-link")) { setOpen(false); return; }
-    const copyIcon = e.target?.closest?.("#ytSidebar .drm-social-icon[data-copy]");
+    const copyIcon = e.target?.closest?.("#ytSidebar .drm-follow-icon[data-copy]");
     if (copyIcon) {
       const addr = copyIcon.dataset.copy || "";
       const done = (ok) => {
@@ -104,7 +104,7 @@
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(addr).then(() => done(true), () => done(false));
       return;
     }
-    const icon = e.target?.closest?.("#ytSidebar .drm-social-icon[data-href]");
+    const icon = e.target?.closest?.("#ytSidebar .drm-follow-icon[data-href]");
     if (icon) window.open(icon.dataset.href, "_blank", "noopener");
   });
   document.addEventListener("pointerdown", (e) => {
@@ -118,9 +118,9 @@
     if (isHome()) return;
     if (e.key === "Escape" && isOpen()) { setOpen(false); return; }
     if (!(e.key === "Enter" || e.key === " ")) return;
-    const copyIcon = e.target?.closest?.("#ytSidebar .drm-social-icon[data-copy]");
+    const copyIcon = e.target?.closest?.("#ytSidebar .drm-follow-icon[data-copy]");
     if (copyIcon) { e.preventDefault(); copyIcon.click(); return; }
-    const icon = e.target?.closest?.("#ytSidebar .drm-social-icon[data-href]");
+    const icon = e.target?.closest?.("#ytSidebar .drm-follow-icon[data-href]");
     if (icon) { e.preventDefault(); icon.click(); }
   });
   window.matchMedia("(max-width: 760px)").addEventListener?.("change", () => {

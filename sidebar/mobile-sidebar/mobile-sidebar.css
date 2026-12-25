@@ -83,13 +83,13 @@
     margin:0;padding:0;text-align:left;vertical-align:middle;
     transform:none;flex:1 1 auto;min-width:0}
   /* Follow Us + backup, glass style */
-  body:is(.home-page,.public-profile-page) #ytSidebar .drm-social-icons{
+  body:is(.home-page,.public-profile-page) #ytSidebar .drm-follow-icons{
     display:flex;gap:10px;padding:2px 12px 4px;margin:0}
-  body:is(.home-page,.public-profile-page) #ytSidebar .drm-social-icon{
+  body:is(.home-page,.public-profile-page) #ytSidebar .drm-follow-icon{
     width:42px;height:42px;min-width:42px;min-height:42px;
     border-radius:50%;background:rgba(255,255,255,.1);color:#e5e8eb;
     display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
-  body:is(.home-page,.public-profile-page) #ytSidebar .drm-social-icon:hover{background:#3b3d3e}
+  body:is(.home-page,.public-profile-page) #ytSidebar .drm-follow-icon:hover{background:#3b3d3e}
   body:is(.home-page,.public-profile-page) #ytSidebar .drm-backup-link{
     display:flex;gap:11px;margin:16px 0 0;padding:13px 12px;box-sizing:border-box;width:100%;
     border:0;border-radius:14px;background:rgba(255,255,255,.08);
