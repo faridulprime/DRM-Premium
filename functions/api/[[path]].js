@@ -199,6 +199,26 @@ const PUBLIC_LIST_TTL_MS=20000;
 let publicListVersion=0;
 let lastAnalyticsCleanup=0;
 const publicListCache=new Map();
+/* IP rate limit (hashed bucket in login_rate_limits, raw IP never
+   stored; fail-open if the bucket table is unavailable, like login/
+   analytics). Returns true when the caller must be rejected 429. */
+async function ipRateLimited(env,req,prefix,limit,windowSec=60){
+ const ip=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
+ if(!ip)return false;
+ const now=Math.floor(Date.now()/1000);
+ try{
+  const key=prefix+await hexHash(ip);
+  const row=await env.DB.prepare("SELECT locked_until FROM login_rate_limits WHERE bucket_key=?").bind(key).first();
+  if(row&&Number(row.locked_until)>now)return true;
+  await env.DB.prepare("INSERT INTO login_rate_limits(bucket_key,attempts,window_start,locked_until,updated_at) VALUES(?,1,?,0,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=CASE WHEN ?-window_start>=? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN ?-window_start>=? THEN ? ELSE window_start END,locked_until=CASE WHEN (CASE WHEN ?-window_start>=? THEN 1 ELSE attempts+1 END)>=? THEN ?+? ELSE locked_until END,updated_at=?")
+   .bind(key,now,now,now,windowSec,now,windowSec,now,now,windowSec,limit,now,windowSec,now).run();
+ }catch(e){console.warn(prefix+"throttle unavailable",String(e?.message||e));}
+ return false;
+}
+/* /api/cast result cache: same title looked up repeatedly (every
+   detail open) must not re-spend TMDB quota. Found results only,
+   1h TTL, bounded size. */
+const castCache=new Map();
 function bumpPublicLists(){publicListVersion++;publicListCache.clear()}
 function publicListResponse(req,sessionUser,body){
  /* Shared-cache permission is anonymous-only: no session user and no
@@ -270,7 +290,12 @@ async function handle(req,env){
      remove any row already there so the online list drops them now. */
   if(visitor){const d=await readBody(req).catch(()=>null);let activeOff=d?.active===false;if(!activeOff){try{const sr=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(visitor.id).first();const extra=sr?JSON.parse(sr.settings_json)?.extra:null;if(extra&&extra.chatActiveStatus===false)activeOff=true;}catch{}}if(activeOff){await env.DB.prepare("DELETE FROM visitor_presence WHERE presence_key=?").bind("u:"+visitor.id).run().catch(()=>{});await env.DB.prepare("DELETE FROM admin_presence WHERE user_id=?").bind(visitor.id).run().catch(()=>{});return json({ok:true,active:false});}}
   if(visitor){const hourStart=Math.floor(now/3600)*3600;await env.DB.prepare("INSERT INTO user_activity_hours(user_id,hour_start,last_seen) VALUES(?,?,?) ON CONFLICT(user_id,hour_start) DO UPDATE SET last_seen=excluded.last_seen").bind(visitor.id,hourStart,now).run();await env.DB.prepare("DELETE FROM user_activity_hours WHERE hour_start<?").bind(now-7776000).run();const key="u:"+visitor.id;await env.DB.prepare("INSERT INTO visitor_presence(presence_key,user_id,guest_label,last_seen) VALUES(?,?,NULL,?) ON CONFLICT(presence_key) DO UPDATE SET user_id=excluded.user_id,guest_label=NULL,last_seen=excluded.last_seen").bind(key,visitor.id,now).run();await env.DB.prepare("DELETE FROM visitor_presence WHERE last_seen<?").bind(now-45).run();return json({ok:true});}
-  let token=visitorToken(req),isNew=!/^[A-Za-z0-9_-]{30,80}$/.test(token);if(isNew)token=b64(crypto.getRandomValues(new Uint8Array(32)));
+  let token=visitorToken(req),isNew=!/^[A-Za-z0-9_-]{30,80}$/.test(token);
+  /* New-guest creation is rate-limited per IP so scripts cannot flood
+     the active list with fake guests; heartbeats carrying an existing
+     visitor cookie are unaffected. */
+  if(isNew&&await ipRateLimited(env,req,"presence-guest:",10))return fail("Too many new visitors from this network. Try again shortly.",429);
+  if(isNew)token=b64(crypto.getRandomValues(new Uint8Array(32)));
   const visitorHash=await hash(token),key="g:"+visitorHash,label="Guest "+visitorHash.slice(0,5).toUpperCase();
   await env.DB.prepare("INSERT INTO visitor_presence(presence_key,user_id,guest_label,last_seen) VALUES(?,NULL,?,?) ON CONFLICT(presence_key) DO UPDATE SET last_seen=excluded.last_seen").bind(key,label,now).run();await env.DB.prepare("DELETE FROM visitor_presence WHERE last_seen<?").bind(now-45).run();
   return json({ok:true},200,isNew?{"set-cookie":VISITOR_COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000"}:{});
@@ -656,6 +681,9 @@ async function handle(req,env){
   const suggested_category=isAnime?{slug:"anime",name:"Anime"}:genreIds.includes(99)?{slug:"documentary",name:"Documentary"}:mediaType==="tv"?{slug:"tv-show",name:"TV Show"}:{slug:"movie",name:"Movie"};
   return json({ok:true,found:true,title:det.title||det.name||title,year:year||(rd?rd.slice(0,4):""),release_date:rd,dateLong,country:first?.name||"",flag:first?flagOf(first.code):"",countries,genre:(det.genres||[]).map(g=>g.name).join(", "),rating:det.vote_average||null,imdbRating,languages,poster:det.poster_path?("https://image.tmdb.org/t/p/w500"+det.poster_path):"",runtime:det.runtime||(Array.isArray(det.episode_run_time)?det.episode_run_time[0]:null)||null,overview:det.overview||"",actor,actorCharacter,actorPhoto,cast,media_type:mediaType,genre_ids:genreIds,original_language:det.original_language||"",origin_country:originCountries,suggested_category})}
  if(p[0]==="cast"&&m==="GET"){const q=(u.searchParams.get("q")||"").trim().slice(0,80);if(q.length<2)return fail("Type a title first.",400);
+  const castKey=q.toLowerCase(),castHit=castCache.get(castKey);
+  if(castHit&&castHit.exp>Date.now())return json(castHit.body);
+  if(await ipRateLimited(env,req,"cast:",30))return fail("Too many cast lookups. Try again shortly.",429);
   let key=env.TMDB_API_KEY||"";if(!key){try{const row=await env.DB.prepare("SELECT value FROM settings WHERE key='tmdb_api_key'").first();key=row?.value||"";}catch{}}if(!key)return json({ok:true,found:false});
   const tmdb=async path=>{try{const r=await fetch("https://api.themoviedb.org/3"+path,{headers:{"accept":"application/json"}});if(!r.ok)return null;return await r.json()}catch{return null}};
   const ym=q.match(/\((19|20)\d{2}\)/);const year=ym?ym[0].slice(1,5):"";const title=q.replace(/\s*\((19|20)\d{2}\)\s*/,"").trim()||q;
@@ -668,7 +696,10 @@ async function handle(req,env){
   if(!det)return json({ok:true,found:false});
   const cl=Array.isArray(cr?.cast)?cr.cast.filter(c=>c&&c.name):[];
   const cast=cl.slice(0,10).map(c=>({name:c.name,character:c.character||"",photo:c.profile_path?("https://image.tmdb.org/t/p/w185"+c.profile_path):""}));
-  return json({ok:true,found:true,title:det.title||title,year:year||(det.release_date?det.release_date.slice(0,4):""),poster:det.poster_path?("https://image.tmdb.org/t/p/w500"+det.poster_path):"",overview:det.overview||"",cast})}
+  const castBody={ok:true,found:true,title:det.title||title,year:year||(det.release_date?det.release_date.slice(0,4):""),poster:det.poster_path?("https://image.tmdb.org/t/p/w500"+det.poster_path):"",overview:det.overview||"",cast};
+  if(castCache.size>=200)castCache.delete(castCache.keys().next().value);
+  castCache.set(castKey,{exp:Date.now()+3600000,body:castBody});
+  return json(castBody)}
  if(p[0]==="home-sections"&&m==="GET"){const user=await getSession(req,env);const isOwner=Boolean(user&&user.role==="owner");const r=await env.DB.prepare(isOwner?"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections ORDER BY sort_order ASC":"SELECT id,title,sort_by,sort_dir,categories,card_limit,sort_order,visible FROM home_sections WHERE visible=1 ORDER BY sort_order ASC").all();return json((r.results||[]).map(x=>({...x,categories:safeJSON(x.categories,["all"])})))}
  // Mini audio player (2026-12-04): playlist tracks + remembered play/pause.
  // Owner star ranking (2026-12-04): audio_tracks.rank (NULL = unranked, 1/2/3 =
@@ -736,8 +767,40 @@ async function handle(req,env){
  // their own device (localStorage) — no guest server storage/load.
  if(p[0]==="user-settings"&&p.length===1){
   const user=await getSession(req,env);if(!user)return fail("Login required.",401);
-  if(m==="GET"){let row=null;try{row=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(user.id).first();}catch{return json({settings:null,needsMigration:true})}let settings=null;try{settings=row?JSON.parse(row.settings_json):null;}catch{}return json({settings});}
-  if(m==="POST"){const d=await readBody(req);const settings=d?.settings;if(!settings||typeof settings!=="object"||Array.isArray(settings))return fail("Settings object required.",400);const encoded=JSON.stringify(settings);if(new TextEncoder().encode(encoded).length>65536)return fail("Settings are too large.",400);if(/(password|passwd|token|secret|otp|credential|api_?key)/i.test(encoded.replace(/"[^"]*":/g,m2=>m2))&&/"(password|passwd|token|secret|otp|credential|api_?key)"\s*:/i.test(encoded))return fail("Secrets cannot be stored in settings.",400);try{await env.DB.prepare("INSERT INTO user_settings(user_id,settings_json,updated_at) VALUES(?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET settings_json=excluded.settings_json,updated_at=datetime('now')").bind(user.id,encoded).run();}catch{return fail("Settings storage is not installed yet. Apply migration 0025.",503)}return json({ok:true});}
+  if(m==="GET"){let row=null;try{row=await env.DB.prepare("SELECT settings_json,revision FROM user_settings WHERE user_id=?").bind(user.id).first();}
+   catch(e){if(!/revision|no such column/i.test(String(e?.message||e)))return json({settings:null,needsMigration:true});
+    try{row=await env.DB.prepare("SELECT settings_json FROM user_settings WHERE user_id=?").bind(user.id).first();}catch{return json({settings:null,needsMigration:true})}}
+   let settings=null;try{settings=row?JSON.parse(row.settings_json):null;}catch{}
+   return json({settings,revision:Number(row?.revision||0)});}
+  if(m==="POST"){const d=await readBody(req);const settings=d?.settings;if(!settings||typeof settings!=="object"||Array.isArray(settings))return fail("Settings object required.",400);const encoded=JSON.stringify(settings);if(new TextEncoder().encode(encoded).length>65536)return fail("Settings are too large.",400);if(/(password|passwd|token|secret|otp|credential|api_?key)/i.test(encoded.replace(/"[^"]*":/g,m2=>m2))&&/"(password|passwd|token|secret|otp|credential|api_?key)"\s*:/i.test(encoded))return fail("Secrets cannot be stored in settings.",400);/* Revision check (migration 0040): two devices must not silently
+     overwrite each other. A save carrying a stale baseRevision is
+     rejected 409 with the current settings+revision so the client
+     can merge its local change onto the latest and retry. Saves
+     without baseRevision (old clients) stay unconditional. Until
+     0040 is applied this fails safe to the legacy upsert. */
+    const baseRev=Number.isInteger(d?.baseRevision)&&d.baseRevision>=0?d.baseRevision:null;
+    try{
+     const cur=await env.DB.prepare("SELECT settings_json,revision FROM user_settings WHERE user_id=?").bind(user.id).first();
+     const curRev=Number(cur?.revision||0);
+     if(baseRev!==null&&baseRev!==curRev){
+      let curSettings=null;try{curSettings=cur?JSON.parse(cur.settings_json):null;}catch{}
+      return json({error:"Settings changed on another device.",settings:curSettings,revision:curRev},409);
+     }
+     let r;
+     if(cur)r=await env.DB.prepare("UPDATE user_settings SET settings_json=?,revision=revision+1,updated_at=datetime('now') WHERE user_id=? AND revision=?").bind(encoded,user.id,curRev).run();
+     else r=await env.DB.prepare("INSERT INTO user_settings(user_id,settings_json,revision,updated_at) VALUES(?,?,1,datetime('now'))").bind(user.id,encoded).run();
+     if(!r.meta?.changes){
+      const nowRow=await env.DB.prepare("SELECT settings_json,revision FROM user_settings WHERE user_id=?").bind(user.id).first();
+      let nowSettings=null;try{nowSettings=nowRow?JSON.parse(nowRow.settings_json):null;}catch{}
+      return json({error:"Settings changed on another device.",settings:nowSettings,revision:Number(nowRow?.revision||0)},409);
+     }
+     return json({ok:true,revision:curRev+1});
+    }catch(e){
+     if(!/revision|no such column/i.test(String(e?.message||e)))return fail("Settings storage is not installed yet. Apply migration 0025.",503);
+     try{await env.DB.prepare("INSERT INTO user_settings(user_id,settings_json,updated_at) VALUES(?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET settings_json=excluded.settings_json,updated_at=datetime('now')").bind(user.id,encoded).run();}
+     catch{return fail("Settings storage is not installed yet. Apply migration 0025.",503)}
+     return json({ok:true,revision:null});
+    }}
   if(m==="DELETE"){try{await env.DB.prepare("DELETE FROM user_settings WHERE user_id=?").bind(user.id).run();}catch{}return json({ok:true});}
  }
  if(p[0]==="audio-pref"&&m==="GET"){const key=await audioPrefKey(req,env);const row=await env.DB.prepare("SELECT playing,position,volume,track_id FROM audio_prefs WHERE key=?").bind(key).first();return json(row?{playing:row.playing===1,position:Number(row.position)||0,volume:Number(row.volume)||0,track_id:row.track_id||null}:{playing:true,position:0,volume:0.8,track_id:null})}
@@ -841,7 +904,14 @@ async function handle(req,env){
    const now=Math.floor(Date.now()/1000);
    const r=await env.DB.prepare("INSERT OR IGNORE INTO user_follows(follower_id,following_id,created_at) VALUES(?,?,?)").bind(viewer.id,target.id,now).run();
    following=true;
-   if(r.meta?.changes)await notify(env,[target.id],"follow",null,"New follower","@"+viewer.username+" started following you.",viewer.id);
+   if(r.meta?.changes){
+    /* Follow/unfollow cycling must not spam the bell: the same
+       follower -> followed pair notifies at most once per 24h.
+       The follow itself always works. */
+    let recentFollow=false;
+    try{recentFollow=!!await env.DB.prepare("SELECT 1 AS x FROM notifications WHERE user_id=? AND actor_id=? AND type='follow' AND created_at>=? LIMIT 1").bind(target.id,viewer.id,Date.now()-86400000).first();}catch{}
+    if(!recentFollow)await notify(env,[target.id],"follow",null,"New follower","@"+viewer.username+" started following you.",viewer.id);
+   }
   }else{
    await env.DB.prepare("DELETE FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,target.id).run();
   }
@@ -1556,6 +1626,10 @@ async function handle(req,env){
   return json({ok:true,id:v.id,filled,found:true,matched:{title:det.title||det.name||searchTitle,year:yearOfX(pick),media_type:mediaType}});
  }
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===3&&m==="DELETE"){
+  /* Delete rule (owner decision 2026-12-26): an Admin deletes their
+     OWN uploads freely, approved included, no approval step; an
+     Admin can never delete someone else's upload. Moderator and
+     Owner can delete anything. */
   const target=await env.DB.prepare("SELECT id FROM videos WHERE id=? AND (?='owner' OR ?='moderator' OR owner_id=?)").bind(p[2],user.role,user.role,user.id).first();
   if(!target)return fail("Video not found or it is not yours.",404);
   /* Delete the card and everything that references it in one batch,

@@ -40,6 +40,8 @@ var user=null;              /* logged-in user or null (guest) */
 var extra={};               /* language / notifications / sidebar etc. */
 try{var _bootGuest=JSON.parse(lsGet(GUEST_PREFIX+DEV)||"null");if(_bootGuest&&_bootGuest.extra&&typeof _bootGuest.extra==="object")extra=_bootGuest.extra;}catch(e){}
 var saveTimer=null,lastSent="";
+var accountRevision=null;  /* server revision this device last synced */
+var baseSnapshot=null;     /* settings as last known on the server */
 function snapshot(){
  var out={v:1,keys:{},extra:extra};
  PREF_KEYS.forEach(function(k){var v=lsGet(k);if(v!==null)out.keys[k]=v;});
@@ -75,15 +77,61 @@ function guestSave(){
 function guestLoad(){
  try{return JSON.parse(lsGet(GUEST_PREFIX+DEV)||"null");}catch(e){return null;}
 }
+function clone(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return o;}}
+/* Merge only this device's changes (base -> local) onto the latest
+   server settings, so a change made on another device in the
+   meantime is kept instead of being overwritten. */
+function mergeLocalChanges(base,local,server){
+ var out=clone(server)||{v:1,keys:{},extra:{}};
+ out.keys=out.keys||{};out.extra=out.extra||{};
+ [["keys"],["extra"]].forEach(function(part){
+   var k=part[0],b=(base&&base[k])||{},l=(local&&local[k])||{};
+   var names={};Object.keys(b).forEach(function(n){names[n]=1;});
+   Object.keys(l).forEach(function(n){names[n]=1;});
+   Object.keys(names).forEach(function(n){
+     if(JSON.stringify(b[n])===JSON.stringify(l[n]))return; /* unchanged here */
+     if(n in l)out[k][n]=clone(l[n]);else delete out[k][n];
+   });
+ });
+ return out;
+}
+async function saveNow(settingsObj,retried){
+ var payload={settings:settingsObj};
+ if(accountRevision!==null)payload.baseRevision=accountRevision;
+ var body=JSON.stringify(payload);
+ if(body===lastSent&&!retried)return;
+ lastSent=body;
+ var r;
+ try{
+   r=await origFetch("/api/user-settings",{method:"POST",credentials:"same-origin",
+     headers:{"Content-Type":"application/json"},body:body});
+ }catch(e){lastSent="";return;}
+ if(r.ok){
+   var d=null;try{d=await r.json();}catch(e){}
+   if(d&&typeof d.revision==="number")accountRevision=d.revision;
+   baseSnapshot=clone(settingsObj);
+   return;
+ }
+ if(r.status===409&&!retried){
+   /* Another device saved first: pull its settings, reapply only
+      this device's changes on top, retry once with the new base. */
+   var c=null;try{c=await r.json();}catch(e){}
+   if(c&&typeof c.revision==="number"){
+     var merged=mergeLocalChanges(baseSnapshot,settingsObj,c.settings);
+     accountRevision=c.revision;
+     baseSnapshot=clone(c.settings);
+     applySnapshot(merged);
+     lastSent="";
+     return saveNow(merged,true);
+   }
+ }
+ lastSent="";
+}
 function scheduleSave(){
  clearTimeout(saveTimer);
  saveTimer=setTimeout(function(){
    if(!user){guestSave();return;}          /* guest: device only, zero server */
-   var body=JSON.stringify({settings:stripSecrets(snapshot())});
-   if(body===lastSent)return;
-   lastSent=body;
-   fetch("/api/user-settings",{method:"POST",credentials:"same-origin",
-     headers:{"Content-Type":"application/json"},body:body}).catch(function(){lastSent="";});
+   saveNow(stripSecrets(snapshot()),false);
  },2000);                                   /* debounced: no server pressure */
 }
 /* Capture existing preference writes site-wide without touching every feature. */
@@ -331,7 +379,9 @@ async function openSettings(){
  var account=null;
  try{
    var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
-   if(r.ok)account=(await r.json()).settings||null;
+   if(r.ok){var gd=await r.json();account=gd.settings||null;
+     if(typeof gd.revision==="number")accountRevision=gd.revision;
+     baseSnapshot=clone(account);}
  }catch(e){}
  var choice=await askMerge(account);
  if(!choice)return;
@@ -376,7 +426,9 @@ async function initAccount(){
  var account=null;
  try{
    var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
-   if(r.ok)account=(await r.json()).settings||null;
+   if(r.ok){var gd2=await r.json();account=gd2.settings||null;
+     if(typeof gd2.revision==="number")accountRevision=gd2.revision;
+     baseSnapshot=clone(account);}
  }catch(e){}
  var device=guestLoad()||snapshot();       /* 5B: device settings already applied */
  var decidedRaw=lsGet(DECIDED_PREFIX+user.id+":"+DEV),decided=!!decidedRaw;
@@ -408,7 +460,7 @@ window.DRMSettings={
  set:function(k,v){if(SECRET_RE.test(k))return;extra[k]=v;applyExtra();scheduleSave();},
  snapshot:snapshot,
  reset:async function(){                  /* 9A */
-   eraseBrowserSettings();
+   eraseBrowserSettings();accountRevision=0;baseSnapshot=null;lastSent="";
    if(user){try{await origFetch("/api/user-settings",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});}catch(e){}}
    location.reload();
  },

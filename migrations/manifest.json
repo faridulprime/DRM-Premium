@@ -453,6 +453,17 @@
       "notes": [
         "ALTER TABLE ADD COLUMN is not re-runnable once applied. API fails open to plain counting until applied."
       ]
+    },
+    {
+      "order": 42,
+      "file": "0040_user_settings_revision.sql",
+      "purpose": "revision counter on user_settings so two devices cannot silently overwrite each other's settings (stale save 409 + client merge/retry).",
+      "depends_on": [
+        "0025_user_settings.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ADD COLUMN is not re-runnable once applied. API fails safe to legacy upsert until applied."
+      ]
     }
   ]
 }
