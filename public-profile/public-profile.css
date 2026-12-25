@@ -116,3 +116,8 @@ html,body{overflow-x:clip}
    2 per row mobile (content-card.css owns the columns). */
 .uploads{margin:16px 0 48px;padding:0 22px}
 @media(max-width:760px){.uploads{padding:0 12px}}
+
+/* Load more pagination (2026-12-26) */
+.load-more-wrap{display:flex;justify-content:center;margin:22px 0 4px}
+body.public-profile-page .btn.load-more{min-height:40px;padding:8px 26px;border-radius:12px}
+#psLoadMore{display:block;margin:10px auto 14px}

@@ -434,6 +434,14 @@
       "depends_on": [
         "0036_video_links_updated.sql"
       ]
+    },
+    {
+      "order": 40,
+      "file": "0038_password_reset_otps.sql",
+      "purpose": "Email OTP password reset (password_reset_otps).",
+      "notes": [
+        "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe. API also creates lazily."
+      ]
     }
   ]
 }

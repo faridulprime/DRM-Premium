@@ -165,6 +165,7 @@ async function goCount(req,env,row,userId,event){
    same 20s TTL — that bounded staleness is the accepted trade. */
 const PUBLIC_LIST_TTL_MS=20000;
 let publicListVersion=0;
+let lastAnalyticsCleanup=0;
 const publicListCache=new Map();
 function bumpPublicLists(){publicListVersion++;publicListCache.clear()}
 function publicListResponse(req,sessionUser,body){
@@ -210,15 +211,15 @@ async function sendVerificationEmail(env,{to,code,type="user-registration",expir
  const apiKey=env.RESEND_API_KEY;
  if(!apiKey)throw new Error("RESEND_API_KEY is not configured");
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
- const suspended=type==="account-suspended";
- const subject=suspended?"Your DRM Premium account is temporarily suspended":"Verify Your DRM– Premium. </>";
+ const suspended=type==="account-suspended",reset=type==="password-reset";
+ const subject=suspended?"Your DRM Premium account is temporarily suspended":reset?"Reset your DRM– Premium password":"Verify Your DRM– Premium. </>";
  const expiry=suspended&&expiresAt?new Date(Number(expiresAt)*1000).toUTCString():"";
  const html=suspended
   ? `<div style="background:#f5f6f8;padding:32px 16px;font-family:Arial,sans-serif;color:#15171c"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:28px"><h1 style="margin:0 0 20px;color:#111827;font-size:22px">DRM– <span style="color:#2563eb">Premium</span></h1><h2 style="font-size:18px">Account temporarily suspended</h2><p>Your DRM Premium account has been temporarily suspended.</p>${reason?`<p><strong>Reason:</strong> ${escapeHtml(reason)}</p>`:""}${expiry?`<p>Access is expected to be restored after ${escapeHtml(expiry)}.</p>`:""}<p style="color:#667085;font-size:13px">If you believe this is a mistake, contact the site administrator.</p></div></div>`
-  : `<div style="background:#f5f6f8;padding:32px 16px;font-family:Arial,sans-serif;color:#15171c"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:28px"><h1 style="margin:0 0 20px;color:#111827;font-size:22px">DRM– <span style="color:#2563eb">Premium</span></h1><h2 style="font-size:18px">Verify your email</h2><p>Use this within 10 minutes.</p><div style="margin:24px 0;padding:18px;background:#f6f8fc;border:1px solid #dce3ef;border-radius:8px;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px;color:#111827">${escapeHtml(code)}</div><p style="color:#667085;font-size:13px">Our website may face suspension. So please join our Telegram channels before you lose us. Telegram is our primary hub, and we’ll share updates via Telegram. Kindly join both channels:</p><ul style="color:#2563eb;font-size:13px;line-height:1.8;padding-left:20px"><li>Channel: <a href="https://t.me/DRM_Premium" style="color:#2563eb">https://t.me/DRM_Premium</a></li><li>Backup: <a href="https://t.me/DRM_Backup" style="color:#2563eb">https://t.me/DRM_Backup</a></li></ul></div></div>`;
+  : `<div style="background:#f5f6f8;padding:32px 16px;font-family:Arial,sans-serif;color:#15171c"><div style="max-width:560px;margin:auto;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:28px"><h1 style="margin:0 0 20px;color:#111827;font-size:22px">DRM– <span style="color:#2563eb">Premium</span></h1><h2 style="font-size:18px">${reset?"Reset your password":"Verify your email"}</h2><p>Use this within 10 minutes.${reset?" If you did not request this, ignore this email.":""}</p><div style="margin:24px 0;padding:18px;background:#f6f8fc;border:1px solid #dce3ef;border-radius:8px;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px;color:#111827">${escapeHtml(code)}</div><p style="color:#667085;font-size:13px">Our website may face suspension. So please join our Telegram channels before you lose us. Telegram is our primary hub, and we’ll share updates via Telegram. Kindly join both channels:</p><ul style="color:#2563eb;font-size:13px;line-height:1.8;padding-left:20px"><li>Channel: <a href="https://t.me/DRM_Premium" style="color:#2563eb">https://t.me/DRM_Premium</a></li><li>Backup: <a href="https://t.me/DRM_Backup" style="color:#2563eb">https://t.me/DRM_Backup</a></li></ul></div></div>`;
  const text=suspended
   ? `DRM– Premium account temporarily suspended.\n${reason?`Reason: ${String(reason).slice(0,500)}\n`:""}${expiry?`Access is expected to be restored after ${expiry}.\n`:""}`
-  : `DRM– Premium verification code: ${String(code||"")}\nUse this within 10 minutes.\n\nOur website may face suspension. So please join our Telegram channels before you lose us. Telegram is our primary hub, and we’ll share updates via Telegram. Kindly join both channels:\n- Channel: https://t.me/DRM_Premium\n- Backup: https://t.me/DRM_Backup`;
+  : `DRM– Premium ${reset?"password reset":"verification"} code: ${String(code||"")}\nUse this within 10 minutes.${reset?" If you did not request this, ignore this email.":""}\n\nOur website may face suspension. So please join our Telegram channels before you lose us. Telegram is our primary hub, and we’ll share updates via Telegram. Kindly join both channels:\n- Channel: https://t.me/DRM_Premium\n- Backup: https://t.me/DRM_Backup`;
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:"DRM– Premium <verification@drmpremium.bond>",to:[to],subject,html,text})});
  let result={};try{result=await response.json()}catch{}
  if(!response.ok||!result.id)throw new Error("Resend email API failed with status "+response.status);
@@ -284,6 +285,51 @@ async function handle(req,env){
   catch(e){console.error("Public user registration failed",e);return fail("Could not create the account. The email or username may already be in use.",409)}
   await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();
   const token=await newSession(id,env);return json({ok:true,user:{id,email,username,role:"user"},message:"Account created."},201,{"set-cookie":cookie(token)});
+ }
+ if(p[0]==="auth"&&p[1]==="reset-otp"&&m==="POST"){
+  /* Password reset (2026-12-26): same OTP pattern as registration.
+     Response is identical whether or not the email has an account
+     (a dummy row keeps rate-limit behaviour uniform), so this route
+     cannot be used to enumerate registered emails. */
+  if(!env.SESSION_SECRET||!env.RESEND_API_KEY)return fail("Password reset email service is not configured.",503);
+  const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase();
+  const generic={ok:true,message:"If an account exists for that email, a 6-digit reset code has been sent. Enter it within 10 minutes."};
+  if(!emailOK(email))return json(generic);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS password_reset_otps(email TEXT PRIMARY KEY,user_id TEXT,code_hash TEXT NOT NULL,ip_hash TEXT,expires_at INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL)").run();
+  const now=Math.floor(Date.now()/1000),ip=req.headers.get("CF-Connecting-IP")||"unknown",ipHash=await hash(ip+env.SESSION_SECRET);
+  await env.DB.prepare("DELETE FROM password_reset_otps WHERE created_at<?").bind(now-3600).run();
+  const recent=await env.DB.prepare("SELECT created_at FROM password_reset_otps WHERE email=?").bind(email).first();
+  if(recent&&now-Number(recent.created_at)<60)return fail("Wait 1 minute before requesting a new code.",429);
+  const tries=await env.DB.prepare("SELECT COUNT(*) AS n FROM password_reset_otps WHERE ip_hash=? AND created_at>?").bind(ipHash,now-300).first();
+  if(Number(tries?.n||0)>=5)return fail("Too many code requests from this network. Try again in 15 minutes.",429);
+  const user=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
+  const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
+  const codeHash=await hash("reset:"+email+":"+(user?code:String(random[0]))+":"+env.SESSION_SECRET);
+  await env.DB.prepare("INSERT INTO password_reset_otps(email,user_id,code_hash,ip_hash,expires_at,attempts,created_at) VALUES(?,?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET user_id=excluded.user_id,code_hash=excluded.code_hash,ip_hash=excluded.ip_hash,expires_at=excluded.expires_at,attempts=0,created_at=excluded.created_at").bind(email,user?user.id:null,codeHash,ipHash,now+600,now).run();
+  if(user){try{await sendVerificationEmail(env,{to:email,code,type:"password-reset",expiresInMinutes:10});}catch(e){await env.DB.prepare("DELETE FROM password_reset_otps WHERE email=?").bind(email).run();console.error("Password reset email failed",String(e?.message||e));return fail("Could not send the reset email. Check the email service configuration.",502)}}
+  return json(generic);
+ }
+ if(p[0]==="auth"&&p[1]==="reset-verify"&&m==="POST"){
+  if(!env.SESSION_SECRET)return fail("Session service is not configured.",503);
+  const d=await readBody(req),email=String(d?.email||"").trim().toLowerCase(),code=String(d?.code||"").trim(),password=d?.password;
+  if(!emailOK(email)||!/^[0-9]{6}$/.test(code))return fail("Email or reset code is incorrect.",400);
+  if(!passwordOK(password))return fail("Enter a new password of at least 8 characters.",400);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS password_reset_otps(email TEXT PRIMARY KEY,user_id TEXT,code_hash TEXT NOT NULL,ip_hash TEXT,expires_at INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL)").run();
+  const now=Math.floor(Date.now()/1000),pending=await env.DB.prepare("SELECT * FROM password_reset_otps WHERE email=?").bind(email).first();
+  if(!pending||!pending.user_id||Number(pending.expires_at)<now)return fail("The code has expired. Request a new code.",403);
+  if(Number(pending.attempts)>=5)return fail("Maximum wrong-code attempts reached. Request a new code.",403);
+  const expected=await hash("reset:"+email+":"+code+":"+env.SESSION_SECRET);
+  if(expected!==pending.code_hash){await env.DB.prepare("UPDATE password_reset_otps SET attempts=attempts+1 WHERE email=?").bind(email).run();return fail("Reset code is incorrect.",403)}
+  /* New password + every existing session invalidated + code consumed,
+     in one batch. Login throttle for the account is cleared too. */
+  const acctKey="acct:"+await hexHash(email);
+  await env.DB.batch([
+   env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(await makePassword(password),pending.user_id),
+   env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(pending.user_id),
+   env.DB.prepare("DELETE FROM password_reset_otps WHERE email=?").bind(email)
+  ]);
+  try{await env.DB.prepare("DELETE FROM login_rate_limits WHERE bucket_key=?").bind(acctKey).run();}catch{}
+  return json({ok:true,message:"Password updated. Sign in with your new password."});
  }
  if(p[0]==="auth"&&p[1]==="status"&&m==="GET")return json({configured:await adminsExist(env.DB)});
  if(p[0]==="auth"&&p[1]==="owner-otp"&&m==="POST"){
@@ -660,7 +706,29 @@ async function handle(req,env){
  }
  if(p[0]==="audio-pref"&&m==="GET"){const key=await audioPrefKey(req,env);const row=await env.DB.prepare("SELECT playing,position,volume,track_id FROM audio_prefs WHERE key=?").bind(key).first();return json(row?{playing:row.playing===1,position:Number(row.position)||0,volume:Number(row.volume)||0,track_id:row.track_id||null}:{playing:true,position:0,volume:0.8,track_id:null})}
  if(p[0]==="audio-pref"&&m==="POST"){const d=await readBody(req);if(!d||typeof d!=="object"||Array.isArray(d))return fail("Audio preference object required.",400);if(!(d.playing===true||d.playing===false||d.playing===0||d.playing===1))return fail("playing must be true/false or 0/1.",400);const pos=Number(d.position);if(!Number.isFinite(pos)||pos<0)return fail("position must be a number >= 0.",400);const vol=Number(d.volume);if(!Number.isFinite(vol)||vol<0||vol>1)return fail("volume must be a number between 0 and 1.",400);if(!(d.track_id===null||d.track_id===undefined||(typeof d.track_id==="string"&&d.track_id.length<=120)))return fail("track_id must be a string or null.",400);const key=await audioPrefKey(req,env);await env.DB.prepare("INSERT INTO audio_prefs(key,playing,position,volume,track_id,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET playing=excluded.playing,position=excluded.position,volume=excluded.volume,track_id=excluded.track_id,updated_at=datetime('now')").bind(key,d.playing===true||d.playing===1?1:0,pos,vol,d.track_id||null).run();return json({ok:true})}
- if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,Math.floor(Date.now()/1000)).run();return json({ok:true},201)}
+ if(p[0]==="analytics"&&p[1]==="event"&&p.length===2&&m==="POST"){
+  const d=await readBody(req),allowed=new Set(["home","browse","references","articles","books","admin","overview","videos","categories","site","admins"]);
+  if(!allowed.has(d?.tab))return fail("Invalid analytics tab.",400);
+  const now=Math.floor(Date.now()/1000);
+  /* Rate limit 30/min per IP (hashed bucket in login_rate_limits, raw
+     IP never stored) so scripts cannot inflate stats or flood the
+     table. Fail-open if the bucket table is unavailable, like login. */
+  const aIp=(req.headers.get("cf-connecting-ip")||"").trim()||(req.headers.get("x-forwarded-for")||"").split(",")[0].trim();
+  if(aIp){
+   try{
+    const key="analytics:"+await hexHash(aIp);
+    const row=await env.DB.prepare("SELECT attempts,window_start,locked_until FROM login_rate_limits WHERE bucket_key=?").bind(key).first();
+    if(row&&Number(row.locked_until)>now)return json({error:"Too many analytics events."},429,{"retry-after":String(Math.max(1,Number(row.locked_until)-now))});
+    await env.DB.prepare("INSERT INTO login_rate_limits(bucket_key,attempts,window_start,locked_until,updated_at) VALUES(?,1,?,0,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=CASE WHEN ?-window_start>=60 THEN 1 ELSE attempts+1 END,window_start=CASE WHEN ?-window_start>=60 THEN ? ELSE window_start END,locked_until=CASE WHEN (CASE WHEN ?-window_start>=60 THEN 1 ELSE attempts+1 END)>=30 THEN ?+60 ELSE locked_until END,updated_at=?")
+     .bind(key,now,now,now,now,now,now,now,now).run();
+   }catch(e){console.warn("analytics throttle unavailable",String(e?.message||e));}
+  }
+  await env.DB.prepare("INSERT INTO analytics_events(tab,created_at) VALUES(?,?)").bind(d.tab,now).run();
+  /* Retention: drop events older than 90 days, at most once an hour
+     per isolate so the insert path stays cheap. */
+  if(now-lastAnalyticsCleanup>3600){lastAnalyticsCleanup=now;try{await env.DB.prepare("DELETE FROM analytics_events WHERE created_at<?").bind(now-7776000).run();}catch{}}
+  return json({ok:true},201);
+ }
  /* Follows (0026, 2026-12-16): Facebook-style followers/following on the
    public profile — counts under the name, intro/bio right below, clickable
    lists, Follow/Following button. One row per edge in user_follows.
@@ -684,12 +752,14 @@ async function handle(req,env){
   if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
   const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
   if(!row)return fail("User not found.",404);
-  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30").bind(row.id).all()).results||[];
+  const upOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
+  const upTotal=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(row.id).first())?.n||0);
+  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,youtube_id,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
   for(const v of ups){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}delete v.cast_json}
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups});
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
  }
  if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -702,9 +772,12 @@ async function handle(req,env){
   let sql="SELECT id,title,thumbnail_url,rating,category,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'";
   const binds=[row.id];
   for(const t of terms){sql+=" AND lower(title) LIKE ? ESCAPE '\\'";binds.push("%"+escLike(t.toLowerCase())+"%");}
-  sql+=" ORDER BY created_at DESC LIMIT 30";
-  const rows=(await env.DB.prepare(sql).bind(...binds).all()).results||[];
-  return json({username:row.username,q,results:rows});
+  const sOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
+  const countSql=sql.replace(/^SELECT [^F]+FROM/,"SELECT COUNT(*) AS n FROM");
+  const sTotal=Number((await env.DB.prepare(countSql).bind(...binds).first())?.n||0);
+  sql+=" ORDER BY created_at DESC LIMIT 30 OFFSET ?";
+  const rows=(await env.DB.prepare(sql).bind(...binds,sOffset).all()).results||[];
+  return json({username:row.username,q,results:rows,total:sTotal,offset:sOffset,has_more:sOffset+rows.length<sTotal});
  }
  if(p[0]==="follows"&&p.length===1&&m==="GET"){
   const type=u.searchParams.get("type")==="following"?"following":"followers";
@@ -954,7 +1027,14 @@ async function handle(req,env){
   else if(action==="unmute")await setFlag("muted",0);
   else if(action==="archive")await setFlag("archived",1);
   else if(action==="unarchive")await setFlag("archived",0);
-  else if(action==="block")await setFlag("blocked",1);
+  else if(action==="block"){
+   /* Block = full separation (Facebook): flag + follow edges both
+      directions deleted in one batch, so counts/lists stay truthful. */
+   await env.DB.batch([
+    env.DB.prepare("INSERT INTO conversation_flags(user_id,peer_id,blocked,updated_at) VALUES(?,?,1,?) ON CONFLICT(user_id,peer_id) DO UPDATE SET blocked=1,updated_at=excluded.updated_at").bind(user.id,peerId,now),
+    env.DB.prepare("DELETE FROM user_follows WHERE (follower_id=? AND following_id=?) OR (follower_id=? AND following_id=?)").bind(user.id,peerId,peerId,user.id)
+   ]).catch(async()=>{await setFlag("blocked",1);});
+  }
   else if(action==="unblock")await setFlag("blocked",0);
   else if(action==="spam"||action==="unspam"||action==="restrict"||action==="unrestrict"){
    try{await setFlag(action.includes("spam")?"spam":"restricted",action.startsWith("un")?0:1);}
@@ -1344,9 +1424,23 @@ async function handle(req,env){
   const isPending=user.role==="admin";
   const approval=isPending?"pending":"approved";
   const published=isPending?0:(d.published===false?0:1);
+  /* Duplicate guard: the same download link may not be uploaded
+     twice (also catches double-submit). Names the existing card. */
+  if(links.length){
+   const seen=new Set();
+   for(const l of links){if(seen.has(l.url))return fail("The same download link was submitted twice ("+l.quality+").",409);seen.add(l.url);}
+   const dupes=await inQuery(env,links.map(l=>l.url),ph=>"SELECT l.quality,l.url,v.title FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.url IN ("+ph+") LIMIT 1");
+   if(dupes.length)return fail("This download link already exists on \""+String(dupes[0].title||"another card").slice(0,80)+"\" ("+dupes[0].quality+"). Upload cancelled to avoid a duplicate card.",409);
+  }
   const vid=crypto.randomUUID(),now=Date.now();
-  try{await env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto,storyline,runtime,castJson).run();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;await env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto).run();}
-  for(let k=0;k<links.length;k++){await env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,links[k].quality,links[k].url,k,now).run();}
+  /* Atomic: video row + every download link in ONE D1 batch, so a
+     mid-upload failure can never leave a half card behind. */
+  const linkStmts=links.map((l,k)=>env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,l.quality,l.url,k,now));
+  try{await env.DB.batch([env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto,storyline,runtime,castJson),...linkStmts]);}
+  catch(e){
+   if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;
+   await env.DB.batch([env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,youtube_id,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,id,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),d.featured?1:0,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto),...linkStmts]);
+  }
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
   bumpPublicLists();return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}

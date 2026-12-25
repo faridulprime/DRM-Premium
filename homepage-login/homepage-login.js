@@ -18,4 +18,62 @@
   eye.setAttribute("aria-pressed",show?"true":"false");
   pass.focus();
  });
+ /* Forgot password: email -> 6-digit code -> new password.
+    Server response is generic whether the email exists or not. */
+ var forgot=document.getElementById("headerForgotPassword"),
+     bd=document.getElementById("hresetBackdrop");
+ if(forgot&&bd){
+  var rForm=document.getElementById("hresetForm"),rEmail=document.getElementById("hresetEmail"),
+      rCode=document.getElementById("hresetCode"),rPass=document.getElementById("hresetPassword"),
+      rStep2=document.getElementById("hresetStep2"),rStatus=document.getElementById("hresetStatus"),
+      rSubmit=document.getElementById("hresetSubmit"),rResend=document.getElementById("hresetResend"),
+      rSub=document.getElementById("hresetSub"),sent=false;
+  function setStatus(msg,err){rStatus.textContent=msg||"";rStatus.classList.toggle("error",!!err);}
+  function openReset(){
+   var idf=document.getElementById("headerEmail");
+   if(idf&&idf.value.includes("@"))rEmail.value=idf.value.trim();
+   bd.hidden=false;document.body.style.overflow="hidden";rEmail.focus();
+  }
+  function closeReset(){bd.hidden=true;document.body.style.overflow="";}
+  forgot.addEventListener("click",openReset);
+  document.getElementById("hresetClose").addEventListener("click",closeReset);
+  bd.addEventListener("click",function(e){if(e.target===bd)closeReset();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!bd.hidden)closeReset();});
+  async function post(path,body){
+   var r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});
+   var d=await r.json().catch(function(){return{};});
+   if(!r.ok)throw new Error(d.error||"Something went wrong. Try again.");
+   return d;
+  }
+  async function sendCode(){
+   var email=rEmail.value.trim();
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus("Enter a valid email address.",true);return false;}
+   rSubmit.disabled=true;setStatus("Sending code…");
+   try{
+    var d=await post("/api/auth/reset-otp",{email:email});
+    sent=true;rStep2.hidden=false;rResend.hidden=false;rEmail.readOnly=true;
+    rSubmit.textContent="Set new password";
+    rSub.textContent="Enter the 6-digit code from your email and choose a new password.";
+    setStatus(d.message||"Code sent. Check your email.");
+    rCode.focus();return true;
+   }catch(e){setStatus(e.message,true);return false;}
+   finally{rSubmit.disabled=false;}
+  }
+  rResend.addEventListener("click",sendCode);
+  rForm.addEventListener("submit",async function(e){
+   e.preventDefault();
+   if(!sent){await sendCode();return;}
+   if(!/^[0-9]{6}$/.test(rCode.value.trim())){setStatus("Enter the 6-digit code from your email.",true);return;}
+   if(rPass.value.length<8){setStatus("New password must be at least 8 characters.",true);return;}
+   rSubmit.disabled=true;setStatus("Updating password…");
+   try{
+    var d=await post("/api/auth/reset-verify",{email:rEmail.value.trim(),code:rCode.value.trim(),password:rPass.value});
+    setStatus(d.message||"Password updated. Sign in with your new password.");
+    rForm.reset();sent=false;rStep2.hidden=true;rResend.hidden=true;rEmail.readOnly=false;
+    rSubmit.textContent="Send code";
+    setTimeout(closeReset,1600);
+   }catch(err){setStatus(err.message,true);}
+   finally{rSubmit.disabled=false;}
+  });
+ }
 })();

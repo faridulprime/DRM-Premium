@@ -15,11 +15,11 @@
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-10">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 <link rel="stylesheet" href="/notifications/notifications.css?v=notif-37-sc-6">
-<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-18">
+<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-19">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-60-sc-2">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-14">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-30-sc-4">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-31-sc-4">
 </head>
 <body class="public-profile-page">
 <!--DRM-HEADER-->
@@ -113,22 +113,33 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!document.getElementById("flBackdrop").hidden)closeList();if(!document.getElementById("psBackdrop").hidden)closeSearch();});
 document.addEventListener("input",e=>{if(e.target.id!=="psInput")return;clearTimeout(psTimer);psTimer=setTimeout(psSearch,200);});
 
-let psSeq=0,psTimer=0;
+let psSeq=0,psTimer=0,psOffset=0,psHasMore=false,psQuery="";
 function psRow(v){
  const yr=v.release_date?String(v.release_date).slice(0,4):"";
  const meta=[v.category,yr,v.rating?"★ "+v.rating:""].filter(Boolean).join(" · ");
  return '<a class="ps-row" href="/?v='+encodeURIComponent(v.id)+'">'+(v.thumbnail_url?'<img src="'+DRMUtils.esc(v.thumbnail_url)+'" alt="" loading="lazy">':'<span class="ps-noimg">▶</span>')+'<span class="ps-meta"><span class="ps-title">'+DRMUtils.esc(v.title)+'</span>'+(meta?'<span class="ptime">'+DRMUtils.esc(meta)+'</span>':"")+'</span><span class="ps-go">›</span></a>';
 }
-async function psSearch(){
- const q=document.getElementById("psInput").value.trim(),seq=++psSeq,list=document.getElementById("psList");
- list.innerHTML='<div class="empty">Searching…</div>';
+function psMoreBtn(){
+ let b=document.getElementById("psLoadMore");
+ if(!psHasMore){if(b)b.remove();return;}
+ if(!b){b=document.createElement("button");b.type="button";b.id="psLoadMore";b.className="btn load-more";b.textContent="Load more";
+  b.addEventListener("click",()=>psSearch(true));document.getElementById("psList").after(b);}
+ b.disabled=false;b.textContent="Load more";
+}
+async function psSearch(more){
+ const q=more?psQuery:document.getElementById("psInput").value.trim(),seq=++psSeq,list=document.getElementById("psList");
+ if(!more){psQuery=q;psOffset=0;psHasMore=false;psMoreBtn();list.innerHTML='<div class="empty">Searching…</div>';}
+ else{const b=document.getElementById("psLoadMore");if(b){b.disabled=true;b.textContent="Loading…";}}
  try{
-  const r=await fetch("/api/public-profile/search?u="+encodeURIComponent(profile.username)+"&q="+encodeURIComponent(q),{credentials:"same-origin"});
+  const r=await fetch("/api/public-profile/search?u="+encodeURIComponent(profile.username)+"&q="+encodeURIComponent(q)+"&offset="+psOffset,{credentials:"same-origin"});
   const d=await r.json().catch(()=>({}));
   if(seq!==psSeq)return;
   if(!r.ok)throw new Error(d.error||"Search failed.");
-  list.innerHTML=d.results&&d.results.length?d.results.map(psRow).join(""):'<div class="empty">No uploads match “'+DRMUtils.esc(q)+'”.</div>';
- }catch(e){if(seq===psSeq)list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Search failed.")+'</div>';}
+  const rows=d.results||[];
+  if(more)list.insertAdjacentHTML("beforeend",rows.map(psRow).join(""));
+  else list.innerHTML=rows.length?rows.map(psRow).join(""):'<div class="empty">No uploads match “'+DRMUtils.esc(q)+'”.</div>';
+  psOffset+=rows.length;psHasMore=!!d.has_more;psMoreBtn();
+ }catch(e){if(seq===psSeq){if(more)psMoreBtn();else list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Search failed.")+'</div>';}}
 }
 function openSearch(){
  if(!profile)return;
@@ -188,7 +199,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  const badge=["admin","moderator","owner"].includes(p.role)?'<img class="badge" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
  const joined=p.joined?new Date(p.joined>1e12?p.joined:p.joined*1000).toLocaleDateString("en-GB",{month:"long",year:"numeric"}):"";
  const avatar='<img src="/assets/icons/default-avatar.svg" alt="'+DRMUtils.esc(p.name)+' profile photo">'+(p.avatar_url?'<img src="'+DRMUtils.esc(p.avatar_url)+'" alt="" onerror="this.remove()">':"");
- const posts=(d.uploads||[]).length?'<div class="cards">'+d.uploads.map(v=>window.DRMContentCard.html(v)).join("")+'</div>':'<div class="card empty">No posts yet.</div>';
+ const posts=(d.uploads||[]).length?'<div class="cards" id="profileCards">'+d.uploads.map(v=>window.DRMContentCard.html(v)).join("")+'</div>'+(d.uploads_has_more?'<div class="load-more-wrap"><button type="button" class="btn load-more" id="uploadsLoadMore">Load more</button></div>':""):'<div class="card empty">No posts yet.</div>';
  app.innerHTML=
  '<div class="cover"></div>'+
  '<section class="head"><div class="avatar">'+avatar+'</div><div class="namebox"><h1>'+DRMUtils.esc(p.name)+badge+'</h1><div class="sub">@'+DRMUtils.esc(p.username)+' · '+roleLabel(p.role)+'</div>'+
@@ -203,6 +214,20 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  (joined?'<div class="row">🕐 <span>Joined</span> '+joined+'</div>':"")+
  '</div></aside></div>';
  const upSec=document.createElement("section");upSec.className="uploads";upSec.innerHTML=posts;app.after(upSec);
+ let upOffset=(d.uploads||[]).length;
+ document.getElementById("uploadsLoadMore")?.addEventListener("click",async e=>{
+  const btn=e.currentTarget;btn.disabled=true;btn.textContent="Loading…";
+  try{
+   const r=await fetch("/api/public-profile?u="+encodeURIComponent(p.username)+"&offset="+upOffset,{credentials:"same-origin"});
+   const nd=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(nd.error||"Could not load more uploads.");
+   const rows=nd.uploads||[];
+   document.getElementById("profileCards")?.insertAdjacentHTML("beforeend",rows.map(v=>window.DRMContentCard.html(v)).join(""));
+   upOffset+=rows.length;
+   if(nd.uploads_has_more){btn.disabled=false;btn.textContent="Load more";}
+   else btn.closest(".load-more-wrap")?.remove();
+  }catch(err){btn.disabled=false;btn.textContent="Load more";alert(err.message||"Could not load more uploads.");}
+ });
 document.getElementById("messengerButton")?.addEventListener("click",()=>{location.href="/messages";});
 document.getElementById("search")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();location.href="/?q="+encodeURIComponent(e.target.value.trim());}});
 document.addEventListener("click",e=>{const c=e.target.closest(".video-card[data-id]");const id=c&&c.dataset.id;if(id)location.href="/?v="+encodeURIComponent(id);});
@@ -216,7 +241,7 @@ document.addEventListener("click",e=>{const c=e.target.closest(".video-card[data
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-06" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03" defer></script>
-<script src="/homepage-login/homepage-login.js?v=hlogin-11" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
+<script src="/homepage-login/homepage-login.js?v=hlogin-12" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
 <script src="/notifications/notifications.js?v=notif-38" defer></script>
 <script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-54" defer></script>
 <!--DRM-NOTIFICATIONS-->
