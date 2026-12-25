@@ -24,7 +24,6 @@
   display:flex;flex-direction:column;justify-content:flex-start;
   padding:8px 8px 12px;box-sizing:border-box;border-radius:8px;
   background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
-  backdrop-filter:none;-webkit-backdrop-filter:none;border:0;
   box-shadow:var(--drm-panel-shadow);
   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;
