@@ -48,8 +48,8 @@ async function makePassword(password){const salt=b64(crypto.getRandomValues(new 
 async function passwordHashMatches(password,stored,iterations){const [salt,want]=String(stored||"").split(".");if(!salt||!want)return false;try{const got=await passwordHash(password,salt,iterations);let d=got.length^want.length;for(let i=0;i<Math.max(got.length,want.length);i++)d|=(got.charCodeAt(i)||0)^(want.charCodeAt(i)||0);return d===0}catch{return false}}
 async function makePasswordForRegistrationCheck(password,stored){return await verifyPassword(password,stored)?stored:""}
 async function verifyPassword(password,stored){if(await passwordHashMatches(password,stored,ITERATIONS))return true;return LEGACY_ITERATIONS!==ITERATIONS&&await passwordHashMatches(password,stored,LEGACY_ITERATIONS)}
-const cookie=v=>`${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
-const clearCookie=()=>`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+const cookie=v=>`${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_SECONDS}`;
+const clearCookie=()=>`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
 function cookieToken(req){return (req.headers.get("Cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(COOKIE+"="))?.slice(COOKIE.length+1)||""}
 function visitorToken(req){return (req.headers.get("Cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith(VISITOR_COOKIE+"="))?.slice(VISITOR_COOKIE.length+1)||""}
 async function readBody(req){
@@ -1144,6 +1144,18 @@ async function handle(req,env){
       new message (not in message_removed) brings the chat back. */
    await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) SELECT ?,id,? FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,now,user.id,peerId,peerId,user.id).run();
   }
+  else if(action==="delete-chat-everyone"){
+   /* Delete chat for everyone: remove the whole thread for both sides.
+      Reported messages are kept (hidden for both) so moderator evidence
+      in message_reports survives. */
+   const pair="(sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)";
+   const binds=[user.id,peerId,peerId,user.id];
+   await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) SELECT ?,id,? FROM messages WHERE ("+pair+") AND id IN (SELECT message_id FROM message_reports)").bind(user.id,now,...binds).run().catch(()=>{});
+   await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) SELECT ?,id,? FROM messages WHERE ("+pair+") AND id IN (SELECT message_id FROM message_reports)").bind(peerId,now,...binds).run().catch(()=>{});
+   await env.DB.prepare("DELETE FROM message_reactions WHERE message_id IN (SELECT id FROM messages WHERE ("+pair+") AND id NOT IN (SELECT message_id FROM message_reports))").bind(...binds).run().catch(()=>{});
+   await env.DB.prepare("DELETE FROM message_removed WHERE message_id IN (SELECT id FROM messages WHERE ("+pair+") AND id NOT IN (SELECT message_id FROM message_reports))").bind(...binds).run().catch(()=>{});
+   await env.DB.prepare("DELETE FROM messages WHERE ("+pair+") AND id NOT IN (SELECT message_id FROM message_reports)").bind(...binds).run();
+  }
   else if(action==="report"){
    const prev=await env.DB.prepare("SELECT id FROM user_reports WHERE reporter_id=? AND reported_id=? AND created_at>=? LIMIT 1").bind(user.id,peerId,now-86400).first().catch(()=>null);
    if(prev)return json({ok:true,already:true});
@@ -1201,10 +1213,18 @@ async function handle(req,env){
   const mid=p[1];
   const msg=await env.DB.prepare("SELECT id,sender_id FROM messages WHERE id=?").bind(mid).first();
   if(!msg)return fail("That message was not found.",404);
-  if(msg.sender_id!==user.id)return fail("You can only delete your own messages.",403);
+  if(msg.sender_id!==user.id)return fail("You can only delete your own messages for everyone.",403);
+  /* Reported message: hide for both sides but keep the message and its
+     message_reports row so moderator evidence survives the delete. */
+  const reported=await env.DB.prepare("SELECT id FROM message_reports WHERE message_id=? LIMIT 1").bind(mid).first().catch(()=>null);
+  if(reported){
+   const full=await env.DB.prepare("SELECT sender_id,recipient_id FROM messages WHERE id=?").bind(mid).first();
+   const now=Math.floor(Date.now()/1000);
+   await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) VALUES(?,?,?),(?,?,?)").bind(full.sender_id,mid,now,full.recipient_id,mid,now).run();
+   return json({ok:true});
+  }
   await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=?").bind(mid).run();
   await env.DB.prepare("DELETE FROM message_removed WHERE message_id=?").bind(mid).run().catch(()=>{});
-  await env.DB.prepare("DELETE FROM message_reports WHERE message_id=?").bind(mid).run().catch(()=>{});
   await env.DB.prepare("DELETE FROM messages WHERE id=?").bind(mid).run();
   return json({ok:true});
  }

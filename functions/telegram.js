@@ -678,11 +678,16 @@ const COMMANDS = {
     const body = rest.trim().slice(0, 500);
     if (!body) return "Usage: /announce your announcement text";
     const owner = await siteOwner(env);
-    const users = (await env.DB.prepare("SELECT id FROM users WHERE id<>? LIMIT 500")
-      .bind(owner?.id || "").all().catch(() => ({ results: [] }))).results || [];
-    for (const u of users) await notify(env, u.id, "message", null, "📣 Announcement", body, owner?.id);
-    await audit(env, actor, "announce", `${users.length} users: ${body.slice(0, 120)}`);
-    return `📣 Announcement sent to <b>${users.length}</b> site users.`;
+    let sent = 0;
+    for (let offset = 0; ; offset += 500) {
+      const users = (await env.DB.prepare("SELECT id FROM users WHERE id<>? ORDER BY rowid LIMIT 500 OFFSET ?")
+        .bind(owner?.id || "", offset).all().catch(() => ({ results: [] }))).results || [];
+      for (const u of users) await notify(env, u.id, "message", null, "📣 Announcement", body, owner?.id);
+      sent += users.length;
+      if (users.length < 500) break;
+    }
+    await audit(env, actor, "announce", `${sent} users: ${body.slice(0, 120)}`);
+    return `📣 Announcement sent to <b>${sent}</b> site users.`;
   } },
 
   approve: { level: "moderator", run: (ctx) => verdict(ctx, "approved") },
