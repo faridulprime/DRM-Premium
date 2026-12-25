@@ -15,7 +15,7 @@
 .emoji-picker-search-inner{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}
 .emoji-picker-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e2e5e9;font-size:16px;font-family:inherit}
 .emoji-picker-search input::placeholder{color:#b0b3b8}
-.emoji-picker-grid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 8px 44px;box-sizing:border-box;scrollbar-width:none;position:relative;overscroll-behavior:contain}
+.emoji-picker-grid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;padding:0 8px 44px;box-sizing:border-box;scrollbar-width:none;position:relative;overscroll-behavior:contain}
 .emoji-picker-grid::-webkit-scrollbar{width:0;height:0}
 .emoji-section-head{padding:10px 4px 6px;font-size:13px;font-weight:600;color:#b0b3b8}
 .emoji-section-grid{display:grid;grid-template-columns:repeat(8,1fr);align-content:start}

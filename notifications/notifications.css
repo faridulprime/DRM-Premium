@@ -50,7 +50,7 @@
 #notificationPanel .notif-pill.is-active,#notificationPanel .notif-pill.is-active:hover{background:#263951;color:#2d88ff;transition:none}
 
 /* List */
-#notificationList{flex:0 1 auto;min-height:0;max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden}
+#notificationList{flex:0 1 auto;min-height:0;max-height:calc(100vh - 190px);overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden}
 #notificationPanel .notif-section{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 12px 6px;font-size:17px;line-height:1.2;font-weight:600;color:#e5e8eb}
 #notificationPanel .notif-seeall{display:inline-flex;align-items:center;min-height:36px;border:0;background:transparent;
@@ -184,7 +184,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel .notif-search input::placeholder{color:#b0b3b8}
   #notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 8px 2px}
   #notificationPanel .notif-pill{min-height:36px;border-radius:99px;font-size:15px;font-weight:600}
-  #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding-bottom:12px}
+  #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;padding-bottom:12px}
   #notificationPanel .notif-section{padding:12px 12px 6px;font-size:17px;font-weight:600}
   #notificationPanel .notif-row{position:relative;align-items:flex-start;gap:12px;padding:10px 8px;padding-right:48px;
     border-radius:8px;min-height:0}

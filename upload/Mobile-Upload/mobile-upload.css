@@ -190,7 +190,7 @@
  .finder-card .factions{display:flex;gap:6px}
  .finder-card .factions button,.finder-card .factions a{flex:1;min-height:38px;display:grid;place-items:center;border-radius:8px;border:1px solid #4a4b4c;background:#252728;color:#fff;font-size:12px;font-weight:600;padding:0 4px;text-align:center}
  .modal{padding:0;place-items:end stretch;background:rgba(0,0,0,.62)}
- .mbox{max-width:none;width:100%;max-height:calc(100dvh - 40px);overflow-y:auto;background:#242526;border:0;border-radius:20px 20px 0 0;padding:20px 18px 24px;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
+ .mbox{max-width:none;width:100%;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;background:#242526;border:0;border-radius:20px 20px 0 0;padding:20px 18px 24px;box-shadow:0 -12px 40px rgba(0,0,0,.55)}
  .mbox h3{font-size:18px;margin-bottom:0}
  .mbox p{color:#b0b3b8;font-size:13.5px;line-height:1.55;margin:8px 0 14px}
  .mbox .btnrow{margin-top:14px}

@@ -20,7 +20,7 @@
 .msg-thread-head{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #2a2a2a;min-height:66px}
 .msg-thread-title{font-size:14px;font-weight:700}
 .msg-thread-role{font-size:11px;color:#95a0b4}
-.msg-thread-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg-thread-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:10px}
 .msg-row{display:flex;flex-direction:column;max-width:75%}
 .msg-row.mine{align-self:flex-end;align-items:flex-end}
 .msg-row.theirs{align-self:flex-start;align-items:flex-start}
@@ -124,7 +124,7 @@
 .msg-panel-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}
 .msg-panel-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e4e6eb;font-family:inherit}
 .msg-panel-search input::placeholder{color:#b0b3b8}
-.msg-panel-list{flex:1;min-height:0;overflow-y:auto;padding:0}
+.msg-panel-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0}
 .msg-panel-row{width:100%;display:flex;align-items:center;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;}
 /* Avatar edge: single circular clip on the wrapper only, transparent
    behind it, no border at all (owner order 2026-12-25) — a grey
@@ -172,7 +172,7 @@
 .msg-dock-chevron{flex:none}
 .msg-dock-controls{display:flex;align-items:center;flex:none}
 .msg-dock-ctl{display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#a033ff;font-size:18px;line-height:1;cursor:pointer}
-.msg-dock-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;}
+.msg-dock-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;}
 .msg-dock-time{align-self:center;color:#b0b3b8;font-size:12px;}
 .msg-dock-row{display:flex;align-items:flex-end;max-width:100%;}
 .msg-dock-row.mine{justify-content:flex-end}
@@ -496,7 +496,7 @@
 .msg-pop-note{margin:0 0 8px;font-size:13px;color:#b0b3b8}
 .msg-pop-search{width:100%;height:36px;font-size:16px;padding:0 12px;border:0;border-radius:18px;background:#3A3B3C;color:#e2e5e9;font-family:inherit;outline:0;box-sizing:border-box}
 .msg-pop-search::placeholder{color:#b0b3b8}
-.msg-pop-list{max-height:240px;overflow-y:auto;margin-top:8px;overscroll-behavior:contain}
+.msg-pop-list{max-height:240px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;overscroll-behavior:contain}
 .msg-pop-person{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#e2e5e9;font-size:15px;font-family:inherit;text-align:left;cursor:pointer}
 .msg-pop-person:hover{background:#3b3d3e;transition:none}
 .msg-pop-person:disabled{opacity:.5;cursor:wait}

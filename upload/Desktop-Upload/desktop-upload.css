@@ -59,7 +59,7 @@ h2 span{color:var(--acc)}
 .titlewarn.show{display:flex}
 .badgenote{font-size:13px;color:var(--mut);font-weight:600;margin-top:10px}
 .badgenote.on{color:var(--blue);font-weight:800}
-.sug{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1.5px solid var(--bd);border-radius:16px;max-height:350px;overflow:auto;box-shadow:var(--drm-panel-shadow);z-index:40;display:none}
+.sug{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1.5px solid var(--bd);border-radius:16px;max-height:350px;overflow:auto;overscroll-behavior:contain;box-shadow:var(--drm-panel-shadow);z-index:40;display:none}
 .sug.open{display:block}
 .sug button{display:flex;gap:13px;align-items:center;width:100%;background:transparent;border:0;padding:10px 14px;min-height:66px;text-align:left}
 .sug button:hover,.sug button.active{background:rgba(255,176,32,.1)}
@@ -178,7 +178,7 @@ h2 span{color:var(--acc)}
    Hidden drawers, like the homepage: hamburger opens the menu, profile icon
    opens the profile menu. They are NOT permanently visible. ---- */
 /* 64px topbar, exactly like the homepage header: drawers start below it, never over it */
-.up-menu,.up-profile{position:fixed;top:64px;bottom:0;z-index:40;overflow-y:auto;background:#252728;padding:56px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
+.up-menu,.up-profile{position:fixed;top:64px;bottom:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:#252728;padding:56px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
 .up-menu{left:0;width:248px;border-right:1px solid var(--bd);transform:translateX(-102%)}
 .up-profile{right:0;width:308px;border-left:1px solid var(--bd);transform:translateX(102%)}
 .up-menu.is-open,.up-profile.is-open{transform:translateX(0);visibility:visible}

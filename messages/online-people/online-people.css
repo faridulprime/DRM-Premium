@@ -103,7 +103,7 @@
 .op-restricted-status.suspend{border-color:rgba(223,189,141,.45);color:#dfbd8d}
 
 /* Dialog: details / activity / confirm / message composer */
-.op-dialog{width:min(520px,calc(100vw - 28px));max-height:min(82dvh,720px);overflow:auto;padding:0;border:1px solid #3e4042;border-radius:8px;background:#252728;color:#e4e6eb;box-shadow:0 24px 80px rgba(0,0,0,.65)}
+.op-dialog{width:min(520px,calc(100vw - 28px));max-height:min(82dvh,720px);overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #3e4042;border-radius:8px;background:#252728;color:#e4e6eb;box-shadow:0 24px 80px rgba(0,0,0,.65)}
 .op-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 .op-dialog>header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:#252728}
 .op-dialog>header h2{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}

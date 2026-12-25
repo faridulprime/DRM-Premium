@@ -26,7 +26,7 @@ nav{order:3;margin:0;flex:1}
 .hero-copy{padding:45px 28px}
 }
 @media(max-width:760px){
-nav{order:2;width:100%;overflow:auto;gap:22px}
+nav{order:2;width:100%;overflow:auto;overscroll-behavior:contain;gap:22px}
 .hero{grid-template-columns:1fr;margin:0 4vw;min-height:0}
 .hero-copy{min-height:390px;padding:50px 7vw}
 .hero h1{font-size:clamp(76px,17vw,116px)}
@@ -68,7 +68,7 @@ nav{order:2;width:100%;overflow:auto;gap:22px}
 .sb-live-edit-overlay{position:absolute;inset:var(--drm-position-offset-0, 0);z-index:var(--drm-position-layer-builder-live-overlay, 20);background:transparent;cursor:crosshair;touch-action:pan-y}
 .sb-live-edit-overlay:active{cursor:crosshair}
 @keyframes registerModalEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.suspension-screen{position:fixed;inset:var(--drm-position-offset-0, 0);z-index:var(--drm-position-layer-suspension-screen, 100000);display:grid;place-items:center;overflow:auto;padding:36px 22px;background:#1c1c1d;color:var(--drm-color-home-suspension-text, #edf1f6)}
+.suspension-screen{position:fixed;inset:var(--drm-position-offset-0, 0);z-index:var(--drm-position-layer-suspension-screen, 100000);display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;padding:36px 22px;background:#1c1c1d;color:var(--drm-color-home-suspension-text, #edf1f6)}
 
 .suspension-grain{position:fixed;inset:var(--drm-position-offset-0, 0);pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
 .suspension-content{position:relative;width:min(100%,720px);margin:auto;text-align:center}
@@ -150,7 +150,7 @@ body.movies-open .folder-nav-tabs{position:fixed;left:50%;bottom:18px;transform:
 .folder-nav-tab:hover{transform:none}
 
 .folder-nav-tab .tab-label{display:inline;position:static;opacity:1;visibility:visible;background:none;border:0;padding:0;font:inherit;color:inherit;transform:none;pointer-events:none}
-body.movies-open .folder-nav-panel:not([hidden]){position:fixed;left:50%;bottom:112px;top:auto;transform:translateX(-50%);z-index:299;width:min(1080px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;background:#252728;border:1px solid #2e2e30;border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:folder-nav-slide-up 450ms cubic-bezier(.22,1,.36,1)}
+body.movies-open .folder-nav-panel:not([hidden]){position:fixed;left:50%;bottom:112px;top:auto;transform:translateX(-50%);z-index:299;width:min(1080px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;background:#252728;border:1px solid #2e2e30;border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:folder-nav-slide-up 450ms cubic-bezier(.22,1,.36,1)}
 @keyframes folder-nav-slide-up{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
 .folder-nav-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px}
 .folder-nav-panel-close{border:0;background:transparent;color:#f4f4f4;font-size:18px;cursor:pointer}
@@ -375,7 +375,7 @@ html[data-theme] body #movieLibraryCategories .folder-nav-folder{font-size:15px}
 .tab-label{display:inline-block;min-width:0}
 .folder-nav-tabs{
   box-sizing:border-box;display:flex;align-items:center;
-  width:max-content;max-width:100%;overflow-x:auto;overflow-y:hidden;
+  width:max-content;max-width:100%;overflow-x:auto;overscroll-behavior:contain;overflow-y:hidden;
 
   scrollbar-width:none;
 }
@@ -404,7 +404,7 @@ html[data-theme] body.home-page .movie-library-directory-layout{margin:12px 0 8p
 html[data-theme] body.home-page .movie-library-home-toolbar input{height:44px;font-size:16px;min-width:0}
 html[data-theme] body.home-page.movies-open #movieLibraryCategories .folder-nav-tabs{position:static;left:auto;right:auto;bottom:auto;top:auto;transform:none;z-index:auto;
   display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px;
-  width:100%;max-width:100%;margin:0;padding:6px;overflow-x:auto;overflow-y:hidden;
+  width:100%;max-width:100%;margin:0;padding:6px;overflow-x:auto;overscroll-behavior:contain;overflow-y:hidden;
   background:#252728;border:1px solid #3a3c3d;border-radius:12px;box-shadow:none;box-sizing:border-box}
 html[data-theme] body.home-page.movies-open #movieLibraryCategories .folder-nav-tab{flex:0 0 auto;min-height:40px;height:40px;padding:0 14px;background:transparent;color:#e5e8eb;border-radius:999px}
 html[data-theme] body.home-page.movies-open #movieLibraryCategories .folder-nav-tab.is-open,html[data-theme] body.home-page.movies-open #movieLibraryCategories .folder-nav-tab[aria-expanded="true"]{background:#3b3d3e;color:#fff}
