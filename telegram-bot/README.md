@@ -64,7 +64,7 @@ talked to the bot: the grant waits in `telegram_grants` and is claimed
 | `/search title words` | moderator | Find cards by title (short ids for deletecard) |
 | `/deletecard <id>` | owner | Delete a card + its links, confirm-button first |
 | `/announce text` | owner | Notification to all site users |
-| `/audio` | owner | Playlist with ⭐1/2/3 rank + 🗑 delete buttons per track |
+| `/audio` | owner | Playlist (design 07 Podium Sections): numbered 01.. same order as website, — TOP 3 — / — MORE TRACKS — separators, tap title opens 🥇🥈🥉 + Clear/Delete text buttons, rank swaps with the displaced track, Upload/Add-by-link buttons prefill the type bar |
 | `/addaudio Title \| https://link` | owner | Add a track by link |
 | send audio file | owner | Add track file to GitHub `audio/` (max 20 MB, needs `GITHUB_TOKEN` Pages secret: fine-grained, this repo only, Contents read/write) |
 
@@ -104,3 +104,19 @@ quality-link copy/update and Approve/Reject/View Card buttons.)
 
 
 
+
+## Future: coding from Telegram (owner decision, 2026-12-25)
+
+The `GITHUB_TOKEN` Pages secret is a fine-grained token scoped to
+**this repository only** with maximum repository permissions
+(read/write). It exists so the bot can upload/delete audio files
+in `audio/` today.
+
+Owner decision recorded 2026-12-25: when we judge it necessary,
+we will also do coding work from Telegram through this same token
+(create/edit/delete files in this repo via the GitHub Contents
+API). The token is only the key — each capability still needs its
+own bot command in `functions/telegram.js`. Any future code
+edit/delete command MUST have a confirmation step and an audit
+row; never a one-tap destructive action. The token value lives
+only as a Cloudflare Pages secret, never in this repo or chat.
