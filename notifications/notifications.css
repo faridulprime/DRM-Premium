@@ -77,8 +77,8 @@
 #notificationPanel .notif-avatar-badge.is-action{background:#f5c518}
 #notificationPanel .notif-row:hover .notif-avatar-badge{border-color:#3a3b3c}
 #notificationPanel .notif-main{flex:1;min-width:0}
-#notificationPanel .notif-name{font-size:16px;font-weight:600;line-height:1.32;color:#e4e6eb;display:flex;align-items:center;gap:5px}
-#notificationPanel .notif-verified{width:15px;height:15px;flex:none}
+#notificationPanel .notif-name{font-size:16px;font-weight:600;line-height:1.32;color:#e4e6eb;display:flex;align-items:center;gap:6px}
+#notificationPanel .notif-verified{display:block;width:15px;height:15px;flex:none}
 #notificationPanel .notif-handle{font-size:13px;color:#9a9da3;line-height:1.35;margin-top:1px}
 #notificationPanel .notif-title{display:inline;min-height:0;border:0;background:transparent;padding:0;margin:0;
   text-align:left;font-size:14.5px;font-weight:400;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;max-width:100%;cursor:pointer;color:#e5e8eb;border-radius:0;transition:none}
@@ -236,8 +236,8 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 .notif-row-menu-portal .notif-menu-danger{color:#ff6b6b}
 @media(max-width:760px){.notif-row-menu-portal button,.notif-row-menu-portal .notif-menu-link{height:44px}}
 
-/* Verified badge baseline (from shared/site-shell.css 2026-12-25). */
-.notif-verified{vertical-align:-2px;flex:none}
+/* Verified badge: .notif-name is flex (align-items:center;gap:6px). */
+.notif-verified{display:block;flex:none}
 /* Bell display when signed in (from public-profile.css 2026-12-25). */
 #notificationButton:not([hidden]){display:grid}
 
