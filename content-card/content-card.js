@@ -126,8 +126,7 @@ document.addEventListener("click",e=>{
  list=on?[...list,id]:list.filter(x=>x!==id);
  try{localStorage.setItem("drm-card-reacts",JSON.stringify(list));}catch(err){}
  btn.classList.toggle("on",on);
- let device="";try{device=localStorage.getItem("drm-device-id")||"";if(!device){device=(crypto.randomUUID?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem("drm-device-id",device);}}catch(e){}
- fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({device})}).then(r=>r.ok?r.json():null).then(d=>{
+ fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
   if(!d)return;
   btn.classList.toggle("on",!!d.reacted);
   let c=btn.querySelector(".card-react-count");
