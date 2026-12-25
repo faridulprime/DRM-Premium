@@ -131,7 +131,7 @@
    wrapper background + a second radius on the img showed as a rough
    border-like ring. */
 .msg-panel-avatar{width:56px;height:56px;min-width:56px;max-width:56px;min-height:56px;max-height:56px;aspect-ratio:1;flex:none;border-radius:50%;background:transparent;display:grid;place-items:center;font-size:20px;font-weight:700;overflow:hidden;position:relative}
-.msg-panel-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.msg-panel-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.04)}
 .msg-panel-copy{flex:1;min-width:0}
 .msg-panel-name{display:block;font-size:15px;font-weight:600;color:#e4e6eb}
 .msg-panel-row.unread .msg-panel-name{font-weight:700;color:#fff}
