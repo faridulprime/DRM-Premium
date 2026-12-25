@@ -102,15 +102,14 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
   body:is(.home-page,.public-profile-page) #ytSidebar .mmm-brand em{font-style:normal;color:#ff3636}
   /* Close button: frosted glass disc tucked into the top-right corner. */
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-close{
-    float:right;z-index:5;
+    align-self:flex-end;z-index:5;
     display:grid;place-items:center;width:36px;height:36px;
     min-width:36px;min-height:36px;max-width:36px;max-height:36px;
     aspect-ratio:1/1;flex:none;margin:0 -4px 0 0;padding:0;box-sizing:border-box;
     border-radius:50%;
     background:linear-gradient(145deg,#ff4d4d,#d61f2c);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(214,31,44,.4),inset 0 1px 0 rgba(255,255,255,.25);
     backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);
-    box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22);
-    color:#fff;font-size:19px;font-weight:400;line-height:1;cursor:pointer;
+    color:#fff;line-height:1;cursor:pointer;
     -webkit-tap-highlight-color:transparent;touch-action:manipulation;
     transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-close:hover{
