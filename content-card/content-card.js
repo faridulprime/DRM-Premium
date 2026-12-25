@@ -126,7 +126,8 @@ document.addEventListener("click",e=>{
  list=on?[...list,id]:list.filter(x=>x!==id);
  try{localStorage.setItem("drm-card-reacts",JSON.stringify(list));}catch(err){}
  btn.classList.toggle("on",on);
- fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
+ let device="";try{device=localStorage.getItem("drm-device-id")||"";if(!device){device=(crypto.randomUUID?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem("drm-device-id",device);}}catch(e){}
+ fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({device})}).then(r=>r.ok?r.json():null).then(d=>{
   if(!d)return;
   btn.classList.toggle("on",!!d.reacted);
   let c=btn.querySelector(".card-react-count");
@@ -136,5 +137,55 @@ document.addEventListener("click",e=>{
  const card=btn.closest(".video-card");
  if(card){card.classList.remove("card-flip");void card.offsetWidth;card.classList.add("card-flip");}
 },true);
+/* Card context menu (design 01 Frosted Glass, picked 2026-12-25):
+   right-click / long-press on a card opens our menu at the pointer,
+   flipped to stay on screen. Single heart react on top, then actions. */
+const CTX_ICONS={
+ open:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.5 10.5 7-4m-7 7 7 4"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+ save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'};
+let ctxMenu=null,ctxCard=null;
+function ctxClose(){if(ctxMenu)ctxMenu.remove();ctxMenu=null;ctxCard=null;}
+function ctxOpen(card,x,y){
+ ctxClose();ctxCard=card;
+ const id=card.dataset.id||"";
+ const heart=card.querySelector(".card-react");
+ ctxMenu=document.createElement("div");
+ ctxMenu.className="card-ctx-menu";
+ ctxMenu.innerHTML='<div class="card-ctx-heart"><button type="button" aria-label="React">\u2764\uFE0F</button></div>'
+  +[["open","Open details"],["dl","Download"],["share","Share"],["copy","Copy link"],["save","Save for later"]].map(o=>'<button type="button" class="card-ctx-opt" data-act="'+o[0]+'">'+CTX_ICONS[o[0]]+o[1]+'</button>').join("")
+  +'<div class="card-ctx-sep"></div><button type="button" class="card-ctx-opt" data-act="report">'+CTX_ICONS.report+'Report</button>';
+ document.body.appendChild(ctxMenu);
+ const r=ctxMenu.getBoundingClientRect();
+ ctxMenu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
+ ctxMenu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
+ ctxMenu.querySelector(".card-ctx-heart button").addEventListener("click",()=>{ctxClose();if(heart)heart.click();});
+ ctxMenu.querySelectorAll(".card-ctx-opt").forEach(b=>b.addEventListener("click",async()=>{
+  const act=b.dataset.act;ctxClose();
+  const url=location.origin+"/?v="+encodeURIComponent(id);
+  if(act==="open"||act==="dl"){card.click();}
+  else if(act==="share"){if(navigator.share){try{await navigator.share({url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);}catch(e){}}}
+  else if(act==="copy"){try{await navigator.clipboard.writeText(url);}catch(e){}}
+  else if(act==="save"){try{const list=JSON.parse(localStorage.getItem("drm-saved-cards")||"[]");if(!list.includes(id))list.push(id);localStorage.setItem("drm-saved-cards",JSON.stringify(list));}catch(e){}}
+  else if(act==="report"){location.href="/?report="+encodeURIComponent(id);}
+ }));
+}
+document.addEventListener("contextmenu",e=>{
+ const card=e.target.closest(".video-card.drm-card");if(!card)return;
+ e.preventDefault();ctxOpen(card,e.clientX,e.clientY);
+});
+let holdTimer=null;
+document.addEventListener("touchstart",e=>{
+ const card=e.target.closest(".video-card.drm-card");if(!card)return;
+ const t=e.touches[0];
+ holdTimer=setTimeout(()=>{if(navigator.vibrate)navigator.vibrate(15);ctxOpen(card,t.clientX,t.clientY);},550);
+},{passive:true});
+["touchend","touchmove","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(holdTimer),{passive:true}));
+document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu"))ctxClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")ctxClose();});
+addEventListener("scroll",()=>ctxClose(),{passive:true});
 window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia};
 })();

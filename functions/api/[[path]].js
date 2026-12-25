@@ -486,13 +486,16 @@ async function handle(req,env){
   }catch(e){if(/download_clicks|no such table/i.test(String(e?.message||e)))return json({ok:true,days,totals:{views:0,downloads:0},by_day:[],by_content:[],by_link:[],by_country:[]});throw e;}
  }
  if(p[0]==="videos"&&p[1]&&p[2]==="react"&&m==="POST"){
-  if(!sessionUser)return fail("Sign in to react.",401);
   const vid=decodeURIComponent(p[1]);
+  const body=await readBody(req).catch(()=>({}));
+  const device=String(body?.device||"").replace(/[^A-Za-z0-9-]/g,"").slice(0,64);
+  const reactor=sessionUser?sessionUser.id:(device?"guest:"+device:null);
+  if(!reactor)return fail("Sign in to react.",401);
   const exists=await env.DB.prepare("SELECT id FROM videos WHERE id=? AND published=1").bind(vid).first();
   if(!exists)return fail("Not found.",404);
-  const mine=await env.DB.prepare("SELECT video_id FROM card_reactions WHERE video_id=? AND user_id=?").bind(vid,sessionUser.id).first();
-  if(mine)await env.DB.prepare("DELETE FROM card_reactions WHERE video_id=? AND user_id=?").bind(vid,sessionUser.id).run();
-  else await env.DB.prepare("INSERT OR IGNORE INTO card_reactions(video_id,user_id,created_at) VALUES(?,?,?)").bind(vid,sessionUser.id,Math.floor(Date.now()/1000)).run();
+  const mine=await env.DB.prepare("SELECT video_id FROM card_reactions WHERE video_id=? AND user_id=?").bind(vid,reactor).first();
+  if(mine)await env.DB.prepare("DELETE FROM card_reactions WHERE video_id=? AND user_id=?").bind(vid,reactor).run();
+  else await env.DB.prepare("INSERT OR IGNORE INTO card_reactions(video_id,user_id,created_at) VALUES(?,?,?)").bind(vid,reactor,Math.floor(Date.now()/1000)).run();
   const c=await env.DB.prepare("SELECT COUNT(*) AS n FROM card_reactions WHERE video_id=?").bind(vid).first();
   return json({ok:true,reacted:!mine,count:Number(c?.n||0)});
  }
