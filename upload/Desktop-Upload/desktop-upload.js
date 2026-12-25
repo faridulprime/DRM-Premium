@@ -219,7 +219,7 @@ $("publishBtn").addEventListener("click",async()=>{
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
     const pending=d.approval_status==="pending";
-    succeeded=true;state.redirecting=true;
+    succeeded=true;state.redirecting=true;try{localStorage.removeItem("drm-upload-draft");}catch(e){}
     state.uploadedAt=Date.now();state.uploadedPending=pending;
     $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
     $("pubText").textContent=(pending
@@ -256,3 +256,31 @@ $("finalTitle").addEventListener("input",()=>{const v=$("finalTitle").value;stat
 $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=buildFinal();$("finalTitle").value=t;render();toast(t?"Title revived — back to auto.":"Nothing to revive yet — add a title or a link first.");});
 $("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
 
+
+/* Draft autosave: reloading /upload must not lose field data.
+   Every field with an id plus the automation state is saved on input
+   and restored on load; a successful upload clears the draft. */
+const DRAFT_KEY="drm-upload-draft";
+function saveDraft(){
+ if(state.redirecting)return;
+ const fields={};
+ document.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{
+  if(el.type==="file"||el.type==="password")return;
+  fields[el.id]=el.type==="checkbox"?el.checked:el.value;
+ });
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify({fields,movie:state.movie,poster:state.poster,langs:state.langs,fmts:state.fmts,uncut:state.uncut}));}catch(e){}
+}
+function restoreDraft(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");}catch(e){}
+ if(!d)return;
+ Object.entries(d.fields||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!v;else el.value=v;});
+ if(d.movie)state.movie=Object.assign({},state.movie,d.movie);
+ if(d.poster)state.poster=d.poster;
+ if(Array.isArray(d.langs))state.langs=d.langs;
+ if(d.fmts)state.fmts=d.fmts;
+ state.uncut=!!d.uncut;
+ render();
+}
+document.addEventListener("input",saveDraft);
+document.addEventListener("change",saveDraft);
+restoreDraft();
