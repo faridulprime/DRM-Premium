@@ -15,7 +15,6 @@ function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting a
  +'<div class="notif-main"><div class="notif-text"><strong>'+DRMUtils.esc(n.actor_username?'@'+n.actor_username:head)+'</strong> '
  +(n.type==="follow"&&n.actor_username?'<a class="notif-title" href="/'+encodeURIComponent(n.actor_username)+'">'+DRMUtils.esc(n.body||n.title||'followed you')+'</a>':'<button type="button" class="notif-title" data-notif-open="'+DRMUtils.esc(n.id)+'">'+DRMUtils.esc((n.actor_username?head.toLowerCase()+": ":"")+ (n.video_title||n.title))+'</button>')
  +'</div>'
- +(n.category||n.rating?'<div class="notif-meta">'+DRMUtils.esc([n.category,n.rating?"★ "+n.rating:""].filter(Boolean).join(" · "))+'</div>':"")
  +'<div class="notif-time">'+DRMUtils.timeAgo(n.created_at,{unit:"ms",justNow:"Just now",dateFormat:"short"})+'</div>'+notifActions(n)+'</div>'
  +(n.read_at?"":'<span class="notif-dot"></span>')
  +'<button type="button" class="notif-row-more" data-notif-more="'+DRMUtils.esc(n.id)+'" aria-label="Notification options">•••</button>'
