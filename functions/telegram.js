@@ -152,9 +152,12 @@ const BUTTON_PROMPTS = {
   "👑 Role Control": "👑 Role বদলাতে:\n<code>/promote @siteusername admin</code>\n<code>/promote @siteusername moderator</code>\n<code>/demote @siteusername</code>",
   "✉️ Message User": "✉️ Message পাঠাতে:\n<code>/msg @siteusername তোমার message</code>",
 };
-const reply = (env, chatId, text, withMenu) =>
-  tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
+const reply = async (env, chatId, text, withMenu) => {
+  const r = await tg(env, "sendMessage", { chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
     ...(withMenu === true ? { reply_markup: MENU } : withMenu ? { reply_markup: withMenu } : {}) });
+  if (!r.ok) console.warn("telegram sendMessage failed", r.description || r.error_code || "");
+  return r;
+};
 
 async function audit(env, actor, action, detail) {
   try {
@@ -332,27 +335,32 @@ async function audioTracks(env) {
    medal/clear/delete row under it; every change edits the same
    message. Add instruction sits at the bottom. */
 const MEDALS = { 1: "🥇", 2: "🥈", 3: "🥉" };
+const audioKey = (id) => String(id).slice(-16);
+async function audioTrackByKey(env, key) {
+  const rows = (await env.DB.prepare("SELECT id,title,url FROM audio_tracks WHERE id LIKE ?").bind("%" + key).all().catch(() => ({ results: [] }))).results || [];
+  return rows.length === 1 ? rows[0] : null;
+}
 function audioListView(tracks, openId, confirmId) {
   const text = `▂▅▇▅▂▅▇▅▂\n<b>Audio Playlist</b>\n${tracks.length} tracks · tap to rank` +
     `\n\n➕ Send an audio file here, or <code>/addaudio Title | link</code>`;
   const rows = [];
   for (const t of tracks.slice(0, 30)) {
-    const open = openId === t.id;
+    const open = openId === audioKey(t.id);
     rows.push([{ text: `▶ ${t.title}${t.rank ? ` ${MEDALS[t.rank]} ⭐${t.rank}` : ""} ${open ? "▴" : "▾"}`,
-      callback_data: `aopen:${t.id}:${open ? 0 : 1}` }]);
-    if (open && confirmId === t.id) {
+      callback_data: `aopen:${audioKey(t.id)}:${open ? 0 : 1}` }]);
+    if (open && confirmId === audioKey(t.id)) {
       rows.push([
         { text: "🗑 ?", callback_data: "noop" },
-        { text: "✓", callback_data: `adelok:${t.id}` },
-        { text: "✖", callback_data: `aopen:${t.id}:1` },
+        { text: "✓", callback_data: `adelok:${audioKey(t.id)}` },
+        { text: "✖", callback_data: `aopen:${audioKey(t.id)}:1` },
       ]);
     } else if (open) {
       rows.push([
-        { text: "🥇", callback_data: `arank:${t.id}:1` },
-        { text: "🥈", callback_data: `arank:${t.id}:2` },
-        { text: "🥉", callback_data: `arank:${t.id}:3` },
-        { text: "✖", callback_data: `arank:${t.id}:0` },
-        { text: "🗑", callback_data: `adel:${t.id}` },
+        { text: "🥇", callback_data: `arank:${audioKey(t.id)}:1` },
+        { text: "🥈", callback_data: `arank:${audioKey(t.id)}:2` },
+        { text: "🥉", callback_data: `arank:${audioKey(t.id)}:3` },
+        { text: "✖", callback_data: `arank:${audioKey(t.id)}:0` },
+        { text: "🗑", callback_data: `adel:${audioKey(t.id)}` },
       ]);
     }
   }
@@ -755,10 +763,10 @@ export async function onRequestPost(context) {
       } else if (action === "arank" && id) {
         if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
         const rank = Number(String(cq.data).split(":")[2] || 0);
-        const t = await env.DB.prepare("SELECT id,title FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
+        const t = await audioTrackByKey(env, id);
         if (t) {
-          if (rank >= 1 && rank <= 3) await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank, id).run();
-          await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank >= 1 && rank <= 3 ? rank : null, id).run();
+          if (rank >= 1 && rank <= 3) await env.DB.prepare("UPDATE audio_tracks SET rank=NULL WHERE rank=? AND id!=?").bind(rank, t.id).run();
+          await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank >= 1 && rank <= 3 ? rank : null, t.id).run();
           await audit(env, actor, "audio_rank", `${t.title} rank=${rank || "none"}`);
         }
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? (rank ? `${MEDALS[rank]} ${t.title}` : `Rank cleared — ${t.title}`) : "Track not found" });
@@ -771,7 +779,7 @@ export async function onRequestPost(context) {
           await editAudioList(env, cq.message.chat.id, cq.message.message_id, id, id);
       } else if (action === "adelok" && id) {
         if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
-        const t = await env.DB.prepare("SELECT id,title,url FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
+        const t = await audioTrackByKey(env, id);
         let note = "";
         if (t) {
           const fileName = githubAudioFileName(t.url);
@@ -783,7 +791,7 @@ export async function onRequestPost(context) {
               if (!del.ok) note = ` GitHub file delete failed (HTTP ${del.status}).`;
             }
           } else if (fileName) note = " ⚠️ GITHUB_TOKEN secret নেই — GitHub file রয়ে গেছে, গান ফিরে আসতে পারে।";
-          await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(id).run();
+          await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(t.id).run();
           await audit(env, actor, "audio_delete", t.title);
         }
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? "Deleted 🗑" : "Already gone" });
