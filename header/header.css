@@ -23,8 +23,8 @@ html body header.topbar>.yt-menu-trigger{color:#E4E6EB}
 
 html[data-theme="dark"] body button.yt-menu-trigger{overflow:visible}
 #messengerButton{background:#3b3d3e;border-radius:50%}
-html body>header.topbar{background:#252728;border-bottom:1px solid #3a3c3d}
-html[data-theme="dark"] body>header.topbar{background:#252728;border-bottom:1px solid #3a3c3d}
+html body>header.topbar{background:#252728;border-bottom:0}
+html[data-theme="dark"] body>header.topbar{background:#252728;border-bottom:0}
 html body header.topbar>.yt-menu-trigger{background:#3b3d3e;border-color:transparent;box-shadow:none}
 html body header.topbar>.yt-menu-trigger:hover{background:#4f5051;box-shadow:none}
 html body header.topbar>.yt-menu-trigger[aria-expanded="true"]{background:#243a52;color:#5aa7ff}
@@ -51,7 +51,7 @@ html body #uploadButton:hover{background:#4f5051;border-radius:50%}
   align-items:center;column-gap:12px;row-gap:0;
   width:100%;max-width:100%;height:auto;min-height:0;
   margin:0;padding:8px 20px 10px;overflow:visible;
-  background:#252728;border-bottom:1px solid #3a3c3d;box-shadow:none;box-sizing:border-box}
+  background:#252728;border-bottom:0;box-shadow:none;box-sizing:border-box}
 html[data-theme] body header.topbar #headerRoleBadge{display:none}
 html[data-theme] body header.topbar>.brand{grid-column:2;grid-row:1;justify-self:start;min-width:0;max-width:100%;margin:0}
 html[data-theme] body header.topbar>#menuToggle{grid-column:1;grid-row:1;display:grid;place-items:center;

@@ -105,16 +105,6 @@ $("#signupSearchForm")?.addEventListener("submit",e=>{
  if(q)window.location.assign("/?q="+encodeURIComponent(q));
 });
 
-/* Sidebar menu (same pattern as the homepage) */
-$("#signupMenuToggle")?.addEventListener("click",()=>{
- const sidebar=$("#signupSidebar"),backdrop=$("#signupSidebarBackdrop");
- const mobile=window.matchMedia("(max-width: 760px)").matches;
- let open;
- if(mobile){open=sidebar.classList.toggle("mobile-open");}
- else{open=document.body.classList.toggle("sidebar-open");}
- $("#signupMenuToggle")?.setAttribute("aria-expanded",String(open));
- if(backdrop)backdrop.hidden=!open;
-});
 $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
  document.body.classList.remove("sidebar-open");
  $("#signupSidebar")?.classList.remove("mobile-open");
