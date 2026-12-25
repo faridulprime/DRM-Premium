@@ -2,7 +2,7 @@
    page. This folder owns every .notif-* / #notification* rule.
    JS (notifications.js) sets the panel top/max-height inline from the
    bell icon rect; the CSS values here are the pre-JS fallback. */
-#notificationPanel{position:fixed;top:64px;right:16px;width:360px;max-width:calc(100vw - 16px);
+#notificationPanel{position:fixed;top:64px;right:16px;width:368px;max-width:calc(100vw - 16px);
   background:#242526;border-radius:8px;z-index:1200;padding:8px 8px 10px;color:#e5e8eb;
   display:flex;flex-direction:column;
   box-shadow:var(--drm-panel-shadow)}
