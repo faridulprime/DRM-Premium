@@ -87,16 +87,12 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-title{display:block;overflow:h
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-artist{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 11px/1.3 "Manrope","Hind Siliguri",sans-serif;color:#89939c}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-dur{flex:0 0 auto;color:#89939c;font:600 11px/1 "Manrope",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Owner star ranking (kept functionality; star hover animation kept) */
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;border:1px solid rgba(243,240,237,.28);border-radius:7px;background:transparent;cursor:pointer}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:hover{border-color:var(--dap-blue)}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star svg{width:16px;height:16px;display:block;fill:transparent;stroke:rgba(243,240,237,.75);stroke-width:1.4}
+header:is(.topbar,.top)>.drm-audio-player .dap-pl-star{position:relative;flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;border:0;background:transparent;cursor:pointer}
+header:is(.topbar,.top)>.drm-audio-player .dap-pl-star svg{width:22px;height:22px;display:block;fill:rgba(243,240,237,.08);stroke:rgba(243,240,237,.45);stroke-width:1.1;transition:fill .18s ease,stroke .18s ease,transform .18s ease}
+header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:hover svg{stroke:#0866FF;transform:scale(1.08)}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-star .dap-pl-rank-num{display:none}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 svg{fill:#FFD700;stroke:#FFD700}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2 svg{fill:#C0C0C0;stroke:#C0C0C0}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 svg{fill:#CD7F32;stroke:#CD7F32}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3{position:relative;border-color:transparent}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{position:absolute;inset:0;display:grid;place-items:center;font:800 10px/1 "Manrope",sans-serif;color:#1a1a1a}
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{color:#fff}
+header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 svg,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2 svg,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 svg{fill:#0866FF;stroke:#0866FF;filter:drop-shadow(0 2px 6px rgba(8,102,255,.45))}
+header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{position:absolute;inset:0;display:grid;place-items:center;font:800 11px/1 "Manrope",sans-serif;color:#fff}
 /* Rank popup design 03 Soft Neumorphic, colour 01 Graphite Lift
    (picked 2026-12-16): no text, compact 168px pill. */
 header:is(.topbar,.top)>.drm-audio-player .dap-rank-menu{position:absolute;left:40px;width:168px;padding:5px 10px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#36393f;box-shadow:10px 12px 28px rgba(0,0,0,.62),-6px -6px 18px rgba(255,255,255,.09);z-index:90;text-align:center}

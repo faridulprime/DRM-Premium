@@ -226,7 +226,7 @@ function renderPlaylist(){
   var t=tracks[i],rank=(t.rank===1||t.rank===2||t.rank===3)?t.rank:null;
   var star="";
   if(owner){
-   star='<button type="button" class="dap-pl-star'+(rank?(" rank-"+rank):"")+'" data-id="'+DRMUtils.esc(t.id)+'" aria-label="Rank song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span class="dap-pl-rank-num">'+(rank||"")+'</span></button>';
+   star='<button type="button" class="dap-pl-star'+(rank?(" rank-"+rank):"")+'" data-id="'+DRMUtils.esc(t.id)+'" aria-label="Rank song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.28 1.72 Q14.56 2.44 16.03 2.46 Q17.50 2.47 18.25 3.74 Q19.00 5.00 20.26 5.75 Q21.53 6.50 21.54 7.97 Q21.56 9.44 22.28 10.72 Q23.00 12.00 22.28 13.28 Q21.56 14.56 21.54 16.03 Q21.53 17.50 20.26 18.25 Q19.00 19.00 18.25 20.26 Q17.50 21.53 16.03 21.54 Q14.56 21.56 13.28 22.28 Q12.00 23.00 10.72 22.28 Q9.44 21.56 7.97 21.54 Q6.50 21.53 5.75 20.26 Q5.00 19.00 3.74 18.25 Q2.47 17.50 2.46 16.03 Q2.44 14.56 1.72 13.28 Q1.00 12.00 1.72 10.72 Q2.44 9.44 2.46 7.97 Q2.47 6.50 3.74 5.75 Q5.00 5.00 5.75 3.74 Q6.50 2.47 7.97 2.46 Q9.44 2.44 10.72 1.72 Q12.00 1.00 13.28 1.72 Z"/></svg><span class="dap-pl-rank-num">'+(rank||"")+'</span></button>';
   }
   var dur=durations[t.id]?fmtDur(durations[t.id]):"--:--";
   html+='<div class="dap-pl-row'+(i===currentIndex?" is-playing":"")+'" role="option" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
