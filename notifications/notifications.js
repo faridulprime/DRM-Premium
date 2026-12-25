@@ -3,7 +3,7 @@
    closes the Messenger panel and toasts through homepage.js helpers. */
 const notif$=s=>document.querySelector(s);
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
-let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="";
+let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="",notifVisible=8;
 function notifPref(k){try{const v=window.DRMSettings?window.DRMSettings.get(k):undefined;return v===undefined?true:!!v;}catch(e){return true;}}
 function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidden=!n||!notifPref("notifBadge");b.textContent=n?(n>9?"9+":String(n)):"";}
 async function loadNotifications(){if(document.querySelector(".notif-row-menu:not([hidden])"))return true;try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();notifCache=d.notifications||[];notifBadge(d.unread||0);renderNotifications();const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
@@ -23,9 +23,11 @@ function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting a
 function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim().toLowerCase();const rows=notifCache.filter(n=>(notifFilter==="all"||!n.read_at)&&(!q||[n.title,n.video_title,n.body,n.actor_username,n.actor_name,n.category].filter(Boolean).join(" ").toLowerCase().includes(q)));
  const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
  if(!rows.length){list.innerHTML='<div class="notif-empty"><p>'+(q?'No notifications match your search':'You have no notifications')+'</p></div>';return;}
- const fresh=rows.filter(n=>!n.read_at),earlier=rows.filter(n=>n.read_at);
+ const shown=rows.slice(0,notifVisible);
+ const fresh=shown.filter(n=>!n.read_at),earlier=shown.filter(n=>n.read_at);
  list.innerHTML=(fresh.length?'<div class="notif-section"><span>New</span><button type="button" class="notif-seeall" data-notif-seeall>See all</button></div>'+fresh.map(notifRow).join(""):"")
- +(earlier.length?'<div class="notif-section"><span>Earlier</span></div>'+earlier.map(notifRow).join(""):"");}
+ +(earlier.length?'<div class="notif-section"><span>Earlier</span></div>'+earlier.map(notifRow).join(""):"")
+ +(rows.length>notifVisible?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
 async function notifVerdict(id,act){try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");notifToast(act==="approve"?"Approved — the card is now live.":"Rejected.");notif$("#notifDetail").hidden=true;loadNotifications();}catch(e){notifToast(e.message||"Something went wrong.");}}
 function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetailBody");if(!d||!b)return;
  b.innerHTML='<div class="notif-detail-top">'+(n.thumbnail_url?'<img class="notif-detail-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':"")
@@ -41,9 +43,10 @@ document.addEventListener("click",async e=>{
  if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve");return;}
  if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject");return;}
  if(op){const n=notifCache.find(x=>x.id===op.dataset.notifOpen);if(n){openNotifDetail(n);if(!n.read_at){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications);}}return;}
- if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
- if(e.target.id==="notifFilterAll"){notifFilter="all";renderNotifications();return;}
- if(e.target.id==="notifFilterUnread"){notifFilter="unread";renderNotifications();return;}
+ if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();return;}
+ if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
+ if(e.target.id==="notifFilterAll"){notifFilter="all";notifVisible=8;renderNotifications();return;}
+ if(e.target.id==="notifFilterUnread"){notifFilter="unread";notifVisible=8;renderNotifications();return;}
  if(e.target.id==="notifDetail"){notif$("#notifDetail").hidden=true;return;}
 });
 /* Panel anchors to the BELL icon, not the header: on mobile the header
@@ -59,7 +62,7 @@ window.addEventListener("resize",notifRePlace);
 window.addEventListener("orientationchange",notifRePlace);
 window.addEventListener("scroll",notifRePlace,{passive:true});
 function notifClosePanel(){const p=notif$("#notificationPanel");if(p)p.hidden=true;if(typeof notifCloseMenus==="function")notifCloseMenus();notif$("#notificationButton")?.classList.remove("open");document.body.classList.remove("notif-fullscreen-open");}
-notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);loadNotifications();p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
+notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);notifVisible=8;loadNotifications();p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")notifClosePanel();});
 setInterval(()=>{if(window.__currentUser&&notifPref("notifAutoRefresh"))loadNotifications();},15000);
 
@@ -78,7 +81,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#notificationOptions
 notif$("#notificationMarkAll")?.addEventListener("click",e=>{e.stopPropagation();notifMarkAll();});
 notif$("#notificationBack")?.addEventListener("click",e=>{e.stopPropagation();notifClosePanel();});
 notif$("#notificationSearchToggle")?.addEventListener("click",e=>{e.stopPropagation();const bar=notif$("#notificationSearch");if(!bar)return;bar.hidden=!bar.hidden;e.currentTarget.setAttribute("aria-expanded",String(!bar.hidden));if(!bar.hidden)notif$("#notificationSearchInput")?.focus();else if(notifQuery){notifQuery="";const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();}});
-notif$("#notificationSearchInput")?.addEventListener("input",e=>{notifQuery=e.target.value;renderNotifications();});
+notif$("#notificationSearchInput")?.addEventListener("input",e=>{notifQuery=e.target.value;notifVisible=8;renderNotifications();});
 
 notif$("#notificationClose")?.addEventListener("click",e=>{e.stopPropagation();notifClosePanel();});
 
