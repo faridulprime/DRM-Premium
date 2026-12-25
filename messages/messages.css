@@ -124,7 +124,7 @@
 .msg-panel-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}
 .msg-panel-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e4e6eb;font-family:inherit}
 .msg-panel-search input::placeholder{color:#b0b3b8}
-.msg-panel-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0}
+.msg-panel-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0}
 .msg-panel-row{width:100%;display:flex;align-items:center;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;}
 /* Avatar edge: single circular clip on the wrapper only, transparent
    behind it, no border at all (owner order 2026-12-25) — a grey
@@ -300,8 +300,7 @@
 /* Chats panel — Facebook exact (owner capture 2026-12-25): 360 wide,
    full height to 8px from the bottom, #242526, footer pinned. */
 #messengerPanel{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);bottom:8px}#dockWindow{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur)}
-.msg-panel-row{cursor:pointer;padding:15px 14px;margin:0 8px;border-radius:0}
-.msg-panel-row+.msg-panel-row{border-top:1px solid rgba(255,255,255,.07)}
+.msg-panel-row{cursor:pointer;padding:15px 14px;margin:2px 8px;width:calc(100% - 16px);border-radius:14px}
 .msg-panel-row:hover{background:var(--drm-menu-hover);transition:none}
 .msg-panel-rowmenu{background:#303132;transition:none}
 .msg-panel-rowmenu:hover{background:#4E4F50;transition:none}
