@@ -121,6 +121,28 @@ const OUTSIDER_LINES = [
 const nowSec = () => Math.floor(Date.now() / 1000);
 const cleanUsername = (v) => String(v || "").trim().replace(/^@/, "").toLowerCase();
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* Pending card edits (2026-12-26): same pending_edits table the site
+   API writes. Approve applies the stored version to the live card,
+   reject discards it. Created lazily, fail-safe pre-migration. */
+async function ensurePendingEdits(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS pending_edits(video_id TEXT PRIMARY KEY,editor_id TEXT,payload_json TEXT NOT NULL,changes_json TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
+  try { await env.DB.prepare("ALTER TABLE video_links ADD COLUMN size TEXT").run(); }
+  catch (e) { if (!/duplicate column|already exists/i.test(String(e?.message || e))) throw e; }
+}
+async function applyPendingEdit(env, vid, pay) {
+  const now = Date.now();
+  const head = [
+    env.DB.prepare("UPDATE videos SET title=?,category=?,category_slug=?,thumbnail_url=?,description=?,featured=?,release_date=?,rating=?,actor_name=?,actor_photo=?,storyline=?,runtime=?,cast_json=?,approval_status='approved',published=1,updated_at=? WHERE id=?")
+      .bind(pay.title, pay.category, pay.category_slug, pay.thumbnail_url, pay.description, pay.featured ? 1 : 0, pay.release_date || null, pay.rating, pay.actor_name, pay.actor_photo, pay.storyline, pay.runtime, pay.cast_json, now, vid),
+    env.DB.prepare("DELETE FROM video_links WHERE video_id=?").bind(vid),
+  ];
+  const links = (withSize) => (pay.links || []).map((l, k) => withSize
+    ? env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at,size) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(), vid, l.quality, l.url, k, now, l.size || "")
+    : env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), vid, l.quality, l.url, k, now));
+  try { await env.DB.batch([...head, ...links(true)]); }
+  catch (e) { if (!/size|no such column/i.test(String(e?.message || e))) throw e; await env.DB.batch([...head, ...links(false)]); }
+}
 const fmtDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 async function tg(env, method, payload) {
@@ -297,6 +319,7 @@ async function sendPendingCard(env, chatId, r, updatedLinkId) {
   const story = r.storyline ? String(r.storyline).slice(0, 220) + (String(r.storyline).length > 220 ? "…" : "") : "";
   const caption = `<b>${esc(r.title)}</b>\n\n` +
     (meta ? `${esc(meta)}\n` : "") +
+    (r.pending_edit ? `✏️ <b>Edited upload awaiting approval</b>${r.changes && r.changes.length ? "\n" + r.changes.map(c => "• " + esc(c)).join("\n") : ""}\n` : "") +
     `👤 Uploaded by @${esc(r.uploader || "?")}` +
     (story ? `\n\n${esc(story)}` : "") +
     (links.length ? "" : "\n\n⚠️ No download links.");
@@ -579,6 +602,14 @@ const COMMANDS = {
       "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,v.created_at,u.username AS uploader FROM videos v " +
       "LEFT JOIN users u ON u.id=v.owner_id " +
       "WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC LIMIT 20").all()).results || [];
+    await ensurePendingEdits(env).catch(() => {});
+    const edits = (await env.DB.prepare(
+      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,pe.changes_json,eu.username AS uploader FROM pending_edits pe JOIN videos v ON v.id=pe.video_id " +
+      "LEFT JOIN users eu ON eu.id=pe.editor_id ORDER BY pe.updated_at DESC LIMIT 20").all().catch(() => ({ results: [] }))).results || [];
+    for (const e of edits) {
+      let changes = []; try { changes = JSON.parse(e.changes_json || "[]"); } catch {}
+      rows.push({ ...e, pending_edit: true, changes: Array.isArray(changes) ? changes : [] });
+    }
     if (!rows.length) return "✅ Nothing pending. Queue is clean.";
     await reply(env, chatId, `⏳ <b>Pending uploads (${rows.length})</b>`);
     for (const r of rows) await sendPendingCard(env, chatId, r, null);
@@ -698,11 +729,35 @@ async function verdict({ env, actor, args }, result) {
   const prefix = String(args[0] || "").trim().toLowerCase();
   if (prefix.length < 4) return `Usage: /${result === "approved" ? "approve" : "reject"} <id-prefix from /pending>`;
   const rows = (await env.DB.prepare(
-    "SELECT id,title,owner_id FROM videos WHERE lower(id) LIKE ? AND COALESCE(approval_status,'approved')='pending' LIMIT 2"
+    "SELECT id,title,owner_id,approval_status FROM videos WHERE lower(id) LIKE ? LIMIT 2"
   ).bind(prefix + "%").all()).results || [];
   if (!rows.length) return "No pending card with that id.";
   if (rows.length > 1) return "That id prefix matches more than one pending card — use more characters.";
   const target = rows[0];
+  await ensurePendingEdits(env).catch(() => {});
+  const pe = await env.DB.prepare("SELECT editor_id,payload_json FROM pending_edits WHERE video_id=?").bind(target.id).first().catch(() => null);
+  if (pe && (target.approval_status || "approved") === "approved") {
+    if (result === "approved") {
+      let pay = null; try { pay = JSON.parse(pe.payload_json); } catch {}
+      if (!pay || !Array.isArray(pay.links)) return "Stored edit is unreadable.";
+      await applyPendingEdit(env, target.id, pay);
+    }
+    await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(target.id).run();
+    await env.DB.prepare(
+      "UPDATE notifications SET read_at=? WHERE video_id=? AND type IN ('pending_upload','pending_edit') AND read_at IS NULL"
+    ).bind(Date.now(), target.id).run().catch(() => {});
+    const owner2 = await siteOwner(env);
+    if (pe.editor_id && pe.editor_id !== owner2?.id) {
+      await notify(env, pe.editor_id, result, target.id, target.title,
+        result === "approved" ? "Your update was approved and is now live." : "Your update was rejected by a moderator. The live card is unchanged.",
+        owner2?.id);
+    }
+    await audit(env, actor, result + "_edit", `${target.id} ${target.title}`);
+    return result === "approved"
+      ? `✅ Update approved — <b>${esc(target.title)}</b> now shows the new version.`
+      : `🚫 Update rejected — <b>${esc(target.title)}</b> stays as it was.`;
+  }
+  if ((target.approval_status || "approved") !== "pending") return "That card is no longer pending.";
   /* Same conditional-UPDATE guard as the site API: verdict only from
      pending, so a repeat verdict changes nothing and notifies nobody. */
   const upd = await env.DB.prepare(

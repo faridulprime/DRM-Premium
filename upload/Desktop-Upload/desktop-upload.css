@@ -218,11 +218,12 @@ body.up-profile-open .stage{padding-right:340px}
 .up-logout:hover{background:var(--panel2)}
 
 @media (min-width:761px) and (max-width:1080px){.studio{grid-template-columns:190px minmax(0,1fr) 430px}}
-.linkrow{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:12px;margin-bottom:10px}
+.linkrow{display:grid;grid-template-columns:74px 1fr 132px;align-items:center;gap:12px;margin-bottom:10px}
+.linkrow .linksize{text-align:center}
 .linkrow:last-child{margin-bottom:0}
 .linkrow label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
 .linkrow .inp{margin:0}
-.linkbadges{grid-column:2;display:none;flex-wrap:wrap;gap:6px;margin:-4px 0 2px}
+.linkbadges{grid-column:2/-1;display:none;flex-wrap:wrap;gap:6px;margin:-4px 0 2px}
 .linkbadges.show{display:flex}
 .lbadge{font-size:11px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:#12161d;white-space:nowrap}
 .lbadge.lang{color:#ffd97a;border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.09)}

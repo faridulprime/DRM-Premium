@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
 <link rel="stylesheet" href="/header/header.css?v=header-25">
-<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-20-sc-3">
-<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-13-sc-2" media="(max-width:760px)">
+<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-21-sc-3">
+<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-14-sc-2" media="(max-width:760px)">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-10">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-5">
 <script src="/header/header.js?v=header-03"></script>
@@ -88,13 +88,13 @@
   <section class="panel panel-links" id="panelLinks">
     <h3><span class="step">2</span>Video Links</h3>
     <p class="sub" data-view="desktop">One link per quality — leave the rest blank. Pasting a link auto-detects languages, audio format and quality, and can fill the title.</p>
-    <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link480P"></div></div>
-    <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720P"></div></div>
-    <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link720PHEVC"></div></div>
-    <div class="linkrow"><label for="link1080P">1080P</label><input class="inp" id="link1080P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link1080P"></div></div>
-    <div class="linkrow"><label for="link1080PHEVC">1080P HEVC</label><input class="inp" id="link1080PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link1080PHEVC"></div></div>
-    <div class="linkrow"><label for="link2K">2K</label><input class="inp" id="link2K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link2K"></div></div>
-    <div class="linkrow"><label for="link4K">4K</label><input class="inp" id="link4K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><div class="linkbadges" id="badges-link4K"></div></div>
+    <div class="linkrow"><label for="link480P">480P</label><input class="inp" id="link480P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size480P" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="480P file size"><div class="linkbadges" id="badges-link480P"></div></div>
+    <div class="linkrow"><label for="link720P">720P</label><input class="inp" id="link720P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size720P" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="720P file size"><div class="linkbadges" id="badges-link720P"></div></div>
+    <div class="linkrow"><label for="link720PHEVC">720P HEVC</label><input class="inp" id="link720PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size720PHEVC" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="720P HEVC file size"><div class="linkbadges" id="badges-link720PHEVC"></div></div>
+    <div class="linkrow"><label for="link1080P">1080P</label><input class="inp" id="link1080P" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size1080P" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="1080P file size"><div class="linkbadges" id="badges-link1080P"></div></div>
+    <div class="linkrow"><label for="link1080PHEVC">1080P HEVC</label><input class="inp" id="link1080PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size1080PHEVC" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="1080P HEVC file size"><div class="linkbadges" id="badges-link1080PHEVC"></div></div>
+    <div class="linkrow"><label for="link2K">2K</label><input class="inp" id="link2K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size2K" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="2K file size"><div class="linkbadges" id="badges-link2K"></div></div>
+    <div class="linkrow"><label for="link4K">4K</label><input class="inp" id="link4K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size4K" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="4K file size"><div class="linkbadges" id="badges-link4K"></div></div>
   </section>
 
   <section class="panel panel-details" id="panelDetails">
@@ -219,7 +219,7 @@
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03"></script>
 <script src="/dropdown/dropdown.js?v=dropdown-04"></script>
-<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-21"></script>
+<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-22"></script>
 <script src="/upload/poster-finder/poster-search.js?v=poster-search-01"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-07"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-languages.js?v=upload-02"></script>

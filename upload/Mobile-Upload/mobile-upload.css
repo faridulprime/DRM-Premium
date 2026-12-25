@@ -98,9 +98,10 @@
  .sug .t{font-size:13.5px;font-weight:400;color:#e4e6eb}
  .sug small,.sug .m{display:block;color:#b0b3b8;margin-top:2px;font-size:13.5px}
  .titlewarn{color:#f5c33b;background:transparent;border:0;padding:0;margin-top:10px;font-size:12.5px;font-weight:400}
- .linkrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px;align-items:center;margin-top:9px;margin-bottom:0}
+ .linkrow{display:grid;grid-template-columns:76px minmax(0,1fr) 104px;gap:9px;align-items:center;margin-top:9px;margin-bottom:0}
+  .linkrow .linksize{text-align:center}
  .linkrow label{font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb;margin:0;overflow-wrap:anywhere;line-height:1.25}
- .linkbadges{grid-column:2;display:none;flex-wrap:wrap;gap:5px;margin:0}
+ .linkbadges{grid-column:2/-1;display:none;flex-wrap:wrap;gap:5px;margin:0}
  .linkbadges.show{display:flex}
  .lbadge{font-size:11px;background:#243a52;color:#9cc7ff;border:0;border-radius:99px;padding:2px 8px;font-weight:600}
  .lbadge.lang,.lbadge.fmt,.lbadge.qual{background:#243a52;color:#9cc7ff;border:0}

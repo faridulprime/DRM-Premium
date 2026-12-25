@@ -240,3 +240,5 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 .notif-verified{vertical-align:-2px;flex:none}
 /* Bell display when signed in (from public-profile.css 2026-12-25). */
 #notificationButton:not([hidden]){display:grid}
+
+.notif-detail-changes{margin:12px 0 2px;font-size:13.5px;line-height:1.65;color:#cfd4da}.notif-detail-changes b{display:block;color:#f2f3f5;margin-bottom:4px}

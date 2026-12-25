@@ -43,21 +43,25 @@ upload via `/api/movie-details`. Cast without a photo shows
 
 ## Current design
 PC design 09 Organic Leaf, mobile design 19 Bubble Pop. Download
-buttons are design 03 Neon Ring on desktop AND mobile: a plain click
-plays the full animation (~1050ms) plus 300ms before opening the link
-in a new tab, so everyone sees the design — do not optimise that delay
-away. Repeat clicks during the animation are ignored; middle/Cmd/Ctrl
-click opens normally at once. Buttons open the signed `/go` ad
-gateway (`ad-gateway/`), never the raw link — public
-`/api/videos` returns `{id, quality, go}` only.
+buttons and the edit pen are the card-edit-pen-10 gallery design
+(owner pick 2026-12-26, replaces Neon Ring): a DOWNLOAD label and
+pills with download icon + quality + file size inside the button
+(empty size = quality only); the highest quality pill is green
+(#00e676, black text), the rest dark grey. Buttons open the signed
+`/go` ad gateway (`ad-gateway/`), never the raw link.
+Edit pen design 02 Brand Green Disc: 40px green circle top-right,
+left of the close button, shown only when the API detail response
+says `can_edit` (Admin on own card; Moderator/Owner on any card).
+It links to `/upload?edit=<id>` (prefilled edit mode, Update
+button). An Admin update of a live card waits in `pending_edits`
+for Moderator/Owner approval — the old version stays live.
 Desktop sheet max 1180×680; the poster is an inset premium card that
 scrolls up with the content (not sticky); the scrollbar is hidden but
 scrolling works. Mobile poster is a tall portrait card (~70% width,
 max 280px, 2/3 aspect) below the close button. Badges one per corner
 on the poster and on related cards: rating top-left, quality top-right
 (real data only), type bottom-left, category bottom-right; views only
-if the API provides them. There is no "Download / …" heading (a
-same-height spacer keeps positions unchanged). Related = 30 Latest
+if the API provides them. The DOWNLOAD label sits above the pills (gallery design). Related = 30 Latest
 Released cards, newest `release_date` first, current title excluded;
 mobile related grid is 3 per row. Telegram backup link
 (https://t.me/DRM_Backup) sits under the download buttons.

@@ -1,7 +1,10 @@
 /* DRM-Premium content detail — V2 details picks 2026-12-15: PC design 09 Organic Leaf
-   (th-leaf sheet), mobile design 19 Bubble Pop sheet (th-clay); download
-   button design 03 Neon Ring (download-button-designs-v2) on desktop AND mobile;
-   content-detail.css switches sheet <=760px.
+   (th-leaf sheet), mobile design 19 Bubble Pop sheet (th-clay).
+   Download buttons + edit pen: card-edit-pen-10 gallery picks
+   2026-12-26 — pen design 02 Brand Green Disc (top-right, left of
+   close; Admin own card, Moderator/Owner any card, decided by the
+   API's can_edit), download pills with size inside, highest
+   quality green. content-detail.css switches sheet <=760px.
    Interface: window.DRMContentDetail {open,close,init,html}.
    Dependencies (classic scripts, shared global scope, resolved at call
    time): homepage.js's $, releaseLabel(), shared
@@ -90,10 +93,11 @@ const ICON_STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
 const ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
 const ICON_CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
 const ICON_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
-const ICON_DL_CIRCLE='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M7 10.5 12 15.5 17 10.5"/><path d="M5 19.5h14"/></svg>';
-const ICON_CHECK='<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
-const RING_SVG='<svg class="ringSvg" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/></svg>';
-function dlLabel(q){const t=String(q||"Download").trim();const m=t.match(/^(\S+)\s+(.+)$/);return m?`${DRMUtils.esc(m[1])} <em>${DRMUtils.esc(m[2])}</em>`:DRMUtils.esc(t);}
+const ICON_DL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>';
+const ICON_PEN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+/* Highest quality gets the green pill (gallery design): rank by
+   resolution, HEVC above plain at the same resolution. */
+function qualityRank(q){const t=String(q||"").toUpperCase();const base=t.includes("4K")||t.includes("2160")?2160:t.includes("2K")||t.includes("1440")?1440:t.includes("1080")?1080:t.includes("720")?720:t.includes("480")?480:t.includes("360")?360:0;return base+(t.includes("HEVC")?1:0);}
 const ICON_SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>';
 const ICON_SEND='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2c-.9.35-.85 1.65.1 1.95l4.6 1.45 1.8 5.6c.28.85 1.4 1.05 2 .35l2.5-2.9 4.9 3.6c.75.55 1.85.15 2.05-.75l2.3-15.3c.16-1.05-.9-1.85-1.85-1.5zM8.6 12.6l9.7-6.1c.25-.16.5.22.28.42l-8.2 7.4-.35 3.1z"/></svg>';
 function viewsLabel(v){
@@ -125,8 +129,9 @@ function detailHTML(v){
  if(meta.audio)chips.push(`<span class="fact">${DRMUtils.esc(meta.audio)}</span>`);
  if(meta.country)chips.push(`<span class="fact">${DRMUtils.esc(meta.country)}</span>`);
  if(v.release_date)chips.push(`<span class="fact">Released ${DRMUtils.esc(releaseLabel(v.release_date))}</span>`);
+ const topRank=links.length?Math.max(...links.map(l=>qualityRank(l.quality))):0;
  const downloads=links.length
-  ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
+  ?`<div class="dl"><div class="dl-label">Download</div><div class="dl-row">${links.map(l=>`<a class="dl-btn${qualityRank(l.quality)===topRank&&topRank>0?" main":""}" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}${l.size?" ("+DRMUtils.esc(l.size)+")":""}">${ICON_DL}${DRMUtils.esc(l.quality||"Download")}${l.size?` <small>${DRMUtils.esc(l.size)}</small>`:""}</a>`).join("")}</div></div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
  const cast=castPeople.length
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy" decoding="async"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
@@ -171,7 +176,8 @@ function detailHTML(v){
     only when the stored URL was original (retina desktop). Eager
     (default) — it is the dialog's main visual. */
  const mainPoster=posterSrc(thumb(v),[500,780],500,"(max-width:760px) min(70vw,280px), 372px");
- return `<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
+ const editPen=v.can_edit?`<a class="detail-edit-pen" href="/upload?edit=${DRMUtils.esc(encodeURIComponent(v.id))}" aria-label="Edit this card" title="Edit this card">${ICON_PEN}<span class="tip">Edit this card</span></a>`:"";
+ return editPen+`<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
   +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
@@ -185,7 +191,7 @@ function openContentDetail(v){
  /* Light list rows carry no download links / full cast: fetch the
     detail record, merge it into the shared row, re-render in place.
     Rows that already carry links (pending/admin) skip the fetch. */
- if(v&&v.id&&!v._detailLoaded&&!(Array.isArray(v.video_links)&&v.video_links.length)){
+ if(v&&v.id&&!v._detailLoaded){
   v._detailLoaded=true;
   fetch("/api/videos/"+encodeURIComponent(v.id),{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
    if(!d||d.id!==v.id)return;
@@ -237,24 +243,6 @@ function initContentDetail(){
  dialog?.addEventListener("close",()=>{const b=$("#detailBody");if(b)b.innerHTML="";detailClosing=false;});
  bindDialogScroll(dialog);
  $("#detailBody")?.addEventListener("click",async e=>{
-  const dl=e.target.closest("a.dl");
-  if(dl){
-   /* Middle / Cmd / Ctrl / Shift / Alt click: browser's normal new-tab
-      behaviour, no delay. Plain click: let everyone see the Neon Ring
-      animation finish (~1050ms to checkmark), wait 300ms more, then open. */
-   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-   e.preventDefault();
-   if(dl.dataset.dlPending)return; /* repeat clicks while animating: ignore */
-   dl.dataset.dlPending="1";
-   dl.classList.remove("active","done");void dl.offsetWidth; /* replay if clicked again later */
-   dl.classList.add("active");
-   setTimeout(()=>{if(dl.isConnected)dl.classList.add("done");},1050);
-   setTimeout(()=>{
-    delete dl.dataset.dlPending;
-    if(dl.isConnected&&dl.href)window.open(dl.href,"_blank","noopener");
-   },1350);
-   return;
-  }
   const share=e.target.closest("[data-share]");
   if(share){
    const vid=new URL(location).searchParams.get("v");const ttl=document.querySelector("#detailTitle")?.textContent||"title";const slug=ttl.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"title";const url=vid?location.origin+"/title/"+slug+"-"+vid:location.href;

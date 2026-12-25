@@ -36,6 +36,10 @@ const FMTS=["ORG","DD5.1","DD2.0","DS4K","AAC 2.0"];
 const COUNTRIES={"India":"🇮🇳","Bangladesh":"🇧🇩","USA":"🇺🇸","United Kingdom":"🇬🇧","South Korea":"🇰🇷","Japan":"🇯🇵","China":"🇨🇳","Pakistan":"🇵🇰","Nepal":"🇳🇵","Sri Lanka":"🇱🇰","Thailand":"🇹🇭","Indonesia":"🇮🇩","Vietnam":"🇻🇳","Philippines":"🇵🇭","Malaysia":"🇲🇾","Singapore":"🇸🇬","Australia":"🇦🇺","Canada":"🇨🇦","France":"🇫🇷","Germany":"🇩🇪","Italy":"🇮🇹","Spain":"🇪🇸","Russia":"🇷🇺","Turkey":"🇹🇷","Iran":"🇮🇷","Iraq":"🇮🇶","Egypt":"🇪🇬","Nigeria":"🇳🇬","Kenya":"🇰🇪","Brazil":"🇧🇷","Mexico":"🇲🇽"};
 const HUES=["#7a4a1f","#1f4a6b","#5b2a6b","#1f6b4a","#6b1f2a","#2a3a6b","#6b5b1f","#3a2a4a"];
 const EMPTY_MOVIE={title:"",year:"",country:"",flag:"",genre:"",rating:"",date:"",dateLong:"",dur:"",actor:"",quality:"WEB-DL",poster:"",actorPhoto:"",tmdbActor:"",cast:[],overview:""};
+/* Edit mode: /upload?edit=<card id> from the detail pen. Fields
+   prefill from the card (or its pending edit), button says Update,
+   submit PUTs instead of POSTing a new upload. */
+const EDIT_ID=new URLSearchParams(location.search).get("edit")||"";
 const state={movie:Object.assign({},EMPTY_MOVIE),titleBadge:false,posterBadge:false,langs:[],fmts:{},poster:"",origDate:"",origDateLong:"",altSel:0,uploadedAt:null,uploadedPending:false,uploading:false,redirecting:false,uncut:false,categoryManual:false,categoryDetected:""};
 let photos={};try{photos=JSON.parse(localStorage.getItem("drm-upload-actor-photos")||"{}");}catch(e){photos={};}
 
@@ -90,8 +94,8 @@ function render(){
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
   $("publishBtn").classList.toggle("ready",p===100);
   $("uncutBtn").classList.toggle("on",!!state.uncut);$("uncutBtn").setAttribute("aria-pressed",String(!!state.uncut));
-  if(state.uploadedAt){$("publishBtn").textContent=state.uploadedPending?"Queued":"Uploaded";$("publishBtn").disabled=true;renderUploadedNote();}
-  else{$("publishBtn").textContent="Upload Now";}
+  if(state.uploadedAt){$("publishBtn").textContent=state.uploadedPending?"Queued":(EDIT_ID?"Updated":"Uploaded");$("publishBtn").disabled=true;renderUploadedNote();}
+  else{$("publishBtn").textContent=EDIT_ID?"Update":"Upload Now";}
   /* avatar */
   const av=$("avatarBtn"),ph=photos[actor]||state.movie.actorPhoto;
   if(ph){av.innerHTML='<img src="'+DRMUtils.esc(ph)+'" alt=""><span class="pen">✎</span>';}
@@ -182,7 +186,7 @@ $("fCountry").addEventListener("input",checkCountry);
 
 /* video links: 7 qualities, vertical list, at least one required */
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
-function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]=v;}return out;}
+function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]={url:v,size:($("size"+id.slice(4))?.value||"").trim()};}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
 LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
 
@@ -193,13 +197,13 @@ $("publishBtn").addEventListener("click",async()=>{
   if(effTitle().length>120){toast("Final title is too long (max 120 characters). Shorten it first.","warning");return;}
   if(($("fCategory").value.trim()||"Movie").length>50){toast("Category name is too long (max 50 characters).","warning");return;}
   const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://","warning");return;}
-  const btn=$("publishBtn");state.uploading=true;btn.disabled=true;btn.textContent="Uploading…";
+  const btn=$("publishBtn");state.uploading=true;btn.disabled=true;btn.textContent=EDIT_ID?"Updating…":"Uploading…";
   let succeeded=false;
   try{
     const genre=$("fGenre").value.trim();
     const langs=state.langs.map(l=>l+" "+(state.fmts[l]||"ORG")).join(", ");
     const desc="Country: "+$("fCountry").value.trim()+" | Genre: "+(genre||"—")+" | Audio: "+(langs||"—")+" | Cast: "+$("fActor").value.trim()+(state.movie.dur?" | Runtime: "+state.movie.dur:"");
-    const r=await fetch("/api/admin/videos",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    const r=await fetch(EDIT_ID?"/api/admin/videos/"+encodeURIComponent(EDIT_ID):"/api/admin/videos",{method:EDIT_ID?"PUT":"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({
       title:effTitle(),
       category:$("fCategory").value.trim()||"Movie",
       category_name:$("fCategory").value.trim()||"Movie",
@@ -216,19 +220,23 @@ $("publishBtn").addEventListener("click",async()=>{
       video_links:collectVideoLinks()
     })});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error||d.message||("Upload failed ("+r.status+")."));
-    const pending=d.approval_status==="pending";
+    if(!r.ok)throw new Error(d.error||d.message||((EDIT_ID?"Update":"Upload")+" failed ("+r.status+")."));
+    const pending=d.pending_edit===true||d.approval_status==="pending";
     succeeded=true;state.redirecting=true;try{localStorage.removeItem("drm-upload-draft");}catch(e){}
     state.uploadedAt=Date.now();state.uploadedPending=pending;
-    $("pubTitle").textContent=pending?"Uploaded — Pending approval":"Uploaded — live now";
-    $("pubText").textContent=(pending
-      ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
-      :"“"+effTitle()+"” is live on the site now.")+" Taking you to the homepage…";
+    $("pubTitle").textContent=EDIT_ID?(pending?"Update sent — Pending approval":d.unchanged?"No changes":"Updated — live now"):(pending?"Uploaded — Pending approval":"Uploaded — live now");
+    $("pubText").textContent=(EDIT_ID
+      ?(pending?"Your update to “"+effTitle()+"” is waiting for review. The live card stays as it is until a moderator approves."
+        :d.unchanged?"Nothing was changed, so no approval is needed."
+        :"“"+effTitle()+"” now shows the updated version.")
+      :(pending
+        ?"“"+effTitle()+"” is waiting for review. A moderator will approve your card."
+        :"“"+effTitle()+"” is live on the site now."))+" Taking you to the homepage…";
     $("pubClose").textContent="Go to homepage";
     $("pubModal").classList.add("open");
-    toast(pending?"Uploaded — pending approval.":"Uploaded — live now.");
+    toast(EDIT_ID?(pending?"Update sent — pending approval.":"Updated — live now."):(pending?"Uploaded — pending approval.":"Uploaded — live now."));
   }catch(e){
-    $("pubTitle").textContent="Upload failed";
+    $("pubTitle").textContent=EDIT_ID?"Update failed":"Upload failed";
     $("pubText").textContent=String(e.message||e);
     $("pubClose").textContent="Close";
     $("pubModal").classList.add("open");
@@ -242,7 +250,7 @@ $("publishBtn").addEventListener("click",async()=>{
     btn.disabled=true;render();
     setTimeout(()=>{location.href="/";},1600);
   }else{
-    btn.textContent="Upload Now";render();
+    btn.textContent=EDIT_ID?"Update":"Upload Now";render();
   }
 });
 $("pubClose").addEventListener("click",()=>{if(state.redirecting)location.href="/";else $("pubModal").classList.remove("open");});
@@ -261,7 +269,7 @@ $("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await nav
    and restored on load; a successful upload clears the draft. */
 const DRAFT_KEY="drm-upload-draft";
 function saveDraft(){
- if(state.redirecting)return;
+ if(state.redirecting||EDIT_ID)return;
  const fields={};
  document.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{
   if(el.type==="file"||el.type==="password")return;
@@ -270,6 +278,7 @@ function saveDraft(){
  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({fields,movie:state.movie,poster:state.poster,langs:state.langs,fmts:state.fmts,uncut:state.uncut}));}catch(e){}
 }
 function restoreDraft(){
+ if(EDIT_ID)return;
  let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");}catch(e){}
  if(!d)return;
  Object.entries(d.fields||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!v;else el.value=v;});
@@ -283,3 +292,51 @@ function restoreDraft(){
 document.addEventListener("input",saveDraft);
 document.addEventListener("change",saveDraft);
 restoreDraft();
+
+/* Edit-mode prefill: every field from the card (or its pending
+   edit), badges on so Update is ready, final title = stored title. */
+async function loadEditCard(){
+ if(!EDIT_ID)return;
+ try{
+  const r=await fetch("/api/admin/videos/"+encodeURIComponent(EDIT_ID)+"/edit-data",{credentials:"same-origin",cache:"no-store"});
+  const v=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(v.error||"This card could not be loaded for editing.");
+  const desc={};
+  String(v.description||"").split("|").forEach(part=>{const i=part.indexOf(":");if(i>0)desc[part.slice(0,i).trim().toLowerCase()]=part.slice(i+1).trim();});
+  const year=v.release_date?String(v.release_date).slice(0,4):"";
+  state.movie=Object.assign({},state.movie,{
+   title:String(v.title||"").replace(/\s*\(\d{4}\)\s*$/,""),year,
+   country:desc.country&&desc.country!=="—"?desc.country:"",flag:COUNTRIES[desc.country]||"🏳️",
+   genre:desc.genre&&desc.genre!=="—"?desc.genre:"",rating:v.rating?String(v.rating):"",
+   date:v.release_date||"",dateLong:v.release_date?fmtDateLong(v.release_date):"",
+   dur:v.runtime||desc.runtime||"",actor:v.actor_name||desc.cast||"",
+   actorPhoto:v.actor_photo||"",cast:Array.isArray(v.cast)?v.cast:[],overview:v.storyline||""});
+  state.poster=v.thumbnail_url||"";
+  state.origDate=v.release_date||"";state.origDateLong=state.movie.dateLong;
+  $("titleInput").value=state.movie.title+(year?" ("+year+")":"");
+  state.finalOverride=v.title||null;$("finalTitle").value=v.title||"";
+  $("fDate").value=v.release_date||"";
+  $("fCountry").value=state.movie.country;$("flagIcon").textContent=state.movie.flag;
+  $("fGenre").value=state.movie.genre;$("fActor").value=state.movie.actor;
+  $("fCategory").value=v.category||"Movie";state.categoryManual=true;
+  const qm=String(v.title||"").match(/\b(4K WEB-DL|WEB-DL|WEBRip|BluRay|HDRip|HDTC|HDCAM|Hall Print|IMAX|HDTV|DVDRip|CAMRip)\b/i);
+  if(qm)qualityDropdown.value=QUALITIES.find(q=>q.toLowerCase()===qm[1].toLowerCase())||qualityDropdown.value;
+  state.uncut=/\bUNCUT\b/i.test(v.title||"");
+  state.langs=[];state.fmts={};
+  String(desc.audio||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(part=>{
+   const lang=LANGS.find(l=>part.toLowerCase().startsWith(l.toLowerCase()));
+   if(lang&&!state.langs.includes(lang)){state.langs.push(lang);state.fmts[lang]=part.slice(lang.length).trim()||"ORG";}
+  });
+  if(typeof renderLangs==="function")renderLangs();
+  for(const l of v.video_links||[]){
+   const f=LINK_FIELDS.find(([q])=>q===l.quality);if(!f)continue;
+   $(f[1]).value=l.url||"";
+   const sizeEl=$("size"+f[1].slice(4));if(sizeEl)sizeEl.value=l.size||"";
+   if(typeof renderLinkBadges==="function")renderLinkBadges(f[1],f[0]);
+  }
+  state.titleBadge=true;state.posterBadge=true;state.titleVerified=true;
+  checkCountry();updateOrigNote();render();
+  toast(v.pending_edit?"Editing your pending update — Update replaces it.":"Editing this card — Update sends it for approval.");
+ }catch(e){toast(String(e.message||e),"warning");}
+}
+loadEditCard();

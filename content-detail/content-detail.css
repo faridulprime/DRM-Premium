@@ -2,7 +2,7 @@
    from content-card-designs-v2 artifact): PC design 09 Organic Leaf
    sheet (th-leaf radius, accent #2e9e5b), mobile <=760px design 19
    Bubble Pop sheet (th-clay, accent #ff5c7a, bottom sheet).
-   Download buttons: design 03 Neon Ring on desktop AND mobile.
+   Download buttons + edit pen 02: card-edit-pen-10 gallery.
    Ownership: detail rules live ONLY in content-detail/. */
 .content-detail-dialog{--acc:#2e9e5b;box-sizing:border-box;padding:0;border:1px solid rgba(255,255,255,.14);outline:0;border-radius:34px 34px 34px 10px;background:#222426;color:#f2f3f5;overflow:auto;overscroll-behavior:contain;width:min(920px,calc(100vw - 36px));max-height:min(calc(100dvh - 36px),900px);box-shadow:0 40px 90px rgba(0,0,0,.65);scrollbar-width:thin;overscroll-behavior:contain}
 .content-detail-dialog::backdrop{background:rgba(8,8,10,.55);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
@@ -54,36 +54,28 @@
 .cast .av-fallback{font-weight:800;font-size:16px;color:#e5e8eb}
 .cast .pn{font-size:13.5px;font-weight:750;color:#f2f3f5;overflow-wrap:anywhere}
 .cast .pr{font-size:11.5px;color:#a7adb5;font-weight:600;overflow-wrap:anywhere}
-/* Download heading text removed (2026-12-15) — this empty spacer keeps
-   the exact same height/margins so nothing below it moves. */
-.dl-head{height:24px;margin:24px 0 12px}
-.dl-list{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
-.content-detail-dialog .dl{--disc:#26241c;--ring:#4d4630;--ring-on:#ffe600;--icon:#ffe98a;--icon-on:#1a1a10;--lab:#cfc48f;--lab-on:#ffe600;--fillbg:linear-gradient(145deg,#fff176,#ffd600);display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;min-width:76px;min-height:76px;padding:4px 2px 2px;background:none;border:none;border-radius:14px;box-shadow:none;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}
-.content-detail-dialog .dl:hover{transform:none;filter:none}
-.dl .disc{position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--disc);border:1px solid var(--ring);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.35);transition:transform .18s ease,box-shadow .45s ease,border-color .45s ease}
-.dl:active .disc{transform:scale(.93)}
-.dl .clip{position:absolute;inset:0;border-radius:50%;overflow:hidden}
-.dl .fill{position:absolute;inset:-1px;border-radius:50%;background:var(--fillbg);transform:scale(.55);opacity:0;transition:transform .55s ease .45s,opacity .45s ease .45s}
-.dl.active .fill{transform:scale(1);opacity:1}
-.dl .fx{position:absolute;inset:0;border-radius:50%;pointer-events:none}
-.dl .ringSvg{position:absolute;inset:-4px;width:56px;height:56px;display:block;pointer-events:none;transform:rotate(-90deg)}
-.dl .ringSvg circle{fill:none;stroke:#ffe600;stroke-width:3;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:151;transition:stroke-dashoffset .95s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 4px rgba(255,230,0,.8))}
-.dl.active .ringSvg circle{stroke-dashoffset:0}
-.dl .ic,.dl .check{position:relative;z-index:3;width:22px;height:22px;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.dl .ic{stroke:var(--icon);stroke-width:2.2;transition:opacity .3s ease,transform .3s ease,stroke .4s ease}
-.dl .check{position:absolute;z-index:3;stroke:var(--icon-on);stroke-width:2.6;opacity:0;transform:scale(.4) rotate(-14deg);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.7,.64,1)}
-.dl.active:not(.done) .ic{animation:arrowDrop .42s ease-in-out infinite alternate;stroke:var(--icon-on)}
-.dl.done .ic{opacity:0;transform:translateY(7px) scale(.7)}
-.dl.done .check{opacity:1;transform:scale(1) rotate(0)}
-@keyframes arrowDrop{from{transform:translateY(-2.5px)}to{transform:translateY(2.5px)}}
-.dl .lab{position:relative;display:block;padding:2px 9px 4px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.03em;line-height:1.25;color:var(--lab);white-space:nowrap;transition:color .45s ease,letter-spacing .6s ease,transform .45s cubic-bezier(.34,1.6,.64,1),text-shadow .5s ease,opacity .5s ease}
-.dl .lab em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;opacity:.72}
-.dl .lab::after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:2px;border-radius:2px;background:#ffe600;box-shadow:0 0 8px rgba(255,230,0,.8);transform:scaleX(0);transform-origin:center;transition:transform .65s cubic-bezier(.22,1,.36,1) .15s}
-.dl.active .lab{color:var(--lab-on);animation:neonFlicker .9s steps(1) 1;text-shadow:0 0 10px rgba(255,230,0,.85),0 0 22px rgba(255,230,0,.45)}
-.dl.active .lab::after{transform:scaleX(1)}
-.dl.active .disc{border-color:var(--ring-on);box-shadow:0 0 20px rgba(255,230,0,.65),0 8px 18px rgba(0,0,0,.4)}
-@keyframes neonFlicker{0%,18%,42%{opacity:.35}10%,30%,55%,100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.dl .fill,.dl .lab,.dl .lab::after,.dl .check,.dl .ic,.dl .ringSvg circle{transition-duration:.15s}.dl.active:not(.done) .ic{animation:none}.dl.active .lab{animation:none}}
+/* Download buttons + edit pen: card-edit-pen-10 gallery exact CSS
+   (owner pick 2026-12-26). Pen design 02 Brand Green Disc sits
+   top-right, left of the close button (close is sticky 42px at
+   top:14px/right:14px, so pen top:15px/right:64px centres with it).
+   Download label + pills, size inside, highest quality green. */
+.detail-edit-pen{position:sticky;top:15px;z-index:11;float:right;margin:15px 64px -55px 0;width:40px;height:40px;border-radius:50%;background:#00e676;color:#06281a;box-shadow:0 4px 14px rgba(0,230,118,.35);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.detail-edit-pen svg{width:19px;height:19px;flex:0 0 auto}
+.detail-edit-pen:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 8px 22px rgba(0,230,118,.5)}
+.detail-edit-pen:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+.detail-edit-pen .tip{position:absolute;top:calc(100% + 9px);left:50%;transform:translate(-50%,-3px);background:#101012;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.12);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:9}
+.detail-edit-pen:hover .tip,.detail-edit-pen:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.dl{margin-top:22px}
+.dl-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:#8a8d91;text-transform:uppercase;margin-bottom:9px}
+.dl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.content-detail-dialog .dl-btn{min-height:44px;padding:0 20px;border-radius:10px;font-size:14px;font-weight:700;background:#3a3b3c;color:#e4e6eb;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:background .15s,transform .15s}
+.content-detail-dialog .dl-btn:hover{background:#4f5051}
+.dl-btn small{font-weight:500;color:#b0b3b8;font-size:12px}
+.content-detail-dialog .dl-btn.main{background:#00e676;color:#06281a}
+.dl-btn.main small{color:rgba(6,40,26,.65)}
+.content-detail-dialog .dl-btn.main:hover{background:#33eb92}
+@media(max-width:760px){.dl{margin-top:16px}.content-detail-dialog .dl-btn{min-height:42px;padding:0 14px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.detail-edit-pen{transition:none}}
 .sheet-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
 .content-detail-dialog .ghost{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#e8eaed;font-weight:750;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .content-detail-dialog .ghost:hover{background:rgba(255,255,255,.08)}
@@ -111,7 +103,7 @@
 .content-detail-dialog .rel-cat{bottom:6px;right:6px;max-width:calc(50% - 10px);background:#1e7a45;border-color:transparent;color:#fff}
 .rel-title{display:block;font-size:12.5px;font-weight:600;line-height:1.35;margin-top:8px;color:#e5e8eb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rel-sub{display:block;font-size:11.5px;color:#a8adb3;line-height:1.4;margin-top:2px}
-.content-detail-dialog :is(.ghost,.dl,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+.content-detail-dialog :is(.ghost,.dl-btn,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
 /* ===== Desktop >760px: wider landscape sheet, poster full height =====
    The poster card is one dialog-height tall (not stretched over the
    whole scroll height, which zoom-cropped it) and is NOT sticky:
@@ -137,7 +129,7 @@
  .content-detail-dialog .poster-card .b-cat{background:#1e7a45;color:#fff}
  .content-detail-dialog .poster-card .sp-qual{top:16px;right:16px;font-size:11.5px;padding:7px 12px;color:#fff;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55))}
  .sheet-body{padding:30px 34px 32px 26px}
- .content-detail-dialog .sheet-body h3{padding-right:52px}
+ .content-detail-dialog .sheet-body h3{padding-right:104px}
 }
 /* ===== Mobile <=760px: 19 Bubble Pop sheet (th-clay) ===== */
 @media(max-width:760px){
