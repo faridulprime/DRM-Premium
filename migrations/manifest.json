@@ -484,6 +484,15 @@
       "notes": [
         "CREATE TABLE IF NOT EXISTS is re-runnable; ALTER TABLE ADD COLUMN is not once applied. API/bot create lazily and fail safe."
       ]
+    },
+    {
+      "order": 45,
+      "file": "0043_profile_visibility.sql",
+      "purpose": "bio_public/location_public toggles on user_profiles; bio and location show on the public profile only while enabled (default public).",
+      "depends_on": [],
+      "notes": [
+        "ALTER TABLE ADD COLUMN is not re-runnable once applied. API creates lazily and fails safe."
+      ]
     }
   ]
 }

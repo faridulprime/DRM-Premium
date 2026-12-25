@@ -70,6 +70,16 @@
   };
   window.DRMAnim = DRMAnim;
 
+  /* Presence heartbeat (2026-12-26): from the shared shell so every
+     page keeps the visitor "online", not only the homepage. The
+     server still enforces Active Status OFF from account settings. */
+  const presenceBeat = () => {
+    const off = window.DRMSettings && window.DRMSettings.get("chatActiveStatus") === false;
+    fetch("/api/presence", {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"same-origin", body:JSON.stringify(off ? {active:false} : {})}).catch(()=>{});
+  };
+  presenceBeat();
+  setInterval(presenceBeat, 10000);
+
   document.addEventListener("click", event => {
     const target = event.target instanceof Element ? event.target : null;
     const searchAction = target && target.closest("[data-global-search-dispatch]");

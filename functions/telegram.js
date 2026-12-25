@@ -152,11 +152,24 @@ async function applyPendingEdit(env, vid, pay) {
   const head = [
     env.DB.prepare("UPDATE videos SET title=?,category=?,category_slug=?,thumbnail_url=?,description=?,featured=?,release_date=?,rating=?,actor_name=?,actor_photo=?,storyline=?,runtime=?,cast_json=?,approval_status='approved',published=1,updated_at=? WHERE id=?")
       .bind(pay.title, pay.category, pay.category_slug, pay.thumbnail_url, pay.description, pay.featured ? 1 : 0, pay.release_date || null, pay.rating, pay.actor_name, pay.actor_photo, pay.storyline, pay.runtime, pay.cast_json, now, vid),
-    env.DB.prepare("DELETE FROM video_links WHERE video_id=?").bind(vid),
   ];
-  const links = (withSize) => (pay.links || []).map((l, k) => withSize
-    ? env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at,size) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(), vid, l.quality, l.url, k, now, l.size || "")
-    : env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), vid, l.quality, l.url, k, now));
+  /* Update links in place per quality: /go link IDs and stats stay. */
+  const oldLinks = (await env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=?").bind(vid).all()).results || [];
+  const links = (withSize) => {
+    const oldByQ = {}, stmts = [], keep = new Set();
+    for (const o of oldLinks) { if (oldByQ[o.quality]) stmts.push(env.DB.prepare("DELETE FROM video_links WHERE id=?").bind(o.id)); else oldByQ[o.quality] = o; }
+    (pay.links || []).forEach((l, k) => {
+      const o = oldByQ[l.quality];
+      if (o) { keep.add(o.id); stmts.push(withSize
+        ? env.DB.prepare("UPDATE video_links SET url=?,sort_order=?,size=? WHERE id=?").bind(l.url, k, l.size || "", o.id)
+        : env.DB.prepare("UPDATE video_links SET url=?,sort_order=? WHERE id=?").bind(l.url, k, o.id)); }
+      else stmts.push(withSize
+        ? env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at,size) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(), vid, l.quality, l.url, k, now, l.size || "")
+        : env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), vid, l.quality, l.url, k, now));
+    });
+    for (const o of oldLinks) if (oldByQ[o.quality] === o && !keep.has(o.id)) stmts.push(env.DB.prepare("DELETE FROM video_links WHERE id=?").bind(o.id));
+    return stmts;
+  };
   try { await env.DB.batch([...head, ...links(true)]); }
   catch (e) { if (!/size|no such column/i.test(String(e?.message || e))) throw e; await env.DB.batch([...head, ...links(false)]); }
 }

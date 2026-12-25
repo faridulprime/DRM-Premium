@@ -77,6 +77,31 @@ function releaseDateOK(v){if(typeof v!=="string")return false;const m=/^(\d{4})-
 function releaseDateValue(v){if(v==null||v==="")return null;const s=String(v).trim();return releaseDateOK(s)?s:null;}
 function safeJSON(v,fb){try{const x=JSON.parse(v);return x??fb}catch{return fb}}
 function ratingValue(v){if(v==null||v==="")return null;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=10?Math.round(n*10)/10:null;}
+/* Builder style item: validate only fields present (2026-12-26).
+   The builder saves changed fields only, so a color-only edit must
+   not fail for missing fontSize/background/shadow. */
+function builderStyleOK(item){
+ if(!item||typeof item!=="object"||Array.isArray(item))return false;
+ if(typeof item.selector!=="string"||!item.selector.length||item.selector.length>500)return false;
+ if("text" in item&&(typeof item.text!=="string"||item.text.length>2000))return false;
+ if("replaceText" in item&&typeof item.replaceText!=="boolean")return false;
+ const s=item.style;
+ if(s!==undefined){
+  if(!s||typeof s!=="object"||Array.isArray(s))return false;
+  if("fontSize" in s&&(!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96))return false;
+  if("color" in s&&!/^#[0-9a-f]{6}$/i.test(s.color||""))return false;
+  if("background" in s&&!/^#[0-9a-f]{6}$/i.test(s.background||""))return false;
+  const sh=s.shadow;
+  if(sh!==undefined){
+   if(!sh||typeof sh!=="object"||Array.isArray(sh))return false;
+   if("color" in sh&&!/^#[0-9a-f]{6}$/i.test(sh.color||""))return false;
+   if("x" in sh&&(!Number.isFinite(sh.x)||Math.abs(sh.x)>20))return false;
+   if("y" in sh&&(!Number.isFinite(sh.y)||Math.abs(sh.y)>20))return false;
+   if("blur" in sh&&(!Number.isFinite(sh.blur)||sh.blur<0||sh.blur>30))return false;
+  }
+ }
+ return true;
+}
 function sectionOK(d){if(!d||typeof d!=="object")return null;const title=typeof d.title==="string"?d.title.trim():"";if(!title||title.length>60)return null;const sortBy=["release_date","rating","title"].includes(d.sort_by)?d.sort_by:"release_date";const sortDir=d.sort_dir==="asc"?"asc":"desc";let cats=Array.isArray(d.categories)?d.categories.filter(c=>typeof c==="string"&&c.trim().length>0&&c.trim().length<=50).map(c=>c.trim()):[];if(!cats.length||cats.includes("all"))cats=["all"];const limit=Number.isFinite(Number(d.card_limit))?Math.max(1,Math.min(60,Math.floor(Number(d.card_limit)))):30;const visible=d.visible===false||d.visible===0?0:1;return {title,sort_by:sortBy,sort_dir:sortDir,categories:JSON.stringify(cats),card_limit:limit,visible};}
 async function adminsExist(DB){const r=await DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first();return Number(r.n)>0}
 async function getSession(req,env){const token=cookieToken(req);if(!token)return null;const now=Math.floor(Date.now()/1000);return await env.DB.prepare("SELECT u.id,u.email,u.username,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await hash(token),now).first()}
@@ -111,6 +136,15 @@ async function videoLinksById(env,ids){
    shown inside the download button. Both are created lazily so the
    code is fail-safe before migration 0042 lands. */
 const LINK_QUALITY_ORDER=["480P","720P","720P HEVC","1080P","1080P HEVC","2K","4K"];
+let profileVisReady=false;
+async function ensureProfileVisibility(env){
+ if(profileVisReady)return;
+ for(const c of ["bio_public","location_public"]){
+  try{await env.DB.prepare("ALTER TABLE user_profiles ADD COLUMN "+c+" INTEGER NOT NULL DEFAULT 1").run();}
+  catch(e){if(!/duplicate column|already exists/i.test(String(e?.message||e)))throw e;}
+ }
+ profileVisReady=true;
+}
 let editTablesReady=false;
 async function ensureEditTables(env){
  if(editTablesReady)return;
@@ -153,6 +187,24 @@ function linkInsertStmts(env,vid,links,now,withSize){
   ?env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at,size) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,l.quality,l.url,k,now,l.size||"")
   :env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,l.quality,l.url,k,now));
 }
+/* Link sync for edits (2026-12-26): update rows in place per
+   quality so existing /go links and download stats keep their IDs;
+   only added qualities get new rows, removed qualities are deleted. */
+function linkSyncStmts(env,vid,links,now,withSize,oldLinks){
+ const oldByQ={},stmts=[],keep=new Set();
+ for(const o of oldLinks||[]){if(oldByQ[o.quality])stmts.push(env.DB.prepare("DELETE FROM video_links WHERE id=?").bind(o.id));else oldByQ[o.quality]=o;}
+ (links||[]).forEach((l,k)=>{
+  const o=oldByQ[l.quality];
+  if(o){keep.add(o.id);stmts.push(withSize
+   ?env.DB.prepare("UPDATE video_links SET url=?,sort_order=?,size=? WHERE id=?").bind(l.url,k,l.size||"",o.id)
+   :env.DB.prepare("UPDATE video_links SET url=?,sort_order=? WHERE id=?").bind(l.url,k,o.id));}
+  else stmts.push(withSize
+   ?env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at,size) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,l.quality,l.url,k,now,l.size||"")
+   :env.DB.prepare("INSERT INTO video_links(id,video_id,quality,url,sort_order,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),vid,l.quality,l.url,k,now));
+ });
+ for(const o of oldLinks||[])if(oldByQ[o.quality]===o&&!keep.has(o.id))stmts.push(env.DB.prepare("DELETE FROM video_links WHERE id=?").bind(o.id));
+ return stmts;
+}
 /* Human-readable change list for the approval notification. Link
    changes are named by quality, e.g. "720P link updated". */
 function editChanges(oldV,oldLinks,pay){
@@ -188,11 +240,11 @@ async function applyEditPayload(env,vid,pay,extraSets,extraVals){
  const now=Date.now();
  const sets=["title=?","category=?","category_slug=?","thumbnail_url=?","description=?","featured=?","release_date=?","rating=?","actor_name=?","actor_photo=?","storyline=?","runtime=?","cast_json=?",...(extraSets||[]),"updated_at=?"];
  const vals=[pay.title,pay.category,pay.category_slug,pay.thumbnail_url,pay.description,pay.featured?1:0,pay.release_date||null,pay.rating,pay.actor_name,pay.actor_photo,pay.storyline,pay.runtime,pay.cast_json,...(extraVals||[]),now];
- const head=[env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=?").bind(...vals,vid),
-  env.DB.prepare("DELETE FROM video_links WHERE video_id=?").bind(vid)];
- try{await env.DB.batch([...head,...linkInsertStmts(env,vid,pay.links||[],now,true)]);}
+ const head=[env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=?").bind(...vals,vid)];
+ const oldLinks=(await env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=?").bind(vid).all()).results||[];
+ try{await env.DB.batch([...head,...linkSyncStmts(env,vid,pay.links||[],now,true,oldLinks)]);}
  catch(e){if(!/size|no such column/i.test(String(e?.message||e)))throw e;
-  await env.DB.batch([...head,...linkInsertStmts(env,vid,pay.links||[],now,false)]);}
+  await env.DB.batch([...head,...linkSyncStmts(env,vid,pay.links||[],now,false,oldLinks)]);}
 }
 
 /* Pending-edit approve recheck (2026-12-26): a link that was free
@@ -668,8 +720,12 @@ async function handle(req,env){
   if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
   const visitor=await goVisitor(req,env,sessionUser);
   await goCount(req,env,row,sessionUser?.id,"download",visitor.key);
-  const capValue=now+"."+await goSign(env,"cap."+now);
-  const res=json({ok:true,url:row.url},200,{"set-cookie":GO_COOKIE+"="+capValue+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+GO_CAP_SECONDS});
+  /* Fixed 10-minute cap (2026-12-26): the cookie is set only when
+     the real countdown ran. A capped resolve must not refresh it,
+     or downloading every 9 minutes would bypass ads forever. */
+  const headers={};
+  if(!staff&&!capped)headers["set-cookie"]=GO_COOKIE+"="+now+"."+await goSign(env,"cap."+now)+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+GO_CAP_SECONDS;
+  const res=json({ok:true,url:row.url},200,headers);
   if(visitor.cookie)res.headers.append("set-cookie",visitor.cookie);
   return res;
  }
@@ -998,7 +1054,8 @@ async function handle(req,env){
  if(p[0]==="public-profile"&&p.length===1&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
   if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
-  const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
+  await ensureProfileVisibility(env).catch(()=>{});
+  const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,COALESCE(up.bio_public,1) AS bio_public,COALESCE(up.location_public,1) AS location_public,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
   if(!row)return fail("User not found.",404);
   /* Permanently banned: profile hidden from everyone except staff
      (moderation); their uploads stay live in the grids. */
@@ -1011,7 +1068,7 @@ async function handle(req,env){
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:row.bio||"",location:row.location||"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
  }
  if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -1042,7 +1099,7 @@ async function handle(req,env){
   const joinCol=type==="followers"?"f.follower_id":"f.following_id",whereCol=type==="followers"?"f.following_id":"f.follower_id";
   const fOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
   let rows=[];
-  try{rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,up.bio,up.avatar_key,up.updated_at AS avatar_updated,f.created_at AS followed_at FROM user_follows f JOIN users u ON u.id="+joinCol+" LEFT JOIN user_profiles up ON up.user_id=u.id WHERE "+whereCol+"=? ORDER BY f.created_at DESC LIMIT 50 OFFSET ?").bind(target.id,fOffset).all()).results||[];}catch{rows=[]}
+  try{await ensureProfileVisibility(env).catch(()=>{});rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,CASE WHEN COALESCE(up.bio_public,1)=0 AND u.id<>? THEN '' ELSE up.bio END AS bio,up.avatar_key,up.updated_at AS avatar_updated,f.created_at AS followed_at FROM user_follows f JOIN users u ON u.id="+joinCol+" LEFT JOIN user_profiles up ON up.user_id=u.id WHERE "+whereCol+"=? ORDER BY f.created_at DESC LIMIT 50 OFFSET ?").bind(viewer?viewer.id:"",target.id,fOffset).all()).results||[];}catch{rows=[]}
   let mine=new Set();
   if(viewer&&rows.length){try{const mr=(await env.DB.prepare("SELECT following_id FROM user_follows WHERE follower_id=?").bind(viewer.id).all()).results||[];mine=new Set(mr.map(x=>x.following_id));}catch{}}
   const counts=await followCounts(env,target.id);
@@ -1080,9 +1137,10 @@ async function handle(req,env){
  if(p[0]==="profile"){
   const session=await getSession(req,env);if(!session)return fail("Login required.",401);
   if(p.length===1&&m==="GET"){
-   const profile=await env.DB.prepare("SELECT full_name,bio,date_of_birth,gender,location,avatar_key,created_at,updated_at FROM user_profiles WHERE user_id=?").bind(session.id).first();
+   await ensureProfileVisibility(env).catch(()=>{});
+   const profile=await env.DB.prepare("SELECT full_name,bio,date_of_birth,gender,location,COALESCE(bio_public,1) AS bio_public,COALESCE(location_public,1) AS location_public,avatar_key,created_at,updated_at FROM user_profiles WHERE user_id=?").bind(session.id).first();
    const serialRow=await env.DB.prepare("SELECT rowid AS serial FROM users WHERE id=?").bind(session.id).first();
-   return json({profile:profile?{...profile,serial:Number(serialRow?.serial)||1,avatar_url:profile.avatar_key?"/api/profile/avatar?v="+profile.updated_at:null}:{full_name:"",bio:"",date_of_birth:"",gender:"",location:"",serial:Number(serialRow?.serial)||1,avatar_url:null}});
+   return json({profile:profile?{...profile,serial:Number(serialRow?.serial)||1,avatar_url:profile.avatar_key?"/api/profile/avatar?v="+profile.updated_at:null}:{full_name:"",bio:"",date_of_birth:"",gender:"",location:"",bio_public:1,location_public:1,serial:Number(serialRow?.serial)||1,avatar_url:null}});
   }
   if(p.length===2&&p[1]==="avatar"&&m==="GET"){
    if(!env.PROFILE_ASSETS)return fail("Profile image storage is not configured.",503);
@@ -1101,7 +1159,11 @@ async function handle(req,env){
    if(bio.length>500||location.length>120)return fail("Bio or location exceeds the allowed limit.",400);
    if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob))return fail("Date of birth is invalid.",400);
    if(gender&&!["female","male","non_binary","prefer_not_to_say"].includes(gender))return fail("Gender option is invalid.",400);
-   const now=Math.floor(Date.now()/1000),existing=await env.DB.prepare("SELECT avatar_key,created_at FROM user_profiles WHERE user_id=?").bind(session.id).first();
+   const now=Math.floor(Date.now()/1000);await ensureProfileVisibility(env).catch(()=>{});
+   const existing=await env.DB.prepare("SELECT avatar_key,created_at,COALESCE(bio_public,1) AS bio_public,COALESCE(location_public,1) AS location_public FROM user_profiles WHERE user_id=?").bind(session.id).first();
+   /* Visibility toggles: absent = keep current (default public). */
+   const bioPublic=d&&"bio_public" in d?(d.bio_public?1:0):(existing?.bio_public??1);
+   const locationPublic=d&&"location_public" in d?(d.location_public?1:0):(existing?.location_public??1);
    let avatarKey=existing?.avatar_key||null;
    if((d?.remove_avatar===true||d?.avatar_data_url)&&!env.PROFILE_ASSETS)return fail("Profile image storage is not configured. Configure the PROFILE_ASSETS R2 binding.",503);
    if(d?.remove_avatar===true)avatarKey=null;
@@ -1124,9 +1186,11 @@ async function handle(req,env){
     await env.PROFILE_ASSETS.put(key,match[2],{metadata:{contentType:detected}});
     avatarKey=key;
    }
-   await env.DB.prepare("INSERT INTO user_profiles(user_id,full_name,bio,date_of_birth,gender,location,avatar_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET full_name=excluded.full_name,bio=excluded.bio,date_of_birth=excluded.date_of_birth,gender=excluded.gender,location=excluded.location,avatar_key=excluded.avatar_key,updated_at=excluded.updated_at").bind(session.id,fullName,bio,dob,gender,location,avatarKey,existing?.created_at||now,now).run();
+   try{await env.DB.prepare("INSERT INTO user_profiles(user_id,full_name,bio,date_of_birth,gender,location,bio_public,location_public,avatar_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET full_name=excluded.full_name,bio=excluded.bio,date_of_birth=excluded.date_of_birth,gender=excluded.gender,location=excluded.location,bio_public=excluded.bio_public,location_public=excluded.location_public,avatar_key=excluded.avatar_key,updated_at=excluded.updated_at").bind(session.id,fullName,bio,dob,gender,location,bioPublic,locationPublic,avatarKey,existing?.created_at||now,now).run();}
+   catch(e){if(!/bio_public|location_public|no such column/i.test(String(e?.message||e)))throw e;
+    await env.DB.prepare("INSERT INTO user_profiles(user_id,full_name,bio,date_of_birth,gender,location,avatar_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET full_name=excluded.full_name,bio=excluded.bio,date_of_birth=excluded.date_of_birth,gender=excluded.gender,location=excluded.location,avatar_key=excluded.avatar_key,updated_at=excluded.updated_at").bind(session.id,fullName,bio,dob,gender,location,avatarKey,existing?.created_at||now,now).run();}
    if(existing?.avatar_key&&avatarKey!==existing.avatar_key)await env.PROFILE_ASSETS.delete(existing.avatar_key).catch(()=>{});
-   return json({ok:true,profile:{full_name:fullName,bio,date_of_birth:dob,gender,location,avatar_url:avatarKey?"/api/profile/avatar?v="+now:null}});
+   return json({ok:true,profile:{full_name:fullName,bio,date_of_birth:dob,gender,location,bio_public:bioPublic,location_public:locationPublic,avatar_url:avatarKey?"/api/profile/avatar?v="+now:null}});
   }
   return fail("Profile route not found.",404);
  }
@@ -1658,8 +1722,7 @@ async function handle(req,env){
    const d=await readBody(req),cfg=d?.config;
    if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Style configuration is invalid or exceeds the 100-element limit.",400);
    for(const item of Object.values(cfg)){
-    const s=item?.style,sh=s?.shadow;
-    if(typeof item?.selector!=="string"||!item.selector.length||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||typeof item.replaceText!=="boolean"||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("One or more style values are invalid.",400);
+    if(!builderStyleOK(item))return fail("One or more style values are invalid.",400);
    }
    const encoded=JSON.stringify(cfg);
    if(new TextEncoder().encode(encoded).length>25000)return fail("Style configuration exceeds the 25 KB limit.",413);
@@ -1924,7 +1987,7 @@ async function handle(req,env){
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="POST"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const catName=d.name.trim(),catSlug=catName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50).replace(/-+$/,"");if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return fail("Category name is not valid.",400);const dupe=await env.DB.prepare("SELECT id FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();if(dupe)return fail("This category already exists.",409);const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO categories(id,slug,name,owner_id,sort_order) VALUES(?,?,?,?,?)").bind(id,catSlug,catName,user.id,Date.now()).run()}catch{return fail("This category already exists.",409)}bumpPublicLists();return json({ok:true,id,slug:catSlug},201)}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="PUT"){const d=await readBody(req);if(!textOK(d?.name,50))return fail("Category name is required.");const old=await env.DB.prepare("SELECT name FROM categories WHERE id=? AND (? IN ('owner','moderator') OR owner_id=?)").bind(p[2],user.role,user.id).first();if(!old)return fail("Category not found or it is not yours.",404);try{await env.DB.batch([env.DB.prepare("UPDATE categories SET name=? WHERE id=?").bind(d.name.trim(),p[2]),env.DB.prepare("UPDATE videos SET category=? WHERE category=?").bind(d.name.trim(),old.name)]);}catch{return fail("Another category has this name.",409)}bumpPublicLists();return json({ok:true})}
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===3&&m==="DELETE"){if(user.role!=="owner")return fail("Only the Owner can delete a category.",403);const n=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE category=(SELECT name FROM categories WHERE id=? AND (?='owner' OR owner_id=?)) AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id,user.role,user.id).first();if(Number(n.n)>0)return fail("This category has videos. Move the videos to another category first.",409);const r=await env.DB.prepare("DELETE FROM categories WHERE id=? AND (?='owner' OR owner_id=?)").bind(p[2],user.role,user.id).run();if(r.meta.changes)bumpPublicLists();return r.meta.changes?json({ok:true}):fail("Category not found or it is not yours.",404)}
- if(p[0]==="admin"&&p[1]==="settings"&&m==="PUT"){if(user.role!=="owner")return fail("Only the Owner can change website settings.",403);const d=await readBody(req),keys=["site_name","hero_eyebrow","hero_title","hero_description","library_eyebrow","library_title","footer_text","hero_image","accent_color","show_hero","show_library","visual_editor_config"],stmts=[];for(const k of keys){const maxLength=k==="visual_editor_config"?25000:1000;if(typeof d?.[k]!=="string"||d[k].length>maxLength)continue;if(k==="hero_image"&&d[k]&&!/^https:\/\//i.test(d[k]))return fail("Hero image must be an HTTPS URL.");if(k==="accent_color"&&!/^#[0-9a-f]{6}$/i.test(d[k]))return fail("Accent color is invalid.");if(k==="visual_editor_config"){if(d[k].length>25000)return fail("Visual editor configuration is too large.");let cfg;try{cfg=JSON.parse(d[k]);}catch{return fail("Visual editor data is invalid.");}if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Visual editor data is invalid.");for(const item of Object.values(cfg)){const s=item?.style,sh=s?.shadow;if(typeof item?.selector!=="string"||item.selector.length>500||typeof item.text!=="string"||item.text.length>2000||!s||!Number.isFinite(s.fontSize)||s.fontSize<8||s.fontSize>96||!/^#[0-9a-f]{6}$/i.test(s.color||"")||!/^#[0-9a-f]{6}$/i.test(s.background||"")||!sh||!/^#[0-9a-f]{6}$/i.test(sh.color||"")||![sh.x,sh.y,sh.blur].every(Number.isFinite)||Math.abs(sh.x)>20||Math.abs(sh.y)>20||sh.blur<0||sh.blur>30)return fail("Visual editor style values are invalid.");}}stmts.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,d[k]))}if(stmts.length)await env.DB.batch(stmts);return json({ok:true})}
+ if(p[0]==="admin"&&p[1]==="settings"&&m==="PUT"){if(user.role!=="owner")return fail("Only the Owner can change website settings.",403);const d=await readBody(req),keys=["site_name","hero_eyebrow","hero_title","hero_description","library_eyebrow","library_title","footer_text","hero_image","accent_color","show_hero","show_library","visual_editor_config"],stmts=[];for(const k of keys){const maxLength=k==="visual_editor_config"?25000:1000;if(typeof d?.[k]!=="string"||d[k].length>maxLength)continue;if(k==="hero_image"&&d[k]&&!/^https:\/\//i.test(d[k]))return fail("Hero image must be an HTTPS URL.");if(k==="accent_color"&&!/^#[0-9a-f]{6}$/i.test(d[k]))return fail("Accent color is invalid.");if(k==="visual_editor_config"){if(d[k].length>25000)return fail("Visual editor configuration is too large.");let cfg;try{cfg=JSON.parse(d[k]);}catch{return fail("Visual editor data is invalid.");}if(!cfg||typeof cfg!=="object"||Array.isArray(cfg)||Object.keys(cfg).length>100)return fail("Visual editor data is invalid.");for(const item of Object.values(cfg)){if(!builderStyleOK(item))return fail("Visual editor style values are invalid.");}}stmts.push(env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(k,d[k]))}if(stmts.length)await env.DB.batch(stmts);return json({ok:true})}
  if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can manage accounts.",403);const r=await env.DB.prepare("SELECT u.id,u.email,u.username,u.role,u.email_verified,u.created_at,up.full_name AS name,up.avatar_key,up.updated_at AS profile_updated_at,r.restriction_type,r.expires_at AS restriction_expires_at,r.reason AS restriction_reason FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN user_restrictions r ON r.user_id=u.id ORDER BY u.created_at").all();return json((r.results||[]).map(row=>{const {avatar_key,profile_updated_at,...safe}=row;return {...safe,avatar_url:avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(profile_updated_at||0):null}}))}
  if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="activity"&&m==="GET"){if(user.role!=="owner")return fail("Only the Owner can view activity history.",403);const target=await env.DB.prepare("SELECT id,role FROM users WHERE id=?").bind(p[2]).first();if(!target)return fail("User not found.",404);const rows=await env.DB.prepare("SELECT hour_start,last_seen FROM user_activity_hours WHERE user_id=? AND hour_start>=? ORDER BY hour_start DESC LIMIT 2160").bind(p[2],Math.floor(Date.now()/1000)-7776000).all();return json({hours:rows.results||[],window_days:90})}
  if(p[0]==="admin"&&p[1]==="users"&&p.length===2&&m==="POST"){return fail("The user must first register on the website and verify their email; then the Owner can make them an Admin.",405)}

@@ -9,7 +9,7 @@ const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-sh
    alike. Bump this version after editing shared/utils.js. */
 const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-03"></script>';
 const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-10" defer></script>';
-const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
+const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-21" defer></script>';
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
@@ -81,7 +81,7 @@ export async function onRequest(context) {
     }
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-48");
-  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-20");
+  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-21");
   html = html.replace(/(\/shared\/utils\.js\?v=)[^"'\s>]*/g, "$1utils-03");
 
   if (!html.includes("/shared/site-shell.css")) {

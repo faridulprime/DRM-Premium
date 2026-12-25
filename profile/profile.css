@@ -28,6 +28,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .profile-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
 .profile-field{display:grid;gap:var(--drm-size-field-gap);min-width:0}.profile-field.full{grid-column:1/-1}
 .profile-field>span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--drm-color-profile-label, #d8d8d8);font-weight:600}
+.profile-visibility{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--drm-color-profile-muted, #999);cursor:pointer}.profile-visibility input{width:16px;height:16px;min-height:0;padding:0;accent-color:#00e676;cursor:pointer}
 .profile-field i,.profile-field small{font-size:12px;color:var(--drm-color-profile-muted, #777);font-style:normal;font-weight:400}
 .profile-field input,.profile-field textarea{width:100%;min-width:0;border:1px solid var(--drm-color-profile-field-border, #383838);border-radius:7px;outline:none;background:var(--drm-color-profile-field-bg, #0c0c0c);color:var(--drm-color-profile-field-text, #eee);font:400 16px 'Space Grotesk','Hind Siliguri',sans-serif;transition:border-color .16s,box-shadow .16s}
 .profile-field input{height:44px;min-height:44px;padding:0 12px}.profile-field textarea{min-height:88px;padding:11px 12px;resize:vertical;line-height:1.5}

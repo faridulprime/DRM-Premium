@@ -15,7 +15,7 @@
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
 <link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-48">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/profile/profile.css?v=color-profile-26">
+<link rel="stylesheet" href="/profile/profile.css?v=color-profile-27">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-5">
 </head>
 <body class="profile-page">
@@ -55,15 +55,15 @@
   <div class="profile-fields">
 <!-- ---- Profile fields ---- -->
    <label class="profile-field full"><span>Full name <i>Required</i></span><input id="fullName" name="full_name" type="text" maxlength="100" placeholder="Enter your full name" autocomplete="name" required></label>
-   <label class="profile-field full"><span>About you <small>Optional</small></span><textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Write a short introduction (up to 500 characters)"></textarea></label>
+   <label class="profile-field full"><span>About you <small>Optional</small></span><textarea id="bio" name="bio" rows="3" maxlength="500" placeholder="Write a short introduction (up to 500 characters)"></textarea><label class="profile-visibility"><input id="bioPublic" type="checkbox" checked><span>Show on public profile</span></label></label>
    <label class="profile-field"><span>Date of birth <small>Optional</small></span><input id="dateOfBirth" name="date_of_birth" type="date" autocomplete="bday"></label>
    <div class="profile-field"><span>Gender <small>Optional</small></span><div id="gender"></div></div>
-   <label class="profile-field full"><span>Location <small>Optional</small></span><input id="location" name="location" type="text" maxlength="120" placeholder="City or country" autocomplete="address-level2"></label>
+   <label class="profile-field full"><span>Location <small>Optional</small></span><input id="location" name="location" type="text" maxlength="120" placeholder="City or country" autocomplete="address-level2"><label class="profile-visibility"><input id="locationPublic" type="checkbox" checked><span>Show on public profile</span></label></label>
   </div>
   <p id="profileStatus" class="profile-status" role="status" aria-live="polite"></p>
 <!-- ---- Profile footer ---- -->
   <div class="profile-footer">
-   <span>Your personal details are not displayed publicly unless you choose to share them.</span>
+   <span>Bio and location appear on your public profile only while their “Show on public profile” toggle is on. Date of birth and gender are never shown publicly.</span>
    <button class="save-profile" id="saveProfile" type="submit">Save profile</button>
   </div>
  </form>
@@ -72,7 +72,7 @@
 </main>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/dropdown/dropdown.js?v=dropdown-04"></script>
-<script src="/profile/profile.js?v=profile-page-7"></script>
-<script src="/shared/site-shell.js?v=site-shell-20" defer></script>
+<script src="/profile/profile.js?v=profile-page-8"></script>
+<script src="/shared/site-shell.js?v=site-shell-21" defer></script>
 </body>
 </html>
