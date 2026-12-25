@@ -413,7 +413,7 @@
 .msg-chat-menu::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
 .msg-chat-menu .msg-chat-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:500 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .msg-chat-menu .msg-chat-menu-row:hover{background:var(--drm-menu-hover);transition:none}
-.msg-chat-menu .msg-chat-menu-row>svg,.msg-chat-menu-section>svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;background:#3a3b3c;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#e4e6eb}
+.msg-chat-menu .msg-chat-menu-row>svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;background:#3a3b3c;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#e4e6eb}
 /* Message sounds icon is a filled Facebook path (viewBox 0 0 20 20),
    unlike the stroked line icons around it. */
 .msg-chat-menu .msg-chat-menu-row>svg.msg-chat-menu-icon-fill{fill:currentColor;stroke:none}
@@ -432,11 +432,6 @@
 .msg-chat-menu .msg-chat-menu-back{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:700 20px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
 .msg-chat-menu .msg-chat-menu-back>svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .msg-chat-menu .msg-chat-menu-back:hover>svg{background:var(--drm-menu-hover);transition:none}
-.msg-chat-menu-section{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px;box-sizing:border-box;font-size:15px;font-weight:600;color:#e4e6eb}
-.msg-chat-menu-section svg{flex:none}
-.msg-chat-menu .msg-chat-menu-choice{padding-left:56px}
-.msg-chat-menu-choice .msg-chat-menu-check{flex:none;color:#2d88ff;font-size:16px;font-weight:700;visibility:hidden}
-.msg-chat-menu-choice.is-selected .msg-chat-menu-check{visibility:visible}
 .msg-chat-menu-help{padding:4px 8px}
 .msg-chat-menu-help p{margin:0 0 12px;font-size:14px;line-height:1.55;color:#b0b3b8}
 .msg-chat-menu-help strong,.msg-chat-menu-help b{color:#e4e6eb}

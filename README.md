@@ -65,6 +65,11 @@ History only; none of this exists in the current site:
   and still exists.
 - **Light mode**, the old site-wide text/button **glow**, demo cards and fake
   trailers — deleted. Do not bring them back.
+- **YouTube ID / trailer player** — deleted entirely 2026-12-26 (upload/edit
+  field, API storage, detail Trailer section, homepage player dialog,
+  thumbnail fallback). Cards need download links only. Do not bring it back.
+- **Who-can-message setting** — deleted 2026-12-26. Messaging is never
+  blocked by a delivery setting; block still works.
 - **`/live-users` page** — deleted 2026-12-17. The online list lives inside
   the Chats panel ("Find people online", code in `messages/online-people/`).
 - **`/movies` and `/admin` as pages**, `_redirects`, `src/` — deleted.

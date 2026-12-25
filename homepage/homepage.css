@@ -358,7 +358,6 @@ html[data-theme] body #movieLibraryCategories .folder-nav-folder{font-size:15px}
 /* Panel shadow system (2026-12-17): every floating window/panel gets a
    light shadow + subtle ring so it separates from the page/posters behind. */
 
-.player-dialog{box-shadow:var(--drm-panel-shadow)}
 
 /* Mobile error hunt (2026-12-17): no sticky hover tooltips on touch. */
 /* Mobile Movies panel (moved after desktop generations: responsive

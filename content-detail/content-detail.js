@@ -10,17 +10,17 @@
    Data: real fields from GET /api/videos — title, category, rating,
    release_date, actor_name/actor_photo, storyline, runtime, cast[]
    ({name,character,photo}; cast_json parsed server-side, parsed here
-   too as fallback), youtube_id, video_links[] ({id,quality,go} — signed /go gateway path, never the raw URL), and
+   too as fallback), video_links[] ({id,quality,go} — signed /go gateway path, never the raw URL), and
    description which upload composes as
    "Country: X | Genre: Y | Audio: Z | Cast: W | Runtime: R" (parsed).
-   Sections render only when their data exists — no fake trailer,
+   Sections render only when their data exists —
    no placeholder download buttons, no hollow columns. */
 (function(){
 let detailClosing=false,detailOpener=null;
 /* Own poster fallback (same rule as content-card): stored thumbnail,
-   else YouTube hqdefault. Defined here so detail never depends on
+   else placeholder. Defined here so detail never depends on
    another component's private helper. */
-function thumb(v){return v.thumbnail_url||(v.youtube_id?`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`:"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM");}
+function thumb(v){return v.thumbnail_url||"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM";}
 
 function parseDesc(v){
  const out={};
@@ -54,8 +54,8 @@ function qualityTypeOf(v,meta){
  return r?r[1].toUpperCase():"";
 }
 /* Poster sizing (speed): stored thumbnail_url is usually a TMDB
-   w500 poster (upload/API), sometimes an external URL or the YouTube
-   hqdefault fallback from thumb(). Only TMDB URLs can be resized —
+   w500 poster (upload/API), sometimes an external URL or the
+   placeholder fallback from thumb(). Only TMDB URLs can be resized —
    swap the /t/p/<size>/ segment (poster sizes w92..w780/original)
    and offer srcset candidates capped at the stored width, so we
    never fetch larger than before (original counts as uncapped, so
@@ -123,9 +123,6 @@ function detailHTML(v){
  if(meta.audio)chips.push(`<span class="fact">${DRMUtils.esc(meta.audio)}</span>`);
  if(meta.country)chips.push(`<span class="fact">${DRMUtils.esc(meta.country)}</span>`);
  if(v.release_date)chips.push(`<span class="fact">Released ${DRMUtils.esc(releaseLabel(v.release_date))}</span>`);
- const trailer=v.youtube_id
-  ?`<section class="dsec"><h3>Trailer</h3><div class="detail-player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube_id)}?rel=0" title="${DRMUtils.esc(v.title)} trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></section>`
-  :"";
  const downloads=links.length
   ?`<div class="dl-head" aria-hidden="true"></div><div class="dl-list">${links.map(l=>`<a class="dl" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}"><span class="disc"><span class="clip"><span class="fill"></span></span><span class="fx"></span>${RING_SVG}${ICON_DL_CIRCLE}${ICON_CHECK}</span><span class="lab"><span class="lab-in">${dlLabel(l.quality)}</span></span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
@@ -178,7 +175,7 @@ function detailHTML(v){
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
   +story+cast
   +`<div class="sheet-actions"><button type="button" class="ghost" data-share aria-label="Share this title">${ICON_SHARE}<span>Share</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
-  +trailer+downloads+'<div class="detail-ad-mobile" hidden aria-label="Advertisement"></div><div class="detail-ad-mobile" hidden aria-label="Advertisement"></div>'+rel
+  +downloads+'<div class="detail-ad-mobile" hidden aria-label="Advertisement"></div><div class="detail-ad-mobile" hidden aria-label="Advertisement"></div>'+rel
   +`</div></div>`;
 }
 function openContentDetail(v){

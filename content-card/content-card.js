@@ -12,7 +12,7 @@
    actor_name/actor_photo. Missing data renders nothing. */
 (function(){
 let templateHTML=null;
-function thumb(v){return v.thumbnail_url||`https://img.youtube.com/vi/${encodeURIComponent(v.youtube_id)}/hqdefault.jpg`;}
+function thumb(v){return v.thumbnail_url||"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM";}
 function fillTemplate(values){
  if(templateHTML===null){
   const tpl=document.getElementById("drmContentCardTemplate");
@@ -21,8 +21,8 @@ function fillTemplate(values){
  return templateHTML.replace(/\{\{(\w+)\}\}/g,(m,key)=>key in values?values[key]:m);
 }
 /* Poster sizing (speed): stored thumbnail_url is usually a TMDB
-   w500 poster (upload/API), sometimes an external URL or the YouTube
-   hqdefault fallback from thumb(). Only TMDB URLs can be resized —
+   w500 poster (upload/API), sometimes an external URL or the
+   placeholder fallback from thumb(). Only TMDB URLs can be resized —
    swap the /t/p/<size>/ segment (poster sizes w92..w780/original)
    and offer srcset candidates capped at the stored width, so we
    never fetch larger than before (original counts as uncapped).

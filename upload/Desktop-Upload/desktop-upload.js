@@ -204,7 +204,6 @@ $("publishBtn").addEventListener("click",async()=>{
       category:$("fCategory").value.trim()||"Movie",
       category_name:$("fCategory").value.trim()||"Movie",
       category_slug:slugifyCategory($("fCategory").value)||"movie",
-      youtube_id:"",
       thumbnail_url:state.poster||"",
       release_date:$("fDate").value||"",
       rating:parseFloat(state.movie.rating)||null,

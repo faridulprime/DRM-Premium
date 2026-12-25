@@ -47,11 +47,10 @@ and `/api/presence` stops publishing — the user truly leaves the online
 list), Find people online, Open Inbox, Mark all as read,
 Spam / Archived chats / Restricted accounts / Blocked accounts folders
 (inside the same panel, with count badges), Message delivery settings
-(Read receipts, Enter to send, Who can message you — all
-server-enforced), Help.
+(Read receipts, Enter to send), Help.
 Preferences account-sync via `DRMSettings` extra (`chatSounds`,
 `chatDnd`, `chatPopup`, `chatActiveStatus`, `chatReadReceipts`,
-`chatEnterToSend`, `chatWhoCanMessage`). Folder flags live in
+`chatEnterToSend`). Folder flags live in
 `conversation_flags` (spam/restricted from migration
 `0027_chat_folders.sql`); precedence blocked > restricted > spam >
 archived. Spam/Restricted bring no unread badge, sound or pop-up, and

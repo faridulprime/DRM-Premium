@@ -14,7 +14,7 @@ let folderNameOverrides={};
 window.MovieFolderNameOverrides=folderNameOverrides;
 window.MovieFolderNameOverrides=folderNameOverrides;
 const folderName=s=>window.MovieFolders?.displayFolderName(s)||String(s??"").replace(/^\\d+_/,"").replaceAll("_"," ").trim();
-const thumb=v=>v.thumbnail_url||(v.youtube_id?"https://img.youtube.com/vi/"+encodeURIComponent(v.youtube_id)+"/hqdefault.jpg":"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM");
+const thumb=v=>v.thumbnail_url||"https://placehold.co/640x360/17152e/e9e2ff?text=DRM+PREMIUM";
 const folderIcon='<svg class="movie-library-folder-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 5h7.2l2 2H22v13H2z" fill="currentColor"/></svg>';
 function findNode(nodes,id){for(const n of nodes||[]){if(n.id===id)return n;const f=findNode(n.children,id);if(f)return f}return null}
 function years(){const root=findNode(roots,"08_RELEASE_YEARS"),out=[];const walk=nodes=>{for(const n of nodes||[]){const m=/^YEAR_(\d{4})$/.exec(n.id);if(m){const y=+m[1];if(y>=1950&&y<=2027)out.push({year:y,node:n})}else if(n.children?.length)walk(n.children)}};walk(root?.children||[]);return out.sort((a,b)=>b.year-a.year)}

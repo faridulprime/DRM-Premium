@@ -67,7 +67,7 @@ desktop + non-staff; mobile never loads/shows it) filling the empty
 space under the poster beside Related. Ad config lives only in
 `ad-gateway/ad-config.js`.
 Poster sizing: stored `thumbnail_url` is usually TMDB `w500`
-(sometimes external / YouTube `hqdefault`). For TMDB URLs only,
+(sometimes external). For TMDB URLs only,
 `posterSrc()` in `content-detail.js` swaps the `/t/p/<size>/`
 segment and emits `srcset` capped at the stored width — main poster
 w342/w500 (w780 only if stored was `original`, which previously
