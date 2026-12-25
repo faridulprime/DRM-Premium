@@ -73,7 +73,7 @@ h2 span{color:var(--acc)}
 .fld{margin-bottom:16px;position:relative}
 .fld:last-child{margin-bottom:0}
 .fld label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
-.tag{font-size:10px;color:var(--acc);background:rgba(255,176,32,.15);border-radius:999px;padding:2px 8px;letter-spacing:.02em;text-transform:none}
+.tag{font-size:11px;color:var(--acc);background:rgba(255,176,32,.15);border-radius:999px;padding:2px 8px;letter-spacing:.02em;text-transform:none}
 .inp{width:100%;font-size:16px;font-weight:600;padding:11px 15px;min-height:48px;background:var(--fld);border:1.5px solid var(--bd);border-radius:var(--r);outline:none}
 .inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,176,32,.22)}
 .flag{position:absolute;left:14px;top:38px;font-size:19px;pointer-events:none}
@@ -212,7 +212,7 @@ body.up-profile-open .stage{padding-right:340px}
 .up-view:hover{color:var(--acc)}
 #upInbox{border-top:0}.up-inbox-label{display:inline-flex;align-items:center;gap:8px}.up-inbox-badge{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:99px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1}.up-inbox-badge[hidden]{display:none}
 .up-det{margin-top:16px}
-.up-det span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.up-det span{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
 .up-det p{font-size:13.5px;margin-bottom:14px;overflow-wrap:anywhere}
 .up-logout{margin-top:22px;width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:#f0a0a0;font-weight:700;font-size:14px}
 .up-logout:hover{background:var(--panel2)}
@@ -224,7 +224,7 @@ body.up-profile-open .stage{padding-right:340px}
 .linkrow .inp{margin:0}
 .linkbadges{grid-column:2;display:none;flex-wrap:wrap;gap:6px;margin:-4px 0 2px}
 .linkbadges.show{display:flex}
-.lbadge{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:#12161d;white-space:nowrap}
+.lbadge{font-size:11px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:#12161d;white-space:nowrap}
 .lbadge.lang{color:#ffd97a;border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.09)}
 .lbadge.fmt{color:#7cc4ff;border-color:rgba(29,155,240,.4);background:rgba(29,155,240,.09)}
 .lbadge.qual{color:#8ee6b0;border-color:rgba(110,220,150,.4);background:rgba(110,220,150,.09)}

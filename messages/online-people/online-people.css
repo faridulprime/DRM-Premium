@@ -9,14 +9,14 @@
 .op-view{display:flex;flex-direction:column;flex:1;min-height:0}
 .op-view[hidden]{display:none}
 .op-meta{display:flex;align-items:center;gap:10px;padding:2px 16px 0}
-.op-live-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid rgba(49,192,100,.28);border-radius:999px;background:rgba(49,192,100,.10);color:#7ee2a8;font-size:10px;font-weight:700;letter-spacing:.12em}
+.op-live-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid rgba(49,192,100,.28);border-radius:999px;background:rgba(49,192,100,.10);color:#7ee2a8;font-size:11px;font-weight:700;letter-spacing:.12em}
 .op-live-pill i{width:6px;height:6px;border-radius:50%;background:#31c064;box-shadow:0 0 0 3px rgba(49,192,100,.16)}
 .op-count{color:#b0b3b8;font-size:13px}
 .op-count strong{color:#e4e6eb;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .op-blocklist-btn{margin-left:auto;min-height:36px;padding:6px 14px;border:0;border-radius:99px;background:#3a3b3c;color:#e4e6eb;font:600 13px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;cursor:pointer;transition:background .15s}
 .op-blocklist-btn:hover{background:#3b3d3e;border-radius:8px;transition:none}
 .op-blocklist-btn[hidden]{display:none}
-.op-updated{padding:6px 16px 4px;color:#8a8d91;font-size:10px;font-weight:600;letter-spacing:.1em}
+.op-updated{padding:6px 16px 4px;color:#8a8d91;font-size:11px;font-weight:600;letter-spacing:.1em}
 .op-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px;scrollbar-width:thin;scrollbar-color:#686a6c transparent}
 .op-list::-webkit-scrollbar{width:12px}
 .op-list::-webkit-scrollbar-thumb{background:#686a6c;border-radius:6px;border:2px solid #252728}
@@ -58,7 +58,7 @@
 @keyframes opModalEnter{from{opacity:0;transform:translate(-50%,-50%) translateY(22px) scale(.965)}to{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1)}}
 @keyframes opModalLeave{from{opacity:1;transform:translate(-50%,-50%) translateY(0) scale(1)}to{opacity:0;transform:translate(-50%,-50%) translateY(14px) scale(.975)}}
 .op-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
-.op-drawer-kicker{color:#8a8d91;font-size:10px;font-weight:700;letter-spacing:.17em}
+.op-drawer-kicker{color:#8a8d91;font-size:11px;font-weight:700;letter-spacing:.17em}
 .op-drawer-head h2{margin:6px 0 0;color:#f0f0f0;font-size:21px;font-weight:600;letter-spacing:-.03em;overflow-wrap:anywhere}
 .op-close{width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#3b3d3e;color:#e5e8eb;font-size:20px;line-height:1;cursor:pointer;transition:background .15s}
 .op-close:hover{background:#3b3d3e;border-radius:8px;transition:none}
@@ -70,7 +70,7 @@
 .op-drawer-profile strong{color:#f0f0f0;font-size:15px;font-weight:600}
 .op-drawer-profile small{margin-top:4px;color:#8a8d91;font-size:12px}
 .op-drawer-meta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 20px}
-.op-chip{padding:5px 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#c9ccd1;font-size:10px;font-weight:650;letter-spacing:.04em}
+.op-chip{padding:5px 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#c9ccd1;font-size:11px;font-weight:650;letter-spacing:.04em}
 .op-chip.role-badge--owner{color:#d7c6e5;background:rgba(85,73,94,.35);border-color:rgba(215,198,229,.5)}
 .op-chip.role-badge--moderator{color:#ffd97a;background:rgba(255,176,32,.16);border-color:rgba(255,176,32,.45)}
 .op-chip.role-badge--admin{color:#a7d8b7;background:rgba(54,82,65,.35);border-color:rgba(167,216,183,.5)}
@@ -99,7 +99,7 @@
 .op-restricted-copy strong{overflow:hidden;color:#f0f0f0;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
 .op-restricted-copy small{overflow:hidden;color:#8a8d91;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .op-restricted-copy .op-restricted-detail{color:#c99a9a}
-.op-restricted-status{flex:none;padding:5px 8px;border:1px solid rgba(239,154,154,.4);border-radius:999px;color:#ef9a9a;font-size:10px;font-weight:700;letter-spacing:.04em}
+.op-restricted-status{flex:none;padding:5px 8px;border:1px solid rgba(239,154,154,.4);border-radius:999px;color:#ef9a9a;font-size:11px;font-weight:700;letter-spacing:.04em}
 .op-restricted-status.suspend{border-color:rgba(223,189,141,.45);color:#dfbd8d}
 
 /* Dialog: details / activity / confirm / message composer */

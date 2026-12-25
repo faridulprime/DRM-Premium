@@ -18,11 +18,11 @@
 .video-card.drm-card .b-rate{top:8px;left:8px;color:#ffd34d}
 /* Quality type: top-right corner, premium Aurora glass. max-width
    keeps it clear of the top-left rating badge on narrow cards. */
-.video-card.drm-card .b-qual{top:8px;right:8px;color:#fff;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px;font-weight:850;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
+.video-card.drm-card .b-qual{top:8px;right:8px;color:#fff;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:10.5px;font-weight:850;background:linear-gradient(135deg,rgba(109,40,217,.82),rgba(10,10,12,.55));border-color:rgba(255,255,255,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
 /* Content type: bottom-left corner, so no two badges share a corner
    (rating top-left, quality top-right, type bottom-left, category
    bottom-right). Views, when the API provides them, stack above it. */
-.video-card.drm-card .b-type{bottom:8px;left:8px;color:#fff;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
+.video-card.drm-card .b-type{bottom:8px;left:8px;color:#fff;max-width:calc(50% - 12px);text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .video-card.drm-card .b-views{bottom:8px;left:8px;color:#fff}
 .video-card.drm-card .b-views-sub{bottom:35px}
 .video-card.drm-card .b-cat{bottom:8px;right:8px;max-width:calc(50% - 12px);background:var(--acc);border-color:transparent;color:#fff}
@@ -39,7 +39,7 @@
 .video-card.drm-card .actor .who{min-width:0;display:flex;flex-direction:column}
 .video-card.drm-card .actor .an{font-size:12px;font-weight:650;color:#dfe3e8;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .video-card.drm-card .actor:hover .an{text-decoration:underline}
-.video-card.drm-card .actor .ar{font-size:10.5px;color:#a7adb5;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-card.drm-card .actor .ar{font-size:11.5px;color:#a7adb5;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Pending approval cards */
 .video-card.drm-card.pending-card{opacity:.55;filter:saturate(.55)}
 .pending-note{font-size:13px;color:#ffb020;font-weight:700;margin:8px 0 0}
@@ -49,7 +49,7 @@
 @media(max-width:760px){
  .video-card.drm-card{--acc:#ff5c7a}
  .video-card.drm-card .poster{border-radius:30px 30px 30px 8px;border:none;box-shadow:none}
- .video-card.drm-card .bdg{border:none;background:#fff;color:#1c1c1e;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:10px;padding:4px 7px}
+ .video-card.drm-card .bdg{border:none;background:#fff;color:#1c1c1e;box-shadow:0 5px 12px rgba(0,0,0,.3);font-size:11px;padding:4px 7px}
  .video-card.drm-card .b-rate{color:#b45309}
  /* Quality type top-right, Bubble Pop white pill with accent text */
  .video-card.drm-card .b-qual{background:#fff;color:#c2185b;box-shadow:0 5px 12px rgba(0,0,0,.3),inset 0 0 0 1.5px rgba(255,92,122,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
