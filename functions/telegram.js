@@ -130,6 +130,23 @@ async function ensurePendingEdits(env) {
   try { await env.DB.prepare("ALTER TABLE video_links ADD COLUMN size TEXT").run(); }
   catch (e) { if (!/duplicate column|already exists/i.test(String(e?.message || e))) throw e; }
 }
+
+/* Demote via bot clears pending work too (same rule as site API):
+   pending uploads deleted with their links, pending edits removed. */
+async function clearPendingWork(env, userId) {
+  await ensurePendingEdits(env).catch(() => {});
+  const pend = (await env.DB.prepare(
+    "SELECT id FROM videos WHERE owner_id=? AND COALESCE(approval_status,'approved')='pending'"
+  ).bind(userId).all().catch(() => ({ results: [] }))).results || [];
+  const stmts = [env.DB.prepare("DELETE FROM pending_edits WHERE editor_id=?").bind(userId)];
+  for (const v of pend) {
+    for (const t of ["video_links","card_reactions","notifications","movie_metadata","movie_folder_assignments","download_clicks","pending_edits"])
+      stmts.push(env.DB.prepare("DELETE FROM " + t + " WHERE video_id=?").bind(v.id));
+    stmts.push(env.DB.prepare("DELETE FROM videos WHERE id=?").bind(v.id));
+  }
+  await env.DB.batch(stmts).catch(() => {});
+}
+
 async function applyPendingEdit(env, vid, pay) {
   const now = Date.now();
   const head = [
@@ -143,7 +160,7 @@ async function applyPendingEdit(env, vid, pay) {
   try { await env.DB.batch([...head, ...links(true)]); }
   catch (e) { if (!/size|no such column/i.test(String(e?.message || e))) throw e; await env.DB.batch([...head, ...links(false)]); }
 }
-const fmtDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+const fmtDate = (ms) => new Date(Number(ms) + 6 * 3600000).toISOString().slice(0, 10); /* Asia/Dhaka date */
 
 async function tg(env, method, payload) {
   const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
@@ -441,6 +458,40 @@ const b64encode = (bytes) => { let bin = ""; const chunk = 0x8000;
   for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
   return btoa(bin); };
 
+
+/* Pending queue pagination: uploads + edits in one list, oldest
+   first so nothing starves, 10 cards per page with a More button.
+   Header shows the true total across both kinds. */
+const PENDING_PAGE = 10;
+async function sendPendingPage(env, chatId, offset) {
+  await ensurePendingEdits(env).catch(() => {});
+  const totalRow = await env.DB.prepare(
+    "SELECT (SELECT COUNT(*) FROM videos WHERE COALESCE(approval_status,'approved')='pending') + " +
+    "(SELECT COUNT(*) FROM pending_edits pe JOIN videos v ON v.id=pe.video_id WHERE COALESCE(v.approval_status,'approved')='approved') AS n"
+  ).first().catch(() => null);
+  const total = Number(totalRow?.n || 0);
+  if (!total) { await reply(env, chatId, "✅ Nothing pending. Queue is clean."); return; }
+  const rows = (await env.DB.prepare(
+    "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,v.created_at AS queue_at,u.username AS uploader,0 AS pending_edit,NULL AS changes_json FROM videos v " +
+    "LEFT JOIN users u ON u.id=v.owner_id WHERE COALESCE(v.approval_status,'approved')='pending' " +
+    "UNION ALL " +
+    "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,pe.updated_at AS queue_at,eu.username AS uploader,1 AS pending_edit,pe.changes_json FROM pending_edits pe " +
+    "JOIN videos v ON v.id=pe.video_id LEFT JOIN users eu ON eu.id=pe.editor_id " +
+    "WHERE COALESCE(v.approval_status,'approved')='approved' " +
+    "ORDER BY queue_at ASC LIMIT ? OFFSET ?"
+  ).bind(PENDING_PAGE, offset).all().catch(() => ({ results: [] }))).results || [];
+  if (!rows.length) { await reply(env, chatId, `⏳ <b>Pending uploads (${total})</b>\nNo more on this page — send /pending to start again.`); return; }
+  for (const r of rows) {
+    r.pending_edit = !!r.pending_edit;
+    if (r.pending_edit) { try { r.changes = JSON.parse(r.changes_json || "[]"); } catch { r.changes = []; } }
+  }
+  await reply(env, chatId, `⏳ <b>Pending uploads (${total})</b> — showing ${offset + 1}–${offset + rows.length} of ${total}, oldest first`);
+  for (const r of rows) await sendPendingCard(env, chatId, r, null);
+  if (offset + rows.length < total)
+    await reply(env, chatId, `আরও ${total - offset - rows.length}টি বাকি আছে।`,
+      { inline_keyboard: [[{ text: "আরও দেখুন ⏭", callback_data: `pendpage:${offset + rows.length}` }]] });
+}
+
 const COMMANDS = {
   start: { level: "moderator", run: async ({ actor }) =>
     `👑 Welcome, @${esc(actor.username)} — level: <b>${esc(actor.level)}</b>\n\n${HELP}` },
@@ -516,6 +567,7 @@ const COMMANDS = {
         env.DB.prepare("UPDATE users SET role='user' WHERE id=?").bind(target.id),
         env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(target.id),
       ]);
+      await clearPendingWork(env, target.id);
     } else {
       await env.DB.prepare("UPDATE users SET role=? WHERE id=?").bind(role, target.id).run();
     }
@@ -597,22 +649,8 @@ const COMMANDS = {
     ).join("\n");
   } },
 
-  pending: { level: "moderator", run: async ({ env, chatId }) => {
-    const rows = (await env.DB.prepare(
-      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,v.created_at,u.username AS uploader FROM videos v " +
-      "LEFT JOIN users u ON u.id=v.owner_id " +
-      "WHERE COALESCE(v.approval_status,'approved')='pending' ORDER BY v.created_at DESC LIMIT 20").all()).results || [];
-    await ensurePendingEdits(env).catch(() => {});
-    const edits = (await env.DB.prepare(
-      "SELECT v.id,v.title,v.category,v.thumbnail_url,v.rating,v.release_date,v.runtime,v.storyline,pe.changes_json,eu.username AS uploader FROM pending_edits pe JOIN videos v ON v.id=pe.video_id " +
-      "LEFT JOIN users eu ON eu.id=pe.editor_id ORDER BY pe.updated_at DESC LIMIT 20").all().catch(() => ({ results: [] }))).results || [];
-    for (const e of edits) {
-      let changes = []; try { changes = JSON.parse(e.changes_json || "[]"); } catch {}
-      rows.push({ ...e, pending_edit: true, changes: Array.isArray(changes) ? changes : [] });
-    }
-    if (!rows.length) return "✅ Nothing pending. Queue is clean.";
-    await reply(env, chatId, `⏳ <b>Pending uploads (${rows.length})</b>`);
-    for (const r of rows) await sendPendingCard(env, chatId, r, null);
+  pending: { level: "moderator", run: async ({ env, chatId, args }) => {
+    await sendPendingPage(env, chatId, Math.max(0, parseInt(args[0], 10) || 0));
     return null;
   } },
 
@@ -735,14 +773,19 @@ async function verdict({ env, actor, args }, result) {
   if (rows.length > 1) return "That id prefix matches more than one pending card — use more characters.";
   const target = rows[0];
   await ensurePendingEdits(env).catch(() => {});
-  const pe = await env.DB.prepare("SELECT editor_id,payload_json FROM pending_edits WHERE video_id=?").bind(target.id).first().catch(() => null);
+  const pe = await env.DB.prepare("SELECT editor_id,payload_json,updated_at FROM pending_edits WHERE video_id=?").bind(target.id).first().catch(() => null);
   if (pe && (target.approval_status || "approved") === "approved") {
+    let pay = null;
     if (result === "approved") {
-      let pay = null; try { pay = JSON.parse(pe.payload_json); } catch {}
+      try { pay = JSON.parse(pe.payload_json); } catch {}
       if (!pay || !Array.isArray(pay.links)) return "Stored edit is unreadable.";
-      await applyPendingEdit(env, target.id, pay);
     }
-    await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(target.id).run();
+    /* Claim first (same guard as site API): conditional DELETE on
+       the exact version read — one verdict wins, a re-edit landing
+       mid-verdict stays pending instead of being discarded. */
+    const claim = await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=? AND updated_at=?").bind(target.id, pe.updated_at).run();
+    if (!claim.meta.changes) return "That update was just changed or already decided — send /pending and review the latest version.";
+    if (result === "approved") await applyPendingEdit(env, target.id, pay);
     await env.DB.prepare(
       "UPDATE notifications SET read_at=? WHERE video_id=? AND type IN ('pending_upload','pending_edit') AND read_at IS NULL"
     ).bind(Date.now(), target.id).run().catch(() => {});
@@ -890,6 +933,10 @@ export async function onRequestPost(context) {
         if (cq.message?.chat?.id && cq.message?.message_id)
           await editAudioList(env, cq.message.chat.id, cq.message.message_id, null, null);
         if (note && cq.message?.chat?.id) await reply(env, cq.message.chat.id, esc(note.trim()));
+      } else if (action === "pendpage" && id) {
+        if (actor.level !== "owner" && actor.level !== "moderator") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Moderator-level only ⛔" }); return new Response("ok"); }
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
+        if (cq.message?.chat?.id) await sendPendingPage(env, cq.message.chat.id, Math.max(0, parseInt(id, 10) || 0));
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
