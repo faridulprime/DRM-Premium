@@ -91,6 +91,8 @@
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-icon svg{
     width:16px;height:16px}
   body:is(.home-page,.public-profile-page) #ytSidebar .tg-icon{color:#37aee2}
+  body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-primary .side-link:nth-child(-n+2) .side-icon svg{
+    transform:translateY(-1px)}
   /* Follow Us + backup, glass style */
   body:is(.home-page,.public-profile-page) #ytSidebar .drm-follow-icons{
     display:flex;gap:10px;padding:0 8px;margin:0}
