@@ -20,7 +20,8 @@
  --drm-menu-bg:rgba(28,28,29,.72);
  --drm-menu-border:1px solid rgba(255,255,255,.09);
  --drm-menu-blur:blur(22px) saturate(1.5);
- --drm-menu-radius:18px}
+ --drm-menu-radius:18px;
+ --drm-menu-hover:rgba(255,255,255,.08)}
 /* Html background owner for the whole site (overscroll colour).
    Page folders must not restyle html; homepage.css scopes its
    #252728 variant with html:has(body.home-page), mobile upload

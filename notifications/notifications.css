@@ -10,7 +10,7 @@
 #notificationPanel .notif-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 4px}
 #notificationPanel .notif-head h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.2px;font-weight:700;color:#e5e8eb}
 #notificationPanel #notificationOptions{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#b0b3b8;cursor:pointer;font-size:16px;letter-spacing:2px;transition:none}
-#notificationPanel #notificationOptions:hover{background:#3b3d3e;transition:none}
+#notificationPanel #notificationOptions:hover{background:var(--drm-menu-hover);transition:none}
 #notificationPanel .notif-close,#notificationPanel .notif-back,#notificationPanel .notif-markall,
 #notificationPanel .notif-search-toggle,#notificationPanel .notif-search{display:none}
 #notificationPanel .notif-search[hidden]{display:none}
@@ -26,16 +26,16 @@
 #notificationPanel #notificationOptionsMenu button{display:flex;gap:12px;width:100%;height:36px;align-items:center;
   border:0;background:transparent;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;
   color:#e5e8eb;cursor:pointer;text-align:left;transition:none}
-#notificationPanel #notificationOptionsMenu button:hover{background:#3b3d3e;transition:none}
+#notificationPanel #notificationOptionsMenu button:hover{background:var(--drm-menu-hover);transition:none}
 #notificationPanel #notificationOptionsMenu button svg{flex:0 0 20px;width:20px;height:20px;fill:currentColor}
 #notificationPanel .notif-settings-head{display:flex;align-items:center;gap:8px;padding:4px 8px 10px;font-size:17px}
 #notificationPanel .notif-settings-head button{width:36px;height:36px;min-width:36px;min-height:36px;max-height:36px;
   border:0;border-radius:50%;background:transparent;color:#e5e8eb;font-size:22px;line-height:1;cursor:pointer;padding:0}
-#notificationPanel .notif-settings-head button:hover{background:#3b3d3e;transition:none}
+#notificationPanel .notif-settings-head button:hover{background:var(--drm-menu-hover);transition:none}
 #notificationPanel .notif-setting-row{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;
   gap:12px;border:0;background:transparent;border-radius:8px;padding:8px;font-size:15px;font-weight:500;
   color:#e5e8eb;cursor:pointer;text-align:left}
-#notificationPanel .notif-setting-row:hover{background:#3b3d3e;transition:none}
+#notificationPanel .notif-setting-row:hover{background:var(--drm-menu-hover);transition:none}
 #notificationPanel .notif-setting-row small{display:block;font-size:13px;font-weight:400;color:#b0b3b8;margin-top:2px}
 #notificationPanel .notif-switch{flex:0 0 44px;width:44px;height:24px;border-radius:99px;background:#4e4f50;position:relative;transition:background .15s}
 #notificationPanel .notif-switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
@@ -46,7 +46,7 @@
 #notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 12px 4px}
 #notificationPanel .notif-pill{border:0;border-radius:99px;min-height:36px;padding:7px 14px;background:transparent;
   color:#e5e8eb;font-size:15px;line-height:1.2;font-weight:600;cursor:pointer;transition:none}
-#notificationPanel .notif-pill:hover{background:#3b3d3e;transition:none}
+#notificationPanel .notif-pill:hover{background:var(--drm-menu-hover);transition:none}
 #notificationPanel .notif-pill.is-active,#notificationPanel .notif-pill.is-active:hover{background:#263951;color:#2d88ff;transition:none}
 
 /* List */
@@ -61,7 +61,7 @@
 #notificationPanel .notif-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:10px 14px;margin:0 8px;
   border-radius:10px;background:transparent;transition:none;box-sizing:border-box;min-height:104px}
 #notificationPanel .notif-row+.notif-row{border-top:1px solid rgba(255,255,255,.07)}
-#notificationPanel .notif-row:hover{background:#3b3d3e}
+#notificationPanel .notif-row:hover{background:var(--drm-menu-hover)}
 /* Inner control hover clears the row hover — only the control's own
    background stays (site-wide logical rule, owner order 2026-12-25;
    Chats rows already do this in messages.css). */
@@ -97,7 +97,7 @@
 .notif-actions .notif-btn{flex:1;height:36px;border:0;border-radius:6px;font-size:15px;font-weight:600;
   cursor:pointer;transition:none;text-shadow:none;box-shadow:none}
 .notif-actions .notif-approve{background:#0866ff;color:#f8fbff}
-.notif-actions .notif-approve:hover{background:#3b3d3e;color:#f8fbff;transition:none}
+.notif-actions .notif-approve:hover{background:var(--drm-menu-hover);color:#f8fbff;transition:none}
 .notif-actions .notif-reject{background:#3b3d3e;color:#e6e8ec}
 .notif-actions .notif-reject:hover{background:#4f5051;color:#e6e8ec;transition:none}
 
@@ -118,7 +118,7 @@
   #notificationPanel .notif-row-menu button{display:flex;width:100%;height:36px;align-items:center;border:0;
     background:transparent;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;
     color:#e5e8eb;cursor:pointer;text-align:left}
-  #notificationPanel .notif-row-menu button:hover{background:#3b3d3e;transition:none}
+  #notificationPanel .notif-row-menu button:hover{background:var(--drm-menu-hover);transition:none}
 }
 
 /* Notification detail */
@@ -134,7 +134,7 @@
 #notifDetail .notif-detail-title,#notifDetail .notif-detail-meta{overflow-wrap:anywhere;min-width:0}
 #notifDetail #notifDetailClose{align-self:flex-start;border:0;background:transparent;font-size:18px;cursor:pointer;
   color:#e5e8eb;border-radius:50%;width:36px;height:36px;transition:none}
-#notifDetail #notifDetailClose:hover{background:#3b3d3e;transition:none}
+#notifDetail #notifDetailClose:hover{background:var(--drm-menu-hover);transition:none}
 
 /* Bell on the public-profile page (homepage bell: header/header.css).
    Pinned 40x40 so a mobile button min-height cannot stretch it oval;
@@ -224,14 +224,14 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 /* Row menu features: icon column, profile link, danger delete */
 #notificationPanel .notif-row-menu .notif-menu-ic{display:inline-grid;place-items:center;width:22px;flex:none;font-size:13px}
 #notificationPanel .notif-row-menu .notif-menu-link{display:flex;width:100%;height:36px;align-items:center;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb;text-decoration:none;box-sizing:border-box}
-#notificationPanel .notif-row-menu .notif-menu-link:hover{background:#3b3d3e}
+#notificationPanel .notif-row-menu .notif-menu-link:hover{background:var(--drm-menu-hover)}
 #notificationPanel .notif-row-menu .notif-menu-danger{color:#ff6b6b}
 @media(max-width:760px){#notificationPanel .notif-row-menu .notif-menu-link{height:44px}}
 
 /* Row menu portal: fixed on body so the scroll list never clips it */
 .notif-row-menu-portal{position:fixed;z-index:10002;width:220px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .notif-row-menu-portal button,.notif-row-menu-portal .notif-menu-link{display:flex;width:100%;height:36px;align-items:center;border:0;background:transparent;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb;cursor:pointer;text-align:left;text-decoration:none;box-sizing:border-box}
-.notif-row-menu-portal button:hover,.notif-row-menu-portal .notif-menu-link:hover{background:#3b3d3e}
+.notif-row-menu-portal button:hover,.notif-row-menu-portal .notif-menu-link:hover{background:var(--drm-menu-hover)}
 .notif-row-menu-portal .notif-menu-ic{display:inline-grid;place-items:center;width:22px;flex:none}
 .notif-row-menu-portal .notif-menu-danger{color:#ff6b6b}
 @media(max-width:760px){.notif-row-menu-portal button,.notif-row-menu-portal .notif-menu-link{height:44px}}
