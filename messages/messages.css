@@ -302,8 +302,8 @@
 #messengerPanel{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);bottom:8px}#dockWindow{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur)}
 .msg-panel-row{cursor:pointer;padding:15px 14px;margin:2px 8px;width:calc(100% - 16px);border-radius:14px}
 .msg-panel-row:hover{background:var(--drm-menu-hover);transition:none}
-.msg-panel-rowmenu{background:#303132;transition:none}
-.msg-panel-rowmenu:hover{background:#4E4F50;transition:none}
+.msg-panel-rowmenu{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);transition:none}
+.msg-panel-rowmenu:hover{background:rgba(255,255,255,.22);transition:none}
 .msg-panel-list{min-height:0}
 #messengerPanel .msg-panel-list{padding:0 2px 8px}
 .msg-row-menu{width:344px;max-width:calc(100vw - 16px);padding:8px;border-radius:8px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4)}
@@ -475,7 +475,7 @@
 .msg-panel-row:has(>.msg-panel-seen) .msg-panel-rowmenu{right:28px}
 .msg-panel-row:has(>.msg-panel-dot) .msg-panel-rowmenu{right:24px}
 .msg-panel-row:has(>.msg-panel-rowmenu:hover),.msg-panel-row:has(>.msg-panel-rowmenu:focus){background:transparent}
-.msg-panel-row .msg-panel-rowmenu:focus{background:#4E4F50}
+.msg-panel-row .msg-panel-rowmenu:focus{background:rgba(255,255,255,.22)}
 @media(max-width:760px){html body.home-page .msg-panel-row .msg-panel-rowmenu{width:36px;height:36px;min-width:36px;min-height:36px;opacity:1;visibility:visible}html body.home-page .msg-panel-row:hover .msg-panel-rowmenu,html body.home-page .msg-panel-row:focus-within .msg-panel-rowmenu{opacity:1;visibility:visible}}
 
 /* Dock message More menu (2026-12-17): Facebook exact card 136.25x120.95,

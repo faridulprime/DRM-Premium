@@ -67,7 +67,7 @@
    Chats rows already do this in messages.css). */
 #notificationPanel .notif-row:has(.notif-btn:hover),
 #notificationPanel .notif-row:has(.notif-row-more:hover){background:transparent}
-#notificationPanel .notif-row-more:hover{background:#4e4f50;color:#fff}
+#notificationPanel .notif-row-more:hover{background:rgba(255,255,255,.22);color:#fff}
 #notificationPanel .notif-avatar{position:relative;flex:0 0 56px;width:56px;height:56px;
   min-width:56px;max-width:56px;min-height:56px;max-height:56px;aspect-ratio:1}
 #notificationPanel .notif-poster{display:block;width:56px;height:56px;min-width:56px;max-width:56px;
