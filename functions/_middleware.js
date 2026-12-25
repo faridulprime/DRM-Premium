@@ -20,6 +20,16 @@ export async function onRequest(context) {
   const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/go":"/ad-gateway/go","/go/":"/ad-gateway/go","/stats":"/stats/stats","/stats/":"/stats/stats","/dmca":"/legal/dmca","/dmca/":"/legal/dmca","/terms":"/legal/terms","/terms/":"/legal/terms","/privacy":"/legal/privacy","/privacy/":"/legal/privacy","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
   let response;
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
+    /* Real 404 for reserved names and usernames that do not exist,
+       so search engines never index empty profile pages. If D1 is
+       unavailable, fall through and serve the profile page rather
+       than 404ing real users. */
+    const reserved = new Set(["api","owner","moderator","drmpremium","drm_premium","support","help","official","system","public","index","favicon","robots","sitemap"]);
+    if (reserved.has(seg.toLowerCase())) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
+    try {
+      const row = await context.env.DB.prepare("SELECT id FROM users WHERE lower(username)=?").bind(seg.toLowerCase()).first();
+      if (!row) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
+    } catch (e) { /* DB unavailable: serve profile page */ }
     /* Public profile (/<username>): fetch the page, then fall through to the
        placeholder injection below. Returning the asset response directly
        here left <!--DRM-SIDEBAR--> unreplaced, so the menu button had no

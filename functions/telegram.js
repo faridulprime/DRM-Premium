@@ -140,7 +140,7 @@ async function clearPendingWork(env, userId) {
   ).bind(userId).all().catch(() => ({ results: [] }))).results || [];
   const stmts = [env.DB.prepare("DELETE FROM pending_edits WHERE editor_id=?").bind(userId)];
   for (const v of pend) {
-    for (const t of ["video_links","card_reactions","notifications","movie_metadata","movie_folder_assignments","download_clicks","pending_edits"])
+    for (const t of ["video_links","card_reactions","notifications","movie_metadata","movie_folder_assignments","pending_edits"])
       stmts.push(env.DB.prepare("DELETE FROM " + t + " WHERE video_id=?").bind(v.id));
     stmts.push(env.DB.prepare("DELETE FROM videos WHERE id=?").bind(v.id));
   }
@@ -635,9 +635,9 @@ const COMMANDS = {
     let rows = [];
     try {
       rows = (await env.DB.prepare(
-        "SELECT COALESCE(NULLIF(v.category,''),'Uncategorized') AS category, " +
+        "SELECT COALESCE(NULLIF(v.category,''),'(deleted content)') AS category, " +
         "SUM(c.event='view') AS views, SUM(c.event='download') AS downloads " +
-        "FROM download_clicks c JOIN videos v ON v.id=c.video_id " +
+        "FROM download_clicks c LEFT JOIN videos v ON v.id=c.video_id " +
         "GROUP BY category ORDER BY downloads DESC, views DESC LIMIT 10").all()).results || [];
     } catch (e) {
       if (!/download_clicks|no such table/i.test(String(e?.message || e))) throw e;
@@ -701,7 +701,7 @@ const COMMANDS = {
       "SELECT COUNT(*) AS n FROM videos WHERE COALESCE(approval_status,'approved')='pending'").first().catch(() => null);
     const users = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first().catch(() => null);
     const top = await env.DB.prepare(
-      "SELECT v.title, COUNT(*) AS n FROM download_clicks c JOIN videos v ON v.id=c.video_id " +
+      "SELECT COALESCE(v.title,'(deleted content)') AS title, COUNT(*) AS n FROM download_clicks c LEFT JOIN videos v ON v.id=c.video_id " +
       "WHERE c.created_at>=? AND c.event='download' GROUP BY c.video_id ORDER BY n DESC LIMIT 3")
       .bind(dayStartSec).all().catch(() => ({ results: [] }));
     const lines = [

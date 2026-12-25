@@ -4,7 +4,7 @@
    exactly where those calls sat before the split. */
 /* Builder document JSON remains draft-only; legacy visual style overrides are saved separately to public settings. */
 let sbDoc=null,sbRevision=0,sbSelected=null,sbPageIndex=0,sbUndoStack=[],sbRedoStack=[],sbPreviewMode=false,sbDirty=false;
-let sbLiveSelected=null,sbLiveHover=null,sbLiveFrame=null;
+let sbLiveSelected=null,sbLiveHover=null,sbLiveFrame=null,sbLiveInitial=null;
 let sbLiveDraftDirty=false;
 const SB_TYPES=["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"];
 const SB_LABELS={section:"Section",container:"Container",grid:"Grid",column:"Column",text:"Text",heading:"Heading",image:"Image",button:"Button",link:"Link",icon:"Icon",card:"Card",list:"List",divider:"Divider",spacer:"Spacer",video:"Video",form:"Form",input:"Input",textarea:"Textarea",select:"Select",checkbox:"Checkbox",navbar:"Navigation",footer:"Footer",hero:"Hero"};
@@ -23,6 +23,7 @@ function sbSelectLiveElement(el){
  el.style.setProperty("outline","2px solid #e11d48");el.style.setProperty("outline-offset","2px");
  const cs=el.ownerDocument.defaultView.getComputedStyle(el),host=$("#sbInspectorBody");
  host.innerHTML='<p>Selected website element: <strong>'+DRMUtils.esc(el.tagName.toLowerCase()+(el.id?"#"+el.id:""))+'</strong></p>'+(el.children.length===0?sbField("Text / label","liveText",(el.innerText||el.textContent||"").trim().slice(0,2000)):'<p class="sb-muted">Text editing is disabled for this container to preserve its child elements. Select a text element inside it.</p>')+sbField("Font size (px)","liveFontSize",parseFloat(cs.fontSize)||16,"number")+sbField("Text color","liveColor",rgbToHex(cs.color),"color")+sbField("Background","liveBackground",rgbToHex(cs.backgroundColor),"color")+'<div class="sb-inspector-actions"><button id="sbApplyLive" type="button">Apply preview</button><button id="sbSaveLive" type="button">Save website style</button></div><p class="sb-muted">Website navigation and actions are disabled in Builder mode.</p>';
+ sbLiveInitial={fontSize:String(parseFloat(cs.fontSize)||16),color:rgbToHex(cs.color),background:rgbToHex(cs.backgroundColor),transparent:/rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/.test(cs.backgroundColor)};
  $("#sbSelectedType").textContent="Website · "+el.tagName.toLowerCase();
  const applyButton=host.querySelector("#sbApplyLive"),saveButton=host.querySelector("#sbSaveLive");
  if(applyButton)applyButton.onclick=()=>sbApplyLiveChanges(false);
@@ -82,11 +83,18 @@ function sbCaptureLiveDraft(){
  const get=k=>host.querySelector('[data-sb-prop="'+k+'"]')?.value;
  const text=get("liveText"),font=Number(get("liveFontSize")),color=get("liveColor"),background=get("liveBackground");
  const selector=visualSelector(el);
- const item={fontSize:Number.isFinite(font)?Math.max(8,Math.min(96,font)):16,color:/^#[0-9a-f]{6}$/i.test(color||"")?color:"#ffffff",background:/^#[0-9a-f]{6}$/i.test(background||"")?background:"#ffffff",replaceText:text!==undefined&&el.children.length===0};
+ /* Only fields the owner actually changed are captured. An
+    unchanged (often transparent) background must never be saved
+    as the color input's black fallback. */
+ const init=sbLiveInitial||{};
+ const item={...((sbDoc.visualEdits||{})[selector]||{}),replaceText:text!==undefined&&el.children.length===0};
+ if(String(font)!==String(init.fontSize)&&Number.isFinite(font))item.fontSize=Math.max(8,Math.min(96,font));
+ if(color&&color.toLowerCase()!==String(init.color||"").toLowerCase()&&/^#[0-9a-f]{6}$/i.test(color))item.color=color;
+ if(background&&background.toLowerCase()!==String(init.background||"").toLowerCase()&&/^#[0-9a-f]{6}$/i.test(background))item.background=background;
  if(item.replaceText)item.text=String(text).slice(0,2000);
  sbDoc.visualEdits=sbDoc.visualEdits||{};sbDoc.visualEdits[selector]=item;
  if(item.replaceText)el.textContent=item.text;
- el.style.fontSize=item.fontSize+"px";el.style.color=item.color;el.style.backgroundColor=item.background;
+ if(item.fontSize)el.style.fontSize=item.fontSize+"px";if(item.color)el.style.color=item.color;if(item.background)el.style.backgroundColor=item.background;
  sbLiveDraftDirty=true;sbDirty=true;
  return true;
 }
@@ -100,13 +108,20 @@ function sbApplyLiveChanges(save){
  if(bg!==undefined&&!/^#[0-9a-f]{6}$/i.test(bg)){$("#sbMessage").textContent="Background must be a valid HEX color.";return;}
  // Apply explicitly from the current inspector values; do not depend on input events.
  if(text!==undefined&&el.children.length===0){if(el.matches("input,textarea"))el.value=text;else el.textContent=text;}
- if(fontRaw!==undefined)el.style.setProperty("font-size",font+"px");
- if(color)el.style.setProperty("color",color);
- if(bg)el.style.setProperty("background-color",bg);
+ const init=sbLiveInitial||{};
+ const fontChanged=fontRaw!==undefined&&String(fontRaw)!==String(init.fontSize);
+ const colorChanged=!!color&&color.toLowerCase()!==String(init.color||"").toLowerCase();
+ const bgChanged=!!bg&&bg.toLowerCase()!==String(init.background||"").toLowerCase();
+ if(fontChanged)el.style.setProperty("font-size",font+"px");
+ if(colorChanged)el.style.setProperty("color",color);
+ if(bgChanged)el.style.setProperty("background-color",bg);
  if(!save){$("#sbMessage").textContent="Preview updated · The change is applied in the preview and is not saved yet.";return;}
  if(!confirm("This website style change will be applied to the public website in the current environment. Continue?"))return;
  const selector=visualSelector(el);
- const item={selector,text:el.children.length===0?(el.innerText||el.textContent||"").slice(0,2000):"",replaceText:el.children.length===0,style:{fontSize:font,color,background:bg,shadow:{color:"#000000",x:0,y:0,blur:0}}};
+ const prevStyle=(builderStyleConfig[selector]||{}).style||{};
+ const style={...prevStyle,shadow:prevStyle.shadow||{color:"#000000",x:0,y:0,blur:0}};
+ if(fontChanged)style.fontSize=font;if(colorChanged)style.color=color;if(bgChanged)style.background=bg;
+ const item={selector,text:el.children.length===0?(el.innerText||el.textContent||"").slice(0,2000):"",replaceText:el.children.length===0,style};
  const config={...builderStyleConfig,[selector]:item},encoded=JSON.stringify(config);
  if(Object.keys(config).length>100){$("#sbMessage").textContent="At most 100 website styles can be saved.";return;}
  if(encoded.length>25000){$("#sbMessage").textContent="Style configuration exceeds the 25 KB limit.";return;}
