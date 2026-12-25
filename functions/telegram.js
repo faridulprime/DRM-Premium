@@ -330,45 +330,51 @@ async function audioTracks(env) {
   rows = (await env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all()).results || [];
   return mergeAudioTracks(rows, catalog.tracks || [], "https://drmpremium.bond", catalog.authoritative);
 }
-/* Design 10 Equalizer (picked 2026-12-25): one message, sound-bar
-   header, track buttons with play mark; tapping a track opens its
-   medal/clear/delete row under it; every change edits the same
+/* Design 07 Podium Sections (picked 2026-12-25): one message,
+   plain header, separator buttons split TOP n / MORE TRACKS, ranked
+   titles carry only their medal (no play icon). Tapping a title
+   opens its control row: three medal buttons plus text buttons
+   Clear / Delete (his extra update). Every change edits the same
    message. Add instruction sits at the bottom. */
 const MEDALS = { 1: "🥇", 2: "🥈", 3: "🥉" };
-const audioKey = (id) => String(id).slice(-16);
-async function audioTrackByKey(env, key) {
-  const rows = (await env.DB.prepare("SELECT id,title,url FROM audio_tracks WHERE id LIKE ?").bind("%" + key).all().catch(() => ({ results: [] }))).results || [];
-  return rows.length === 1 ? rows[0] : null;
-}
 function audioListView(tracks, openId, confirmId) {
-  const text = `▂▅▇▅▂▅▇▅▂\n<b>Audio Playlist</b>\n${tracks.length} tracks · tap to rank` +
-    `\n\n➕ Send an audio file here, or <code>/addaudio Title | link</code>`;
+  const text = `<b>Audio Playlist</b>\n${tracks.length} tracks · top 3 first` +
+    `\n\nSend an audio file here, or <code>/addaudio</code> Title | link`;
   const rows = [];
-  for (const t of tracks.slice(0, 30)) {
+  const ranked = tracks.filter(t => t.rank);
+  const rest = tracks.filter(t => !t.rank);
+  const pushTrack = (t) => {
     const open = openId === audioKey(t.id);
-    rows.push([{ text: `▶ ${t.title}${t.rank ? ` ${MEDALS[t.rank]} ⭐${t.rank}` : ""} ${open ? "▴" : "▾"}`,
+    rows.push([{ text: `${t.rank ? MEDALS[t.rank] + "  " : ""}${t.title}`,
       callback_data: `aopen:${audioKey(t.id)}:${open ? 0 : 1}` }]);
     if (open && confirmId === audioKey(t.id)) {
       rows.push([
-        { text: "🗑 ?", callback_data: "noop" },
-        { text: "✓", callback_data: `adelok:${audioKey(t.id)}` },
-        { text: "✖", callback_data: `aopen:${audioKey(t.id)}:1` },
+        { text: "Delete", callback_data: `adelok:${audioKey(t.id)}` },
+        { text: "Cancel", callback_data: `aopen:${audioKey(t.id)}:1` },
       ]);
     } else if (open) {
       rows.push([
         { text: "🥇", callback_data: `arank:${audioKey(t.id)}:1` },
         { text: "🥈", callback_data: `arank:${audioKey(t.id)}:2` },
         { text: "🥉", callback_data: `arank:${audioKey(t.id)}:3` },
-        { text: "✖", callback_data: `arank:${audioKey(t.id)}:0` },
-        { text: "🗑", callback_data: `adel:${audioKey(t.id)}` },
+        { text: "Clear", callback_data: `arank:${audioKey(t.id)}:0` },
+        { text: "Delete", callback_data: `adel:${audioKey(t.id)}` },
       ]);
     }
+  };
+  if (ranked.length) {
+    rows.push([{ text: `— TOP ${ranked.length} —`, callback_data: "noop" }]);
+    ranked.slice(0, 30).forEach(pushTrack);
+  }
+  if (rest.length) {
+    rows.push([{ text: "— MORE TRACKS —", callback_data: "noop" }]);
+    rest.slice(0, 30).forEach(pushTrack);
   }
   return { text, reply_markup: { inline_keyboard: rows } };
 }
 async function sendAudioList(env, chatId) {
   const tracks = await audioTracks(env);
-  if (!tracks.length) { await reply(env, chatId, "▂▅▇▅▂▅▇▅▂\n<b>Audio Playlist</b>\n0 tracks\n\n➕ Send an audio file here, or <code>/addaudio Title | link</code>"); return; }
+  if (!tracks.length) { await reply(env, chatId, "<b>Audio Playlist</b>\n0 tracks\n\nSend an audio file here, or <code>/addaudio</code> Title | link"); return; }
   const view = audioListView(tracks, null, null);
   await reply(env, chatId, view.text, view.reply_markup);
 }
