@@ -911,6 +911,13 @@ export async function onRequestPost(context) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  /* Setup endpoints change bot config: Owner only, proven by the same
+     webhook secret Telegram sends us. No secret, no setup. */
+  if (url.searchParams.has("setup")) {
+    const secret = context.env.TELEGRAM_WEBHOOK_SECRET;
+    if (!secret || url.searchParams.get("secret") !== secret)
+      return new Response("forbidden", { status: 403 });
+  }
   if (url.searchParams.get("setup") === "all") {
     const env = context.env;
     const wh = await tg(env, "setWebhook", { url: "https://drmpremium.bond/telegram", secret_token: env.TELEGRAM_WEBHOOK_SECRET, allowed_updates: ["message", "callback_query"] });

@@ -120,3 +120,14 @@ own bot command in `functions/telegram.js`. Any future code
 edit/delete command MUST have a confirmation step and an audit
 row; never a one-tap destructive action. The token value lives
 only as a Cloudflare Pages secret, never in this repo or chat.
+
+## Bot setup (Owner only)
+
+The setup endpoints require the webhook secret — without it they
+return 403. To re-run setup, open in a browser (replace the
+placeholder with the `TELEGRAM_WEBHOOK_SECRET` value from Cloudflare
+Pages environment variables; never commit or share the real value):
+
+- `https://drmpremium.bond/telegram?setup=all&secret=<TELEGRAM_WEBHOOK_SECRET>`
+- `https://drmpremium.bond/telegram?setup=webhook&secret=<TELEGRAM_WEBHOOK_SECRET>`
+- `https://drmpremium.bond/telegram?setup=photo&secret=<TELEGRAM_WEBHOOK_SECRET>`
