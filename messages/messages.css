@@ -610,5 +610,3 @@
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 
 
-.msg-send-btn svg,.msg-dock-send svg{animation:drm-send-glow 2.2s ease-in-out infinite}
-@keyframes drm-send-glow{0%,100%{filter:drop-shadow(0 0 2px rgba(90,167,255,.35));transform:scale(1)}50%{filter:drop-shadow(0 0 8px rgba(90,167,255,.95));transform:scale(1.08)}}
