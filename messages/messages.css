@@ -157,7 +157,12 @@
 .msg-person-sub.is-online{color:#7ee2a8}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{text-align:center;flex:none}
-.msg-panel-foot a{display:flex;align-items:center;justify-content:center;width:calc(100% - 16px);height:42px;margin:0 auto;background:#e4e6eb;color:#050505;font-size:14.5px;font-weight:600;border-radius:12px;text-decoration:none}
+.msg-panel-foot a{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:calc(100% - 16px);height:42px;margin:0 auto;background:#e4e6eb;color:#050505;font-size:14.5px;font-weight:600;border-radius:12px;text-decoration:none}
+.msg-panel-foot a>*{position:relative;z-index:2}
+.msg-panel-foot a::before{content:"";position:absolute;z-index:0;left:50%;top:50%;width:150%;aspect-ratio:1;background:conic-gradient(from 0deg,transparent 0 80%,#00e676 91%,#00b0ff 97%,transparent 100%);animation:msgBeamSpin 3.5s linear infinite}
+.msg-panel-foot a::after{content:"";position:absolute;inset:1.5px;z-index:1;background:#e4e6eb;border-radius:10.5px}
+.msg-panel-foot a:hover::before{animation-duration:1.2s}
+@keyframes msgBeamSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 .msg-mini-menu{position:absolute;top:56px;right:12px;z-index:2;min-width:190px;padding:6px;border-radius:10px;background:#252728;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .msg-mini-menu[hidden]{display:none}
 .msg-mini-menu a{display:block;padding:9px 12px;border-radius:6px;color:#e4e6eb;font-size:14px;text-decoration:none}
