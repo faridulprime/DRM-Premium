@@ -14,8 +14,8 @@
    collided with Upload's check-chip class, whose padding squeezed the
    check SVG to zero width inside the blue circle (2026-12-17). */
 .drm-dd{
-  --fbg:rgba(58,58,60,.55);--mbg:rgba(44,44,46,.78);--bd:rgba(255,255,255,.14);
-  --rad:14px;--mrad:16px;--accent:#0a84ff;--sel:rgba(10,132,255,.18);
+  --fbg:rgba(58,58,60,.55);--mbg:var(--drm-menu-bg);--bd:rgba(255,255,255,.09);
+  --rad:14px;--mrad:var(--drm-menu-radius);--accent:#0a84ff;--sel:rgba(10,132,255,.18);
   --hover:rgba(255,255,255,.09);--txt:#e8eaed;--mut:#9aa0a6;
   --row:44px;--fs:14.5px;--fh:48px;--mpad:7px;
   --shadow:0 16px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);
@@ -27,7 +27,7 @@
   background:var(--fbg);border:1px solid var(--bd);border-radius:var(--rad);
   padding:0 14px;font:inherit;font-size:var(--fs);font-weight:550;color:var(--txt);
   text-align:left;cursor:pointer;box-sizing:border-box;
-  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
   transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
   -webkit-tap-highlight-color:transparent;
 }
@@ -43,7 +43,7 @@
   background:var(--mbg);border:1px solid var(--bd);border-radius:var(--mrad);
   padding:var(--mpad);box-shadow:var(--shadow);box-sizing:border-box;
   max-height:min(352px,calc(100dvh - 24px));overflow-y:auto;overscroll-behavior:contain;
-  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
   opacity:0;transform:translateY(-5px);pointer-events:none;visibility:hidden;
   transition:opacity .2s ease,transform .2s ease,visibility .2s;
 }
@@ -75,7 +75,7 @@
   width:100%;min-height:var(--fh);background:var(--fbg);border:1px solid var(--bd);
   border-radius:var(--rad);padding:0 14px;font:inherit;font-size:var(--fs);
   font-weight:550;color:var(--txt);outline:none;box-sizing:border-box;
-  backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
   transition:border-color .15s ease;
 }
 .drm-dd-combo-input::placeholder{color:var(--mut)}

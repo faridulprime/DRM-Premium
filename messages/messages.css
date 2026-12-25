@@ -299,7 +299,7 @@
 .messenger-button svg{display:block}
 /* Chats panel — Facebook exact (owner capture 2026-12-25): 360 wide,
    full height to 8px from the bottom, #242526, footer pinned. */
-#messengerPanel{background:#242526;bottom:8px}#dockWindow{background:#252728}
+#messengerPanel{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);bottom:8px}#dockWindow{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur)}
 .msg-panel-row{cursor:pointer;padding:15px 14px;margin:0 8px;border-radius:0}
 .msg-panel-row+.msg-panel-row{border-top:1px solid rgba(255,255,255,.07)}
 .msg-panel-row:hover{background:#3a3b3c;transition:none}
@@ -404,7 +404,7 @@
    sounds / Do Not Disturb / pop-up / Active Status toggles, folders
    (Spam, Archived, Restricted, Blocked), delivery settings + Help
    sub-views. Same surface/row language as the panel + row menu. */
-.msg-chat-menu{top:54px;right:8px;width:344px;max-width:calc(100vw - 32px);max-height:min(calc(100dvh - 120px),calc(100% - 62px));overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:8px;background:#242526;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:#686a6c transparent}
+.msg-chat-menu{top:54px;right:8px;width:344px;max-width:calc(100vw - 32px);max-height:min(calc(100dvh - 120px),calc(100% - 62px));overflow-y:auto;overscroll-behavior:contain;padding:8px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);box-shadow:var(--drm-panel-shadow);scrollbar-width:thin;scrollbar-color:#686a6c transparent}
 .msg-chat-menu::-webkit-scrollbar{width:4px}
 .msg-chat-menu::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
 .msg-chat-menu .msg-chat-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:500 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
@@ -482,12 +482,12 @@
 /* Dock message More menu (2026-12-17): Facebook exact card 136.25x120.95,
    opens above the message (15px gap, JS flips below), drop-shadow filter.
    Items Remove/Forward/Report: 120.25 wide, 35 high, margin-inline 8. */
-#msgDockMenu{width:136.25px;min-width:136.25px;padding:8px 0;border-radius:8px;background:#242526;box-shadow:none;filter:drop-shadow(rgba(0,0,0,.2) 0 0 6px)}
+#msgDockMenu{width:136.25px;min-width:136.25px;padding:8px 0;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);box-shadow:var(--drm-panel-shadow)}
 #msgDockMenu button{width:120.25px;height:36px;min-height:36px;margin:0 8px;padding:0 8px;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;white-space:nowrap;color:#e2e5e9}
 #msgDockMenu button:hover,#msgDockMenu button:focus-visible{background:#3A3B3C;transition:none}
 #msgDockMenu button[hidden]{display:none}
 /* Forward picker + GIF paste panel (2026-12-17): real actions, dark card. */
-.msg-pop-card{position:fixed;z-index:220;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:8px;background:#242526;color:#e2e5e9;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-pop-card{position:fixed;z-index:220;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);color:#e2e5e9;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .msg-pop-card[hidden]{display:none}
 .msg-pop-page{left:50%;bottom:96px;transform:translateX(-50%)}
 .msg-pop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}

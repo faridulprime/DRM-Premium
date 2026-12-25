@@ -84,8 +84,8 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
     width:min(300px,calc(100vw - 20px));min-width:min(300px,calc(100vw - 20px));max-width:min(300px,calc(100vw - 20px));
     flex:0 0 auto;height:auto;max-height:none;
     padding:16px 14px 14px;box-sizing:border-box;border-radius:18px;
-    background:rgba(28,28,29,.72);
-    backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+    background:var(--drm-menu-bg);
+    backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
     border:1px solid rgba(255,255,255,.09);
     box-shadow:12px 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);
     overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;

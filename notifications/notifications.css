@@ -3,7 +3,7 @@
    JS (notifications.js) sets the panel top/max-height inline from the
    bell icon rect; the CSS values here are the pre-JS fallback. */
 #notificationPanel{position:fixed;top:64px;right:16px;width:368px;max-width:calc(100vw - 16px);height:min(674px,calc(100dvh - 76px));
-  background:#242526;border-radius:8px;z-index:1200;padding:8px 4px 10px;color:#e5e8eb;
+  background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);z-index:1200;padding:8px 4px 10px;color:#e5e8eb;
   display:flex;flex-direction:column;
   box-shadow:var(--drm-panel-shadow)}
 #notificationPanel[hidden]{display:none}
@@ -112,7 +112,7 @@
   #notificationPanel .notif-row:hover .notif-row-more,
   #notificationPanel .notif-row:focus-within .notif-row-more{opacity:1}
   #notificationPanel .notif-row-menu{display:block;position:absolute;top:calc(50% + 20px);right:12px;z-index:6;width:220px;
-    background:#252728;border-radius:8px;padding:8px;
+    background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;
     box-shadow:var(--drm-panel-shadow)}
   #notificationPanel .notif-row-menu[hidden]{display:none}
   #notificationPanel .notif-row-menu button{display:flex;width:100%;height:36px;align-items:center;border:0;
@@ -200,7 +200,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
     transform:translateY(-50%);width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:0;
     border-radius:50%;background:#3a3b3c;color:#b0b3b8;font-size:15px;letter-spacing:1px;cursor:pointer;z-index:2}
   #notificationPanel .notif-row-menu{display:block;position:absolute;top:44px;right:12px;z-index:6;width:220px;
-    background:#252728;border-radius:8px;padding:8px;
+    background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;
     box-shadow:var(--drm-panel-shadow)}
   #notificationPanel .notif-row-menu[hidden]{display:none}
   #notificationPanel .notif-row-menu button{display:flex;width:100%;height:44px;min-height:44px;align-items:center;
@@ -229,7 +229,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 @media(max-width:760px){#notificationPanel .notif-row-menu .notif-menu-link{height:44px}}
 
 /* Row menu portal: fixed on body so the scroll list never clips it */
-.notif-row-menu-portal{position:fixed;z-index:10002;width:220px;background:#252728;border-radius:8px;padding:8px;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.notif-row-menu-portal{position:fixed;z-index:10002;width:220px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .notif-row-menu-portal button,.notif-row-menu-portal .notif-menu-link{display:flex;width:100%;height:36px;align-items:center;border:0;background:transparent;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb;cursor:pointer;text-align:left;text-decoration:none;box-sizing:border-box}
 .notif-row-menu-portal button:hover,.notif-row-menu-portal .notif-menu-link:hover{background:#3b3d3e}
 .notif-row-menu-portal .notif-menu-ic{display:inline-grid;place-items:center;width:22px;flex:none}

@@ -23,7 +23,7 @@
   height:auto;min-height:0;max-height:calc(100dvh - 76px);margin:0;
   display:flex;flex-direction:column;justify-content:flex-start;
   padding:8px 8px 12px;box-sizing:border-box;border-radius:8px;
-  background:#242526;background-color:#242526;background-image:none;
+  background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
   backdrop-filter:none;-webkit-backdrop-filter:none;border:0;
   box-shadow:var(--drm-panel-shadow);
   overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
@@ -77,7 +77,7 @@
 #profileDrawer .profile-drawer-views{position:relative;overflow:hidden;transition:height 350ms cubic-bezier(.16,1,.3,1)}
 #profileDrawer .profile-drawer-main{display:block;transition:transform 350ms cubic-bezier(.16,1,.3,1),opacity 350ms ease}
 #profileDrawer .profile-drawer-main.is-shifted{transform:translateX(-28%);opacity:0;pointer-events:none}
-#profileDrawer .profile-drawer-subview{position:absolute;top:0;left:0;right:0;display:block;background:#242526;color:#e4e6eb;transform:translateX(100%);transition:transform 350ms cubic-bezier(.16,1,.3,1)}
+#profileDrawer .profile-drawer-subview{position:absolute;top:0;left:0;right:0;display:block;background:var(--drm-menu-bg);color:#e4e6eb;transform:translateX(100%);transition:transform 350ms cubic-bezier(.16,1,.3,1)}
 #profileDrawer .profile-drawer-subview[hidden]{display:none}
 #profileDrawer .profile-drawer-subview.is-open{transform:translateX(0)}
 #profileDrawer .profile-drawer-subhead{display:flex;align-items:center;gap:8px;padding:4px 4px 8px}

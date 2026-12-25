@@ -14,7 +14,13 @@
     middleware-injected into every HTML page, so the token resolves
     on pages that do not link it themselves (upload, public profile,
     poster finder) too. */
- --drm-panel-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
+ --drm-panel-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);
+ /* One menu theme site-wide = main menu frosted glass (owner order
+    2026-12-25): every menu/panel/popup uses these tokens. */
+ --drm-menu-bg:rgba(28,28,29,.72);
+ --drm-menu-border:1px solid rgba(255,255,255,.09);
+ --drm-menu-blur:blur(22px) saturate(1.5);
+ --drm-menu-radius:18px}
 /* Html background owner for the whole site (overscroll colour).
    Page folders must not restyle html; homepage.css scopes its
    #252728 variant with html:has(body.home-page), mobile upload
