@@ -47,7 +47,7 @@
 #profileDrawer [hidden]{display:none}
 #profileDrawer .profile-drawer-card{display:block;background:transparent;color:#e4e6eb}
 #profileDrawer .profile-drawer-identity{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;background:transparent;color:#e4e6eb;text-decoration:none}
-#profileDrawer .profile-drawer-identity:hover{background:#3a3b3c;transition:none}
+#profileDrawer .profile-drawer-identity:hover{background:#3b3d3e;transition:none}
 #profileDrawer .profile-drawer-avatar{position:relative;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#3a3b3c;color:#e4e6eb;font-size:15px;font-weight:600}
 #profileDrawer .profile-drawer-avatar img{position:absolute;inset:0;width:36px;height:36px;max-width:36px;max-height:36px;object-fit:cover;border-radius:50%}
 #profileDrawer .profile-drawer-name{min-width:0;color:#e4e6eb}
@@ -66,7 +66,7 @@
 #profileDrawer .profile-drawer-see-all svg{width:16px;height:16px;flex:0 0 16px;fill:currentColor}
 #profileDrawer .profile-drawer-nav{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;margin:0;padding:0;order:initial;flex:none;white-space:normal;overflow:visible;background:transparent}
 #profileDrawer .profile-drawer-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:52px;margin:0;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-decoration:none;text-align:left;font:inherit;cursor:pointer}
-#profileDrawer .profile-drawer-row:hover{background:#3a3b3c;transition:none}
+#profileDrawer .profile-drawer-row:hover{background:#3b3d3e;transition:none}
 #profileDrawer .profile-drawer-row-icon{width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:#3a3b3c;color:#e4e6eb}
 #profileDrawer .profile-drawer-row-icon svg{width:20px;height:20px;flex:none}
 #profileDrawer .profile-drawer-row-label{flex:1 1 auto;min-width:0;color:#e4e6eb;font-size:15px;line-height:1.3;font-weight:500}
@@ -82,14 +82,14 @@
 #profileDrawer .profile-drawer-subview.is-open{transform:translateX(0)}
 #profileDrawer .profile-drawer-subhead{display:flex;align-items:center;gap:8px;padding:4px 4px 8px}
 #profileDrawer .profile-drawer-back{width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#e4e6eb;cursor:pointer}
-#profileDrawer .profile-drawer-back:hover{background:#3a3b3c;transition:none}
+#profileDrawer .profile-drawer-back:hover{background:#3b3d3e;transition:none}
 #profileDrawer .profile-drawer-back svg{width:20px;height:20px;fill:currentColor}
 #profileDrawer .profile-drawer-subhead h3{margin:0;color:#e4e6eb;font-size:20px;line-height:1.25;font-weight:700}
 #profileDrawer .profile-drawer-subbody{padding:0 8px 4px;font-size:14px;line-height:1.45}
 #profileDrawer .profile-drawer-subbody p{margin:0 0 6px;color:#e4e6eb}
 #profileDrawer .profile-drawer-subbody>a{color:#2d88ff;text-decoration:none;font-weight:600}
 #profileDrawer .profile-drawer-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;text-align:left;font:inherit;font-size:15px;cursor:pointer}
-#profileDrawer .profile-drawer-toggle:hover{background:#3a3b3c;transition:none}
+#profileDrawer .profile-drawer-toggle:hover{background:#3b3d3e;transition:none}
 #profileDrawer .profile-drawer-toggle small{display:block;color:#b0b3b8;font-size:12px}
 #profileDrawer .profile-drawer-switch{position:relative;width:40px;height:24px;flex:0 0 40px;border-radius:999px;background:#4e4f50}
 #profileDrawer .profile-drawer-switch i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#e4e6eb;transition:left .18s ease}

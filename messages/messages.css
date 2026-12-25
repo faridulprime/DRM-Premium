@@ -117,7 +117,7 @@
 .msg-icon-btn{position:relative;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:#b0b3b8;cursor:pointer;box-sizing:border-box;flex:none}
 .msg-icon-btn::before{content:"";position:absolute;inset:0;border-radius:50%;background:transparent;transition:background .12s ease}
 .msg-icon-btn>svg{position:relative;z-index:1;width:16px;height:16px}
-.msg-icon-btn:hover::before,.msg-icon-btn[aria-expanded="true"]::before{background:#3a3b3c;transition:none}
+.msg-icon-btn:hover::before{background:#4f5051;transition:none}.msg-icon-btn[aria-expanded="true"]::before{background:#243a52;transition:none}.msg-icon-btn[aria-expanded="true"]{color:#5aa7ff}
 .msg-icon-btn:active::before{background:#4e4f50}
 .msg-icon-btn:focus-visible{outline:0}
 .msg-icon-btn:focus-visible::before{box-shadow:0 0 0 2px #242526,0 0 0 4px #2d88ff}
@@ -302,7 +302,7 @@
 #messengerPanel{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);bottom:8px}#dockWindow{background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur)}
 .msg-panel-row{cursor:pointer;padding:15px 14px;margin:0 8px;border-radius:0}
 .msg-panel-row+.msg-panel-row{border-top:1px solid rgba(255,255,255,.07)}
-.msg-panel-row:hover{background:#3a3b3c;transition:none}
+.msg-panel-row:hover{background:#3b3d3e;transition:none}
 .msg-panel-rowmenu{background:#303132;transition:none}
 .msg-panel-rowmenu:hover{background:#4E4F50;transition:none}
 .msg-panel-list{min-height:0}
@@ -372,7 +372,7 @@
 /* Component ownership final phase: moved from shared/global files. */
 #dockHeadOpen{background:#3A3B3C}
 #dockHeadOpen{border-radius:50%}
-#dockHeadPeer:hover{background:#3A3B3C;transition:none}
+#dockHeadPeer:hover{background:#3b3d3e;transition:none}
 #dockHeadPeer:hover{border-radius:4px;transition:none}
 
 /* Online People in the Chats panel (2026-12-17): panel-head back button,
@@ -427,7 +427,7 @@
 .msg-chat-menu-sub[hidden],.msg-chat-menu-main[hidden]{display:none}
 .msg-chat-menu .msg-chat-menu-back{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:700 20px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
 .msg-chat-menu .msg-chat-menu-back>svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.msg-chat-menu .msg-chat-menu-back:hover>svg{background:#3a3b3c;transition:none}
+.msg-chat-menu .msg-chat-menu-back:hover>svg{background:#3b3d3e;transition:none}
 .msg-chat-menu-section{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px;box-sizing:border-box;font-size:15px;font-weight:600;color:#e4e6eb}
 .msg-chat-menu-section svg{flex:none}
 .msg-chat-menu .msg-chat-menu-choice{padding-left:56px}
@@ -484,7 +484,7 @@
    Items Remove/Forward/Report: 120.25 wide, 35 high, margin-inline 8. */
 #msgDockMenu{width:136.25px;min-width:136.25px;padding:8px 0;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);box-shadow:var(--drm-panel-shadow)}
 #msgDockMenu button{width:120.25px;height:36px;min-height:36px;margin:0 8px;padding:0 8px;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;white-space:nowrap;color:#e2e5e9}
-#msgDockMenu button:hover,#msgDockMenu button:focus-visible{background:#3A3B3C;transition:none}
+#msgDockMenu button:hover,#msgDockMenu button:focus-visible{background:#3b3d3e;transition:none}
 #msgDockMenu button[hidden]{display:none}
 /* Forward picker + GIF paste panel (2026-12-17): real actions, dark card. */
 .msg-pop-card{position:fixed;z-index:220;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);color:#e2e5e9;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
@@ -536,7 +536,7 @@
    dividers margin 8 (8+7*36+2*17+8=302), tail arrow on top. */
 #msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:visible;padding:8px 0;border-radius:12px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1)}
 #msgDockHeadMenu button{width:calc(100% - 16px);height:36px;min-height:36px;margin:0 8px;padding:8px;box-sizing:border-box;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;color:#e2e5e9}
-#msgDockHeadMenu button:hover,#msgDockHeadMenu button:focus-visible{background:#3A3B3C;transition:none}
+#msgDockHeadMenu button:hover,#msgDockHeadMenu button:focus-visible{background:#3b3d3e;transition:none}
 #msgDockHeadMenu .msg-menu-divider{margin:8px;background:#3e4042}
 .msg-head-menu-tail{position:absolute;top:-11px;left:var(--tail-x,24px);display:block;filter:drop-shadow(0 -2px 2px rgba(0,0,0,.1));transform:scaleY(-1);pointer-events:none}
 @media(max-width:760px){#msgDockHeadMenu button{height:36px;min-height:36px}}
@@ -597,10 +597,10 @@
 .msg-chat-menu .msg-chat-menu-back:hover{background:#3b3d3e;transition:none}
 /* ---- composer emoji buttons (dock + inbox) ---- */
 .msg-dock-emoji{flex:none;width:36px;height:36px;min-width:36px;min-height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
-.msg-dock-emoji:hover{background:#3a3b3c;color:#e2e5e9}
+.msg-dock-emoji:hover{background:#3b3d3e;color:#e2e5e9}
 .msg-dock-emoji svg{display:block}
 .msg-emoji-btn{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
-.msg-emoji-btn:hover{background:#3a3b3c;color:#e2e5e9}
+.msg-emoji-btn:hover{background:#3b3d3e;color:#e2e5e9}
 .msg-emoji-btn svg{display:block}
 .msg-dock-composer .msg-dock-emoji{width:36px;height:36px;color:#0084FF}
 .msg-dock-composer .msg-dock-emoji:hover{background:#3b3d3e;border-radius:8px;color:#0084FF;transition:none}

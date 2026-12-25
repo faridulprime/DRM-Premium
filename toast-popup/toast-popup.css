@@ -38,9 +38,9 @@
 .drm-name-toast .setbtn{min-height:36px;padding:0 16px;border:0;border-radius:8px;cursor:pointer;background:#0866ff;color:#fff;font:600 13.5px "Segoe UI",Helvetica,Arial,sans-serif}
 .drm-name-toast .setbtn:hover{filter:brightness(1.12)}
 .drm-name-toast .laterbtn{min-height:36px;padding:0 12px;border:0;border-radius:8px;cursor:pointer;background:transparent;color:#b0b3b8;font:600 13.5px "Segoe UI",Helvetica,Arial,sans-serif}
-.drm-name-toast .laterbtn:hover{background:#3a3b3c;color:#e4e6eb}
+.drm-name-toast .laterbtn:hover{background:#3b3d3e;color:#e4e6eb}
 .drm-name-toast .tclose{flex:0 0 auto;width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;background:transparent;color:#b0b3b8;display:grid;place-items:center}
-.drm-name-toast .tclose:hover{background:#3a3b3c;color:#fff}
+.drm-name-toast .tclose:hover{background:#3b3d3e;color:#fff}
 .drm-name-toast .tinput{flex:1;min-width:0;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#18191a;color:#e4e6eb;padding:0 12px;font:400 14px "Segoe UI",Helvetica,Arial,sans-serif;outline:none}
 .drm-name-toast .tinput:focus{border-color:#0866ff}
 .drm-name-toast .savedmsg{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#00e676;padding:4px 0}
