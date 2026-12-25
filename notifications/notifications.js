@@ -35,9 +35,14 @@ function renderNotifications(){const list=notif$("#notificationList");if(!list)r
  const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
  if(!rows.length){list.innerHTML='<div class="notif-empty"><p>'+(q?'No notifications match your search':'You have no notifications')+'</p></div>';return;}
  const shown=rows.slice(0,notifVisible);
- const fresh=shown.filter(n=>!n.read_at),earlier=shown.filter(n=>n.read_at);
- list.innerHTML=(fresh.length?'<div class="notif-section"><span>New</span><button type="button" class="notif-seeall" data-notif-seeall>See all</button></div>'+fresh.map(notifRow).join(""):"")
- +(earlier.length?'<div class="notif-section"><span>Earlier</span></div>'+earlier.map(notifRow).join(""):"")
+ /* Date groups: within a day -> "23 hours ago", older -> "12 June 2025". */
+ const groups=[];const byDay=new Map();
+ for(const n of shown){const d=new Date(Number(n.created_at)||Date.now());const key=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();if(!byDay.has(key)){const g={date:d,rows:[]};byDay.set(key,g);groups.push(g);}byDay.get(key).rows.push(n);}
+ const label=g=>{const ageMs=Date.now()-Math.max(...g.rows.map(n=>Number(n.created_at)||0));const mins=Math.floor(ageMs/60000);
+  if(mins<60)return mins<=1?"Just now":mins+" minutes ago";
+  if(ageMs<86400000){const h=Math.floor(mins/60);return h+" hour"+(h===1?"":"s")+" ago";}
+  return g.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});};
+ list.innerHTML=groups.map((g,i)=>'<div class="notif-section"><span>'+label(g)+'</span>'+(i===0&&g.rows.some(n=>!n.read_at)?'<button type="button" class="notif-seeall" data-notif-seeall>See all</button>':"")+'</div>'+g.rows.map(notifRow).join("")).join("")
  +(rows.length>notifVisible?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
 async function notifVerdict(id,act){try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");notifToast(act==="approve"?"Approved — the card is now live.":"Rejected.");notif$("#notifDetail").hidden=true;loadNotifications();}catch(e){notifToast(e.message||"Something went wrong.");}}
 function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetailBody");if(!d||!b)return;
