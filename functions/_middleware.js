@@ -2,7 +2,7 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-46">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-47">';
 /* Shared helpers (DRMUtils.esc / DRMUtils.timeAgo). Classic script in
    <head> on purpose: it must execute before every page/component
    script — defer, classic, and the public-profile inline script

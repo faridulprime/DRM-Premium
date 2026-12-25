@@ -83,3 +83,6 @@ html[data-theme] body :is(button,a,[role="button"],input[type="button"],input[ty
 html.drm-reduce-motion *,html.drm-reduce-motion *::before,html.drm-reduce-motion *::after{
   animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 html.drm-larger-text body{font-size:17px}
+
+/* Verified badge sits on the name baseline everywhere. */
+.verified-badge,.notif-verified{vertical-align:-2px;flex:none}
