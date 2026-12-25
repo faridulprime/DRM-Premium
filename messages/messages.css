@@ -610,3 +610,7 @@
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 
 
+
+/* Send icon design 01 Colour Flow (owner pick 2026-12-25) */
+.msg-send-btn svg,.msg-dock-send svg{animation:drm-send-flow 3s linear infinite}
+@keyframes drm-send-flow{0%{color:#00b0ff}33%{color:#0866ff}66%{color:#7b2ff7}100%{color:#00b0ff}}
