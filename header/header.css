@@ -136,7 +136,7 @@ html[data-theme="dark"] body>header.topbar{box-sizing:border-box;width:100%;max-
 html[data-theme="dark"] body .topbar .account-controls{gap:8px}
 @media(min-width:761px) and (max-width:1100px){html body .topbar .account-controls{margin-right:-10px}}
 @media(min-width:1101px){html body .topbar .account-controls{position:absolute;
-    right:38px;
+    right:16px;
     top:50%;
     transform:translateY(-50%);
     z-index:2;}}
