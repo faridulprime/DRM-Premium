@@ -370,11 +370,11 @@ function audioListView(tracks, openId, confirmId) {
     }
   };
   if (ranked.length) {
-    rows.push([{ text: `— TOP ${ranked.length} —`, callback_data: "noop" }]);
+    rows.push([{ text: `══════  🏆 TOP ${ranked.length}  ══════`, callback_data: "noop" }]);
     ranked.slice(0, 30).forEach(pushTrack);
   }
   if (rest.length) {
-    rows.push([{ text: "— MORE TRACKS —", callback_data: "noop" }]);
+    rows.push([{ text: "┄┄┄┄┄┄  MORE TRACKS  ┄┄┄┄┄┄", callback_data: "noop" }]);
     rest.slice(0, 30).forEach(pushTrack);
   }
   return { text, reply_markup: { inline_keyboard: rows } };
