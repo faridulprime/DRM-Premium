@@ -673,6 +673,12 @@ const COMMANDS = {
     if (!linkId || !/^https:\/\/\S+$/.test(url)) return "Usage: /updatelink <link-id> <new https link>";
     const l = await env.DB.prepare("SELECT id,video_id,quality FROM video_links WHERE id=?").bind(linkId).first().catch(() => null);
     if (!l) return "❌ Link not found.";
+    /* Duplicate guard (same rule as every website path): the new URL
+       may not already live on another card/link. */
+    const dupe = await env.DB.prepare(
+      "SELECT l.quality,v.title FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.url=? AND l.id<>? LIMIT 1"
+    ).bind(url, linkId).first().catch(() => null);
+    if (dupe) return `⛔ This download link already exists on <b>${esc(String(dupe.title || "another card").slice(0, 80))}</b> (${esc(dupe.quality)}). Update cancelled to avoid a duplicate card.`;
     await env.DB.prepare("UPDATE video_links SET url=?,updated_at=?,update_count=COALESCE(update_count,0)+1 WHERE id=?").bind(url, nowSec(), linkId).run();
     await audit(env, actor, "link_updated", `${l.quality} link updated for video ${l.video_id}`);
     await reply(env, chatId, `🔵 <b>${esc(l.quality)}</b> link updated.`);
@@ -780,7 +786,7 @@ async function verdict({ env, actor, args }, result) {
   const prefix = String(args[0] || "").trim().toLowerCase();
   if (prefix.length < 4) return `Usage: /${result === "approved" ? "approve" : "reject"} <id-prefix from /pending>`;
   const rows = (await env.DB.prepare(
-    "SELECT id,title,owner_id,approval_status FROM videos WHERE lower(id) LIKE ? LIMIT 2"
+    "SELECT id,title,owner_id,approval_status,featured FROM videos WHERE lower(id) LIKE ? LIMIT 2"
   ).bind(prefix + "%").all()).results || [];
   if (!rows.length) return "No pending card with that id.";
   if (rows.length > 1) return "That id prefix matches more than one pending card — use more characters.";
@@ -792,6 +798,9 @@ async function verdict({ env, actor, args }, result) {
     if (result === "approved") {
       try { pay = JSON.parse(pe.payload_json); } catch {}
       if (!pay || !Array.isArray(pay.links)) return "Stored edit is unreadable.";
+      /* Featured stays as-is unless the editor was Owner/Moderator. */
+      const editor = pe.editor_id ? await env.DB.prepare("SELECT role FROM users WHERE id=?").bind(pe.editor_id).first().catch(() => null) : null;
+      if (!editor || !["owner", "moderator"].includes(editor.role)) pay.featured = !!target.featured;
     }
     /* Approve recheck (same as site API): a link in this edit may
        have gone live on another card while it waited — block the
