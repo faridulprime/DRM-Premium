@@ -23,7 +23,7 @@ window.DRMSearch = {
       .join(" ");
     const hay = [
       v.title, v.category, String(v.category_slug || "").replaceAll("-", " "),
-      v.genre, v.actor_name, castNames, v.storyline, v.description,
+      v.genre, v.actor_name, castNames, v.cast_names, v.storyline, v.description,
       v.language, v.country, v.quality,
       v.release_date, String(v.release_date || "").slice(0, 4),
     ].filter(Boolean).join(" ").toLowerCase();

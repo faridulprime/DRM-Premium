@@ -82,24 +82,39 @@ async function toggleFollow(btn,target){
  }catch(e){alert(e.message||"Something went wrong.");}
  btn.disabled=false;
 }
-async function openList(type){
- if(!(viewer&&viewer.is_self))return;
- const bd=document.getElementById("flBackdrop"),list=document.getElementById("flList");
- document.getElementById("flTitle").textContent=type==="followers"?"Followers":"Following";
- bd.hidden=false;document.body.style.overflow="hidden";
- list.innerHTML='<div class="empty">Loading…</div>';
- try{
-  const r=await fetch("/api/follows?u="+encodeURIComponent(profile.username)+"&type="+type,{credentials:"same-origin"});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||"Could not load the list.");
-  if(!d.users||!d.users.length){list.innerHTML='<div class="empty">'+(type==="followers"?"No followers yet.":"Not following anyone yet.")+'</div>';return;}
-  list.innerHTML=d.users.map(x=>{
+let flType="followers",flOffset=0,flHasMore=false;
+function flRow(x){
    const av='<img src="/assets/icons/default-avatar.svg" alt="">'+(x.avatar_url?'<img src="'+DRMUtils.esc(x.avatar_url)+'" alt="" onerror="this.remove()">':"");
    const bd2=["admin","moderator","owner"].includes(x.role)?'<img class="badge sm" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
    const btn=x.is_self?"":'<button type="button" class="btn sm '+(x.is_following?"is-following":"blue")+'" data-follow-user="'+DRMUtils.esc(x.username)+'" aria-pressed="'+!!x.is_following+'">'+followLabelHTML(x.is_following,false)+'</button>';
    return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+'</span><span class="fl-meta"><span class="pname">'+DRMUtils.esc(x.name)+bd2+'</span><span class="ptime">@'+DRMUtils.esc(x.username)+(x.bio?" · "+DRMUtils.esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
-  }).join("");
- }catch(e){list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Could not load the list.")+'</div>';}
+}
+function flMoreBtn(){
+ let b=document.getElementById("flLoadMore");
+ if(!flHasMore){if(b)b.remove();return;}
+ if(!b){b=document.createElement("button");b.type="button";b.id="flLoadMore";b.className="btn load-more";b.textContent="Load more";
+  b.addEventListener("click",()=>openList(flType,true));document.getElementById("flList").after(b);}
+ b.disabled=false;b.textContent="Load more";
+}
+async function openList(type,more){
+ if(!(viewer&&viewer.is_self))return;
+ const bd=document.getElementById("flBackdrop"),list=document.getElementById("flList");
+ if(!more){flType=type;flOffset=0;flHasMore=false;flMoreBtn();
+  document.getElementById("flTitle").textContent=type==="followers"?"Followers":"Following";
+  bd.hidden=false;document.body.style.overflow="hidden";
+  list.innerHTML='<div class="empty">Loading…</div>';}
+ else{const b=document.getElementById("flLoadMore");if(b){b.disabled=true;b.textContent="Loading…";}}
+ try{
+  const r=await fetch("/api/follows?u="+encodeURIComponent(profile.username)+"&type="+type+"&offset="+flOffset,{credentials:"same-origin"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Could not load the list.");
+  const rows=d.users||[];
+  flOffset+=rows.length;flHasMore=!!d.has_more;
+  if(!more&&!rows.length){list.innerHTML='<div class="empty">'+(type==="followers"?"No followers yet.":"Not following anyone yet.")+'</div>';flMoreBtn();return;}
+  if(more)list.insertAdjacentHTML("beforeend",rows.map(flRow).join(""));
+  else list.innerHTML=rows.map(flRow).join("");
+  flMoreBtn();
+ }catch(e){if(more){flMoreBtn();}else list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Could not load the list.")+'</div>';}
 }
 function closeList(){document.getElementById("flBackdrop").hidden=true;document.body.style.overflow="";}
 document.addEventListener("click",e=>{

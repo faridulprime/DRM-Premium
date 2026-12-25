@@ -7,7 +7,9 @@
    time): homepage.js's $, releaseLabel(), shared
    DRMUtils.esc() (shared/utils.js), drmDialogOpen(),
    drmDialogClose(), bindDialogScroll(), videos array.
-   Data: real fields from GET /api/videos — title, category, rating,
+   Data: light fields from GET /api/videos plus heavy fields
+   (full cast, download links) fetched from GET /api/videos/:id
+   when the detail opens — title, category, rating,
    release_date, actor_name/actor_photo, storyline, runtime, cast[]
    ({name,character,photo}; cast_json parsed server-side, parsed here
    too as fallback), video_links[] ({id,quality,go} — signed /go gateway path, never the raw URL), and
@@ -180,6 +182,24 @@ function detailHTML(v){
 }
 function openContentDetail(v){
  const dialog=$("#contentDetailDialog");if(!dialog||detailClosing)return;
+ /* Light list rows carry no download links / full cast: fetch the
+    detail record, merge it into the shared row, re-render in place.
+    Rows that already carry links (pending/admin) skip the fetch. */
+ if(v&&v.id&&!v._detailLoaded&&!(Array.isArray(v.video_links)&&v.video_links.length)){
+  v._detailLoaded=true;
+  fetch("/api/videos/"+encodeURIComponent(v.id),{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
+   if(!d||d.id!==v.id)return;
+   Object.assign(v,d);
+   const dlg=$("#contentDetailDialog"),bd=$("#detailBody");
+   if(dlg&&dlg.open&&bd&&new URLSearchParams(location.search).get("v")===String(v.id)){
+    const st=dlg.scrollTop;
+    bd.innerHTML=detailHTML(v);
+    if(window.DRMDetailAd&&window.DRMDetailAd.mount)bd.querySelectorAll(".detail-ad,.detail-ad-mobile").forEach(function(el){window.DRMDetailAd.mount(el)});
+    if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(bd);
+    dlg.scrollTop=st;
+   }
+  }).catch(()=>{});
+ }
  if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
