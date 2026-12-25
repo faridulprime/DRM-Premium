@@ -352,7 +352,8 @@ function audioListView(tracks, openId, confirmId) {
   const rest = tracks.filter(t => !t.rank);
   const pushTrack = (t) => {
     const open = openId === audioKey(t.id);
-    rows.push([{ text: `${t.rank ? MEDALS[t.rank] + "  " : ""}${t.title}`,
+    const num = String(tracks.indexOf(t) + 1).padStart(2, "0");
+    rows.push([{ text: `${num}  ${t.rank ? MEDALS[t.rank] + "  " : ""}${t.title}`,
       callback_data: `aopen:${audioKey(t.id)}:${open ? 0 : 1}` }]);
     if (open && confirmId === audioKey(t.id)) {
       rows.push([

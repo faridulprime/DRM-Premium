@@ -230,6 +230,7 @@ function renderPlaylist(){
   }
   var dur=durations[t.id]?fmtDur(durations[t.id]):"--:--";
   html+='<div class="dap-pl-row'+(i===currentIndex?" is-playing":"")+'" role="option" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
+   +'<span class="dap-pl-num">'+String(i+1).padStart(2,"0")+'</span>'
    +star
    +'<div class="dap-pl-meta"><span class="dap-pl-title">'+DRMUtils.esc(t.title)+'</span>'
    +(t.artist?'<span class="dap-pl-artist">'+DRMUtils.esc(t.artist)+'</span>':"")
