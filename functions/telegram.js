@@ -327,20 +327,50 @@ async function audioTracks(env) {
   rows = (await env.DB.prepare("SELECT id,title,artist,url,rank,sort_order,active FROM audio_tracks ORDER BY CASE WHEN rank IS NULL THEN 1 ELSE 0 END, rank ASC, sort_order ASC").all()).results || [];
   return mergeAudioTracks(rows, catalog.tracks || [], "https://drmpremium.bond", catalog.authoritative);
 }
+/* Design 10 Equalizer (picked 2026-12-25): one message, sound-bar
+   header, track buttons with play mark; tapping a track opens its
+   medal/clear/delete row under it; every change edits the same
+   message. Add instruction sits at the bottom. */
+const MEDALS = { 1: "🥇", 2: "🥈", 3: "🥉" };
+function audioListView(tracks, openId, confirmId) {
+  const text = `▂▅▇▅▂▅▇▅▂\n<b>Audio Playlist</b>\n${tracks.length} tracks · tap to rank` +
+    `\n\n➕ Send an audio file here, or <code>/addaudio Title | link</code>`;
+  const rows = [];
+  for (const t of tracks.slice(0, 30)) {
+    const open = openId === t.id;
+    rows.push([{ text: `▶ ${t.title}${t.rank ? ` ${MEDALS[t.rank]} ⭐${t.rank}` : ""} ${open ? "▴" : "▾"}`,
+      callback_data: `aopen:${t.id}:${open ? 0 : 1}` }]);
+    if (open && confirmId === t.id) {
+      rows.push([
+        { text: "🗑 ?", callback_data: "noop" },
+        { text: "✓", callback_data: `adelok:${t.id}` },
+        { text: "✖", callback_data: `aopen:${t.id}:1` },
+      ]);
+    } else if (open) {
+      rows.push([
+        { text: "🥇", callback_data: `arank:${t.id}:1` },
+        { text: "🥈", callback_data: `arank:${t.id}:2` },
+        { text: "🥉", callback_data: `arank:${t.id}:3` },
+        { text: "✖", callback_data: `arank:${t.id}:0` },
+        { text: "🗑", callback_data: `adel:${t.id}` },
+      ]);
+    }
+  }
+  return { text, reply_markup: { inline_keyboard: rows } };
+}
 async function sendAudioList(env, chatId) {
   const tracks = await audioTracks(env);
-  if (!tracks.length) { await reply(env, chatId, "🎵 Playlist is empty.\n\nAdd: send an audio file here, or\n<code>/addaudio Title | https://link</code>"); return; }
-  await reply(env, chatId, `🎵 <b>Playlist (${tracks.length})</b> — ⭐ rank, 🗑 delete\nAdd: send an audio file here, or <code>/addaudio Title | https://link</code>`);
-  for (const t of tracks.slice(0, 30)) {
-    const kb = { inline_keyboard: [[
-      { text: t.rank === 1 ? "⭐1 ✓" : "⭐1", callback_data: `arank:${t.id}:1` },
-      { text: t.rank === 2 ? "⭐2 ✓" : "⭐2", callback_data: `arank:${t.id}:2` },
-      { text: t.rank === 3 ? "⭐3 ✓" : "⭐3", callback_data: `arank:${t.id}:3` },
-      { text: "✖ rank", callback_data: `arank:${t.id}:0` },
-      { text: "🗑", callback_data: `adel:${t.id}` },
-    ]] };
-    await reply(env, chatId, `${t.rank ? `⭐${t.rank} ` : ""}🎵 <b>${esc(t.title)}</b>${t.artist ? ` — ${esc(t.artist)}` : ""}`, kb);
-  }
+  if (!tracks.length) { await reply(env, chatId, "▂▅▇▅▂▅▇▅▂\n<b>Audio Playlist</b>\n0 tracks\n\n➕ Send an audio file here, or <code>/addaudio Title | link</code>"); return; }
+  const view = audioListView(tracks, null, null);
+  await reply(env, chatId, view.text, view.reply_markup);
+}
+async function editAudioList(env, chatId, messageId, openId, confirmId) {
+  const tracks = await audioTracks(env);
+  const view = audioListView(tracks, openId, confirmId);
+  const r = await tg(env, "editMessageText", { chat_id: chatId, message_id: messageId,
+    text: view.text, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: view.reply_markup });
+  if (!r.ok && !/message is not modified/i.test(r.description || ""))
+    await reply(env, chatId, view.text, view.reply_markup);
 }
 function githubAudioFileName(url) {
   try {
@@ -716,6 +746,12 @@ export async function onRequestPost(context) {
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: v ? "Deleted 🗑" : "Already gone" });
         if (cq.message?.chat?.id) await reply(env, cq.message.chat.id, v ? `🗑 Deleted — <b>${esc(v.title)}</b>` : "That card is already gone.");
 
+      } else if (action === "aopen" && id) {
+        if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
+        const open = String(cq.data).split(":")[2] === "1";
+        if (cq.message?.chat?.id && cq.message?.message_id)
+          await editAudioList(env, cq.message.chat.id, cq.message.message_id, open ? id : null, null);
       } else if (action === "arank" && id) {
         if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
         const rank = Number(String(cq.data).split(":")[2] || 0);
@@ -725,15 +761,14 @@ export async function onRequestPost(context) {
           await env.DB.prepare("UPDATE audio_tracks SET rank=? WHERE id=?").bind(rank >= 1 && rank <= 3 ? rank : null, id).run();
           await audit(env, actor, "audio_rank", `${t.title} rank=${rank || "none"}`);
         }
-        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? (rank ? `⭐${rank} — ${t.title}` : `Rank cleared — ${t.title}`) : "Track not found" });
-        if (t && cq.message?.chat?.id) await sendAudioList(env, cq.message.chat.id);
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? (rank ? `${MEDALS[rank]} ${t.title}` : `Rank cleared — ${t.title}`) : "Track not found" });
+        if (cq.message?.chat?.id && cq.message?.message_id)
+          await editAudioList(env, cq.message.chat.id, cq.message.message_id, id, null);
       } else if (action === "adel" && id) {
         if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
-        const t = await env.DB.prepare("SELECT id,title FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
-        if (t && cq.message?.chat?.id) await reply(env, cq.message.chat.id,
-          `🗑 Delete <b>${esc(t.title)}</b> from the playlist?`,
-          { inline_keyboard: [[{ text: "🗑 Yes, delete", callback_data: `adelok:${id}` }, { text: "Cancel", callback_data: "noop" }]] });
+        if (cq.message?.chat?.id && cq.message?.message_id)
+          await editAudioList(env, cq.message.chat.id, cq.message.message_id, id, id);
       } else if (action === "adelok" && id) {
         if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
         const t = await env.DB.prepare("SELECT id,title,url FROM audio_tracks WHERE id=?").bind(id).first().catch(() => null);
@@ -745,17 +780,16 @@ export async function onRequestPost(context) {
             if (cur.ok && cur.data.sha) {
               const del = await githubContents(env, "DELETE", `audio/${encodeURIComponent(fileName)}`,
                 { message: `Delete audio track ${fileName} via Telegram bot`, sha: cur.data.sha, branch: "main" });
-              note = del.ok ? " File removed from GitHub audio/." : ` GitHub file delete failed (HTTP ${del.status}) — file may return to the playlist.`;
+              if (!del.ok) note = ` GitHub file delete failed (HTTP ${del.status}).`;
             }
-          } else if (fileName) note = " ⚠️ GITHUB_TOKEN secret নেই, তাই GitHub audio/ file-টা রয়ে গেছে — গানটা playlist-এ ফিরে আসতে পারে।";
+          } else if (fileName) note = " ⚠️ GITHUB_TOKEN secret নেই — GitHub file রয়ে গেছে, গান ফিরে আসতে পারে।";
           await env.DB.prepare("DELETE FROM audio_tracks WHERE id=?").bind(id).run();
           await audit(env, actor, "audio_delete", t.title);
         }
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t ? "Deleted 🗑" : "Already gone" });
-        if (cq.message?.chat?.id) {
-          await reply(env, cq.message.chat.id, t ? `🗑 Deleted — <b>${esc(t.title)}</b>.${esc(note)}` : "That track is already gone.");
-          if (t) await sendAudioList(env, cq.message.chat.id);
-        }
+        if (cq.message?.chat?.id && cq.message?.message_id)
+          await editAudioList(env, cq.message.chat.id, cq.message.message_id, null, null);
+        if (note && cq.message?.chat?.id) await reply(env, cq.message.chat.id, esc(note.trim()));
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
