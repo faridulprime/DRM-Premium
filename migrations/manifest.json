@@ -442,6 +442,17 @@
       "notes": [
         "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe. API also creates lazily."
       ]
+    },
+    {
+      "order": 41,
+      "file": "0039_download_clicks_visitor.sql",
+      "purpose": "visitor_key on download_clicks for 10-minute view/download dedupe per visitor+link+event.",
+      "depends_on": [
+        "0031_download_clicks.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ADD COLUMN is not re-runnable once applied. API fails open to plain counting until applied."
+      ]
     }
   ]
 }

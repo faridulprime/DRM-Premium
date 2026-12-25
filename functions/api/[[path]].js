@@ -134,12 +134,44 @@ async function goCapActive(req,env){
  let d=want.length^sig.length;for(let i=0;i<Math.max(want.length,sig.length);i++)d|=(want.charCodeAt(i)||0)^(sig.charCodeAt(i)||0);
  return d===0&&Math.floor(Date.now()/1000)-Number(ts)<GO_CAP_SECONDS;
 }
-async function goCount(req,env,row,userId,event){
+/* Visitor identity for click dedupe: session user, else the same
+   server-signed drm_guest cookie the card reactions use (issued here
+   when missing/invalid, so a first /go visit is still identifiable). */
+async function goVisitor(req,env,sessionUser){
+ if(sessionUser)return{key:"u:"+sessionUser.id,cookie:null};
+ const raw=(req.headers.get("Cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith("drm_guest="))?.slice(10)||"";
+ const [gid,gsig]=raw.split(".");
+ let valid=false;
+ if(/^[A-Za-z0-9-]{8,64}$/.test(gid||"")&&gsig){
+  const want=await goSign(env,"guest."+gid);
+  let d=want.length^gsig.length;for(let i=0;i<Math.max(want.length,gsig.length);i++)d|=(want.charCodeAt(i)||0)^(gsig.charCodeAt(i)||0);
+  valid=d===0;
+ }
+ const id=valid?gid:crypto.randomUUID();
+ return{key:"guest:"+id,cookie:valid?null:"drm_guest="+id+"."+await goSign(env,"guest."+id)+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000"};
+}
+async function goCount(req,env,row,userId,event,visitorKey){
  /* Country only (Cloudflare req.cf.country, two-letter code) — the IP
     itself is never stored. Migration 0032 adds the column; until it
-    is applied the insert retries without country (fail-safe). */
+    is applied the insert retries without country (fail-safe).
+    Dedupe (migration 0039 visitor_key): the same visitor + link +
+    event counts once per 10 minutes, so refreshing /go or resolving
+    repeatedly cannot inflate the stats. Until 0039 is applied the
+    dedupe check fails open to the plain insert below. */
  const country=/^[A-Z]{2}$/.test(req?.cf?.country||"")?req.cf.country:"";
- const base=[crypto.randomUUID(),row.video_id,row.id,row.quality||"",userId||null,event,Math.floor(Date.now()/1000)];
+ const now=Math.floor(Date.now()/1000);
+ const base=[crypto.randomUUID(),row.video_id,row.id,row.quality||"",userId||null,event,now];
+ if(visitorKey){
+  try{
+   const prev=await env.DB.prepare("SELECT id FROM download_clicks WHERE link_id=? AND event=? AND visitor_key=? AND created_at>=? LIMIT 1").bind(row.id,event,visitorKey,now-600).first();
+   if(prev)return;
+   try{await env.DB.prepare("INSERT INTO download_clicks(id,video_id,link_id,quality,user_id,event,created_at,country,visitor_key) VALUES(?,?,?,?,?,?,?,?,?)")
+    .bind(...base,country,visitorKey).run();return;}
+   catch(e){if(!/country|no such column/i.test(String(e?.message||e)))throw e;
+    await env.DB.prepare("INSERT INTO download_clicks(id,video_id,link_id,quality,user_id,event,created_at,visitor_key) VALUES(?,?,?,?,?,?,?,?)")
+     .bind(...base,visitorKey).run();return;}
+  }catch(e){if(!/visitor_key|no such column/i.test(String(e?.message||e))){console.warn("download_clicks unavailable (migration 0031?)",String(e?.message||e));return;}}
+ }
  try{await env.DB.prepare("INSERT INTO download_clicks(id,video_id,link_id,quality,user_id,event,created_at,country) VALUES(?,?,?,?,?,?,?,?)")
   .bind(...base,country).run();return;}
  catch(e){if(!/country|no such column/i.test(String(e?.message||e))){console.warn("download_clicks unavailable (migration 0031?)",String(e?.message||e));return;}}
@@ -495,8 +527,9 @@ async function handle(req,env){
   if(!row||(!staff&&!(row.published===1&&(!row.approval_status||row.approval_status==="approved"))))return fail("This download is no longer available.",404);
   const capped=!staff&&await goCapActive(req,env);
   const wait=staff||capped?0:GO_COUNTDOWN_SECONDS;
-  await goCount(req,env,row,sessionUser?.id,"view");
-  return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,resolve_token:await goToken(env,row.id,"resolve",Math.floor(Date.now()/1000))});
+  const visitor=await goVisitor(req,env,sessionUser);
+  await goCount(req,env,row,sessionUser?.id,"view",visitor.key);
+  return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,resolve_token:await goToken(env,row.id,"resolve",Math.floor(Date.now()/1000))},200,visitor.cookie?{"set-cookie":visitor.cookie}:undefined);
  }
  if(p[0]==="go"&&p.length===3&&p[2]==="resolve"&&m==="POST"){
   const parsed=await goParse(env,p[1]);if(!parsed||parsed.purpose!=="resolve")return fail("This download link is invalid.",404);
@@ -507,9 +540,12 @@ async function handle(req,env){
   const now=Math.floor(Date.now()/1000),remaining=GO_COUNTDOWN_SECONDS-(now-parsed.iat);
   if(!staff&&now-parsed.iat>300)return fail("This download link has expired. Please open the download page again.",410);
   if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
-  await goCount(req,env,row,sessionUser?.id,"download");
+  const visitor=await goVisitor(req,env,sessionUser);
+  await goCount(req,env,row,sessionUser?.id,"download",visitor.key);
   const capValue=now+"."+await goSign(env,"cap."+now);
-  return json({ok:true,url:row.url},200,{"set-cookie":GO_COOKIE+"="+capValue+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+GO_CAP_SECONDS});
+  const res=json({ok:true,url:row.url},200,{"set-cookie":GO_COOKIE+"="+capValue+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+GO_CAP_SECONDS});
+  if(visitor.cookie)res.headers.append("set-cookie",visitor.cookie);
+  return res;
  }
  if(p[0]==="stats"&&p[1]==="downloads"&&p.length===2&&m==="GET"){
   if(!sessionUser||sessionUser.role!=="owner")return fail("Owner only.",403);
@@ -846,8 +882,17 @@ async function handle(req,env){
     let binary;try{binary=atob(match[2])}catch{return fail("Profile picture data invalid.",400)}
     if(binary.length>2*1024*1024)return fail("Profile picture must be at most 2 MB.",413);
     if(binary.length===0)return fail("Profile picture is empty.",400);
+    /* Magic bytes: the declared data-URL type is not trusted. The
+       real signature decides the stored content type; a mismatch
+       (e.g. another file renamed as image/png) is rejected. No
+       re-encode, so image quality and speed are untouched. */
+    const b=i=>binary.charCodeAt(i);
+    const detected=(b(0)===0xFF&&b(1)===0xD8&&b(2)===0xFF)?"image/jpeg"
+     :(b(0)===0x89&&b(1)===0x50&&b(2)===0x4E&&b(3)===0x47&&b(4)===0x0D&&b(5)===0x0A&&b(6)===0x1A&&b(7)===0x0A)?"image/png"
+     :(binary.slice(0,4)==="RIFF"&&binary.slice(8,12)==="WEBP")?"image/webp":null;
+    if(!detected||detected!==match[1])return fail("Provide a JPEG, PNG or WebP file as the profile picture.",400);
     const key="profiles/"+session.id+"/avatar";
-    await env.PROFILE_ASSETS.put(key,match[2],{metadata:{contentType:match[1]}});
+    await env.PROFILE_ASSETS.put(key,match[2],{metadata:{contentType:detected}});
     avatarKey=key;
    }
    await env.DB.prepare("INSERT INTO user_profiles(user_id,full_name,bio,date_of_birth,gender,location,avatar_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET full_name=excluded.full_name,bio=excluded.bio,date_of_birth=excluded.date_of_birth,gender=excluded.gender,location=excluded.location,avatar_key=excluded.avatar_key,updated_at=excluded.updated_at").bind(session.id,fullName,bio,dob,gender,location,avatarKey,existing?.created_at||now,now).run();
@@ -1047,7 +1092,7 @@ async function handle(req,env){
    await env.DB.prepare("INSERT OR IGNORE INTO message_removed(user_id,message_id,created_at) SELECT ?,id,? FROM messages WHERE (sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)").bind(user.id,now,user.id,peerId,peerId,user.id).run();
   }
   else if(action==="report"){
-   const prev=await env.DB.prepare("SELECT id FROM user_reports WHERE reporter_id=? AND reported_id=? LIMIT 1").bind(user.id,peerId).first().catch(()=>null);
+   const prev=await env.DB.prepare("SELECT id FROM user_reports WHERE reporter_id=? AND reported_id=? AND created_at>=? LIMIT 1").bind(user.id,peerId,now-86400).first().catch(()=>null);
    if(prev)return json({ok:true,already:true});
    await env.DB.prepare("INSERT INTO user_reports(id,reporter_id,reported_id,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,peerId,now).run();
    const names=(await env.DB.prepare("SELECT id,username FROM users WHERE id IN (?,?)").bind(user.id,peerId).all()).results||[];
@@ -1391,7 +1436,7 @@ async function handle(req,env){
   return json({updated_at:now,active_window_seconds:90,total:result.admins.length+result.members.length+result.guests.length,...result});
  }
  if(p[0]==="admin"&&p[1]==="presence"&&m==="POST"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO admin_presence(user_id,last_seen) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET last_seen=excluded.last_seen").bind(user.id,now).run();await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-45).run();return json({ok:true})}
- if(p[0]==="admin"&&p[1]==="analytics"&&m==="GET"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-45).run();const [online,admins,posts,tabs]=await Promise.all([env.DB.prepare("SELECT COUNT(*) AS n FROM admin_presence p JOIN users u ON u.id=p.user_id WHERE u.role IN ('owner','admin') AND p.last_seen>=?").bind(now-30).first(),env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first(),env.DB.prepare("SELECT u.id,u.email,u.role,u.created_at,COUNT(v.id) AS post_count FROM users u LEFT JOIN videos v ON v.owner_id=u.id WHERE u.role IN ('owner','admin') GROUP BY u.id ORDER BY post_count DESC,u.created_at ASC").all(),env.DB.prepare("SELECT tab,COUNT(*) AS view_count FROM analytics_events GROUP BY tab ORDER BY view_count DESC").all()]);const labels={home:"Home page",browse:"Videos",references:"References",articles:"Articles",books:"Books",admin:"Admin",overview:"Overview",videos:"Admin Videos",categories:"Categories",site:"Website Settings",admins:"Users & Admins"};const tabRows=(tabs.results||[]).map(x=>({label:labels[x.tab]||x.tab,view_count:Number(x.view_count)}));return json({online_count:Number(online.n),admin_count:Number(admins.n),total_posts:(posts.results||[]).reduce((n,x)=>n+Number(x.post_count),0),total_tab_views:tabRows.reduce((n,x)=>n+x.view_count,0),admins:(posts.results||[]).map(x=>({email:x.email,role:x.role,created_at:x.created_at,post_count:Number(x.post_count)})),tabs:tabRows})}
+ if(p[0]==="admin"&&p[1]==="analytics"&&m==="GET"){const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM admin_presence WHERE last_seen<?").bind(now-45).run();const [online,admins,posts,tabs]=await Promise.all([env.DB.prepare("SELECT COUNT(*) AS n FROM admin_presence p JOIN users u ON u.id=p.user_id WHERE u.role IN ('owner','admin') AND p.last_seen>=?").bind(now-30).first(),env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first(),env.DB.prepare("SELECT u.id,u.email,u.role,u.created_at,COUNT(v.id) AS post_count FROM users u LEFT JOIN videos v ON v.owner_id=u.id WHERE u.role IN ('owner','admin') GROUP BY u.id ORDER BY post_count DESC,u.created_at ASC").all(),env.DB.prepare("SELECT tab,COUNT(*) AS view_count FROM analytics_events GROUP BY tab ORDER BY view_count DESC").all()]);const labels={home:"Home page",browse:"Videos",references:"References",articles:"Articles",books:"Books",admin:"Admin",overview:"Overview",videos:"Admin Videos",categories:"Categories",site:"Website Settings",admins:"Users & Admins"};const tabRows=(tabs.results||[]).map(x=>({label:labels[x.tab]||x.tab,view_count:Number(x.view_count)}));return json({online_count:Number(online.n),admin_count:Number(admins.n),total_posts:(posts.results||[]).reduce((n,x)=>n+Number(x.post_count),0),total_tab_views:tabRows.reduce((n,x)=>n+x.view_count,0),admins:(posts.results||[]).map(x=>({email:["owner","moderator"].includes(user.role)?x.email:undefined,role:x.role,created_at:x.created_at,post_count:Number(x.post_count)})),tabs:tabRows})}
 
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="GET"){
    /* Pending cards + their download links: Owner/Moderator see all pending;
