@@ -121,7 +121,7 @@
 .msg-icon-btn:active::before{background:#4e4f50}
 .msg-icon-btn:focus-visible{outline:0}
 .msg-icon-btn:focus-visible::before{box-shadow:0 0 0 2px #242526,0 0 0 4px #2d88ff}
-.msg-panel-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:99px;background:#2c2f38;color:#b0b3b8}
+.msg-panel-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:99px;background:#3a3b3c;color:#b0b3b8}
 .msg-panel-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e4e6eb;font-family:inherit}
 .msg-panel-search input::placeholder{color:#b0b3b8}
 .msg-panel-list{flex:1;min-height:0;overflow-y:auto;padding:0}
@@ -133,7 +133,7 @@
 .msg-panel-row.unread .msg-panel-name{font-weight:700;color:#fff}
 .msg-panel-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#b0b3b8;margin-top:2px}
 .msg-panel-row.unread .msg-panel-preview{color:#e4e6eb;font-weight:600}
-.msg-panel-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#00e676}
+.msg-panel-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#2d88ff}
 .msg-panel-state{padding:20px 12px;color:#b0b3b8;font-size:13px;line-height:1.6}
 .msg-panel-section{padding:12px 12px 4px;color:#b0b3b8;font-size:13px;font-weight:600}
 /* People result — design 18 Presence (picked 2026-12-24): transparent row
@@ -147,12 +147,12 @@
 .msg-person-avwrap{position:relative;flex:none}
 .msg-person-avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;overflow:hidden;position:relative;display:block}
 .msg-person-avatar img{position:absolute;inset:0;width:42px;height:42px;object-fit:cover;border-radius:50%}
-.msg-person-online{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#31d158;box-shadow:0 0 0 2.5px #22242b}
+.msg-person-online{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#31d158;box-shadow:0 0 0 2.5px #242526}
 .msg-person-sub{display:block;font-size:12.5px;color:#b0b3b8;margin-top:2px}
 .msg-person-sub.is-online{color:#7ee2a8}
 .msg-panel-state a{color:#2d88ff}
 .msg-panel-foot{border-top:1px solid #3e4042;text-align:center;flex:none}
-.msg-panel-foot a{color:#2ee6a8;font-size:15px;text-decoration:none;}
+.msg-panel-foot a{color:#4599ff;font-size:15px;text-decoration:none;}
 .msg-mini-menu{position:absolute;top:56px;right:12px;z-index:2;min-width:190px;padding:6px;border-radius:10px;background:#252728;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .msg-mini-menu[hidden]{display:none}
 .msg-mini-menu a{display:block;padding:9px 12px;border-radius:6px;color:#e4e6eb;font-size:14px;text-decoration:none}
@@ -187,7 +187,7 @@
 @media(max-width:760px){.msg-panel{right:8px;}}
 .msg-panel-searchrow{display:flex;align-items:center;gap:6px;flex:none}
 .msg-panel-search{margin:0;flex:1}
-.msg-panel-search:focus-within{box-shadow:0 0 0 1px #00e676}
+.msg-panel-search:focus-within{box-shadow:none}
 .msg-panel-back{width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#E4E6EB;cursor:pointer}
 .msg-panel-back[hidden]{display:none}
 .msg-panel-back:hover{background:#3b3d3e;border-radius:8px;transition:none}
@@ -290,14 +290,11 @@
 @media(max-width:760px){.msg-chat-head{right:16px;bottom:16px}}
 .msg-dock .msg-dock-hctl,.msg-dock .msg-dock-ctl,.msg-dock .msg-dock-send,.msg-panel .msg-panel-rowmenu{min-height:0;border-radius:50%}
 .messenger-button svg{display:block}
-/* Chats panel design 16 Border Beam (picked 2026-12-24) */
-#messengerPanel{background:#1e2026;border:1px solid transparent;isolation:isolate}
-#messengerPanel::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,#00e676 82%,#00c2ff 90%,transparent 100%);animation:msgBeamSpin 3.4s linear infinite;z-index:-2;pointer-events:none}
-#messengerPanel::after{content:"";position:absolute;inset:1.5px;background:#22242b;border-radius:7px;z-index:-1;pointer-events:none}
-@keyframes msgBeamSpin{to{transform:rotate(360deg)}}
-#messengerPanel:hover::before{animation-duration:1.4s}#dockWindow{background:#252728}
+/* Chats panel — Facebook exact (owner capture 2026-12-25): 360 wide,
+   full height to 8px from the bottom, #242526, footer pinned. */
+#messengerPanel{background:#242526;bottom:8px}#dockWindow{background:#252728}
 .msg-panel-row{cursor:pointer;padding:8px}
-.msg-panel-row:hover{background:rgba(0,230,118,.08);transition:none}
+.msg-panel-row:hover{background:#3a3b3c;transition:none}
 .msg-panel-rowmenu{background:#303132;transition:none}
 .msg-panel-rowmenu:hover{background:#4E4F50;transition:none}
 .msg-panel-list{min-height:0}
