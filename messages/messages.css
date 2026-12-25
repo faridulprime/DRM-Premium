@@ -273,9 +273,10 @@
 .msg-dock-fieldwrap{border-radius:18px;align-items:flex-end}
 .msg-dock-fieldwrap textarea{padding:8px 4px 8px 12px;line-height:20px}
 .msg-dock-send{width:28px;height:28px;margin-bottom:4px}
-.msg-dock-body,.msg-panel-list{scrollbar-width:thin;scrollbar-color:#686A6C transparent}
-.msg-dock-body::-webkit-scrollbar,.msg-panel-list::-webkit-scrollbar{width:12px}
-.msg-dock-body::-webkit-scrollbar-thumb,.msg-panel-list::-webkit-scrollbar-thumb{background:#686A6C;border-radius:6px;border:2px solid #242526}
+.msg-dock-body,.msg-panel-list{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.msg-dock-body::-webkit-scrollbar,.msg-panel-list::-webkit-scrollbar{width:4px}
+.msg-dock-body::-webkit-scrollbar-thumb,.msg-panel-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
+.msg-dock-body::-webkit-scrollbar-thumb:hover,.msg-panel-list::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
 .msg-dock-body::-webkit-scrollbar-track,.msg-panel-list::-webkit-scrollbar-track{background:transparent}
 .msg-dock-notice{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px);text-align:center;overflow-wrap:anywhere}
 .msg-dock-notice[hidden]{display:none}
@@ -403,8 +404,8 @@
    (Spam, Archived, Restricted, Blocked), delivery settings + Help
    sub-views. Same surface/row language as the panel + row menu. */
 .msg-chat-menu{top:54px;right:8px;width:344px;max-width:calc(100vw - 32px);max-height:min(calc(100dvh - 120px),calc(100% - 62px));overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:8px;background:#242526;box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:#686a6c transparent}
-.msg-chat-menu::-webkit-scrollbar{width:12px}
-.msg-chat-menu::-webkit-scrollbar-thumb{background:#686a6c;border-radius:6px;border:2px solid #242526}
+.msg-chat-menu::-webkit-scrollbar{width:4px}
+.msg-chat-menu::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
 .msg-chat-menu .msg-chat-menu-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px;border:0;border-radius:8px;background:transparent;color:#e4e6eb;font:500 15px "Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .msg-chat-menu .msg-chat-menu-row:hover{background:#3b3d3e;transition:none}
 .msg-chat-menu .msg-chat-menu-row>svg,.msg-chat-menu-section>svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:50%;background:#3a3b3c;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#e4e6eb}

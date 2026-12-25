@@ -58,8 +58,8 @@
   -webkit-tap-highlight-color:transparent;transition:none}
 #notificationPanel .notif-seeall:hover{border-radius:8px;text-decoration:underline}
 /* Design 04 Airy Spacious (picked 2026-12-25) */
-#notificationPanel .notif-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:15px 14px;margin:0 8px;
-  border-radius:0;background:transparent;transition:none}
+#notificationPanel .notif-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:10px 14px;margin:0 8px;
+  border-radius:10px;background:transparent;transition:none;box-sizing:border-box;min-height:104px}
 #notificationPanel .notif-row+.notif-row{border-top:1px solid rgba(255,255,255,.07)}
 #notificationPanel .notif-row:hover{background:#3a3b3c}
 #notificationPanel .notif-row:has(.notif-btn:hover){background:transparent}
@@ -68,17 +68,15 @@
 #notificationPanel .notif-poster{display:block;width:56px;height:56px;min-width:56px;max-width:56px;
   min-height:56px;max-height:56px;aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;background:#3b3d3e}
 #notificationPanel .notif-poster-empty{display:grid;place-items:center;font-size:24px}
-#notificationPanel .notif-avatar-badge{position:absolute;right:-3px;bottom:-3px;width:28px;height:28px;
-  min-width:28px;max-width:28px;min-height:28px;max-height:28px;aspect-ratio:1;flex:none;border-radius:50%;
-  border:2px solid #242526;display:grid;place-items:center;pointer-events:none}
-#notificationPanel .notif-row.is-unread .notif-avatar-badge{border-color:#2f343b}
+#notificationPanel .notif-avatar-badge{position:absolute;right:1px;bottom:1px;width:10px;height:10px;min-width:10px;max-width:10px;min-height:10px;max-height:10px;aspect-ratio:1;flex:none;border-radius:50%;background:#0866ff;border:2px solid #242526;pointer-events:none;box-sizing:content-box}
+#notificationPanel .notif-avatar-badge.is-action{background:#f5c518}
 #notificationPanel .notif-row:hover .notif-avatar-badge{border-color:#3a3b3c}
 #notificationPanel .notif-main{flex:1;min-width:0}
 #notificationPanel .notif-name{font-size:16px;font-weight:600;line-height:1.32;color:#e4e6eb;display:flex;align-items:center;gap:5px}
 #notificationPanel .notif-verified{width:15px;height:15px;flex:none}
 #notificationPanel .notif-handle{font-size:13px;color:#9a9da3;line-height:1.35;margin-top:1px}
 #notificationPanel .notif-title{display:inline;min-height:0;border:0;background:transparent;padding:0;margin:0;
-  text-align:left;font-size:14.5px;font-weight:400;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer;color:#e5e8eb;border-radius:0;transition:none}
+  text-align:left;font-size:14.5px;font-weight:400;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;max-width:100%;cursor:pointer;color:#e5e8eb;border-radius:0;transition:none}
 #notificationPanel .notif-title:hover{background:transparent;text-decoration:underline;transition:none}
 #notificationPanel .notif-meta{font-size:13px;line-height:1.3;margin-top:1px;color:#b0b3b8}
 #notificationPanel .notif-time{font-size:13px;line-height:1.3;margin-top:1px;color:#b0b3b8}
@@ -210,3 +208,10 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notifDetail .notif-detail-poster{width:80px;height:115px}
   #notifDetail #notifDetailClose{width:40px;height:40px;min-width:40px;min-height:40px;flex:none}
 }
+
+/* Thin premium panel scrollbar */
+#notificationList{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#notificationList::-webkit-scrollbar{width:4px}
+#notificationList::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
+#notificationList::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
+#notificationList::-webkit-scrollbar-track{background:transparent}
