@@ -65,3 +65,12 @@
 }
 @media(prefers-reduced-motion:reduce){.video-card.drm-card .poster .thumb,.video-card.drm-card .play{transition:none}}
 
+
+/* Card react heart + design 03 Jump Flip (picked 2026-12-25) */
+.video-card.drm-card .card-react{position:absolute;z-index:4;right:8px;bottom:40px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(28,28,29,.55);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .18s,background .18s;padding:0}
+.video-card.drm-card .card-react:hover{transform:scale(1.1)}
+.video-card.drm-card .card-react svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2}
+.video-card.drm-card .card-react.on{background:#e0245e;border-color:#e0245e}
+.video-card.drm-card .card-react.on svg{fill:#fff}
+@keyframes drmCardJumpFlip{0%{transform:rotateY(0) translateY(0)}40%{transform:rotateY(200deg) translateY(-26px) scale(1.06)}100%{transform:rotateY(360deg) translateY(0)}}
+.video-card.drm-card.card-flip{animation:drmCardJumpFlip 1.15s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d;will-change:transform}

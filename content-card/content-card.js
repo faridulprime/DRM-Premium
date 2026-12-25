@@ -103,12 +103,30 @@ function videoCardHTML(v){
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${DRMUtils.esc(v.id)}">Approve</button>`:""):"";
  const poster=posterSrc(thumb(v));
- return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
+ let reacted=false;try{reacted=(JSON.parse(localStorage.getItem("drm-card-reacts")||"[]")).includes(String(v.id));}catch(e){}
+ const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.4 3.6 3.8 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></button>`;
+ return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
    stay as no-ops for interface compat. */
 function fitCardMedia(img){}
 function fitAllCardMedia(root){}
 
+/* Card react (design 03 Jump Flip, picked 2026-12-25): heart on the
+   poster, one react per card, remembered in localStorage; reacting
+   plays the cinematic jump flip on the whole card. Capture phase so
+   the card click (detail open) never fires from the heart. */
+document.addEventListener("click",e=>{
+ const btn=e.target.closest(".card-react");if(!btn)return;
+ e.preventDefault();e.stopPropagation();
+ const id=btn.dataset.reactId;let list=[];
+ try{list=JSON.parse(localStorage.getItem("drm-card-reacts")||"[]");}catch(err){}
+ const on=!list.includes(id);
+ list=on?[...list,id]:list.filter(x=>x!==id);
+ try{localStorage.setItem("drm-card-reacts",JSON.stringify(list));}catch(err){}
+ btn.classList.toggle("on",on);
+ const card=btn.closest(".video-card");
+ if(card){card.classList.remove("card-flip");void card.offsetWidth;card.classList.add("card-flip");}
+},true);
 window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia};
 })();
