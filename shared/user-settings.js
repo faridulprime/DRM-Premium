@@ -68,14 +68,6 @@ function applyExtra(){
  if(extra.language)document.documentElement.lang=extra.language;
  document.documentElement.classList.toggle("drm-reduce-motion",!!extra.displayReduceMotion);
  document.documentElement.classList.toggle("drm-larger-text",!!extra.displayLargerText);
- /* Only pages that actually have a drawer (homepage/public profile
-    #ytSidebar, signup #signupSidebar) may restore the open state.
-    On drawer-less pages (messages/profile/upload) the class pushed
-    <main> 240px right via desktop-sidebar.css and then got saved back
-    as a false preference. */
- if(typeof extra.sidebarOpen==="boolean"&&window.innerWidth>760&&document.querySelector("#ytSidebar,#signupSidebar")){
-   document.body&&document.body.classList.toggle("sidebar-open",extra.sidebarOpen);
- }
 }
 function guestSave(){
  lsSet(GUEST_PREFIX+DEV,JSON.stringify(snapshot()));
@@ -104,15 +96,6 @@ Storage.prototype.removeItem=function(k){
  origDel.call(this,k);
  if(this===window.localStorage&&PREF_KEYS.indexOf(k)!==-1)scheduleSave();
 };
-/* Sidebar state (desktop). */
-function watchSidebar(){
- if(!document.body||!document.querySelector("#ytSidebar,#signupSidebar"))return;
- var last=document.body.classList.contains("sidebar-open");
- new MutationObserver(function(){
-   var now=document.body.classList.contains("sidebar-open");
-   if(now!==last){last=now;extra.sidebarOpen=now;scheduleSave();}
- }).observe(document.body,{attributes:true,attributeFilter:["class"]});
-}
 function eraseBrowserSettings(){
  PREF_KEYS.forEach(lsDel);
  lsDel(GUEST_PREFIX+DEV);
@@ -432,7 +415,7 @@ window.DRMSettings={
  user:function(){return user;},
  open:openSettings
 };
-function boot(){watchSidebar();applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}initAccount();}
+function boot(){delete extra.sidebarOpen;applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}initAccount();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
 else boot();
 })();

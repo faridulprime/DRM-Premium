@@ -8,7 +8,7 @@ const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-sh
    script — defer, classic, and the public-profile inline script
    alike. Bump this version after editing shared/utils.js. */
 const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-02"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=user-settings-18" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-09" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-20" defer></script>';
 
 export async function onRequest(context) {
