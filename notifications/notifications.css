@@ -62,7 +62,12 @@
   border-radius:10px;background:transparent;transition:none;box-sizing:border-box;min-height:104px}
 #notificationPanel .notif-row+.notif-row{border-top:1px solid rgba(255,255,255,.07)}
 #notificationPanel .notif-row:hover{background:#3a3b3c}
-#notificationPanel .notif-row:has(.notif-btn:hover){background:transparent}
+/* Inner control hover clears the row hover — only the control's own
+   background stays (site-wide logical rule, owner order 2026-12-25;
+   Chats rows already do this in messages.css). */
+#notificationPanel .notif-row:has(.notif-btn:hover),
+#notificationPanel .notif-row:has(.notif-row-more:hover){background:transparent}
+#notificationPanel .notif-row-more:hover{background:#4e4f50;color:#fff}
 #notificationPanel .notif-avatar{position:relative;flex:0 0 56px;width:56px;height:56px;
   min-width:56px;max-width:56px;min-height:56px;max-height:56px;aspect-ratio:1}
 #notificationPanel .notif-poster{display:block;width:56px;height:56px;min-width:56px;max-width:56px;

@@ -212,6 +212,7 @@
 .msg-dock-bubble[data-fulltime]:hover::after{opacity:1;visibility:visible;transition-delay:.45s}
 .msg-dock-hoverctl{display:flex;align-items:center;flex:none;opacity:0;transition:opacity .12s ease}
 .msg-dock-row:hover .msg-dock-hoverctl,.msg-dock-row:focus-within .msg-dock-hoverctl{opacity:1;transition:none}
+.msg-dock-row:has(.msg-dock-hoverctl:hover){background:transparent}
 .msg-dock-hctl{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#B0B3B8;cursor:pointer;padding:0}
 .msg-dock-hctl:hover,.msg-dock-hctl:focus-visible,.msg-dock-hctl[aria-expanded="true"]{background:#3b3d3e;border-radius:8px;transition:none}
 .msg-dock-hctl svg{display:block}
