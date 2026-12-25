@@ -24,7 +24,13 @@ function notifRow(n){const head=n.type==="pending_upload"?"New upload awaiting a
  +'<div class="notif-time">'+DRMUtils.timeAgo(n.created_at,{unit:"ms",justNow:"Just now",dateFormat:"short"})+'</div>'+notifActions(n)+'</div>'
  +(n.read_at?"":'<span class="notif-dot"></span>')
  +'<button type="button" class="notif-row-more" data-notif-more="'+DRMUtils.esc(n.id)+'" aria-label="Notification options">•••</button>'
- +'<div class="notif-row-menu" hidden>'+(n.read_at?"":'<button type="button" data-notif-read="'+DRMUtils.esc(n.id)+'">Mark as read</button>')+'<button type="button" data-notif-open="'+DRMUtils.esc(n.id)+'">Open</button></div></div>';}
+ +'<div class="notif-row-menu" hidden>'
+ +'<button type="button" data-notif-open="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic">↗</span>Open</button>'
+ +(n.read_at?'<button type="button" data-notif-unread="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic">●</span>Mark as unread</button>':'<button type="button" data-notif-read="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic">✓</span>Mark as read</button>')
+ +(n.actor_username?'<a class="notif-menu-link" href="/'+DRMUtils.esc(n.actor_username)+'"><span class="notif-menu-ic">👤</span>View profile</a>':"")
+ +(n.type==="message"&&n.actor_username?'<a class="notif-menu-link" href="/messages"><span class="notif-menu-ic">💬</span>Reply in Messenger</a>':"")
+ +'<button type="button" class="notif-menu-danger" data-notif-delete="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic">🗑</span>Delete this notification</button>'
+ +'</div></div>';}
 function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim().toLowerCase();const rows=notifCache.filter(n=>(notifFilter==="all"||!n.read_at)&&(!q||[n.title,n.video_title,n.body,n.actor_username,n.actor_name,n.category].filter(Boolean).join(" ").toLowerCase().includes(q)));
  const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
  if(!rows.length){list.innerHTML='<div class="notif-empty"><p>'+(q?'No notifications match your search':'You have no notifications')+'</p></div>';return;}
@@ -42,9 +48,11 @@ function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetai
  +notifActions(n);
  d.hidden=false;notif$("#notifDetailClose").onclick=()=>{d.hidden=true;};}
 document.addEventListener("click",async e=>{
- const ap=e.target.closest("[data-notif-approve]"),rj=e.target.closest("[data-notif-reject]"),op=e.target.closest("[data-notif-open]"),more=e.target.closest("[data-notif-more]"),rd=e.target.closest("[data-notif-read]");
+ const ap=e.target.closest("[data-notif-approve]"),rj=e.target.closest("[data-notif-reject]"),op=e.target.closest("[data-notif-open]"),more=e.target.closest("[data-notif-more]"),rd=e.target.closest("[data-notif-read]"),ur=e.target.closest("[data-notif-unread]"),del=e.target.closest("[data-notif-delete]");
  if(more){e.stopPropagation();const menu=more.parentElement.querySelector(".notif-row-menu");document.querySelectorAll(".notif-row-menu").forEach(m=>{if(m!==menu)m.hidden=true;});if(menu)menu.hidden=!menu.hidden;return;}
  if(rd){e.stopPropagation();fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications);return;}
+ if(ur){e.stopPropagation();fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications);return;}
+ if(del){e.stopPropagation();notifCache=notifCache.filter(x=>x.id!==del.dataset.notifDelete);renderNotifications();fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:del.dataset.notifDelete})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve");return;}
  if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject");return;}
  if(op){const n=notifCache.find(x=>x.id===op.dataset.notifOpen);if(n){openNotifDetail(n);if(!n.read_at){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications);}}return;}

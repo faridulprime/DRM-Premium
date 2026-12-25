@@ -220,3 +220,10 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 #notificationList::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
 #notificationList::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
 #notificationList::-webkit-scrollbar-track{background:transparent}
+
+/* Row menu features: icon column, profile link, danger delete */
+#notificationPanel .notif-row-menu .notif-menu-ic{display:inline-grid;place-items:center;width:22px;flex:none;font-size:13px}
+#notificationPanel .notif-row-menu .notif-menu-link{display:flex;width:100%;height:36px;align-items:center;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb;text-decoration:none;box-sizing:border-box}
+#notificationPanel .notif-row-menu .notif-menu-link:hover{background:#3b3d3e}
+#notificationPanel .notif-row-menu .notif-menu-danger{color:#ff6b6b}
+@media(max-width:760px){#notificationPanel .notif-row-menu .notif-menu-link{height:44px}}

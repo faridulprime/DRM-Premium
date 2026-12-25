@@ -1010,7 +1010,8 @@ async function handle(req,env){
    const action_unread=rows.filter(r=>!r.read_at&&/pending|report|apply|application|approval/.test(String(r.type||""))).length;
    return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread});
   }
-  if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
+  if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id&&d?.unread)await env.DB.prepare("UPDATE notifications SET read_at=NULL WHERE id=? AND user_id=?").bind(String(d.id),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
+  if(p[1]==="delete"&&m==="POST"){const d=await readBody(req);if(d?.id)await env.DB.prepare("DELETE FROM notifications WHERE id=? AND user_id=?").bind(String(d.id),nUser.id).run();return json({ok:true});}
   return fail("Notification route not found.",404);
  }
  /* Moderation (0017): pending-approval workflow. Admin uploads land as
