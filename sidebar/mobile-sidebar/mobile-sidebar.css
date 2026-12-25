@@ -109,3 +109,4 @@
 @media(min-width:761px){
   body:is(.home-page,.public-profile-page) #ytSidebar{top:74px}
 }
+body:is(.home-page,.public-profile-page) #ytSidebar .side-link>span:not(.side-icon){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
