@@ -337,6 +337,13 @@ async function audioTracks(env) {
    Clear / Delete (his extra update). Every change edits the same
    message. Add instruction sits at the bottom. */
 const MEDALS = { 1: "🥇", 2: "🥈", 3: "🥉" };
+/* Telegram callback_data max 64 bytes; catalog track ids are 77
+   chars, so buttons carry only the last 16 and the bot resolves. */
+const audioKey = (id) => String(id).slice(-16);
+async function audioTrackByKey(env, key) {
+  const rows = (await env.DB.prepare("SELECT id,title,url FROM audio_tracks WHERE id LIKE ?").bind("%" + key).all().catch(() => ({ results: [] }))).results || [];
+  return rows.length === 1 ? rows[0] : null;
+}
 function audioListView(tracks, openId, confirmId) {
   const text = `<b>Audio Playlist</b>\n${tracks.length} tracks · top 3 first` +
     `\n\nSend an audio file here, or <code>/addaudio</code> Title | link`;
