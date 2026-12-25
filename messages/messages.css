@@ -30,8 +30,8 @@
 .msg-time{font-size:11px;color:#95a0b4;margin-top:4px}
 .msg-composer{display:flex;align-items:flex-end;gap:10px;padding:14px;border-top:1px solid #2a2a2a}
 .msg-composer textarea{flex:1;min-width:0;resize:none;padding:11px 13px;border:1px solid #303030;border-radius:10px;background:#101010;color:#eee;font-size:16px;font-family:inherit;line-height:1.5}
-.msg-send-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(135deg,#00b0ff,#0866ff,#7b2ff7);background-size:200% 200%;color:#fff;padding:0;cursor:pointer;animation:drm-send-flow 3s ease infinite;box-shadow:0 4px 16px rgba(8,102,255,.45)}
-.msg-send-btn.ready{color:#fff;cursor:pointer}
+.msg-send-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#5aa7ff;padding:0;cursor:pointer}
+.msg-send-btn.ready{color:#5aa7ff;cursor:pointer}
 .msg-send-btn:disabled{color:#6f7276;cursor:not-allowed}
 .msg-send-btn svg,.msg-dock-send svg{display:block;fill:currentColor;stroke:none}
 .msg-state{padding:22px 18px;color:#95a0b4;font-size:13px;line-height:1.6}
@@ -187,8 +187,8 @@
 .msg-dock-fieldwrap{position:relative;flex:1;display:flex;min-height:36px;background:#3a3b3c}
 .msg-dock-fieldwrap textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:transparent;color:#e4e6eb;font-size:16px;font-family:inherit;max-height:90px}
 .msg-dock-fieldwrap textarea::placeholder{color:#b0b3b8}
-.msg-dock-send{flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(135deg,#00b0ff,#0866ff,#7b2ff7);background-size:200% 200%;color:#fff;cursor:pointer;animation:drm-send-flow 3s ease infinite;box-shadow:0 4px 16px rgba(8,102,255,.45)}
-.msg-dock-send.ready{color:#fff;cursor:pointer}
+.msg-dock-send{flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#5aa7ff;cursor:pointer}
+.msg-dock-send.ready{color:#5aa7ff;cursor:pointer}
 @media(max-width:760px){.msg-panel{right:8px;}}
 .msg-panel-searchrow{display:flex;align-items:center;gap:6px;flex:none}
 .msg-panel-search{margin:0;flex:1}
@@ -610,4 +610,3 @@
 #dockAvatar{transition:none;cursor:pointer}
 #dockAvatar:hover{box-shadow:0 0 0 6px #3A3B3C;border-radius:8px}
 
-@keyframes drm-send-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
