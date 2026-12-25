@@ -162,7 +162,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
     margin:0;padding:0;text-align:left;vertical-align:middle;
     transform:none;flex:1 1 auto;min-width:0}
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-link{
-    min-height:38px;font-size:14px;gap:11px}
+    min-height:38px;font-size:13.5px;gap:10px}
   body:is(.home-page,.public-profile-page) #ytSidebar .sidebar-panel .side-icon svg{
     width:16px;height:16px}
   body:is(.home-page,.public-profile-page) #ytSidebar .tg-icon{color:#37aee2}
