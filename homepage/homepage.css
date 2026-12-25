@@ -133,8 +133,8 @@ nav a{font-size:14px}
 .movies-panel-head{display:flex;gap:14px}
 .movies-count{color:#9c9c9e;font-size:13px;font-family:"JetBrains Mono",monospace}
 .movies-panel-head{align-items:center}
-.movies-close{margin-left:auto;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1/1;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#3b3d3e;color:#e5e8eb;font-size:22px;line-height:1;cursor:pointer}
-.movies-close:hover{background:#4f5051}
+.movies-close{margin-left:auto;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1/1;padding:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ff4d4d,#d61f2c);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(214,31,44,.4),inset 0 1px 0 rgba(255,255,255,.25);font-size:22px;line-height:1;cursor:pointer}
+.movies-close:hover{background:linear-gradient(145deg,#ff6666,#e02635)}
 .movie-library-directory-layout{border:1px solid #26262a;border-radius:16px;background:#101012;padding:16px;display:flex;flex-direction:column;margin:16px 0 8px}
 .movie-library-home-toolbar{order:0;display:flex;gap:12px;align-items:center;margin:0 0 12px}
 .movie-library-home-toolbar input{flex:1;height:40px;padding:0 14px;border:1px solid #1d1d20;border-radius:10px;background:#151517;color:#f4f4f4;font:600 13px Sora,sans-serif;outline:none}

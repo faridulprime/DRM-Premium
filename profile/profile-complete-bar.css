@@ -16,8 +16,8 @@
 .profile-bar-action{min-height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0 13px;border:1px solid rgba(131,239,165,.35);border-radius:6px;background:var(--drm-color-home-profilebar-action-bg, rgba(131,239,165,.14));color:#a5f2bd;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;transition:background .15s}
 /* Hover fill formerly painted by the deleted site-wide force. */
 .profile-bar-action:hover{background:#3b3d3e;border-radius:8px;transition:none}
-.profile-bar-close{width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;display:grid;place-items:center;flex:none;border:0;border-radius:6px;background:transparent;color:#aeb8c3;font-size:22px;line-height:1;cursor:pointer}
-.profile-bar-close:hover{background:#3b3d3e;border-radius:8px;color:#fff;transition:none}
+.profile-bar-close{width:36px;height:36px;min-width:36px;min-height:36px;max-width:36px;max-height:36px;display:grid;place-items:center;flex:none;border-radius:50%;background:linear-gradient(145deg,#ff4d4d,#d61f2c);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(214,31,44,.4),inset 0 1px 0 rgba(255,255,255,.25);font-size:22px;line-height:1;cursor:pointer}
+.profile-bar-close:hover{background:linear-gradient(145deg,#ff6666,#e02635)}
 @media(max-width:600px){.profile-complete-bar{--drm-position-anchor-profile-complete-top:calc(100dvh - 120px);top:var(--drm-position-anchor-profile-complete-top, calc(100dvh - 120px));width:calc(100vw - 20px);gap:8px;padding:7px}}
 @media(max-width:600px){.profile-bar-message{font-size:10px;gap:3px}}
 @media(max-width:600px){.profile-bar-action{padding:0 10px}}
