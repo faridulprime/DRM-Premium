@@ -1,4 +1,6 @@
-/* Mobile main menu — Design 02 Frosted Glass (owner pick, 2026-12-14).
+/* Main menu — Design 02 Frosted Glass (owner pick, 2026-12-14;
+   desktop look = mobile look, owner order 2026-12-25, open/close
+   behaviour unchanged in desktop-sidebar.css).
    Floating frosted drawer: left/bottom 10px inset, 230px wide, radius 24,
    backdrop blur, pill items, blue active state. Top edge below the
    top-row menu button: header padding-top 8px + 40px menu disc = menu
@@ -6,7 +8,7 @@
    Mobile only (<=760px); desktop sidebar in desktop-sidebar.css.
    Loaded after desktop-sidebar.css on homepage + public profile, and
    scoped to those pages, so plain specificity wins — no force flags. */
-@media(max-width:760px){
+@media(min-width:0px){
   body:is(.home-page,.public-profile-page) #ytSidebar{
     left:10px;top:58px;bottom:10px;right:auto;
     width:min(230px,calc(100vw - 20px));min-width:min(230px,calc(100vw - 20px));max-width:min(230px,calc(100vw - 20px));
@@ -101,4 +103,9 @@
   body:is(.home-page,.public-profile-page) #ytSidebar .drm-backup-copy small{
     display:block;color:#a7adb3;font-size:12px;font-weight:400;
     line-height:1.45;margin:0}
+}
+
+/* Desktop: same frosted look, floating below the 64px header. */
+@media(min-width:761px){
+  body:is(.home-page,.public-profile-page) #ytSidebar{top:74px}
 }
