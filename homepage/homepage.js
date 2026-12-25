@@ -900,7 +900,7 @@ function msgAvatar(url,cls){return '<span class="'+cls+'"><img src="'+DRMUtils.e
    the player/content; clamped so it never leaves the viewport top,
    max-height cap leaves 12px at the screen bottom, list scrolls
    inside. Same pattern as notifications' notifPlacePanel. */
-function msgPlacePanel(){const p=$("#messengerPanel"),b=$("#messengerButton");if(!p)return;if(!b||b.hidden){p.style.top="";p.style.maxHeight="";return;}const r=b.getBoundingClientRect();const gap=0;const top=Math.max(8,Math.round(r.bottom)+gap);p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}
+function msgPlacePanel(){const p=$("#messengerPanel"),b=$("#messengerButton");if(!p)return;if(!b||b.hidden){p.style.top="";p.style.maxHeight="";return;}const r=b.getBoundingClientRect();const gap=5;const top=Math.max(8,Math.round(r.bottom)+gap);p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}
 function msgRePlacePanel(){const p=$("#messengerPanel");if(p&&!p.hidden)msgPlacePanel();}
 window.addEventListener("resize",msgRePlacePanel);
 window.addEventListener("orientationchange",msgRePlacePanel);

@@ -55,7 +55,7 @@ document.addEventListener("click",async e=>{
    Desktop: icon bottom + 4px breathing. Fixed positioning measured
    from the icon rect, recomputed on resize/rotate/scroll so the panel
    follows the icon; clamped so it never leaves the viewport top. */
-function notifPlacePanel(){const p=notif$("#notificationPanel"),b=notif$("#notificationButton");if(!p)return;if(!b||b.hidden){p.style.top="";p.style.maxHeight="";return;}const r=b.getBoundingClientRect();const gap=window.innerWidth<=760?0:20;const top=Math.max(8,Math.round(r.bottom)+gap);p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}
+function notifPlacePanel(){const p=notif$("#notificationPanel"),b=notif$("#notificationButton");if(!p)return;if(!b||b.hidden){p.style.top="";p.style.maxHeight="";return;}const r=b.getBoundingClientRect();const gap=5;const top=Math.max(8,Math.round(r.bottom)+gap);p.style.top=top+"px";p.style.maxHeight="calc(100dvh - "+(top+12)+"px)";}
 function notifRePlace(){const p=notif$("#notificationPanel");if(p&&!p.hidden)notifPlacePanel();}
 window.addEventListener("resize",notifRePlace);
 window.addEventListener("orientationchange",notifRePlace);
