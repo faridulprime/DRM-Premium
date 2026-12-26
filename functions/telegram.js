@@ -15,6 +15,7 @@
 
 import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
+import { deleteCard, syncReleaseYear } from "./_video-card.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
@@ -188,13 +189,8 @@ async function clearPendingWork(env, userId) {
   const pend = (await env.DB.prepare(
     "SELECT id FROM videos WHERE owner_id=? AND COALESCE(approval_status,'approved')='pending'"
   ).bind(userId).all().catch(() => ({ results: [] }))).results || [];
-  const stmts = [env.DB.prepare("DELETE FROM pending_edits WHERE editor_id=?").bind(userId)];
-  for (const v of pend) {
-    for (const t of ["video_links","card_reactions","notifications","movie_metadata","movie_folder_assignments","pending_edits"])
-      stmts.push(env.DB.prepare("DELETE FROM " + t + " WHERE video_id=?").bind(v.id));
-    stmts.push(env.DB.prepare("DELETE FROM videos WHERE id=?").bind(v.id));
-  }
-  await env.DB.batch(stmts).catch(() => {});
+  await env.DB.prepare("DELETE FROM pending_edits WHERE editor_id=?").bind(userId).run().catch(() => {});
+  for (const v of pend) await deleteCard(env, v.id).catch(() => {});
 }
 
 /* Brand-new category in an edit (same rule as site API): the row is
@@ -239,6 +235,9 @@ async function applyPendingEdit(env, vid, pay, editorId) {
   };
   try { await env.DB.batch([...head, ...links(true)]); }
   catch (e) { if (!/size|no such column/i.test(String(e?.message || e))) throw e; await env.DB.batch([...head, ...links(false)]); }
+  /* Year filter/folders read movie_metadata.release_year (same rule
+     as the site API): keep it in step with the live release_date. */
+  await syncReleaseYear(env, vid, pay.release_date);
 }
 const fmtDate = (ms) => new Date(Number(ms) + 6 * 3600000).toISOString().slice(0, 10); /* Asia/Dhaka date */
 
@@ -990,10 +989,8 @@ export async function onRequestPost(context) {
         if (actor.level !== "owner") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Owner-level only ⛔" }); return new Response("ok"); }
         const v = await env.DB.prepare("SELECT id,title FROM videos WHERE id=?").bind(id).first().catch(() => null);
         if (v) {
-          await env.DB.batch([
-            env.DB.prepare("DELETE FROM video_links WHERE video_id=?").bind(id),
-            env.DB.prepare("DELETE FROM videos WHERE id=?").bind(id),
-          ]);
+          await ensurePendingEdits(env).catch(() => {});
+          await deleteCard(env, id);
           await audit(env, actor, "deletecard", `${v.id} ${v.title}`);
         }
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: v ? "Deleted 🗑" : "Already gone" });

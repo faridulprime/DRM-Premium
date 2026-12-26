@@ -1,3 +1,4 @@
+import { deleteCard, syncReleaseYear } from "../_video-card.js";
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
 const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","homepage-login","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","telegram","stats","dmca","title","content","terms","privacy","legal","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
@@ -158,13 +159,8 @@ async function ensureEditTables(env){
 async function clearPendingWork(env,userId){
  await ensureEditTables(env).catch(()=>{});
  const pend=(await env.DB.prepare("SELECT id FROM videos WHERE owner_id=? AND COALESCE(approval_status,'approved')='pending'").bind(userId).all().catch(()=>({results:[]}))).results||[];
- const stmts=[env.DB.prepare("DELETE FROM pending_edits WHERE editor_id=?").bind(userId)];
- for(const v of pend){
-  for(const t of ["video_links","card_reactions","notifications","movie_metadata","movie_folder_assignments","pending_edits"])
-   stmts.push(env.DB.prepare("DELETE FROM "+t+" WHERE video_id=?").bind(v.id));
-  stmts.push(env.DB.prepare("DELETE FROM videos WHERE id=?").bind(v.id));
- }
- await env.DB.batch(stmts).catch(()=>{});
+ await env.DB.prepare("DELETE FROM pending_edits WHERE editor_id=?").bind(userId).run().catch(()=>{});
+ for(const v of pend)await deleteCard(env,v.id).catch(()=>{});
  bumpPublicLists();
 }
 /* video_links input: {quality: url} (legacy) or
@@ -266,6 +262,9 @@ async function applyEditPayload(env,vid,pay,extraSets,extraVals,createCategoryOw
  try{await env.DB.batch([...head,...linkSyncStmts(env,vid,pay.links||[],now,true,oldLinks)]);}
  catch(e){if(!/size|no such column/i.test(String(e?.message||e)))throw e;
   await env.DB.batch([...head,...linkSyncStmts(env,vid,pay.links||[],now,false,oldLinks)]);}
+ /* Year filter/folders read movie_metadata.release_year: keep it in
+    step with the live release_date (clearing the date clears it). */
+ await syncReleaseYear(env,vid,pay.release_date);
 }
 
 /* Pending-edit approve recheck (2026-12-26): a link that was free
@@ -741,7 +740,7 @@ async function handle(req,env){
   const capped=!staff&&await goCapActive(req,env);
   const wait=staff||capped?0:GO_COUNTDOWN_SECONDS;
   const visitor=await goVisitor(req,env,sessionUser);
-  await goCount(req,env,row,sessionUser?.id,"view",visitor.key);
+  if(!staff)await goCount(req,env,row,sessionUser?.id,"view",visitor.key); /* staff test views never count in stats */
   return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,resolve_token:await goToken(env,row.id,"resolve",Math.floor(Date.now()/1000))},200,visitor.cookie?{"set-cookie":visitor.cookie}:undefined);
  }
  if(p[0]==="go"&&p.length===3&&p[2]==="resolve"&&m==="POST"){
@@ -754,7 +753,7 @@ async function handle(req,env){
   if(!staff&&now-parsed.iat>300)return fail("This download link has expired. Please open the download page again.",410);
   if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
   const visitor=await goVisitor(req,env,sessionUser);
-  await goCount(req,env,row,sessionUser?.id,"download",visitor.key);
+  if(!staff)await goCount(req,env,row,sessionUser?.id,"download",visitor.key); /* staff test downloads never count in stats */
   /* Fixed 10-minute cap (2026-12-26): the cookie is set only when
      the real countdown ran. A capped resolve must not refresh it,
      or downloading every 9 minutes would bypass ads forever. */
@@ -1876,10 +1875,15 @@ async function handle(req,env){
   const catName=(textOK(d?.category_name,50)?d.category_name.trim():d.category.trim());
   const catSlug=slugify(d?.category_slug||catName);
   if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return fail("Category name is not valid.",400);
-  let cat=await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();
-  if(!cat){try{await env.DB.prepare("INSERT OR IGNORE INTO categories(id,slug,name,owner_id,sort_order) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),catSlug,catName,user.id,Date.now()).run();cat=await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=?").bind(catSlug).first();}catch(e){return fail("Category could not be created.",400);}}
-  if(!cat)return fail("Category could not be created.",400);
-  const finalCatName=cat.name||catName;const finalCatSlug=cat.slug||catSlug;
+  /* Brand-new category (2026-12-26, same rule as edits): lookup
+     only here. The row is created after validation passes AND the
+     card goes live — immediately for Owner/Moderator, on approve
+     for an Admin pending upload (moderation/telegram verdict), and
+     never for a failed or rejected upload, so an unapproved empty
+     category never becomes public. Until then the name/slug ride
+     on the video row itself. */
+  const cat=await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();
+  let finalCatName=cat?.name||catName;let finalCatSlug=cat?.slug||catSlug;
   const isPending=user.role==="admin";
   const approval=isPending?"pending":"approved";
   const published=isPending?0:(d.published===false?0:1);
@@ -1910,6 +1914,8 @@ async function handle(req,env){
      await env.DB.batch([legacyStmt,...linkInsertStmts(env,vid,links,now,false)]);}
    }else throw e;
   }
+  if(!cat&&!isPending){const made=await ensureCategory(env,finalCatName,finalCatSlug,user.id).catch(()=>null);
+   if(made&&(made.name!==finalCatName||made.slug!==finalCatSlug)){finalCatName=made.name;finalCatSlug=made.slug;await env.DB.prepare("UPDATE videos SET category=?,category_slug=? WHERE id=?").bind(finalCatName,finalCatSlug,vid).run().catch(()=>{});}}
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
   bumpPublicLists();return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
@@ -2010,7 +2016,6 @@ async function handle(req,env){
      over this one later. */
   await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(p[2]).run().catch(()=>{});
   await env.DB.prepare("DELETE FROM notifications WHERE video_id=? AND type='pending_edit' AND read_at IS NULL").bind(p[2]).run().catch(()=>{});
-  if(hasRd&&rd){try{await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}
   if(isAdminEdit&&wasStatus!=="pending"){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",p[2],pay.title,"Edited upload awaiting approval",user.id);}
   bumpPublicLists();return json({ok:true,approval_status:nextStatus,published:nextPublished,changes});
  }
@@ -2069,15 +2074,7 @@ async function handle(req,env){
   /* Delete the card and everything that references it in one batch,
      so no orphan links/reactions/notifications/metadata survive. */
   await ensureEditTables(env).catch(()=>{});
-  const stmts=["video_links","card_reactions","notifications","movie_metadata","movie_folder_assignments","pending_edits"].map(t=>env.DB.prepare("DELETE FROM "+t+" WHERE video_id=?").bind(p[2]));
-  stmts.push(env.DB.prepare("DELETE FROM videos WHERE id=?").bind(p[2]));
-  try{await env.DB.batch(stmts);}
-  catch(e){
-   /* Optional tables may be missing in some environments: delete
-      each on its own, ignoring missing-table errors, then the card. */
-   for(const st of stmts.slice(0,-1))await st.run().catch(()=>{});
-   await stmts[stmts.length-1].run();
-  }
+  await deleteCard(env,p[2]);
   bumpPublicLists();return json({ok:true});
  }
  if(p[0]==="admin"&&p[1]==="categories"&&p.length===2&&m==="GET"){const r=await env.DB.prepare("SELECT id,name,sort_order FROM categories WHERE (? IN ('owner','moderator') OR owner_id=?) ORDER BY sort_order,name").bind(user.role,user.id).all();return json(r.results||[])}
