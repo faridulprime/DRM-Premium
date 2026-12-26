@@ -17,7 +17,7 @@
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
 <link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-48">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/messages/messages.css?v=messages-36-sc-20">
+<link rel="stylesheet" href="/messages/messages.css?v=messages-62-sc-20">
 </head>
 <body class="messages-page">
 <header class="msg-topbar">
@@ -28,12 +28,20 @@
 </header>
 <main class="msg-layout">
   <section class="msg-convs" aria-label="Conversations">
-    <div class="msg-convs-head"><h1>Inbox</h1><span id="msgConvCount"></span></div>
+    <div class="msg-convs-head"><h1>Messages</h1><span class="msg-rail-chip" id="msgUnreadChip" hidden></span><button type="button" class="msg-new-btn" id="msgNewBtn">✎ New message</button></div>
+    <div class="msg-rail-search"><input id="msgRailSearch" type="search" placeholder="Search conversations…" aria-label="Search conversations" autocomplete="off"></div>
+    <div class="msg-rail-tabs" id="msgRailTabs" role="tablist" aria-label="Conversation filter">
+      <button type="button" role="tab" data-rail-filter="all" class="on" aria-selected="true">All</button>
+      <button type="button" role="tab" data-rail-filter="unread" aria-selected="false">Unread</button>
+      <button type="button" role="tab" data-rail-filter="archived" aria-selected="false">Archived</button>
+    </div>
     <div id="msgConvList" class="msg-conv-list"><div class="msg-state">Loading…</div></div>
   </section>
   <section class="msg-thread" aria-label="Conversation">
     <div id="msgThreadHead" class="msg-thread-head"><span class="msg-thread-title">Select a conversation</span></div>
+    <div class="msg-thread-search" id="msgThreadSearchWrap" hidden><input id="msgThreadSearch" type="search" placeholder="Search in this conversation…" aria-label="Search in this conversation" autocomplete="off"><span class="msg-thread-search-note" id="msgThreadSearchNote"></span></div>
     <div id="msgThreadBody" class="msg-thread-body"><div class="msg-state">Pick someone from your inbox to read and reply.</div></div>
+    <div id="msgReplyChip" class="msg-dock-replychip" hidden><span id="msgReplyText"></span><button id="msgReplyCancel" type="button" aria-label="Cancel reply">×</button></div>
     <div class="msg-composer" id="msgComposer" hidden>
       <button id="msgGifBtn" class="msg-gif-btn" type="button" aria-label="Choose a GIF" title="Choose a GIF" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7.695 1h.61c1.367 0 2.47 0 3.337.117.9.12 1.658.38 2.26.981.602.602.86 1.36.982 2.26.116.867.116 1.97.116 3.337v.61c0 1.367 0 2.47-.117 3.337-.12.9-.38 1.658-.981 2.26-.602.602-1.36.86-2.26.982-.867.116-1.97.116-3.337.116h-.61c-1.367 0-2.47 0-3.337-.117-.9-.12-1.658-.38-2.26-.981-.602-.602-.86-1.36-.981-2.26C1 10.775 1 9.672 1 8.305v-.61c0-1.367 0-2.47.117-3.337.12-.9.38-1.658.981-2.26.602-.602 1.36-.86 2.26-.981C5.225 1 6.328 1 7.695 1zM4.812 5.008A2.062 2.062 0 0 0 2.75 7.07v1.942a1.995 1.995 0 0 0 3.99 0v-.727a.75.75 0 0 0-1.5 0v.727a.495.495 0 0 1-.99 0V7.07c0-.31.252-.562.562-.562H5a.75.75 0 1 0 0-1.5h-.188zm3.438 0a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75zm2.5 0a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 0 1.5 0v-1.5h.5a.75.75 0 0 0 0-1.5h-.5v-.75h1a.75.75 0 0 0 0-1.5h-1.75z"/></svg></button>
       <textarea id="msgInput" rows="2" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"></textarea>
@@ -43,8 +51,15 @@
   </section>
 </main>
 <div id="msgGifPop" class="msg-pop-card msg-pop-page" role="dialog" aria-label="Choose a GIF" hidden><div class="msg-pop-head"><strong>Choose a GIF</strong><button type="button" class="msg-pop-x" data-popclose aria-label="Close">&times;</button></div><p class="msg-pop-note">Paste a GIF link (https, ending in .gif) and it will be sent as an image.</p><div class="msg-pop-row"><input id="msgGifUrl" class="msg-pop-search" type="url" placeholder="https://…/funny.gif" aria-label="GIF link"><button type="button" id="msgGifSend" class="msg-pop-send">Send</button></div></div>
+<div id="msgComposeWrap" class="msg-compose-wrap msg-compose-page" hidden><div class="msg-compose-sheet" role="dialog" aria-label="New message"><div class="msg-compose-grab"></div><h4>New message</h4><p>Who do you want to message?</p><input class="msg-compose-input" id="msgComposeInput" type="search" placeholder="Search people by name or @username" aria-label="Search people by name or username" autocomplete="off"><p class="msg-compose-label" id="msgComposeLabel">Recent</p><div class="msg-compose-list" id="msgComposeList"></div><button type="button" class="msg-compose-cancel" id="msgComposeCancel">Cancel</button></div></div>
+<div id="msgReactPop" class="msg-react-pop" hidden><button type="button" data-react="👍">👍</button><button type="button" data-react="❤️">❤️</button><button type="button" data-react="😆">😆</button><button type="button" data-react="😮">😮</button><button type="button" data-react="😢">😢</button><button type="button" data-react="😡">😡</button></div>
+<div id="msgPeerMenu" class="msg-row-menu msg-peer-menu" role="menu" aria-label="Conversation options" hidden><button type="button" role="menuitem" data-peeract="archive"><span>Archive chat</span></button><button type="button" role="menuitem" data-peeract="mute"><span>Mute notifications</span></button><button type="button" role="menuitem" data-peeract="block"><span>Block</span></button></div>
+<div id="msgMsgMenu" class="msg-row-menu" role="menu" aria-label="Message actions" hidden><button type="button" role="menuitem" data-msgact="remove"><span>Delete</span></button><button type="button" role="menuitem" data-msgact="forward"><span>Forward</span></button><button type="button" role="menuitem" data-msgact="report"><span>Report</span></button></div>
+<div id="msgForwardPop" class="msg-pop-card" role="dialog" aria-label="Forward message" hidden><div class="msg-pop-head"><strong>Forward</strong><button type="button" class="msg-pop-x" data-fwdclose aria-label="Close">&times;</button></div><input id="msgForwardSearch" class="msg-pop-search" type="search" placeholder="Search chats" aria-label="Search chats"><div id="msgForwardList" class="msg-pop-list"></div></div>
+<div id="msgConfirm" class="msg-confirm" hidden><div class="msg-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="msgConfirmTitle"><h3 id="msgConfirmTitle"></h3><p id="msgConfirmText"></p><div class="msg-confirm-actions"><button type="button" id="msgConfirmCancel">Cancel</button><button type="button" id="msgConfirmAlt" hidden></button><button type="button" id="msgConfirmOk">Confirm</button></div></div></div>
+<div id="msgActionToast" class="msg-action-toast" hidden><span id="msgActionToastText"></span><button type="button" id="msgActionToastUndo">Undo</button></div>
 <p id="msgNotice" class="msg-notice" role="status" aria-live="polite"></p>
 <script src="/emoji-picker/emoji-picker.js?v=emoji-13"></script>
-<script src="/messages/messages.js?v=messages-60"></script>
+<script src="/messages/messages.js?v=messages-61"></script>
 </body>
 </html>

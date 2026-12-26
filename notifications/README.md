@@ -59,3 +59,15 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   panel on the homepage closes the Messenger panel.
 
 Mobile hunt 2026-12-17: row … visible on touch (36px), mobile close button in head, polling skips while a row menu is open.
+
+## 6A Deep Search (gallery uiux-errors-10b, 2026-12-26)
+Search runs server-side across **all** notifications:
+`GET /api/notifications?q=<text>&unread=1&offset=<n>` matches
+title/body/type, card title/category and actor username/name;
+response adds `search_total` (every match) while `total` stays the
+full count. The panel shows the gallery progress ring while
+searching, a "N matches across all M notifications" line, `<mark>`
+highlights, and an honest empty state only after the server
+answers. "See previous" pages through server matches. The search
+toggle/bar root `display:none` (unreachable on every width) was
+deleted; the bar is the gallery pill on desktop and mobile.

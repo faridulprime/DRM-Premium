@@ -64,6 +64,17 @@ injected from their own folders.
   included). Banned and suspended accounts both get the full-screen
   restriction screen (ban = no countdown) and are treated as signed
   out everywhere else — never the signed-in UI with failing APIs.
+- UI/UX fixes 10b (2026-12-26): **1A** each homepage section shows a
+  shown/total count chip, green progress bar and Show more (+30, in
+  place) / Show less under the grid (`sectionState` in `homepage.js`,
+  `.sec-*` in `homepage.css`), so titles past `card_limit` are
+  reachable; **2A** search mode ranks exact-title-first with a result
+  count, reason chips and title highlight (ranking in `search/`);
+  **3A** scroll-up slim glass bar (`initSlimBar()`, styles in
+  `header/header.css`); **10A** pending Approve in the Movies panel is
+  a two-step pill — first tap arms an inline confirm strip, a failure
+  shows an error strip with Retry, never silence
+  (`armPendingApproveButtons()` replaces the card's one-tap button).
 - The profile menu (markup/CSS/logic) is `profile-menu/profile-menu.*` —
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).

@@ -803,6 +803,39 @@ async function handle(req,env){
   for(const v of rows)v.reacted_by_me=mine.has(v.id);
   return rows;
  }
+ /* 9A Live Duplicate Radar API (gallery uiux-errors-10b): staff-only.
+    POST /api/videos/duplicate-check
+    Body: {links:[{url,quality?}|"url",...], exclude_video_id?}
+    (video_id accepted as an alias for exclude_video_id, edit mode).
+    Returns {ok:true,has_duplicate,results:[{url,quality,duplicate,
+    match:null|{video_id,title,quality}}]} in input order. A link
+    repeated inside the same submission flags duplicate on the later
+    copies (match.video_id null). Invalid/empty links report
+    duplicate:false, match:null — the upload form owns URL validity.
+    This is a live check only; upload/update/approve guards remain. */
+ if(p[0]==="videos"&&p[1]==="duplicate-check"&&p.length===2&&m==="POST"){
+  const user=await getSession(req,env);
+  if(!user||!["owner","admin","moderator"].includes(user.role))return fail("Staff login required.",403);
+  const d=await readBody(req);
+  const raw=Array.isArray(d?.links)?d.links.slice(0,20):[];
+  const excludeId=String(d?.exclude_video_id||d?.exclude_id||d?.video_id||"").trim()||null;
+  const items=raw.map(x=>({url:String(typeof x==="string"?x:(x?.url||"")).trim().slice(0,1000),quality:String((x&&typeof x==="object"&&x.quality)||"").trim().slice(0,30)||null}));
+  const urls=[...new Set(items.map(x=>x.url).filter(x=>/^https?:\/\//i.test(x)))];
+  const byUrl={};
+  if(urls.length){
+   const rows=await inQuery(env,urls,ph=>"SELECT l.url,l.quality,l.video_id,v.title FROM video_links l JOIN videos v ON v.id=l.video_id WHERE l.url IN ("+ph+")"+(excludeId?" AND l.video_id<>?":""),excludeId?[excludeId]:[]);
+   for(const r of rows)if(!byUrl[r.url])byUrl[r.url]={video_id:r.video_id,title:String(r.title||"another card").slice(0,120),quality:r.quality};
+  }
+  const seen=new Map();
+  const results=items.map(x=>{
+   const valid=/^https?:\/\//i.test(x.url);
+   let match=valid?(byUrl[x.url]||null):null;
+   if(valid&&!match&&seen.has(x.url))match={video_id:null,title:"Same link entered twice in this form",quality:seen.get(x.url)};
+   if(valid&&!seen.has(x.url))seen.set(x.url,x.quality);
+   return {url:x.url,quality:match?match.quality:x.quality,duplicate:!!match,title:match?match.title:null,match};
+  });
+  return json({ok:true,has_duplicate:results.some(r=>r.duplicate),results});
+ }
  if(p[0]==="videos"&&p[1]&&p[2]==="react"&&m==="POST"){
   const vid=decodeURIComponent(p[1]);
   /* Guest identity is a server-signed cookie; any client-sent device
@@ -1269,7 +1302,17 @@ async function handle(req,env){
   if(q.length<2)return json({people:[]});
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
   const like="%"+escLike(q)+"%";
-  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=? AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=u.id AND bf.peer_id=? AND bf.blocked=1)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id LEFT JOIN user_restrictions br ON br.user_id=u.id AND br.restriction_type='ban' AND (br.expires_at IS NULL OR br.expires_at>?) WHERE br.user_id IS NULL AND u.id<>? AND NOT EXISTS (SELECT 1 FROM conversation_flags xb WHERE xb.blocked=1 AND ((xb.user_id=? AND xb.peer_id=u.id) OR (xb.user_id=u.id AND xb.peer_id=?))) AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,user.id,nowSec,user.id,user.id,user.id,like,like,q,escLike(q)+"%").all()).results||[];
+  /* Compose people-search (4A): banned AND suspended accounts never
+     appear, and block/restrict in either direction hides both sides
+     (the restricted sender is not told; send also enforces this).
+     Restricted column ships with migration 0027 — fall back to the
+     block-only query until it exists instead of erroring. */
+  const nowSec=Math.floor(Date.now()/1000);
+  const peopleSql=restrict=> "SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=? AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=u.id AND bf.peer_id=? AND bf.blocked=1)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id LEFT JOIN user_restrictions br ON br.user_id=u.id AND br.restriction_type IN ('ban','suspend') AND (br.expires_at IS NULL OR br.expires_at>?) WHERE br.user_id IS NULL AND u.id<>? AND NOT EXISTS (SELECT 1 FROM conversation_flags xb WHERE (xb.blocked=1"+(restrict?" OR xb.restricted=1":"")+") AND ((xb.user_id=? AND xb.peer_id=u.id) OR (xb.user_id=u.id AND xb.peer_id=?))) AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8";
+  const peopleBinds=[nowSec-30,user.id,nowSec,user.id,user.id,user.id,like,like,q,escLike(q)+"%"];
+  let rows;
+  try{rows=(await env.DB.prepare(peopleSql(true)).bind(...peopleBinds).all()).results||[];}
+  catch{rows=(await env.DB.prepare(peopleSql(false)).bind(...peopleBinds).all()).results||[];}
   return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:drmDisplayName(x.full_name,x.serial),avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:!!x.online}))});
  }
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
@@ -1359,7 +1402,7 @@ async function handle(req,env){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const peerId=(u.searchParams.get("with")||"").trim();
   if(!peerId)return fail("Choose a conversation.",400);
-  const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(peerId).first();
+  const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(EXISTS(SELECT 1 FROM visitor_presence vp WHERE vp.presence_key='u:'||u.id AND vp.last_seen>=?) AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=u.id AND bf.peer_id=? AND bf.blocked=1)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(Math.floor(Date.now()/1000)-30,user.id,peerId).first();
   if(!peer)return fail("That user was not found.",404);
    /* Newest page first (the old ASC LIMIT 200 hid every message after the
       first 200). ?limit=1..100 (default 50); ?before=<created_at>:<id>
@@ -1392,7 +1435,7 @@ async function handle(req,env){
    const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
    let replyById={};
    if(replyIds.length){const rp=await inQuery(env,replyIds,ph=>"SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+ph+") AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=m.id)",[user.id]);for(const x of rp)replyById[x.id]=x;}
-  return json({peer:{id:peer.id,name:drmDisplayName(peer.full_name,peer.serial),username:peer.username||"",role:peer.role||"user",avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor});
+  return json({peer:{id:peer.id,name:drmDisplayName(peer.full_name,peer.serial),username:peer.username||"",role:peer.role||"user",online:!!peer.online,avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
@@ -1531,12 +1574,28 @@ async function handle(req,env){
  if(p[0]==="notifications"){
   const nUser=await getSession(req,env);if(!nUser)return fail("Login required.",401);
   if(p.length===1&&m==="GET"){
-   const offset=Math.max(0,Math.min(10000,Number(u.searchParams.get("offset"))||0));
+   const offset=Math.max(0,Math.min(100000,Number(u.searchParams.get("offset"))||0));
    await ensureEditTables(env).catch(()=>{});
-   const rows=(await env.DB.prepare("SELECT n.*,EXISTS(SELECT 1 FROM pending_edits pe WHERE pe.video_id=n.video_id) AS has_pending_edit,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,u.role AS actor_role,u.rowid AS actor_serial,up.full_name AS actor_full_name,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50 OFFSET ?").bind(nUser.id,offset).all()).results||[];
+   /* 6A Deep Search (gallery uiux-errors-10b): ?q= searches ALL of
+      the user's notifications server-side (title/body/type, card
+      title/category, actor username/name) — never just the loaded
+      50. ?unread=1 applies the Unread pill server-side too, so the
+      match count is honest. search_total counts every match;
+      total stays the full notification count. */
+   const q=String(u.searchParams.get("q")||"").trim().slice(0,120).toLowerCase();
+   const unreadOnly=u.searchParams.get("unread")==="1";
+   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
+   const like="%"+escLike(q)+"%";
+   const where=["n.user_id=?"],binds=[nUser.id];
+   if(unreadOnly)where.push("n.read_at IS NULL");
+   if(q){where.push("(lower(COALESCE(n.title,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.body,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.type,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(v.title,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(v.category,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(u.username,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\')");binds.push(like,like,like,like,like,like,like);}
+   const fromWhere="FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE "+where.join(" AND ");
+   const rows=(await env.DB.prepare("SELECT n.*,EXISTS(SELECT 1 FROM pending_edits pe WHERE pe.video_id=n.video_id) AS has_pending_edit,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,u.role AS actor_role,u.rowid AS actor_serial,up.full_name AS actor_full_name,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated "+fromWhere+" ORDER BY n.created_at DESC LIMIT 50 OFFSET ?").bind(...binds,offset).all()).results||[];
+   const matchCount=(q||unreadOnly)?await env.DB.prepare("SELECT COUNT(*) AS n "+fromWhere).bind(...binds).first():null;
    const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(read_at IS NULL) AS unread,SUM(read_at IS NULL AND (type LIKE '%pending%' OR type LIKE '%report%' OR type LIKE '%apply%' OR type LIKE '%application%' OR type LIKE '%approval%')) AS action_unread FROM notifications WHERE user_id=?").bind(nUser.id).first();
    const total=Number(counts?.total||0),unread=Number(counts?.unread||0),action_unread=Number(counts?.action_unread||0);
-   return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread,total,has_more:offset+rows.length<total});
+   const search_total=matchCount?Number(matchCount.n||0):total;
+   return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread,total,search_total,q,has_more:offset+rows.length<search_total});
   }
   if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id&&d?.unread)await env.DB.prepare("UPDATE notifications SET read_at=NULL WHERE id=? AND user_id=?").bind(String(d.id),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
   if(p[1]==="delete"&&m==="POST"){const d=await readBody(req);if(d?.id)await env.DB.prepare("DELETE FROM notifications WHERE id=? AND user_id=?").bind(String(d.id),nUser.id).run();return json({ok:true});}

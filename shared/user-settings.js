@@ -476,10 +476,40 @@ window.DRMSettings={
  get:function(k){return extra[k];},
  set:function(k,v){if(SECRET_RE.test(k))return;extra[k]=v;applyExtra();scheduleSave();},
  snapshot:snapshot,
- reset:async function(){                  /* 9A */
-   eraseBrowserSettings();accountRevision=0;baseSnapshot=null;lastSent="";
-   if(user){try{await origFetch("/api/user-settings",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});}catch(e){}}
-   location.reload();
+ /* 7B Hold-to-Reset + Undo: reset returns the previous snapshot —
+    including unsaved edits still waiting on the save debounce
+    (extra is in memory, pref keys are already in localStorage) —
+    and never reloads, so unsaved work elsewhere on the page
+    survives. The pending debounce is cancelled so it cannot
+    re-save over the reset or race the Undo restore. */
+ reset:async function(){
+   clearTimeout(saveTimer);saveTimer=null;
+   var prev=clone(stripSecrets(snapshot()));
+   eraseBrowserSettings();
+   clearTimeout(saveTimer);saveTimer=null;
+   applyExtra();
+   try{window.dispatchEvent(new CustomEvent("drm-settings-applied",{detail:{settings:snapshot()}}));}catch(e){}
+   if(user){
+     try{
+       var r=await origFetch("/api/user-settings",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
+       if(!r.ok)throw new Error("reset failed");
+     }catch(e){
+       applySnapshot(clone(prev));
+       clearTimeout(saveTimer);saveTimer=null;
+       throw e;
+     }
+   }
+   accountRevision=0;baseSnapshot=null;lastSent="";
+   return prev;
+ },
+ restore:async function(prev){
+   if(!prev||typeof prev!=="object")return;
+   clearTimeout(saveTimer);saveTimer=null;
+   applySnapshot(clone(prev));
+   clearTimeout(saveTimer);saveTimer=null;
+   lastSent="";
+   if(user)await saveNow(stripSecrets(snapshot()),false);
+   else guestSave();
  },
  user:function(){return user;},
  bindAccount:bindAccount,

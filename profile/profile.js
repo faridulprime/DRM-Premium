@@ -23,4 +23,50 @@ $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const b
 });
 loadProfile().catch(e=>setStatus(e.message,true));
 
-document.getElementById("resetSettings")?.addEventListener("click",()=>{if(window.DRMSettings)window.DRMSettings.reset();});
+/* 7B Hold-to-Reset Ring + Undo (gallery uiux-errors-10b): press and
+   hold 1.2s — a tap or early release resets nothing, so unsaved
+   profile edits and unsaved settings stay untouched until the ring
+   completes. Reset does not reload (unsaved profile edits survive);
+   the Undo toast restores the previous settings snapshot, unsaved
+   settings edits included (DRMSettings.reset returns it). */
+(function(){
+ const ring=document.getElementById("resetSettings"),note=document.getElementById("resetHoldNote"),
+       toastEl=document.getElementById("resetToast"),undoBtn=document.getElementById("resetUndo");
+ if(!ring)return;
+ let raf=0,start=0,holding=false,busy=false,prevSettings=null,toastTimer=0;
+ const stop=()=>{holding=false;cancelAnimationFrame(raf);ring.style.setProperty("--p",0);};
+ async function complete(){
+  stop();
+  if(busy)return;
+  if(!window.DRMSettings){note.textContent="Settings are still loading — try again in a moment.";return;}
+  busy=true;
+  try{
+   prevSettings=await window.DRMSettings.reset();
+   note.textContent="Reset done — Undo is waiting below.";
+   toastEl.hidden=false;
+   clearTimeout(toastTimer);
+   toastTimer=setTimeout(()=>{toastEl.hidden=true;prevSettings=null;},7000);
+  }catch(e){note.textContent="Reset failed — nothing was changed.";}
+  busy=false;
+ }
+ function begin(e){
+  if(busy||holding)return;
+  if(e&&e.type==="pointerdown")e.preventDefault();
+  holding=true;start=performance.now();
+  const tick=t=>{if(!holding)return;const p=(t-start)/1200;ring.style.setProperty("--p",Math.min(1,p));if(p>=1)complete();else raf=requestAnimationFrame(tick);};
+  raf=requestAnimationFrame(tick);
+ }
+ ring.addEventListener("pointerdown",begin);
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>ring.addEventListener(ev,stop));
+ ring.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();begin(e);}});
+ ring.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")stop();});
+ ring.addEventListener("blur",stop);
+ undoBtn.addEventListener("click",async()=>{
+  clearTimeout(toastTimer);toastEl.hidden=true;
+  if(prevSettings&&window.DRMSettings){
+   try{await window.DRMSettings.restore(prevSettings);note.textContent="Restored. Nothing was lost.";}
+   catch(e){note.textContent="Undo failed — settings stay reset.";}
+  }
+  prevSettings=null;
+ });
+})();

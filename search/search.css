@@ -100,3 +100,15 @@ html[data-theme="dark"] body .global-search>.global-search-submit svg{display:bl
 @media(max-width:760px){html[data-theme="dark"] body .topbar .global-search>.global-search-submit{flex-basis:44px;width:44px;min-width:44px;height:44px;min-height:44px}}
 @media (min-width:1241px){html[data-theme] body header.topbar>form.yt-search.global-search{flex:0 1 252px;width:100%;max-width:252px;margin:0}}
 
+
+/* 2A Relevance Aurora Rank (gallery uiux-errors-10b, exact values):
+   count heading, reason chips and matched-text highlight on the
+   homepage search results grid. Markup is built by homepage.js;
+   the styles live here because search owns this component. */
+.search-count-line{margin:0 0 12px;font-size:13.5px;color:#f2f4f5}
+.search-count-line .search-count-for{color:#a7adb3}
+.search-reason-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.search-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#a7adb3}
+.search-chip.is-title{color:#00e676;border-color:rgba(0,230,118,.4);background:rgba(0,230,118,.1)}
+.search-chip.is-field{color:#5aa7ff;border-color:rgba(90,167,255,.4);background:rgba(90,167,255,.1)}
+mark.search-mark{background:rgba(0,230,118,.35);color:#eafff3;border-radius:3px;padding:0 2px}

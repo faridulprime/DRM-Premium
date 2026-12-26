@@ -4,6 +4,43 @@
 const notif$=s=>document.querySelector(s);
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
 let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="",notifVisible=8,notifTotal=0,notifOwnerId=undefined;
+/* 6A Deep Search (gallery uiux-errors-10b): search runs on the
+   server across ALL notifications (?q=&unread=1), never just the
+   loaded 50. notifSearchRows is null outside search mode; the
+   empty state only shows after the server answers. */
+let notifSearchRows=null,notifSearchTotal=0,notifSearchBusy=false,notifSearchHasMore=false,notifSearchSeq=0,notifSearchTimer=null;
+function notifFind(id){return (notifSearchRows||[]).find(x=>x.id===id)||notifCache.find(x=>x.id===id)||null;}
+function notifHighlight(text){
+ const q=notifQuery.trim();const esc=DRMUtils.esc(text);
+ if(!q)return esc;
+ const i=String(text).toLowerCase().indexOf(q.toLowerCase());
+ if(i<0)return esc;
+ return DRMUtils.esc(String(text).slice(0,i))+"<mark>"+DRMUtils.esc(String(text).slice(i,i+q.length))+"</mark>"+DRMUtils.esc(String(text).slice(i+q.length));
+}
+async function notifRunSearch(append){
+ const q=notifQuery.trim();if(!q){notifSearchRows=null;notifSearchBusy=false;renderNotifications();return;}
+ const seq=++notifSearchSeq;notifSearchBusy=true;renderNotifications();
+ const offset=append?(notifSearchRows||[]).length:0;
+ try{
+  const r=await fetch("/api/notifications?q="+encodeURIComponent(q)+(notifFilter==="unread"?"&unread=1":"")+"&offset="+offset,{credentials:"same-origin"});
+  if(seq!==notifSearchSeq)return;
+  if(!r.ok)throw new Error("Search failed ("+r.status+")");
+  const d=await r.json();if(seq!==notifSearchSeq)return;
+  const rows=d.notifications||[];
+  if(append){const seen=new Set((notifSearchRows||[]).map(n=>n.id));notifSearchRows=[...(notifSearchRows||[]),...rows.filter(n=>!seen.has(n.id))];}
+  else notifSearchRows=rows;
+  notifSearchTotal=Number(d.search_total??notifSearchRows.length);
+  notifSearchHasMore=!!d.has_more;
+  notifTotal=d.total??notifTotal;
+ }catch(e){if(seq===notifSearchSeq&&!append){notifSearchRows=[];notifSearchTotal=0;notifSearchHasMore=false;}}
+ if(seq===notifSearchSeq){notifSearchBusy=false;renderNotifications();}
+}
+function notifSearchSoon(){
+ clearTimeout(notifSearchTimer);
+ if(!notifQuery.trim()){notifSearchRows=null;notifSearchBusy=false;notifSearchSeq++;renderNotifications();return;}
+ notifSearchBusy=true;renderNotifications();
+ notifSearchTimer=setTimeout(()=>notifRunSearch(false),300);
+}
 function notifPref(k){try{const v=window.DRMSettings?window.DRMSettings.get(k):undefined;return v===undefined?true:!!v;}catch(e){return true;}}
 function notifProfileDot(unread,action){const t=notif$("#profileMenuToggle");if(!t)return;let dot=t.querySelector(".profile-alert-dot");if(!unread){if(dot)dot.remove();return;}if(!dot){dot=document.createElement("span");dot.className="profile-alert-dot";t.appendChild(dot);}dot.classList.toggle("is-action",!!action);dot.title=action?"Action needed":"New notifications";}
 function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidden=!n||!notifPref("notifBadge");b.textContent=n?(n>9?"9+":String(n)):"";}
@@ -11,9 +48,9 @@ function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidde
    tab without a reload — A's cached notifications must never merge
    into B's bell. The owner guard here is the backstop for every
    page; homepage setSignedIn also calls resetNotifications(). */
-function resetNotifications(){notifCache=[];notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
+function resetNotifications(){notifCache=[];notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
 window.resetNotifications=resetNotifications;
-async function loadNotifications(){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();const fresh=d.notifications||[];const seen=new Set(fresh.map(n=>n.id));notifCache=[...fresh,...notifCache.filter(n=>!seen.has(n.id))];notifTotal=d.total??notifCache.length;notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);renderNotifications();const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
+async function loadNotifications(){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();const fresh=d.notifications||[];const seen=new Set(fresh.map(n=>n.id));notifCache=[...fresh,...notifCache.filter(n=>!seen.has(n.id))];notifTotal=d.total??notifCache.length;notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);renderNotifications();if(notifQuery.trim()&&!notifSearchBusy)notifRunSearch(false);const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
 function notifActions(n){const actionable=(n.type==="pending_upload"&&n.approval_status==="pending")||(n.type==="pending_edit"&&n.has_pending_edit);if(!actionable)return"";return '<div class="notif-actions"><button type="button" class="notif-btn notif-approve" data-notif-approve="'+DRMUtils.esc(n.video_id)+'">Approve</button><button type="button" class="notif-btn notif-reject" data-notif-reject="'+DRMUtils.esc(n.video_id)+'">Reject</button></div>';}
 function notifBadgeIcon(n){const action=/pending|report|apply|application|approval/.test(String(n.type||""));return '<span class="notif-avatar-badge'+(action?" is-action":"")+'" title="'+(action?"Action needed":"")+'"></span>';}
 function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting approval":n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":n.type==="follow"?"started following you.":n.type==="message"?"New message":n.type==="rejected"?"Upload rejected":"Notification";
@@ -25,9 +62,9 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
  const profileHref=n.actor_username?"/"+encodeURIComponent(n.actor_username):"";
  return '<div class="notif-row'+(n.read_at?"":" is-unread")+'" data-notif-row="'+DRMUtils.esc(n.id)+'">'
  +(profileHref?'<a class="notif-avatar" data-notif-profile href="'+DRMUtils.esc(profileHref)+'" aria-label="View profile">':'<span class="notif-avatar">')+(n.thumbnail_url&&!n.actor_id?'<img class="notif-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':(n.actor_id?'<img class="notif-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.actor_avatar_url||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">':'<span class="notif-poster notif-poster-empty">🔔</span>'))+notifBadgeIcon(n)+(profileHref?'</a>':'</span>')
- +'<div class="notif-main"><div class="notif-name">'+(profileHref?'<a class="notif-name-link" data-notif-profile href="'+DRMUtils.esc(profileHref)+'"><span class="notif-name-text">'+DRMUtils.esc(name)+'</span>'+verified+'</a>':DRMUtils.esc(name)+verified)+'</div>'
- +(handle?'<div class="notif-handle">'+DRMUtils.esc(handle)+'</div>':"")
- +'<button type="button" class="notif-title" data-notif-open="'+DRMUtils.esc(n.id)+'">'+DRMUtils.esc(text)+'</button>'
+ +'<div class="notif-main"><div class="notif-name">'+(profileHref?'<a class="notif-name-link" data-notif-profile href="'+DRMUtils.esc(profileHref)+'"><span class="notif-name-text">'+notifHighlight(name)+'</span>'+verified+'</a>':DRMUtils.esc(name)+verified)+'</div>'
+ +(handle?'<div class="notif-handle">'+notifHighlight(handle)+'</div>':"")
+ +'<button type="button" class="notif-title" data-notif-open="'+DRMUtils.esc(n.id)+'">'+notifHighlight(text)+'</button>'
  +'<div class="notif-time">'+DRMUtils.timeAgo(n.created_at,{unit:"ms",justNow:"Just now",dateFormat:"short"})+'</div>'+notifActions(n)+'</div>'
  +(n.read_at?"":'<span class="notif-dot"></span>')
  +'<button type="button" class="notif-row-more" data-notif-more="'+DRMUtils.esc(n.id)+'" aria-label="Notification options">•••</button>'
@@ -38,9 +75,20 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
  +((n.type==="message"||n.type==="reply")&&n.actor_id?'<a class="notif-menu-link" href="/messages?with='+DRMUtils.esc(encodeURIComponent(n.actor_id))+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2.5 6.7 2.5 11.2c0 2.6 1.3 4.9 3.4 6.4L5.4 21l3.5-1.7c1 .3 2 .4 3.1.4 5.5 0 9.5-3.7 9.5-8.5S17.5 3 12 3z"/><path fill="#252728" d="M13.4 6.2L8.6 12h3l-1 4.6 4.8-5.8h-3z"/></svg></span>Reply in Messenger</a>':"")
  +'<button type="button" class="notif-menu-danger" data-notif-delete="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 3h5.2a1 1 0 0 1 1 1v1.4H20v2.4H4V5.4h4.4V4a1 1 0 0 1 1-1z"/><path fill="currentColor" fill-rule="evenodd" d="M5.6 9.4h12.8l-.9 10.1a1.8 1.8 0 0 1-1.8 1.7H8.3a1.8 1.8 0 0 1-1.8-1.7zM9.2 11.6v6.8h1.9v-6.8zm3.7 0v6.8h1.9v-6.8z"/></svg></span>Delete this notification</button>'
  +'</div></div>';}
-function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim().toLowerCase();const rows=notifCache.filter(n=>!(notifPendingReject&&String(n.video_id)===String(notifPendingReject.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&(notifFilter==="all"||!n.read_at)&&(!q||[n.title,n.video_title,n.body,n.actor_username,n.actor_name,n.category].filter(Boolean).join(" ").toLowerCase().includes(q)));
+function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim();
+ const searching=!!q;
+ const source=searching?(notifSearchRows||[]):notifCache;
+ const rows=source.filter(n=>!(notifPendingReject&&String(n.video_id)===String(notifPendingReject.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&(searching||notifFilter==="all"||!n.read_at));
  const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
- if(!rows.length){list.innerHTML='<div class="notif-empty"><p>'+(q?'No notifications match your search':'You have no notifications')+'</p></div>';return;}
+ const ring=notif$("#notificationSearchRing");if(ring)ring.hidden=!(searching&&notifSearchBusy);
+ const meta=notif$("#notificationSearchMeta");
+ if(meta){
+  meta.hidden=!searching;
+  if(searching)meta.innerHTML=notifSearchBusy?"Searching all "+notifTotal.toLocaleString()+" notifications…":"<b>"+notifSearchTotal.toLocaleString()+" match"+(notifSearchTotal===1?"":"es")+"</b> across all "+notifTotal.toLocaleString()+" notifications";
+ }
+ if(!rows.length){
+  list.innerHTML='<div class="notif-empty"><p>'+(searching?(notifSearchBusy?"Searching all notifications…":"No notifications match “"+DRMUtils.esc(q)+"” — searched all "+notifTotal.toLocaleString()+"."):(notifFilter==="unread"?"No unread notifications":"You have no notifications"))+'</p></div>';return;
+ }
  const shown=rows.slice(0,notifVisible);
  /* Date groups: within a day -> "23 hours ago", older -> "12 June 2025". */
  const groups=[];const byDay=new Map();
@@ -50,7 +98,7 @@ function renderNotifications(){const list=notif$("#notificationList");if(!list)r
   if(ageMs<86400000){const h=Math.floor(mins/60);return h+" hour"+(h===1?"":"s")+" ago";}
   return g.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});};
  list.innerHTML=groups.map((g,i)=>'<div class="notif-section"><span>'+label(g)+'</span>'+(i===0&&g.rows.some(n=>!n.read_at)?'<button type="button" class="notif-seeall" data-notif-seeall>See all</button>':"")+'</div>'+g.rows.map(notifRow).join("")).join("")
- +((rows.length>notifVisible||notifCache.length<notifTotal)?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
+ +((rows.length>notifVisible||(searching?notifSearchHasMore:notifCache.length<notifTotal))?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
 /* 2B Undo Toast (gallery uiux-errors-5): Reject looks instant — the
    row leaves at once — but the verdict is only sent after 6 seconds.
    Undo inside the frosted toast cancels it, so nothing was ever
@@ -143,20 +191,20 @@ document.addEventListener("click",async e=>{
   if(!menu)return;menu=menu.cloneNode(true);menu.hidden=false;menu.classList.add("notif-row-menu-portal");menu.dataset.forId=more.dataset.notifMore;document.body.appendChild(menu);
   const r=more.getBoundingClientRect(),mw=220;menu.style.left=Math.max(8,Math.min(r.right-mw,window.innerWidth-mw-8))+"px";
   const mh=menu.offsetHeight;menu.style.top=(r.bottom+6+mh<=window.innerHeight-8?r.bottom+6:Math.max(8,r.top-mh-6))+"px";return;}
- if(rd){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifCache.find(x=>x.id===rd.dataset.notifRead);if(n)n.read_at=Date.now();renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications).catch(()=>loadNotifications());return;}
- if(ur){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifCache.find(x=>x.id===ur.dataset.notifUnread);if(n)n.read_at=null;renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications).catch(()=>loadNotifications());return;}
- if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifCache=notifCache.filter(x=>x.id!==del.dataset.notifDelete);renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:del.dataset.notifDelete})}).then(loadNotifications).catch(()=>loadNotifications());return;}
+ if(rd){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(rd.dataset.notifRead);if(n)n.read_at=Date.now();renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications).catch(()=>loadNotifications());return;}
+ if(ur){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(ur.dataset.notifUnread);if(n)n.read_at=null;renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications).catch(()=>loadNotifications());return;}
+ if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifCache=notifCache.filter(x=>x.id!==del.dataset.notifDelete);if(notifSearchRows)notifSearchRows=notifSearchRows.filter(x=>x.id!==del.dataset.notifDelete);renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:del.dataset.notifDelete})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve",ap);return;}
  if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject",rj);return;}
- if(op){const n=notifCache.find(x=>x.id===op.dataset.notifOpen);if(n)notifRoute(n);return;}
+ if(op){const n=notifFind(op.dataset.notifOpen);if(n)notifRoute(n);return;}
  const profileLink=e.target.closest("[data-notif-profile]");
- if(profileLink){e.stopPropagation();const row=profileLink.closest("[data-notif-row]");const n=row?notifCache.find(x=>x.id===row.dataset.notifRow):null;if(n)notifMarkRead(n);return;}
+ if(profileLink){e.stopPropagation();const row=profileLink.closest("[data-notif-row]");const n=row?notifFind(row.dataset.notifRow):null;if(n)notifMarkRead(n);return;}
  const rowEl=e.target.closest("[data-notif-row]");
- if(rowEl&&!e.target.closest("button,a")){const n=notifCache.find(x=>x.id===rowEl.dataset.notifRow);if(n)notifRoute(n);return;}
- if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
- if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
- if(e.target.id==="notifFilterAll"){notifFilter="all";notifVisible=8;renderNotifications();return;}
- if(e.target.id==="notifFilterUnread"){notifFilter="unread";notifVisible=8;renderNotifications();return;}
+ if(rowEl&&!e.target.closest("button,a")){const n=notifFind(rowEl.dataset.notifRow);if(n)notifRoute(n);return;}
+ if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifQuery.trim()){if(notifSearchHasMore&&notifVisible>=(notifSearchRows||[]).length)notifRunSearch(true);return;}if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
+ if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifSearchRows=null;notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
+ if(e.target.id==="notifFilterAll"){notifFilter="all";notifVisible=8;if(notifQuery.trim())notifRunSearch(false);else renderNotifications();return;}
+ if(e.target.id==="notifFilterUnread"){notifFilter="unread";notifVisible=8;if(notifQuery.trim())notifRunSearch(false);else renderNotifications();return;}
  if(e.target.id==="notifDetail"){notif$("#notifDetail").hidden=true;return;}
 });
 /* Panel anchors to the BELL icon, not the header: on mobile the header
@@ -187,14 +235,14 @@ notif$("#notificationOptions")?.addEventListener("click",e=>{e.stopPropagation()
 notif$("#notificationOptionsMenu")?.addEventListener("click",e=>{const b=e.target.closest("[data-nopt]");if(!b)return;notifCloseMenus();
  if(b.dataset.nopt==="read")notifMarkAll();
  else if(b.dataset.nopt==="settings"){notifSyncSettings();const st=notif$("#notificationSettings");if(st)st.hidden=false;}
- else{notifFilter="all";notifQuery="";const inp=notif$("#notificationSearchInput");if(inp)inp.value="";const bar=notif$("#notificationSearch");if(bar)bar.hidden=true;loadNotifications();const list=notif$("#notificationList");if(list)list.scrollTop=0;}});
+ else{notifFilter="all";notifQuery="";notifSearchRows=null;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";const bar=notif$("#notificationSearch");if(bar)bar.hidden=true;loadNotifications();const list=notif$("#notificationList");if(list)list.scrollTop=0;}});
 notif$("#notificationSettings")?.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-nset]");if(!b)return;const v=!notifPref(b.dataset.nset);if(window.DRMSettings)window.DRMSettings.set(b.dataset.nset,v);b.setAttribute("aria-checked",String(v));if(b.dataset.nset==="notifBadge")loadNotifications();});
 notif$("#notificationSettingsBack")?.addEventListener("click",e=>{e.stopPropagation();notifCloseMenus();});
 document.addEventListener("click",e=>{if(!e.target.closest("#notificationOptionsMenu")&&!e.target.closest("#notificationSettings")&&!e.target.closest("#notificationOptions"))notifCloseMenus();});
 notif$("#notificationMarkAll")?.addEventListener("click",e=>{e.stopPropagation();notifMarkAll();});
 notif$("#notificationBack")?.addEventListener("click",e=>{e.stopPropagation();notifClosePanel();});
-notif$("#notificationSearchToggle")?.addEventListener("click",e=>{e.stopPropagation();const bar=notif$("#notificationSearch");if(!bar)return;bar.hidden=!bar.hidden;e.currentTarget.setAttribute("aria-expanded",String(!bar.hidden));if(!bar.hidden)notif$("#notificationSearchInput")?.focus();else if(notifQuery){notifQuery="";const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();}});
-notif$("#notificationSearchInput")?.addEventListener("input",e=>{notifQuery=e.target.value;notifVisible=8;renderNotifications();});
+notif$("#notificationSearchToggle")?.addEventListener("click",e=>{e.stopPropagation();const bar=notif$("#notificationSearch");if(!bar)return;bar.hidden=!bar.hidden;e.currentTarget.setAttribute("aria-expanded",String(!bar.hidden));if(!bar.hidden)notif$("#notificationSearchInput")?.focus();else if(notifQuery){notifQuery="";notifSearchRows=null;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();}});
+notif$("#notificationSearchInput")?.addEventListener("input",e=>{notifQuery=e.target.value;notifVisible=8;notifSearchSoon();});
 
 notif$("#notificationClose")?.addEventListener("click",e=>{e.stopPropagation();notifClosePanel();});
 

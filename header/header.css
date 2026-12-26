@@ -210,3 +210,19 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
    (pending upload, reports, applications) — owner order 2026-12-25. */
 #profileMenuToggle .profile-alert-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#0866ff;border:2px solid #252728;z-index:3;pointer-events:none}
 #profileMenuToggle .profile-alert-dot.is-action{background:#f5c518}
+
+/* 3A Scroll-Up Slim Glass Bar (gallery uiux-errors-10b, exact
+   values): 52px frosted bar, slides in on scroll up deep in the
+   page, hides on scroll down / near the top. Markup + wiring are
+   homepage.js initSlimBar() (homepage-only); styles live here
+   because the header owns this component. */
+.slim-bar{position:fixed;top:0;left:0;right:0;z-index:115;height:calc(52px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top,0px) 10px 0;background:rgba(37,39,40,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.11);box-shadow:var(--drm-panel-shadow,0 10px 30px rgba(0,0,0,.3));transform:translateY(-110%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s;box-sizing:border-box}
+.slim-bar.show{transform:none;visibility:visible;transition:transform .28s ease}
+.slim-bar-brand{font-size:12.5px;font-weight:700;color:#f2f4f5;white-space:nowrap}
+.slim-bar-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
+.slim-bar-btn{position:relative;width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid rgba(255,255,255,.11);background:#3b3d3e;color:#f2f4f5;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}
+.slim-bar-btn:hover{background:#4f5051}
+.slim-bar-btn[hidden]{display:none}
+.slim-bar-dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#00e676;border:1.5px solid #252728}
+.slim-bar-dot[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.slim-bar{transition:none}}

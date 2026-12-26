@@ -28,4 +28,10 @@ When replacing this design, delete the old one whole; never blend.
 
 Avatars without a photo show `assets/icons/default-avatar.svg`.
 
+- Reset settings is 7B Hold-to-Reset Ring + Undo (gallery
+  `uiux-errors-10b`): hold the 118px ring 1.2s (tap does nothing),
+  reset runs without a reload so unsaved profile edits survive, and
+  the 7s Undo toast restores the previous settings snapshot
+  (unsaved settings edits included) via `DRMSettings.reset()` /
+  `DRMSettings.restore(prev)` in `shared/user-settings.js`.
 - Gender (`#gender`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted) with a hidden `name="gender"` form input; load/save use `genderDropdown.value`. No native `<select>`.

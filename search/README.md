@@ -18,12 +18,23 @@ add its rules to shared/header/homepage CSS.
   no search API endpoint.
 
 ## Interface
-`window.DRMSearch`: `query()`, `matches(video)`,
+`window.DRMSearch`: `query()`, `matches(video)`, `rank(video)`, `reason(video)`,
 `restoreQuery(params)`, `syncQuery(params)` — used by homepage.js's
 `render()`, `renderMoviesPanel()`, `restoreHomeFilters()` and
 `syncHomeFilterUrl()`. In return `search.js` uses homepage.js's `$`,
 `render()`, `syncHomeFilterUrl()`, `renderLimit`, `RENDER_BATCH`
 (classic scripts, shared scope).
+
+## 2A Relevance ranking (2026-12-26, gallery uiux-errors-10b)
+`window.DRMSearch.rank(video)` scores a match (exact title 1000,
+title-prefix 700, title-contains 500, all-words-in-title 400,
+some-word-in-title 300, cast 200, genre/category 150, storyline 100,
+other 50) and `reason(video)` names the strongest matched field
+("Exact title" / "Title match" / "Cast match" / "Genre match" /
+"Storyline match"). Homepage search mode and the Movies panel sort
+by rank and show the count heading, reason chips (`#1 exact` on an
+exact first hit) and `<mark class="search-mark">` title highlights;
+those styles live at the end of `search.css`.
 
 ## What remains elsewhere
 - The category filter (`#categoryFilter`, shares the URL as

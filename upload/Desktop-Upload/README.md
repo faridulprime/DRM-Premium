@@ -34,6 +34,17 @@ README before touching anything ≤760px.
 - Bump the `?v=` version in `desktop-upload.html` for every changed
   CSS/JS file, or the live page keeps the cached old one.
 
+## Duplicate Radar (9A, gallery `uiux-errors-10b`)
+Under the video links, shared by desktop + mobile: empty form shows
+neutral **Waiting** (the old static green "No duplicate found" pill
+is deleted). Entered links debounce (600ms) to
+`POST /api/videos/duplicate-check {links, exclude_id}` expecting
+`{results:[{url,duplicate,title,quality}]}`; states are Checking… /
+Duplicate found (names the existing card + quality) / No duplicate
+(green only after a real check passes for every link). A failed or
+incomplete check shows Check failed, never clear. Draft resume and
+edit-mode prefill re-run the check (`exclude_id` = edited card).
+
 ## Poster Finder
 The shared request client in `../poster-finder/poster-search.js` is loaded
 before title suggestions and the alternate-poster rail. Desktop Title

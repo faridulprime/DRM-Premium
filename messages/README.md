@@ -123,3 +123,24 @@ message + full unread count — one busy chat can no longer push other
 conversations out of the list.
 
 Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px; ≤380px voice/sticker tools hidden so attach/GIF/send fit. Mobile composer: tools and send are 40px; the field pill is slimmer at 36px (textarea padding 8px top/bottom) and sits 2px up so field, text, emoji, tools and send share one centre line (send has no margin-bottom on mobile; tool width stays 32px so the tools group fits exactly).
+
+## 4A Glass Compose Sheet + 5A/5B (gallery uiux-errors-10b, 2026-12-26)
+- **New message** (Chats panel head + `/messages` rail) opens the
+  Glass Compose Sheet for every member: pill people search
+  (`/api/messages/people-search`), Recent chats, online dots; tap a
+  person → dock (panel) or thread (page). It no longer routes to
+  staff-only Find people online (that stays in the three-dot menu).
+  People-search hides banned, suspended, blocked and restricted
+  accounts server-side (both directions); send enforces the same.
+- **5A One Thread Two Sizes:** `/messages` renders the dock's exact
+  rows/classes — hover/tap react/reply/more (Delete/Forward/Report),
+  react pop + chips, reply chip + `reply_to_id`, grouping/time
+  dividers, Seen avatar + "Seen · time" / Sent status, blue
+  `#0084ff` bubble (amber page bubble deleted at the root), Active
+  now chip, and a conversation search rail (dims non-matches, counts
+  matches).
+- **5B Inbox Pro Rail:** conversation search, All / Unread /
+  Archived pills (archived loads `?folder=archived`), unread-count
+  chip + blue unread dot + bold preview, per-row `···` peer menu
+  (Archive/Unarchive, Mute/Unmute, Block/Unblock with confirm) and
+  an Undo toast for archive/mute/block.

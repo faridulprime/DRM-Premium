@@ -4,7 +4,6 @@
 .msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
 .msg-convs-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #2a2a2a}
 .msg-convs-head h1{margin:0;font-size:17px}
-.msg-convs-head span{font-size:11px;color:#95a0b4}
 .msg-conv-list{overflow-y:auto}
 .msg-conv{width:100%;display:flex;gap:11px;align-items:center;padding:12px 16px;background:none;border:0;border-bottom:1px solid #232323;color:#f2f5fa;text-align:left;cursor:pointer}
 .msg-conv:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
@@ -15,19 +14,12 @@
 .msg-conv-name{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .msg-conv-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#95a0b4;margin-top:3px}
 .msg-conv-time{font-size:11px;color:#95a0b4;flex:none}
-.msg-unread-dot{width:8px;height:8px;border-radius:50%;background:#ffb020;display:inline-block;flex:none}
+.msg-unread-dot{width:9px;height:9px;border-radius:50%;background:#5aa7ff;display:inline-block;flex:none}
 .msg-thread{background:#252728;border:1px solid #2a2a2a;border-radius:12px;height:calc(100vh - 150px);display:flex;flex-direction:column;overflow:hidden}
 .msg-thread-head{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #2a2a2a;min-height:66px}
 .msg-thread-title{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .msg-thread-role{font-size:11px;color:#95a0b4}
-.msg-thread-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:10px}
-.msg-row{display:flex;flex-direction:column;max-width:75%}
-.msg-row.mine{align-self:flex-end;align-items:flex-end}
-.msg-row.theirs{align-self:flex-start;align-items:flex-start}
-.msg-bubble{padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
-.msg-row.mine .msg-bubble{background:#ffb020;color:#241a02;border-bottom-right-radius:4px}
-.msg-row.theirs .msg-bubble{background:#232323;color:#f2f5fa;border-bottom-left-radius:4px}
-.msg-time{font-size:11px;color:#95a0b4;margin-top:4px}
+.msg-thread-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:2px}
 .msg-composer{display:flex;align-items:flex-end;gap:10px;padding:14px;border-top:1px solid #2a2a2a}
 .msg-composer textarea{flex:1;min-width:0;resize:none;padding:11px 13px;border:1px solid #303030;border-radius:10px;background:#101010;color:#eee;font-size:16px;font-family:inherit;line-height:1.5}
 .msg-send-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#5aa7ff;padding:0;cursor:pointer}
@@ -36,7 +28,7 @@
 .msg-send-btn svg,.msg-dock-send svg{display:block;fill:currentColor;stroke:none}
 .msg-state{padding:22px 18px;color:#95a0b4;font-size:13px;line-height:1.6}
 .msg-state.error{color:#ff9a9a}
-.msg-state a{color:#ffb020}
+.msg-state a{color:#00e676}
 @media(max-width:760px){
  .msg-layout{grid-template-columns:1fr;padding-top:86px}
  .msg-convs,.msg-thread{height:auto}
@@ -44,10 +36,7 @@
  .msg-thread-body{min-height:300px}
 }
 
-/* Reply quotes + reaction chips (2026-12-12, same data as the docked chat). */
-.msg-quote{margin:0 0 4px;padding:6px 10px;border-left:3px solid #ffb020;border-radius:8px;background:#232323;color:#95a0b4;font-size:12px;line-height:1.4;max-width:100%}
-.msg-quote strong{display:block;color:#f2f5fa;font-weight:600}
-.msg-quote span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Reaction chips (same data as the docked chat). */
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#232323;color:#f2f5fa;font-size:12px}
 .msg-react-chip.mine{border-color:transparent}
@@ -60,8 +49,6 @@
  .msg-convs,.msg-thread{border-radius:10px;min-width:0}
  .msg-conv-list{max-height:240px}
  .msg-thread-body{min-height:260px;max-height:52dvh;padding:14px}
- .msg-row{max-width:88%}
- .msg-bubble{overflow-wrap:anywhere}
  .msg-composer{padding:10px;gap:8px}
  .msg-composer textarea{min-width:0;min-height:44px;font-size:16px}
  .msg-send-btn{width:44px;height:44px;min-height:44px;min-width:44px;flex:none}
@@ -73,7 +60,6 @@
  .msg-convs-head{padding:14px 14px 10px}
  .msg-thread-head{padding:11px 14px;min-height:60px}
  .msg-conv{padding:11px 12px}
- .msg-row{max-width:92%}
  .msg-send-btn{width:44px;height:44px;min-width:44px}
 }
 
@@ -509,7 +495,7 @@
 .msg-pop-row .msg-pop-search{flex:1;min-width:0}
 .msg-pop-send{flex:none;height:36px;padding:0 16px;border:0;border-radius:18px;background:#0866FF;color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
 .msg-gif-img{display:block;max-width:min(220px,100%);max-height:220px;border-radius:12px}
-.msg-dock-row .msg-dock-bubble.msg-dock-bubble-gif,.msg-row .msg-bubble.msg-bubble-gif{background:transparent;padding:0}
+.msg-dock-row .msg-dock-bubble.msg-dock-bubble-gif{background:transparent;padding:0}
 .msg-dock-gif-btn,.msg-gif-btn{color:rgba(0,112,246,.6)}
 .msg-gif-btn{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer}
 .msg-gif-btn:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
@@ -524,15 +510,9 @@
    peer avatar beside thread messages 28x28 circle. */
 .msg-like-sticker{display:block;width:48px;height:48px;line-height:0}
 .msg-like-sticker svg{display:block;width:48px;height:48px;fill:#0084ff}
-.msg-dock-row .msg-dock-bubble.msg-dock-bubble-like,.msg-row .msg-bubble.msg-bubble-like{background:transparent;padding:0}
+.msg-dock-row .msg-dock-bubble.msg-dock-bubble-like{background:transparent;padding:0}
 .msg-dock-mini-avatar{width:28px;height:28px;min-width:28px;max-width:28px;min-height:28px;max-height:28px;border-radius:50%}
 .msg-dock-mini-avatar img{border-radius:50%;object-fit:cover}
-.msg-row.theirs{flex-direction:row;align-items:flex-end;gap:8px}
-.msg-row-main{display:flex;flex-direction:column;min-width:0}
-.msg-row.mine .msg-row-main{align-items:flex-end}
-.msg-row.theirs .msg-row-main{align-items:flex-start}
-.msg-thread-avatar{width:28px;height:28px;min-width:28px;max-width:28px;min-height:28px;max-height:28px;aspect-ratio:1;flex:none;border-radius:50%;background:#3a3b3c;color:#e4e6eb;display:grid;place-items:center;font-size:11px;font-weight:700;overflow:hidden;position:relative}
-.msg-thread-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 
 /* Dock head name menu exact (2026-12-17): Facebook card 344x302,
    bg #252728, radius 12, item 328x36 margin-inline 8 padding 8,
@@ -571,7 +551,7 @@
 .msg-dock-replychip button{width:36px;height:36px;min-width:36px;min-height:36px;flex:none}
 .msg-react-pop button{width:36px;height:36px;min-width:36px;min-height:36px}
 .msg-pop-person>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msg-quote-name,.msg-dock-quote-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.msg-dock-quote-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .msg-conv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 @media(max-width:380px){
@@ -636,3 +616,80 @@
 .msg-draft-pill{flex:none;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,193,7,.16);color:#ffd54f;border:1px solid rgba(255,193,7,.35)}
 .msg-draft-pill[hidden]{display:none}
 .msg-panel-name-text,.msg-conv-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 4A Glass Compose Sheet (gallery uiux-errors-10b, exact values):
+   dimmed blur wrap, bottom glass sheet, grab, pill search, person
+   rows with online dots, Cancel pill. In the Chats panel the wrap
+   fills the panel; on /messages it fills the viewport. */
+.msg-compose-wrap{position:absolute;inset:0;z-index:30;background:rgba(10,10,11,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end}
+.msg-compose-wrap[hidden]{display:none}
+.msg-compose-page{position:fixed;z-index:400;justify-content:center}
+.msg-compose-page .msg-compose-sheet{width:min(440px,100vw)}
+.msg-compose-sheet{width:100%;max-height:92%;overflow-y:auto;overscroll-behavior:contain;background:rgba(37,39,40,.92);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid rgba(255,255,255,.11);border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:msg-compose-up .25s ease;color:#f2f4f5;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+@keyframes msg-compose-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.msg-compose-grab{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+.msg-compose-sheet h4{margin:0 0 4px;font-size:16px}
+.msg-compose-sheet>p{margin:0 0 12px;color:#a7adb3;font-size:13px}
+.msg-compose-input{width:100%;box-sizing:border-box;background:#3a3b3c;border:1px solid transparent;border-radius:999px;padding:9px 16px;font-size:16px;color:#f2f4f5;outline:none;font-family:inherit}
+.msg-compose-input:focus{border-color:rgba(90,167,255,.6);box-shadow:0 0 0 3px rgba(90,167,255,.18)}
+.msg-compose-input::placeholder{color:#9aa0a6}
+.msg-compose-label{margin:12px 0 4px;font-size:12.5px;color:#a7adb3}
+.msg-compose-list{display:flex;flex-direction:column}
+.msg-compose-person{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:14px;background:transparent;color:#f2f4f5;cursor:pointer;font-family:inherit}
+.msg-compose-person:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.11)}
+.msg-compose-avwrap{position:relative;flex:none;display:block}
+.msg-compose-avatar{position:relative;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1;display:block;border-radius:50%;background:#3a3b3c;overflow:hidden}
+.msg-compose-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
+.msg-compose-online{position:absolute;right:0;bottom:1px;width:10px;height:10px;border-radius:50%;background:#31d158;border:2px solid #202122;z-index:1}
+.msg-compose-copy{display:flex;flex-direction:column;min-width:0}
+.msg-compose-copy b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-compose-sub{font-size:12.5px;color:#a7adb3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-compose-sub.is-online{color:#00e676}
+.msg-compose-empty{margin:0;padding:8px;font-size:12.5px;color:#a7adb3}
+.msg-compose-cancel{margin-top:10px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.09);border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px;color:#f2f4f5;cursor:pointer;font-family:inherit}
+.msg-compose-cancel:hover{border-color:rgba(255,255,255,.35)}
+/* 5B Inbox Pro Rail (gallery uiux-errors-10b): unread chip, green
+   New message pill, conversation search, All/Unread/Archived pills,
+   per-row peer menu button. */
+.msg-convs-head{align-items:center;gap:8px}
+.msg-rail-chip{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#a7adb3}
+.msg-rail-chip[hidden]{display:none}
+.msg-new-btn{margin-left:auto;flex:none;border:1px solid transparent;background:#00e676;color:#04240f;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit}
+.msg-new-btn:hover{transform:translateY(-1px)}
+.msg-rail-search{padding:12px 14px 0}
+.msg-rail-search input{width:100%;box-sizing:border-box;background:#3a3b3c;border:1px solid transparent;border-radius:999px;padding:7px 14px;font-size:16px;color:#f2f4f5;outline:none;font-family:inherit}
+.msg-rail-search input:focus{border-color:rgba(90,167,255,.6);box-shadow:0 0 0 3px rgba(90,167,255,.18)}
+.msg-rail-search input::placeholder{color:#9aa0a6}
+.msg-rail-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #2a2a2a}
+.msg-rail-tabs button{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;color:#a7adb3;cursor:pointer;font-family:inherit}
+.msg-rail-tabs button.on{background:rgba(90,167,255,.16);color:#5aa7ff;border-color:rgba(90,167,255,.45)}
+.msg-conv-avwrap{position:relative;flex:none;display:block}
+.msg-conv-handle{display:block;font-size:11px;color:#95a0b4;margin-top:1px}
+.msg-conv.unread .msg-conv-preview{color:#f2f5fa;font-weight:600}
+.msg-conv-side{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px}
+.msg-conv-menu{flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.11);border-radius:50%;background:rgba(255,255,255,.055);color:#a7adb3;font-size:14px;line-height:1;cursor:pointer;padding:0}
+.msg-conv-menu:hover{background:rgba(255,255,255,.09);color:#f2f4f5}
+.msg-peer-menu{width:190px;min-width:190px;background:rgba(37,39,40,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.msg-peer-menu button{height:auto;min-height:36px;padding:8px 10px;border-radius:9px;font-size:13.5px;font-weight:400}
+.msg-action-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:500;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px);background:rgba(24,26,27,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:11px 14px;font-size:13.5px;color:#f2f4f5;box-shadow:0 14px 36px rgba(0,0,0,.5);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-action-toast[hidden]{display:none}
+.msg-action-toast button{border:0;background:none;color:#00e676;font-weight:800;cursor:pointer;font-family:inherit}
+.msg-action-toast button[hidden]{display:none}
+/* 5A page thread: dock rows at page width, Active now chip,
+   conversation search rail, mobile tap-to-actions like the dock. */
+.messages-page .msg-dock-bubblewrap{max-width:75%}
+.msg-active-chip{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:#00e676;border:1px solid rgba(0,230,118,.4);background:rgba(0,230,118,.1)}
+.msg-thread-search{display:flex;align-items:center;gap:10px;padding:10px 18px 0}
+.msg-thread-search[hidden]{display:none}
+.msg-thread-search input{flex:1;min-width:0;background:#3a3b3c;border:1px solid transparent;border-radius:999px;padding:7px 14px;font-size:16px;color:#f2f4f5;outline:none;font-family:inherit}
+.msg-thread-search input:focus{border-color:rgba(90,167,255,.6);box-shadow:0 0 0 3px rgba(90,167,255,.18)}
+.msg-thread-search input::placeholder{color:#9aa0a6}
+.msg-thread-search-note{flex:none;font-size:12.5px;color:#a7adb3}
+@media(max-width:760px){
+ .messages-page .msg-dock-bubblewrap{max-width:82%}
+ .messages-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}
+ .messages-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}
+ .messages-page .msg-dock-hctl{width:40px;height:40px;min-height:40px}
+ .msg-conv-menu{width:36px;height:36px}
+ .msg-new-btn{padding:8px 12px}
+}

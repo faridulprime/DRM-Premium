@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/header/header.css?v=header-25">
-<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-21-sc-4">
-<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-15-sc-4" media="(max-width:760px)">
+<link rel="stylesheet" href="/header/header.css?v=header-25-uiux10b">
+<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-22-sc-4">
+<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-16-sc-4" media="(max-width:760px)">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-10">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-5">
 <script src="/header/header.js?v=header-03"></script>
@@ -95,6 +95,11 @@
     <div class="linkrow"><label for="link1080PHEVC">1080P HEVC</label><input class="inp" id="link1080PHEVC" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size1080PHEVC" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="1080P HEVC file size"><div class="linkbadges" id="badges-link1080PHEVC"></div></div>
     <div class="linkrow"><label for="link2K">2K</label><input class="inp" id="link2K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size2K" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="2K file size"><div class="linkbadges" id="badges-link2K"></div></div>
     <div class="linkrow"><label for="link4K">4K</label><input class="inp" id="link4K" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><input class="inp linksize" id="size4K" type="text" placeholder="Size e.g. 700 MB" autocomplete="off" aria-label="4K file size"><div class="linkbadges" id="badges-link4K"></div></div>
+    <!-- 9A Live Duplicate Radar (gallery uiux-errors-10b): neutral
+         Waiting on an empty form — never a false green all-clear.
+         Clear shows only after a real duplicate check passes. -->
+    <div class="dup-radar" id="dupRadar" role="status" aria-live="polite"><span class="dup-chip">Waiting</span><span class="dup-text">Add a video link — duplicate check runs automatically.</span></div>
+    <div class="dup-found" id="dupFound" hidden></div>
   </section>
 
   <section class="panel panel-details" id="panelDetails">
@@ -176,7 +181,7 @@
 </main>
 
 <aside class="prev-wrap">
-  <div class="prev-head"><span class="pl">Live card preview</span><span class="dup">✓ No duplicate found</span></div>
+  <div class="prev-head"><span class="pl">Live card preview</span></div>
   <div class="prev-body">
   <div class="prev-main">
   <div class="poster" id="posterBox">
@@ -219,7 +224,7 @@
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03"></script>
 <script src="/dropdown/dropdown.js?v=dropdown-04"></script>
-<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-24"></script>
+<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-25"></script>
 <script src="/upload/poster-finder/poster-search.js?v=poster-search-01"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-07"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-languages.js?v=upload-02"></script>

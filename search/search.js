@@ -7,6 +7,29 @@
    RENDER_BATCH. Interface used by homepage.js: window.DRMSearch with
    query(), matches(video), restoreQuery(params), syncQuery(params). */
 let searchRenderTimer = null;
+/* 2A Relevance Aurora Rank (gallery uiux-errors-10b): exact title
+   first, then title-prefix / title-contains, then cast, genre /
+   category, storyline and the rest. rank() scores a matched video;
+   reason() names the strongest field that matched, for the chip on
+   the result card. matches() keeps its old meaning (every word must
+   match somewhere: "sharwanand 2026", "action drama"). */
+function searchFields(video) {
+  const v = video || {};
+  // Genre/country/audio/cast are encoded in description
+  // ("Country: X | Genre: Y | Audio: Z | Cast: W") and also live in
+  // real fields (actor_name, cast[], storyline, release_date).
+  const castNames = (Array.isArray(v.cast) ? v.cast : [])
+    .map((c) => (typeof c === "string" ? c : `${c?.name || ""} ${c?.character || ""}`))
+    .join(" ");
+  const low = (x) => String(x || "").toLowerCase();
+  return {
+    title: low(v.title).trim(),
+    cast: low([v.actor_name, castNames, v.cast_names].filter(Boolean).join(" ")),
+    genre: low([v.genre, v.category, String(v.category_slug || "").replaceAll("-", " ")].filter(Boolean).join(" ")),
+    storyline: low([v.storyline, v.description].filter(Boolean).join(" ")),
+    other: low([v.language, v.country, v.quality_names, v.release_date, String(v.release_date || "").slice(0, 4)].filter(Boolean).join(" ")),
+  };
+}
 window.DRMSearch = {
   query() {
     return ($("#search")?.value || "").toLowerCase().trim();
@@ -14,21 +37,36 @@ window.DRMSearch = {
   matches(video) {
     const q = window.DRMSearch.query();
     if (!q) return true;
-    const v = video || {};
-    // Genre/country/audio/cast are encoded in description
-    // ("Country: X | Genre: Y | Audio: Z | Cast: W") and also live in
-    // real fields (actor_name, cast[], storyline, release_date).
-    const castNames = (Array.isArray(v.cast) ? v.cast : [])
-      .map((c) => (typeof c === "string" ? c : `${c?.name || ""} ${c?.character || ""}`))
-      .join(" ");
-    const hay = [
-      v.title, v.category, String(v.category_slug || "").replaceAll("-", " "),
-      v.genre, v.actor_name, castNames, v.cast_names, v.storyline, v.description,
-      v.language, v.country, v.quality_names,
-      v.release_date, String(v.release_date || "").slice(0, 4),
-    ].filter(Boolean).join(" ").toLowerCase();
-    // Every word must match somewhere ("sharwanand 2026", "action drama").
+    const f = searchFields(video);
+    const hay = [f.title, f.cast, f.genre, f.storyline, f.other].join(" ");
     return q.split(/\s+/).every((word) => hay.includes(word));
+  },
+  rank(video) {
+    const q = window.DRMSearch.query();
+    if (!q) return 0;
+    const f = searchFields(video);
+    const words = q.split(/\s+/);
+    if (f.title === q) return 1000;
+    if (f.title.startsWith(q)) return 700;
+    if (f.title.includes(q)) return 500;
+    if (words.every((w) => f.title.includes(w))) return 400;
+    if (words.some((w) => f.title.includes(w))) return 300;
+    if (words.some((w) => f.cast.includes(w))) return 200;
+    if (words.some((w) => f.genre.includes(w))) return 150;
+    if (words.some((w) => f.storyline.includes(w))) return 100;
+    return 50;
+  },
+  reason(video) {
+    const q = window.DRMSearch.query();
+    if (!q) return "";
+    const f = searchFields(video);
+    const words = q.split(/\s+/);
+    if (f.title === q) return "Exact title";
+    if (f.title.includes(q) || words.some((w) => f.title.includes(w))) return "Title match";
+    if (words.some((w) => f.cast.includes(w))) return "Cast match";
+    if (words.some((w) => f.genre.includes(w))) return "Genre match";
+    if (words.some((w) => f.storyline.includes(w))) return "Storyline match";
+    return "Match";
   },
   restoreQuery(params) {
     const el = $("#search"); if (!el) return;

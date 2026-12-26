@@ -11,8 +11,25 @@
 #notificationPanel .notif-head h2{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.2px;font-weight:700;color:#e5e8eb}
 #notificationPanel #notificationOptions{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#b0b3b8;cursor:pointer;font-size:16px;letter-spacing:2px;transition:none}
 #notificationPanel #notificationOptions:hover{background:var(--drm-menu-hover);transition:none}
-#notificationPanel .notif-close,#notificationPanel .notif-back,#notificationPanel .notif-markall,
-#notificationPanel .notif-search-toggle,#notificationPanel .notif-search{display:none}
+#notificationPanel .notif-close,#notificationPanel .notif-back,#notificationPanel .notif-markall{display:none}
+/* 6A Deep Search Glass Bar (gallery uiux-errors-10b): the search
+   toggle + bar were display:none at the root on every width, so
+   search was unreachable; deleted that root hiding. Bar = gallery
+   pill input, progress ring while the server searches everything. */
+#notificationPanel .notif-search-toggle{width:36px;height:36px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#b0b3b8;cursor:pointer;padding:0}
+#notificationPanel .notif-search-toggle:hover{background:var(--drm-menu-hover);transition:none}
+#notificationPanel .notif-search{position:relative;display:block;padding:4px 12px 10px}
+#notificationPanel .notif-search input{width:100%;box-sizing:border-box;height:40px;border:1px solid transparent;border-radius:99px;background:#3a3b3c;color:#e5e8eb;font-size:16px;padding:0 44px 0 16px;outline:none;font-family:inherit}
+#notificationPanel .notif-search input:focus{border-color:rgba(90,167,255,.6);box-shadow:0 0 0 3px rgba(90,167,255,.18)}
+#notificationPanel .notif-search input::placeholder{color:#b0b3b8}
+#notificationPanel .notif-search-ring{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:conic-gradient(#00e676 calc(var(--p,.3)*1turn),rgba(255,255,255,.1) 0);display:grid;place-items:center;animation:notif-ring-spin .9s linear infinite}
+#notificationPanel .notif-search-ring[hidden]{display:none}
+#notificationPanel .notif-search-ring i{width:26px;height:26px;border-radius:50%;background:#202122;display:block}
+@keyframes notif-ring-spin{to{transform:translateY(-50%) rotate(1turn)}}
+#notificationPanel .notif-search-meta{padding:0 12px 8px;font-size:12.5px;color:#a7adb3}
+#notificationPanel .notif-search-meta b{color:#e5e8eb}
+#notificationPanel .notif-search-meta[hidden]{display:none}
+#notificationPanel mark{background:rgba(0,230,118,.35);color:#eafff3;border-radius:3px;padding:0 2px}
 #notificationPanel .notif-search[hidden]{display:none}
 
 /* Three-dot menu + settings sub-view */
@@ -168,8 +185,9 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel[hidden]{display:none}
   #notificationPanel .notif-head{display:flex;align-items:center;gap:4px;padding:8px 8px 2px}
   #notificationPanel .notif-head h2{flex:1;min-width:0;font-size:24px;font-weight:700}
-  #notificationPanel .notif-back,#notificationPanel .notif-markall,#notificationPanel .notif-search-toggle,
+  #notificationPanel .notif-back,#notificationPanel .notif-markall,
   #notificationPanel .notif-close,#notificationPanel .notif-dot{display:none}
+  #notificationPanel .notif-search-toggle{width:40px;height:40px}
   #notificationPanel #notificationOptions{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
     min-width:40px;max-width:40px;min-height:40px;max-height:40px;padding:0;border-radius:50%;
     background:transparent;color:#b0b3b8;font-size:16px;letter-spacing:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -177,11 +195,6 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel #notificationOptionsMenu{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
   #notificationPanel #notificationOptionsMenu button{height:44px;min-height:44px}
   #notificationPanel #notificationSettings{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
-  #notificationPanel .notif-search{display:block;padding:4px 12px 10px}
-  #notificationPanel .notif-search[hidden]{display:none}
-  #notificationPanel .notif-search input{width:100%;height:40px;border:0;border-radius:99px;background:#3a3b3c;
-    color:#e5e8eb;font-size:16px;padding:0 16px;outline:none}
-  #notificationPanel .notif-search input::placeholder{color:#b0b3b8}
   #notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 8px 2px}
   #notificationPanel .notif-pill{min-height:36px;border-radius:99px;font-size:15px;font-weight:600}
   #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;padding-bottom:12px}

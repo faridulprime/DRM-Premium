@@ -30,6 +30,11 @@ notifications and shell markup will be missing here.
   (`.is-message-intent`, intent stripped from the URL after render).
   A new follow
   sends the followed user a "New follower" notification.
+- Unfollow is 8A Unfollow Glass Sheet (gallery `uiux-errors-10b`):
+  tapping Following (main button or a list row) opens the bottom
+  glass sheet with avatar + name + @username; only its Unfollow
+  button sends `DELETE /api/follows`. Keep following / backdrop /
+  Escape cancel. No silent unfollow.
 - API: `GET /api/public-profile?u=`, `GET /api/follows?u=&type=`,
   `POST`/`DELETE /api/follows` `{username}`.
   DB: `migrations/0026_user_follows.sql` (applied to production).

@@ -147,7 +147,8 @@ html[data-theme="dark"] body #movieLibraryCategories .folder-nav-panel .folder-n
 }
 @media(max-width:760px){
 
-html body.home-page .video-row h3{font-size:16px;margin:0 0 10px}
+html body.home-page .video-row h3{font-size:16px}
+html body.home-page .video-row>h3{margin:0 0 10px}
 html body.home-page .folder-nav-folder{display:flex;align-items:center}
 }
 
@@ -177,7 +178,8 @@ main#home{max-width:none;margin-block:0;padding:0 var(--drm-size-page-gutter-hom
   border:0;border-radius:0;background:transparent;
   color:var(--ink);box-shadow:none;filter:none;
   -webkit-backdrop-filter:none;backdrop-filter:none;}
-.video-row h3{margin:0 0 14px;color:var(--ink);font-size:18px;font-weight:700}
+.video-row h3{color:var(--ink);font-size:18px;font-weight:700}
+.video-row>h3{margin:0 0 14px}
 .thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;
   border:0;border-radius:12px;background:#222;
   box-shadow:none;filter:none;}
@@ -213,7 +215,7 @@ main#home{max-width:none;margin-block:0;padding:0 var(--drm-size-page-gutter-hom
 @media(max-width:760px){.home-page .content{padding:22px 0 36px}}
 @media(max-width:760px){.home-page .video-row{margin:10px 0 26px}}
 @media(max-width:760px){.home-page .video-row h3{line-height:1.35;}}
-@media(max-width:760px){.home-page .video-row.home-row h3{font-size:15px;line-height:1.35;margin-bottom:12px}}
+@media(max-width:760px){.home-page .video-row.home-row h3{font-size:15px;line-height:1.35}.home-page .video-row.home-row>h3{margin-bottom:12px}}
 @media(max-width:760px){.home-page .thumb{border-radius:10px}}
 @media(max-width:760px){.home-page .empty{font-size:13px;line-height:1.55}}
 @media(max-width:760px){.home-page .load-more-videos,.home-page .hero-buttons a,.home-page .hero-buttons button{min-height:44px}}
@@ -424,3 +426,42 @@ html[data-theme] body.home-page #browse{padding-top:12px}
 .saved-head{display:flex;align-items:center;gap:8px}
 .saved-head svg{color:#00e676}
 .saved-head .saved-count{font-size:11.5px;font-weight:800;color:#04240f;background:#00e676;border-radius:999px;padding:2px 9px}
+
+/* 1A Glass Section Continuation (gallery uiux-errors-10b, exact
+   values): count chip in the section head, green progress bar,
+   "Showing X of Y titles" + Show less / Show more under the grid. */
+.sec-head{display:flex;align-items:center;gap:10px}
+.sec-head .drm-section-title{margin:0}
+.sec-count-chip{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#a7adb3;white-space:nowrap}
+.sec-continuation{margin-top:14px}
+.sec-continuation[hidden]{display:none}
+.sec-progress{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.sec-progress i{display:block;height:100%;background:linear-gradient(90deg,#00b35c,#00e676);border-radius:99px;transition:width .45s}
+.sec-continuation-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sec-showing{font-size:12.5px;color:#a7adb3}
+.sec-continuation-btns{margin-left:auto;display:flex;gap:8px}
+.sec-less,.sec-more{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.09);color:#f2f4f5;border-radius:999px;padding:5px 12px;font-weight:600;font-size:12.5px;cursor:pointer;transition:.15s;font-family:inherit}
+.sec-less:hover,.sec-more:hover:not(:disabled){border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+.sec-more{background:#00e676;color:#04240f;border-color:transparent}
+.sec-more:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.sec-less[hidden]{display:none}
+@media(max-width:760px){.sec-less,.sec-more{min-height:40px;padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){.sec-progress i{transition:none}}
+
+/* 10A Two-Step Approve Pill (gallery uiux-errors-10b, exact values):
+   green Approve pill, amber confirm strip, red error strip with
+   Retry. Markup is built by homepage.js in the Movies panel. */
+.approve-two-step{margin-top:8px}
+.approve-actions[hidden],.approve-confirm[hidden],.approve-error[hidden]{display:none}
+.approve-pill{border:1px solid transparent;background:#00e676;color:#04240f;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px;cursor:pointer;transition:.15s;font-family:inherit}
+.approve-pill:hover{transform:translateY(-1px)}
+.approve-confirm,.approve-error{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,.055);font-size:13.5px;color:#f2f4f5;margin-top:12px}
+.approve-confirm{border-color:rgba(255,180,84,.45);background:rgba(255,180,84,.08)}
+.approve-error{border-color:rgba(255,92,92,.45);background:rgba(255,92,92,.08)}
+.approve-confirm-btns{margin-left:auto;display:flex;gap:8px}
+.approve-cancel,.approve-yes,.approve-retry{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.09);color:#f2f4f5;border-radius:999px;padding:5px 12px;font-weight:600;font-size:12.5px;cursor:pointer;transition:.15s;font-family:inherit}
+.approve-cancel:hover,.approve-yes:hover:not(:disabled),.approve-retry:hover:not(:disabled){border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+.approve-yes,.approve-retry{background:#00e676;color:#04240f;border-color:transparent}
+.approve-retry{margin-left:auto}
+.approve-yes:disabled,.approve-retry:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@media(max-width:760px){.approve-pill,.approve-cancel,.approve-yes,.approve-retry{min-height:40px}}

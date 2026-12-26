@@ -136,7 +136,7 @@
  .actorwrap{margin-top:0}
  .prev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0}
  .prev-head .pl{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:#e4e6eb}
- .dup{color:#63d68a;font-size:12px;font-weight:700;white-space:nowrap;background:transparent;padding:0}
+ .dup-radar{font-size:13px;margin-top:12px}
  .prev-body{display:block}
  .poster{width:min(240px,72vw);margin:12px auto 0;border-radius:14px;border:0;overflow:hidden;position:relative;aspect-ratio:2/3;box-shadow:none;background:radial-gradient(120% 130% at 78% 8%,#a86a35 0,#5d3517 38%,#1d1108 78%)}
  .poster .ph{display:none}

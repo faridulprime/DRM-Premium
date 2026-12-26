@@ -23,6 +23,61 @@ const FALLBACK_SECTIONS=[
  {id:"sec_toprated",title:"Top Rated",sort_by:"rating",sort_dir:"desc",categories:["all"],card_limit:30,sort_order:2,visible:1}
 ];
 const bn=n=>Number(n||0).toLocaleString("en-US");
+/* 1A Glass Section Continuation (gallery uiux-errors-10b): a section
+   shows its card_limit first, with a shown/total count chip, a green
+   progress bar and Show more (+30, in place, scroll never moves) /
+   Show less until the whole pool is reachable. State is per section
+   id and resets when the category/folder filter changes. */
+const SECTION_STEP=30;
+const sectionState=new Map();
+let sectionFilterSig="";
+function sectionFootHTML(state){
+ const total=state.pool.length,shown=Math.min(state.shown,total);
+ const pct=total?Math.round(shown/total*100):100;
+ return '<div class="sec-continuation"'+(total<=state.initial&&shown<=state.initial?" hidden":"")+'>'
+  +'<div class="sec-progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+  +'<div class="sec-continuation-row"><span class="sec-showing">Showing '+shown+' of '+total+' titles</span>'
+  +'<span class="sec-continuation-btns"><button type="button" class="sec-less" data-sec-less'+(shown<=state.initial?" hidden":"")+'>Show less</button>'
+  +'<button type="button" class="sec-more" data-sec-more'+(shown>=total?" disabled":"")+'>'+(shown>=total?"All "+total+" shown":"Show more")+'</button></span></div></div>';
+}
+function updateSectionFoot(el,state){
+ const total=state.pool.length,shown=Math.min(state.shown,total);
+ const chip=el.querySelector(".sec-count-chip");if(chip)chip.textContent=shown+" / "+total;
+ const foot=el.querySelector(".sec-continuation");if(!foot)return;
+ foot.hidden=total<=state.initial&&shown<=state.initial;
+ const bar=foot.querySelector(".sec-progress i");if(bar)bar.style.width=(total?Math.round(shown/total*100):100)+"%";
+ const note=foot.querySelector(".sec-showing");if(note)note.textContent="Showing "+shown+" of "+total+" titles";
+ const less=foot.querySelector("[data-sec-less]");if(less)less.hidden=shown<=state.initial;
+ const more=foot.querySelector("[data-sec-more]");
+ if(more){more.disabled=shown>=total;more.textContent=shown>=total?"All "+total+" shown":"Show more";}
+}
+/* 2A: reason chip + matched-text highlight on search result cards
+   (styles in search/search.css). Cards are matched to items by order;
+   ad cards carry .ad-card and are skipped. */
+function decorateSearchCards(root,items){
+ const q=window.DRMSearch?window.DRMSearch.query():"";
+ if(!q||!root)return;
+ const cards=root.querySelectorAll(".video-card:not(.ad-card)");
+ const words=q.split(/\s+/).filter(w=>/^[\p{L}\p{N}][\p{L}\p{N}-]*$/u.test(w)).sort((a,b)=>b.length-a.length);
+ const re=words.length?new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi"):null;
+ items.forEach((v,i)=>{
+  const card=cards[i];if(!card)return;
+  const titleEl=card.querySelector(".title");
+  if(titleEl&&re&&re.test(titleEl.textContent)){
+   re.lastIndex=0;
+   titleEl.innerHTML=DRMUtils.esc(titleEl.textContent).replace(re,'<mark class="search-mark">$1</mark>');
+  }
+  const copy=card.querySelector(".card-copy");
+  if(copy&&!copy.querySelector(".search-reason-row")){
+   const reason=window.DRMSearch.reason(v);
+   const row=document.createElement("div");
+   row.className="search-reason-row";
+   row.innerHTML=(i===0&&reason==="Exact title"?'<span class="search-chip is-title">#1 exact</span>':"")
+    +'<span class="search-chip '+(reason.includes("title")||reason.includes("Title")?"is-title":"is-field")+'">'+DRMUtils.esc(reason)+"</span>";
+   copy.append(row);
+  }
+ });
+}
 let builderStyleConfig={};
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function releaseLabel(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));return m?Number(m[3])+" "+RELEASE_MONTHS_SHORT[Number(m[2])-1]+" "+m[1]:"";}
@@ -291,9 +346,12 @@ function renderMoviesPanel(){
  renderFilterTray();
  const panel=$("#moviesPanel");if(!panel)return;
  const mode="recent";
+ const searchQ=window.DRMSearch?window.DRMSearch.query():"";
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
-  .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(window.DRMSearch?window.DRMSearch.query():"",false)||"No content has been added yet. Coming soon.")+'</p>';
+  .slice().sort((a,b)=>searchQ?(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0)):mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(searchQ,false)||"No content has been added yet. Coming soon.")+'</p>';
+ armPendingApproveButtons($("#moviesCards"));
+ if(searchQ)decorateSearchCards($("#moviesCards"),all.slice(0,moviesLimit));
  $("#moviesCount").textContent=all.length?all.length+(all.length===1?" item":" items"):"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="Show more videos ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
@@ -316,11 +374,42 @@ async function loadPendingVideos(){
   pendingVideos=(Array.isArray(rows)?rows:[]).filter(x=>x&&x.approval_status==="pending");
  }catch(e){/* pending cards are optional; the rest of the page still works */}
 }
-async function approvePending(id,btn){
- if(btn)btn.disabled=true;
+/* 10A Two-Step Approve Pill (gallery uiux-errors-10b): the card's
+   one-tap Approve button (content-card/) is replaced in the Movies
+   panel by this homepage-owned two-step control — first tap arms an
+   inline confirm strip ("Publish <title> to everyone?" Cancel / Yes,
+   publish), second tap publishes. A failure is never silent: an
+   error strip with the reason and a Retry button stays on the card
+   and the pending note reads "Still pending — approval failed". */
+function armPendingApproveButtons(root){
+ if(!root)return;
+ root.querySelectorAll(".pending-approve").forEach(btn=>{
+  const card=btn.closest(".video-card");
+  const title=card?.querySelector(".title")?.textContent||"this title";
+  const note=card?.querySelector(".pending-note");
+  if(note)note.textContent="Pending review";
+  const wrap=document.createElement("div");
+  wrap.className="approve-two-step";
+  wrap.dataset.approveId=btn.dataset.approveId||"";
+  wrap.innerHTML='<div class="approve-actions"><button type="button" class="approve-pill" data-approve-arm>Approve</button></div>'
+   +'<div class="approve-confirm" hidden><span>Publish <b>'+DRMUtils.esc(title)+'</b> to everyone?</span>'
+   +'<span class="approve-confirm-btns"><button type="button" class="approve-cancel" data-approve-cancel>Cancel</button>'
+   +'<button type="button" class="approve-yes" data-approve-yes>Yes, publish</button></span></div>'
+   +'<div class="approve-error" hidden role="alert"><span data-approve-error-text></span>'
+   +'<button type="button" class="approve-retry" data-approve-retry>Retry</button></div>';
+  btn.replaceWith(wrap);
+ });
+}
+async function approvePending(id,ui){
+ const wrap=ui?.wrap;
+ const busyBtns=wrap?[...wrap.querySelectorAll("[data-approve-yes],[data-approve-retry]")]:[];
+ busyBtns.forEach(b=>{b.disabled=true;b.dataset.label=b.textContent;b.textContent="Publishing…";});
+ const errorBox=wrap?.querySelector(".approve-error");
+ if(errorBox)errorBox.hidden=true;
  try{
   const r=await fetch("/api/moderation/approve",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
-  if(!r.ok)throw new Error("Approve failed");
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const err=new Error(d.error||"the server refused the approval");err.fromServer=true;throw err;}
   pendingVideos=pendingVideos.filter(x=>x.id!==id);
   /* Refetch the public list so the approved card joins the sections
      grid at once instead of vanishing until a reload. */
@@ -330,7 +419,73 @@ async function approvePending(id,btn){
   }catch(e){}
   render();
   renderMoviesPanel();
- }catch(e){if(btn)btn.disabled=false;}
+  window.DRMToast?.show({type:"success",title:"Published ✓",sub:"Live for everyone."});
+ }catch(e){
+  const card=wrap?.closest(".video-card");
+  const note=card?.querySelector(".pending-note");
+  if(note)note.textContent="Still pending — approval failed";
+  const errorText=wrap?.querySelector("[data-approve-error-text]");
+  if(errorText)errorText.textContent="Approval failed — "+(e.fromServer?e.message:"network error")+". Nothing was published.";
+  if(errorBox)errorBox.hidden=false;
+  const confirm=wrap?.querySelector(".approve-confirm");
+  if(confirm)confirm.hidden=true;
+  busyBtns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.label||b.textContent;});
+  wrap?.querySelector("[data-approve-retry]")?.focus();
+ }
+}
+/* 3A Scroll-Up Slim Glass Bar (gallery uiux-errors-10b): a 52px
+   frosted bar (styles in header/header.css) slides in when the page
+   is scrolled up from deep in the catalogue and hides on scroll
+   down / near the top. Shortcuts: menu, search, notifications
+   (bell mirrors the header bell's signed-in state and unread dot).
+   Homepage-only wiring, like the rest of the header click wiring. */
+function initSlimBar(){
+ if($("#slimBar"))return;
+ const bar=document.createElement("div");
+ bar.id="slimBar";bar.className="slim-bar";bar.setAttribute("aria-label","Quick navigation");
+ bar.innerHTML='<button type="button" class="slim-bar-btn" data-slim="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>'
+  +'<b class="slim-bar-brand">DRM– Premium.</b>'
+  +'<span class="slim-bar-actions">'
+  +'<button type="button" class="slim-bar-btn" data-slim="search" aria-label="Search"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M10.743 2.257a6 6 0 1 1-8.485 8.486 6 6 0 0 1 8.485-8.486zm-1.06 1.06a4.5 4.5 0 1 0-6.365 6.364 4.5 4.5 0 0 0 6.364-6.363z"/><path d="M10.39 8.75a2.94 2.94 0 0 0-.199.432c-.155.417-.23.849-.172 1.284.055.415.232.794.54 1.103a.75.75 0 0 0 1.112-1.004l-.051-.057a.39.39 0 0 1-.114-.24c-.021-.155.014-.356.09-.563.031-.081.06-.145.08-.182l.012-.022a.75.75 0 1 0-1.299-.752z"/><path d="M9.557 11.659c.038-.018.09-.04.15-.064.207-.077.408-.112.562-.092.08.01.143.034.198.077l.041.036a.75.75 0 0 0 1.06-1.06 1.881 1.881 0 0 0-1.103-.54c-.435-.058-.867.018-1.284.175-.189.07-.336.143-.433.2a.75.75 0 0 0 .624 1.356l.066-.027.12-.061z"/><path d="m13.463 15.142-.04-.044-3.574-4.192c-.599-.703.355-1.656 1.058-1.057l4.191 3.574.044.04c.058.059.122.137.182.24.249.425.249.96-.154 1.41l-.057.057c-.45.403-.986.403-1.411.154a1.182 1.182 0 0 1-.24-.182zm.617-.616.444-.444a.31.31 0 0 0-.063-.052c-.093-.055-.263-.055-.35.024l.208.232.207-.206.006.007-.22.257-.026-.024.033-.034.025.027-.257.22-.007-.007zm-.027-.415c-.078.088-.078.257-.023.35a.31.31 0 0 0 .051.063l.205-.204-.233-.209z"/></svg></button>'
+  +'<button type="button" class="slim-bar-btn" data-slim="bell" aria-label="Notifications" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="slim-bar-dot" hidden></span></button>'
+  +'</span>';
+ document.body.append(bar);
+ const bell=bar.querySelector('[data-slim="bell"]'),dot=bar.querySelector(".slim-bar-dot");
+ const syncBell=()=>{
+  const headerBell=$("#notificationButton"),badge=$("#notificationBadge");
+  bell.hidden=!headerBell||headerBell.hidden;
+  dot.hidden=!badge||badge.hidden||!badge.textContent.trim();
+ };
+ syncBell();
+ const bellObserver=new MutationObserver(syncBell);
+ const headerBell=$("#notificationButton"),badge=$("#notificationBadge");
+ if(headerBell)bellObserver.observe(headerBell,{attributes:true,attributeFilter:["hidden"]});
+ if(badge)bellObserver.observe(badge,{attributes:true,attributeFilter:["hidden"],childList:true,characterData:true,subtree:true});
+ bar.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-slim]");if(!btn)return;
+  bar.classList.remove("show");
+  if(btn.dataset.slim==="menu"){$("#menuToggle")?.click();return;}
+  if(btn.dataset.slim==="bell"){$("#notificationButton")?.click();return;}
+  if(btn.dataset.slim==="search"){
+   const header=document.querySelector("header.topbar");
+   const mobile=window.matchMedia("(max-width: 760px)").matches;
+   if(mobile&&header&&!header.classList.contains("mobile-search-open")){$("#mobileSearchToggle")?.click();return;}
+   window.scrollTo({top:0});
+   $("#search")?.focus({preventScroll:true});
+  }
+ });
+ let lastY=window.scrollY,ticking=false;
+ window.addEventListener("scroll",()=>{
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(()=>{
+   ticking=false;
+   const y=window.scrollY,dy=y-lastY;
+   if(y<=60)bar.classList.remove("show");
+   else if(dy<-4&&!document.body.classList.contains("drawer-open")&&!document.body.classList.contains("account-suspended"))bar.classList.add("show");
+   else if(dy>4)bar.classList.remove("show");
+   if(Math.abs(dy)>4||y<=60)lastY=y;
+  });
+ },{passive:true});
 }
 /* Gravity Levitate dock (premium-dock-designs-2 #10, Maria picked
    2026-12-09): no container, floating tiles. Plain inline styles:
@@ -414,13 +569,20 @@ function render(append=false){
  const searchQuery=window.DRMSearch?window.DRMSearch.query():"";
  if(searchQuery){
   const rows=$("#videoRows");rows.replaceChildren();
-  const items=filteredAll.slice(0,renderLimit);
+  /* 2A Relevance Aurora Rank: exact title first (search/search.js
+     rank()), result-count heading, reason chips + highlight. */
+  const ranked=filteredAll.slice().sort((a,b)=>(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0))||String(b.release_date||"").localeCompare(String(a.release_date||"")));
+  const items=ranked.slice(0,renderLimit);
   if(items.length){
    const el=document.createElement("section");
    el.className="video-row home-row";
-   el.innerHTML=`<h3 class="drm-section-title">Search results</h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
+   const rawQuery=($("#search")?.value||searchQuery).trim();
+   el.innerHTML='<div class="sec-head"><h3 class="drm-section-title">Search results</h3><span class="search-chip is-field">Ranked</span></div>'
+    +'<p class="search-count-line"><b>'+filteredAll.length+' result'+(filteredAll.length===1?"":"s")+'</b> <span class="search-count-for">for &ldquo;'+DRMUtils.esc(rawQuery)+'&rdquo; — exact title first</span></p>'
+    +'<div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>';
    el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
    rows.append(el);
+   decorateSearchCards(el,items);
   }
   const emptyEl=$("#emptyState");emptyEl.hidden=filteredAll.length>0;
   if(!filteredAll.length)emptyEl.textContent=emptyFilterText(searchQuery);
@@ -450,16 +612,28 @@ function render(append=false){
     rows.append(el);renderedSections++;
    }
   }
+  /* 1A: expansion state resets when the filter scope changes. */
+  const filterSig=activeCategory+"|"+(folderFilter?folderFilter.group+":"+folderFilter.label:"");
+  if(filterSig!==sectionFilterSig){sectionFilterSig=filterSig;sectionState.clear();}
   for(const sec of sections){
    if(!sec.visible)continue;
    const cats=Array.isArray(sec.categories)?sec.categories:[];
    const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.some(c=>matchesCategory(v,c)));
-   const items=sortSectionItems(pool,sec).slice(0,Math.max(1,Math.min(60,Number(sec.card_limit)||30)));
-   if(!items.length)continue;
+   const sorted=sortSectionItems(pool,sec);
+   if(!sorted.length)continue;
+   const initial=Math.max(1,Math.min(60,Number(sec.card_limit)||30));
+   let state=sectionState.get(sec.id);
+   if(!state){state={pool:sorted,initial,shown:initial};sectionState.set(sec.id,state);}
+   state.pool=sorted;state.initial=initial;
+   state.shown=Math.max(Math.min(state.shown,sorted.length),Math.min(initial,sorted.length));
+   const items=sorted.slice(0,state.shown);
    const el=document.createElement("section");
    el.className="video-row home-row";
    el.dataset.sectionId=sec.id;
-   el.innerHTML=`<h3 class="drm-section-title">${sectionTitleHTML(sec.title)}</h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
+   el.innerHTML='<div class="sec-head"><h3 class="drm-section-title">'+sectionTitleHTML(sec.title)+'</h3>'
+    +'<span class="sec-count-chip">'+items.length+" / "+sorted.length+'</span></div>'
+    +'<div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>'
+    +sectionFootHTML(state);
    el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
    rows.append(el);
    renderedSections++;
@@ -775,6 +949,7 @@ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(
  });
 });
  $("#menuToggle")?.addEventListener("click",e=>{const mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?e.currentTarget.getAttribute("aria-expanded")!=="true":!document.body.classList.contains("sidebar-open"));});
+ initSlimBar();
  initSidebarSocial();
  document.addEventListener("drm-profile-menu:logout",()=>{$("#headerLoginForm")?.reset();setSignedIn(null);openAccountMenu(false);});
  $("#sidebarBackdrop")?.addEventListener("click",()=>openAccountMenu(false));
@@ -793,7 +968,7 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const moreBtn=e.target.closest("[data-sec-more]");const lessBtn=e.target.closest("[data-sec-less]");if(moreBtn||lessBtn){e.stopPropagation();const el=(moreBtn||lessBtn).closest("[data-section-id]");const state=el&&sectionState.get(el.dataset.sectionId);if(!state)return;if(moreBtn){const from=Math.min(state.shown,state.pool.length);state.shown=Math.min(state.pool.length,state.shown+SECTION_STEP);el.querySelector(".cards")?.insertAdjacentHTML("beforeend",state.pool.slice(from,state.shown).map(window.DRMContentCard.html).join(""));window.DRMContentCard.fitAll();}else{state.shown=state.initial;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,state);return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  window.DRMContentDetail?.init();
  /* 1B Cinematic Loader: wordmark + progress line while loading;

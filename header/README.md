@@ -72,3 +72,11 @@ The homepage header lives here. One component = this folder only.
 - Search icon: filled 16×16, same paths as the Chats search icon
   (styled by `search/search.css`).
 - Upload button shows only to Admin/Moderator/Owner.
+- 3A Scroll-Up Slim Glass Bar (2026-12-26, gallery uiux-errors-10b):
+  52px frosted bar (`.slim-bar` at the end of `header.css`) that
+  slides in on scroll up deep in the homepage and hides on scroll
+  down / near the top; menu / search / bell shortcuts (bell mirrors
+  the header bell's signed-in state and unread dot). Markup and
+  wiring are homepage-only (`initSlimBar()` in `homepage/homepage.js`,
+  like the rest of the header click wiring), so other header pages
+  never render it.

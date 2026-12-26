@@ -189,7 +189,61 @@ $("fCountry").addEventListener("input",checkCountry);
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
 function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]={url:v,size:($("size"+id.slice(4))?.value||"").trim()};}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
-LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);});});
+LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);scheduleDuplicateCheck();});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);scheduleDuplicateCheck();});});
+
+/* 9A Live Duplicate Radar (gallery uiux-errors-10b), shared by the
+   desktop + mobile views (one DOM, one handler): empty form stays
+   neutral Waiting — never a false green "No duplicate found".
+   Entered links debounce to POST /api/videos/duplicate-check
+   {links, exclude_id} -> {results:[{url,duplicate,title,quality}]};
+   the green clear shows only after that real check passes for
+   every entered link. A failed/incomplete check is never clear. */
+let dupTimer=null,dupSeq=0;
+function dupRender(kind,chip,text){
+ const el=$("dupRadar");if(!el)return;
+ el.className="dup-radar"+(kind?" "+kind:"");
+ el.innerHTML='<span class="dup-chip">'+DRMUtils.esc(chip)+'</span><span class="dup-text">'+DRMUtils.esc(text)+"</span>";
+ if(kind!=="bad"){$("dupFound").hidden=true;$("dupFound").innerHTML="";}
+}
+function dupLinkUrls(){
+ return LINK_FIELDS.map(([,id])=>$(id).value.trim()).filter(v=>/^https?:\/\/\S+$/i.test(v));
+}
+function scheduleDuplicateCheck(){
+ clearTimeout(dupTimer);
+ const urls=dupLinkUrls();
+ const anyText=LINK_FIELDS.some(([,id])=>$(id).value.trim());
+ if(!urls.length){
+  dupSeq++; /* invalidate any in-flight check */
+  dupRender("",anyText?"Waiting":"Waiting",anyText?"Finish the link (https://…) — duplicate check runs automatically.":"Add a video link — duplicate check runs automatically.");
+  return;
+ }
+ dupRender("warn","Checking…","Checking "+urls.length+" link"+(urls.length===1?"":"s")+" against existing cards…");
+ const seq=++dupSeq;
+ dupTimer=setTimeout(()=>runDuplicateCheck(urls,seq),600);
+}
+async function runDuplicateCheck(urls,seq){
+ try{
+  const r=await fetch("/api/videos/duplicate-check",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({links:urls,exclude_id:EDIT_ID||null})});
+  const d=await r.json().catch(()=>({}));
+  if(seq!==dupSeq)return; /* links changed while checking */
+  if(!r.ok)throw new Error(d.error||"Duplicate check failed.");
+  const results=Array.isArray(d.results)?d.results:null;
+  if(!results||results.length<urls.length)throw new Error("Duplicate check incomplete.");
+  const dups=results.filter(x=>x&&x.duplicate);
+  if(dups.length){
+   const first=dups[0];
+   dupRender("bad","Duplicate found","“"+(first.title||"An existing card")+"”"+(first.quality?" ("+first.quality+")":"")+" already uses this link."+(dups.length>1?" "+dups.length+" duplicate links in total.":""));
+   $("dupFound").innerHTML=dups.map(x=>'<div class="dup-row"><div><b>'+DRMUtils.esc(x.title||"Existing card")+'</b><div class="dup-meta">'+DRMUtils.esc([x.quality,x.url].filter(Boolean).join(" · "))+"</div></div></div>").join("");
+   $("dupFound").hidden=false;
+  }else{
+   dupRender("ok","No duplicate","Checked just now — no existing card uses "+(urls.length===1?"this link":"these links")+".");
+  }
+ }catch(e){
+  if(seq!==dupSeq)return;
+  dupRender("warn","Check failed","Duplicate check could not run — not cleared yet. Edit the link to retry.");
+ }
+}
+scheduleDuplicateCheck();
 
 /* publish / copy / reset */
 $("publishBtn").addEventListener("click",async()=>{
@@ -343,7 +397,7 @@ function applyDraft(d){
  LINK_FIELDS.forEach(([label,id])=>{if(typeof renderLinkBadges==="function")renderLinkBadges(id,label);});
  checkCountry();updateOrigNote();
  if(typeof updateTitleWarn==="function")updateTitleWarn();
- render();
+ render();scheduleDuplicateCheck();
 }
 function showDraftRecovery(d){
  pendingDraft=d;
@@ -428,7 +482,7 @@ async function loadEditCard(){
    if(typeof renderLinkBadges==="function")renderLinkBadges(f[1],f[0]);
   }
   state.titleBadge=true;state.posterBadge=true;state.titleVerified=true;
-  checkCountry();updateOrigNote();render();
+  checkCountry();updateOrigNote();render();scheduleDuplicateCheck();
   toast(v.pending_edit?"Editing your pending update — Update replaces it.":"Editing this card — Update sends it for approval.");
  }catch(e){toast(String(e.message||e),"warning");}
 }

@@ -31,10 +31,10 @@ function msgSheetLock(){const open=($("#messengerPanel")&&!$("#messengerPanel").
 /* Speed: Messenger/emoji/online-people assets load on first open, not homepage load. */
 let msgAssetsPromise=null,msgAssetsLoaded=false,msgEmojiInit=false;
 function msgInitEmoji(){if(msgEmojiInit||!window.DRMEmoji)return;msgEmojiInit=true;const dockPicker=DRMEmoji.createPicker({input:$("#dockInput"),button:$("#dockEmojiBtn")});document.querySelector(".msg-dock-fieldwrap")?.appendChild(dockPicker.el);document.querySelectorAll("#dockReactPop [data-react]").forEach(function(b){b.innerHTML=DRMEmoji.inlineImg(b.dataset.react);});DRMEmoji.onReady(function(){msgDockLastKey="";if(msgDockPeer)loadMsgDock();if(!$("#messengerPanel")?.hidden)loadMsgPanel();});}
-function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-61-sc-20","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
+function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-62-sc-20","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
 /* Panel scroll containment: wheel inside a panel never scrolls the page behind. */
 function panelWheelGuard(el){if(!el||el.dataset.wheelGuard)return;el.dataset.wheelGuard="1";el.addEventListener("wheel",e=>{let n=e.target;while(n&&n!==el){if(n.scrollHeight>n.clientHeight&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){const can=(e.deltaY<0&&n.scrollTop>0)||(e.deltaY>0&&n.scrollTop+n.clientHeight<n.scrollHeight-1);if(can)return;break;}n=n.parentElement;}e.preventDefault();},{passive:false});}
-function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;panelWheelGuard(p);panelWheelGuard($("#msgDock"));const will=open!==undefined?open:p.hidden;if(will&&!msgAssetsLoaded){ensureMsgAssets().then(()=>msgPanelOpen(true));return;}if(will){const np=$("#notificationPanel");if(np)np.hidden=true;document.body.classList.remove("notif-fullscreen-open");$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);msgPlacePanel();}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();}msgSheetLock();}
+function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;panelWheelGuard(p);panelWheelGuard($("#msgDock"));const will=open!==undefined?open:p.hidden;if(will&&!msgAssetsLoaded){ensureMsgAssets().then(()=>msgPanelOpen(true));return;}if(will){const np=$("#notificationPanel");if(np)np.hidden=true;document.body.classList.remove("notif-fullscreen-open");$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);msgPlacePanel();}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();msgComposeClose();}msgSheetLock();}
 /* Panel views (2026-12-17): chats, online (messages/online-people/),
    and the Facebook folders archived/spam/restricted/blocked — all in
    the same panel, sharing head/search/back. */
@@ -79,7 +79,7 @@ function renderMsgPanel(){
  if(q&&msgPanelView==="chats"&&msgPeople.q!==q)msgPeopleFetch(q);
  if(!msgPanelCache.length&&!(q&&msgPanelView==="chats")){
   const empty={
-   chats:'No messages yet. Use <button type="button" class="msg-panel-inline-link" data-find-online>Find people online</button> and tap Send Message.',
+   chats:'No messages yet. Tap <button type="button" class="msg-panel-inline-link" data-compose>New message</button> and pick a person.',
    archived:"No archived chats. Archive a chat from its … menu and it will wait for you here.",
    spam:"No spam chats. Move a chat to Spam from its … menu and it will land here, quietly.",
    restricted:"No restricted accounts. Restrict someone from a chat's … menu and their messages will land here without badges, sounds or pop-ups.",
@@ -143,7 +143,7 @@ async function msgDockSend(){const box=$("#dockInput"),body=box.value.trim();if(
    tab without a reload — A's drafts, conversation cache and open
    thread must never surface in B's Messenger. Called by homepage
    setSignedIn whenever the signed-in identity actually changes. */
-window.resetMessengerIdentity=function(){msgPanelOpen(false);msgDockClose();msgDrafts={};msgPanelCache=[];msgPeople={q:"",list:[]};msgFolderCounts={};msgDockMsgs=[];msgDockById={};msgReplyTo=null;const box=$("#dockInput");if(box){box.value="";box.style.height="auto";}$("#dockSend")?.classList.remove("ready");const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const search=$("#msgPanelSearch");if(search)search.value="";const list=$("#msgPanelList");if(list)list.innerHTML="";const db=$("#dockBody");if(db)db.innerHTML="";};
+window.resetMessengerIdentity=function(){msgComposeClose(true);msgPanelOpen(false);msgDockClose();msgDrafts={};msgPanelCache=[];msgPeople={q:"",list:[]};msgFolderCounts={};msgDockMsgs=[];msgDockById={};msgReplyTo=null;const box=$("#dockInput");if(box){box.value="";box.style.height="auto";}$("#dockSend")?.classList.remove("ready");const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const search=$("#msgPanelSearch");if(search)search.value="";const list=$("#msgPanelList");if(list)list.innerHTML="";const db=$("#dockBody");if(db)db.innerHTML="";};
 function msgDockClose(){const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head)head.hidden=true;msgDockPeer=null;msgReplyTo=null;msgDockCursor=null;msgDockHasMore=false;msgDockLoadedOlder=false;msgDockLatestIds=new Set();if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}msgSheetLock();}
 let msgHeadTimer=null;
 async function msgHeadBadge(){try{const d=await fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json());const n=Number(d.unread||0);const b=$("#dockHeadBadge");if(b){b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}}catch{}}
@@ -157,6 +157,83 @@ async function msgReactToggle(mid,emoji){const m=msgDockById[mid];if(!m)return;c
 function msgDockMenuClose(){const m=$("#msgDockMenu");if(m)m.hidden=true;if(msgDockMenuBtn)msgDockMenuBtn.setAttribute("aria-expanded","false");msgDockMenuBtn=null;msgDockMenuMsg=null;}
 function msgDockMenuOpen(mid,btn){const m=$("#msgDockMenu");if(!m)return;if(msgDockMenuMsg===mid&&!m.hidden){msgDockMenuClose();return;}if(msgDockMenuBtn&&msgDockMenuBtn!==btn)msgDockMenuBtn.setAttribute("aria-expanded","false");msgDockMenuMsg=mid;msgDockMenuBtn=btn;btn.setAttribute("aria-expanded","true");const r=btn.getBoundingClientRect();m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8))+"px";const above=r.top-h-15;m.style.top=(above>=8?above:Math.min(r.bottom+15,window.innerHeight-h-8))+"px";}
 function msgCopyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>{});return;}const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();}
+
+/* 4A Glass Compose Sheet (gallery uiux-errors-10b): New message for
+   every member — search people, recent chats, online dots; tap a
+   person and the dock opens. Find people online stays staff-only in
+   the three-dot menu; it is no longer the New message dead-end.
+   People come from /api/messages/people-search, which hides banned,
+   suspended, blocked and restricted accounts server-side. */
+let msgComposeRecent=[],msgComposeTimer=null,msgComposeSeq=0;
+function msgComposeEnsure(){
+ let wrap=$("#msgComposeWrap");if(wrap)return wrap;
+ const panel=$("#messengerPanel");if(!panel)return null;
+ wrap=document.createElement("div");wrap.id="msgComposeWrap";wrap.className="msg-compose-wrap";wrap.hidden=true;
+ wrap.innerHTML='<div class="msg-compose-sheet" role="dialog" aria-label="New message"><div class="msg-compose-grab"></div><h4>New message</h4><p>Who do you want to message?</p>'
+ +'<input class="msg-compose-input" id="msgComposeInput" type="search" placeholder="Search people by name or @username" aria-label="Search people by name or username" autocomplete="off">'
+ +'<p class="msg-compose-label" id="msgComposeLabel">Recent</p><div class="msg-compose-list" id="msgComposeList"></div>'
+ +'<button type="button" class="msg-compose-cancel" id="msgComposeCancel">Cancel</button></div>';
+ panel.appendChild(wrap);
+ wrap.addEventListener("click",e=>{if(e.target===wrap)msgComposeClose();});
+ $("#msgComposeCancel").addEventListener("click",()=>msgComposeClose());
+ $("#msgComposeInput").addEventListener("input",e=>msgComposeQuery(e.target.value));
+ $("#msgComposeList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-compose-peer]");if(!b)return;
+  msgComposeClose();
+  msgDockOpen(b.dataset.composePeer,b.dataset.name,b.dataset.avatar||"",b.dataset.role||"",b.dataset.online==="1");
+ });
+ return wrap;
+}
+function msgComposeRow(x){
+ const name=DRMUtils.esc(x.name);
+ return '<button type="button" class="msg-compose-person" data-compose-peer="'+DRMUtils.esc(x.id)+'" data-name="'+name+'" data-avatar="'+DRMUtils.esc(x.avatar||"")+'" data-online="'+(x.online?1:0)+'" data-role="'+DRMUtils.esc(x.role||"")+'">'
+ +'<span class="msg-compose-avwrap">'+msgAvatar(x.avatar,"msg-compose-avatar")+(x.online?'<span class="msg-compose-online" aria-label="Active now"></span>':"")+'</span>'
+ +'<span class="msg-compose-copy"><b>'+name+'</b>'+DRMUtils.verifiedBadge(x.role)+'<span class="msg-compose-sub'+(x.online?' is-online':'')+'">'+(x.online?'Active now':'@'+DRMUtils.esc(x.username||""))+'</span></span></button>';
+}
+function msgComposeRender(label,rows,emptyText){
+ const lab=$("#msgComposeLabel"),list=$("#msgComposeList");if(!lab||!list)return;
+ lab.textContent=label;
+ list.innerHTML=rows.length?rows.map(msgComposeRow).join(""):'<p class="msg-compose-empty">'+DRMUtils.esc(emptyText)+'</p>';
+}
+function msgComposeQuery(raw){
+ const q=String(raw||"").trim().toLowerCase().replace(/^@+/,"");
+ const seq=++msgComposeSeq;clearTimeout(msgComposeTimer);
+ if(!q){msgComposeRender("Recent",msgComposeRecent,"No recent chats yet — search for a person above.");return;}
+ if(q.length<2){
+  const rows=msgComposeRecent.filter(x=>(x.name+" "+x.username).toLowerCase().includes(q));
+  msgComposeRender("Recent",rows,"Keep typing to search all people.");return;
+ }
+ msgComposeRender("People",[],"Searching people…");
+ msgComposeTimer=setTimeout(async()=>{
+  try{
+   const d=await msgApi("messages/people-search?q="+encodeURIComponent(q));
+   if(seq!==msgComposeSeq)return;
+   const rows=(d.people||[]).map(x=>({id:x.id,name:x.name,username:x.username,avatar:x.avatar_url,online:!!x.online,role:x.role}));
+   msgComposeRender("People",rows,"No people match \u201C"+q+"\u201D.");
+  }catch(e){if(seq===msgComposeSeq)msgComposeRender("People",[],e.message||"Search failed. Try again.");}
+ },250);
+}
+async function msgComposeOpen(){
+ if(!msgAssetsLoaded){ensureMsgAssets().then(msgComposeOpen);return;}
+ const wrap=msgComposeEnsure();if(!wrap)return;
+ if($("#messengerPanel")?.hidden)msgPanelOpen(true);
+ msgChatMenuClose();msgRowMenuClose();
+ wrap.hidden=false;
+ const input=$("#msgComposeInput");input.value="";
+ msgComposeRender("Recent",msgComposeRecent,"Loading recent chats…");
+ try{
+  const d=await msgApi("messages/conversations");
+  msgComposeRecent=(d.conversations||[]).filter(c=>!c.blocked&&!c.restricted&&!c.spam).slice(0,8)
+   .map(c=>({id:c.peer_id,name:c.peer_name,username:c.peer_username,avatar:c.peer_avatar_url,online:!!c.peer_online,role:c.peer_role}));
+ }catch{msgComposeRecent=[];}
+ if(!wrap.hidden&&!input.value.trim())msgComposeRender("Recent",msgComposeRecent,"No recent chats yet — search for a person above.");
+ if(matchMedia("(hover:hover) and (pointer:fine)").matches)input.focus();
+}
+function msgComposeClose(clear){
+ const wrap=$("#msgComposeWrap");if(wrap)wrap.hidden=true;
+ msgComposeSeq++;clearTimeout(msgComposeTimer);
+ if(clear){msgComposeRecent=[];const input=$("#msgComposeInput");if(input)input.value="";}
+}
 
 /* ===== Chat settings (three-dot menu, 2026-12-17) =====
    Prefs live in DRMSettings extra (account-synced when signed in):
@@ -221,7 +298,7 @@ $("#messengerButton")?.addEventListener("click",()=>{msgPanelOpen();});
 if(new URLSearchParams(location.search).get("find-online")==="1"){let tries=0;const iv=setInterval(()=>{tries++;if(window.__currentUser){clearInterval(iv);history.replaceState(null,"",location.pathname+location.hash);msgPanelOpenOnline();}else if(tries>40)clearInterval(iv);},500);}
 /* Emoji picker initializes inside ensureMsgAssets() on first Messenger open. */
 $("#msgPanelExpand")?.addEventListener("click",()=>{location.href="/messages";});
-$("#msgPanelNew")?.addEventListener("click",()=>msgPanelShowOnline(true));
+$("#msgPanelNew")?.addEventListener("click",()=>msgComposeOpen());
 $("#msgPanelFindOnline")?.addEventListener("click",()=>msgPanelShowOnline(true));
 $("#msgPanelOnlineBack")?.addEventListener("click",()=>msgPanelShowOnline(false));
 $("#msgPanelClose")?.addEventListener("click",()=>msgPanelOpen(false));
@@ -259,7 +336,7 @@ $("#msgPanelSearch")?.addEventListener("input",e=>{if(msgPanelOnline)window.DRMO
 $("#msgPanelSearch")?.addEventListener("focus",()=>{const b=$("#msgPanelSearchBack");if(b)b.hidden=false;});
 $("#msgPanelSearch")?.addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";e.target.blur();const b=$("#msgPanelSearchBack");if(b)b.hidden=true;if(msgPanelOnline)window.DRMOnlinePeople?.setQuery("");else renderMsgPanel();}});
 $("#msgPanelSearchBack")?.addEventListener("click",()=>{const i=$("#msgPanelSearch");if(i){i.value="";i.blur();}const b=$("#msgPanelSearchBack");if(b)b.hidden=true;if(msgPanelOnline)window.DRMOnlinePeople?.setQuery("");else renderMsgPanel();});
-$("#msgPanelList")?.addEventListener("click",e=>{if(e.target.closest("[data-find-online]")){msgPanelShowOnline(true);return;}const menuBtn=e.target.closest(".msg-panel-rowmenu");if(menuBtn){e.stopPropagation();const row=menuBtn.closest("[data-peer]");if(row)msgRowMenuOpen(row.dataset.peer,menuBtn);return;}const b=e.target.closest("[data-peer]");if(b)msgDockOpen(b.dataset.peer,b.dataset.name,b.dataset.avatar||"",b.dataset.role||"",b.dataset.online==="1");});
+$("#msgPanelList")?.addEventListener("click",e=>{if(e.target.closest("[data-compose]")){msgComposeOpen();return;}const menuBtn=e.target.closest(".msg-panel-rowmenu");if(menuBtn){e.stopPropagation();const row=menuBtn.closest("[data-peer]");if(row)msgRowMenuOpen(row.dataset.peer,menuBtn);return;}const b=e.target.closest("[data-peer]");if(b)msgDockOpen(b.dataset.peer,b.dataset.name,b.dataset.avatar||"",b.dataset.role||"",b.dataset.online==="1");});
 $("#msgPanelList")?.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-peer]")){e.preventDefault();const b=e.target;msgDockOpen(b.dataset.peer,b.dataset.name,b.dataset.avatar||"",b.dataset.role||"",b.dataset.online==="1");}});
 ["#msgRowMenu","#msgDockHeadMenu"].forEach(sel=>$(sel)?.addEventListener("click",async e=>{const b=e.target.closest("[data-rowact]");if(!b||!msgRowMenuPeer)return;const peer=msgRowMenuPeer,act=b.dataset.rowact,c=msgPanelCache.find(x=>x.peer_id===peer)||{},name=c.peer_name||(peer===msgDockPeer?msgDockName:"")||"this user";msgRowMenuClose();
 if(act==="open"){location.href="/messages?with="+encodeURIComponent(peer);return;}
@@ -313,7 +390,7 @@ $("#msgDockMenu")?.addEventListener("click",async e=>{const b=e.target.closest("
  if(act==="forward"){msgForwardOpen(m.body,btn||b);return;}
  if(act==="report"){if(await msgConfirm("Report message?","Our team will review this message. The other person won't be told.","Report")){try{const d=await msgApi("messages/"+encodeURIComponent(mid)+"/report",{method:"POST",body:"{}"});msgToast(d.already?"Already reported. Thank you.":"Reported. Thank you.");}catch(err){msgToast(err.message||"Report failed. Try again.");}}return;}
 });
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const cf=$("#msgConfirm");if(cf&&!cf.hidden){$("#msgConfirmCancel")?.click();return;}msgChatMenuClose();msgRowMenuClose();msgDockMenuClose();msgPopClose("#msgForwardPop");msgPopClose("#msgGifPop");msgReactPopClose();if($("#messengerPanel")&&!$("#messengerPanel").hidden)msgPanelOpen(false);else if($("#dockWindow")&&!$("#dockWindow").hidden)msgDockClose();});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const cw=$("#msgComposeWrap");if(cw&&!cw.hidden){msgComposeClose();return;}const cf=$("#msgConfirm");if(cf&&!cf.hidden){$("#msgConfirmCancel")?.click();return;}msgChatMenuClose();msgRowMenuClose();msgDockMenuClose();msgPopClose("#msgForwardPop");msgPopClose("#msgGifPop");msgReactPopClose();if($("#messengerPanel")&&!$("#messengerPanel").hidden)msgPanelOpen(false);else if($("#dockWindow")&&!$("#dockWindow").hidden)msgDockClose();});
 document.addEventListener("click",e=>{const m=$("#msgPanelOptionsMenu");if(m&&!m.hidden&&!e.target.closest("#msgPanelOptions")&&!e.target.closest("#msgPanelOptionsMenu"))msgChatMenuClose();if(!e.target.closest("#msgRowMenu")&&!e.target.closest("#msgDockHeadMenu")&&!e.target.closest(".msg-panel-rowmenu")&&!e.target.closest("#dockHeadPeer"))msgRowMenuClose();if(!e.target.closest("#msgDockMenu")&&!e.target.closest('[data-hctl="more"]'))msgDockMenuClose();if(!e.target.closest("#msgForwardPop")&&!e.target.closest("#msgDockMenu"))msgPopClose("#msgForwardPop");if(!e.target.closest("#msgGifPop")&&!e.target.closest('[data-tool="gif"]'))msgPopClose("#msgGifPop");if(!e.target.closest("#dockReactPop")&&!e.target.closest('[data-hctl="react"]'))msgReactPopClose();if(!e.target.closest("#messengerPanel")&&!e.target.closest("#messengerButton")&&!e.target.closest("#opUserDrawer,#opRestrictionsModal,#opDrawerBackdrop,#opUserDialog,#opNotice"))msgPanelOpen(false);});
 /* .side-link hover is owned by sidebar CSS; no JS hover painting. */
 

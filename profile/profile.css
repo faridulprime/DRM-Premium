@@ -22,7 +22,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .avatar-actions{display:flex;align-items:center;gap:12px}.avatar-actions .upload-button,.avatar-actions .remove-avatar{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:13px}.avatar-actions .upload-button{padding-inline:12px}.avatar-actions .remove-avatar{padding-inline:8px}.upload-button{display:inline-flex;align-items:center;min-height:var(--drm-size-touch-target-min,44px);min-width:var(--drm-size-touch-target-min,44px);padding:0 12px;border:1px solid var(--drm-color-profile-upload-border, #4a7057);border-radius:6px;background:var(--drm-color-profile-upload-bg, #1c3225);color:var(--drm-color-profile-upload-text, #a9f3bd);font-size:13px;font-weight:600;cursor:pointer}
  .remove-avatar{border:0;background:transparent;color:var(--drm-color-profile-muted, #b8b8b8);font-size:13px;cursor:pointer;min-height:var(--drm-size-touch-target-min,44px);min-width:var(--drm-size-touch-target-min,44px)}
 .remove-avatar:hover{background:#3b3d3e;border-radius:8px;transition:none}
-#resetSettings:hover{background:#3b3d3e;border-radius:8px;transition:none}.avatar-copy small{display:block;margin-top:7px;font-size:12px;color:var(--drm-color-profile-muted, #777);}
+.avatar-copy small{display:block;margin-top:7px;font-size:12px;color:var(--drm-color-profile-muted, #777);}
 .profile-divider{height:1px;margin:25px 0;background:var(--drm-color-profile-divider, #2a2a2a)}
 /* ================= SECTION: Profile fields ================= */
 .profile-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
@@ -42,6 +42,17 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 /* Hover fill formerly painted by the deleted site-wide force. */
 .save-profile:hover{background:#3b3d3e;border-radius:8px;transition:none}.save-profile:disabled{opacity:.55;cursor:wait}
 .profile-bottom-note{text-align:center;margin:17px 0 0;font-size:12px;color:var(--drm-color-profile-muted, #656565)}
+/* 7B Hold-to-Reset Ring + Undo (gallery uiux-errors-10b .hold/.toast
+   values verbatim; toast fixed to the viewport bottom). */
+.reset-hold-wrap{margin-top:26px}
+.reset-hold{position:relative;width:118px;height:118px;border-radius:50%;border:1px solid rgba(255,255,255,.11);background:conic-gradient(#ff5c5c calc(var(--p,0)*1turn),rgba(255,255,255,.08) 0);display:grid;place-items:center;margin:6px auto;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none;cursor:pointer;outline:none}
+.reset-hold:focus-visible{box-shadow:0 0 0 3px rgba(255,92,92,.45)}
+.reset-hold span{width:96px;height:96px;border-radius:50%;background:#262728;display:grid;place-items:center;text-align:center;font-weight:700;font-size:13px;padding:10px;border:1px solid rgba(255,255,255,.11);color:#f2f4f5}
+.reset-hold-note{text-align:center;margin:0;font-size:12.5px;color:#a7adb3}
+.reset-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;width:min(520px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;background:rgba(24,26,27,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:11px 14px;font-size:13.5px;color:#f2f4f5;box-shadow:0 14px 36px rgba(0,0,0,.5);animation:reset-toast-up .25s ease}
+.reset-toast[hidden]{display:none}
+.reset-toast button{margin-left:auto;background:none;border:0;color:#00e676;font-weight:800;cursor:pointer;font:inherit;padding:4px 6px}
+@keyframes reset-toast-up{from{opacity:0}to{opacity:1}}
 
 /* Mobile Profile: protect the form and header from narrow-screen overflow. */
 @media(max-width:600px){

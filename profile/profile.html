@@ -15,7 +15,7 @@
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
 <link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-48">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/profile/profile.css?v=color-profile-27">
+<link rel="stylesheet" href="/profile/profile.css?v=color-profile-28">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-5">
 </head>
 <body class="profile-page">
@@ -67,12 +67,19 @@
    <button class="save-profile" id="saveProfile" type="submit">Save profile</button>
   </div>
  </form>
- <p class="profile-bottom-note"><button type="button" id="resetSettings" style="padding:10px 18px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:#3b3d3e;color:#e5e8eb;font-weight:700;cursor:pointer">Reset settings</button></p>
+ <!-- 7B Hold-to-Reset Ring + Undo (gallery uiux-errors-10b): a tap
+      does nothing; hold the ring full (1.2s) to reset, then Undo. -->
+ <div class="reset-hold-wrap">
+  <div class="reset-hold" id="resetSettings" role="button" tabindex="0" aria-label="Hold to reset settings"><span>Hold to<br>reset</span></div>
+  <p class="reset-hold-note" id="resetHoldNote">A tap does nothing. Hold the ring full.</p>
+ </div>
+ <div class="reset-toast" id="resetToast" role="status" aria-live="polite" hidden><span>Settings reset.</span><button type="button" id="resetUndo">Undo</button></div>
  <p class="profile-bottom-note">You can update your profile details at any time.</p>
 </main>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/dropdown/dropdown.js?v=dropdown-04"></script>
-<script src="/profile/profile.js?v=profile-page-8"></script>
+<script src="/shared/user-settings.js?v=uset-12" defer></script>
+<script src="/profile/profile.js?v=profile-page-9"></script>
 <script src="/shared/site-shell.js?v=site-shell-21" defer></script>
 </body>
 </html>
