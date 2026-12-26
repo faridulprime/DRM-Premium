@@ -196,7 +196,7 @@ $("publishBtn").addEventListener("click",async()=>{
   if(!effTitle()){toast("Pick a title first.","warning");return;}
   if(effTitle().length>120){toast("Final title is too long (max 120 characters). Shorten it first.","warning");return;}
   if(($("fCategory").value.trim()||"Movie").length>50){toast("Category name is too long (max 50 characters).","warning");return;}
-  const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://","warning");return;}
+  const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v.url));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://","warning");return;}
   const btn=$("publishBtn");state.uploading=true;btn.disabled=true;btn.textContent=EDIT_ID?"Updating…":"Uploading…";
   let succeeded=false;
   try{

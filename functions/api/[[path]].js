@@ -488,6 +488,7 @@ async function handle(req,env){
   const recent=await env.DB.prepare("SELECT created_at FROM user_registration_otps WHERE email=?").bind(email).first();
   if(recent&&now-Number(recent.created_at)<30)return fail("Wait 30 seconds before requesting a new code.",429);
   if(await otpDailyCount(env,email,"register",now)>=50)return fail("Daily code limit reached. Try again tomorrow.",429);
+  if(await ipRateLimited(env,req,"otp:",30,3600))return fail("Too many codes requested from this network. Try again later.",429);
   const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
   const codeHash=await hash(email+":"+code+":"+env.SESSION_SECRET),passwordHashValue=await makePassword(password);
   await env.DB.prepare("INSERT INTO user_registration_otps(email,username,password_hash,code_hash,ip_hash,expires_at,attempts,created_at) VALUES(?,?,?,?,?,?,0,?) ON CONFLICT(email) DO UPDATE SET username=excluded.username,password_hash=excluded.password_hash,code_hash=excluded.code_hash,ip_hash=excluded.ip_hash,expires_at=excluded.expires_at,attempts=0,created_at=excluded.created_at").bind(email,username,passwordHashValue,codeHash,ipHash,now+600,now).run();
@@ -531,6 +532,7 @@ async function handle(req,env){
   const recent=await env.DB.prepare("SELECT created_at FROM password_reset_otps WHERE email=?").bind(email).first();
   if(recent&&now-Number(recent.created_at)<30)return fail("Wait 30 seconds before requesting a new code.",429);
   if(await otpDailyCount(env,email,"reset",now)>=50)return fail("Daily code limit reached. Try again tomorrow.",429);
+  if(await ipRateLimited(env,req,"otp:",30,3600))return fail("Too many codes requested from this network. Try again later.",429);
   const user=await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
   const random=new Uint32Array(1);crypto.getRandomValues(random);const code=String(100000+(random[0]%900000));
   const codeHash=await hash("reset:"+email+":"+(user?code:String(random[0]))+":"+env.SESSION_SECRET);
@@ -1314,7 +1316,12 @@ async function handle(req,env){
    let beforeAt=null,beforeId="";
    if(beforeRaw){const cut=beforeRaw.indexOf(":");beforeAt=Number(cut>0?beforeRaw.slice(0,cut):beforeRaw);beforeId=cut>0?beforeRaw.slice(cut+1):"";if(!Number.isFinite(beforeAt)||beforeAt<0)return fail("Invalid message cursor.",400);}
    const now=Math.floor(Date.now()/1000);
-   if(beforeAt===null)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
+   /* Blocked/spam/restricted peer: opening the thread must not set
+      read_at, so the sender never sees Seen ("They won't be told"). */
+   let peerFlagged=false;
+   try{const fl=await env.DB.prepare("SELECT blocked,spam,restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first();peerFlagged=!!(fl&&(fl.blocked||fl.spam||fl.restricted));}
+   catch{const fl=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first().catch(()=>null);peerFlagged=!!fl?.blocked;}
+   if(beforeAt===null&&!peerFlagged)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
    const receiptsOff=(await chatSettingsFor(peerId)).chatReadReceipts===false;
    const cursorSql=beforeAt===null?"":" AND (created_at<? OR (created_at=? AND id<?))";
    const cursorBinds=beforeAt===null?[]:[beforeAt,beforeAt,beforeId];
@@ -1340,7 +1347,8 @@ async function handle(req,env){
  if(p[0]==="messages"&&p[1]==="read-all"&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const now=Math.floor(Date.now()/1000);
-  await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,user.id).run();
+  try{await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=messages.recipient_id AND f.peer_id=messages.sender_id AND (f.blocked=1 OR f.spam=1 OR f.restricted=1))").bind(now,user.id,user.id).run();}
+  catch{await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=messages.recipient_id AND f.peer_id=messages.sender_id AND f.blocked=1)").bind(now,user.id,user.id).run();}
   return json({ok:true});
  }
  /* Messages (0021): chat row menu actions (Facebook exact copy). */
@@ -1353,7 +1361,7 @@ async function handle(req,env){
   const now=Math.floor(Date.now()/1000);
   const setFlag=async(col,val)=>{await env.DB.prepare("INSERT INTO conversation_flags(user_id,peer_id,"+col+",updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id,peer_id) DO UPDATE SET "+col+"=excluded."+col+",updated_at=excluded.updated_at").bind(user.id,peerId,val,now).run();};
   if(action==="mark-unread"){await env.DB.prepare("UPDATE messages SET read_at=NULL WHERE id=(SELECT id FROM messages WHERE recipient_id=? AND sender_id=? AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at DESC LIMIT 1)").bind(user.id,peerId,user.id).run();}
-  else if(action==="mark-read"){await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();}
+  else if(action==="mark-read"){let flagged=false;try{const fl=await env.DB.prepare("SELECT blocked,spam,restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first();flagged=!!(fl&&(fl.blocked||fl.spam||fl.restricted));}catch{const fl=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first().catch(()=>null);flagged=!!fl?.blocked;}if(!flagged)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();}
   else if(action==="mute")await setFlag("muted",1);
   else if(action==="unmute")await setFlag("muted",0);
   else if(action==="archive")await setFlag("archived",1);
@@ -1912,7 +1920,12 @@ async function handle(req,env){
    /* Live card: old version stays live, new version waits in
       pending_edits. Re-editing replaces the same pending row and
       refreshes the approval notification with the latest changes. */
-   if(!changes.length)return json({ok:true,pending_edit:false,unchanged:true,approval_status:wasStatus,published:1});
+   if(!changes.length){
+   /* Revert to the live values: any pending edit is withdrawn. */
+   await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(p[2]).run().catch(()=>{});
+   await env.DB.prepare("DELETE FROM notifications WHERE video_id=? AND type='pending_edit' AND read_at IS NULL").bind(p[2]).run().catch(()=>{});
+   return json({ok:true,pending_edit:false,unchanged:true,approval_status:wasStatus,published:1});
+  }
    const now=Date.now();
    await env.DB.prepare("INSERT INTO pending_edits(video_id,editor_id,payload_json,changes_json,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(video_id) DO UPDATE SET editor_id=excluded.editor_id,payload_json=excluded.payload_json,changes_json=excluded.changes_json,updated_at=excluded.updated_at")
     .bind(p[2],user.id,JSON.stringify(pay),JSON.stringify(changes),now,now).run();
@@ -1926,6 +1939,11 @@ async function handle(req,env){
   const nextStatus=isAdminEdit?"pending":wasStatus;
   const nextPublished=isAdminEdit?0:(nextStatus==="approved"?(d.published===false?0:1):0);
   await applyEditPayload(env,p[2],pay,["published=?","approval_status=?"],[nextPublished,nextStatus]);
+  /* A direct edit supersedes any pending edit: clear it and its
+     approval notification so a stale version can never be approved
+     over this one later. */
+  await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(p[2]).run().catch(()=>{});
+  await env.DB.prepare("DELETE FROM notifications WHERE video_id=? AND type='pending_edit' AND read_at IS NULL").bind(p[2]).run().catch(()=>{});
   if(hasRd&&rd){try{await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),Math.floor(Date.now()/1000),p[2]).run()}catch{}}
   if(isAdminEdit&&wasStatus!=="pending"){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",p[2],pay.title,"Edited upload awaiting approval",user.id);}
   bumpPublicLists();return json({ok:true,approval_status:nextStatus,published:nextPublished,changes});

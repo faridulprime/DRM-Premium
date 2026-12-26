@@ -164,7 +164,7 @@ function applyBuilderStyleConfig(){
    semantics come from the fields upload actually stores: category /
    category_slug, release_date, and description composed as
    "Country: X | Genre: Y | Audio: Z | Cast: W". */
-let folderFilter=null; /* {group,label,year} | null */
+let folderFilter=null; /* {group,label,canonical,year} | null — label is display-only, canonical is the taxonomy name filtering matches */
 const slugifyCategory=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 function videoMeta(v){
  const out={};
@@ -189,7 +189,7 @@ function matchesFolder(v,f){
  const country=(meta.country||"").toLowerCase();
  const genre=(meta.genre||v.genre||"").toLowerCase();
  const hay=(title+" "+desc).toLowerCase();
- const label=String(f.label||"").trim(),key=label.toLowerCase().replaceAll("_"," ");
+ const label=String(f.canonical||f.label||"").trim(),key=label.toLowerCase().replaceAll("_"," ");
  if(f.group==="year"||f.year)return String(v.release_date||"").slice(0,4)===String(f.year||label);
  if(f.group==="genre"){
   const want=key==="science fiction"?"science fiction":key;
