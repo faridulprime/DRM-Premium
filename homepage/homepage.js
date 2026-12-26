@@ -244,16 +244,56 @@ window.DRMFolderFilter={
  matchesCategory
 };
 
+/* 1A Frosted Filter Tray (gallery uiux-errors-10): active category /
+   folder filters are always visible as chips above the grid; tapping
+   a chip's x clears only that filter. The category dropdown itself
+   stays hidden state (its old .library-tools row is deleted) — the
+   chip is the visible surface, so ?category= can never hide. */
+function activeFilters(includeCategory=true){
+ const out=[];
+ if(includeCategory&&categoryDropdown.value&&categoryDropdown.value!=="all"){
+  const opt=categoryOptions().options.find(o=>o.value===categoryDropdown.value);
+  const label=opt?opt.label:categoryDropdown.value;
+  out.push({kind:"category",label,scope:label+" category"});
+ }
+ if(folderFilter)out.push({kind:"folder",label:folderFilter.label,scope:(folderFilter.group==="year"||folderFilter.year)?"year "+folderFilter.label:folderFilter.label+" folder"});
+ return out;
+}
+function renderFilterTray(){
+ const tray=$("#filterTray");if(!tray)return;
+ const chips=activeFilters();
+ tray.hidden=!chips.length;
+ tray.innerHTML=chips.map(c=>'<span class="filter-chip">'+DRMUtils.esc(c.label)+' <button type="button" data-clear-filter="'+c.kind+'" aria-label="Remove '+DRMUtils.esc(c.scope)+' filter">×</button></span>').join("");
+}
+function emptyFilterText(query,includeCategory=true){
+ const filters=activeFilters(includeCategory),scopes=filters.map(f=>f.scope).join(" and ");
+ if(query&&filters.length)return "No results for \u201c"+query+"\u201d in "+scopes+". Remove a filter chip to search more widely.";
+ if(query)return "No results for \u201c"+query+"\u201d. Try a different spelling or fewer words.";
+ if(filters.length)return "No content in "+scopes+" yet. Remove a filter chip to see more.";
+ return "";
+}
+$("#filterTray")?.addEventListener("click",e=>{
+ const btn=e.target.closest("[data-clear-filter]");if(!btn)return;
+ if(btn.dataset.clearFilter==="category"){
+  categoryDropdown.value="all";syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();
+ }else if(btn.dataset.clearFilter==="folder"){
+  renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;
+  window.DRMFolderFilterUI?.clearActive();
+  window.DRMFolderFilter.clear();
+ }
+});
+
 /* Movies expand panel: /movies page deleted (2026-12-09). Sidebar
    Movies (/#movies) expands this area on the homepage with animation;
    the panel x closes it. Category pill row removed 2026-12-14 (owner). */
 let moviesExpanded=false,moviesLimit=24;
 function renderMoviesPanel(){
+ renderFilterTray();
  const panel=$("#moviesPanel");if(!panel)return;
  const mode="recent";
  const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+((window.DRMSearch&&window.DRMSearch.query())?"\u201c"+DRMUtils.esc(window.DRMSearch.query())+"\u201d — no content found.":folderFilter?DRMUtils.esc(folderFilter.label)+" folder has no content yet.":"No content has been added yet. Coming soon.")+'</p>';
+ $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(window.DRMSearch?window.DRMSearch.query():"",false)||"No content has been added yet. Coming soon.")+'</p>';
  $("#moviesCount").textContent=all.length?all.length+(all.length===1?" item":" items"):"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
  more.textContent="Show more videos ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
@@ -348,6 +388,7 @@ function render(append=false){
   categoryDropdown.setOptions(opts.options,opts.slugs.includes(cat)?cat:"all");
  }
  const activeCategory=categoryDropdown.value;
+ renderFilterTray();
  let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
@@ -382,7 +423,7 @@ function render(append=false){
    rows.append(el);
   }
   const emptyEl=$("#emptyState");emptyEl.hidden=filteredAll.length>0;
-  if(!filteredAll.length)emptyEl.textContent="\u201c"+searchQuery+"\u201d — no content found.";
+  if(!filteredAll.length)emptyEl.textContent=emptyFilterText(searchQuery);
   const more=$("#loadMoreVideos");
   if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
   window.DRMContentCard.fitAll();
@@ -423,8 +464,8 @@ function render(append=false){
    rows.append(el);
    renderedSections++;
   }
-  const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0||renderedSections>0;
-  if(!homePool.length){const sq=window.DRMSearch?window.DRMSearch.query():"";emptyEl.textContent=sq?"\u201c"+sq+"\u201d — no content found.":folderFilter?folderFilter.label+" folder has no content yet.":videos.length?"No videos found.":"No content has been added yet. Coming soon.";}
+  const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0&&renderedSections>0;
+  if(!emptyEl.hidden)emptyEl.textContent=!homePool.length?(emptyFilterText(window.DRMSearch?window.DRMSearch.query():"")||(videos.length?"No videos found.":"No content has been added yet. Coming soon.")):(activeFilters().length?"Content exists, but no homepage section shows it under the active filters. Remove a filter chip to see more.":"Content exists, but no homepage section is showing it yet.");
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   window.DRMContentCard.fitAll();
   return;

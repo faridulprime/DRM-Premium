@@ -49,6 +49,14 @@
  #signupDialog .su-container button.su-primary:active{transform:scale(.98)}
  #signupDialog .su-switch{display:block;order:11;margin-top:auto;padding-top:13px;text-align:center;color:rgba(255,255,255,.68);font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;cursor:pointer}
  #signupDialog .su-switch-accent{color:#38e1ff;font-weight:800}
+ /* 6A login actions row: Forgot (gallery .btn.ghost.small white-alpha
+    values exact on this dark card) left, Sign In right. The row takes
+    the primary button's old order slot; the button keeps its Orbit
+    pill but sizes to content inside the row. */
+ #signupDialog .su-login-actions{order:10;margin-top:0}
+ #signupDialog .su-container button.su-forgot{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;min-height:40px}
+ #signupDialog .su-container button.su-forgot:hover{background:#4f5051}
+ #signupDialog .su-login-actions button.su-primary{width:auto;flex:0 1 auto;padding:0 30px}
  /* z-index must stay above the active form (.su-sign-up z-index:5) or the
     form covers the button and swallows its taps (2026-12-15 bug). */
  #signupDialog .su-close{top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);color:#f4f4f6;-webkit-text-fill-color:#f4f4f6;opacity:1;font-size:19px;z-index:2001;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

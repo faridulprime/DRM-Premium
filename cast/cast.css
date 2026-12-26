@@ -13,5 +13,9 @@
 .cast-member strong{font-size:13px;line-height:1.3;overflow-wrap:anywhere;max-width:100%}
 .cast-member span{font-size:12px;color:#95a0b4;line-height:1.3}
 .cast-overview{font-size:14px;line-height:1.65;color:#C6D8EA}
-.cast-loading{color:#95a0b4}
+/* 9A Latest-Request Lock loading bars — exact .skel CSS from
+   uiux-errors-10.html (old .cast-loading text deleted whole). */
+.cast-skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.18),rgba(255,255,255,.07));background-size:200% 100%;animation:castSkelSh 1.1s infinite;margin:9px 0}
+@keyframes castSkelSh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.cast-skel{animation-duration:2.2s}}
 

@@ -15,6 +15,18 @@ function consumeSignupHandoff(){
 }
 const signupHandoff=consumeSignupHandoff();
 
+/* 7A Return-To: guest Follow/Message on a public profile arrives as
+   /signup?returnTo=/<username>&intent=follow|message. Only a plain
+   profile path is honoured (no open redirect); after signup/login the
+   user goes back to that profile, intent carried for the Message
+   pulse. Anything else falls back to the homepage as before. */
+const suReturn=(()=>{
+ const params=new URLSearchParams(location.search);
+ const returnTo=params.get("returnTo")||"",intent=params.get("intent")||"";
+ if(!/^\/[A-Za-z0-9_]{3,30}$/.test(returnTo))return null;
+ return returnTo+(intent==="follow"||intent==="message"?"?intent="+intent:"");
+})();
+
 /* ================= SECTION: Dialog open / close ================= */
 function setMode(mode){container.classList.toggle("su-active",mode==="signup");}
 function openSignup(mode){
@@ -96,7 +108,7 @@ document.querySelectorAll("[data-su-switch]").forEach(b=>b.addEventListener("cli
 $("#openSignupDialog")?.addEventListener("click",()=>openSignup("signup"));
 $("#openSigninDialog")?.addEventListener("click",()=>openSignup("signin"));
 $("#headerSigninButton")?.addEventListener("click",()=>openSignup("signin"));
-$("#suContinue")?.addEventListener("click",()=>{window.location.assign("/");});
+$("#suContinue")?.addEventListener("click",()=>{window.location.assign(suReturn||"/");});
 
 /* Header search -> homepage search */
 $("#signupSearchForm")?.addEventListener("submit",e=>{
@@ -264,10 +276,11 @@ async function verifyRegCode(){
   if(loadingRemaining)await new Promise(resolve=>setTimeout(resolve,loadingRemaining));
   stopOtpProgress();if(result.error)throw result.error;
   const percent=$("#suOtpPercent");if(percent)percent.textContent="100";
-  setOtpState("success");container.classList.add("su-otp-success-tint");spawnOtpConfetti();status.textContent="Email verified. Taking you to the homepage…";
+  setOtpState("success");container.classList.add("su-otp-success-tint");spawnOtpConfetti();status.textContent=suReturn?"Email verified. Taking you back…":"Email verified. Taking you to the homepage…";
   await new Promise(resolve=>setTimeout(resolve,SU_OTP_SUCCESS_DURATION));
-  /* A verified code takes the user straight to the homepage (2026-12-02). */
-  window.location.assign("/");
+  /* A verified code takes the user straight to the homepage (2026-12-02),
+     or back to the profile they came from (7A return-to). */
+  window.location.assign(suReturn||"/");
  }catch(error){
   stopOtpProgress();setOtpState("error");suOtpStage?.classList.add("is-shaking");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");
   suOtpErrorTimer=setTimeout(()=>{if(suOtpStage?.dataset.state!=="error")return;suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();resetOtpEffects();setOtpState("idle");},2000);
@@ -285,24 +298,92 @@ function editRegistrationDetails(){
  suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();setOtpState("idle");
  $("#suRegSendCode").textContent="SIGN UP";$("#suRegEmail").focus();
 }
-/* ---- Sign In ---- */
+/* ---- Sign In (6A: Email/Username identifier, same as header login) ---- */
 async function submitLogin(e){
  e.preventDefault();
  const form=e.currentTarget,button=$("#suLoginButton"),status=$("#suLoginStatus"),
-  email=$("#suLoginEmail").value.trim(),password=$("#suLoginPassword").value;
+  identifier=$("#suLoginIdentifier").value.trim(),password=$("#suLoginPassword").value;
  status.classList.remove("su-error");status.textContent="";button.disabled=true;button.textContent="...";
  try{
-  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,password})});
+  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({identifier,password})});
   const data=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(data.error||"Could not log in.");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
   if(!me.authenticated)throw new Error("Login session was not created. Please try again.");
   form.reset();
-  /* Successful login goes straight to the homepage (2026-12-02). */
-  window.location.assign("/");
+  /* Successful login goes straight to the homepage (2026-12-02), or
+     back to the profile they came from (7A return-to). */
+  window.location.assign(suReturn||"/");
  }catch(err){status.textContent=err.message;status.classList.add("su-error");}
  finally{button.disabled=false;button.textContent="Sign In";}
 }
+
+/* ---- Forgot password (6A): reset modal, prefilled with the sign-in
+   identifier when it is an email. Same endpoints/flow as the header
+   reset modal (homepage-login): email -> 6-digit code -> new password.
+   Server response is generic whether the email exists or not. ---- */
+const suResetDialog=$("#suResetDialog");
+let suResetSent=false;
+function suResetStatus(message,error){
+ const status=$("#suResetStatus");
+ if(status){status.textContent=message||"";status.classList.toggle("su-error",!!error);}
+}
+function openSuReset(){
+ if(!suResetDialog)return;
+ const identifier=$("#suLoginIdentifier")?.value.trim()||"",email=$("#suResetEmail");
+ suResetSent=false;
+ $("#suResetStep2").hidden=true;$("#suResetResend").hidden=true;
+ email.readOnly=false;
+ email.value=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)?identifier:"";
+ $("#suResetCode").value="";$("#suResetPassword").value="";
+ $("#suResetSub").textContent="A 6-digit code will be sent to this address:";
+ $("#suResetSubmit").textContent="Send code";
+ suResetStatus("");
+ if(!suResetDialog.open)suResetDialog.showModal();
+ (email.value?$("#suResetSubmit"):email).focus({preventScroll:true});
+}
+function closeSuReset(){if(suResetDialog?.open)suResetDialog.close();}
+async function suResetPost(path,body){
+ const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||"Something went wrong. Try again.");
+ return data;
+}
+async function suResetSendCode(){
+ const email=$("#suResetEmail").value.trim(),submit=$("#suResetSubmit");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){suResetStatus("Enter a valid email address.",true);return false;}
+ submit.disabled=true;suResetStatus("Sending code…");
+ try{
+  const data=await suResetPost("/api/auth/reset-otp",{email});
+  suResetSent=true;$("#suResetStep2").hidden=false;$("#suResetResend").hidden=false;
+  $("#suResetEmail").readOnly=true;submit.textContent="Set new password";
+  $("#suResetSub").textContent="Enter the 6-digit code from your email and choose a new password.";
+  suResetStatus(data.message||"Code sent. Check your email.");
+  $("#suResetCode").focus();return true;
+ }catch(err){suResetStatus(err.message,true);return false;}
+ finally{submit.disabled=false;}
+}
+$("#suForgotPassword")?.addEventListener("click",openSuReset);
+$("#suResetClose")?.addEventListener("click",closeSuReset);
+suResetDialog?.addEventListener("click",e=>{if(e.target===suResetDialog)closeSuReset();});
+$("#suResetResend")?.addEventListener("click",suResetSendCode);
+$("#suResetForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!suResetSent){await suResetSendCode();return;}
+ const email=$("#suResetEmail").value.trim(),code=$("#suResetCode").value.trim(),password=$("#suResetPassword").value,submit=$("#suResetSubmit");
+ if(!/^\d{6}$/.test(code)){suResetStatus("Enter the 6-digit code from your email.",true);return;}
+ if(password.length<8||password.length>200){suResetStatus("New password must be at least 8 characters.",true);return;}
+ submit.disabled=true;suResetStatus("Updating password…");
+ try{
+  const data=await suResetPost("/api/auth/reset-verify",{email,code,password});
+  suResetStatus(data.message||"Password updated. Sign in with your new password.");
+  const identifier=$("#suLoginIdentifier");
+  if(identifier)identifier.value=email;
+  $("#suLoginPassword").value="";
+  setTimeout(closeSuReset,1600);
+ }catch(err){suResetStatus(err.message,true);}
+ finally{submit.disabled=false;}
+});
 function showSuccess(title,text){
  $("#suSuccessTitle").textContent=title;
  $("#suSuccessText").textContent=text;
@@ -321,6 +402,8 @@ $("#suLoginForm")?.addEventListener("submit",submitLogin);
   if(access?.restricted){if(signupHandoff)signupHandoff.password="";location.replace("/");return;}
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json()).catch(()=>({authenticated:false}));
   if(me.authenticated){
+   /* 7A: already signed in with a return-to — go straight back. */
+   if(suReturn){if(signupHandoff)signupHandoff.password="";location.replace(suReturn);return;}
    $("#suSignedInName").textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";
    $("#suSignedIn").hidden=false;$("#suIntro").hidden=true;$("#headerSigninButton").hidden=true;
    if(signupHandoff)signupHandoff.password="";

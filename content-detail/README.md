@@ -21,8 +21,14 @@ line to the file list below.
   and right before `homepage.js`.
 
 ## Interface
-`window.DRMContentDetail`: `open(video)` (fills the dialog, sets `?v=`),
-`close()` (animated close, clears `?v=`), `init()` (cancel/backdrop/
+`window.DRMContentDetail`: `open(video)` (fills the dialog, pushes one
+history entry with `?v=` for the sheet session — uiux-errors-10 2A:
+browser Back closes the sheet and restores the page scroll,
+related-title switches `replaceState` inside the same entry, and a
+Forward landing on the leftover detail entry cleans it in place
+instead of reopening, so there is no back-button trap),
+`close()` (consumes the pushed entry via `history.back()`, animated
+close, scroll/focus restored), `init()` (cancel/backdrop/
 close/download/related binding; homepage.js calls it), `html(video)`.
 
 ## Dependencies
@@ -42,13 +48,16 @@ upload via `/api/movie-details`. Cast without a photo shows
 `assets/icons/default-avatar.svg`.
 
 ## Current design
-PC design 09 Organic Leaf, mobile design 19 Bubble Pop. Download
-buttons and the edit pen are the card-edit-pen-10 gallery design
-(owner pick 2026-12-26, replaces Neon Ring): a DOWNLOAD label and
-pills with download icon + quality + file size inside the button
-(empty size = quality only); the highest quality pill is green
-(#00e676, black text), the rest dark grey. Buttons open the signed
-`/go` ad gateway (`ad-gateway/`), never the raw link.
+PC design 09 Organic Leaf, mobile design 19 Bubble Pop. The download
+panel is uiux-errors-10 pick 3B Hero Action Glass Panel (owner pick
+2026-12-26, exact gallery CSS): a glass sheet under the title, before
+storyline — the old download section below cast/share is deleted, not
+duplicated. Full-width DOWNLOAD rows, best quality first and green
+(#00e676), quality + file size inside the row (empty size = quality
+only). No links shows an honest "Download unavailable" sheet with a
+Backup channel button (a failed detail load says it couldn't load
+instead). Rows open the signed `/go` ad gateway (`ad-gateway/`),
+never the raw link.
 Edit pen design 02 Brand Green Disc: 40px green circle top-right,
 left of the close button, shown only when the API detail response
 says `can_edit` (Admin on own card; Moderator/Owner on any card).
@@ -61,10 +70,10 @@ scrolling works. Mobile poster is a tall portrait card (~70% width,
 max 280px, 2/3 aspect) below the close button. Badges one per corner
 on the poster and on related cards: rating top-left, quality top-right
 (real data only), type bottom-left, category bottom-right; views only
-if the API provides them. The DOWNLOAD label sits above the pills (gallery design). Related = 30 Latest
+if the API provides them. Related = 30 Latest
 Released cards, newest `release_date` first, current title excluded;
-mobile related grid is 3 per row. Telegram backup link
-(https://t.me/DRM_Backup) sits under the download buttons.
+mobile related grid is 2 per row. Telegram backup link
+(https://t.me/DRM_Backup) sits under the 3B download panel.
 Desktop left column: poster card, then a 300x250 ad slot
 (`.detail-ad`, hidden until `ad-gateway/detail-ad.js` confirms
 desktop + non-staff; mobile never loads/shows it) filling the empty

@@ -628,3 +628,11 @@
 /* Verified badge: name rows are flex (align-items:center;gap:6px), so
    the badge is a block flex item — centred with the name text. */
 .verified-badge{display:block;flex:none}
+
+/* 4A Per-peer draft pill (gallery uiux-errors-10, exact .pill values):
+   shown in the Chats panel list and the /messages list name row when
+   that peer has unsent text. Name text ellipsizes so the pill and the
+   verified badge never clip. */
+.msg-draft-pill{flex:none;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,193,7,.16);color:#ffd54f;border:1px solid rgba(255,193,7,.35)}
+.msg-draft-pill[hidden]{display:none}
+.msg-panel-name-text,.msg-conv-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
-<link rel="stylesheet" href="/homepage/homepage.css?v=color-home-152-sc-5">
+<link rel="stylesheet" href="/homepage/homepage.css?v=color-home-152-sc-6">
 <link rel="stylesheet" href="/shared/theme.css?v=color-shell-64">
 <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-05">
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="/header/header.css?v=header-25">
 <link rel="stylesheet" href="/search/search.css?v=search-13">
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-22">
-<link rel="stylesheet" href="/signup/signup.css?v=su-42-sc">
-<link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-08-sc-sc">
+<link rel="stylesheet" href="/signup/signup.css?v=su-43-sc">
+<link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-09-sc-sc">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page signup-page">
@@ -123,13 +123,16 @@
           <span class="su-social-icon su-social-google" data-tip="Coming Soon" role="img" aria-label="Google — Coming Soon"><i class="bx bxl-google"></i></span>
           <span class="su-social-icon" data-href="https://t.me/DRM_Premium" data-tip="🔥 Highly Recommended – Don't Miss It!" role="link" tabindex="0" aria-label="Telegram"><i class="bx bxl-telegram"></i></span>
         </div>
-        <span>Login With Email &amp; Password</span>
-        <input id="suLoginEmail" type="email" maxlength="254" autocomplete="username" required placeholder="Input your email">
+        <span>Login with Email / Username</span>
+        <input id="suLoginIdentifier" type="text" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Email / Username">
         <div class="su-password-wrap">
-          <input id="suLoginPassword" type="password" autocomplete="current-password" required placeholder="Input your password">
+          <input id="suLoginPassword" type="password" autocomplete="current-password" required placeholder="Password">
           <button type="button" class="su-password-toggle" data-target="suLoginPassword" aria-label="Show password"><i class="bx bxs-hide"></i></button>
         </div>
-        <button id="suLoginButton" class="su-primary" type="submit">Sign In</button>
+        <div class="su-login-actions">
+          <button type="button" class="su-forgot" id="suForgotPassword">Forgot password?</button>
+          <button id="suLoginButton" class="su-primary" type="submit">Sign In</button>
+        </div>
         <p class="su-status" id="suLoginStatus" role="status" aria-live="polite"></p>
         <button type="button" class="su-switch" data-su-switch="signup">Don&rsquo;t have an account? Sign Up</button>
       </form>
@@ -159,11 +162,31 @@
 <!-- ---- Tooltip portal (#suTooltip) ---- -->
   <div id="suTooltip" class="su-tooltip" role="tooltip" hidden></div>
 </dialog>
+<!-- ================= SECTION: Password reset dialog (6A) ================= -->
+<dialog id="suResetDialog" class="su-reset-dialog" aria-labelledby="suResetTitle">
+  <form id="suResetForm" class="su-reset-sheet" novalidate>
+    <div class="su-reset-head">
+      <b id="suResetTitle">Password reset</b>
+      <button type="button" class="su-reset-close" id="suResetClose" aria-label="Close">×</button>
+    </div>
+    <p class="su-reset-muted" id="suResetSub">A 6-digit code will be sent to this address:</p>
+    <input class="su-reset-field" id="suResetEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email">
+    <div id="suResetStep2" hidden>
+      <input class="su-reset-field" id="suResetCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+      <input class="su-reset-field" id="suResetPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="New password (at least 8 characters)">
+    </div>
+    <p class="su-reset-note" id="suResetStatus" role="status" aria-live="polite"></p>
+    <div class="su-reset-actions">
+      <button type="submit" class="su-reset-submit" id="suResetSubmit">Send code</button>
+      <button type="button" class="su-reset-resend" id="suResetResend" hidden>Send a new code</button>
+    </div>
+  </form>
+</dialog>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-06" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
-<script src="/signup/signup.js?v=su-25"></script>
-<script src="/signup/mobile-signup.js?v=msu-02"></script>
+<script src="/signup/signup.js?v=su-26"></script>
+<script src="/signup/mobile-signup.js?v=msu-03"></script>
 <script src="/shared/site-shell.js?v=site-shell-21"></script>
 </body>
 </html>

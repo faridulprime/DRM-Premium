@@ -59,7 +59,7 @@
 #notificationPanel .notif-seeall:hover{border-radius:8px;text-decoration:underline}
 /* Design 04 Airy Spacious (picked 2026-12-25) */
 #notificationPanel .notif-row{position:relative;display:flex;align-items:flex-start;gap:12px;padding:10px 14px;margin:0 8px;
-  border-radius:10px;background:transparent;transition:none;box-sizing:border-box;min-height:104px}
+  border-radius:10px;background:transparent;transition:none;box-sizing:border-box;min-height:104px;cursor:pointer}
 #notificationPanel .notif-row+.notif-row{border-top:1px solid rgba(255,255,255,.07)}
 #notificationPanel .notif-row:hover{background:var(--drm-menu-hover)}
 /* Inner control hover clears the row hover — only the control's own
@@ -253,3 +253,12 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 .notif-undo-toast .tbar{position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 .notif-undo-toast .tbar i{display:block;height:100%;width:100%;background:#00e676;transform-origin:left}
 .notif-btn:disabled{opacity:.38;cursor:not-allowed}
+
+/* 5A Whole-row routing (gallery uiux-errors-10): row is the button
+   (cursor on the root .notif-row rule above); avatar/name are profile
+   links inside it and keep the row's exact look. */
+#notificationPanel a.notif-avatar{text-decoration:none}
+#notificationPanel .notif-name-link{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;color:inherit;text-decoration:none}
+#notificationPanel .notif-name-link:hover{text-decoration:underline}
+#notificationPanel .notif-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#notificationPanel a.notif-avatar:focus-visible,#notificationPanel .notif-name-link:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px;border-radius:8px}

@@ -49,6 +49,32 @@
 .su-footnote-link{color:#e50914;text-decoration:none;cursor:pointer;padding:2px 8px;border-radius:999px}
 .su-footnote-link:hover{color:#16a34a;text-decoration:none}
 .su-container .su-switch{display:none;background:none;border:none;color:#d21f1f;font-size:13px;text-transform:none;letter-spacing:0;padding:6px 0;margin-top:12px;cursor:pointer}
+/* 6A Identifier + Forgot (gallery uiux-errors-10 #6A exact values:
+   .row space-between/margin-top:11px, .btn.ghost.small geometry.
+   Desktop card is white, so the ghost alpha colours are inverted
+   (black alpha + #333 text); mobile-signup.css restores the gallery
+   white-alpha values on the dark Midnight Orbit card. */
+.su-login-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:11px;width:100%}
+.su-login-actions .su-primary{margin-top:0}
+.su-container button.su-forgot{border:1px solid rgba(0,0,0,.14);background:rgba(0,0,0,.05);color:#333;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;margin:0;text-transform:none;letter-spacing:0}
+.su-container button.su-forgot:hover{background:rgba(0,0,0,.1)}
+/* 6A reset modal: gallery .sheet/.field/.btn.green/.btn.ghost.small/
+   .muted/.note values verbatim (dark sheet, exact on both views). */
+.su-reset-dialog{padding:0;border:0;outline:0;background:transparent;max-width:94vw}
+.su-reset-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.su-reset-sheet{background:rgba(37,39,40,.96);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);width:min(380px,94vw);box-sizing:border-box;color:#f2f3f4;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;margin:0}
+.su-reset-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.su-reset-muted{color:#9aa0a6;font-size:12.5px;line-height:1.55;margin:6px 0 0}
+.su-reset-field{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:11px 12px;outline:none;box-sizing:border-box;color:#fff;font:inherit;font-size:16px;margin-top:9px}
+.su-reset-field:focus{border-color:#5aa7ff}
+.su-reset-field[readonly]{opacity:.65}
+.su-reset-note{margin:10px 0 0;font-size:12.5px;color:#00e676;min-height:18px;line-height:1.55}
+.su-reset-note.su-error{color:#ff6b6b}
+.su-reset-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.su-reset-submit{font:inherit;cursor:pointer;border:1px solid #00e676;background:#00e676;color:#062b18;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.su-reset-submit:disabled{opacity:.65;cursor:default}
+.su-reset-close,.su-reset-resend{font:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.su-reset-close:hover,.su-reset-resend:hover{background:#4f5051}
 .su-toggle-container{position:absolute;top:0;left:50%;width:50%;height:100%;overflow:hidden;transition:all .6s ease-in-out;border-radius:20px;z-index:1000}
 .su-container.su-active .su-toggle-container{transform:translateX(-100%);border-radius:20px}
 .su-toggle{background-color:rgba(255,4,4,.952);height:100%;color:#fff;position:relative;left:-100%;width:200%;transform:translateX(0);transition:all .6s ease-in-out}
@@ -72,7 +98,7 @@
 @media(min-width:761px){
   .su-container #suLoginBtn{transform:translateY(49px)}
   .su-container #suRegisterBtn{transform:translateY(49px)}
-  .su-container #suLoginButton{transform:translateY(25px)}
+  .su-container .su-login-actions{transform:translateY(25px)}
 }
 
 .su-close:hover{color:#000;-webkit-text-fill-color:#000;text-shadow:0 2px 6px rgba(0,0,0,.55)}

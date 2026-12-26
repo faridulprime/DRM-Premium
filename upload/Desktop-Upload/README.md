@@ -81,3 +81,16 @@ the homepage (`location.href="/"`). The modal button reads
 publish handler in `desktop-upload.js`, so mobile and PC behave
 identically. A failed upload never redirects: it stays on `/upload`
 with the error modal and the button re-enabled.
+
+## Draft recovery card (8B, 2026-12-26)
+Autosave (`drm-upload-draft`) captures every field plus the exact
+automation state — poster + poster rail, languages/formats, quality
+(+ manual flag), badges, final-title override, category/manual
+flags, link-detection sources — on input/change/click, at the end of
+`render()` (async automation mutates state with no input event), and
+on pagehide. On return nothing auto-restores: the 8B summary card
+(poster, title, languages • quality, saved links, age) offers
+**Resume exact draft** / **Discard**; autosave is paused while the
+card is up so the blank form cannot overwrite the draft. An empty
+form clears the key instead of saving a blank draft. Edit mode
+(`?edit=`) never reads or writes the draft.

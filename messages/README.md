@@ -38,6 +38,13 @@ Every floating chat panel/menu uses the panel shadow system
   the `…` itself clears the row hover background so only the `…` circle
   stays grey, while the seen avatar / unread dot stay visible.
 - Row `…` menu includes Move to Spam / Restrict (with confirm).
+- Per-peer drafts (4A, gallery uiux-errors-10): unsent composer text
+  belongs to its peer only — saved live on input and on switch/close,
+  restored on open (dock and `/messages` page), deleted on send
+  (restored if the send fails). A peer with unsent text shows the
+  gallery Draft pill (`.msg-draft-pill`, exact gallery `.pill` values)
+  in the name row of both conversation lists. Identity reset clears
+  all drafts.
 
 ## Chat settings (Chats three-dot menu)
 Facebook-style menu; every item really works, no fake toggles:

@@ -8,8 +8,8 @@
    cap the popunder and Monetag OnClick to once per
    frequencyCapSeconds per device even if the visitor abandons the
    gateway before resolving (the signed drm_ad_seen cookie is only
-   set on resolve). If anything fails, the button stays as the
-   manual fallback. */
+   set on resolve). A network failure shows the 10B inline
+   recovery card: one auto-retry, then manual Retry now. */
 (function () {
   "use strict";
   var cfg = window.DRMAdConfig || {};
@@ -25,6 +25,12 @@
   var CIRC = 326.7;
   var resolveToken = "";
   var resolving = false;
+  var recoveryEl = document.getElementById("goRecovery");
+  var recoveryMsg = document.getElementById("goRecoveryMsg");
+  var recoveryActions = document.getElementById("goRecoveryActions");
+  var retryBtn = document.getElementById("goRetryBtn");
+  var autoRetried = false;
+  var retryFn = null;
 
   function injectPopunder() {
     var src = cfg.popunderScriptUrl || "";
@@ -120,7 +126,40 @@
     });
   }
 
+  /* 10B Inline Recovery: a network failure (initial load or
+     resolve) shows the warning-medallion card, retries once on
+     its own, then leaves a manual Retry now. Countdown and ad
+     injection only ever run on a successful load, so a retry
+     never restarts the wait or reloads ads. */
+  function hideRecovery() {
+    autoRetried = false;
+    retryFn = null;
+    if (recoveryEl) recoveryEl.hidden = true;
+  }
+  function showRecovery(fn) {
+    retryFn = fn;
+    if (!recoveryEl) return;
+    recoveryEl.hidden = false;
+    statusEl.textContent = "Connection problem.";
+    if (!autoRetried) {
+      autoRetried = true;
+      recoveryMsg.textContent = "Auto-retrying…";
+      recoveryActions.hidden = true;
+      setTimeout(function () { if (retryFn === fn) fn(); }, 1300);
+    } else {
+      recoveryMsg.textContent = "Auto-retry failed — retry manually.";
+      recoveryActions.hidden = false;
+    }
+  }
+  if (retryBtn) retryBtn.addEventListener("click", function () {
+    if (!retryFn) return;
+    recoveryActions.hidden = true;
+    recoveryMsg.textContent = "Retrying…";
+    retryFn();
+  });
+
   function fail(message) {
+    hideRecovery();
     titleEl.textContent = "Link unavailable";
     statusEl.textContent = message;
     countEl.textContent = "!";
@@ -143,18 +182,20 @@
       return r.json().then(function (d) { return { ok: r.ok, d: d }; });
     }).then(function (res) {
       if (res.ok && res.d && /^https?:\/\//i.test(res.d.url || "")) {
+        hideRecovery();
         location.replace(res.d.url);
         return;
       }
+      hideRecovery();
       resolving = false;
       btn.disabled = false;
       btn.textContent = "Continue to download";
       statusEl.textContent = (res.d && res.d.error) || "Something went wrong. Tap the button to try again.";
     }).catch(function () {
       resolving = false;
-      btn.disabled = false;
+      btn.disabled = true;
       btn.textContent = "Continue to download";
-      statusEl.textContent = "Network problem. Tap the button to try again.";
+      showRecovery(resolve);
     });
   }
 
@@ -162,6 +203,7 @@
 
   if (!token) { fail("This download link is missing its code."); return; }
 
+  function loadGateway() {
   fetch("/api/go/" + encodeURIComponent(token), { credentials: "same-origin" })
     .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
     .then(function (res) {
@@ -169,6 +211,7 @@
         fail((res.d && res.d.error) || "This download is no longer available.");
         return;
       }
+      hideRecovery();
       var d = res.d;
       resolveToken = d.resolve_token || "";
       titleEl.textContent = d.title || "Your download";
@@ -213,5 +256,7 @@
         ringFill.style.strokeDashoffset = String(CIRC * (left / wait));
       }, 1000);
     })
-    .catch(function () { fail("Network problem. Please reload this page."); });
+    .catch(function () { showRecovery(loadGateway); });
+  }
+  loadGateway();
 })();

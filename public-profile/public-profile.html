@@ -14,12 +14,12 @@
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-22">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-10">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/notifications/notifications.css?v=notif-41-sc-7">
+<link rel="stylesheet" href="/notifications/notifications.css?v=notif-41-sc-8">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-19">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-60-sc-2">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-15">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-33-sc-4">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-33-sc-5">
 </head>
 <body class="public-profile-page">
 <!--DRM-HEADER-->
@@ -42,6 +42,10 @@
 </div>
 <script>
 const u=new URLSearchParams(location.search).get("u")||decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));
+/* 7A Return-To: after guest signup/login the user lands back here with
+   ?intent=follow|message; message intent pulses the Message button. */
+const returnIntent=new URLSearchParams(location.search).get("intent");
+function guestSignupURL(intent,username){return "/signup?returnTo="+encodeURIComponent("/"+username)+"&intent="+intent;}
 const roleLabel=r=>({owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"}[r]||"Member");
 const fmt=n=>Number(n||0).toLocaleString("en-US");
 let profile=null,viewer=null;
@@ -62,7 +66,7 @@ function countsHTML(){
  return '<div class="followline"><button type="button" class="fcount" data-flist="followers">'+followers+'</button><span class="fdot">·</span><button type="button" class="fcount" data-flist="following"><strong id="followingCount">'+fmt(p.following)+'</strong> following</button></div>';
 }
 async function toggleFollow(btn,target){
- if(!viewer){location.href="/signup";return;}
+ if(!viewer){location.href=guestSignupURL("follow",(target&&target.username)||(profile&&profile.username)||u);return;}
  const on=btn.getAttribute("aria-pressed")==="true";
  btn.disabled=true;
  try{
@@ -221,7 +225,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  countsHTML()+
  (p.bio?'<div class="intro">'+DRMUtils.esc(p.bio)+'</div>':"")+
  '</div>'+
- '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn" href="'+(viewer?"/messages?with="+encodeURIComponent(p.id):"/signup")+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
+ '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn'+(viewer&&returnIntent==="message"?" is-message-intent":"")+'" id="messageBtn" href="'+(viewer?"/messages?with="+encodeURIComponent(p.id):guestSignupURL("message",p.username))+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
   '<nav class="tabs"><span class="tab on" aria-current="page">All</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<span class="tab">More ▾</span></nav>'+
   '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
  (p.location?'<div class="row">📍 <span>Lives in</span> '+DRMUtils.esc(p.location)+'</div>':"")+
@@ -229,6 +233,8 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  (joined?'<div class="row">🕐 <span>Joined</span> '+joined+'</div>':"")+
  '</div></aside></div>';
  const upSec=document.createElement("section");upSec.className="uploads";upSec.innerHTML=posts;app.after(upSec);
+ /* 7A: intent has done its job — strip it so refresh/share stays clean. */
+ if(returnIntent){const clean=new URL(location.href);clean.searchParams.delete("intent");history.replaceState(null,"",clean);}
  let upOffset=(d.uploads||[]).length;
  document.getElementById("uploadsLoadMore")?.addEventListener("click",async e=>{
   const btn=e.currentTarget;btn.disabled=true;btn.textContent="Loading…";
@@ -257,7 +263,7 @@ document.addEventListener("click",e=>{const c=e.target.closest(".video-card[data
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03" defer></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-12" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
-<script src="/notifications/notifications.js?v=notif-41" defer></script>
+<script src="/notifications/notifications.js?v=notif-42" defer></script>
 <script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-54" defer></script>
 <!--DRM-NOTIFICATIONS-->
 <script src="/ad-gateway/ad-config.js?v=go-07" defer></script>

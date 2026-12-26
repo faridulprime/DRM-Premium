@@ -44,6 +44,16 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   reloads the full list). Menus close on outside click / panel close.
 - Panel, options menu, settings sub-view, row menu and detail card all
   use the panel shadow system (root README rule 8).
+- **Whole-row routing (5A, gallery uiux-errors-10):** clicking
+  anywhere on a row routes by type and marks it read — follow →
+  actor profile; pending upload/edit and rejected → moderation detail
+  dialog (Approve/Reject/Undo unchanged, buttons stopPropagation and
+  never route); approved/other card notifications → card detail
+  (`DRMContentDetail.open`, fallback `/?v=<id>`); message/reply →
+  that peer's thread (dock on homepage, else `/messages?with=<id>`);
+  other actor notifications → actor profile. Avatar and name are
+  profile links inside the row. Title and row-menu Open route the
+  same way.
 - The public-profile bell is an exact copy of the homepage desktop bell
   and shows only when signed in (guests get no bell). Opening the bell
   panel on the homepage closes the Messenger panel.

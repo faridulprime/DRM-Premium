@@ -43,6 +43,12 @@ body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page 
 .fcount.static:hover strong{color:#E4E6EB}
 .fdot{color:#B0B3B8}
 .intro{margin-top:8px;font-size:15px;line-height:1.45;color:#E4E6EB;overflow-wrap:anywhere;white-space:pre-line}
+/* 7A Return-To: Message button green + pulse when the guest came back
+   with intent=message (gallery uiux-errors-10 #7A .btn.green + .pulse
+   values verbatim). */
+body.public-profile-page .btn.is-message-intent{background:#00e676;color:#062b18;border-color:#00e676;animation:pp-message-pulse 1s ease-out 3}
+@keyframes pp-message-pulse{0%{box-shadow:0 0 0 0 rgba(0,230,118,.55)}100%{box-shadow:0 0 0 16px rgba(0,230,118,0)}}
+@media(prefers-reduced-motion:reduce){body.public-profile-page .btn.is-message-intent{animation:none}}
 body.public-profile-page .btn.is-following{background:#3A3B3C;color:#E4E6EB}
 body.public-profile-page .btn.is-following:hover{background:#4E4F50}
 .btn.sm{padding:7px 14px;font-size:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}

@@ -15,7 +15,7 @@
     { id: 'suRegUsername', icon: 'user', valid: function (v) { return /^[A-Za-z0-9_]{3,30}$/.test(v.trim()); } },
     { id: 'suRegPassword', icon: 'pass', valid: function (v) { return v.length >= 8; } },
     { id: 'suRegPasswordRepeat', icon: 'pass', valid: function (v) { var p = document.getElementById('suRegPassword'); return p && p.value.length >= 8 && v === p.value; } },
-    { id: 'suLoginEmail', icon: 'email', valid: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); } },
+    { id: 'suLoginIdentifier', icon: 'user', valid: function (v) { v = v.trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || /^@?[A-Za-z0-9_]{3,30}$/.test(v); } },
     { id: 'suLoginPassword', icon: 'pass', valid: function (v) { return v.length > 0; } }
   ];
   var wrapped = [];

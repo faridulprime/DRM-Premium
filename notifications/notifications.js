@@ -22,9 +22,10 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
  let text=n.type==="follow"?"started following you.":(n.type==="pending_upload"||n.type==="pending_edit")?String(n.body||head).split("\n")[0]+": "+(n.video_title||n.title||""):(n.body||n.video_title||n.title||head);
  if(n.actor_username)text=String(text).replace(new RegExp("^@"+n.actor_username.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*"),"");
  const verified=["owner","moderator","admin"].includes(n.actor_role)?'<img class="notif-verified" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
- return '<div class="notif-row'+(n.read_at?"":" is-unread")+'">'
- +'<span class="notif-avatar">'+(n.thumbnail_url&&!n.actor_id?'<img class="notif-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':(n.actor_id?'<img class="notif-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.actor_avatar_url||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">':'<span class="notif-poster notif-poster-empty">🔔</span>'))+notifBadgeIcon(n)+'</span>'
- +'<div class="notif-main"><div class="notif-name">'+DRMUtils.esc(name)+verified+'</div>'
+ const profileHref=n.actor_username?"/"+encodeURIComponent(n.actor_username):"";
+ return '<div class="notif-row'+(n.read_at?"":" is-unread")+'" data-notif-row="'+DRMUtils.esc(n.id)+'">'
+ +(profileHref?'<a class="notif-avatar" data-notif-profile href="'+DRMUtils.esc(profileHref)+'" aria-label="View profile">':'<span class="notif-avatar">')+(n.thumbnail_url&&!n.actor_id?'<img class="notif-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':(n.actor_id?'<img class="notif-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.actor_avatar_url||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">':'<span class="notif-poster notif-poster-empty">🔔</span>'))+notifBadgeIcon(n)+(profileHref?'</a>':'</span>')
+ +'<div class="notif-main"><div class="notif-name">'+(profileHref?'<a class="notif-name-link" data-notif-profile href="'+DRMUtils.esc(profileHref)+'"><span class="notif-name-text">'+DRMUtils.esc(name)+'</span>'+verified+'</a>':DRMUtils.esc(name)+verified)+'</div>'
  +(handle?'<div class="notif-handle">'+DRMUtils.esc(handle)+'</div>':"")
  +'<button type="button" class="notif-title" data-notif-open="'+DRMUtils.esc(n.id)+'">'+DRMUtils.esc(text)+'</button>'
  +'<div class="notif-time">'+DRMUtils.timeAgo(n.created_at,{unit:"ms",justNow:"Just now",dateFormat:"short"})+'</div>'+notifActions(n)+'</div>'
@@ -34,7 +35,7 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
  +'<button type="button" data-notif-open="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3h8v8h-2.7V6.3l-6.1 6.1-1.9-1.9 6.1-6.1H13z"/><path fill="currentColor" d="M5 5h6v2.7H5.7v10.6h10.6V13H19v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span>Open</button>'
  +(n.read_at?'<button type="button" data-notif-unread="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.8a9.2 9.2 0 1 0 0 18.4 9.2 9.2 0 0 0 0-18.4zm0 5.4a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6z"/></svg></span>Mark as unread</button>':'<button type="button" data-notif-read="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.8a9.2 9.2 0 1 0 0 18.4 9.2 9.2 0 0 0 0-18.4zm-1.3 13.6l-4.3-4.3 1.8-1.8 2.5 2.5 5.1-5.2 1.8 1.8z"/></svg></span>Mark as read</button>')
  +(n.actor_username?'<a class="notif-menu-link" href="/'+DRMUtils.esc(n.actor_username)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="4.1" fill="currentColor"/><path fill="currentColor" d="M12 13.4c4.2 0 7.4 2.4 8.4 6.1H3.6c1-3.7 4.2-6.1 8.4-6.1z"/></svg></span>View profile</a>':"")
- +(n.type==="message"&&n.actor_username?'<a class="notif-menu-link" href="/messages"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2.5 6.7 2.5 11.2c0 2.6 1.3 4.9 3.4 6.4L5.4 21l3.5-1.7c1 .3 2 .4 3.1.4 5.5 0 9.5-3.7 9.5-8.5S17.5 3 12 3z"/><path fill="#252728" d="M13.4 6.2L8.6 12h3l-1 4.6 4.8-5.8h-3z"/></svg></span>Reply in Messenger</a>':"")
+ +((n.type==="message"||n.type==="reply")&&n.actor_id?'<a class="notif-menu-link" href="/messages?with='+DRMUtils.esc(encodeURIComponent(n.actor_id))+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2.5 6.7 2.5 11.2c0 2.6 1.3 4.9 3.4 6.4L5.4 21l3.5-1.7c1 .3 2 .4 3.1.4 5.5 0 9.5-3.7 9.5-8.5S17.5 3 12 3z"/><path fill="#252728" d="M13.4 6.2L8.6 12h3l-1 4.6 4.8-5.8h-3z"/></svg></span>Reply in Messenger</a>':"")
  +'<button type="button" class="notif-menu-danger" data-notif-delete="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 3h5.2a1 1 0 0 1 1 1v1.4H20v2.4H4V5.4h4.4V4a1 1 0 0 1 1-1z"/><path fill="currentColor" fill-rule="evenodd" d="M5.6 9.4h12.8l-.9 10.1a1.8 1.8 0 0 1-1.8 1.7H8.3a1.8 1.8 0 0 1-1.8-1.7zM9.2 11.6v6.8h1.9v-6.8zm3.7 0v6.8h1.9v-6.8z"/></svg></span>Delete this notification</button>'
  +'</div></div>';}
 function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim().toLowerCase();const rows=notifCache.filter(n=>!(notifPendingReject&&String(n.video_id)===String(notifPendingReject.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&(notifFilter==="all"||!n.read_at)&&(!q||[n.title,n.video_title,n.body,n.actor_username,n.actor_name,n.category].filter(Boolean).join(" ").toLowerCase().includes(q)));
@@ -62,7 +63,7 @@ function notifUndoToast(){
  if(!t){t=document.createElement("div");t.className="notif-undo-toast";t.setAttribute("role","status");
   t.innerHTML='<span class="dot"></span><span class="msg">Upload rejected</span><button type="button">Undo</button><span class="tbar"><i></i></span>';
   document.body.appendChild(t);
-  t.querySelector("button").addEventListener("click",()=>{
+  t.querySelector("button").addEventListener("click",e=>{e.stopPropagation();
    if(!notifPendingReject)return;
    clearTimeout(notifPendingReject.timer);notifPendingReject=null;
    t.classList.remove("show");renderNotifications();notifToast("Reject undone — still pending.");
@@ -110,6 +111,32 @@ function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetai
  +(n.type==="pending_edit"&&n.body?'<div class="notif-detail-changes"><b>What changed</b>'+String(n.body).split("\n").slice(1).map(l=>'<div>'+DRMUtils.esc(l)+'</div>').join("")+'</div>':"")
  +notifActions(n);
  d.hidden=false;notif$("#notifDetailClose").onclick=()=>{d.hidden=true;};}
+/* 5A Whole-row routing (gallery uiux-errors-10): the entire row is
+   the button and the type decides the destination — follow ->
+   profile, pending upload/edit (and rejected) -> the moderation
+   detail with Approve/Reject, approved/other card notifications ->
+   card detail, message/reply -> that peer's thread. Avatar/name are
+   profile links (handled before the row, stopPropagation). Approve/
+   Reject/row-menu buttons return before the row handler below, so
+   they never trigger routing. */
+function notifMarkRead(n){if(!n||n.read_at)return;n.read_at=Date.now();fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications).catch(()=>{});}
+function notifRoute(n){
+ document.querySelector(".notif-row-menu-portal")?.remove();
+ notifMarkRead(n);
+ const type=String(n.type||"");
+ if(type==="follow"&&n.actor_username){location.href="/"+encodeURIComponent(n.actor_username);return;}
+ if((type==="message"||type==="reply")&&n.actor_id){
+  if(typeof msgDockOpen==="function"){notifClosePanel();msgDockOpen(n.actor_id,n.actor_name||"DRM User",n.actor_avatar_url||"",n.actor_role||"");return;}
+  location.href="/messages?with="+encodeURIComponent(n.actor_id);return;
+ }
+ if(n.video_id&&(type==="pending_upload"||type==="pending_edit"||type==="rejected")){openNotifDetail(n);return;}
+ if(n.video_id){
+  if(window.DRMContentDetail&&typeof window.DRMContentDetail.open==="function"){notifClosePanel();window.DRMContentDetail.open({id:n.video_id,title:n.video_title||n.title||"",thumbnail_url:n.thumbnail_url||"",category:n.category||"",release_date:n.release_date||"",rating:n.rating||"",actor_name:n.actor_name||""});return;}
+  location.href="/?v="+encodeURIComponent(n.video_id);return;
+ }
+ if(n.actor_username){location.href="/"+encodeURIComponent(n.actor_username);return;}
+ openNotifDetail(n);
+}
 document.addEventListener("click",async e=>{
  const ap=e.target.closest("[data-notif-approve]"),rj=e.target.closest("[data-notif-reject]"),op=e.target.closest("[data-notif-open]"),more=e.target.closest("[data-notif-more]"),rd=e.target.closest("[data-notif-read]"),ur=e.target.closest("[data-notif-unread]"),del=e.target.closest("[data-notif-delete]");
  if(more){e.stopPropagation();e.stopImmediatePropagation();const row=more.closest(".notif-row");let menu=row?row.querySelector(".notif-row-menu"):null;const existing=document.querySelector(".notif-row-menu-portal");if(existing){const wasFor=existing.dataset.forId;existing.remove();if(menu&&wasFor===more.dataset.notifMore)return;}
@@ -121,7 +148,11 @@ document.addEventListener("click",async e=>{
  if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifCache=notifCache.filter(x=>x.id!==del.dataset.notifDelete);renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:del.dataset.notifDelete})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve",ap);return;}
  if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject",rj);return;}
- if(op){document.querySelector(".notif-row-menu-portal")?.remove();const n=notifCache.find(x=>x.id===op.dataset.notifOpen);if(n){openNotifDetail(n);if(!n.read_at){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications);}}return;}
+ if(op){const n=notifCache.find(x=>x.id===op.dataset.notifOpen);if(n)notifRoute(n);return;}
+ const profileLink=e.target.closest("[data-notif-profile]");
+ if(profileLink){e.stopPropagation();const row=profileLink.closest("[data-notif-row]");const n=row?notifCache.find(x=>x.id===row.dataset.notifRow):null;if(n)notifMarkRead(n);return;}
+ const rowEl=e.target.closest("[data-notif-row]");
+ if(rowEl&&!e.target.closest("button,a")){const n=notifCache.find(x=>x.id===rowEl.dataset.notifRow);if(n)notifRoute(n);return;}
  if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
  if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
  if(e.target.id==="notifFilterAll"){notifFilter="all";notifVisible=8;renderNotifications();return;}

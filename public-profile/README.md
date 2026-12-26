@@ -23,7 +23,12 @@ notifications and shell markup will be missing here.
   Following state is grey `#3A3B3C` with ✓ (blue is Follow-state only).
   Message/search buttons are grey `#3A3B3C`; height 36px, radius 8px
   (search 14px), no glow. Own profile shows Edit profile instead.
-  Guests clicking Follow or Message go to `/signup`. A new follow
+  Guests clicking Follow or Message go to
+  `/signup?returnTo=/<username>&intent=follow|message` (7A); after
+  signup/login they return to this profile, and `intent=message`
+  makes the Message button green (`#00e676`) with the gallery pulse
+  (`.is-message-intent`, intent stripped from the URL after render).
+  A new follow
   sends the followed user a "New follower" notification.
 - API: `GET /api/public-profile?u=`, `GET /api/follows?u=&type=`,
   `POST`/`DELETE /api/follows` `{username}`.

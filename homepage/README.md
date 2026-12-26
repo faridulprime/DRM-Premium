@@ -68,8 +68,13 @@ injected from their own folders.
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).
 - Category filter (`#categoryFilter`) is the shared dropdown
-  component (`/dropdown/`, design 02 Apple Frosted); options rebuild
-  from real categories with slug values, `?category=` deep-link kept.
+  component (`/dropdown/`, design 02 Apple Frosted), kept as hidden
+  state; options rebuild from real categories with slug values,
+  `?category=` deep-link kept. Active category/folder filters show as
+  1A Frosted Filter Tray chips (`#filterTray` in `homepage.html`,
+  `.filter-chip` in `homepage.css`, `renderFilterTray()` in
+  `homepage.js`); a chip's × clears only that filter, and empty
+  states name the active search/filter scope.
   It is not a native `<select>` — the only native select left on the
   page is `#sbPage` inside the hidden Website Builder.
 

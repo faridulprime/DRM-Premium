@@ -259,3 +259,19 @@ h2 .head-desk{color:inherit}
 .cropPrev{touch-action:none}
 #cropZoom{height:36px;min-height:36px}
 .mini-btn{min-height:36px}
+
+/* 8B Draft Recovery Card — gallery uiux-errors-10 exact values
+   (.sheet/.row/.pill/.poster/.muted/.btn), prefixed names only. */
+.draft-recovery{background:rgba(37,39,40,.96);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);color:#f2f3f4}
+.draft-recovery-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.draft-recovery-pill{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,193,7,.16);color:#ffd54f;border:1px solid rgba(255,193,7,.35)}
+.draft-recovery-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.draft-recovery-poster{width:64px;border-radius:12px;aspect-ratio:2/3;display:flex;align-items:flex-end;padding:10px;font-weight:800;font-size:13px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(160deg,#17365d,#5aa7ff66);overflow:hidden;flex:0 0 auto}
+.draft-recovery-poster img{width:calc(100% + 20px);height:calc(100% + 20px);object-fit:cover;display:block;margin:-10px;flex:0 0 auto}
+.draft-recovery-meta{color:#9aa0a6;font-size:13px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+.draft-recovery-meta b{color:#fff}
+.draft-recovery-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px}
+.draft-recovery-btn{border:1px solid rgba(255,255,255,.14);background:#3b3d3e;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.draft-recovery-btn:hover{background:#4f5051}
+.draft-recovery-btn.green{background:#00e676;color:#062b18;border-color:#00e676}
+.draft-recovery-btn.ghost{background:rgba(255,255,255,.05)}

@@ -1,10 +1,17 @@
 /* DRM-Premium content detail — V2 details picks 2026-12-15: PC design 09 Organic Leaf
    (th-leaf sheet), mobile design 19 Bubble Pop sheet (th-clay).
-   Download buttons + edit pen: card-edit-pen-10 gallery picks
-   2026-12-26 — pen design 02 Brand Green Disc (top-right, left of
-   close; Admin own card, Moderator/Owner any card, decided by the
-   API's can_edit), download pills with size inside, highest
-   quality green. content-detail.css switches sheet <=760px.
+   Edit pen: card-edit-pen-10 gallery pick 2026-12-26 — pen design
+   02 Brand Green Disc (top-right, left of close; Admin own card,
+   Moderator/Owner any card, decided by the API's can_edit).
+   uiux-errors-10 picks 2026-12-26: 2A History-Aware Glass Sheet
+   (one pushed history entry per sheet session; browser Back closes
+   the sheet and restores the page scroll; programmatic close goes
+   through history.back(); a Forward landing on the detail entry is
+   cleaned in place, never reopened — no back-button trap) and 3B
+   Hero Action Glass Panel (the download panel sits under the title,
+   before storyline; full-width quality rows, highest quality green,
+   honest unavailable state when no link exists).
+   content-detail.css switches sheet <=760px.
    Interface: window.DRMContentDetail {open,close,init,html}.
    Dependencies (classic scripts, shared global scope, resolved at call
    time): homepage.js's $, releaseLabel(), shared
@@ -18,10 +25,34 @@
    too as fallback), video_links[] ({id,quality,go} — signed /go gateway path, never the raw URL), and
    description which upload composes as
    "Country: X | Genre: Y | Audio: Z | Cast: W | Runtime: R" (parsed).
-   Sections render only when their data exists —
-   no placeholder download buttons, no hollow columns. */
+   Sections render only when their data exists — no hollow columns.
+   The 3B download panel always renders: loading pill while the
+   detail record loads, quality rows when links exist, otherwise an
+   honest unavailable / couldn't-load state (never a fake button). */
 (function(){
 let detailClosing=false,detailOpener=null;
+/* 2A history session: token of the one pushed entry for the open
+   sheet (related-title switches replaceState inside it, so Back
+   always closes the sheet, never steps through related titles),
+   the page scroll saved on open, and a pending flag for a
+   programmatic close waiting on its popstate. */
+let detailHistoryToken=null,detailSavedScroll=null,detailHistorySeq=0,detailHistoryClosePending=false;
+function detailHistoryState(token){
+ const s=history.state;
+ const base=s&&typeof s==="object"&&!Array.isArray(s)?{...s}:{};
+ if(token)base.drmDetail=token;else delete base.drmDetail;
+ return Object.keys(base).length?base:null;
+}
+/* Clean the current entry: drop ?v= and the detail marker, keep any
+   other params/state (filters, search) untouched. */
+function stripDetailEntry(){
+ const u=new URL(location);u.searchParams.delete("v");
+ history.replaceState(detailHistoryState(null),"",u);
+}
+function restoreDetailScroll(){
+ if(detailSavedScroll)window.scrollTo(detailSavedScroll.x,detailSavedScroll.y);
+ detailSavedScroll=null;
+}
 /* Own poster fallback (same rule as content-card): stored thumbnail,
    else placeholder. Defined here so detail never depends on
    another component's private helper. */
@@ -130,13 +161,19 @@ function detailHTML(v){
  if(meta.country)chips.push(`<span class="fact">${DRMUtils.esc(meta.country)}</span>`);
  if(v.release_date)chips.push(`<span class="fact">Released ${DRMUtils.esc(releaseLabel(v.release_date))}</span>`);
  const topRank=links.length?Math.max(...links.map(l=>qualityRank(l.quality))):0;
- /* 1B: while the detail record loads, a spinner pill holds the
-    download spot instead of buttons popping in and pushing Related. */
+ /* 3B Hero Action Glass Panel (uiux-errors-10): the download panel
+    lives under the title, before storyline — the old download
+    section below cast/share is deleted, not duplicated. Rows are
+    full-width, best quality first and green, size inside the row.
+    1B: while the detail record loads, a spinner pill holds the
+    panel instead of buttons popping in. No links = honest state:
+    "unavailable" only when the record loaded (or the row carried
+    its links); a failed load says so instead of claiming no link. */
  const downloads=(!links.length&&v._detailLoading)
-  ?`<div class="dl"><div class="dl-label">Download</div><div class="dl-row"><span class="dl-loading-pill" role="status"><i></i>Loading download options…</span></div></div>`
+  ?`<div class="hero-dl"><div class="hero-dl-sheet"><span class="dl-loading-pill" role="status"><i></i>Loading download options…</span></div></div>`
   :links.length
-  ?`<div class="dl"><div class="dl-label">Download</div><div class="dl-row">${links.map(l=>`<a class="dl-btn${qualityRank(l.quality)===topRank&&topRank>0?" main":""}" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}${l.size?" ("+DRMUtils.esc(l.size)+")":""}">${ICON_DL}${DRMUtils.esc(l.quality||"Download")}${l.size?` <small>${DRMUtils.esc(l.size)}</small>`:""}</a>`).join("")}</div></div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
-  :"";
+  ?`<div class="hero-dl"><div class="hero-dl-sheet hero-dl-sheet-rows">${[...links].sort((a,b)=>qualityRank(b.quality)-qualityRank(a.quality)).map(l=>`<a class="dl${qualityRank(l.quality)===topRank&&topRank>0?" best":""}" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}${l.size?" ("+DRMUtils.esc(l.size)+")":""}"><span class="dl-left">${ICON_DL}DOWNLOAD</span><span class="dl-right">${DRMUtils.esc(l.quality||"Video")}${l.size?" • "+DRMUtils.esc(l.size):""}</span></a>`).join("")}</div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a></div>`
+  :`<div class="hero-dl"><div class="hero-dl-sheet"><b>Download unavailable</b><p class="hero-dl-muted">${v._detailLoadFailed?"Download options couldn't be loaded. Please try again.":"No download link has been added for this title yet."}</p><a class="hero-dl-btn hero-dl-btn-small hero-dl-btn-blue" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Backup channel</a></div></div>`;
  const cast=castPeople.length
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy" decoding="async"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
   :"";
@@ -184,32 +221,35 @@ function detailHTML(v){
  return editPen+`<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
   +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")
+  +downloads
   +(chips.length?`<div class="facts">${chips.join("")}</div>`:"")
   +story+cast
   +`<div class="sheet-actions"><button type="button" class="ghost" data-share aria-label="Share this title">${ICON_SHARE}<span>Share</span></button><span class="dshare-note" role="status" hidden>Link copied</span></div>`
-  +downloads+'<div class="detail-ad-mobile" hidden aria-label="Advertisement"></div><div class="detail-ad-mobile" hidden aria-label="Advertisement"></div>'+rel
+  +'<div class="detail-ad-mobile" hidden aria-label="Advertisement"></div><div class="detail-ad-mobile" hidden aria-label="Advertisement"></div>'+rel
   +`</div></div>`;
 }
 function detailLoadFailed(v){
+ v._detailLoadFailed=true; /* 3B panel must not claim "no link" */
  const dlg=$("#contentDetailDialog"),bd=$("#detailBody");
  if(!dlg||!dlg.open||!bd||new URLSearchParams(location.search).get("v")!==String(v.id))return;
  bd.innerHTML=detailHTML(v); /* spinner pill gone, honest state */
  if(window.DRMToast)DRMToast.show({type:"error",title:"Couldn't load download options",duration:30000,action:{label:"Retry",doneLabel:"Retrying…",onClick:()=>openContentDetail(v)}});
 }
 function openContentDetail(v){
- const dialog=$("#contentDetailDialog");if(!dialog||detailClosing)return;
+ const dialog=$("#contentDetailDialog");if(!dialog||detailClosing||detailHistoryClosePending)return;
+ const wasOpen=dialog.open;
  /* Light list rows carry no download links / full cast: fetch the
     detail record, merge it into the shared row, re-render in place.
     Rows that already carry links (pending/admin) skip the fetch. */
  if(v&&v.id&&!v._detailLoaded&&!v._detailLoading){
-  v._detailLoading=true;
+  v._detailLoading=true;delete v._detailLoadFailed;
   fetch("/api/videos/"+encodeURIComponent(v.id),{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
    v._detailLoading=false;
    /* Only a successful fetch marks the detail loaded: a network
       hiccup must retry on the next open, not hide downloads until
       a page reload. 1B: failure answers with a Retry toast. */
    if(!d||d.id!==v.id){detailLoadFailed(v);return;}
-   v._detailLoaded=true;
+   v._detailLoaded=true;delete v._detailLoadFailed;
    Object.assign(v,d);
    const dlg=$("#contentDetailDialog"),bd=$("#detailBody");
    if(dlg&&dlg.open&&bd&&new URLSearchParams(location.search).get("v")===String(v.id)){
@@ -221,27 +261,68 @@ function openContentDetail(v){
    }
   }).catch(()=>{v._detailLoading=false;detailLoadFailed(v);});
  }
- if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
+ if(!wasOpen){
+  if(document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
+  detailSavedScroll={x:window.scrollX,y:window.scrollY};
+ }
  const body=$("#detailBody");if(!body)return;
  body.innerHTML=detailHTML(v);
  if(window.DRMDetailAd&&window.DRMDetailAd.mount)body.querySelectorAll(".detail-ad,.detail-ad-mobile").forEach(function(el){window.DRMDetailAd.mount(el)});
  if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(body);
- const u=new URL(location);u.searchParams.set("v",v.id);history.replaceState(null,"",u);
- if(dialog.open){dialog.scrollTop=0;}else{drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}
+ /* 2A: fresh open pushes ONE history entry for the whole sheet
+    session (deep-link opens push too, so Back closes the sheet
+    instead of leaving the page; the base entry's ?v= is cleaned
+    when Back lands on it). Related switches replaceState inside
+    the same entry — Back closes, never steps title by title. */
+ const u=new URL(location);u.searchParams.set("v",v.id);
+ if(wasOpen&&detailHistoryToken)history.replaceState(detailHistoryState(detailHistoryToken),"",u);
+ else{detailHistoryToken="d"+(++detailHistorySeq)+"-"+Date.now().toString(36);history.pushState(detailHistoryState(detailHistoryToken),"",u);}
+ if(wasOpen){dialog.scrollTop=0;}else{drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}
 }
-function closeContentDetail(){
+/* Animated sheet close + session cleanup. stripUrl is only for the
+   no-history-entry fallback; popstate paths clean their landing
+   entry themselves before calling this. */
+function closeDetailSheet(stripUrl){
  const dialog=$("#contentDetailDialog");
  if(!dialog?.open||detailClosing)return;
  detailClosing=true;
  const finish=()=>{
   const body=$("#detailBody");if(body)body.innerHTML="";
-  const u=new URL(location);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u);}
-  detailClosing=false;
+  if(stripUrl)stripDetailEntry();
+  detailClosing=false;detailHistoryToken=null;detailHistoryClosePending=false;
+  restoreDetailScroll();
   if(detailOpener&&document.contains(detailOpener))detailOpener.focus({preventScroll:true});
   detailOpener=null;
  };
  drmDialogClose(dialog,finish);
 }
+function closeContentDetail(){
+ const dialog=$("#contentDetailDialog");
+ if(!dialog?.open||detailClosing||detailHistoryClosePending)return;
+ /* 2A: X / backdrop / Esc consume the pushed entry through
+    history.back() — the popstate below closes the sheet, and the
+    forward entry it leaves is cleaned if Forward lands on it.
+    No token (sheet opened outside this session) = plain close. */
+ if(detailHistoryToken){detailHistoryClosePending=true;history.back();return;}
+ closeDetailSheet(true);
+}
+/* 2A popstate: Back from the sheet entry closes the sheet and
+   restores scroll; Forward onto a leftover detail entry cleans
+   that entry in place and stays closed (no reopen, no trap). */
+window.addEventListener("popstate",()=>{
+ const dialog=$("#contentDetailDialog");
+ const stateToken=history.state&&typeof history.state==="object"?history.state.drmDetail:null;
+ if(detailClosing){if(stateToken)stripDetailEntry();return;}
+ if(dialog?.open){
+  if(stateToken&&stateToken===detailHistoryToken)return;
+  detailHistoryToken=null;detailHistoryClosePending=false;
+  stripDetailEntry(); /* base entry: drop deep-link ?v= */
+  closeDetailSheet(false);
+  return;
+ }
+ if(stateToken||detailHistoryClosePending)stripDetailEntry();
+ detailHistoryToken=null;detailHistoryClosePending=false;
+});
 function initContentDetail(){
  const dialog=$("#contentDetailDialog");
  dialog?.addEventListener("cancel",e=>{e.preventDefault();closeContentDetail();});
@@ -255,7 +336,20 @@ function initContentDetail(){
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  });
- dialog?.addEventListener("close",()=>{const b=$("#detailBody");if(b)b.innerHTML="";detailClosing=false;});
+ dialog?.addEventListener("close",()=>{
+  const b=$("#detailBody");if(b)b.innerHTML="";
+  /* Normal closes run through closeDetailSheet (detailClosing set,
+     its finish owns cleanup). A direct dialog.close() bypassing it
+     must still consume the pushed entry, or Back/Forward would
+     land on a dead ?v= entry. */
+  if(!detailClosing&&detailHistoryToken){
+   detailHistoryToken=null;detailHistoryClosePending=true;
+   restoreDetailScroll();
+   if(detailOpener&&document.contains(detailOpener))detailOpener.focus({preventScroll:true});
+   detailOpener=null;
+   history.back();
+  }
+ });
  bindDialogScroll(dialog);
  $("#detailBody")?.addEventListener("click",async e=>{
   const share=e.target.closest("[data-share]");

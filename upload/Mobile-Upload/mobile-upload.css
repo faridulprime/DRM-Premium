@@ -206,4 +206,5 @@
  .cropPrev{width:150px;height:150px;border:3px solid #4a4b4c;margin:14px auto}
  #cropZoom{accent-color:#2d88ff;min-height:38px}
  .alt-empty,.hint{overflow-wrap:anywhere}
+ .draft-recovery{order:0;margin:14px 16px 0}
 }

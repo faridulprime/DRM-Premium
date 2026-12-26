@@ -106,6 +106,7 @@ function render(){
   let img=box.querySelector("img.posterimg");
   if(state.poster){if(!img){img=document.createElement("img");img.className="posterimg";box.prepend(img);}img.src=state.poster;$("posterPh").hidden=true;}
   else{if(img)img.remove();$("posterPh").hidden=false;$("posterPh").textContent=(baseName()[0]||"M").toUpperCase();box.style.background="linear-gradient(160deg,"+hueFor(baseName())+",#171c24)";}
+  queueDraftSave();
 }
 function applyMovie(m,poster,verified){
   state.movie=Object.assign({},state.movie,m);
@@ -264,34 +265,126 @@ $("reviveBtn").addEventListener("click",()=>{state.finalOverride=null;const t=bu
 $("copyBtn").addEventListener("click",async()=>{const t=effTitle();try{await navigator.clipboard.writeText(t);toast("Title copied.");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Title copied.");}catch(_){toast(t);}ta.remove();}});
 
 
-/* Draft autosave: reloading /upload must not lose field data.
-   Every field with an id plus the automation state is saved on input
-   and restored on load; a successful upload clears the draft. */
+/* Draft autosave + 8B Recovery Card: every field and the exact
+   automation state (poster, languages/formats, quality, badges,
+   final-title override, poster rail) is saved as it changes. On
+   return nothing is silently restored: a summary card offers
+   Resume exact draft / Discard, and autosave stays paused while
+   the card is up so the saved draft cannot be overwritten by the
+   blank form behind it. A successful upload clears the draft. */
 const DRAFT_KEY="drm-upload-draft";
-function saveDraft(){
- if(state.redirecting||EDIT_ID)return;
+let pendingDraft=null,draftSaveTimer=null;
+function draftHasContent(d){
+ if(!d)return false;
+ const f=d.fields||{};
+ if(d.poster||(Array.isArray(d.langs)&&d.langs.length))return true;
+ return ["titleInput","finalTitle","fActor","fGenre","fCountry","fDate",...LINK_FIELDS.map(x=>x[1])].some(id=>String(f[id]||"").trim());
+}
+function captureDraft(){
  const fields={};
  document.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{
   if(el.type==="file"||el.type==="password")return;
   fields[el.id]=el.type==="checkbox"?el.checked:el.value;
  });
- try{localStorage.setItem(DRAFT_KEY,JSON.stringify({fields,movie:state.movie,poster:state.poster,langs:state.langs,fmts:state.fmts,uncut:state.uncut}));}catch(e){}
+ return {savedAt:Date.now(),fields,movie:state.movie,poster:state.poster,
+  langs:state.langs,fmts:state.fmts,uncut:state.uncut,
+  titleBadge:state.titleBadge,posterBadge:state.posterBadge,
+  titleVerified:!!state.titleVerified,postersArrived:!!state.postersArrived,
+  finalOverride:state.finalOverride??null,origDate:state.origDate,origDateLong:state.origDateLong,
+  altSel:state.altSel,categoryManual:!!state.categoryManual,categoryDetected:state.categoryDetected||"",
+  manualFmt:state.manualFmt||{},manualLangOff:state.manualLangOff||{},
+  langSource:state.langSource||null,qualitySource:state.qualitySource||null,
+  quality:qualityDropdown.value,
+  manualQuality:typeof manualQuality!=="undefined"?manualQuality:false,
+  railUrls:typeof railUrls!=="undefined"?railUrls.slice():[],
+  flag:$("flagIcon").textContent,langPanelOpen:$("langPanel").classList.contains("open"),
+  categoryHint:{cls:$("categoryHint").className,text:$("categoryHint").textContent}};
 }
-function restoreDraft(){
- if(EDIT_ID)return;
- let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");}catch(e){}
- if(!d)return;
- Object.entries(d.fields||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=!!v;else el.value=v;});
- if(d.movie)state.movie=Object.assign({},state.movie,d.movie);
- if(d.poster)state.poster=d.poster;
- if(Array.isArray(d.langs))state.langs=d.langs;
- if(d.fmts)state.fmts=d.fmts;
- state.uncut=!!d.uncut;
+function saveDraft(){
+ if(state.redirecting||EDIT_ID||pendingDraft)return;
+ clearTimeout(draftSaveTimer);draftSaveTimer=null;
+ const d=captureDraft();
+ try{
+  if(draftHasContent(d))localStorage.setItem(DRAFT_KEY,JSON.stringify(d));
+  else localStorage.removeItem(DRAFT_KEY);
+ }catch(e){}
+}
+function queueDraftSave(){
+ if(state.redirecting||EDIT_ID||pendingDraft)return;
+ clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraft,150);
+}
+function draftAge(savedAt){
+ const ms=Date.now()-Number(savedAt||0);
+ if(!savedAt||ms<60000)return "Saved draft";
+ const m=Math.floor(ms/60000);if(m<60)return m+"m ago";
+ const h=Math.floor(m/60);if(h<24)return h+"h ago";
+ return Math.floor(h/24)+"d ago";
+}
+function applyDraft(d){
+ Object.entries(d.fields||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(!el||el.type==="file"||el.type==="password")return;if(el.type==="checkbox")el.checked=!!v;else el.value=v;});
+ if(d.movie)state.movie=Object.assign({},EMPTY_MOVIE,d.movie);
+ state.poster=d.poster||"";
+ state.langs=Array.isArray(d.langs)?d.langs.slice():[];
+ state.fmts=d.fmts||{};state.uncut=!!d.uncut;
+ state.titleBadge=!!d.titleBadge;state.posterBadge=!!d.posterBadge;
+ state.titleVerified=!!d.titleVerified;state.postersArrived=!!d.postersArrived;state.postersPending=false;
+ state.finalOverride=d.finalOverride??null;
+ state.origDate=d.origDate||"";state.origDateLong=d.origDateLong||"";
+ state.altSel=d.altSel||0;state.categoryManual=!!d.categoryManual;state.categoryDetected=d.categoryDetected||"";
+ state.manualFmt=d.manualFmt||{};state.manualLangOff=d.manualLangOff||{};
+ state.langSource=d.langSource||null;state.qualitySource=d.qualitySource||null;
+ if(d.quality)qualityDropdown.value=d.quality;
+ if(typeof manualQuality!=="undefined")manualQuality=!!d.manualQuality;
+ if(typeof railUrls!=="undefined"&&Array.isArray(d.railUrls)){railUrls=d.railUrls.slice();if(typeof renderAltRail==="function")renderAltRail();}
+ if(d.flag)$("flagIcon").textContent=d.flag;
+ $("langPanel").classList.toggle("open",d.langPanelOpen!==false);
+ if(d.categoryHint){$("categoryHint").className=d.categoryHint.cls||"hint";$("categoryHint").textContent=d.categoryHint.text||"";}
+ if(typeof renderLangs==="function")renderLangs();
+ LINK_FIELDS.forEach(([label,id])=>{if(typeof renderLinkBadges==="function")renderLinkBadges(id,label);});
+ checkCountry();updateOrigNote();
+ if(typeof updateTitleWarn==="function")updateTitleWarn();
  render();
 }
-document.addEventListener("input",saveDraft);
-document.addEventListener("change",saveDraft);
-restoreDraft();
+function showDraftRecovery(d){
+ pendingDraft=d;
+ const f=d.fields||{};
+ const title=String(f.titleInput||"").trim()||(d.movie&&d.movie.title)||String(f.finalTitle||"").trim()||"Untitled draft";
+ const langs=(Array.isArray(d.langs)?d.langs:[]).map(l=>l+" "+((d.fmts||{})[l]||"ORG")).join(", ");
+ const links=LINK_FIELDS.filter(([,id])=>String(f[id]||"").trim()).map(([q])=>q+" ✓").join(" • ");
+ const card=document.createElement("section");
+ card.className="draft-recovery";card.id="draftRecovery";card.setAttribute("aria-live","polite");
+ card.innerHTML='<div class="draft-recovery-head"><b>Unfinished draft found</b><span class="draft-recovery-pill">'+DRMUtils.esc(draftAge(d.savedAt))+'</span></div>'
+  +'<div class="draft-recovery-summary">'
+  +(d.poster?'<div class="draft-recovery-poster"><img src="'+DRMUtils.esc(d.poster)+'" alt=""></div>'
+            :'<div class="draft-recovery-poster">'+DRMUtils.esc((title[0]||"M").toUpperCase())+'</div>')
+  +'<div class="draft-recovery-meta"><b>'+DRMUtils.esc(title)+'</b><br>'
+  +DRMUtils.esc((langs||"No language picked")+" • "+(d.quality||"WEB-DL"))+'<br>'
+  +DRMUtils.esc(links?"Link: "+links:"No link yet")+'</div></div>'
+  +'<div class="draft-recovery-actions"><button type="button" class="draft-recovery-btn green" id="draftResume">Resume exact draft</button>'
+  +'<button type="button" class="draft-recovery-btn ghost" id="draftDiscard">Discard</button></div>';
+ const main=document.querySelector(".studio-main");
+ main.insertBefore(card,main.querySelector(".head"));
+ $("draftResume").addEventListener("click",()=>{
+  const draft=pendingDraft;pendingDraft=null;card.remove();
+  applyDraft(draft);saveDraft();
+ });
+ $("draftDiscard").addEventListener("click",()=>{
+  pendingDraft=null;card.remove();
+  try{localStorage.removeItem(DRAFT_KEY);}catch(e){}
+ });
+}
+function checkDraftRecovery(){
+ if(EDIT_ID)return;
+ let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");}catch(e){}
+ if(!draftHasContent(d)){if(d)try{localStorage.removeItem(DRAFT_KEY);}catch(e){}return;}
+ showDraftRecovery(d);
+}
+document.addEventListener("input",queueDraftSave);
+document.addEventListener("change",queueDraftSave);
+document.addEventListener("click",()=>setTimeout(queueDraftSave,0));
+window.addEventListener("pagehide",saveDraft);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveDraft();});
+checkDraftRecovery();
 
 /* Edit-mode prefill: every field from the card (or its pending
    edit), badges on so Update is ready, final title = stored title. */

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Your download is almost ready — DRM– Premium</title>
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/ad-gateway/go.css?v=go-06">
+<link rel="stylesheet" href="/ad-gateway/go.css?v=go-07">
 </head>
 <body>
 <main class="go-wrap">
@@ -29,6 +29,19 @@
     </div>
     <p class="go-status" id="goStatus">Please wait a few seconds…</p>
 
+    <!-- 10B Inline Recovery: network failure shows this card, one
+         automatic retry, then a manual Retry now. -->
+    <div class="go-recovery" id="goRecovery" hidden>
+      <div class="go-recovery-row">
+        <span class="go-recovery-medallion" aria-hidden="true">⚠</span>
+        <div class="go-recovery-text"><b>Connection problem</b><div class="go-recovery-msg" id="goRecoveryMsg">Auto-retrying…</div></div>
+      </div>
+      <div class="go-recovery-actions" id="goRecoveryActions" hidden>
+        <button type="button" class="go-recovery-btn green" id="goRetryBtn">Retry now</button>
+        <a class="go-recovery-btn ghost" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">Backup</a>
+      </div>
+    </div>
+
     <!-- Ad slots: Adsterra native + 728x90 banner from ad-config.js
          inject here, only on a real countdown wait (never staff /
          cap window). The popunder script also loads from go.js. -->
@@ -43,6 +56,6 @@
   </section>
 </main>
 <script src="/ad-gateway/ad-config.js?v=go-07"></script>
-<script src="/ad-gateway/go.js?v=go-06" defer></script>
+<script src="/ad-gateway/go.js?v=go-07" defer></script>
 </body>
 </html>

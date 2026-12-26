@@ -38,3 +38,18 @@ body{margin:0;min-height:100dvh;background:#1c1c1d;color:#e5e8eb;font-family:"Se
 .go-side-right{right:max(16px,calc(50% - 440px))}
 .go-side iframe{display:block;width:160px;height:600px;border:0}
 }
+
+/* 10B Inline Recovery Card — gallery uiux-errors-10 exact values
+   (.sheet/.row/.muted/.btn + warning medallion), prefixed names. */
+.go-recovery{background:rgba(37,39,40,.96);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);margin-top:18px;text-align:left;color:#f2f3f4}
+.go-recovery[hidden]{display:none}
+.go-recovery-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go-recovery-medallion{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,193,7,.15);border:1px solid rgba(255,193,7,.45);font-size:20px;flex:0 0 auto}
+.go-recovery-text{min-width:0}
+.go-recovery-msg{color:#9aa0a6;font-size:12.5px;line-height:1.55}
+.go-recovery-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px}
+.go-recovery-actions[hidden]{display:none}
+.go-recovery-btn{border:1px solid rgba(255,255,255,.14);background:#3b3d3e;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none}
+.go-recovery-btn:hover{background:#4f5051}
+.go-recovery-btn.green{background:#00e676;color:#062b18;border-color:#00e676}
+.go-recovery-btn.ghost{background:rgba(255,255,255,.05)}

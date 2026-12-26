@@ -16,7 +16,11 @@ description). One component = this folder only.
 ## Interface
 `window.DRMCast`:
 - `open(id)` — fill and open the window for a video id. Homepage card
-  click delegation (`.card-cast`) calls this.
+  click delegation (`.card-cast`) calls this. uiux-errors-10 pick 9A
+  Latest-Request Lock: each open takes a sequence number and a stale
+  (earlier, slower) `/api/cast` response is ignored, so it can never
+  overwrite a newer title's cast; loading shows the gallery skeleton
+  bars.
 - `html(title, year, poster, overview, cast)` — cast body HTML string.
 
 ## Dependencies

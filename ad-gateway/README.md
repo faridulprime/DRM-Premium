@@ -9,6 +9,12 @@ the `video_links` row. The raw URL is released only by
 - `go.html/css/js` — premium countdown page (poster, title, quality,
   ring countdown, ad slot, Continue button). Auto-redirects when the
   countdown ends; the button is the manual fallback.
+- **Inline recovery (10B, 2026-12-26):** a network failure on the
+  initial load or on resolve shows the warning-medallion card in
+  `go.html`, auto-retries once after ~1.3s, then offers manual
+  **Retry now** (+ Backup channel). Countdown/ads only run on a
+  successful load, so a retry never restarts the wait or reloads
+  ads; a non-network API error keeps the existing unavailable state.
 - `ad-config.js` — **the one config file**: countdown seconds,
   frequency cap, Adsterra script URLs and Monetag `{zone, src}`
   entries (both networks live since 2026-12-18).

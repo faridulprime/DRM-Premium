@@ -16,5 +16,15 @@ All signup CSS lives in this folder; no other folder may style it.
 - The page must not raise the phone keyboard automatically on entry.
 - Login errors stay generic (never reveal whether email/username or
   password was wrong).
+- Sign-in takes Email/Username in one field (`#suLoginIdentifier`,
+  sent as `identifier`, same as header login) with a Forgot password?
+  ghost button beside Sign In (6A). It opens the reset dialog
+  (`#suResetDialog`, gallery sheet/field/green-button values),
+  prefilled with the identifier when it is an email; same
+  reset-otp/reset-verify flow as the header modal.
+- 7A return-to: `/signup?returnTo=/<username>&intent=follow|message`
+  (only a plain profile path is honoured) sends the user back to that
+  profile after signup, login, or when already signed in, carrying
+  the intent for the Message pulse there.
 
 Mobile hunt 2026-12-17: landscape dialog scrolls instead of clipping; inactive form visibility hidden; inputs 16px.

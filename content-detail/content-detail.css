@@ -2,7 +2,8 @@
    from content-card-designs-v2 artifact): PC design 09 Organic Leaf
    sheet (th-leaf radius, accent #2e9e5b), mobile <=760px design 19
    Bubble Pop sheet (th-clay, accent #ff5c7a, bottom sheet).
-   Download buttons + edit pen 02: card-edit-pen-10 gallery.
+   Edit pen 02: card-edit-pen-10 gallery. Download panel 3B +
+   history sheet 2A: uiux-errors-10 gallery (2026-12-26).
    Ownership: detail rules live ONLY in content-detail/. */
 .content-detail-dialog{--acc:#2e9e5b;box-sizing:border-box;padding:0;border:1px solid rgba(255,255,255,.14);outline:0;border-radius:34px 34px 34px 10px;background:#222426;color:#f2f3f5;overflow:auto;overscroll-behavior:contain;width:min(920px,calc(100vw - 36px));max-height:min(calc(100dvh - 36px),900px);box-shadow:0 40px 90px rgba(0,0,0,.65);scrollbar-width:thin;overscroll-behavior:contain}
 .content-detail-dialog::backdrop{background:rgba(8,8,10,.55);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
@@ -54,34 +55,44 @@
 .cast .av-fallback{font-weight:800;font-size:16px;color:#e5e8eb}
 .cast .pn{font-size:13.5px;font-weight:750;color:#f2f3f5;overflow-wrap:anywhere}
 .cast .pr{font-size:11.5px;color:#a7adb5;font-weight:600;overflow-wrap:anywhere}
-/* Download buttons + edit pen: card-edit-pen-10 gallery exact CSS
-   (owner pick 2026-12-26). Pen design 02 Brand Green Disc sits
-   top-right, left of the close button (close is sticky 42px at
-   top:14px/right:14px, so pen top:15px/right:64px centres with it).
-   Download label + pills, size inside, highest quality green. */
+/* Edit pen: card-edit-pen-10 gallery exact CSS (owner pick
+   2026-12-26). Pen design 02 Brand Green Disc sits top-right, left
+   of the close button (close is sticky 42px at top:14px/right:14px,
+   so pen top:15px/right:64px centres with it).
+   Download panel: uiux-errors-10 pick 3B Hero Action Glass Panel
+   (exact gallery CSS below), under the title. */
 .detail-edit-pen{position:sticky;top:15px;z-index:11;float:right;margin:15px 64px -55px 0;width:40px;height:40px;border-radius:50%;background:#00e676;color:#06281a;box-shadow:0 4px 14px rgba(0,230,118,.35);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
 .detail-edit-pen svg{width:19px;height:19px;flex:0 0 auto}
 .detail-edit-pen:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 8px 22px rgba(0,230,118,.5)}
 .detail-edit-pen:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
 .detail-edit-pen .tip{position:absolute;top:calc(100% + 9px);left:50%;transform:translate(-50%,-3px);background:#101012;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.12);opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:9}
 .detail-edit-pen:hover .tip,.detail-edit-pen:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
-.dl{margin-top:22px}
-.dl-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:#8a8d91;text-transform:uppercase;margin-bottom:9px}
-.dl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.content-detail-dialog .dl-btn{min-height:44px;padding:0 20px;border-radius:10px;font-size:14px;font-weight:700;background:#3a3b3c;color:#e4e6eb;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:background .15s,transform .15s}
-.content-detail-dialog .dl-btn:hover{background:#4f5051}
-.dl-btn small{font-weight:500;color:#b0b3b8;font-size:12px}
-.content-detail-dialog .dl-btn.main{background:#00e676;color:#06281a}
-.dl-btn.main small{color:rgba(6,40,26,.65)}
-.content-detail-dialog .dl-btn.main:hover{background:#33eb92}
-@media(max-width:760px){.dl{margin-top:16px}.content-detail-dialog .dl-btn{min-height:42px;padding:0 14px;font-size:13px}}
+/* 3B Hero Action Glass Panel — exact CSS from
+   uiux-errors-10.html (.sheet / .dl / .dl.best / .btn / .muted),
+   scoped to the dialog; the old download section CSS is deleted.
+   Gallery link-state sheet padding is 12px (inline there), the
+   unavailable sheet keeps the .sheet 16px; first row margin-top:0
+   is the gallery's inline margin:0 on the best row. */
+.hero-dl{margin:12px 0}
+.hero-dl-sheet{background:rgba(37,39,40,.96);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.hero-dl-sheet-rows{padding:12px}
+.content-detail-dialog .dl{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:#2e3031;color:#fff;font-weight:700;margin-top:8px;text-decoration:none}
+.content-detail-dialog .dl:first-child{margin-top:0}
+.content-detail-dialog .dl.best{background:#00e676;color:#062b18;border-color:#00e676}
+.dl-left{display:inline-flex;align-items:center;gap:8px;flex:none}
+.dl-right{min-width:0;text-align:right;overflow-wrap:anywhere}
+.hero-dl-muted{color:#9aa0a6;font-size:12.5px;line-height:1.55;margin:8px 0 12px}
+.hero-dl-btn{display:inline-flex;border:1px solid rgba(255,255,255,.14);background:#3b3d3e;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none}
+.hero-dl-btn:hover{background:#4f5051}
+.hero-dl-btn-small{padding:6px 10px;font-size:12px}
+.hero-dl-btn-blue{background:#0866ff;border-color:#0866ff}
 @media(prefers-reduced-motion:reduce){.detail-edit-pen{transition:none}}
 .sheet-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
 .content-detail-dialog .ghost{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#e8eaed;font-weight:750;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .content-detail-dialog .ghost:hover{background:rgba(255,255,255,.08)}
 .ghost svg{width:15px;height:15px}
 .dshare-note{color:#9fd6a4;font-size:13px;font-weight:600}
-.backup-link{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;color:#7cc4ff;font-size:13.5px;font-weight:700;text-decoration:none;padding:10px;text-align:center}
+.backup-link{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;color:#7cc4ff;font-size:13.5px;font-weight:700;text-decoration:none;padding:6px;text-align:center}
 .backup-link svg{width:16px;height:16px;flex:none}
 .dsec{margin-top:24px}
 .content-detail-dialog .dsec h3{font-size:16px;font-weight:850;color:#f2f3f5;margin:0 0 13px}
@@ -103,7 +114,7 @@
 .content-detail-dialog .rel-cat{bottom:6px;right:6px;max-width:calc(50% - 10px);background:#1e7a45;border-color:transparent;color:#fff}
 .rel-title{display:block;font-size:12.5px;font-weight:600;line-height:1.35;margin-top:8px;color:#e5e8eb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rel-sub{display:block;font-size:11.5px;color:#a8adb3;line-height:1.4;margin-top:2px}
-.content-detail-dialog :is(.ghost,.dl-btn,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+.content-detail-dialog :is(.ghost,.dl,.hero-dl-btn,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
 /* ===== Desktop >760px: wider landscape sheet, poster full height =====
    The poster card is one dialog-height tall (not stretched over the
    whole scroll height, which zoom-cropped it) and is NOT sticky:
