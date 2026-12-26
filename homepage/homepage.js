@@ -397,6 +397,18 @@ function render(append=false){
   const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
   const rows=$("#videoRows");
   let renderedSections=0;
+  /* 3A Real Saved: cards saved from the context menu return here,
+     newest saved first; hidden when nothing saved / filtered out. */
+  if(!folderFilter&&activeCategory==="all"){
+   const saved=(window.DRMContentCard?.savedIds?.()||[]).map(id=>videos.find(v=>String(v.id)===id)).filter(Boolean);
+   if(saved.length){
+    const el=document.createElement("section");
+    el.className="video-row home-row saved-row";
+    el.innerHTML=`<h3 class="drm-section-title saved-head"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 3.5h11V21L12 16.8 6.5 21z"/></svg><span class="dst-main">Saved</span><span class="saved-count">${saved.length}</span></h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
+    el.querySelector(".cards").insertAdjacentHTML("beforeend",saved.map(window.DRMContentCard.html).join(""));
+    rows.append(el);renderedSections++;
+   }
+  }
   for(const sec of sections){
    if(!sec.visible)continue;
    const cats=Array.isArray(sec.categories)?sec.categories:[];
@@ -411,7 +423,7 @@ function render(append=false){
    rows.append(el);
    renderedSections++;
   }
-  const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0;
+  const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0||renderedSections>0;
   if(!homePool.length){const sq=window.DRMSearch?window.DRMSearch.query():"";emptyEl.textContent=sq?"\u201c"+sq+"\u201d — no content found.":folderFilter?folderFilter.label+" folder has no content yet.":videos.length?"No videos found.":"No content has been added yet. Coming soon.";}
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   window.DRMContentCard.fitAll();
@@ -740,17 +752,31 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  window.DRMContentDetail?.init();
- let apiReady=false;
- try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
- catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
- if(!apiReady)videos=[];
- if(!Array.isArray(videos))videos=[];
- videos=videos.filter(v=>v&&v.id&&v.title);
- if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
- applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
+ /* 1B Cinematic Loader: wordmark + progress line while loading;
+    a failed fetch shows a Retry toast and an honest error state,
+    never the false "No content has been added yet". */
+ async function loadHomeCatalogue(){
+  const loader=$("#homeLoader");if(loader)loader.hidden=false;
+  let apiReady=false;
+  try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
+  catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
+  if(loader)loader.hidden=true;
+  if(!apiReady){
+   videos=[];render();
+   const emptyEl=$("#emptyState");if(emptyEl){emptyEl.hidden=false;emptyEl.textContent="Couldn't load content. Check your connection and try again.";}
+   if(window.DRMToast)DRMToast.show({type:"error",title:"Couldn't load content",sub:"Check your connection.",duration:30000,action:{label:"Retry",doneLabel:"Retrying…",onClick:()=>loadHomeCatalogue()}});
+   return false;
+  }
+  if(!Array.isArray(videos))videos=[];
+  videos=videos.filter(v=>v&&v.id&&v.title);
+  if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
+  applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
+  return true;
+ }
+ await loadHomeCatalogue();
 }
 
 

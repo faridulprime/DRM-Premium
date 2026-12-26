@@ -130,7 +130,11 @@ function detailHTML(v){
  if(meta.country)chips.push(`<span class="fact">${DRMUtils.esc(meta.country)}</span>`);
  if(v.release_date)chips.push(`<span class="fact">Released ${DRMUtils.esc(releaseLabel(v.release_date))}</span>`);
  const topRank=links.length?Math.max(...links.map(l=>qualityRank(l.quality))):0;
- const downloads=links.length
+ /* 1B: while the detail record loads, a spinner pill holds the
+    download spot instead of buttons popping in and pushing Related. */
+ const downloads=(!links.length&&v._detailLoading)
+  ?`<div class="dl"><div class="dl-label">Download</div><div class="dl-row"><span class="dl-loading-pill" role="status"><i></i>Loading download options…</span></div></div>`
+  :links.length
   ?`<div class="dl"><div class="dl-label">Download</div><div class="dl-row">${links.map(l=>`<a class="dl-btn${qualityRank(l.quality)===topRank&&topRank>0?" main":""}" href="${DRMUtils.esc(l.go)}" target="_blank" rel="noopener" aria-label="Download ${DRMUtils.esc(l.quality||"video")}${l.size?" ("+DRMUtils.esc(l.size)+")":""}">${ICON_DL}${DRMUtils.esc(l.quality||"Download")}${l.size?` <small>${DRMUtils.esc(l.size)}</small>`:""}</a>`).join("")}</div></div><a class="backup-link" href="https://t.me/DRM_Backup" target="_blank" rel="noopener">${ICON_SEND} DRM– Backup — find us here if the site goes offline</a>`
   :"";
  const cast=castPeople.length
@@ -186,6 +190,12 @@ function detailHTML(v){
   +downloads+'<div class="detail-ad-mobile" hidden aria-label="Advertisement"></div><div class="detail-ad-mobile" hidden aria-label="Advertisement"></div>'+rel
   +`</div></div>`;
 }
+function detailLoadFailed(v){
+ const dlg=$("#contentDetailDialog"),bd=$("#detailBody");
+ if(!dlg||!dlg.open||!bd||new URLSearchParams(location.search).get("v")!==String(v.id))return;
+ bd.innerHTML=detailHTML(v); /* spinner pill gone, honest state */
+ if(window.DRMToast)DRMToast.show({type:"error",title:"Couldn't load download options",duration:30000,action:{label:"Retry",doneLabel:"Retrying…",onClick:()=>openContentDetail(v)}});
+}
 function openContentDetail(v){
  const dialog=$("#contentDetailDialog");if(!dialog||detailClosing)return;
  /* Light list rows carry no download links / full cast: fetch the
@@ -197,8 +207,8 @@ function openContentDetail(v){
    v._detailLoading=false;
    /* Only a successful fetch marks the detail loaded: a network
       hiccup must retry on the next open, not hide downloads until
-      a page reload. */
-   if(!d||d.id!==v.id)return;
+      a page reload. 1B: failure answers with a Retry toast. */
+   if(!d||d.id!==v.id){detailLoadFailed(v);return;}
    v._detailLoaded=true;
    Object.assign(v,d);
    const dlg=$("#contentDetailDialog"),bd=$("#detailBody");
@@ -209,7 +219,7 @@ function openContentDetail(v){
     if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(bd);
     dlg.scrollTop=st;
    }
-  }).catch(()=>{v._detailLoading=false;});
+  }).catch(()=>{v._detailLoading=false;detailLoadFailed(v);});
  }
  if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
  const body=$("#detailBody");if(!body)return;

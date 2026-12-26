@@ -79,6 +79,10 @@ function leadActor(v){
  const name=v.actor_name||(v.cast&&typeof v.cast==="string"?v.cast.split(",")[0].trim():"")||(()=>{const m=String(v.description||"").match(/Cast:\s*([^|]+)/);return m?m[1].trim():"";})();
  return{name:name||"",photo:v.actor_photo||"",role:""};
 }
+/* Gallery 4A heart icons, exact paths: outline when off, filled when on. */
+function heartSVG(on){return on
+ ?'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
+ :'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.5S4 15.6 2.6 11C1.6 7.8 3.7 4.8 6.8 4.8c2 0 3.9 1.1 5.2 3 1.3-1.9 3.2-3 5.2-3 3.1 0 5.2 3 4.2 6.2C20 15.6 12 20.5 12 20.5z"/></svg>';}
 function videoCardHTML(v){
  const category=String(v.category||"").trim();
  const genre=genreOf(v);
@@ -106,7 +110,10 @@ function videoCardHTML(v){
  const poster=posterSrc(thumb(v));
  const reacted=!!v.reacted_by_me; /* server truth, never localStorage */
  const reactCount=Number(v.react_count||0);
- const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}">${reactCount?`<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span>`:""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.4 3.6 3.8 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></button>`;
+ /* 4A Integrated Count Pill — exact copy of gallery uiux-errors-5
+    (icon, icon background, sizes, colours): heart + count in one
+    frosted pill above the genre badge, count shown even at 0. */
+ const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}, ${reactCount} reacts">${heartSVG(reacted)}<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span></button>`;
  return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
@@ -125,14 +132,15 @@ document.addEventListener("click",e=>{
  e.preventDefault();e.stopPropagation();
  const id=btn.dataset.reactId;
  const wasOn=btn.classList.contains("on");
- btn.classList.toggle("on",!wasOn); /* optimistic; server reply decides */
+ const paint=on=>{btn.classList.toggle("on",on);const svg=btn.querySelector("svg");if(svg)svg.outerHTML=heartSVG(on);};
+ paint(!wasOn); /* optimistic; server reply decides */
+ btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");
  fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
-  if(!d)return;
-  btn.classList.toggle("on",!!d.reacted);
-  let c=btn.querySelector(".card-react-count");
-  if(d.count>0){if(!c){c=document.createElement("span");c.className="card-react-count";btn.prepend(c);}c.textContent=d.count>=1000?(d.count/1000).toFixed(1).replace(/\.0$/,"")+"K":d.count;}
-  else if(c)c.remove();
- }).catch(()=>{btn.classList.toggle("on",wasOn);});
+  if(!d){paint(wasOn);return;}
+  paint(!!d.reacted);
+  const c=btn.querySelector(".card-react-count");
+  if(c)c.textContent=d.count>=1000?(d.count/1000).toFixed(1).replace(/\.0$/,"")+"K":d.count;
+ }).catch(()=>paint(wasOn));
  const card=btn.closest(".video-card");
  if(card){card.classList.remove("card-flip");void card.offsetWidth;card.classList.add("card-flip");}
 },true);
@@ -144,9 +152,12 @@ const CTX_ICONS={
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>',
  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.5 10.5 7-4m-7 7 7 4"/></svg>',
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
- save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/></svg>',
+ saved:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 3.5h11V21L12 16.8 6.5 21z"/></svg>',
  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>'};
 let ctxMenu=null,ctxCard=null;
+function savedIds(){try{const l=JSON.parse(localStorage.getItem("drm-saved-cards")||"[]");return Array.isArray(l)?l.map(String):[];}catch(e){return[];}}
+function cardToast(text,type){if(window.DRMToast)DRMToast.show(text,type);}
 function ctxClose(){if(ctxMenu)ctxMenu.remove();ctxMenu=null;ctxCard=null;}
 function ctxOpen(card,x,y){
  ctxClose();ctxCard=card;
@@ -155,7 +166,8 @@ function ctxOpen(card,x,y){
  ctxMenu=document.createElement("div");
  ctxMenu.className="card-ctx-menu";
  ctxMenu.innerHTML='<div class="card-ctx-heart"><button type="button" aria-label="React">\u2764\uFE0F</button></div>'
-  +[["open","Open details"],["dl","Download"],["share","Share"],["copy","Copy link"],["save","Save for later"]].map(o=>'<button type="button" class="card-ctx-opt" data-act="'+o[0]+'">'+CTX_ICONS[o[0]]+o[1]+'</button>').join("")
+  +[["open","Open details"],["dl","Download options"],["share","Share"],["copy","Copy link"]].map(o=>'<button type="button" class="card-ctx-opt" data-act="'+o[0]+'">'+CTX_ICONS[o[0]]+o[1]+'</button>').join("")
+  +(()=>{const sv=savedIds().includes(String(id));return '<button type="button" class="card-ctx-opt'+(sv?" saved-state":"")+'" data-act="save">'+(sv?CTX_ICONS.saved:CTX_ICONS.save)+(sv?"Saved — tap to remove":"Save for later")+'</button>';})()
   +'<div class="card-ctx-sep"></div><button type="button" class="card-ctx-opt" data-act="report">'+CTX_ICONS.report+'Report</button>';
  document.body.appendChild(ctxMenu);
  const r=ctxMenu.getBoundingClientRect();
@@ -165,10 +177,12 @@ function ctxOpen(card,x,y){
  ctxMenu.querySelectorAll(".card-ctx-opt").forEach(b=>b.addEventListener("click",async()=>{
   const act=b.dataset.act;ctxClose();
   const url=location.origin+"/?v="+encodeURIComponent(id);
-  if(act==="open"||act==="dl"){card.click();}
-  else if(act==="share"){if(navigator.share){try{await navigator.share({url});}catch(e){}}else{try{await navigator.clipboard.writeText(url);}catch(e){}}}
-  else if(act==="copy"){try{await navigator.clipboard.writeText(url);}catch(e){}}
-  else if(act==="save"){try{const list=JSON.parse(localStorage.getItem("drm-saved-cards")||"[]");if(!list.includes(id))list.push(id);localStorage.setItem("drm-saved-cards",JSON.stringify(list));}catch(e){}}
+  if(act==="open"){card.click();}
+  else if(act==="dl"){card.click();/* detail opens, then scroll its download section into view */
+   let tries=0;const iv=setInterval(()=>{tries++;const dl=document.querySelector("#detailBody .dl");if(dl){clearInterval(iv);dl.scrollIntoView({behavior:"smooth",block:"center"});}else if(tries>30)clearInterval(iv);},120);}
+  else if(act==="share"){if(navigator.share){try{await navigator.share({url});cardToast("Shared");}catch(e){}}else{try{await navigator.clipboard.writeText(url);cardToast("Link copied");}catch(e){cardToast("Couldn't copy link","error");}}}
+  else if(act==="copy"){try{await navigator.clipboard.writeText(url);cardToast("Link copied");}catch(e){cardToast("Couldn't copy link","error");}}
+  else if(act==="save"){try{let list=savedIds();const has=list.includes(String(id));list=has?list.filter(x=>x!==String(id)):[String(id),...list];localStorage.setItem("drm-saved-cards",JSON.stringify(list));cardToast(has?"Removed from Saved":"Saved for later");document.dispatchEvent(new CustomEvent("drm-saved-changed"));}catch(e){cardToast("Couldn't save","error");}}
   else if(act==="report"){location.href="/?report="+encodeURIComponent(id);}
  }));
 }
@@ -186,5 +200,5 @@ document.addEventListener("touchstart",e=>{
 document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu"))ctxClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")ctxClose();});
 addEventListener("scroll",()=>ctxClose(),{passive:true});
-window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia};
+window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia,savedIds};
 })();

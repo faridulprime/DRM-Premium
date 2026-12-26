@@ -402,3 +402,19 @@ html[data-theme] body.home-page #browse{padding-top:12px}
 .section-manager .sm-vis{color:#e2e5e9;font-size:13px;display:flex;align-items:center;gap:5px}
 .section-manager .sm-del{background:linear-gradient(180deg,#ff4d4d,#d61f2c);border:0}
 .section-manager .sm-note{color:#b0b3b8;font-size:13px;margin:0}
+
+/* 1B Cinematic Loader (gallery uiux-errors-5, exact values) */
+.cine-loader{min-height:296px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 6px}
+.cine-loader[hidden]{display:none}
+.cine-loader .wm-big{font-size:30px;font-weight:800;color:#fff;letter-spacing:.2px}
+.cine-loader .wm-big .g{color:#00e676}
+.cine-loader .wm-big .grey{color:#8a8d91;font-weight:600}
+.cine-loader .load-line{width:min(280px,82%);height:3px;border-radius:3px;margin-top:26px;background:rgba(255,255,255,.1);overflow:hidden}
+.cine-loader .load-line i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,#00e676,transparent);animation:cineLoadSlide 1.25s ease-in-out infinite}
+@keyframes cineLoadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.cine-loader .load-txt{margin-top:15px;color:#8a8d91;font-size:13px;letter-spacing:.4px}
+@media(prefers-reduced-motion:reduce){.cine-loader .load-line i{animation:none;width:100%}}
+/* 3A Saved section head (gallery values) */
+.saved-head{display:flex;align-items:center;gap:8px}
+.saved-head svg{color:#00e676}
+.saved-head .saved-count{font-size:11.5px;font-weight:800;color:#04240f;background:#00e676;border-radius:999px;padding:2px 9px}

@@ -37,7 +37,7 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
  +(n.type==="message"&&n.actor_username?'<a class="notif-menu-link" href="/messages"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2.5 6.7 2.5 11.2c0 2.6 1.3 4.9 3.4 6.4L5.4 21l3.5-1.7c1 .3 2 .4 3.1.4 5.5 0 9.5-3.7 9.5-8.5S17.5 3 12 3z"/><path fill="#252728" d="M13.4 6.2L8.6 12h3l-1 4.6 4.8-5.8h-3z"/></svg></span>Reply in Messenger</a>':"")
  +'<button type="button" class="notif-menu-danger" data-notif-delete="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 3h5.2a1 1 0 0 1 1 1v1.4H20v2.4H4V5.4h4.4V4a1 1 0 0 1 1-1z"/><path fill="currentColor" fill-rule="evenodd" d="M5.6 9.4h12.8l-.9 10.1a1.8 1.8 0 0 1-1.8 1.7H8.3a1.8 1.8 0 0 1-1.8-1.7zM9.2 11.6v6.8h1.9v-6.8zm3.7 0v6.8h1.9v-6.8z"/></svg></span>Delete this notification</button>'
  +'</div></div>';}
-function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim().toLowerCase();const rows=notifCache.filter(n=>(notifFilter==="all"||!n.read_at)&&(!q||[n.title,n.video_title,n.body,n.actor_username,n.actor_name,n.category].filter(Boolean).join(" ").toLowerCase().includes(q)));
+function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim().toLowerCase();const rows=notifCache.filter(n=>!(notifPendingReject&&String(n.video_id)===String(notifPendingReject.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&(notifFilter==="all"||!n.read_at)&&(!q||[n.title,n.video_title,n.body,n.actor_username,n.actor_name,n.category].filter(Boolean).join(" ").toLowerCase().includes(q)));
  const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
  if(!rows.length){list.innerHTML='<div class="notif-empty"><p>'+(q?'No notifications match your search':'You have no notifications')+'</p></div>';return;}
  const shown=rows.slice(0,notifVisible);
@@ -50,7 +50,58 @@ function renderNotifications(){const list=notif$("#notificationList");if(!list)r
   return g.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});};
  list.innerHTML=groups.map((g,i)=>'<div class="notif-section"><span>'+label(g)+'</span>'+(i===0&&g.rows.some(n=>!n.read_at)?'<button type="button" class="notif-seeall" data-notif-seeall>See all</button>':"")+'</div>'+g.rows.map(notifRow).join("")).join("")
  +((rows.length>notifVisible||notifCache.length<notifTotal)?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
-async function notifVerdict(id,act){try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");notifToast(act==="approve"?"Approved — now live.":"Rejected.");notif$("#notifDetail").hidden=true;loadNotifications();}catch(e){notifToast(e.message||"Something went wrong.");}}
+/* 2B Undo Toast (gallery uiux-errors-5): Reject looks instant — the
+   row leaves at once — but the verdict is only sent after 6 seconds.
+   Undo inside the frosted toast cancels it, so nothing was ever
+   rejected server-side. One pending reject at a time: a new verdict
+   commits the previous one first. Buttons lock during any verdict,
+   so a double-tap can never send two. */
+let notifPendingReject=null,notifVerdictBusy=new Set();
+function notifUndoToast(){
+ let t=document.querySelector(".notif-undo-toast");
+ if(!t){t=document.createElement("div");t.className="notif-undo-toast";t.setAttribute("role","status");
+  t.innerHTML='<span class="dot"></span><span class="msg">Upload rejected</span><button type="button">Undo</button><span class="tbar"><i></i></span>';
+  document.body.appendChild(t);
+  t.querySelector("button").addEventListener("click",()=>{
+   if(!notifPendingReject)return;
+   clearTimeout(notifPendingReject.timer);notifPendingReject=null;
+   t.classList.remove("show");renderNotifications();notifToast("Reject undone — still pending.");
+  });}
+ return t;
+}
+function notifCommitReject(){
+ if(!notifPendingReject)return;
+ const {id}=notifPendingReject;clearTimeout(notifPendingReject.timer);notifPendingReject=null;
+ document.querySelector(".notif-undo-toast")?.classList.remove("show");
+ notifSendVerdict(id,"reject");
+}
+async function notifSendVerdict(id,act){
+ if(notifVerdictBusy.has(id))return;notifVerdictBusy.add(id);
+ try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");
+  if(act==="approve")notifToast("Approved — now live.");
+  const det=notif$("#notifDetail");if(det)det.hidden=true;loadNotifications();
+ }catch(e){notifToast(e.message||"Something went wrong.");renderNotifications();}
+ finally{notifVerdictBusy.delete(id);}
+}
+function notifVerdict(id,act,btn){
+ if(notifVerdictBusy.has(id)||(notifPendingReject&&notifPendingReject.id===id))return;
+ const row=btn?.closest(".notif-row,#notifDetail");
+ row?.querySelectorAll(".notif-btn").forEach(b=>b.disabled=true);
+ if(act==="approve"){notifCommitReject();notifSendVerdict(id,"approve");return;}
+ notifCommitReject(); /* previous undo window ends now */
+ const det=notif$("#notifDetail");if(det)det.hidden=true;
+ notifPendingReject={id,timer:setTimeout(notifCommitReject,6000)};
+ renderNotifications(); /* row leaves at once, as in the gallery */
+ const t=notifUndoToast();t.classList.add("show");
+ const bar=t.querySelector(".tbar i");bar.style.transition="none";bar.style.transform="scaleX(1)";
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition="transform 6000ms linear";bar.style.transform="scaleX(0)";}));
+}
+/* Leaving the page inside the undo window still sends the reject. */
+window.addEventListener("pagehide",()=>{
+ if(!notifPendingReject)return;
+ const {id}=notifPendingReject;notifPendingReject=null;
+ try{navigator.sendBeacon("/api/moderation/reject",new Blob([JSON.stringify({id})],{type:"application/json"}));}catch(e){}
+});
 function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetailBody");if(!d||!b)return;
  b.innerHTML='<div class="notif-detail-top">'+(n.thumbnail_url?'<img class="notif-detail-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':"")
  +'<div class="notif-detail-main"><h3>'+DRMUtils.esc(n.video_title||n.title||'Notification')+'</h3>'
@@ -68,8 +119,8 @@ document.addEventListener("click",async e=>{
  if(rd){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifCache.find(x=>x.id===rd.dataset.notifRead);if(n)n.read_at=Date.now();renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(ur){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifCache.find(x=>x.id===ur.dataset.notifUnread);if(n)n.read_at=null;renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifCache=notifCache.filter(x=>x.id!==del.dataset.notifDelete);renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:del.dataset.notifDelete})}).then(loadNotifications).catch(()=>loadNotifications());return;}
- if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve");return;}
- if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject");return;}
+ if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve",ap);return;}
+ if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject",rj);return;}
  if(op){document.querySelector(".notif-row-menu-portal")?.remove();const n=notifCache.find(x=>x.id===op.dataset.notifOpen);if(n){openNotifDetail(n);if(!n.read_at){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications);}}return;}
  if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
  if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
