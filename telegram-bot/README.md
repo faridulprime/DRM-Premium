@@ -30,13 +30,20 @@ Access/audit tables: migration `0033_telegram_bot.sql`
    `TELEGRAM_WEBHOOK_SECRET`.
 5. **First contact:** `@TF_Faridul` and `@DRM_Mominur` message the bot
    (`/start`). They auto-claim **owner** level, locked to their
-   Telegram user id from then on. If a different Telegram account later
-   takes one of those usernames, it gets no access.
+   Telegram user id from then on. The claim is **one-time only**
+   (`telegram_bootstrap_claims`, migration 0044): if a different
+   Telegram account later takes one of those usernames — e.g. after
+   the owner renames — it gets no access, ever. Re-enabling a claim
+   (total lockout only) is a manual DB operation documented in
+   **[BOOTSTRAP-OWNER-README.md](BOOTSTRAP-OWNER-README.md)** — read
+   that file first; it is self-contained.
 
 ## Access levels
 
 - **owner** — everything, including `/promote`, `/demote`, granting or
-  revoking owner level. Bootstrap owners cannot be revoked.
+  revoking owner level. Bootstrap owners cannot be revoked by their
+  bootstrap name, and their one-time claim never re-opens on its own
+  (see [BOOTSTRAP-OWNER-README.md](BOOTSTRAP-OWNER-README.md)).
 - **moderator** — everything else, including granting/revoking
   moderator level.
 - **outsiders** — a rotating sarcastic reply, no information.

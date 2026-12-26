@@ -421,6 +421,14 @@ async function activeRestriction(env,userId){
  return await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(userId,now).first();
 }
 const restrictionJson=r=>r?{type:r.restriction_type,expiresAt:r.expires_at,reason:r.reason,createdAt:r.created_at}:null;
+/* Block = full separation, both directions (Facebook-style): if either
+   side blocked the other, profiles and people-search hide each other
+   and follow/message answer a generic not-found, never revealing the
+   block. Staff moderation surfaces are unaffected. */
+async function blockBetween(env,aId,bId){
+ if(!aId||!bId||aId===bId)return false;
+ try{const r=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(aId,bId,bId,aId).all();return (r.results||[]).some(x=>x.blocked);}catch{return false}
+}
 // Mini audio player: preference key is user:<id> when logged in, else the
 // server-signed drm_guest cookie identity (per browser, issued when
 // missing) — never the IP, which guests on one network would share.
@@ -615,8 +623,12 @@ async function handle(req,env){
    if(!user){await verifyPassword(d.password,"AAAAAAAAAAAAAAAAAAAAAA==.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");return fail("Incorrect credentials.",401);}
    if(!await verifyPassword(d.password,user.password_hash))return fail("Incorrect credentials.",401);
    if(user.email_verified===0)return fail("Incorrect credentials.",401);
-  const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
-  if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toISOString():"";return fail(restriction.restriction_type==="ban"?"This account has been permanently banned.":("This account is temporarily suspended. Try again: "+until),403)}
+  const restriction=await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(user.id,now).first();
+  /* Restriction is revealed only AFTER the password verified, so this
+     leaks nothing to credential guessers. The real message (reason +
+     expiry) goes in error for text-status login forms, and structured
+     in restriction so the homepage can show the suspension screen. */
+  if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toUTCString():"";const reason=String(restriction.reason||"").trim();const msg=(restriction.restriction_type==="ban"?"This account has been permanently banned.":"This account is temporarily suspended.")+(reason?" Reason: "+reason:"")+(until?" Access is restored after "+until+".":"");return json({error:msg,restricted:true,restriction:restrictionJson(restriction)},403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();
   const token=await newSession(user.id,env);return json({ok:true},200,{"set-cookie":cookie(token)});
  }
@@ -802,8 +814,10 @@ async function handle(req,env){
      cast names stay so the card actor row and search are unchanged. */
   for(const v of (r.results||[])){let cast=[];try{cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{cast=[]}if(!Array.isArray(cast))cast=[];v.cast=cast.slice(0,1);v.cast_names=cast.map(c=>c?[c.name,c.character].filter(Boolean).join(" "):"").filter(Boolean).join(", ");delete v.cast_json;}
   /* Quality NAMES only (never links) so search "1080p" matches;
-     the list stays light, links still load per card. */
-  try{const q=(await env.DB.prepare("SELECT video_id,quality FROM video_links ORDER BY sort_order").all()).results||[];const byId={};for(const l of q){(byId[l.video_id]=byId[l.video_id]||[]).push(l.quality);}for(const v of (r.results||[]))v.quality=(byId[v.id]||[]).join(" ");}catch(e){console.warn("quality lookup failed",String(e?.message||e));}
+     the list stays light, links still load per card. Named
+     quality_names, NOT quality: the card badge reads description/
+     title for its type (WEB-DL etc.) and must never see this list. */
+  try{const q=(await env.DB.prepare("SELECT video_id,quality FROM video_links ORDER BY sort_order").all()).results||[];const byId={};for(const l of q){(byId[l.video_id]=byId[l.video_id]||[]).push(l.quality);}for(const v of (r.results||[]))v.quality_names=(byId[v.id]||[]).join(" ");}catch(e){console.warn("quality lookup failed",String(e?.message||e));}
   return r.results||[]};return cachedPublicList(req,sessionUser,"videos",loadVideos)}
  if(p[0]==="categories"&&m==="GET"){
   const loadCategories=async()=>{
@@ -1066,6 +1080,7 @@ async function handle(req,env){
      (moderation); their uploads stay live in the grids. */
   const viewer0=await getSession(req,env);
   if(!["owner","moderator","admin"].includes(viewer0?.role)){const ban=await activeRestriction(env,row.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("User not found.",404);}
+  if(viewer0&&await blockBetween(env,viewer0.id,row.id))return fail("User not found.",404);
   const upOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
   const upTotal=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(row.id).first())?.n||0);
   const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
@@ -1082,6 +1097,7 @@ async function handle(req,env){
   if(!row)return fail("User not found.",404);
   const viewer0=await getSession(req,env);
   if(!["owner","moderator","admin"].includes(viewer0?.role)){const ban=await activeRestriction(env,row.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("User not found.",404);}
+  if(viewer0&&await blockBetween(env,viewer0.id,row.id))return fail("User not found.",404);
   const q=String(u.searchParams.get("q")||"").trim().slice(0,120);
   const terms=q.split(/\s+/).filter(Boolean).slice(0,6);
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
@@ -1118,8 +1134,7 @@ async function handle(req,env){
   if(target.id===viewer.id)return fail("You cannot follow yourself.",400);
   /* Banned accounts are gone from social surfaces: no new follow. */
   if(m==="POST"){const ban=await activeRestriction(env,target.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("That user was not found.",404);}
-  const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(viewer.id,target.id,target.id,viewer.id).all().catch(()=>({results:[]}));
-  if((blk.results||[]).some(r=>r.blocked))return fail("You can't follow this user.",403);
+  if(await blockBetween(env,viewer.id,target.id))return fail("That user was not found.",404);
   let following=false;
   if(m==="POST"){
    const now=Math.floor(Date.now()/1000);
@@ -1211,7 +1226,7 @@ async function handle(req,env){
   if(q.length<2)return json({people:[]});
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
   const like="%"+escLike(q)+"%";
-  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=? AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=u.id AND bf.peer_id=? AND bf.blocked=1)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id LEFT JOIN user_restrictions br ON br.user_id=u.id AND br.restriction_type='ban' AND (br.expires_at IS NULL OR br.expires_at>?) WHERE br.user_id IS NULL AND u.id<>? AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,user.id,nowSec,user.id,like,like,q,escLike(q)+"%").all()).results||[];
+  const nowSec=Math.floor(Date.now()/1000);const rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(vp.last_seen>=? AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=u.id AND bf.peer_id=? AND bf.blocked=1)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN visitor_presence vp ON vp.presence_key='u:'||u.id LEFT JOIN user_restrictions br ON br.user_id=u.id AND br.restriction_type='ban' AND (br.expires_at IS NULL OR br.expires_at>?) WHERE br.user_id IS NULL AND u.id<>? AND NOT EXISTS (SELECT 1 FROM conversation_flags xb WHERE xb.blocked=1 AND ((xb.user_id=? AND xb.peer_id=u.id) OR (xb.user_id=u.id AND xb.peer_id=?))) AND (lower(u.username) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\') ORDER BY (lower(u.username)=?) DESC,(lower(u.username) LIKE ?) DESC,u.username LIMIT 8").bind(nowSec-30,user.id,nowSec,user.id,user.id,user.id,like,like,q,escLike(q)+"%").all()).results||[];
   return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:drmDisplayName(x.full_name,x.serial),avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:!!x.online}))});
  }
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
@@ -1225,8 +1240,7 @@ async function handle(req,env){
   const peerRestriction=await activeRestriction(env,to).catch(()=>null);
   if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
   if(peerRestriction?.restriction_type==="suspend")return fail("This user is temporarily unavailable.",403);
-  const blk=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(user.id,to,to,user.id).all();
-  if((blk.results||[]).some(r=>r.blocked))return fail("You can't message this user.",403);
+  if(await blockBetween(env,user.id,to))return fail("That user was not found.",404);
   const replyTo=String(d?.reply_to_id||"").trim()||null;
   if(replyTo){
    const orig=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))").bind(replyTo,user.id,to,to,user.id).first();

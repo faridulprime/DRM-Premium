@@ -6,14 +6,64 @@
    Every update must carry X-Telegram-Bot-Api-Secret-Token matching the
    webhook secret or it is dropped. Access lives in D1 telegram_access
    (migration 0033), keyed by immutable telegram_id. Bootstrap owners
-   claim owner level on first contact by username, then stay locked to
-   that telegram_id. Outsiders get a sarcastic reply and no information.
+   claim owner level ONCE by username (telegram_bootstrap_claims,
+   migration 0044), then that username can never claim again — even
+   after the owner renames and the name frees up. Re-enabling is a
+   manual DB operation: telegram-bot/BOOTSTRAP-OWNER-README.md.
+   Outsiders get a sarcastic reply and no information.
    Adding a feature = one new entry in COMMANDS below (see README). */
 
 import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
+
+/* One-time bootstrap claim (2026-12-26): a bootstrap username may claim
+   owner level exactly once, ever. The claim is recorded in
+   telegram_bootstrap_claims (migration 0044, also created lazily here)
+   and never expires. Without this, an owner renaming on Telegram freed
+   the old username and ANY stranger taking it would claim owner level.
+   To re-enable a claim in future, follow
+   telegram-bot/BOOTSTRAP-OWNER-README.md — do not just delete rows
+   blindly. */
+let bootstrapClaimsReady = false;
+async function ensureBootstrapClaims(env) {
+  if (bootstrapClaimsReady) return;
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS telegram_bootstrap_claims(username TEXT PRIMARY KEY, telegram_id INTEGER, claimed_at INTEGER NOT NULL)"
+  ).run();
+  /* First run on an existing database: owners who already claimed
+     before this table existed must stay claimed. Seed a claim for
+     every bootstrap username that already has a bootstrap access row.
+     If a bootstrap row carries a NON-bootstrap username, that owner
+     renamed after claiming and we cannot tell which name was theirs,
+     so seed ALL bootstrap names (fail closed; a still-unclaimed owner
+     can be let in with /grant, or re-enabled per the README). */
+  const seeded = await env.DB.prepare("SELECT COUNT(*) AS n FROM telegram_bootstrap_claims").first();
+  if (!seeded?.n) {
+    const rows = (await env.DB.prepare(
+      "SELECT username, telegram_id FROM telegram_access WHERE granted_by='bootstrap'"
+    ).all().catch(() => ({ results: [] }))).results || [];
+    const renamed = rows.some(r => !BOOTSTRAP_OWNERS.includes(r.username));
+    for (const name of BOOTSTRAP_OWNERS) {
+      const row = rows.find(r => r.username === name);
+      if (row || renamed || rows.length >= BOOTSTRAP_OWNERS.length) {
+        await env.DB.prepare(
+          "INSERT OR IGNORE INTO telegram_bootstrap_claims(username,telegram_id,claimed_at) VALUES(?,?,?)"
+        ).bind(name, row?.telegram_id ?? null, nowSec()).run();
+      }
+    }
+  }
+  bootstrapClaimsReady = true;
+}
+async function bootstrapClaimOpen(env, username) {
+  /* Fail closed: if the claims table cannot be read, no claim. */
+  try { await ensureBootstrapClaims(env); } catch { return false; }
+  const claim = await env.DB.prepare(
+    "SELECT username FROM telegram_bootstrap_claims WHERE username=?"
+  ).bind(username).first();
+  return !claim;
+}
 
 const OUTSIDER_LINES = [
 "🤣 এই bot টা তোমার জন্য না ভাই। এটা DRM– Premium-এর control room, দর্শকদের জন্য গ্যালারি ওইদিকে 👉 drpremium.bond",
@@ -267,6 +317,10 @@ async function sendMominurVoice(env, chatId, actor) {
 /* Resolve the sender's bot access, claiming bootstrap/pending grants.
    Returns {id, username, level} or null for outsiders. */
 async function resolveAccess(env, from) {
+  /* Seed pre-existing claims at the first contact after deploy —
+     ideally the owner's own message, while their stored username is
+     still the bootstrap name (see ensureBootstrapClaims). */
+  await ensureBootstrapClaims(env).catch(() => {});
   const id = from.id;
   const username = cleanUsername(from.username);
   const byId = await env.DB.prepare("SELECT * FROM telegram_access WHERE telegram_id=?").bind(id).first();
@@ -285,7 +339,7 @@ async function resolveAccess(env, from) {
   const byName = await env.DB.prepare("SELECT * FROM telegram_access WHERE username=?").bind(username).first();
   if (byName) return null; /* username claimed by a different telegram_id */
   let level = null, grantedBy = "";
-  if (BOOTSTRAP_OWNERS.includes(username)) { level = "owner"; grantedBy = "bootstrap"; }
+  if (BOOTSTRAP_OWNERS.includes(username) && await bootstrapClaimOpen(env, username)) { level = "owner"; grantedBy = "bootstrap"; }
   else {
     const grant = await env.DB.prepare("SELECT * FROM telegram_grants WHERE username=?").bind(username).first();
     if (grant) { level = grant.level; grantedBy = grant.granted_by; }
@@ -294,6 +348,12 @@ async function resolveAccess(env, from) {
   await env.DB.prepare(
     "INSERT INTO telegram_access(telegram_id,username,level,granted_by,created_at) VALUES(?,?,?,?,?)"
   ).bind(id, username, level, grantedBy, nowSec()).run();
+  /* Close the bootstrap door behind this claim, permanently. */
+  if (grantedBy === "bootstrap") {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO telegram_bootstrap_claims(username,telegram_id,claimed_at) VALUES(?,?,?)"
+    ).bind(username, id, nowSec()).run();
+  }
   await env.DB.prepare("DELETE FROM telegram_grants WHERE username=?").bind(username).run().catch(() => {});
   await audit(env, { id, username }, "claim_access", `${level} via ${grantedBy}`);
   return { id, username, level, claimed: true };

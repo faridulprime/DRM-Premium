@@ -360,6 +360,27 @@ function render(append=false){
   }
  }
  if(!append)$("#videoRows").replaceChildren();
+ // Search mode: sections are ignored — every match (any category) goes
+ // into ONE grid with Load More, so a match outside every section's
+ // categories/limit is still reachable instead of a blank page.
+ const searchQuery=window.DRMSearch?window.DRMSearch.query():"";
+ if(searchQuery){
+  const rows=$("#videoRows");rows.replaceChildren();
+  const items=filteredAll.slice(0,renderLimit);
+  if(items.length){
+   const el=document.createElement("section");
+   el.className="video-row home-row";
+   el.innerHTML=`<h3 class="drm-section-title">Search results</h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
+   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
+   rows.append(el);
+  }
+  const emptyEl=$("#emptyState");emptyEl.hidden=filteredAll.length>0;
+  if(!filteredAll.length)emptyEl.textContent="\u201c"+searchQuery+"\u201d — no content found.";
+  const more=$("#loadMoreVideos");
+  if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
+  window.DRMContentCard.fitAll();
+  return;
+ }
  // Homepage: owner-managed sections from GET /api/home-sections (each section:
  // title, sort order, categories, card limit). Falls back to the two built-in
  // sections if the fetch failed; zero sections shows the empty state.
@@ -512,6 +533,11 @@ async function checkAccountAccess(){
   const response=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"});
   const data=await response.json();
   if(data.restricted){if(window.__currentUser)setSignedIn(null);showSuspensionScreen(data.restriction);return true;}
+  /* Restrict deletes the session server-side, so access-state can no
+     longer name the restriction — it just reports signed-out. If this
+     page still shows signed-in UI, sign it out now instead of leaving
+     a broken signed-in shell; the reason/expiry is shown at login. */
+  if(!data.authenticated&&window.__currentUser&&$("#accountSuspensionScreen")?.hidden!==false){setSignedIn(null);return true;}
   if(!data.restricted&&$("#accountSuspensionScreen")&&!$("#accountSuspensionScreen").hidden){hideSuspensionScreen();const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());setSignedIn(me.authenticated?me.user:null);return false;}
   return false;
  }catch{return false;}
@@ -562,6 +588,9 @@ async function submitHeaderLogin(e){
  try{
   const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({identifier:email,password})});
   const data=await res.json().catch(()=>({}));
+  /* Correct password but restricted account: show the real reason +
+     expiry on the suspension screen, not the generic Wrong. */
+  if(!res.ok&&data.restricted&&data.restriction){if(fb)fb.reset();form.reset();showSuspensionScreen(data.restriction);return;}
   /* Generic failure only: never reveal identifier-vs-password. */
   if(!res.ok)throw new Error("Wrong");
   const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
@@ -704,7 +733,7 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render(true);});
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const ap=e.target.closest(".pending-approve");if(ap){e.stopPropagation();approvePending(ap.dataset.approveId,ap);return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  window.DRMContentDetail?.init();
  let apiReady=false;

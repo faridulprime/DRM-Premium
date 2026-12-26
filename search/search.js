@@ -24,7 +24,7 @@ window.DRMSearch = {
     const hay = [
       v.title, v.category, String(v.category_slug || "").replaceAll("-", " "),
       v.genre, v.actor_name, castNames, v.cast_names, v.storyline, v.description,
-      v.language, v.country, v.quality,
+      v.language, v.country, v.quality_names,
       v.release_date, String(v.release_date || "").slice(0, 4),
     ].filter(Boolean).join(" ").toLowerCase();
     // Every word must match somewhere ("sharwanand 2026", "action drama").

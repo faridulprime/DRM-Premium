@@ -5,7 +5,7 @@
    Dependencies (classic scripts, shared global scope, resolved at
    call time): shared DRMUtils.esc() (shared/utils.js), its own thumb(). Reads window.__currentUser.
    Real data only: rating (top-left), quality type (top-right badge,
-   from the quality field / description / title), category (type badge,
+   from description / title only — never quality_names), category (type badge,
    bottom-left — no two badges share a corner), genre parsed from
    description (category badge, bottom-right), views only when the
    API provides views/view_count, lead actor from cast[0] or
@@ -44,12 +44,13 @@ function posterSrc(url){
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
 /* Quality type for the top-right badge (e.g. "4K WEB-DL", "WEB-DL"):
-   explicit quality field / description "Quality:" first, then the
-   title (upload composes it there; same list as content-detail),
-   then a bare resolution from the title. No data -> no badge. */
+   description "Quality:" first, then the title (upload composes it
+   there; same list as content-detail), then a bare resolution from
+   the title. The list API's quality_names (search-only resolution
+   list) is deliberately NOT read here. No data -> no badge. */
 const QUALITY_TYPES={"4k web-dl":"4K WEB-DL","web-dl":"WEB-DL","web dl":"WEB-DL","webrip":"WEBRip","web rip":"WEBRip","bluray":"BluRay","blu-ray":"BluRay","bdrip":"BDRip","hdrip":"HDRip","hdtc":"HDTC","hdcam":"HDCAM","camrip":"CAMRip","hdtv":"HDTV","dvdrip":"DVDRip","imax":"IMAX","hall print":"Hall Print"};
 function qualityTypeOf(v){
- const explicit=String(v.quality||"").trim()||(()=>{const m=String(v.description||"").match(/Quality:\s*([^|]+)/i);return m?m[1].trim():"";})();
+ const explicit=(()=>{const m=String(v.description||"").match(/Quality:\s*([^|]+)/i);return m?m[1].trim():"";})();
  if(explicit)return QUALITY_TYPES[explicit.toLowerCase()]||(explicit.length<=18?explicit.toUpperCase():"");
  const title=String(v.title||"");
  const m=title.match(/\b(4K WEB-DL|WEB-DL|WEB DL|WEBRip|WEB Rip|BluRay|Blu-ray|BDRip|HDRip|HDTC|HDCAM|CAMRip|HDTV|DVDRip|IMAX|Hall Print)\b/i);

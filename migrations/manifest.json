@@ -493,6 +493,18 @@
       "notes": [
         "ALTER TABLE ADD COLUMN is not re-runnable once applied. API creates lazily and fails safe."
       ]
+    },
+    {
+      "order": 46,
+      "file": "0044_telegram_bootstrap_claims.sql",
+      "purpose": "telegram_bootstrap_claims: one-time bootstrap owner claim for the Telegram bot; a bootstrap username claims owner level exactly once, ever, so a freed username can never claim again.",
+      "depends_on": [
+        "0033_telegram_bot.sql"
+      ],
+      "notes": [
+        "CREATE TABLE IF NOT EXISTS; re-running is safe. Bot code also creates lazily and seeds already-claimed owners.",
+        "Re-enabling a claim is manual and documented in telegram-bot/BOOTSTRAP-OWNER-README.md."
+      ]
     }
   ]
 }
