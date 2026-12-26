@@ -17,6 +17,11 @@ shared/header/homepage CSS.
 
 API: `functions/api/[[path]].js`. DB: `migrations/0022_notifications.sql`.
 Polling every 15s (unless the user turned Auto-refresh off, below).
+- **6A New Pill Freeze:** while the panel is open, polling never
+  re-renders the list (focus/scroll untouched); new items wait behind
+  the `↑ N new` pill above the list and merge on pill tap (scroll to
+  top). Badge/profile dot still update live. Opening the panel and
+  action refreshes merge immediately.
 
 ## Behaviour
 - **Panel anchor:** the panel top is measured from the **bell icon**

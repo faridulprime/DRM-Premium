@@ -342,13 +342,42 @@ $("#filterTray")?.addEventListener("click",e=>{
    Movies (/#movies) expands this area on the homepage with animation;
    the panel x closes it. Category pill row removed 2026-12-14 (owner). */
 let moviesExpanded=false,moviesLimit=24;
+/* 10A Frosted Pending Queue Bar (gallery uiux-errors-10c): staff
+   see the pending count + All/Pending filter above the Movies
+   grid instead of pending cards silently mixed into the live
+   grid. Pending mode is oldest first (review order). The bar
+   hides itself when the queue empties, resetting to All so the
+   grid can never be stuck on an empty pending filter. */
+let queueFilter="all";
+function pendingOldestFirst(a,b){
+ const t=v=>{const n=Number(v.created_at);return Number.isFinite(n)&&n>0?n:(Date.parse(v.created_at)||0);};
+ return t(a)-t(b);
+}
+function renderPendingQueueBar(){
+ const bar=$("#pendingQueueBar");if(!bar)return;
+ const staff=window.__currentUser&&["owner","admin","moderator"].includes(window.__currentUser.role);
+ if(!staff||!pendingVideos.length){queueFilter="all";bar.hidden=true;return;}
+ bar.hidden=false;
+ $("#pendingQueueCount").textContent=pendingVideos.length;
+ $("#pendingQueueNote").textContent=pendingVideos.length+(pendingVideos.length===1?" waiting for review":" waiting for review")+" · oldest first";
+ bar.querySelectorAll("[data-queue-filter]").forEach(b=>{
+  const on=b.dataset.queueFilter===queueFilter;
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
+ });
+}
+$("#pendingQueueBar")?.addEventListener("click",e=>{
+ const btn=e.target.closest("[data-queue-filter]");if(!btn)return;
+ queueFilter=btn.dataset.queueFilter;moviesLimit=RENDER_BATCH;renderMoviesPanel();
+});
 function renderMoviesPanel(){
  renderFilterTray();
  const panel=$("#moviesPanel");if(!panel)return;
+ renderPendingQueueBar();
  const mode="recent";
  const searchQ=window.DRMSearch?window.DRMSearch.query():"";
- const all=[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))].filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
-  .slice().sort((a,b)=>searchQ?(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0)):mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ const pool=queueFilter==="pending"?pendingVideos:[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))];
+ const all=pool.filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
+  .slice().sort((a,b)=>queueFilter==="pending"?pendingOldestFirst(a,b):searchQ?(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0)):mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
  $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(searchQ,false)||"No content has been added yet. Coming soon.")+'</p>';
  armPendingApproveButtons($("#moviesCards"));
  if(searchQ)decorateSearchCards($("#moviesCards"),all.slice(0,moviesLimit));

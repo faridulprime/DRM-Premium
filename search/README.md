@@ -69,3 +69,13 @@ border-radius 50px, background `#3a3b3c` (focus `#4e4f50`), icon
 15px weight 400, text `#e2e5e9`, placeholder `#b0b3b8`, no border.
 Desktop pill width 252px. Mobile: same pill full width, close ×
 inside at right. All rules live in `search/search.css` only.
+
+## One Query, Two Mirrors (4A, gallery uiux-errors-10c)
+
+Header search (`#search`) and Movies panel search
+(`#movieLibrarySearch`) are one query: typing in either mirrors
+into the other instantly, either x clear (`#searchClear` desktop /
+`#movieLibrarySearchClear`; mobile header keeps its close x)
+empties both, and `restoreQuery()` starts both in sync. Logic in
+`search/search.js` (`mirrorSearchQuery()`); the header input stays
+the single source `DRMSearch.query()` reads.

@@ -105,9 +105,17 @@ nav a{font-size:14px}
 .movies-close{margin-left:auto;flex:0 0 40px;width:40px;height:40px;min-width:40px;max-width:40px;min-height:40px;max-height:40px;aspect-ratio:1/1;padding:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ff4d4d,#d61f2c);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(214,31,44,.4),inset 0 1px 0 rgba(255,255,255,.25);font-size:22px;line-height:1;cursor:pointer}
 .movies-close:hover{background:linear-gradient(145deg,#ff6666,#e02635)}
 .movie-library-directory-layout{border:1px solid #26262a;border-radius:16px;background:#101012;padding:16px;display:flex;flex-direction:column;margin:16px 0 8px}
+/* 4A One Query, Two Mirrors (gallery uiux-errors-10c, exact values):
+   Movies panel search is the same pill as the header search
+   (#3a3b3c, 50px radius, 40px, gallery .x clear) — the old dark
+   rectangle input is deleted whole, not overridden. */
 .movie-library-home-toolbar{order:0;display:flex;gap:12px;align-items:center;margin:0 0 12px}
-.movie-library-home-toolbar input{flex:1;height:40px;padding:0 14px;border:1px solid #1d1d20;border-radius:10px;background:#151517;color:#f4f4f4;font:600 13px Sora,sans-serif;outline:none}
-.movie-library-home-toolbar input:focus{border-color:#34343a}
+.movie-library-search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#3a3b3c;border-radius:50px;height:40px;padding:0 8px 0 14px;border:1px solid rgba(255,255,255,.08);box-sizing:border-box}
+.movie-library-search input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:inherit}
+.movie-library-search input::placeholder{color:#b0b3b8;opacity:1}
+.movie-library-search input::-webkit-search-cancel-button{display:none}
+.movie-library-search-clear{flex:0 0 auto;padding:2px 9px;background:none;border:0;color:#c8ccd1;font:inherit;cursor:pointer}
+.movie-library-search-clear[hidden]{display:none}
 #movieLibraryStatus{color:#9c9c9e;font-size:12px}
 #movieLibraryCategories{order:1}
 #movieLibraryGrid{order:2}
@@ -374,7 +382,7 @@ html[data-theme] body #movieLibraryCategories .folder-nav-folder{font-size:15px}
 html[data-theme] body.home-page>#moviesPanel{position:relative;z-index:1}
 html[data-theme] body.home-page .movies-panel-inner{padding:10px 10px 18px}
 html[data-theme] body.home-page .movie-library-directory-layout{margin:12px 0 8px;padding:10px;background:#101012}
-html[data-theme] body.home-page .movie-library-home-toolbar input{height:44px;font-size:16px;min-width:0}
+html[data-theme] body.home-page .movie-library-search input{font-size:16px;min-width:0}
 html[data-theme] body.home-page.movies-open #movieLibraryCategories .folder-nav-tabs{position:static;left:auto;right:auto;bottom:auto;top:auto;transform:none;z-index:auto;
   display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px;
   width:100%;max-width:100%;margin:0;padding:6px;overflow-x:auto;overscroll-behavior:contain;overflow-y:hidden;
@@ -465,3 +473,16 @@ html[data-theme] body.home-page #browse{padding-top:12px}
 .approve-retry{margin-left:auto}
 .approve-yes:disabled,.approve-retry:disabled{opacity:.45;cursor:not-allowed;transform:none}
 @media(max-width:760px){.approve-pill,.approve-cancel,.approve-yes,.approve-retry{min-height:40px}}
+
+/* 10A Frosted Pending Queue Bar (gallery uiux-errors-10c, exact
+   values): frosted bar above the Movies grid, gallery .seg
+   All / Pending (n) filter, amber waiting note. Staff only —
+   homepage.js unhides it only when pending cards exist. */
+.pending-queue-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 12px;padding:10px 12px;border-radius:18px;background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 36px rgba(0,0,0,.32)}
+.pending-queue-bar[hidden]{display:none}
+.pending-queue-seg{display:inline-flex;background:#242526;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px;gap:3px;flex-wrap:wrap}
+.pending-queue-seg button{border:0;background:none;color:inherit;font:inherit;padding:7px 13px;border-radius:999px;cursor:pointer}
+.pending-queue-seg button.on{background:#00e676;color:#062b18;font-weight:900}
+.pending-queue-note{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(255,176,32,.2);color:#ffcf6b}
+.pending-queue-note:empty{display:none}
+@media(max-width:760px){.pending-queue-seg button{min-height:40px}}

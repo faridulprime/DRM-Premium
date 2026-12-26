@@ -117,3 +117,18 @@ body.profile-drawer-open{overflow:hidden}
 #profileDrawer::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
 #profileDrawer::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
 #profileDrawer::-webkit-scrollbar-track{background:transparent}
+
+/* 7B Text Size Slider Sheet (gallery uiux-errors-10c .seg/.preview/
+   .item/.ava/.hint exact values). The old Larger text toggle is
+   deleted; the preview counter-divides the page zoom token so it
+   shows the true 13/15/18/21px while site text scales to match. */
+#profileDrawer .profile-text-size{padding:8px}
+#profileDrawer .profile-text-size-label{display:block;color:#e4e6eb;font-size:15px;margin-bottom:10px}
+#profileDrawer .profile-text-size-label small{display:block;color:#b0b3b8;font-size:12px}
+#profileDrawer .profile-text-seg{display:inline-flex;background:#242526;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px;gap:3px;flex-wrap:wrap}
+#profileDrawer .profile-text-seg button{border:0;background:none;color:#e4e6eb;font:inherit;border-radius:999px;padding:7px 13px;cursor:pointer}
+#profileDrawer .profile-text-seg button.on{background:#00e676;color:#062b18;font-weight:900}
+#profileDrawer .profile-text-preview{--fs:15px;font-size:calc(var(--fs)/var(--drm-text-scale,1));display:grid;gap:8px;margin-top:12px}
+#profileDrawer .profile-text-preview-item{display:flex;gap:10px;align-items:center;background:#242526;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;font-size:calc(var(--fs)/var(--drm-text-scale,1))}
+#profileDrawer .profile-text-preview-ava{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#062b18;background:linear-gradient(145deg,#00e676,#5aa7ff)}
+#profileDrawer .profile-text-size-hint{color:#9aa0a6;font-size:13px;margin:10px 0 0}

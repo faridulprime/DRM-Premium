@@ -71,6 +71,7 @@ window.DRMSearch = {
   restoreQuery(params) {
     const el = $("#search"); if (!el) return;
     el.value = params.get("q") || "";
+    mirrorSearchQuery(el.value); /* 4A: Movies mirror starts in sync */
     if (el.value.trim()) {
       document.querySelector("header.topbar")?.classList.add("mobile-search-open");
       $("#mobileSearchToggle")?.setAttribute("aria-expanded", "true");
@@ -85,12 +86,47 @@ window.DRMSearch = {
 $("#searchSubmit")?.addEventListener("click", () =>
   $("#search").dispatchEvent(new Event("input", { bubbles: true }))
 );
+/* 4A One Query, Two Mirrors (gallery uiux-errors-10c): the header
+   search and the Movies panel search (#movieLibrarySearch) are one
+   query shown in two places — typing in either mirrors into the
+   other instantly, and either x clear empties both. The header
+   input stays the single source DRMSearch.query() reads; the
+   Movies input only mirrors into it (dispatching its input event
+   so render/URL sync run once, through the one handler below).
+   The old one-way 250ms-debounced copy in folders-navigation.js
+   is deleted. */
+function mirrorSearchQuery(value) {
+  const movies = $("#movieLibrarySearch");
+  if (movies && movies.value !== value) movies.value = value;
+  const has = Boolean(value);
+  const clear = $("#searchClear"); if (clear) clear.hidden = !has;
+  const moviesClear = $("#movieLibrarySearchClear"); if (moviesClear) moviesClear.hidden = !has;
+}
 $("#search")?.addEventListener("input", () => {
+  mirrorSearchQuery($("#search").value);
   try { syncHomeFilterUrl(); } catch (e) { /* render must still run */ }
   clearTimeout(searchRenderTimer);
   renderLimit = RENDER_BATCH;
-  searchRenderTimer = setTimeout(render, 140);
+  searchRenderTimer = setTimeout(() => {
+    render();
+    /* 4A: the Movies mirror's grid follows the same query. */
+    if (!$("#moviesPanel")?.hidden) renderMoviesPanel();
+  }, 140);
 });
+$("#movieLibrarySearch")?.addEventListener("input", (e) => {
+  const header = $("#search"); if (!header) return;
+  header.value = e.target.value;
+  header.dispatchEvent(new Event("input", { bubbles: true }));
+});
+[["#searchClear", "#search"], ["#movieLibrarySearchClear", "#movieLibrarySearch"]].forEach(([btnSel, inputSel]) => {
+  $(btnSel)?.addEventListener("click", () => {
+    const header = $("#search"); if (!header) return;
+    header.value = "";
+    header.dispatchEvent(new Event("input", { bubbles: true })); /* mirror clears both */
+    $(inputSel)?.focus({ preventScroll: true });
+  });
+});
+mirrorSearchQuery($("#search")?.value || "");
 
 /* Mobile header search toggle (<=760px, FB-style): the header row is
    only logo + search button + profile; tapping the search button

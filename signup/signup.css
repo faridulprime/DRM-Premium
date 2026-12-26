@@ -73,8 +73,8 @@
 .su-reset-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .su-reset-submit{font:inherit;cursor:pointer;border:1px solid #00e676;background:#00e676;color:#062b18;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600}
 .su-reset-submit:disabled{opacity:.65;cursor:default}
-.su-reset-close,.su-reset-resend{font:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.su-reset-close:hover,.su-reset-resend:hover{background:#4f5051}
+.su-reset-close{font:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.su-reset-close:hover{background:#4f5051}
 .su-toggle-container{position:absolute;top:0;left:50%;width:50%;height:100%;overflow:hidden;transition:all .6s ease-in-out;border-radius:20px;z-index:1000}
 .su-container.su-active .su-toggle-container{transform:translateX(-100%);border-radius:20px}
 .su-toggle{background-color:rgba(255,4,4,.952);height:100%;color:#fff;position:relative;left:-100%;width:200%;transform:translateX(0);transition:all .6s ease-in-out}
@@ -166,9 +166,34 @@
 @keyframes su-otp-label-in{from{opacity:0;transform:translateY(9px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 .su-container.su-otp-success-tint{box-shadow:0 0 0 1px rgba(229,9,20,.14),0 0 46px rgba(229,9,20,.16),0 25px 70px rgba(0,0,0,.5)}
 .su-container .su-otp-group .su-hint{margin:1px 0 0}
-.su-container button.su-resend{display:inline-block;margin:4px 0 0;padding:5px 12px;border:1px solid rgba(229,9,20,.16);border-radius:999px;background:rgba(229,9,20,.045);color:#d21f1f;font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;text-decoration:underline;transition:background .2s ease,transform .2s ease}
-.su-container button.su-resend:hover{background:rgba(229,9,20,.1);transform:translateY(-1px)}
-.su-container button.su-resend:focus-visible{outline:2px solid #e50914;outline-offset:2px}
+/* 9A OTP Frosted Timer Pill (gallery uiux-errors-10c .ringwrap/.ring/
+   .chip + generic button exact values). Old plain resend link deleted. */
+.su-container .otp-timer{display:flex;align-items:center;gap:14px;margin-top:16px;justify-content:center}
+.su-container .otp-timer[hidden]{display:none}
+.su-container .otp-ring{transform:rotate(-90deg);flex:none}
+.su-container .otp-ring circle{fill:none;stroke-width:5}
+.su-container .otp-ring-bg{stroke:#3b3d3e}
+.su-container .otp-ring-fg{stroke:#00e676;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.su-container .otp-timer button{font:inherit;color:#f2f3f5;background:#3b3d3e;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer;text-transform:none;letter-spacing:0;margin:0}
+.su-container .otp-timer button:hover:not(:disabled){background:#4f5051}
+.su-container .otp-timer button:disabled{cursor:default}
+.su-container .otp-timer button.otp-ready{background:#00e676;color:#062b18;font-weight:900}
+.su-container .otp-valid-wrap{margin-top:7px}
+.su-container .otp-valid-chip{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(28,28,29,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;color:#f2f3f5}
+/* 9A OTP Frosted Timer Pill (gallery uiux-errors-10c .ringwrap/.ring/
+   .chip + generic button exact values). Old plain resend link deleted. */
+.su-reset-sheet .otp-timer{display:flex;align-items:center;gap:14px;margin-top:16px;justify-content:center}
+.su-reset-sheet .otp-timer[hidden]{display:none}
+.su-reset-sheet .otp-ring{transform:rotate(-90deg);flex:none}
+.su-reset-sheet .otp-ring circle{fill:none;stroke-width:5}
+.su-reset-sheet .otp-ring-bg{stroke:#3b3d3e}
+.su-reset-sheet .otp-ring-fg{stroke:#00e676;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.su-reset-sheet .otp-timer button{font:inherit;color:#f2f3f5;background:#3b3d3e;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer;text-transform:none;letter-spacing:0;margin:0}
+.su-reset-sheet .otp-timer button:hover:not(:disabled){background:#4f5051}
+.su-reset-sheet .otp-timer button:disabled{cursor:default}
+.su-reset-sheet .otp-timer button.otp-ready{background:#00e676;color:#062b18;font-weight:900}
+.su-reset-sheet .otp-valid-wrap{margin-top:7px}
+.su-reset-sheet .otp-valid-chip{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(28,28,29,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;color:#f2f3f5}
 @media(prefers-reduced-motion:reduce){
  .su-otp-stage *{transition-duration:.12s}
  .su-otp-orbit{animation-duration:.42s;animation-iteration-count:1}

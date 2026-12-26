@@ -447,9 +447,8 @@ document.addEventListener("keydown",function(ev){
  else if(rankMenuTrackId)closeRankMenu();
  else if(panelOpen)closePlaylist();
 });
-/* Volume popup state machine (dap-34):
-   - CLOSED --mouse hover icon--> HOVER-OPEN (unpinned)
-   - HOVER-OPEN or CLOSED --click/tap icon--> PINNED-OPEN: stays open,
+/* Volume state machine (dap-34; click-only — hover never opens):
+   - CLOSED --click/tap icon--> PINNED-OPEN: stays open,
      no 4s fade, until the icon is clicked/tapped again (unpin+close),
      a click lands outside, or Escape is pressed.
    - HOVER-OPEN --mouse leaves icon AND popup--> 4s timer, then the
@@ -469,6 +468,10 @@ document.addEventListener("keydown",function(ev){
    Mute lives inside the popup (dapMutePop) since the icon click
    pins/unpins the popup. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
+/* 3B (gallery uiux-errors-10c): at 761-1240px the slider expands
+   inline inside the capsule (CSS width/opacity .3s) — the vertical
+   popup's WAAPI translate(-50%,...) motion must not run there. */
+function volumeInline(){return window.matchMedia("(min-width:761px) and (max-width:1240px)").matches;}
 var volumeFadeTimer=null,volumePinned=false,volumeClosing=false;
 var volumeIconHover=false,volumePopHover=false,volumeInteracting=false;
 function volumeIsOpen(){return !!(volumeWrap&&volumeWrap.classList.contains("is-open"));}
@@ -490,7 +493,7 @@ function openVolume(pinned){
  volumeWrap.classList.add("is-open");
  volumeWrap.classList.toggle("is-pinned",volumePinned);
  muteBtn.setAttribute("aria-expanded","true");
- if(!wasOpen&&volumePop){
+ if(!wasOpen&&volumePop&&!volumeInline()){
   /* Patel open, identical to openPlaylist (700ms
      cubic-bezier(.16,1,.3,1), fill both), with translateX(-50%)
      kept so the popup stays centred under the icon. Cancel any
@@ -523,7 +526,8 @@ function closeVolume(){
   cancelVolumeAnimations();
  };
  cancelVolumeAnimations();
- if(volumePop&&!panelReducedMotion()&&volumePop.animate){
+ if(volumeInline())done(); /* CSS .3s width/opacity transition closes it */
+ else if(volumePop&&!panelReducedMotion()&&volumePop.animate){
   var a=volumePop.animate([{opacity:1,transform:"translate(-50%,0) scale(1)"},{opacity:0,transform:"translate(-50%,14px) scale(.975)"}],{duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
   a.onfinish=done;
  }else done();

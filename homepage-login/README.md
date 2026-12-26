@@ -19,3 +19,7 @@ header). Signup/messages/profile/upload stopped loading them
 - Both fields empty: ✕ Wrong first, then after ~1.4s go to `/signup`
   (typing cancels). One field empty, or an unknown typed email, stays
   on the page.
+- 9A OTP Frosted Timer Pill (gallery `uiux-errors-10c`): reset resend shows the 30s countdown ring with the button
+  disabled, then the green Resend code button, plus the
+  `✓ Code valid · 10:00` chip counting down to expiry. One driver:
+  `DRMUtils.otpTimer` in `shared/utils.js`; styling stays here.

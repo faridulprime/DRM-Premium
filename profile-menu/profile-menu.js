@@ -128,9 +128,38 @@ window.DRMProfileMenu = { setIdentity, setSignedIn, open: openProfileDrawer, clo
  $("#profileDrawerSettings")?.addEventListener("click",()=>{closeProfileDrawer();window.DRMSettings?.open();});
  [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{$(b)?.addEventListener("click",e=>profileDrawerShowSubview(e.currentTarget,pn));});
  document.querySelectorAll("[data-profile-back]").forEach(b=>b.addEventListener("click",profileDrawerBack));
- const applyDisplayPref=(k,v)=>{document.documentElement.classList.toggle(k==="displayReduceMotion"?"drm-reduce-motion":"drm-larger-text",!!v);const b=document.querySelector('[data-display-pref="'+k+'"]');if(b)b.setAttribute("aria-checked",String(!!v));};
- ["displayReduceMotion","displayLargerText"].forEach(k=>{let v;try{v=window.DRMSettings?window.DRMSettings.get(k):undefined;if(v===undefined)v=localStorage.getItem("drm-"+k)==="1";}catch(e){}applyDisplayPref(k,!!v);});
+ const applyDisplayPref=(k,v)=>{document.documentElement.classList.toggle("drm-reduce-motion",!!v);const b=document.querySelector('[data-display-pref="'+k+'"]');if(b)b.setAttribute("aria-checked",String(!!v));};
+ {let v;try{v=window.DRMSettings?window.DRMSettings.get("displayReduceMotion"):undefined;if(v===undefined)v=localStorage.getItem("drm-displayReduceMotion")==="1";}catch(e){}applyDisplayPref("displayReduceMotion",!!v);}
  document.querySelectorAll("[data-display-pref]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.displayPref,v=b.getAttribute("aria-checked")!=="true";applyDisplayPref(k,v);try{if(window.DRMSettings)window.DRMSettings.set(k,v);localStorage.setItem("drm-"+k,v?"1":"0");}catch(e){}}));
+ /* 7B Text Size Slider Sheet: S/M/L/XL segmented + live preview.
+    Persisted in Settings Sync extra (displayTextSize); the legacy
+    Larger text toggle value migrates to L and is then deleted. */
+ const TEXT_SIZES={s:"13px",m:"15px",l:"18px",xl:"21px"};
+ const applyTextSize=(v)=>{
+  if(!TEXT_SIZES[v])v="m";
+  document.documentElement.dataset.textSize=v;
+  document.querySelectorAll("[data-text-size]").forEach(b=>{const on=b.dataset.textSize===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
+  $("#profileTextPreview")?.style.setProperty("--fs",TEXT_SIZES[v]);
+  return v;
+ };
+ const readTextSize=()=>{
+  let v;try{v=window.DRMSettings?window.DRMSettings.get("displayTextSize"):undefined;
+   if(!TEXT_SIZES[v])v=localStorage.getItem("drm-displayTextSize");
+   if(!TEXT_SIZES[v]){const legacy=window.DRMSettings?window.DRMSettings.get("displayLargerText"):undefined;v=(legacy||localStorage.getItem("drm-displayLargerText")==="1")?"l":"m";}
+  }catch(e){v="m";}
+  return v;
+ };
+ applyTextSize(readTextSize());
+ document.querySelectorAll("[data-text-size]").forEach(b=>b.addEventListener("click",()=>{
+  const v=applyTextSize(b.dataset.textSize);
+  try{if(window.DRMSettings){window.DRMSettings.set("displayTextSize",v);window.DRMSettings.set("displayLargerText",undefined);}localStorage.setItem("drm-displayTextSize",v);localStorage.removeItem("drm-displayLargerText");}catch(e){}
+ }));
+ /* Account settings arriving after boot re-sync the segmented state. */
+ window.addEventListener("drm-settings-applied",e=>{
+  const extra=e.detail?.settings?.extra||{};
+  const v=applyTextSize(TEXT_SIZES[extra.displayTextSize]?extra.displayTextSize:(extra.displayLargerText?"l":"m"));
+  try{localStorage.setItem("drm-displayTextSize",v);localStorage.removeItem("drm-displayLargerText");}catch(err){}
+ });
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==="b"||e.key==="B")&&!$("#profileMenuToggle")?.hidden){e.preventDefault();window.open("https://t.me/DRM_Backup","_blank","noopener");}});
  $("#profileDrawerBackdrop")?.addEventListener("click",closeProfileDrawer);
  document.addEventListener("keydown",e=>{

@@ -28,3 +28,8 @@ All signup CSS lives in this folder; no other folder may style it.
   the intent for the Message pulse there.
 
 Mobile hunt 2026-12-17: landscape dialog scrolls instead of clipping; inactive form visibility hidden; inputs 16px.
+- 9A OTP Frosted Timer Pill (gallery `uiux-errors-10c`): register
+  and reset resend show the 30s countdown ring with the button
+  disabled, then the green Resend code button, plus the
+  `✓ Code valid · 10:00` chip counting down to expiry. One driver:
+  `DRMUtils.otpTimer` in `shared/utils.js`; styling stays here.

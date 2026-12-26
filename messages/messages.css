@@ -693,3 +693,14 @@
  .msg-conv-menu{width:36px;height:36px}
  .msg-new-btn{padding:8px 12px}
 }
+
+/* 5B Link Action Sheet (gallery uiux-errors-10c): links in a bubble
+   are blue/bold, word-break; tap opens the frosted sheet
+   (Open link / Copy link / Forward…) — exact gallery .sheet values. */
+.msg-link{color:#5aa7ff;font-weight:700;cursor:pointer;word-break:break-all;text-decoration:none}
+.msg-link:hover{text-decoration:underline}
+.msg-dock-row.mine .msg-link{color:#fff;text-decoration:underline}
+.msg-link-sheet{position:fixed;z-index:230;width:260px;max-width:calc(100vw - 16px);border-radius:18px;background:rgba(28,28,29,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);color:#f2f3f5;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-link-sheet[hidden]{display:none}
+.msg-link-sheet button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:11px;color:inherit;font:inherit;cursor:pointer}
+.msg-link-sheet button:hover{background:rgba(90,167,255,.15)}

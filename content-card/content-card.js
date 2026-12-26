@@ -83,6 +83,9 @@ function leadActor(v){
 function heartSVG(on){return on
  ?'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
  :'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.5S4 15.6 2.6 11C1.6 7.8 3.7 4.8 6.8 4.8c2 0 3.9 1.1 5.2 3 1.3-1.9 3.2-3 5.2-3 3.1 0 5.2 3 4.2 6.2C20 15.6 12 20.5 12 20.5z"/></svg>';}
+/* 1A Live Mirror registry: id -> {reacted,count} from the last
+   server reply (optimistic value until it lands). */
+const reactMirror=new Map();
 function videoCardHTML(v){
  const category=String(v.category||"").trim();
  const genre=genreOf(v);
@@ -108,12 +111,17 @@ function videoCardHTML(v){
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${DRMUtils.esc(v.id)}">Approve</button>`:""):"";
  const poster=posterSrc(thumb(v));
- const reacted=!!v.reacted_by_me; /* server truth, never localStorage */
- const reactCount=Number(v.react_count||0);
+ /* 1A Live Mirror (gallery uiux-errors-10c): once the user reacts,
+    the mirror registry below is the session truth for this card, so
+    a re-render in any section (Latest, Top Rated, Movies, profile)
+    paints the same heart/count instead of the stale list payload. */
+ const mirror=reactMirror.get(String(v.id));
+ const reacted=mirror?mirror.reacted:!!v.reacted_by_me; /* server truth, never localStorage */
+ const reactCount=mirror?mirror.count:Number(v.react_count||0);
  /* 4A Integrated Count Pill — exact copy of gallery uiux-errors-5
     (icon, icon background, sizes, colours): heart + count in one
     frosted pill above the genre badge, count shown even at 0. */
- const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}, ${reactCount} reacts">${heartSVG(reacted)}<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span></button>`;
+ const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" data-react-count="${reactCount}" aria-label="React to ${DRMUtils.esc(v.title)}, ${reactCount} reacts">${heartSVG(reacted)}<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span></button>`;
  return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
@@ -126,21 +134,36 @@ function fitAllCardMedia(root){}
    (session/guest-cookie identity) — localStorage disagreed with the
    server after login and inverted the heart. Reacting plays the
    cinematic jump flip. Capture phase so the card click (detail
-   open) never fires from the heart. */
+   open) never fires from the heart. 1A Live Mirror (gallery
+   uiux-errors-10c): the same card in several sections syncs
+   heart + count instantly — optimistic paint of every instance,
+   then the server reply repaints every instance with its truth. */
 document.addEventListener("click",e=>{
  const btn=e.target.closest(".card-react");if(!btn)return;
  e.preventDefault();e.stopPropagation();
  const id=btn.dataset.reactId;
  const wasOn=btn.classList.contains("on");
- const paint=on=>{btn.classList.toggle("on",on);const svg=btn.querySelector("svg");if(svg)svg.outerHTML=heartSVG(on);};
- paint(!wasOn); /* optimistic; server reply decides */
- btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");
+ const wasCount=Number(btn.dataset.reactCount||0);
+ /* 1A Live Mirror: paint EVERY instance of this card on the page
+    (all sections + Movies panel), never just the clicked heart. */
+ const paint=(on,count)=>{
+  reactMirror.set(String(id),{reacted:on,count});
+  document.querySelectorAll(".card-react").forEach(b=>{
+   if(b.dataset.reactId!==id)return;
+   b.classList.toggle("on",on);
+   b.dataset.reactCount=String(count);
+   const svg=b.querySelector("svg");if(svg)svg.outerHTML=heartSVG(on);
+   const c=b.querySelector(".card-react-count");
+   if(c)c.textContent=count>=1000?(count/1000).toFixed(1).replace(/\.0$/,"")+"K":count;
+   b.setAttribute("aria-label",(b.getAttribute("aria-label")||"").replace(/, \d+ reacts$/,`, ${count} reacts`));
+   b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+  });
+ };
+ paint(!wasOn,Math.max(0,wasCount+(wasOn?-1:1))); /* optimistic; server reply decides */
  fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
-  if(!d){paint(wasOn);return;}
-  paint(!!d.reacted);
-  const c=btn.querySelector(".card-react-count");
-  if(c)c.textContent=d.count>=1000?(d.count/1000).toFixed(1).replace(/\.0$/,"")+"K":d.count;
- }).catch(()=>paint(wasOn));
+  if(!d){paint(wasOn,wasCount);return;}
+  paint(!!d.reacted,Number(d.count||0));
+ }).catch(()=>paint(wasOn,wasCount));
  const card=btn.closest(".video-card");
  if(card){card.classList.remove("card-flip");void card.offsetWidth;card.classList.add("card-flip");}
 },true);

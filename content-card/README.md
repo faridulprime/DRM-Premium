@@ -56,3 +56,11 @@ phones/small screens download a smaller file and nothing ever loads
 larger than before. Non-TMDB URLs pass through untouched; TMDB has
 no documented WebP format parameter, so none is used. The img
 `onerror` removes `srcset` before swapping in the placeholder.
+
+## Live Mirror react (1A, gallery uiux-errors-10c)
+
+The same card in several sections syncs heart + count instantly:
+reacting paints every `.card-react` instance of that id
+(optimistic, then the server reply repaints all), and a session
+mirror registry in `content-card.js` makes later re-renders paint
+the mirrored state instead of the stale list payload.

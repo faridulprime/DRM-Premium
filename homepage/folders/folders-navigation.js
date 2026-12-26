@@ -9,7 +9,7 @@ const defs=[
 {key:"genre",title:"Genre",rootId:"05_GENRES"},
 {key:"subtitles",title:"Subtitles",rootId:"09_SUBTITLES"},
 {key:"year",title:"Year",rootId:"08_RELEASE_YEARS"}];
-let roots=[],activeFolder="",activeYear="",movies=[],offset=0,query="",loading=false,hasMore=false,searchTimer=null,activeMenu="",hoverTimer=null,closeTimer=null;
+let roots=[],activeFolder="",activeYear="",movies=[],offset=0,query="",loading=false,hasMore=false,activeMenu="",hoverTimer=null,closeTimer=null;
 let folderNameOverrides={};
 window.MovieFolderNameOverrides=folderNameOverrides;
 window.MovieFolderNameOverrides=folderNameOverrides;
@@ -197,7 +197,10 @@ if(document.fonts?.ready)document.fonts.ready.then(scheduleOpenPanelMeasure);
 nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".folder-nav-tab,.folder-nav-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){if(activeFolder===f.dataset.categoryFolder){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeFolder=f.dataset.categoryFolder;activeGroup=f.dataset.folderGroup||"";activeLabel=f.dataset.folderLabel||"";activeCanonical=f.dataset.folderCanonical||activeLabel;activeYear="";applyFolderFilter();}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeYear===y.dataset.year){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeYear=y.dataset.year;activeFolder="";activeGroup="year";activeLabel=y.dataset.year;activeCanonical=y.dataset.year;applyFolderFilter();}closeMenu();}});
 document.addEventListener("click",e=>{if(!activeMenu||layout.contains(e.target))return;if(e.target.closest(".topbar .brand")){closeMenu();return}e.preventDefault();e.stopImmediatePropagation();closeMenu()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeMenu){e.preventDefault();closeMenu(true);return}if(e.key==="ArrowDown"&&e.target.matches("[data-category-menu]")){e.preventDefault();openMenu(e.target.dataset.categoryMenu);nav.querySelector("#folder-navFolderPanel-"+activeMenu+" .folder-nav-folder")?.focus()}});
-$("#movieLibrarySearch").addEventListener("input",e=>{query=e.target.value.trim();clearTimeout(searchTimer);searchTimer=setTimeout(()=>{const main=$("#search");if(main){main.value=query;main.dispatchEvent(new Event("input",{bubbles:true}));}else window.DRMFolderFilter?.set(activeLabel?{group:activeGroup,label:activeLabel,canonical:activeCanonical||activeLabel,year:activeYear||undefined}:null);},250)});
+/* 4A One Query, Two Mirrors: mirroring into the header search is
+   owned by search/search.js (instant, both ways + clear); this
+   handler only keeps the folder module's own query copy current. */
+$("#movieLibrarySearch").addEventListener("input",e=>{query=e.target.value.trim();});
 $("#movieLibraryMore").addEventListener("click",()=>loadMovies(false));
 host.addEventListener("click",e=>{const b=e.target.closest("[data-movie-id]");if(!b)return;const m=movies.find(x=>x.id===b.dataset.movieId);if(m&&typeof window.play==="function")window.play(m)});
 loadTaxonomy();

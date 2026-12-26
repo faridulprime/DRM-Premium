@@ -115,6 +115,12 @@ the message (flips below if there is no space) with exactly:
 The old Copy/Open/Delete menu items are deleted (a delete-for-everyone
 API still exists but is not in the menu).
 
+## Link Action Sheet (5B, gallery uiux-errors-10c)
+URLs in a message bubble (dock + `/messages` page; previews/quotes
+stay plain) render blue/bold tappable links. Tap opens the frosted
+sheet — **↗ Open link / ⧉ Copy link / ➤ Forward…** — Forward reuses
+the existing forward picker above, sending the link itself.
+
 Thread history (2026-12-18): the dock and `/messages` load the newest
 page first (50) and load older pages by cursor when scrolled to the
 top; polling merges the latest page without dropping loaded history

@@ -17,7 +17,55 @@ function isLikeSvg(){return '<span class="msg-like-sticker" role="img" aria-labe
 function fullTime(ts){return new Date(Number(ts)*1000).toLocaleString([],{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
 function dockTime(ts){const d=new Date(Number(ts)*1000),now=new Date();const sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();return sameDay?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):fullTime(ts);}
 function avatarHtml(url,cls){return '<span class="'+cls+'"><img src="'+DRMUtils.esc(url||"/assets/icons/default-avatar.svg")+'" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'"></span>';}
-function bodyHtml(body){const EM=window.DRMEmoji;return gifUrl(body)?'<img class="msg-gif-img" src="'+DRMUtils.esc(gifUrl(body))+'" alt="GIF" loading="lazy">':(isLike(body)?isLikeSvg():(EM?EM.renderText(body):DRMUtils.esc(body)));}
+
+/* 5B Link Action Sheet (gallery uiux-errors-10c): URLs in a message
+   bubble render as tappable links; tap -> frosted sheet with
+   Open link / Copy link / Forward… (existing forward flow). */
+const LINK_RE=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|bond|xyz|site|online|info|me|tv|cc|co|app|dev|link|live|club|top)(?:\/[^\s<>"']*)?)/gi;
+function linkifyHtml(body,plainHtml){
+ const text=String(body||"");let out="",last=0,m;LINK_RE.lastIndex=0;
+ while((m=LINK_RE.exec(text))){
+  let url=m[0],trail="";
+  while(/[.,!?;:'")\]}]$/.test(url)&&!/\)$/.test(url.slice(0,-1))){trail=url.slice(-1)+trail;url=url.slice(0,-1);}
+  if(!url)continue;
+  const href=/^https?:\/\//i.test(url)?url:"https://"+url;
+  out+=plainHtml(text.slice(last,m.index))
+   +'<a class="msg-link" href="'+DRMUtils.esc(href)+'" data-msg-link="'+DRMUtils.esc(href)+'" rel="noopener noreferrer">'+DRMUtils.esc(url)+'</a>'
+   +plainHtml(trail);
+  last=m.index+m[0].length;
+ }
+ return out+plainHtml(text.slice(last));
+}
+
+let linkSheetUrl="",linkSheetBtn=null;
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>{});return;}const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();}
+function linkSheetEl(){
+ let el=$("#msgLinkSheet");
+ if(!el){el=document.createElement("div");el.id="msgLinkSheet";el.className="msg-link-sheet";el.setAttribute("role","menu");el.setAttribute("aria-label","Link actions");el.hidden=true;
+  el.innerHTML='<button type="button" role="menuitem" data-linkact="open">↗ Open link</button><button type="button" role="menuitem" data-linkact="copy">⧉ Copy link</button><button type="button" role="menuitem" data-linkact="forward">➤ Forward…</button>';
+  document.body.appendChild(el);
+  el.addEventListener("click",e=>{
+   const b=e.target.closest("[data-linkact]");if(!b||!linkSheetUrl)return;
+   const url=linkSheetUrl,btn=linkSheetBtn;linkSheetClose();
+   if(b.dataset.linkact==="open")window.open(url,"_blank","noopener");
+   else if(b.dataset.linkact==="copy"){copyText(url);notice("Link copied.");}
+   else if(b.dataset.linkact==="forward")forwardOpen(url,btn||b);
+  });}
+ return el;
+}
+function linkSheetClose(){const el=$("#msgLinkSheet");if(el)el.hidden=true;linkSheetUrl="";linkSheetBtn=null;}
+function linkSheetOpen(url,anchorEl){
+ const el=linkSheetEl();
+ if(!el.hidden&&linkSheetUrl===url){linkSheetClose();return;}
+ linkSheetUrl=url;linkSheetBtn=anchorEl;el.hidden=false;
+ const r=anchorEl.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+ el.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8))+"px";
+ const above=r.top-h-12;
+ el.style.top=(above>=8?above:Math.min(r.bottom+12,window.innerHeight-h-8))+"px";
+}
+document.addEventListener("click",e=>{if(!e.target.closest("#msgLinkSheet")&&!e.target.closest("[data-msg-link]"))linkSheetClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")linkSheetClose();});
+function bodyHtml(body){const EM=window.DRMEmoji;return gifUrl(body)?'<img class="msg-gif-img" src="'+DRMUtils.esc(gifUrl(body))+'" alt="GIF" loading="lazy">':(isLike(body)?isLikeSvg():linkifyHtml(body,t=>EM?EM.renderText(t):DRMUtils.esc(t)));}
 function previewHtml(body){const EM=window.DRMEmoji;return gifUrl(body)?"GIF":(isLike(body)?"👍 Like":(EM?EM.renderText(body):DRMUtils.esc(body)));}
 
 async function init(){
@@ -351,6 +399,8 @@ $("#msgMsgMenu").addEventListener("click",async e=>{
  }
 });
 $("#msgThreadBody").addEventListener("click",e=>{
+ const link=e.target.closest("[data-msg-link]");
+ if(link){e.preventDefault();linkSheetOpen(link.dataset.msgLink,link);return;}
  const chip=e.target.closest("[data-react-chip]");
  if(chip){reactToggle(chip.dataset.reactChip,chip.dataset.emoji);return;}
  const ctl=e.target.closest("[data-hctl]");
@@ -453,7 +503,7 @@ document.addEventListener("click",e=>{
  if(!e.target.closest("#msgPeerMenu")&&!e.target.closest(".msg-conv-menu"))peerMenuClose();
  if(!e.target.closest("#msgMsgMenu")&&!e.target.closest('[data-hctl="more"]'))msgMenuClose();
  if(!e.target.closest("#msgReactPop")&&!e.target.closest('[data-hctl="react"]'))reactPopClose();
- if(!e.target.closest("#msgForwardPop")&&!e.target.closest("#msgMsgMenu"))$("#msgForwardPop").hidden=true;
+ if(!e.target.closest("#msgForwardPop")&&!e.target.closest("#msgMsgMenu")&&!e.target.closest("#msgLinkSheet"))$("#msgForwardPop").hidden=true;
 });
 document.addEventListener("keydown",e=>{
  if(e.key!=="Escape")return;

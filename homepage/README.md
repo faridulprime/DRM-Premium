@@ -75,6 +75,14 @@ injected from their own folders.
   a two-step pill — first tap arms an inline confirm strip, a failure
   shows an error strip with Retry, never silence
   (`armPendingApproveButtons()` replaces the card's one-tap button).
+- UI/UX fixes 10c (2026-12-26): **10A** Frosted Pending Queue Bar
+  (`#pendingQueueBar` above `#moviesCards`, styles in `homepage.css`)
+  shows staff the pending count with an All / Pending (n) filter;
+  Pending mode is oldest first (`queueFilter`/`renderPendingQueueBar()`
+  in `homepage.js`), and the bar hides + resets to All when the queue
+  empties. **4A** Movies panel search mirrors the header search both
+  ways with x clears (owned by `search/`, pill styles in
+  `homepage.css` for the panel side).
 - The profile menu (markup/CSS/logic) is `profile-menu/profile-menu.*` —
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).

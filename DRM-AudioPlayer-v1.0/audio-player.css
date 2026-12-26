@@ -111,11 +111,27 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
 @media(min-width:761px){
  header.topbar:has(>.drm-audio-player.is-ready){height:auto;min-height:64px;padding-top:8px;padding-bottom:0}
 }
-/* Narrow desktop: capsule shrinks, volume popup dropped (as before). */
+/* Tablet / narrow desktop 761-1240px — 3B Inline Expanding Volume
+   Slider (gallery uiux-errors-10c): the speaker stays in the capsule;
+   click (never hover) expands the slider inline inside the capsule,
+   0 -> 130px / opacity, .3s, exactly as the gallery. The capsule
+   itself widens to hold it (player max-width grows while open, the
+   search column shrinks). Controls shrink to 28px (play 34px) so the
+   closed capsule with the speaker still fits 220px. The vertical
+   popup and its in-popup mute button do not exist in this range —
+   mute is slider-to-0 here; the speaker click toggles the slider. */
 @media(min-width:761px) and (max-width:1240px){
- header:is(.topbar,.top)>.drm-audio-player{grid-column:4;grid-row:1;justify-self:stretch;width:100%;min-width:0;max-width:220px;margin:0;padding:0}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:none}
- header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:6px;padding:2px 8px}
+ header:is(.topbar,.top)>.drm-audio-player{grid-column:4;grid-row:1;justify-self:stretch;width:100%;min-width:0;max-width:220px;margin:0;padding:0;transition:max-width .3s}
+ header:is(.topbar,.top)>.drm-audio-player:has(.dap-volume-wrap.is-open){max-width:356px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:4px;padding:2px 6px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:28px;height:28px;min-width:28px;min-height:28px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{width:34px;height:34px;min-width:34px;min-height:34px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex;align-items:center;gap:4px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:static;transform:none;width:0;opacity:0;visibility:hidden;overflow:hidden;flex-direction:row;gap:0;padding:0;border:0;background:transparent;box-shadow:none;transition:width .3s,opacity .3s,visibility 0s .3s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{width:130px;opacity:1;visibility:visible;transform:none;transition:width .3s,opacity .3s,visibility 0s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:auto;width:130px;flex:none}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume{width:130px;transform:none}
+ header:is(.topbar,.top)>.drm-audio-player .dap-mute-pop{display:none}
  header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px;gap:8px}
 }
 /* Mobile: capsule below icon row, inset 20px from both screen edges
@@ -169,11 +185,6 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:focus-visible,header:is(.
 @media(min-width:761px){
  header.top:has(>.drm-audio-player.is-ready){height:auto;min-height:56px;padding-top:8px;padding-bottom:8px}
  header.top>.drm-audio-player{flex:0 1 430px;min-width:0}
-}
-@media(min-width:761px) and (max-width:1240px){
- header.top>.drm-audio-player .dap-volume-wrap{display:none}
- header.top>.drm-audio-player .dap-controls{gap:6px;padding:2px 8px}
- header.top>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px;gap:8px}
 }
 @media(max-width:760px){
  header.top{flex-wrap:wrap;height:auto;min-height:56px;padding-top:8px;padding-bottom:10px;row-gap:8px}

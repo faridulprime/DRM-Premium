@@ -38,7 +38,17 @@
   <div class="profile-drawer-subhead"><button type="button" class="profile-drawer-back" data-profile-back aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.707 19.293a1 1 0 0 1-1.414 0l-7-7a1 1 0 0 1 0-1.414l7-7a1 1 0 0 1 1.414 1.414L7.414 12l5.293 5.293a1 1 0 0 1 0 1.414zM20 11a1 1 0 0 1 1 1v0a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v0a1 1 0 0 1 1-1h15z"/></svg></button><h3>Display &amp; accessibility</h3></div>
   <div class="profile-drawer-subbody">
    <button type="button" class="profile-drawer-toggle" data-display-pref="displayReduceMotion" role="switch" aria-checked="false"><span>Reduce motion<small>Turn off animations</small></span><span class="profile-drawer-switch" aria-hidden="true"><i></i></span></button>
-   <button type="button" class="profile-drawer-toggle" data-display-pref="displayLargerText" role="switch" aria-checked="false"><span>Larger text<small>Make text easier to read</small></span><span class="profile-drawer-switch" aria-hidden="true"><i></i></span></button>
+   <div class="profile-text-size">
+    <span class="profile-text-size-label">Text size<small>Make text easier to read</small></span>
+    <div class="profile-text-seg" role="group" aria-label="Text size">
+     <button type="button" data-text-size="s" aria-pressed="false">S</button><button type="button" data-text-size="m" class="on" aria-pressed="true">M</button><button type="button" data-text-size="l" aria-pressed="false">L</button><button type="button" data-text-size="xl" aria-pressed="false">XL</button>
+    </div>
+    <div class="profile-text-preview" id="profileTextPreview">
+     <div class="profile-text-preview-item"><span class="profile-text-preview-ava">D</span><span><b>Dune: Part Two</b><br><small>2024 · Sci-Fi · ★ 8.6</small></span></div>
+     <div class="profile-text-preview-item">💬 &nbsp;Chats — Active now</div>
+    </div>
+    <p class="profile-text-size-hint">S / M / L / XL — live preview</p>
+   </div>
   </div>
  </section>
  </div>

@@ -106,6 +106,7 @@ function render(){
   let img=box.querySelector("img.posterimg");
   if(state.poster){if(!img){img=document.createElement("img");img.className="posterimg";box.prepend(img);}img.src=state.poster;$("posterPh").hidden=true;}
   else{if(img)img.remove();$("posterPh").hidden=false;$("posterPh").textContent=(baseName()[0]||"M").toUpperCase();box.style.background="linear-gradient(160deg,"+hueFor(baseName())+",#171c24)";}
+  updateSteps();
   queueDraftSave();
 }
 function applyMovie(m,poster,verified){
@@ -154,8 +155,36 @@ async function fetchMovieDetails(title,year){
 $("titleBadge").addEventListener("click",()=>{state.titleBadge=!state.titleBadge;if(state.titleBadge){state.titleVerified=true;if(!$("fDate").value||!$("fCountry").value.trim()||!$("fGenre").value.trim())fetchMovieDetails(baseName(),yearOf());}updateTitleWarn();render();});
 $("posterBadge").addEventListener("click",()=>{state.posterBadge=!state.posterBadge;render();});
 
-/* rail nav + Ctrl+K */
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-goto]").forEach(x=>x.classList.toggle("on",x===b));const el=$(b.dataset.goto);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.focus({preventScroll:true});}));
+/* 8A Frosted Step Rail (gallery uiux-errors-10c): 1 Title,
+   2 Video Links, 3 Details, 4 Languages, 5 Cast, 6 Upload — the
+   same numbering as the panel headings. Done = the step's real
+   completion check (same criteria as the progress %); current =
+   first unfinished step, or the step last clicked. Click scrolls
+   to the section, flashes it (gallery .panel.flash) and focuses
+   its first field. One DOM/logic set serves desktop + mobile. */
+let upStepClicked=null;
+function updateSteps(){
+  const done=[state.titleBadge,hasVideoLink(),
+    !!($("fGenre").value.trim()&&$("fCountry").value.trim()&&$("fDate").value),
+    state.langs.length>0,!!$("fActor").value.trim(),
+    !!(state.titleBadge&&state.posterBadge&&hasVideoLink())];
+  const firstOpen=done.indexOf(false);
+  const cur=upStepClicked!==null?upStepClicked:(firstOpen===-1?5:firstOpen);
+  document.querySelectorAll(".up-step").forEach((b,i)=>{
+    b.classList.toggle("done",done[i]);
+    b.classList.toggle("cur",i===cur);
+    if(i===cur)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");
+    b.querySelector("b").textContent=done[i]?"✓":String(i+1);
+  });
+}
+document.querySelectorAll("[data-goto]").forEach((b,i)=>b.addEventListener("click",()=>{
+  upStepClicked=i;updateSteps();
+  const el=$(b.dataset.goto);if(!el)return;
+  el.scrollIntoView({behavior:"smooth",block:"start"});
+  el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),700);
+  const f=$(b.dataset.focus);if(f)f.focus({preventScroll:true});
+}));
+/* Ctrl+K */
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();titleInput.focus();titleInput.select();}});
 
 /* date */

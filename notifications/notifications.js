@@ -4,6 +4,15 @@
 const notif$=s=>document.querySelector(s);
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
 let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="",notifVisible=8,notifTotal=0,notifOwnerId=undefined;
+/* 6A New Pill Freeze (gallery uiux-errors-10c): while the panel is
+   open, polling never re-renders the list (focus/scroll untouched);
+   brand-new items wait in notifHeld behind the "↑ N new" pill and
+   merge only when the pill is tapped. Badge/dot still update live.
+   Non-poll refreshes (open panel, mark read, verdict…) merge+render
+   as before, held items included. */
+let notifHeld=[];
+function notifPillSync(){const pill=notif$("#notificationNewPill");if(!pill)return;pill.hidden=!notifHeld.length;pill.textContent="↑ "+notifHeld.length+" new";}
+function notifMergeHeld(){if(!notifHeld.length)return 0;const seen=new Set(notifCache.map(n=>n.id));const add=notifHeld.filter(n=>!seen.has(n.id));notifCache=[...add,...notifCache];notifHeld=[];notifPillSync();return add.length;}
 /* 6A Deep Search (gallery uiux-errors-10b): search runs on the
    server across ALL notifications (?q=&unread=1), never just the
    loaded 50. notifSearchRows is null outside search mode; the
@@ -48,9 +57,21 @@ function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidde
    tab without a reload — A's cached notifications must never merge
    into B's bell. The owner guard here is the backstop for every
    page; homepage setSignedIn also calls resetNotifications(). */
-function resetNotifications(){notifCache=[];notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
+function resetNotifications(){notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
 window.resetNotifications=resetNotifications;
-async function loadNotifications(){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();const fresh=d.notifications||[];const seen=new Set(fresh.map(n=>n.id));notifCache=[...fresh,...notifCache.filter(n=>!seen.has(n.id))];notifTotal=d.total??notifCache.length;notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);renderNotifications();if(notifQuery.trim()&&!notifSearchBusy)notifRunSearch(false);const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
+async function loadNotifications(opts){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;const panel=notif$("#notificationPanel");const freeze=!!(opts&&opts.poll&&panel&&!panel.hidden);try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();const fresh=d.notifications||[];notifTotal=d.total??notifTotal;notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);
+ if(freeze){
+  /* Hold new items behind the pill; refresh known rows in the cache
+     only — the rendered list, its scroll and focus stay untouched. */
+  const known=new Map(notifCache.map(n=>[n.id,n]));const heldIds=new Set(notifHeld.map(n=>n.id));const incoming=[];
+  for(const n of fresh){if(known.has(n.id))Object.assign(known.get(n.id),n);else if(!heldIds.has(n.id))incoming.push(n);}
+  if(incoming.length)notifHeld=[...incoming,...notifHeld];
+  notifPillSync();
+ }else{
+  const seen=new Set(fresh.map(n=>n.id));notifCache=[...fresh,...notifCache.filter(n=>!seen.has(n.id))];notifMergeHeld();
+  renderNotifications();if(notifQuery.trim()&&!notifSearchBusy)notifRunSearch(false);
+ }
+ const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
 function notifActions(n){const actionable=(n.type==="pending_upload"&&n.approval_status==="pending")||(n.type==="pending_edit"&&n.has_pending_edit);if(!actionable)return"";return '<div class="notif-actions"><button type="button" class="notif-btn notif-approve" data-notif-approve="'+DRMUtils.esc(n.video_id)+'">Approve</button><button type="button" class="notif-btn notif-reject" data-notif-reject="'+DRMUtils.esc(n.video_id)+'">Reject</button></div>';}
 function notifBadgeIcon(n){const action=/pending|report|apply|application|approval/.test(String(n.type||""));return '<span class="notif-avatar-badge'+(action?" is-action":"")+'" title="'+(action?"Action needed":"")+'"></span>';}
 function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting approval":n.type==="pending_upload"?"New upload awaiting approval":n.type==="approved"?"Upload approved":n.type==="follow"?"started following you.":n.type==="message"?"New message":n.type==="rejected"?"Upload rejected":"Notification";
@@ -202,6 +223,7 @@ document.addEventListener("click",async e=>{
  const rowEl=e.target.closest("[data-notif-row]");
  if(rowEl&&!e.target.closest("button,a")){const n=notifFind(rowEl.dataset.notifRow);if(n)notifRoute(n);return;}
  if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifQuery.trim()){if(notifSearchHasMore&&notifVisible>=(notifSearchRows||[]).length)notifRunSearch(true);return;}if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
+ if(e.target.closest("[data-notif-newpill]")){const added=notifMergeHeld();if(added)notifVisible=Math.max(notifVisible,added+8);renderNotifications();const list=notif$("#notificationList");if(list)list.scrollTop=0;list?.querySelector(".notif-title")?.focus({preventScroll:true});if(notifQuery.trim())notifRunSearch(false);return;}
  if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifSearchRows=null;notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
  if(e.target.id==="notifFilterAll"){notifFilter="all";notifVisible=8;if(notifQuery.trim())notifRunSearch(false);else renderNotifications();return;}
  if(e.target.id==="notifFilterUnread"){notifFilter="unread";notifVisible=8;if(notifQuery.trim())notifRunSearch(false);else renderNotifications();return;}
@@ -225,7 +247,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelec
 document.addEventListener("click",e=>{const pm=document.querySelector(".notif-row-menu-portal");if(pm&&!e.target.closest(".notif-row-menu-portal")&&!e.target.closest("[data-notif-more]"))pm.remove();});
 window.addEventListener("resize",()=>document.querySelector(".notif-row-menu-portal")?.remove());
 document.addEventListener("scroll",e=>{if(!e.target.closest||!e.target.closest(".notif-row-menu-portal"))document.querySelector(".notif-row-menu-portal")?.remove();},true);
-setInterval(()=>{if(window.__currentUser&&notifPref("notifAutoRefresh"))loadNotifications();},15000);
+setInterval(()=>{if(window.__currentUser&&notifPref("notifAutoRefresh"))loadNotifications({poll:true});},15000);
 
 
 function notifMarkAll(){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})}).then(()=>{loadNotifications();});}

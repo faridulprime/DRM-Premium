@@ -10,17 +10,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
-<link rel="stylesheet" href="/homepage/homepage.css?v=color-home-152-sc-6-uiux10b">
+<link rel="stylesheet" href="/homepage/homepage.css?v=color-home-153-sc-6-uiux10b">
 <link rel="stylesheet" href="/shared/theme.css?v=color-shell-64">
 <link rel="stylesheet" href="/shared/theme-mode.css?v=drm-dark-only-05">
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
-<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-48">
+<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-49">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
 <link rel="stylesheet" href="/header/header.css?v=header-25-uiux10b">
-<link rel="stylesheet" href="/search/search.css?v=search-13-uiux10b">
+<link rel="stylesheet" href="/search/search.css?v=search-14-uiux10b">
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-22">
-<link rel="stylesheet" href="/signup/signup.css?v=su-43-sc">
-<link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-09-sc-sc">
+<link rel="stylesheet" href="/signup/signup.css?v=su-44-sc">
+<link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-10-sc-sc">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page signup-page">
@@ -103,7 +103,7 @@
           </div>
           <input id="suRegCode" type="hidden" autocomplete="one-time-code">
           <p class="su-hint" id="suRegDeliveryHint" hidden>Enter the 6-digit code sent to your email. If you do not receive it, check your Spam folder.</p>
-          <button id="suRegResend" class="su-resend" type="button">Resend code</button>
+          <div class="otp-timer" id="suRegTimer"><svg class="otp-ring" width="54" height="54" aria-hidden="true"><circle class="otp-ring-bg" cx="27" cy="27" r="22"></circle><circle class="otp-ring-fg" data-otp-ring cx="27" cy="27" r="22" stroke-dasharray="138" stroke-dashoffset="0"></circle></svg><div><button id="suRegResend" class="su-resend" type="button" data-otp-resend disabled>Resend code · <span data-otp-sec>30</span>s</button><div class="otp-valid-wrap"><span class="otp-valid-chip" data-otp-valid>✓ Code valid · <span data-otp-valid-time>10:00</span></span></div></div></div>
           <button id="suOtpEdit" class="su-otp-edit" type="button">Change account details</button>
         </div>
         <button id="suRegSendCode" class="su-primary" type="button">SIGN UP</button>
@@ -178,15 +178,15 @@
     <p class="su-reset-note" id="suResetStatus" role="status" aria-live="polite"></p>
     <div class="su-reset-actions">
       <button type="submit" class="su-reset-submit" id="suResetSubmit">Send code</button>
-      <button type="button" class="su-reset-resend" id="suResetResend" hidden>Send a new code</button>
     </div>
+    <div class="otp-timer" id="suResetTimer" hidden><svg class="otp-ring" width="54" height="54" aria-hidden="true"><circle class="otp-ring-bg" cx="27" cy="27" r="22"></circle><circle class="otp-ring-fg" data-otp-ring cx="27" cy="27" r="22" stroke-dasharray="138" stroke-dashoffset="0"></circle></svg><div><button id="suResetResend" class="su-reset-resend" type="button" data-otp-resend disabled>Resend code · <span data-otp-sec>30</span>s</button><div class="otp-valid-wrap"><span class="otp-valid-chip" data-otp-valid>✓ Code valid · <span data-otp-valid-time>10:00</span></span></div></div></div>
   </form>
 </dialog>
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-06" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
-<script src="/signup/signup.js?v=su-26"></script>
-<script src="/signup/mobile-signup.js?v=msu-03"></script>
-<script src="/shared/site-shell.js?v=site-shell-21"></script>
+<script src="/signup/signup.js?v=su-27"></script>
+<script src="/signup/mobile-signup.js?v=msu-4"></script>
+<script src="/shared/site-shell.js?v=site-shell-22"></script>
 </body>
 </html>

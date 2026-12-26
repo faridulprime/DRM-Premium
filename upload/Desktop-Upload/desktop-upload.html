@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
 <link rel="stylesheet" href="/header/header.css?v=header-25-uiux10b">
-<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-22-sc-4">
-<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-16-sc-4" media="(max-width:760px)">
+<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-23-sc-4">
+<link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-17-sc-4" media="(max-width:760px)">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-10">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-5">
 <script src="/header/header.js?v=header-03"></script>
@@ -55,12 +55,13 @@
 <aside class="rail">
   <div class="rail-brand" data-view="desktop"><span class="brand-title brand-title-sm"><span class="bt-a">DRM–</span> <span class="bt-b">Premium</span><span class="bt-dot">.</span><span class="bt-c">&lt;/&gt;</span><span class="bt-cursor" aria-hidden="true"></span></span></div>
   
-  <nav>
-    <button type="button" class="on" data-goto="titleInput"><span class="num">1</span>Title</button>
-    <button type="button" data-goto="fDate"><span class="num">2</span>Details</button>
-    <button type="button" data-goto="langBtn"><span class="num">3</span>Languages</button>
-    <button type="button" data-goto="fActor"><span class="num">4</span>Lead cast</button>
-    <button type="button" data-goto="publishBtn"><span class="num">5</span>Upload Now</button>
+  <nav class="up-steps" aria-label="Upload steps">
+    <button type="button" class="up-step cur" data-goto="panelTitle" data-focus="titleInput" aria-current="step"><b>1</b>Title</button>
+    <button type="button" class="up-step" data-goto="panelLinks" data-focus="link480P"><b>2</b>Video Links</button>
+    <button type="button" class="up-step" data-goto="panelDetails" data-focus="fDate"><b>3</b>Details</button>
+    <button type="button" class="up-step" data-goto="panelLang" data-focus="langBtn"><b>4</b>Languages</button>
+    <button type="button" class="up-step" data-goto="panelLang" data-focus="fActor"><b>5</b>Cast</button>
+    <button type="button" class="up-step" data-goto="panelFinal" data-focus="publishBtn"><b>6</b>Upload</button>
   </nav>
   <div class="rail-prog-label"><span>Ready to publish</span><b id="progPct">0%</b></div>
   <div class="rail-bar"><i id="progFill" style="width:0%"></i></div>
@@ -137,7 +138,7 @@
   </section>
 
   <section class="panel panel-lang" id="panelLang">
-    <h3><span class="step">4</span>Languages and cast</h3>
+    <h3><span class="step">4</span>Languages</h3>
     <p class="sub" data-view="desktop">Pick languages; the final title writes itself.</p>
     <div class="fld">
       <label>Languages</label>
@@ -148,6 +149,7 @@
         <p class="fmtnote" data-view="desktop">Languages and audio types auto-fill from the title and your first link with audio info. Change anything any time.</p>
       </div>
     </div>
+    <h3 class="casthead"><span class="step">5</span>Cast</h3>
     <div class="actorwrap fld">
       <label>Lead actor / actress <span class="tag">Auto + suggestions</span></label>
       <input class="inp" id="fActor" type="text" value="" placeholder="Lead actor / actress" autocomplete="off">
@@ -156,7 +158,7 @@
   </section>
 
   <section class="final" id="panelFinal">
-    <div class="flabel">Final title · updates live</div>
+    <div class="flabel"><span class="step">6</span>Upload · Final title updates live</div>
     <input id="finalTitle" class="final-input" type="text" value="" placeholder="Pick a title to begin" spellcheck="false" autocomplete="off">
     <p class="finalhint" data-view="desktop">Edit the final title here — it changes nothing else. Revive Title clears this field and writes the auto title fresh.</p>
     <div class="checks" id="checks"></div>
@@ -224,8 +226,8 @@
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03"></script>
 <script src="/dropdown/dropdown.js?v=dropdown-04"></script>
-<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-25"></script>
-<script src="/upload/poster-finder/poster-search.js?v=poster-search-01"></script>
+<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-26"></script>
+<script src="/upload/poster-finder/poster-search.js?v=poster-search-2"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-07"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-languages.js?v=upload-02"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-poster-rail.js?v=upload-09"></script>

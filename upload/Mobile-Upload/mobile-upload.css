@@ -58,10 +58,12 @@
  .head h2 span{color:#2d88ff}
  .head h2 .head-mob{display:inline;color:#fff}
  .rail{order:1;position:static;width:auto;box-sizing:border-box;margin:14px 16px 2px;padding:13px;background:#1c1c1e;border:0;border-radius:18px}
- .rail nav{display:flex;flex-direction:column;gap:0;margin:0}
- .rail nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#e4e6eb;text-align:left;padding:8px 4px;font-size:14px;font-weight:400;min-height:38px;border-radius:0}
- .rail nav .num{width:23px;height:23px;min-width:23px;min-height:23px;max-width:23px;max-height:23px;aspect-ratio:1;border-radius:50%;background:#3a3b3c;border:0;color:#e4e6eb;font-size:12px;font-weight:700;flex:0 0 23px}
- .rail nav button.on .num{background:#2d88ff;color:#fff}
+ .rail .up-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0}
+ .rail .up-step{padding:9px 2px;border-radius:13px;text-align:center;font-size:12px;background:#242526;border:1px solid rgba(255,255,255,.1);cursor:pointer;color:#e4e6eb;font-family:inherit}
+ .rail .up-step b{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;background:#3b3d3e}
+ .rail .up-step.done b{background:#00e676;color:#062b18}
+ .rail .up-step.cur{border-color:#5aa7ff;color:#5aa7ff}
+ .final .flabel .step{width:24px;height:24px;min-width:24px;min-height:24px;max-width:24px;max-height:24px;aspect-ratio:1;border-radius:50%;background:#e4e6eb;color:#18191a;font-size:12px;flex:0 0 24px}
  .rail-prog-label{display:flex;justify-content:space-between;font-size:12px;font-weight:400;color:#b0b3b8;margin-top:10px}
  .rail-prog-label b{color:#b0b3b8;font-size:12px}
  .rail-bar{height:6px;background:#3a3b3c;border-radius:99px;margin-top:6px;overflow:hidden}

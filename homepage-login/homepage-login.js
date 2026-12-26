@@ -27,6 +27,8 @@
       rCode=document.getElementById("hresetCode"),rPass=document.getElementById("hresetPassword"),
       rStep2=document.getElementById("hresetStep2"),rStatus=document.getElementById("hresetStatus"),
       rSubmit=document.getElementById("hresetSubmit"),rResend=document.getElementById("hresetResend"),
+      rTimerWrap=document.getElementById("hresetTimer"),
+      rTimer=window.DRMUtils.otpTimer(rTimerWrap),
       rSub=document.getElementById("hresetSub"),sent=false;
   function setStatus(msg,err){rStatus.textContent=msg||"";rStatus.classList.toggle("error",!!err);}
   function openReset(){
@@ -34,7 +36,7 @@
    if(idf&&idf.value.includes("@"))rEmail.value=idf.value.trim();
    bd.hidden=false;document.body.style.overflow="hidden";rEmail.focus();
   }
-  function closeReset(){bd.hidden=true;document.body.style.overflow="";}
+  function closeReset(){rTimer.stop();bd.hidden=true;document.body.style.overflow="";}
   forgot.addEventListener("click",openReset);
   document.getElementById("hresetClose").addEventListener("click",closeReset);
   bd.addEventListener("click",function(e){if(e.target===bd)closeReset();});
@@ -48,16 +50,16 @@
   async function sendCode(){
    var email=rEmail.value.trim();
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus("Enter a valid email address.",true);return false;}
-   rSubmit.disabled=true;setStatus("Sending code…");
+   rSubmit.disabled=true;rTimer.setLocked(true);setStatus("Sending code…");
    try{
     var d=await post("/api/auth/reset-otp",{email:email});
-    sent=true;rStep2.hidden=false;rResend.hidden=false;rEmail.readOnly=true;
+    sent=true;rStep2.hidden=false;rTimerWrap.hidden=false;rTimer.start();rEmail.readOnly=true;
     rSubmit.textContent="Set new password";
     rSub.textContent="Enter the 6-digit code from your email and choose a new password.";
     setStatus(d.message||"Code sent. Check your email.");
     rCode.focus();return true;
    }catch(e){setStatus(e.message,true);return false;}
-   finally{rSubmit.disabled=false;}
+   finally{rSubmit.disabled=false;rTimer.setLocked(false);}
   }
   rResend.addEventListener("click",sendCode);
   rForm.addEventListener("submit",async function(e){
@@ -69,7 +71,7 @@
    try{
     var d=await post("/api/auth/reset-verify",{email:rEmail.value.trim(),code:rCode.value.trim(),password:rPass.value});
     setStatus(d.message||"Password updated. Sign in with your new password.");
-    rForm.reset();sent=false;rStep2.hidden=true;rResend.hidden=true;rEmail.readOnly=false;
+    rForm.reset();sent=false;rTimer.stop();rStep2.hidden=true;rTimerWrap.hidden=true;rEmail.readOnly=false;
     rSubmit.textContent="Send code";
     setTimeout(closeReset,1600);
    }catch(err){setStatus(err.message,true);}

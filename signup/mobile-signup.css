@@ -72,7 +72,6 @@
  #signupDialog .su-container .su-otp-digit:focus{border-color:#38e1ff;box-shadow:0 0 0 3px rgba(56,225,255,.22)}
  #signupDialog .su-container .su-otp-digit.is-filled{border-color:rgba(56,225,255,.55);background:rgba(56,225,255,.10)}
  #signupDialog .su-hint{color:rgba(255,255,255,.68)}
- #signupDialog .su-container button.su-resend{background:rgba(255,255,255,.05);border:1px solid rgba(56,225,255,.22);color:#38e1ff}
  #signupDialog .su-container.su-otp-mode .su-sign-up button.su-otp-edit{color:rgba(255,255,255,.68)}
  #signupDialog .su-container.su-otp-mode .su-sign-up button.su-otp-edit:hover{color:#38e1ff}
  #signupDialog .su-otp-loading,#signupDialog .su-otp-success{color:#f4f4f6}

@@ -17,7 +17,9 @@ as fallback when the username is unknown), **Settings & privacy**
 subview: back arrow + title, Telegram contact), **Report a problem**
 (Telegram backup channel, `CTRL B` label; Ctrl/Cmd+B works when signed
 in), **Display & accessibility** (slide subview with real Reduce
-motion / Larger text toggles, account-synced via `DRMSettings`),
+motion toggle + 7B Text size S/M/L/XL segmented with live preview,
+account-synced via `DRMSettings` `displayTextSize`; site text scales
+via the `--drm-text-scale` token in `shared/site-shell.css`),
 **Log out** (the real logout flow). Subviews slide in from the right;
 Escape goes back first, then closes; the menu always resets to the
 main view on open.

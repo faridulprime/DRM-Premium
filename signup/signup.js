@@ -131,6 +131,8 @@ const suOtpInputs=Array.from(document.querySelectorAll(".su-otp-digit")),suOtpSt
 const suOtpReduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SU_OTP_ORBIT_DURATION=suOtpReduceMotion?420:1750,SU_OTP_MIN_LOADING_MS=suOtpReduceMotion?160:420,SU_OTP_SUCCESS_DURATION=suOtpReduceMotion?420:1350;
 let suOtpVerifying=false,suOtpErrorTimer=0,suOtpProgressFrame=0;
+/* 9A OTP Frosted Timer Pill drivers (shared/utils.js otpTimer). */
+const suRegTimer=window.DRMUtils.otpTimer($("#suRegTimer"));
 function setOtpState(state){if(suOtpStage)suOtpStage.dataset.state=state;}
 function stopOtpProgress(){if(suOtpProgressFrame){cancelAnimationFrame(suOtpProgressFrame);suOtpProgressFrame=0;}}
 function resetOtpEffects(){
@@ -226,7 +228,7 @@ async function requestRegCode(){
  if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username must be 3–30 characters; use only English letters, numbers and underscores.";status.classList.add("su-error");return;}
  if(password.length<8||password.length>200){status.textContent="Password must be at least 8 and at most 200 characters.";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
- button.disabled=true;button.textContent="Sending…";$("#suRegResend").disabled=true;
+ button.disabled=true;button.textContent="Sending…";suRegTimer.setLocked(true);
  try{
   let data,ownerSetup=false;
   const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
@@ -245,12 +247,12 @@ async function requestRegCode(){
   $("#suRegOtpGroup").hidden=false;$("#suOtpIntro").hidden=false;$("#suOtpEmail").textContent=email;container.classList.add("su-otp-mode");
   suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});
   syncOtpCode();setOtpState("idle");
-  suRegStep="verify";
+  suRegStep="verify";suRegTimer.start();
   status.textContent=data.message||(ownerSetup?"The Owner verification code has been sent by email.":"A verification code has been sent by email.");
   $("#suRegDeliveryHint").hidden=false;suOtpInputs[0]?.focus();
  }catch(error){
   $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
- }finally{button.disabled=false;$("#suRegResend").disabled=false;button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
+ }finally{button.disabled=false;suRegTimer.setLocked(false);button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
 }
 async function verifyRegCode(){
  const button=$("#suRegSendCode"),status=$("#suRegStatus"),
@@ -259,7 +261,7 @@ async function verifyRegCode(){
  status.classList.remove("su-error");status.textContent="";
  if(!/^\d{6}$/.test(code)){status.textContent="Enter the 6-digit code from your email.";status.classList.add("su-error");return;}
  if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
- suOtpVerifying=true;$("#suRegResend").disabled=true;button.disabled=true;button.textContent="Verifying…";
+ suOtpVerifying=true;suRegTimer.setLocked(true);button.disabled=true;button.textContent="Verifying…";
  const ownerSetup=$("#suRegisterForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify";
  startOtpOrbit(code);
  const verificationPromise=(async()=>{
@@ -284,14 +286,14 @@ async function verifyRegCode(){
  }catch(error){
   stopOtpProgress();setOtpState("error");suOtpStage?.classList.add("is-shaking");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");
   suOtpErrorTimer=setTimeout(()=>{if(suOtpStage?.dataset.state!=="error")return;suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();resetOtpEffects();setOtpState("idle");},2000);
- }finally{suOtpVerifying=false;$("#suRegResend").disabled=false;button.disabled=false;button.textContent="VERIFY";}
+ }finally{suOtpVerifying=false;suRegTimer.setLocked(false);button.disabled=false;button.textContent="VERIFY";}
 }
 
 function suRegAction(){ if(suRegStep==="verify")verifyRegCode(); else requestRegCode(); }
 function editRegistrationDetails(){
  if(suOtpVerifying||$("#suRegSendCode")?.disabled)return;
  resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
- suRegStep="signup";container.classList.remove("su-otp-mode");$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
+ suRegStep="signup";suRegTimer.stop();container.classList.remove("su-otp-mode");$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
  $("#suRegDeliveryHint").hidden=true;$("#suRegStatus").classList.remove("su-error");$("#suRegStatus").textContent="";
  $("#suRegFootnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
  delete $("#suRegisterForm").dataset.ownerSetup;
@@ -323,6 +325,7 @@ async function submitLogin(e){
    reset modal (homepage-login): email -> 6-digit code -> new password.
    Server response is generic whether the email exists or not. ---- */
 const suResetDialog=$("#suResetDialog");
+const suResetTimer=window.DRMUtils.otpTimer($("#suResetTimer"));
 let suResetSent=false;
 function suResetStatus(message,error){
  const status=$("#suResetStatus");
@@ -331,8 +334,8 @@ function suResetStatus(message,error){
 function openSuReset(){
  if(!suResetDialog)return;
  const identifier=$("#suLoginIdentifier")?.value.trim()||"",email=$("#suResetEmail");
- suResetSent=false;
- $("#suResetStep2").hidden=true;$("#suResetResend").hidden=true;
+ suResetSent=false;suResetTimer.stop();
+ $("#suResetStep2").hidden=true;$("#suResetTimer").hidden=true;
  email.readOnly=false;
  email.value=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)?identifier:"";
  $("#suResetCode").value="";$("#suResetPassword").value="";
@@ -342,7 +345,7 @@ function openSuReset(){
  if(!suResetDialog.open)suResetDialog.showModal();
  (email.value?$("#suResetSubmit"):email).focus({preventScroll:true});
 }
-function closeSuReset(){if(suResetDialog?.open)suResetDialog.close();}
+function closeSuReset(){suResetTimer.stop();if(suResetDialog?.open)suResetDialog.close();}
 async function suResetPost(path,body){
  const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});
  const data=await res.json().catch(()=>({}));
@@ -352,16 +355,16 @@ async function suResetPost(path,body){
 async function suResetSendCode(){
  const email=$("#suResetEmail").value.trim(),submit=$("#suResetSubmit");
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){suResetStatus("Enter a valid email address.",true);return false;}
- submit.disabled=true;suResetStatus("Sending code…");
+ submit.disabled=true;suResetTimer.setLocked(true);suResetStatus("Sending code…");
  try{
   const data=await suResetPost("/api/auth/reset-otp",{email});
-  suResetSent=true;$("#suResetStep2").hidden=false;$("#suResetResend").hidden=false;
+  suResetSent=true;$("#suResetStep2").hidden=false;$("#suResetTimer").hidden=false;suResetTimer.start();
   $("#suResetEmail").readOnly=true;submit.textContent="Set new password";
   $("#suResetSub").textContent="Enter the 6-digit code from your email and choose a new password.";
   suResetStatus(data.message||"Code sent. Check your email.");
   $("#suResetCode").focus();return true;
  }catch(err){suResetStatus(err.message,true);return false;}
- finally{submit.disabled=false;}
+ finally{submit.disabled=false;suResetTimer.setLocked(false);}
 }
 $("#suForgotPassword")?.addEventListener("click",openSuReset);
 $("#suResetClose")?.addEventListener("click",closeSuReset);

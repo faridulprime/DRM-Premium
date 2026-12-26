@@ -53,8 +53,12 @@ No R2 (no payment method on Cloudflare — do not propose it).
   the playlist, never the page behind it (Ctrl+wheel zoom untouched).
   Clicking a song plays it and closes the playlist; the owner star/rank
   button does not close it.
-- Volume popup: hover opens unpinned, click pins, click again unpins;
-  hover-only fades after 4s. Wheeling over it changes only the volume
+- Volume: click-only (hover never opens); click pins, click again
+  unpins. At 761–1240px (3B Inline Expanding Slider) the speaker
+  stays in the capsule and click expands the slider inline inside
+  the capsule (0→130px, .3s), widening the capsule; no vertical
+  popup / in-popup mute in that range. Wheeling over the player
+  changes only the volume
   (one notch = 5%), never the page scroll. Active icon `#5aa7ff` on
   dark-blue `#243a52` (icon and background must not both be `#5aa7ff`).
   The rejected volume designs (#3 iOS Fat Bar, #2 Mono White) stay deleted.

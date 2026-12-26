@@ -19,7 +19,7 @@
    </div>
    <p class="hreset-status" id="hresetStatus" role="status" aria-live="polite"></p>
    <button type="submit" class="hreset-btn" id="hresetSubmit">Send code</button>
-   <button type="button" class="hreset-link" id="hresetResend" hidden>Send a new code</button>
+   <div class="otp-timer" id="hresetTimer" hidden><svg class="otp-ring" width="54" height="54" aria-hidden="true"><circle class="otp-ring-bg" cx="27" cy="27" r="22"></circle><circle class="otp-ring-fg" data-otp-ring cx="27" cy="27" r="22" stroke-dasharray="138" stroke-dashoffset="0"></circle></svg><div><button id="hresetResend" class="hreset-resend" type="button" data-otp-resend disabled>Resend code · <span data-otp-sec>30</span>s</button><div class="otp-valid-wrap"><span class="otp-valid-chip" data-otp-valid>✓ Code valid · <span data-otp-valid-time>10:00</span></span></div></div></div>
   </form>
  </div>
 </div>

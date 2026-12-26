@@ -8,7 +8,10 @@ that component's folder. Breaking this is what caused the old
 - `utils.js` — **the** shared client helpers: `DRMUtils.esc(value)`
   (HTML/attribute escaping incl. single quote; null/undefined → "")
   `DRMUtils.verifiedBadge(role)` (staff verified badge, deduped
-  2026-12-25) and `DRMUtils.timeAgo(value, {unit:"s"|"ms", style, suffix, days,
+  2026-12-25), `DRMUtils.otpTimer(wrap)` (9A OTP Frosted Timer Pill
+  countdown: 30s resend ring + 10:00 validity chip, register and
+  both reset surfaces; markup/CSS stay in their owner folders) and
+  `DRMUtils.timeAgo(value, {unit:"s"|"ms", style, suffix, days,
   justNow, dateFormat})`. Middleware injects it as a classic script
   before `</head>` on every HTML page, so it runs before defer,
   classic and inline page scripts alike — bump its version constant
@@ -38,7 +41,10 @@ that component's folder. Breaking this is what caused the old
   `site-shell.css` also owns the generic base (`*` box-sizing,
   `body` margin, `[hidden]` force) — moved from `header/header.css`
   2026-12-18; middleware injects this file into every HTML page.
-  `site-shell.css` also owns the one panel-shadow token
+  `site-shell.css` also owns the 7B text-size tokens
+  (`--drm-text-size`/`--drm-text-scale`, S/M/L/XL = 13/15/18/21px;
+  the scale zooms the page because component text is px-sized) and
+  the one panel-shadow token
   `--drm-panel-shadow` (every floating panel/popup/menu uses
   `box-shadow:var(--drm-panel-shadow)`; dropdown's gallery-exact
   no-ring shadow is the only exception, in `dropdown.css`).
@@ -65,3 +71,12 @@ that component's folder. Breaking this is what caused the old
 Mobile hunt 2026-12-17: broad theme colour force deleted (body colour only); settings merge dialog Escape/backdrop = not now, body scroll locked while open.
 
 - Dropdowns are not shared CSS: they belong to `/dropdown/` (design 02 Apple Frosted). Native `<select>` styling was deleted from shared theme/sizing at the root.
+
+- **2A Dismiss Shield** (gallery uiux-errors-10c, in
+  `shared/site-shell.js`): site-wide, the outside click that closes
+  a menu/panel (main menu, profile drawer, notifications,
+  messenger panel/pops, folder panels, card context menu,
+  dropdowns, emoji picker, audio volume) is swallowed at window
+  capture so nothing beneath activates; a synthetic body click
+  then runs each component's own existing closer. Header toggles
+  are exempt so panel switching stays one click.

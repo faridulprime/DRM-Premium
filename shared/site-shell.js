@@ -99,4 +99,80 @@
     window.location.assign("/");
   });
 
+  /* ================= 2A Dismiss Shield (gallery uiux-errors-10c) =================
+     Site-wide: the outside click that closes a menu/panel must not
+     also activate whatever is beneath it (a card opening, a link
+     navigating). Gallery design is a scrim swallowing the first
+     click; here one capture shield in the shared shell does the
+     same for every menu, instead of a scrim element per component.
+     How: window-capture pointerdown runs BEFORE every component's
+     own outside-click/pointerdown closer, so it snapshots "a menu
+     was open and this press is outside it" even when that closer
+     fires on pointerdown (profile drawer, sidebar, dropdowns).
+     The matching trusted click is then swallowed whole
+     (preventDefault + stopPropagation at window capture, before any
+     card/link handler), and a synthetic click on <body> is
+     re-dispatched so the components' existing document-level
+     closers still close their menus exactly as before — the shield
+     adds no second close implementation. Header toggles are exempt
+     so switching panels (bell <-> messenger <-> profile <-> menu)
+     stays one click; each toggle/closer pair already closes the
+     previous panel. Modals with their own backdrop (dialogs,
+     settings, compose, cast) are not listed: their backdrop is the
+     top element, so nothing beneath can activate. */
+  const SHIELD_MENUS = [
+    // [open-state selector, "inside" selector (menu + its toggle/backdrop)]
+    ["#profileDrawer.is-open", "#profileDrawer,#profileDrawerBackdrop"],
+    ["#notificationPanel:not([hidden])", "#notificationPanel,#notifDetail,.notif-row-menu-portal"],
+    [".notif-row-menu-portal", ".notif-row-menu-portal,[data-notif-more]"],
+    ["#messengerPanel:not([hidden])", "#messengerPanel"],
+    ["#msgRowMenu:not([hidden]),#msgDockHeadMenu:not([hidden]),#msgDockMenu:not([hidden]),#msgForwardPop:not([hidden]),#msgGifPop:not([hidden]),#dockReactPop:not([hidden]),#msgPanelOptionsMenu:not([hidden]),#msgPeerMenu:not([hidden]),#msgMsgMenu:not([hidden]),#msgReactPop:not([hidden])",
+     "#msgRowMenu,#msgDockHeadMenu,#msgDockMenu,#msgForwardPop,#msgGifPop,#dockReactPop,#msgPanelOptionsMenu,#msgPeerMenu,#msgMsgMenu,#msgReactPop,#msgPanelOptions,.msg-panel-rowmenu,#dockHeadPeer,#msgThreadHead,[data-hctl],[data-tool='gif'],#msgGifBtn"],
+    [".folder-nav-panel:not([hidden])", "#movieLibraryDirectoryLayout"],
+    [".card-ctx-menu", ".card-ctx-menu"],
+    [".drm-dd.open", ".drm-dd.open"],
+    [".emoji-picker:not([hidden])", ".emoji-picker"],
+    ["#dapVolumeWrap.is-open", "#dapVolumeWrap"],
+  ];
+  const SHIELD_TOGGLES = "#menuToggle,#profileMenuToggle,#notificationButton,#messengerButton,.slim-bar-btn";
+  const shieldOpenMenus = () => {
+    const open = SHIELD_MENUS.filter(([sel]) => document.querySelector(sel));
+    // Main menu (sidebar): open state lives on <body>/the drawer,
+    // the rail itself is always in the DOM.
+    if (document.body.classList.contains("sidebar-open") || document.querySelector("#ytSidebar.mobile-open"))
+      open.push(["#ytSidebar", "#ytSidebar,#sidebarBackdrop"]);
+    return open;
+  };
+  let shieldArmedAt = 0;
+  window.addEventListener("pointerdown", event => {
+    shieldArmedAt = 0;
+    if (!event.isTrusted || event.button !== 0) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || target.closest(SHIELD_TOGGLES)) return;
+    const open = shieldOpenMenus();
+    if (!open.length) return;
+    if (open.some(([, inside]) => target.closest(inside))) return;
+    shieldArmedAt = performance.now();
+  }, true);
+  window.addEventListener("pointercancel", () => { shieldArmedAt = 0; }, true);
+  window.addEventListener("click", event => {
+    if (!event.isTrusted || !shieldArmedAt) return;
+    const armedFor = performance.now() - shieldArmedAt;
+    shieldArmedAt = 0;
+    if (armedFor > 1000) return;
+    // Swallow the dismiss click whole: nothing beneath activates.
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    // Let every component's own outside-click closer run (target is
+    // <body>, outside every menu, inside no card) so menus close
+    // through their one existing implementation. Twice: the folder
+    // panel's capture closer stopImmediatePropagation()s the first
+    // synthetic click, which would starve the other closers when
+    // two menus are open; by the second pass it is already closed
+    // and every closer is idempotent.
+    document.body.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    document.body.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  }, true);
+
 })();

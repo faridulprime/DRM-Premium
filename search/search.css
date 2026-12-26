@@ -112,3 +112,13 @@ html[data-theme="dark"] body .global-search>.global-search-submit svg{display:bl
 .search-chip.is-title{color:#00e676;border-color:rgba(0,230,118,.4);background:rgba(0,230,118,.1)}
 .search-chip.is-field{color:#5aa7ff;border-color:rgba(90,167,255,.4);background:rgba(90,167,255,.1)}
 mark.search-mark{background:rgba(0,230,118,.35);color:#eafff3;border-radius:3px;padding:0 2px}
+
+/* 4A One Query, Two Mirrors (gallery uiux-errors-10c, exact values):
+   the gallery .x clear button inside the header search pill. On
+   mobile the existing #mobileSearchClose x is the clear, so this
+   one is desktop-only; the native search cancel is removed so
+   there is never a double x. */
+.search-clear{flex:0 0 auto;padding:2px 9px;background:none;border:0;color:#c8ccd1;font:inherit;cursor:pointer}
+.search-clear[hidden]{display:none}
+#search::-webkit-search-cancel-button{display:none}
+@media(max-width:760px){.search-clear{display:none}}

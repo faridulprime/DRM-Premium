@@ -2,14 +2,14 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-48">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-49">';
 /* Shared helpers (DRMUtils.esc / DRMUtils.timeAgo). Classic script in
    <head> on purpose: it must execute before every page/component
    script — defer, classic, and the public-profile inline script
    alike. Bump this version after editing shared/utils.js. */
-const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-03"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-12" defer></script>';
-const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-21" defer></script>';
+const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-4"></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-13" defer></script>';
+const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer></script>';
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;

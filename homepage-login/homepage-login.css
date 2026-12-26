@@ -145,5 +145,17 @@ body:has(#headerLoginForm[hidden]),body:has(#profileMenuToggle:not([hidden])):ha
 .hreset-btn{width:100%;height:42px;border:0;border-radius:12px;background:#0866ff;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .hreset-btn:hover:not(:disabled){background:#0657d6}
 .hreset-btn:disabled{opacity:.6;cursor:wait}
-.hreset-link{display:block;margin:12px auto 0;background:none;border:0;color:#b0b3b8;font-size:13.5px;cursor:pointer}
-.hreset-link:hover{color:#e4e6eb;text-decoration:underline}
+/* 9A OTP Frosted Timer Pill (gallery uiux-errors-10c .ringwrap/.ring/
+   .chip + generic button exact values). Old plain resend link deleted. */
+.hreset-modal .otp-timer{display:flex;align-items:center;gap:14px;margin-top:16px;justify-content:center}
+.hreset-modal .otp-timer[hidden]{display:none}
+.hreset-modal .otp-ring{transform:rotate(-90deg);flex:none}
+.hreset-modal .otp-ring circle{fill:none;stroke-width:5}
+.hreset-modal .otp-ring-bg{stroke:#3b3d3e}
+.hreset-modal .otp-ring-fg{stroke:#00e676;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.hreset-modal .otp-timer button{font:inherit;color:#f2f3f5;background:#3b3d3e;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;cursor:pointer;text-transform:none;letter-spacing:0;margin:0}
+.hreset-modal .otp-timer button:hover:not(:disabled){background:#4f5051}
+.hreset-modal .otp-timer button:disabled{cursor:default}
+.hreset-modal .otp-timer button.otp-ready{background:#00e676;color:#062b18;font-weight:900}
+.hreset-modal .otp-valid-wrap{margin-top:7px}
+.hreset-modal .otp-valid-chip{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(28,28,29,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;color:#f2f3f5}

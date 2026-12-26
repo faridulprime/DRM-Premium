@@ -105,3 +105,13 @@ on pagehide. On return nothing auto-restores: the 8B summary card
 card is up so the blank form cannot overwrite the draft. An empty
 form clears the key instead of saving a blank draft. Edit mode
 (`?edit=`) never reads or writes the draft.
+
+## Frosted Step Rail (8A, gallery `uiux-errors-10c`)
+Rail steps are 1 Title, 2 Video Links, 3 Details, 4 Languages,
+5 Cast, 6 Upload — the same numbering as the panel headings
+(Cast is a numbered heading inside the Languages panel, Upload
+heads the final section). Done (green ✓) uses the same real
+checks as the progress %; current (blue) is the first unfinished
+step or the last clicked step. Click scrolls to the section,
+flashes it and focuses its first field, on desktop and mobile
+(one DOM/logic set; only the column count differs per view).

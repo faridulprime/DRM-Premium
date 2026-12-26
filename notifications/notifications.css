@@ -275,3 +275,9 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 #notificationPanel .notif-name-link:hover{text-decoration:underline}
 #notificationPanel .notif-name-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #notificationPanel a.notif-avatar:focus-visible,#notificationPanel .notif-name-link:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px;border-radius:8px}
+
+/* 6A New Pill Freeze (gallery uiux-errors-10c): exact gallery
+   .pillnew values; sits in-flow above the list so showing it never
+   touches the list's scrollTop or the focused row. */
+#notificationPanel .notif-new-pill{display:block;margin:4px auto 8px;padding:8px 14px;border-radius:999px;background:#5aa7ff;color:#07182e;font:inherit;font-weight:900;border:0;box-shadow:0 8px 24px rgba(90,167,255,.35);cursor:pointer}
+#notificationPanel .notif-new-pill[hidden]{display:none}

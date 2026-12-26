@@ -76,7 +76,77 @@
       : "";
   }
 
-  window.DRMUtils = { esc: esc, timeAgo: timeAgo, verifiedBadge: verifiedBadge };
+  /* 9A OTP Frosted Timer Pill (gallery uiux-errors-10c) — the ONE
+     countdown driver for register + both password-reset surfaces.
+     Server rules: resend every 30s, code valid 10 minutes
+     (functions/api/[[path]].js register-otp / reset-otp).
+     Markup contract inside the wrap element:
+       [data-otp-ring]  svg circle.fg, r=22, dasharray 138
+       [data-otp-resend] button; its [data-otp-sec] span counts down
+       [data-otp-valid] chip; its [data-otp-valid-time] span is m:ss
+     start() on a successful send; stop() when the flow closes or
+     resets; setLocked(true) while a verify/send is in flight so the
+     tick cannot re-enable the button mid-request. Styling lives in
+     each surface's owner folder (signup/, homepage-login/). */
+  function otpTimer(wrap) {
+    if (!wrap) return { start: function(){}, stop: function(){}, setLocked: function(){}, cooling: function(){ return false; } };
+    var btn = wrap.querySelector("[data-otp-resend]"),
+        sec = wrap.querySelector("[data-otp-sec]"),
+        ring = wrap.querySelector("[data-otp-ring]"),
+        chip = wrap.querySelector("[data-otp-valid]"),
+        valid = wrap.querySelector("[data-otp-valid-time]"),
+        timer = 0, resendAt = 0, validUntil = 0, locked = false;
+    function tick() {
+      var now = Date.now(),
+          cool = Math.max(0, Math.ceil((resendAt - now) / 1000)),
+          left = Math.max(0, Math.ceil((validUntil - now) / 1000));
+      if (sec) sec.textContent = String(cool);
+      if (ring) ring.style.strokeDashoffset = String(138 * (1 - cool / 30));
+      if (btn) {
+        if (cool > 0) {
+          btn.disabled = true;
+          btn.classList.remove("otp-ready");
+          if (!sec) btn.textContent = "Resend code · " + cool + "s";
+        } else {
+          btn.disabled = locked;
+          btn.classList.add("otp-ready");
+          btn.textContent = "Resend code";
+        }
+      }
+      if (valid) {
+        valid.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+        valid.style.display = (validUntil > 0 && left === 0) ? "none" : "";
+      }
+      if (chip) {
+        var expired = validUntil > 0 && left === 0;
+        chip.classList.toggle("otp-expired", expired);
+        if (expired && chip.firstChild) chip.firstChild.textContent = "Code expired · resend a new code ";
+        else if (!expired && chip.firstChild) chip.firstChild.textContent = "✓ Code valid · ";
+      }
+      if (cool === 0 && left === 0 && timer) { clearInterval(timer); timer = 0; }
+    }
+    return {
+      start: function () {
+        var now = Date.now();
+        resendAt = now + 30000; validUntil = now + 600000;
+        /* The ready state replaced the button label, dropping the
+           seconds span; rebuild it for the next cooldown. */
+        if (btn && !btn.querySelector("[data-otp-sec]")) {
+          btn.innerHTML = "Resend code · <span data-otp-sec>30</span>s";
+          sec = btn.querySelector("[data-otp-sec]");
+        }
+        clearInterval(timer); tick();
+        timer = setInterval(tick, 250);
+      },
+      stop: function () {
+        clearInterval(timer); timer = 0; resendAt = 0; validUntil = 0;
+      },
+      setLocked: function (v) { locked = !!v; if (btn && Date.now() >= resendAt) btn.disabled = locked; },
+      cooling: function () { return Date.now() < resendAt; }
+    };
+  }
+
+  window.DRMUtils = { esc: esc, timeAgo: timeAgo, verifiedBadge: verifiedBadge, otpTimer: otpTimer };
 
   /* Tooltip controller (2026-12-18): every [data-tip] tooltip on the
      site (CSS in shared/site-shell.css) shows after a 450ms hover /

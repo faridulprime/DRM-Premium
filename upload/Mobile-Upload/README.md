@@ -20,8 +20,8 @@ Design: black page, sticky borderless topbar with back-link text,
 drawer/profile as in-flow margin-12 radius-14 cards (not side
 drawers), head → rail/progress → Title → Video Links → Details →
 Languages/cast → live preview → final/publish → Poster Finder
-panel (same shared `/api/poster-search` client as desktop Title suggestions
-and `/drmfinder`; request code lives in `../poster-finder/poster-search.js`). Every card is full width with the
+panel (same `/api/poster-search` as `/drmfinder`, wired in
+`desktop-upload-poster-rail.js`). Every card is full width with the
 original Apple Inset rhythm (owner, 2026-12-17): rail
 `margin:14px 16px 2px; padding:13px`, every panel / final / preview
 `margin:14px 16px 0; padding:15px`, `width:auto` +
@@ -34,8 +34,8 @@ radius-18 cards at 16px side inset, borderless `#2c2c2e` radius-11
 inputs at 14px, chips/format buttons 38px, publish normal-flow
 `#0a84ff` radius-13 full width, 44px high with 10px top/bottom
 padding (owner, 2026-12-17), modals bottom sheets, suggestions in-flow (not
-absolute dropdown), language chips direct (no dropdown button), rail
-`.on` step, poster gradient/meta line, alt-poster
+absolute dropdown), language chips direct (no dropdown button), rail 8A Frosted Step Rail (3-across; desktop rail 2-across,
+tablet 6-across), poster gradient/meta line, alt-poster
 labels, always-visible pending note, Finder "Copy poster". Live
 preview poster is portrait 2/3, `min(240px,72vw)` centred in its
 card (owner, 2026-12-17), rating chip top-left, quality chip
