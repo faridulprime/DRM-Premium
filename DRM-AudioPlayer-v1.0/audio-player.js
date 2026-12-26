@@ -58,6 +58,14 @@ var failedIds={},bc=null,silentPause=false;
 var shouldPlay=false,restorePosition=0,playAfterLoad=false;
 var isOwner=false,panelOpen=false,rankMenuTrackId=null,durations={};
 var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
+/* 1A Auto-Duck Cinema (gallery uiux-errors-10g): while a trailer is
+   open the site music fades out and pauses, then resumes at the same
+   volume on close — only if it was playing (or loading to play).
+   duckState holds the user's real volume + resume intent; duckVolume
+   is that same volume exposed to prefState() while the fade envelope
+   owns audio.volume, so a save mid-fade never stores the ducked
+   level as the user's volume. */
+var duckState=null,duckFadeTimer=null,duckVolume=null;
 
 function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--volume",(v*100)+"%");}
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
@@ -122,7 +130,7 @@ function readLocalPref(){
  }catch(e){return null;}
 }
 function prefState(){
- return {playing:!audio.paused,position:Number.isFinite(audio.currentTime)?audio.currentTime:0,volume:audio.volume,track_id:currentTrackId(),repeat:repeatMode};
+ return {playing:!audio.paused,position:Number.isFinite(audio.currentTime)?audio.currentTime:0,volume:duckVolume!==null?duckVolume:audio.volume,track_id:currentTrackId(),repeat:repeatMode};
 }
 function saveLocal(){
  try{localStorage.setItem(LS_KEY,JSON.stringify(prefState()));}catch(e){}
@@ -215,10 +223,84 @@ function attemptPlay(){
  }else{setPlayingUI(true);}
 }
 function togglePlay(){
+ /* Manual play/pause while a trailer duck is active (keyboard can
+    still reach the player behind the modal) is the user taking
+    control back: the trailer close must not undo their choice. */
+ if(duckState)duckState.resume=false;
  if(buffering&&shouldPlay){shouldPlay=false;playAfterLoad=false;setBuffering(false);audio.pause();return;}
  if(audio.paused){shouldPlay=true;attemptPlay();}
  else{shouldPlay=false;playAfterLoad=false;audio.pause();}
 }
+/* 1A Auto-Duck Cinema: the trailer player (content-card) calls
+   duckForTrailer() on open and resumeAfterTrailer() on close; this
+   player owns the fade/pause/resume so its state machine
+   (shouldPlay, silentPause, pref saving, BroadcastChannel) stays
+   the single source of truth. Both return true only when music was
+   actually ducked / resumed, so the caller toasts only then. */
+function cancelDuckFade(){if(duckFadeTimer){clearInterval(duckFadeTimer);duckFadeTimer=null;}}
+function fadeDuckVolume(target,duration,done){
+ cancelDuckFade();
+ var start=audio.volume,steps=Math.max(1,Math.round(duration/30)),step=0;
+ if(start===target){if(done)done();return;}
+ duckFadeTimer=setInterval(function(){
+  step++;
+  audio.volume=clampVolume(start+(target-start)*(step/steps));
+  if(step>=steps){cancelDuckFade();audio.volume=target;if(done)done();}
+ },30);
+}
+function duckForTrailer(){
+ if(duckState)return false; /* already ducked (trailer replaced): keep the original volume + resume intent */
+ var intent=!audio.paused||playAfterLoad||(shouldPlay&&buffering);
+ if(!intent)return false; /* was paused: trailer changes nothing, close resumes nothing */
+ var state={volume:audio.volume,resume:true,pausedByDuck:false,wasPaused:audio.paused};
+ duckState=state;
+ duckVolume=state.volume;
+ playAfterLoad=false; /* a track still loading must not start over the trailer; resume replays it */
+ fadeDuckVolume(0,350,function(){
+  if(duckState!==state)return;
+  if(audio.paused&&!state.wasPaused){
+   /* Ended (repeat off), errored out, or the user paused during the
+      fade: do not resurrect it on trailer close. */
+   state.resume=false;
+   audio.volume=state.volume;
+   return;
+  }
+  if(!audio.paused){silentPause=true;audio.pause();}
+  setBuffering(false);
+  state.pausedByDuck=true;
+  audio.volume=state.volume; /* paused now: user volume restored, slider/pref never saw the duck */
+ });
+ return true;
+}
+function resumeAfterTrailer(){
+ if(!duckState)return false;
+ var state=duckState;
+ duckState=null;
+ cancelDuckFade();
+ if(!state.resume){audio.volume=state.volume;duckVolume=null;return false;}
+ if(!audio.paused){
+  /* Closed during the fade-out (or the user already resumed):
+     fade back up, playback never stopped. */
+  fadeDuckVolume(state.volume,250,function(){duckVolume=null;});
+  return true;
+ }
+ shouldPlay=true;
+ audio.volume=0;
+ attemptPlay();
+ fadeDuckVolume(state.volume,400,function(){duckVolume=null;});
+ return true;
+}
+function dropDuck(){
+ /* Another tab took playback over while ducked: it owns the music
+    now, so this tab must not resume on trailer close. */
+ if(!duckState)return;
+ var volume=duckState.volume;
+ duckState=null;
+ cancelDuckFade();
+ duckVolume=null;
+ audio.volume=volume;
+}
+window.DRMAudioPlayer={duckForTrailer:duckForTrailer,resumeAfterTrailer:resumeAfterTrailer};
 function seekToRatio(ratio){
  var d=audio.duration;
  if(!Number.isFinite(d)||d<=0)return;
@@ -399,16 +481,23 @@ if(repeatBtn){
 if(prevBtn)prevBtn.addEventListener("click",function(){previousTrack(!audio.paused);});
 if(nextBtn)nextBtn.addEventListener("click",function(){nextTrack(!audio.paused);});
 if(playlistBtn)playlistBtn.addEventListener("click",function(){togglePlaylist();});
-/* Scroll containment: wheeling/touch-dragging over the open playlist
-   scrolls ONLY the playlist, never the page behind it. CSS
-   overscroll-behavior:contain handles the scrollable case; this JS
-   also covers the short-playlist case (content fits, so the panel is
-   not scrollable and the gesture would otherwise chain to the page)
-   and the top/bottom edges. Ctrl+wheel (browser zoom) is untouched. */
+/* 9A Isolated Glass Playlist (gallery uiux-errors-10g): wheeling
+   over the open playlist scrolls ONLY the playlist list — never the
+   page behind it and never the volume. The panel is a child of the
+   player, whose own wheel handler adjusts volume, so this handler
+   stops propagation (and the player handler's scope excludes the
+   panel): playlist scroll and volume can no longer both fire from
+   one gesture. CSS overscroll-behavior:contain handles the
+   scrollable case; this JS also covers the short-playlist case
+   (content fits, so the panel is not scrollable and the gesture
+   would otherwise chain to the page) and the top/bottom edges.
+   Ctrl+wheel (browser zoom) is untouched. Touch-dragging over the
+   playlist is contained the same way below. */
 if(panel){
  panel.addEventListener("wheel",function(ev){
   if(!panelOpen||ev.ctrlKey)return;
   ev.preventDefault();
+  ev.stopPropagation();
   var dy=ev.deltaY||0;
   if(ev.deltaMode===1)dy*=16;
   else if(ev.deltaMode===2)dy*=panel.clientHeight||300;
@@ -445,6 +534,7 @@ if(plList)plList.addEventListener("click",function(ev){
       seeks and setTrack() (which resets currentTime to 0) is not
       called — and the panel stays open. */
    if(idx===currentIndex){togglePlay();return;}
+   if(duckState)duckState.resume=false; /* manual song pick during a trailer duck: user took control (see togglePlay) */
    /* setTrack first, synchronously inside the click (user activation
       for play()), then close the playlist (owner request 2026-12-16:
       choosing a song dismisses the panel). The star button returns
@@ -612,6 +702,19 @@ if(mutePopBtn)mutePopBtn.addEventListener("click",toggleMute);
 function applyVolume(v){
  scheduleVolumeFade();
  v=clampVolume(v);
+ if(duckState){
+  /* 1A: the duck envelope owns audio.volume until the trailer
+     closes; a volume change meanwhile only retargets the resume
+     level (slider, mute state and saved pref still update). */
+  duckState.volume=v;duckVolume=v;setVolumeUI(v);
+  if(v>0)lastVolume=v;
+  if(v>0&&audio.muted)audio.muted=false;
+  if(v===0){player.classList.add("is-muted");}else{player.classList.remove("is-muted");}
+  if(volumeSaveTimer)clearTimeout(volumeSaveTimer);
+  volumeSaveTimer=setTimeout(function(){savePref("state");},500);
+  return;
+ }
+ if(duckFadeTimer){cancelDuckFade();duckVolume=null;} /* user volume wins over the resume fade-in */
  audio.volume=v;setVolumeUI(v);
  if(v>0)lastVolume=v;
  if(v>0&&audio.muted)audio.muted=false;
@@ -620,14 +723,19 @@ function applyVolume(v){
  volumeSaveTimer=setTimeout(function(){savePref("state");},500);
 }
 volumeEl.addEventListener("input",function(){applyVolume(volumeEl.value);});
-/* Wheel over the open volume popup adjusts ONLY the volume — the page
-   behind never scrolls (owner request 2026-12-16, same containment as
-   the playlist). Non-passive + preventDefault, so it holds even at
-   volume 0/100%. Scroll up = louder, down = quieter; one standard
-   wheel notch (~100px) = 10%, trackpad deltas stay proportional.
-   Ctrl+wheel (browser zoom) is untouched. */
+/* Wheel over the player adjusts ONLY the volume — the page behind
+   never scrolls (owner request 2026-12-16). 9A exception: wheel
+   over the open playlist panel scrolls the list and must NOT change
+   volume, so the panel is outside this handler's scope (its own
+   handler above scrolls it and stops propagation). Wheel anywhere
+   else on the player — capsule, volume popup — is still volume.
+   Non-passive + preventDefault, so it holds even at volume 0/100%.
+   Scroll up = louder, down = quieter; one standard wheel notch
+   (~100px) = 5%, trackpad deltas stay proportional. Ctrl+wheel
+   (browser zoom) is untouched. */
 player.addEventListener("wheel",function(ev){
- if(ev.ctrlKey)return; /* wheel anywhere on the player adjusts volume; page never scrolls */
+ if(ev.ctrlKey)return;
+ if(panel&&ev.target&&panel.contains(ev.target))return; /* 9A: playlist scroll is isolated from volume */
  ev.preventDefault();
  var dy=ev.deltaY||0;
  if(ev.deltaMode===1)dy*=16;
@@ -723,8 +831,9 @@ if("BroadcastChannel" in window){
     // Another tab started playing: yield (pause silently so the shared
     // stored preference still says "playing" — yielding is not a user pause).
     // Also cancel any pending autoplay so a track still loading here does
-    // not start playing while the other tab owns playback.
-    playAfterLoad=false;shouldPlay=false;setBuffering(false);
+    // not start playing while the other tab owns playback, and drop any
+    // trailer duck so closing a trailer here cannot resume over it.
+    playAfterLoad=false;shouldPlay=false;setBuffering(false);dropDuck();
     if(!audio.paused){silentPause=true;audio.pause();}
     if(d.trackId&&d.trackId!==currentTrackId())setTrackById(d.trackId,false);
     setPlayingUI(false);

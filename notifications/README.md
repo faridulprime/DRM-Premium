@@ -33,7 +33,8 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   both screen sides, no top gap, 12px rounded corners on all four
   corners; the list scrolls inside past the max-height cap. It never
   takes the whole screen.
-- **Desktop:** 360px card, title + `…`, All/Unread pills, date-group
+- **Desktop:** 360px card, title + `…`, All/Unread/Needs-action
+  segment (below), date-group
   headings (e.g. "Just now", "16 December 2025") with "See all" (resets filter/search), 56px avatar + 28px
   type badge, one flowing 15px text block (bold @username + regular
   text), short time (`4h`/`1d`, blue when unread), row `…` on hover.
@@ -84,3 +85,16 @@ highlights, and an honest empty state only after the server
 answers. "See previous" pages through server matches. The search
 toggle/bar root `display:none` (unreachable on every width) was
 deleted; the bar is the gallery pill on desktop and mobile.
+
+## 10A Needs-Action Segment (gallery uiux-errors-10g, 2026-12-26)
+Owner/Moderator (the roles pending/report notifications are sent
+to) see a third segment beside All/Unread: **Needs action** with a
+live yellow count. It lists still-actionable pending upload/edit
+notifications (read or not — decided ones drop out by state) plus
+unread report-family rows. `GET /api/notifications?action=1`
+filters server-side across all notifications (same predicate as
+`notifNeedsAction()` in `notifications.js`); every response also
+carries `action_total` for the count, kept live through polling,
+verdicts, mark read/unread, delete and mark-all (undo restores).
+Non-staff never see the segment. Segment styles are the gallery
+`.seg` values at the root `.notif-filters`/`.notif-pill` rules.

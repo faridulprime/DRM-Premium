@@ -184,8 +184,8 @@ main#home{max-width:none;margin-block:0;padding:0 var(--drm-size-page-gutter-hom
 /* 1A Frosted Category Pill (gallery uiux-errors-10e .pill/.menu
    exact values): 40px frosted pill with the current category +
    chevron above the grid, All by default; tap opens the frosted
-   menu, selected row carries the blue check. The folder filter
-   chip tray sits beside it and shows only while a folder is on. */
+   menu, selected row carries the blue check. The 6A multi-chip
+   filter tray sits beside it and shows while any filter is on. */
 .cat-pill-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .cat-pill-wrap{position:relative}
 .cat-pill{height:40px;border-radius:999px;border:1px solid rgba(0,230,118,.55);background:rgba(28,28,29,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:0 15px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 0 3px rgba(0,230,118,.12);font:inherit;font-weight:650;cursor:pointer}
@@ -201,10 +201,19 @@ main#home{max-width:none;margin-block:0;padding:0 var(--drm-size-page-gutter-hom
 .cat-menu button.sel .cat-check{visibility:visible}
 @media(max-width:760px){.cat-pill{min-height:40px}.cat-menu button{min-height:44px;align-items:center}}
 @media(prefers-reduced-motion:reduce){.cat-pill svg{transition:none}}
+/* 6A Multi-Chip Filter Tray (gallery uiux-errors-10g .pill.on
+   .chipx + .small count + .btn Reset, exact values): blue chips,
+   one per active group, each removable; count + Reset on the row
+   below. Old translucent chip + circle-button rules deleted. */
 .filter-tray{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0}
 .filter-tray[hidden]{display:none}
-.filter-chip{display:inline-flex;gap:7px;align-items:center;background:rgba(90,167,255,.14);color:#bcd9ff;border:1px solid rgba(90,167,255,.4);padding:6px 8px 6px 11px;border-radius:999px;font-size:12.5px}
-.filter-chip button{border:0;background:rgba(255,255,255,.14);color:#fff;width:20px;height:20px;border-radius:50%;line-height:1;padding:0;box-sizing:border-box;font:inherit;cursor:pointer}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;background:#5aa7ff;border:1px solid #5aa7ff;color:#07182e;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.filter-chip span{opacity:.75;margin-left:2px}
+.filter-chip:focus-visible,.filter-reset:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
+.filter-tray-meta{flex-basis:100%;display:flex;align-items:center;gap:10px;margin-top:3px}
+.filter-tray-count{flex:1;min-width:0;font-size:12px;color:#9a9da1}
+.filter-reset{background:#3a3b3c;color:#fff;padding:9px 14px;border-radius:999px;font-weight:650;font-size:13.5px;font-family:inherit;border:1px solid rgba(255,255,255,.09);cursor:pointer}
+.filter-reset:hover{background:#4f5051}
 .video-row{margin:12px 0 30px;padding:0;
   border:0;border-radius:0;background:transparent;
   color:var(--ink);box-shadow:none;filter:none;
@@ -479,13 +488,20 @@ html[data-theme] body.home-page #browse{padding-top:12px}
 @media(max-width:760px){.sec-less,.sec-more{min-height:40px;padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){.sec-progress i{transition:none}}
 
-/* 10A Two-Step Approve Pill (gallery uiux-errors-10b, exact values):
-   green Approve pill, amber confirm strip, red error strip with
-   Retry. Markup is built by homepage.js in the Movies panel. */
+/* 2A Twin Verdict Pills (gallery uiux-errors-10g, exact .btn/.btn-g/
+   .btn-r values): green ✓ Approve + red-outline ✕ Reject, equal
+   grow, 10px gap. Approve keeps its two-step confirm strip (amber)
+   and red error strip with Retry (gallery uiux-errors-10b). Markup
+   is built by homepage.js in the Movies panel. */
 .approve-two-step{margin-top:8px}
+.approve-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .approve-actions[hidden],.approve-confirm[hidden],.approve-error[hidden]{display:none}
-.approve-pill{border:1px solid transparent;background:#00e676;color:#04240f;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px;cursor:pointer;transition:.15s;font-family:inherit}
-.approve-pill:hover{transform:translateY(-1px)}
+.approve-pill,.reject-pill{flex:1;padding:9px 14px;border-radius:999px;font-weight:650;font-size:13.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.approve-pill{background:#00e676;color:#04150b;border:1px solid rgba(255,255,255,.09)}
+.approve-pill:hover{background:#35ef92}
+.reject-pill{background:transparent;color:#ff6b5e;border:1px solid rgba(245,63,39,.65)}
+.reject-pill:hover{background:rgba(245,63,39,.14)}
+.approve-pill:focus-visible,.reject-pill:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
 .approve-confirm,.approve-error{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,.055);font-size:13.5px;color:#f2f4f5;margin-top:12px}
 .approve-confirm{border-color:rgba(255,180,84,.45);background:rgba(255,180,84,.08)}
 .approve-error{border-color:rgba(255,92,92,.45);background:rgba(255,92,92,.08)}
@@ -495,7 +511,7 @@ html[data-theme] body.home-page #browse{padding-top:12px}
 .approve-yes,.approve-retry{background:#00e676;color:#04240f;border-color:transparent}
 .approve-retry{margin-left:auto}
 .approve-yes:disabled,.approve-retry:disabled{opacity:.45;cursor:not-allowed;transform:none}
-@media(max-width:760px){.approve-pill,.approve-cancel,.approve-yes,.approve-retry{min-height:40px}}
+@media(max-width:760px){.approve-pill,.reject-pill,.approve-cancel,.approve-yes,.approve-retry{min-height:40px}}
 
 /* 10A Frosted Pending Queue Bar (gallery uiux-errors-10c, exact
    values): frosted bar above the Movies grid, gallery .seg

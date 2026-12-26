@@ -9,7 +9,8 @@ here since 2026-12-18, the header
 Messenger button to `header/`). Chat panel/dock markup and logic live in
 `homepage/homepage.html` + `messages/messenger.js` (moved out of `homepage.js` 2026-12-25); the `/messages` page
 is `messages.html` + `messages.js` in this folder.
-"Find people online" is the `online-people/` subfolder (own README) —
+"Find people online" / "People you follow" (7A role-aware) is the
+`online-people/` subfolder (own README) —
 there is no `/live-users` page (deleted 2026-12-17).
 Font everywhere in chat: `"Segoe UI Historic","Segoe UI",Helvetica,Arial,
 sans-serif` (Bengali falls back to the system font, e.g. Nirmala UI on
@@ -51,7 +52,8 @@ Facebook-style menu; every item really works, no fake toggles:
 Message sounds, Do Not Disturb (pauses sound + pop-up, badge stays),
 Pop-up new messages, Active Status ON/OFF (OFF deletes the presence row
 and `/api/presence` stops publishing — the user truly leaves the online
-list), Find people online, Open Inbox, Mark all as read,
+list), Find people online (staff) / People you follow (member, 7A
+role-aware row), Open Inbox, Mark all as read,
 Spam / Archived chats / Restricted accounts / Blocked accounts folders
 (inside the same panel, with count badges), Message delivery settings
 (Read receipts, Enter to send), Help.
@@ -140,18 +142,34 @@ Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visibl
   Glass Compose Sheet for every member: pill people search
   (`/api/messages/people-search`), Recent chats, online dots; tap a
   person → dock (panel) or thread (page). It no longer routes to
-  staff-only Find people online (that stays in the three-dot menu).
+  Find people online (that stays in the three-dot menu, 7A role-aware).
   People-search hides banned, suspended, blocked and restricted
   accounts server-side (both directions); send enforces the same.
 - **5A One Thread Two Sizes:** `/messages` renders the dock's exact
   rows/classes — hover/tap react/reply/more (Delete/Forward/Report),
   react pop + chips, reply chip + `reply_to_id`, grouping/time
   dividers, Seen avatar + "Seen · time" / Sent status, blue
-  `#0084ff` bubble (amber page bubble deleted at the root), Active
-  now chip, and a conversation search rail (dims non-matches, counts
-  matches).
+  `#0084ff` bubble (amber page bubble deleted at the root) and an
+  Active now chip.
 - **5B Inbox Pro Rail:** conversation search, All / Unread /
   Archived pills (archived loads `?folder=archived`), unread-count
   chip + blue unread dot + bold preview, per-row `···` peer menu
   (Archive/Unarchive, Mute/Unmute, Block/Unblock with confirm) and
   an Undo toast for archive/mute/block.
+
+## 4A Deep Jump Search + 7A Role-Aware Row (gallery uiux-errors-10g)
+- **4A:** `/messages` conversation search is server-side across ALL
+  messages in the thread (`GET /api/messages/thread-search?with=&q=&offset=`,
+  newest-first, 50/page, honest total) — the old loaded-page dim rail
+  is deleted. Results list with highlighted snippet; click (or ↑
+  older / ↓ newer) loads the window around that message
+  (`GET /api/messages/thread?with=&around=<id>`, 25+target+25, no
+  Seen-marking) and rings it yellow. While jumped into history,
+  polling does not yank back to the latest page; **↓ Latest** (or
+  sending) returns, scrolling up loads older pages from the window.
+  Participant-only pair, removed-for-me excluded; banned peer, block
+  either way, or being restricted by the peer answer the generic
+  not-found (a peer I restricted stays searchable in my folder).
+- **7A:** the Chats three-dot row is role-aware — staff **Find people
+  online** (full list), member **People you follow** (followed people
+  online now, Message pill). See `online-people/README.md`.

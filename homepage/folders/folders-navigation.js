@@ -9,7 +9,12 @@ const defs=[
 {key:"genre",title:"Genre",rootId:"05_GENRES"},
 {key:"subtitles",title:"Subtitles",rootId:"09_SUBTITLES"},
 {key:"year",title:"Year",rootId:"08_RELEASE_YEARS"}];
-let roots=[],activeFolder="",activeYear="",movies=[],offset=0,query="",loading=false,hasMore=false,activeMenu="",hoverTimer=null,closeTimer=null;
+let roots=[],movies=[],offset=0,query="",loading=false,hasMore=false,activeMenu="",hoverTimer=null,closeTimer=null;
+/* 6A Multi-Chip Filter Tray (gallery uiux-errors-10g): one active
+   folder per group, combined AND in homepage.js — picking Year
+   keeps Genre. The old single-filter root (one
+   filter total, silently replaced) is deleted. */
+const activeByGroup=new Map(); /* group -> {id,group,label,canonical,year} */
 let folderNameOverrides={};
 window.MovieFolderNameOverrides=folderNameOverrides;
 window.MovieFolderNameOverrides=folderNameOverrides;
@@ -127,10 +132,17 @@ function folderTitleCount(g,baseLabel,label,year){
  const pool=(typeof videos!=="undefined"&&Array.isArray(videos))?videos:null;
  if(!pool||!window.DRMFolderFilter?.matches)return null;
  if(folderCountCache.pool!==pool)folderCountCache={pool,map:new Map()};
- const key=g.key+"|"+baseLabel+"|"+(year||"");
+ /* 6A: count = candidate AND category AND every other active
+    group, so the pill matches what the combined filter opens. */
+ const sig=window.DRMFolderFilter.signature?window.DRMFolderFilter.signature():"";
+ const key=sig+"|"+g.key+"|"+baseLabel+"|"+(year||"");
  if(!folderCountCache.map.has(key)){
   const f={group:g.key,label,canonical:baseLabel,year:year||undefined};
-  folderCountCache.map.set(key,pool.reduce((n,v)=>n+(window.DRMFolderFilter.matches(v,f)?1:0),0));
+  const others=[...activeByGroup.values()].filter(x=>x.group!==g.key);
+  const match=window.DRMFolderFilter.matchesAll
+   ?v=>window.DRMFolderFilter.matchesAll(v,[...others,f])
+   :v=>window.DRMFolderFilter.matches(v,f);
+  folderCountCache.map.set(key,pool.reduce((n,v)=>n+(match(v)?1:0),0));
  }
  return folderCountCache.map.get(key);
 }
@@ -140,7 +152,7 @@ function renderPanel(g){
  return '<section class="folder-nav-panel" id="folder-navFolderPanel-'+DRMUtils.esc(g.key)+'" aria-label="'+DRMUtils.esc(g.title)+' folder list" hidden inert aria-hidden="true">'+
  '<header class="folder-nav-panel-head"><div class="folder-nav-panel-count">'+list.length+' Folders</div><button type="button" class="folder-nav-panel-close" data-close-menu aria-label="Close '+DRMUtils.esc(g.title)+' folder list">×</button></header>'+
  '<div class="folder-nav-folder-grid">'+list.map(n=>{
-  const baseLabel=isYear?String(n.year):folderName(n.name),label=folderName(folderNameOverrides[n.id]||baseLabel),selected=isYear?activeYear===String(n.year):activeFolder===n.id,isFutureYear=isYear&&n.year>2026;
+  const baseLabel=isYear?String(n.year):folderName(n.name),label=folderName(folderNameOverrides[n.id]||baseLabel),selected=activeByGroup.get(g.key)?.id===n.id,isFutureYear=isYear&&n.year>2026;
   const titleCount=folderTitleCount(g,baseLabel,label,isYear?String(n.year):""),isEmpty=titleCount===0;
   const countPill=titleCount===null?"":'<span class="folder-nav-count'+(isEmpty?' is-zero':'')+'">'+(isEmpty?"Empty":titleCount.toLocaleString("en-US"))+'</span>';
   const aria=titleCount===null?label:label+(isEmpty?", empty":", "+titleCount+" titles");
@@ -188,38 +200,49 @@ function renderMovies(){host.innerHTML=movies.length?movies.map(v=>'<article cla
 /* Folder filtering is client-side over the real /api/videos array
    (homepage.js window.DRMFolderFilter) — the MovieFolders folder database is not
    installed, so browsing it only ever returned an empty grid. The folder
-   panel design is unchanged; clicking a folder filters the Movies panel
-   cards and the homepage sections, clicking it again clears. */
-let activeGroup="",activeLabel="",activeCanonical="";
-function applyFolderFilter(){
+   panel design is unchanged; 6A: clicking a folder sets only its
+   own group (genre/year/dubbed/… combine AND with each other and
+   the category pill), clicking it again removes only that group,
+   and each tray chip removes its group here too. */
+function activeStatusText(){
+ return [...activeByGroup.values()].map(f=>f.label).join(" + ");
+}
+function syncFolderStatus(){
  const status=$("#movieLibraryStatus");
- if(activeLabel){
-  window.DRMFolderFilter?.set({group:activeGroup,label:activeLabel,canonical:activeCanonical||activeLabel,year:activeYear||undefined});
-  if(status)status.textContent=activeLabel;
- }else{
-  window.DRMFolderFilter?.clear();
-  if(status)status.textContent="";
- }
+ if(status)status.textContent=activeStatusText();
+}
+function applyFolderFilter(){
+ syncFolderStatus();
  host.replaceChildren();
  $("#movieLibraryMore").hidden=true;
  renderCategories();
 }
-function clearActiveFolder(){
- activeFolder="";activeYear="";activeGroup="";activeLabel="";activeCanonical="";
- const status=$("#movieLibraryStatus");if(status)status.textContent="";
+function setGroupFilter(entry){
+ activeByGroup.set(entry.group,entry);
+ window.DRMFolderFilter?.set({group:entry.group,label:entry.label,canonical:entry.canonical||entry.label,year:entry.year||undefined});
+ applyFolderFilter();
+}
+function clearGroupFilter(group){
+ if(!activeByGroup.delete(group))return;
+ syncFolderStatus();
  renderCategories();
 }
-window.DRMFolderFilterUI={clearActive:clearActiveFolder};
+function clearActiveFolder(){
+ activeByGroup.clear();
+ syncFolderStatus();
+ renderCategories();
+}
+window.DRMFolderFilterUI={clearActive:clearActiveFolder,clearGroup:clearGroupFilter};
 function emptyFolderStatus(label){
  const status=$("#movieLibraryStatus");
- if(status)status.textContent=label+" is empty \u2014 nothing here yet. Remove the filter chip to see more.";
+ if(status)status.textContent=label+" \u2014 no titles match the active filters yet. Remove a filter chip to see more.";
 }
 async function loadMovies(reset=true){applyFolderFilter();}
 const panelContentObserver=new MutationObserver(()=>scheduleOpenPanelMeasure());
 panelContentObserver.observe(nav,{subtree:true,childList:true,characterData:true});
 window.addEventListener("resize",scheduleOpenPanelMeasure,{passive:true});
 if(document.fonts?.ready)document.fonts.ready.then(scheduleOpenPanelMeasure);
-nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".folder-nav-tab,.folder-nav-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){if(activeFolder===f.dataset.categoryFolder){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeFolder=f.dataset.categoryFolder;activeGroup=f.dataset.folderGroup||"";activeLabel=f.dataset.folderLabel||"";activeCanonical=f.dataset.folderCanonical||activeLabel;activeYear="";applyFolderFilter();if(f.dataset.folderCount==="0")emptyFolderStatus(activeLabel);}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeYear===y.dataset.year){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeYear=y.dataset.year;activeFolder="";activeGroup="year";activeLabel=y.dataset.year;activeCanonical=y.dataset.year;applyFolderFilter();if(y.dataset.folderCount==="0")emptyFolderStatus(activeLabel);}closeMenu();}});
+nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".folder-nav-tab,.folder-nav-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){const group=f.dataset.folderGroup||"";if(activeByGroup.get(group)?.id===f.dataset.categoryFolder){clearGroupFilter(group);window.DRMFolderFilter?.remove(group);}else{setGroupFilter({id:f.dataset.categoryFolder,group,label:f.dataset.folderLabel||"",canonical:f.dataset.folderCanonical||f.dataset.folderLabel||""});if(f.dataset.folderCount==="0")emptyFolderStatus(f.dataset.folderLabel||"");}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeByGroup.get("year")?.id===y.dataset.folderId){clearGroupFilter("year");window.DRMFolderFilter?.remove("year");}else{setGroupFilter({id:y.dataset.folderId,group:"year",label:y.dataset.year,canonical:y.dataset.year,year:y.dataset.year});if(y.dataset.folderCount==="0")emptyFolderStatus(y.dataset.year);}closeMenu();}});
 document.addEventListener("click",e=>{if(!activeMenu||layout.contains(e.target))return;if(e.target.closest(".topbar .brand")){closeMenu();return}e.preventDefault();e.stopImmediatePropagation();closeMenu()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeMenu){e.preventDefault();closeMenu(true);return}if(e.key==="ArrowDown"&&e.target.matches("[data-category-menu]")){e.preventDefault();openMenu(e.target.dataset.categoryMenu);nav.querySelector("#folder-navFolderPanel-"+activeMenu+" .folder-nav-folder")?.focus()}});
 /* 4A One Query, Two Mirrors: mirroring into the header search is

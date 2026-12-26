@@ -502,11 +502,50 @@ async function blockBetween(env,aId,bId){
  if(!aId||!bId||aId===bId)return false;
  try{const r=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(aId,bId,bId,aId).all();return (r.results||[]).some(x=>x.blocked);}catch{return false}
 }
+/* Restrict is directional (Facebook): the restrictor's folder keeps the
+   thread readable/searchable; the restricted side is not told and gets
+   the same generic not-found as a block on message surfaces. */
+async function restrictedBy(env,restrictorId,restrictedId){
+ if(!restrictorId||!restrictedId||restrictorId===restrictedId)return false;
+ try{const r=await env.DB.prepare("SELECT restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(restrictorId,restrictedId).first();return !!r?.restricted;}catch{return false}
+}
 // Mini audio player: preference key is user:<id> when logged in, else the
 // server-signed drm_guest cookie identity (per browser, issued when
 // missing) — never the IP, which guests on one network would share.
 async function audioPrefKey(req,env){const u=await getSession(req,env);if(u)return{key:"user:"+u.id,cookie:null};const g=await goVisitor(req,env,null);return{key:"audio:"+g.key,cookie:g.cookie}}
-async function newSession(id,env){const token=b64(crypto.getRandomValues(new Uint8Array(32))),now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await hash(token),id,now+SESSION_SECONDS,now).run();return token}
+/* Security Vault (3A Frosted Security Vault, gallery
+   uiux-errors-10g): sessions carry a device label + coarse location
+   captured at sign-in so the Settings sheet can list real devices.
+   Columns are added lazily (migration 0047) and every write falls
+   back to the original four columns, so sign-in never breaks before
+   the migration lands. Only the SHA-256 token hash is ever stored,
+   exactly as before; the raw token lives only in the HttpOnly
+   cookie and is never returned by any endpoint. */
+let sessionDeviceReady=false;
+async function ensureSessionDeviceColumns(env){
+ if(sessionDeviceReady)return;
+ for(const c of ["device_label","device_kind","location_label"]){
+  try{await env.DB.prepare("ALTER TABLE sessions ADD COLUMN "+c+" TEXT").run();}
+  catch(e){if(!/duplicate column|already exists/i.test(String(e?.message||e)))throw e;}
+ }
+ sessionDeviceReady=true;
+}
+function sessionDevice(req){
+ const ua=String(req?.headers?.get("user-agent")||"");
+ const os=/Windows/i.test(ua)?"Windows":/Android/i.test(ua)?"Android":/iPhone/i.test(ua)?"iPhone":/iPad/i.test(ua)?"iPad":/Macintosh|Mac OS X/i.test(ua)?"macOS":/Linux/i.test(ua)?"Linux":"Unknown device";
+ const browser=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/Firefox\//i.test(ua)?"Firefox":/Chrome\//i.test(ua)?"Chrome":/Safari\//i.test(ua)?"Safari":"";
+ const kind=/iPad/i.test(ua)?"tablet":/Android|iPhone|Mobile/i.test(ua)?"mobile":"desktop";
+ const city=String(req?.cf?.city||"").trim().slice(0,60),country=String(req?.cf?.country||"").trim().slice(0,60);
+ return{label:browser&&os!=="Unknown device"?os+" \u00b7 "+browser:os,kind,location:[city,country].filter(Boolean).join(", ")};
+}
+/* Public session id for the vault list/revoke: a one-way derivation
+   of the stored hash, so neither the token nor its hash is exposed. */
+async function sessionPublicId(env,tokenHash){return (await hash("session-id:"+tokenHash+":"+(env.SESSION_SECRET||""))).slice(0,32)}
+async function newSession(id,env,req){const token=b64(crypto.getRandomValues(new Uint8Array(32))),now=Math.floor(Date.now()/1000),tokenHash=await hash(token);
+ try{await ensureSessionDeviceColumns(env);const d=sessionDevice(req);
+  await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at,device_label,device_kind,location_label) VALUES(?,?,?,?,?,?,?)").bind(tokenHash,id,now+SESSION_SECONDS,now,d.label,d.kind,d.location).run();
+ }catch(e){await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(tokenHash,id,now+SESSION_SECONDS,now).run();}
+ return token}
 // Public settings: never expose secret-like keys (tmdb_api_key, *_key,
 // *_secret, *token*, passwords...). Poster/TMDB lookups run server-side
 // and read the key from env/D1 directly; the frontend only gets a boolean.
@@ -596,7 +635,7 @@ async function handle(req,env){
   try{await env.DB.prepare("INSERT INTO users(id,email,username,password_hash,role,email_verified,created_at) VALUES(?,?,?,?,'user',1,?)").bind(id,email,username.toLowerCase(),pending.password_hash,now).run();}
   catch(e){console.error("Public user registration failed",e);return fail("Could not create the account. The email or username may already be in use.",409)}
   await env.DB.prepare("DELETE FROM user_registration_otps WHERE email=?").bind(email).run();
-  const token=await newSession(id,env);return json({ok:true,user:{id,email,username,role:"user"},message:"Account created."},201,{"set-cookie":cookie(token)});
+  const token=await newSession(id,env,req);return json({ok:true,user:{id,email,username,role:"user"},message:"Account created."},201,{"set-cookie":cookie(token)});
  }
  if(p[0]==="auth"&&p[1]==="reset-otp"&&m==="POST"){
   /* Password reset (2026-12-26): same OTP pattern as registration.
@@ -679,7 +718,7 @@ async function handle(req,env){
    console.error("Owner bootstrap failed",e);
    return fail("DB_ERROR: "+String(e?.message||e).slice(0,240),409);
   }
-  const token=await newSession(id,env);return json({ok:true},201,{"set-cookie":cookie(token)});
+  const token=await newSession(id,env,req);return json({ok:true},201,{"set-cookie":cookie(token)});
  }
  if(p[0]==="auth"&&p[1]==="login"&&m==="POST"){
   if(!env.SESSION_SECRET)return fail("Cloudflare SESSION_SECRET is not configured.",503);
@@ -703,7 +742,7 @@ async function handle(req,env){
      in restriction so the homepage can show the suspension screen. */
   if(restriction){const until=restriction.expires_at?new Date(Number(restriction.expires_at)*1000).toUTCString():"";const reason=String(restriction.reason||"").trim();const msg=(restriction.restriction_type==="ban"?"This account has been permanently banned.":"This account is temporarily suspended.")+(reason?" Reason: "+reason:"")+(until?" Access is restored after "+until+".":"");return json({error:msg,restricted:true,restriction:restrictionJson(restriction)},403)}
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at<?").bind(now).run();
-  const token=await newSession(user.id,env);return json({ok:true},200,{"set-cookie":cookie(token)});
+  const token=await newSession(user.id,env,req);return json({ok:true},200,{"set-cookie":cookie(token)});
  }
   if(p[0]==="auth"&&p[1]==="access-state"&&m==="GET"){const u=await getSession(req,env);if(!u)return json({authenticated:false,restricted:false});const r=await activeRestriction(env,u.id);return json({authenticated:!r,restricted:!!r,user:r?null:u,restriction:restrictionJson(r)})}
   /* A banned/suspended session is NOT signed in anywhere: auth/me reports
@@ -713,6 +752,65 @@ async function handle(req,env){
   if(p[0]==="auth"&&p[1]==="me"&&m==="GET"){const u=await getSession(req,env);if(!u)return json({authenticated:false});const r=await activeRestriction(env,u.id);return json(r?{authenticated:false,restricted:true,restriction:restrictionJson(r)}:{authenticated:true,user:u})}
  if(p[0]==="auth"&&p[1]==="logout"&&m==="POST"){const t=cookieToken(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await hash(t)).run();return json({ok:true},200,{"set-cookie":clearCookie()})}
  const sessionUser=await getSession(req,env);if(sessionUser){const restriction=await activeRestriction(env,sessionUser.id);if(restriction&&!(p[0]==="auth"&&p[1]==="access-state"))return json({error:"Account access is restricted.",restricted:true,restriction:restrictionJson(restriction)},423)}
+
+ /* Security Vault (3A): change password + active sessions, Settings
+    sheet Account section. Signed-in only (restriction gate above
+    already ran). Responses never contain the session token or its
+    hash — sessions are named by sessionPublicId only. */
+ if(p[0]==="auth"&&p[1]==="change-password"&&p.length===2&&m==="POST"){
+  if(!sessionUser)return fail("Login required.",401);
+  if(await ipRateLimited(env,req,"change-password:",10))return fail("Too many attempts. Try again in a minute.",429);
+  const d=await readBody(req),current=d?.current_password,next=d?.new_password;
+  if(typeof current!=="string"||!current)return fail("Enter your current password.",400);
+  if(!passwordOK(next))return fail("Enter a new password of at least 8 characters.",400);
+  if(next===current)return fail("New password must be different from the current password.",400);
+  const row=await env.DB.prepare("SELECT password_hash FROM users WHERE id=?").bind(sessionUser.id).first();
+  if(!row||!await verifyPassword(current,row.password_hash))return fail("Current password is incorrect.",403);
+  /* New hash + every OTHER session revoked in one batch; this
+     device stays signed in (gallery 3A behaviour). */
+  const currentHash=await hash(cookieToken(req));
+  const results=await env.DB.batch([
+   env.DB.prepare("UPDATE users SET password_hash=? WHERE id=?").bind(await makePassword(next),sessionUser.id),
+   env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(sessionUser.id,currentHash)]);
+  return json({ok:true,revoked_sessions:Number(results?.[1]?.meta?.changes||0)});
+ }
+ if(p[0]==="auth"&&p[1]==="sessions"&&p.length===2&&m==="GET"){
+  if(!sessionUser)return fail("Login required.",401);
+  const now=Math.floor(Date.now()/1000),currentHash=await hash(cookieToken(req));
+  await ensureSessionDeviceColumns(env).catch(()=>{});
+  /* Backfill this device's label for sessions created before 3A. */
+  try{const d=sessionDevice(req);
+   await env.DB.prepare("UPDATE sessions SET device_label=?,device_kind=?,location_label=? WHERE token_hash=? AND (device_label IS NULL OR device_label='')").bind(d.label,d.kind,d.location,currentHash).run();
+  }catch(e){}
+  let rows;
+  try{rows=(await env.DB.prepare("SELECT token_hash,created_at,expires_at,device_label,device_kind,location_label FROM sessions WHERE user_id=? AND expires_at>? ORDER BY created_at DESC").bind(sessionUser.id,now).all()).results||[];}
+  catch(e){rows=(await env.DB.prepare("SELECT token_hash,created_at,expires_at FROM sessions WHERE user_id=? AND expires_at>? ORDER BY created_at DESC").bind(sessionUser.id,now).all()).results||[];}
+  const sessions=[];
+  for(const r of rows)sessions.push({id:await sessionPublicId(env,r.token_hash),current:r.token_hash===currentHash,
+   device:r.device_label||"Unknown device",kind:r.device_kind||"desktop",location:r.location_label||"",
+   created_at:Number(r.created_at)||0,expires_at:Number(r.expires_at)||0});
+  sessions.sort((a,b)=>(b.current-a.current)||(b.created_at-a.created_at));
+  return json({ok:true,sessions});
+ }
+ if(p[0]==="auth"&&p[1]==="sessions"&&p[2]==="revoke"&&p.length===3&&m==="POST"){
+  if(!sessionUser)return fail("Login required.",401);
+  const d=await readBody(req),id=typeof d?.id==="string"?d.id:"";
+  if(!/^[A-Za-z0-9_-]{32}$/.test(id))return fail("Session not found.",404);
+  const now=Math.floor(Date.now()/1000),currentHash=await hash(cookieToken(req));
+  const rows=(await env.DB.prepare("SELECT token_hash FROM sessions WHERE user_id=? AND expires_at>?").bind(sessionUser.id,now).all()).results||[];
+  let target=null;
+  for(const r of rows)if(await sessionPublicId(env,r.token_hash)===id){target=r.token_hash;break;}
+  if(!target)return fail("Session not found.",404);
+  if(target===currentHash)return fail("This is your current session. Use Log out to end it.",400);
+  const result=await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash=?").bind(sessionUser.id,target).run();
+  return json({ok:true,revoked:Number(result.meta.changes||0)});
+ }
+ if(p[0]==="auth"&&p[1]==="sessions"&&p[2]==="revoke-others"&&p.length===3&&m==="POST"){
+  if(!sessionUser)return fail("Login required.",401);
+  const currentHash=await hash(cookieToken(req));
+  const result=await env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?").bind(sessionUser.id,currentHash).run();
+  return json({ok:true,revoked_sessions:Number(result.meta.changes||0)});
+ }
 
  if(p[0]==="movie-library"&&p[1]==="folder-name-overrides"&&p.length===2&&m==="GET"){
   try{
@@ -1417,6 +1515,52 @@ async function handle(req,env){
   catch{rows=(await env.DB.prepare(peopleSql(false)).bind(...peopleBinds).all()).results||[];}
   return json({people:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:drmDisplayName(x.full_name,x.serial),avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:!!x.online}))});
  }
+ /* 4A Deep Jump Search (gallery uiux-errors-10g): server-side search
+   across ALL messages in the thread, never just the loaded page.
+   Participant-only pair, messages removed-for-me excluded, and the
+   block/restrict/banned rules answer the same generic not-found as
+   send/people-search (a peer I restricted myself stays searchable —
+   that thread lives in my Restricted folder). Results newest-first,
+   paged by offset; total counts every match in the whole history. */
+ if(p[0]==="messages"&&p[1]==="thread-search"&&m==="GET"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const peerId=(u.searchParams.get("with")||"").trim();
+  const q=String(u.searchParams.get("q")||"").trim().slice(0,120);
+  if(!peerId||peerId===user.id)return fail("Choose a conversation.",400);
+  if(!q)return json({results:[],total:0,has_more:false});
+  const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(peerId).first();
+  if(!peer)return fail("That user was not found.",404);
+  const peerRestriction=await activeRestriction(env,peerId).catch(()=>null);
+  if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
+  if(await blockBetween(env,user.id,peerId))return fail("That user was not found.",404);
+  if(await restrictedBy(env,peerId,user.id))return fail("That user was not found.",404);
+  const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
+  const like="%"+escLike(q.toLowerCase())+"%";
+  const pair="((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND lower(body) LIKE ? ESCAPE '\\'";
+  const binds=[user.id,peerId,peerId,user.id,user.id,like];
+  const rawOffset=Number(u.searchParams.get("offset")||0);
+  const offset=Number.isFinite(rawOffset)?Math.min(100000,Math.max(0,Math.floor(rawOffset))):0;
+  const countRow=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE "+pair).bind(...binds).first();
+  const total=Number(countRow?.n||0);
+  const rows=(await env.DB.prepare("SELECT id,sender_id,body,created_at FROM messages WHERE "+pair+" ORDER BY created_at DESC,id DESC LIMIT 50 OFFSET ?").bind(...binds,offset).all()).results||[];
+  return json({results:rows.map(r=>({id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at)})),total,offset,has_more:offset+rows.length<total});
+ }
+ /* 7A Role-Aware Find people online (gallery uiux-errors-10g): the
+   member view is "People you follow" who are online now — never the
+   staff-only full list and never a dead-end error. Banned/suspended
+   accounts and block/restrict in either direction are hidden
+   server-side, no email/guest data, Active Status OFF never appears
+   (presence row is deleted server-side). Staff keep admin/active-users. */
+ if(p[0]==="messages"&&p[1]==="online-following"&&m==="GET"){
+  const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
+  const nowSec=Math.floor(Date.now()/1000);
+  const onlineSql=restrict=>"SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,vp.last_seen FROM user_follows f JOIN users u ON u.id=f.following_id JOIN visitor_presence vp ON vp.presence_key='u:'||u.id AND vp.last_seen>=? LEFT JOIN user_profiles up ON up.user_id=u.id LEFT JOIN user_restrictions br ON br.user_id=u.id AND br.restriction_type IN ('ban','suspend') AND (br.expires_at IS NULL OR br.expires_at>?) WHERE f.follower_id=? AND br.user_id IS NULL AND u.id<>? AND NOT EXISTS (SELECT 1 FROM conversation_flags xb WHERE (xb.blocked=1"+(restrict?" OR xb.restricted=1":"")+") AND ((xb.user_id=? AND xb.peer_id=u.id) OR (xb.user_id=u.id AND xb.peer_id=?))) ORDER BY vp.last_seen DESC LIMIT 50";
+  const onlineBinds=[nowSec-30,nowSec,user.id,user.id,user.id,user.id];
+  let rows;
+  try{rows=(await env.DB.prepare(onlineSql(true)).bind(...onlineBinds).all()).results||[];}
+  catch{rows=(await env.DB.prepare(onlineSql(false)).bind(...onlineBinds).all()).results||[];}
+  return json({people:rows.map(x=>({id:x.id,username:x.username||"",role:x.role||"user",name:drmDisplayName(x.full_name,x.serial),avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,online:true,last_seen:Number(x.last_seen||0)}))});
+ }
  if(p[0]==="messages"&&!p[1]&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in to send messages.",401);
   const d=await readBody(req),to=String(d?.recipient_id||"").trim(),body=String(d?.body||"").trim();
@@ -1517,19 +1661,45 @@ async function handle(req,env){
    const beforeRaw=(u.searchParams.get("before")||"").trim();
    let beforeAt=null,beforeId="";
    if(beforeRaw){const cut=beforeRaw.indexOf(":");beforeAt=Number(cut>0?beforeRaw.slice(0,cut):beforeRaw);beforeId=cut>0?beforeRaw.slice(cut+1):"";if(!Number.isFinite(beforeAt)||beforeAt<0)return fail("Invalid message cursor.",400);}
+   /* 4A Deep Jump: ?around=<message_id> loads the window around one
+      message (25 older + target + 25 newer) so a search result click
+      lands in context however old it is. Same guards as thread-search;
+      no Seen-marking (it is not the latest page). has_more/next_cursor
+      still describe the older side, has_newer the newer side. */
+   const aroundId=(u.searchParams.get("around")||"").trim();
+   let aroundTarget=null;
+   if(aroundId){
+    const peerRestriction=await activeRestriction(env,peerId).catch(()=>null);
+    if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
+    if(await blockBetween(env,user.id,peerId))return fail("That user was not found.",404);
+    if(await restrictedBy(env,peerId,user.id))return fail("That user was not found.",404);
+    aroundTarget=await env.DB.prepare("SELECT id,created_at FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(aroundId,user.id,peerId,peerId,user.id,user.id).first();
+    if(!aroundTarget)return fail("That message was not found.",404);
+   }
    const now=Math.floor(Date.now()/1000);
    /* Blocked/spam/restricted peer: opening the thread must not set
       read_at, so the sender never sees Seen ("They won't be told"). */
    let peerFlagged=false;
    try{const fl=await env.DB.prepare("SELECT blocked,spam,restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first();peerFlagged=!!(fl&&(fl.blocked||fl.spam||fl.restricted));}
    catch{const fl=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first().catch(()=>null);peerFlagged=!!fl?.blocked;}
-   if(beforeAt===null&&!peerFlagged)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
+   if(beforeAt===null&&!aroundId&&!peerFlagged)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(now,user.id,peerId,user.id).run();
    const receiptsOff=(await chatSettingsFor(peerId)).chatReadReceipts===false;
    const cursorSql=beforeAt===null?"":" AND (created_at<? OR (created_at=? AND id<?))";
    const cursorBinds=beforeAt===null?[]:[beforeAt,beforeAt,beforeId];
-   const fetched=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)"+cursorSql+" ORDER BY created_at DESC,id DESC LIMIT ?").bind(user.id,peerId,peerId,user.id,user.id,...cursorBinds,limit+1).all()).results||[];
-   const hasMore=fetched.length>limit;
-   const rows=fetched.slice(0,limit).reverse();
+   const pairSql="((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)";
+   const pairBinds=[user.id,peerId,peerId,user.id,user.id];
+   let rows,hasMore,hasNewer=false;
+   if(aroundTarget){
+    const at=Number(aroundTarget.created_at);
+    const older=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE "+pairSql+" AND (created_at<? OR (created_at=? AND id<=?)) ORDER BY created_at DESC,id DESC LIMIT 27").bind(...pairBinds,at,at,aroundId).all()).results||[];
+    const newer=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE "+pairSql+" AND (created_at>? OR (created_at=? AND id>?)) ORDER BY created_at ASC,id ASC LIMIT 26").bind(...pairBinds,at,at,aroundId).all()).results||[];
+    hasMore=older.length>26;hasNewer=newer.length>25;
+    rows=[...older.slice(0,26).reverse(),...newer.slice(0,25)];
+   }else{
+    const fetched=(await env.DB.prepare("SELECT id,sender_id,body,created_at,read_at,reply_to_id FROM messages WHERE "+pairSql+cursorSql+" ORDER BY created_at DESC,id DESC LIMIT ?").bind(...pairBinds,...cursorBinds,limit+1).all()).results||[];
+    hasMore=fetched.length>limit;
+    rows=fetched.slice(0,limit).reverse();
+   }
    const nextCursor=hasMore&&rows.length?Number(rows[0].created_at)+":"+rows[0].id:null;
    const mids=rows.map(r=>r.id);
    let reactById={};
@@ -1537,7 +1707,7 @@ async function handle(req,env){
    const replyIds=[...new Set(rows.map(r=>r.reply_to_id).filter(Boolean))];
    let replyById={};
    if(replyIds.length){const rp=await inQuery(env,replyIds,ph=>"SELECT m.id,m.body,m.sender_id,u.username,up.full_name FROM messages m LEFT JOIN users u ON u.id=m.sender_id LEFT JOIN user_profiles up ON up.user_id=m.sender_id WHERE m.id IN ("+ph+") AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=m.id)",[user.id]);for(const x of rp)replyById[x.id]=x;}
-  return json({peer:{id:peer.id,name:drmDisplayName(peer.full_name,peer.serial),username:peer.username||"",role:peer.role||"user",online:!!peer.online,avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor});
+  return json({peer:{id:peer.id,name:drmDisplayName(peer.full_name,peer.serial),username:peer.username||"",role:peer.role||"user",online:!!peer.online,avatar_url:peer.avatar_key?"/api/admin/users/"+encodeURIComponent(peer.id)+"/avatar?v="+Number(peer.avatar_updated||0):null},messages:rows.map(r=>{const rs=reactById[r.id]||[];const counts={};for(const x of rs)counts[x.emoji]=(counts[x.emoji]||0)+1;const reactions=Object.entries(counts).map(([emoji,count])=>({emoji,count,mine:rs.some(x=>x.user_id===user.id&&x.emoji===emoji)}));const rp=r.reply_to_id?replyById[r.reply_to_id]:null;return {id:r.id,sender_id:r.sender_id,body:r.body,created_at:Number(r.created_at),read_at:(r.read_at&&!(receiptsOff&&r.sender_id===user.id))?Number(r.read_at):null,reply:rp?{body:rp.body,sender_id:rp.sender_id,sender_name:String(rp.full_name||"").trim()||rp.username||"User"}:null,reactions};}),has_more:hasMore,next_cursor:nextCursor,has_newer:hasNewer,around_id:aroundId||null});
  }
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
@@ -1686,18 +1856,26 @@ async function handle(req,env){
       total stays the full notification count. */
    const q=String(u.searchParams.get("q")||"").trim().slice(0,120).toLowerCase();
    const unreadOnly=u.searchParams.get("unread")==="1";
+   /* 10A Needs-Action Segment (gallery uiux-errors-10g): ?action=1
+      filters server-side to still-actionable pending upload/edit
+      (state, read or not) plus unread report-family rows — the
+      exact predicate of notifNeedsAction() in notifications.js;
+      action_total below uses the same clause for the segment count. */
+   const actionOnly=u.searchParams.get("action")==="1";
+   const actionClause="((n.type='pending_upload' AND v.approval_status='pending') OR (n.type='pending_edit' AND EXISTS(SELECT 1 FROM pending_edits pe WHERE pe.video_id=n.video_id)) OR (n.read_at IS NULL AND (n.type LIKE '%report%' OR n.type LIKE '%apply%' OR n.type LIKE '%application%' OR n.type LIKE '%approval%')))";
    const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
    const like="%"+escLike(q)+"%";
    const where=["n.user_id=?"],binds=[nUser.id];
    if(unreadOnly)where.push("n.read_at IS NULL");
+   if(actionOnly)where.push(actionClause);
    if(q){where.push("(lower(COALESCE(n.title,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.body,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.type,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(v.title,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(v.category,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(u.username,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\')");binds.push(like,like,like,like,like,like,like);}
    const fromWhere="FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE "+where.join(" AND ");
    const rows=(await env.DB.prepare("SELECT n.*,EXISTS(SELECT 1 FROM pending_edits pe WHERE pe.video_id=n.video_id) AS has_pending_edit,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,u.role AS actor_role,u.rowid AS actor_serial,up.full_name AS actor_full_name,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated "+fromWhere+" ORDER BY n.created_at DESC LIMIT 50 OFFSET ?").bind(...binds,offset).all()).results||[];
-   const matchCount=(q||unreadOnly)?await env.DB.prepare("SELECT COUNT(*) AS n "+fromWhere).bind(...binds).first():null;
-   const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(read_at IS NULL) AS unread,SUM(read_at IS NULL AND (type LIKE '%pending%' OR type LIKE '%report%' OR type LIKE '%apply%' OR type LIKE '%application%' OR type LIKE '%approval%')) AS action_unread FROM notifications WHERE user_id=?").bind(nUser.id).first();
-   const total=Number(counts?.total||0),unread=Number(counts?.unread||0),action_unread=Number(counts?.action_unread||0);
+   const matchCount=(q||unreadOnly||actionOnly)?await env.DB.prepare("SELECT COUNT(*) AS n "+fromWhere).bind(...binds).first():null;
+   const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(n.read_at IS NULL) AS unread,SUM(n.read_at IS NULL AND (n.type LIKE '%pending%' OR n.type LIKE '%report%' OR n.type LIKE '%apply%' OR n.type LIKE '%application%' OR n.type LIKE '%approval%')) AS action_unread,SUM(CASE WHEN "+actionClause+" THEN 1 ELSE 0 END) AS action_total FROM notifications n LEFT JOIN videos v ON v.id=n.video_id WHERE n.user_id=?").bind(nUser.id).first();
+   const total=Number(counts?.total||0),unread=Number(counts?.unread||0),action_unread=Number(counts?.action_unread||0),action_total=Number(counts?.action_total||0);
    const search_total=matchCount?Number(matchCount.n||0):total;
-   return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread,total,search_total,q,has_more:offset+rows.length<search_total});
+   return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread,action_total,total,search_total,q,has_more:offset+rows.length<search_total});
   }
   if(p[1]==="read"&&m==="POST"){const d=await readBody(req);if(d?.all)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(Date.now(),nUser.id).run();else if(d?.id&&d?.unread)await env.DB.prepare("UPDATE notifications SET read_at=NULL WHERE id=? AND user_id=?").bind(String(d.id),nUser.id).run();else if(d?.id)await env.DB.prepare("UPDATE notifications SET read_at=? WHERE id=? AND user_id=?").bind(Date.now(),String(d.id),nUser.id).run();return json({ok:true});}
   if(p[1]==="delete"&&m==="POST"){const d=await readBody(req);if(d?.id)await env.DB.prepare("DELETE FROM notifications WHERE id=? AND user_id=?").bind(String(d.id),nUser.id).run();return json({ok:true});}

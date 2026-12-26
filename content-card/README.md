@@ -28,7 +28,13 @@ URL the poster centre shows the premium glass play button
 player (`.trailer-backdrop`/`.trailer-modal`, YouTube-nocookie
 embed, autoplay, close/backdrop/Esc) and never opens the detail.
 No trailer = no play button (the old hover-only fake play disc is
-deleted).
+deleted). 1A Auto-Duck Cinema (gallery `uiux-errors-10g`): opening
+the trailer calls `DRMAudioPlayer.duckForTrailer()` (music fades
+out and pauses, toast "Music paused for trailer" only if it was
+playing); close/backdrop/Esc calls `resumeAfterTrailer()` (resumes
+at the same volume if it was playing, toast "Trailer closed —
+music resumed ♪"). A trailer replacing an open trailer carries
+the duck over without a resume/re-duck flicker.
 
 ## Dependencies
 Uses the shared `DRMUtils.esc()` (`shared/utils.js`) and

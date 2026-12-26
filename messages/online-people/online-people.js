@@ -1,6 +1,10 @@
-/* Online People — "Find people online" inside the Chats panel.
-   Moved 2026-12-17 from the deleted /live-users page (live-users/ folder):
-   same staff-only access, same account sheet / Block List / dialog logic.
+/* Online People inside the Chats panel — 7A Role-Aware Row
+   (gallery uiux-errors-10g): staff see the full "Find people online"
+   list with account sheet / Block List (moved 2026-12-17 from the
+   deleted /live-users page); a member sees "People you follow" who
+   are online now, with a Message button — never the staff-only
+   dead-end error. The split is enforced server-side
+   (admin/active-users vs messages/online-following).
    Homepage wiring: window.DRMOnlinePeople.open()/close()/setQuery().
    Presence heartbeat is NOT here — homepage.js already beats /api/presence. */
 (function(){
@@ -8,7 +12,7 @@
 const $=s=>document.querySelector(s);
 let opOpen=false,opReady=false,opQuery="";
 let opViewer=null,refreshTimer=null,latestUsers=[],accountUsers=[],selectedUser=null,drawerCloseTimer=null,restrictionCloseTimer=null,restrictionView="ban",drawerReturnFocus=null,restrictionsReturnFocus=null;
-let isOwner=false;
+let isOwner=false,isStaff=false;
 const overlayState={drawer:false,restrictions:false,drawerClosing:false,restrictionsClosing:false,dialog:false,restrictionHandoff:false};
 const drawerBackdrop=$("#opDrawerBackdrop");
 /* ================= SECTION: Overlay lifecycle ================= */
@@ -52,14 +56,42 @@ function roleIcon(kind){if(kind==="mod")return '<svg viewBox="0 0 16 16" aria-hi
 function flatten(data){return [...(data.admins||[]),...(data.members||[]),...(data.guests||[])].map(u=>({...u,role:u.role||"guest"})).sort((a,b)=>({owner:0,moderator:1,admin:2,user:3,guest:4}[a.role]??5)-({owner:0,moderator:1,admin:2,user:3,guest:4}[b.role]??5)||Number(b.last_seen||0)-Number(a.last_seen||0))}
 function isRestricted(u){return !!u?.restriction_type&&(u.restriction_expires_at==null||Number(u.restriction_expires_at)>Math.floor(Date.now()/1000))}
 /* ================= SECTION: Render ================= */
-function render(){const q=opQuery.trim().toLocaleLowerCase();const rows=latestUsers.filter(u=>String(u.name||"").toLocaleLowerCase().includes(q)||String(u.username||"").toLocaleLowerCase().includes(q)||String(u.email||"").toLocaleLowerCase().includes(q));$("#opCount").textContent=latestUsers.length.toLocaleString();$("#opUpdated").textContent="UPDATED "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-if(!rows.length){$("#opList").innerHTML='<div class="op-state">'+(q?"No matching online users.":"No users are currently online.")+'</div>';return}
-const groups=[["owner","Owner"],["moderator","Moderator"],["admin","Admin"],["user","Member"],["guest","Guest"]];$("#opList").innerHTML=groups.map(([role,title])=>{const list=rows.filter(u=>u.role===role);if(!list.length)return "";return '<section class="op-group"><div class="op-group-heading">'+title+'</div>'+list.map(u=>{const name=String(u.name||u.email||"Guest").trim()||"Guest",r=roleInfo(role),canOpen=!!u.id,avatar='<img src="'+DRMUtils.esc(u.avatar_url||"/assets/icons/default-avatar.svg")+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">';return '<div class="op-row" data-user-id="'+DRMUtils.esc(u.id||"")+'"><button type="button" class="op-row-main" data-message-user-id="'+DRMUtils.esc(u.id||"")+'" aria-label="Message '+DRMUtils.esc(name)+'" '+(canOpen?'':'disabled aria-disabled="true"')+'><span class="op-avatar">'+avatar+'<i class="op-presence-dot"></i></span><span class="op-row-copy"><span class="op-name">'+DRMUtils.esc(name)+DRMUtils.verifiedBadge(role)+'</span><span class="op-role '+(role==="guest"?"op-role--guest":"role-badge ")+''+(role==="owner"?"role-badge--owner":role==="moderator"?"role-badge--moderator":role==="admin"?"role-badge--admin":role==="user"?"role-badge--member":"")+'">'+roleIcon(r[1])+DRMUtils.esc(r[0])+'</span></span></button>'+(canOpen?'<button type="button" class="op-row-more" data-account-user-id="'+DRMUtils.esc(u.id)+'" aria-label="Account options for '+DRMUtils.esc(name)+'" title="Account options"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>':"")+'</div>'}).join("")+'</section>'}).join("");syncSourceHighlight()}
+function render(){
+ const q=opQuery.trim().toLocaleLowerCase();
+ const rows=latestUsers.filter(u=>String(u.name||"").toLocaleLowerCase().includes(q)||String(u.username||"").toLocaleLowerCase().includes(q)||String(u.email||"").toLocaleLowerCase().includes(q));
+ $("#opCount").textContent=latestUsers.length.toLocaleString();
+ $("#opUpdated").textContent="UPDATED "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ if(!rows.length){
+  $("#opList").innerHTML='<div class="op-state">'+(isStaff?(q?"No matching online users.":"No users are currently online."):(q?"No matching people you follow are online.":"No one you follow is online right now."))+'</div>';
+  return;
+ }
+ const avatarOf=u=>'<img src="'+DRMUtils.esc(u.avatar_url||"/assets/icons/default-avatar.svg")+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">';
+ if(!isStaff){
+  /* 7A member row (gallery exact): avatar + green dot, name,
+     "@username · Active now", blue Message pill. No account sheet. */
+  $("#opList").innerHTML=rows.map(u=>{
+   const name=String(u.name||u.username||"User").trim()||"User";
+   return '<div class="op-row" data-user-id="'+DRMUtils.esc(u.id||"")+'"><button type="button" class="op-row-main" data-message-user-id="'+DRMUtils.esc(u.id||"")+'" aria-label="Message '+DRMUtils.esc(name)+'"><span class="op-avatar">'+avatarOf(u)+'<i class="op-presence-dot"></i></span><span class="op-row-copy"><span class="op-name">'+DRMUtils.esc(name)+DRMUtils.verifiedBadge(u.role)+'</span><span class="op-sub">'+(u.username?"@"+DRMUtils.esc(u.username)+" · ":"")+'Active now</span></span></button><button type="button" class="op-message-btn" data-message-user-id="'+DRMUtils.esc(u.id||"")+'" aria-label="Message '+DRMUtils.esc(name)+'">Message</button></div>';
+  }).join("");
+  return;
+ }
+ const groups=[["owner","Owner"],["moderator","Moderator"],["admin","Admin"],["user","Member"],["guest","Guest"]];
+ $("#opList").innerHTML=groups.map(([role,title])=>{
+  const list=rows.filter(u=>u.role===role);
+  if(!list.length)return "";
+  return '<section class="op-group"><div class="op-group-heading">'+title+'</div>'+list.map(u=>{
+   const name=String(u.name||u.email||"Guest").trim()||"Guest",r=roleInfo(role),canOpen=!!u.id;
+   return '<div class="op-row" data-user-id="'+DRMUtils.esc(u.id||"")+'"><button type="button" class="op-row-main" data-message-user-id="'+DRMUtils.esc(u.id||"")+'" aria-label="Message '+DRMUtils.esc(name)+'" '+(canOpen?'':'disabled aria-disabled="true"')+'><span class="op-avatar">'+avatarOf(u)+'<i class="op-presence-dot"></i></span><span class="op-row-copy"><span class="op-name">'+DRMUtils.esc(name)+DRMUtils.verifiedBadge(role)+'</span><span class="op-role '+(role==="guest"?"op-role--guest":"role-badge ")+(role==="owner"?"role-badge--owner":role==="moderator"?"role-badge--moderator":role==="admin"?"role-badge--admin":role==="user"?"role-badge--member":"")+'">'+roleIcon(r[1])+DRMUtils.esc(r[0])+'</span></span></button>'+(canOpen?'<button type="button" class="op-row-more" data-account-user-id="'+DRMUtils.esc(u.id)+'" aria-label="Account options for '+DRMUtils.esc(name)+'" title="Account options"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>':"")+'</div>';
+  }).join("")+'</section>';
+ }).join("");
+ syncSourceHighlight();
+}
 /* ================= SECTION: Load users + heartbeat ================= */
-async function loadUsers(){if(isOwner){const [active,all]=await Promise.all([api("admin/active-users"),api("admin/users")]);latestUsers=flatten(active);accountUsers=Array.isArray(all)?all:[];}else{const active=await api("admin/active-users");latestUsers=flatten(active);accountUsers=[];}render();if($("#opRestrictionsModal")?.classList.contains("is-open"))renderRestrictions()}
+async function loadUsers(){if(!isStaff){const d=await api("messages/online-following");latestUsers=(d.people||[]).map(u=>({...u,role:u.role||"user"}));accountUsers=[];render();return;}if(isOwner){const [active,all]=await Promise.all([api("admin/active-users"),api("admin/users")]);latestUsers=flatten(active);accountUsers=Array.isArray(all)?all:[];}else{const active=await api("admin/active-users");latestUsers=flatten(active);accountUsers=[];}render();if($("#opRestrictionsModal")?.classList.contains("is-open"))renderRestrictions()}
 function syncSourceHighlight(){document.querySelectorAll(".op-row.is-source-highlight").forEach(row=>row.classList.remove("is-source-highlight"));if(!selectedUser||!$("#opUserDrawer")?.classList.contains("is-open"))return;const row=[...document.querySelectorAll(".op-row")].find(item=>String(item.dataset.userId)===String(selectedUser.id));row?.classList.add("is-source-highlight")}
 /* ================= SECTION: User drawer ================= */
 function openDrawer(id){
+ if(!isStaff)return;
  const u=isOwner?accountUsers.find(x=>String(x.id)===String(id)):latestUsers.find(x=>String(x.id)===String(id));
  if(!u){notice("Account record for this user was not found.");return}
  if(!drawerReturnFocus){const active=document.activeElement;drawerReturnFocus=restrictionsReturnFocus&&overlayState.restrictionHandoff?restrictionsReturnFocus:$("#opList").contains(active)?active:[...document.querySelectorAll(".op-row")].find(row=>String(row.dataset.userId)===String(id))||null;}
@@ -154,7 +186,33 @@ function openMessageComposer(u){
 }
 async function handleDrawerAction(action){const u=selectedUser;if(!u)return;closeDrawer();setTimeout(async()=>{try{if(action==="details")showDetails(u);else if(action==="activity")await showActivity(u);else if(action==="copy"){await navigator.clipboard.writeText(u.email||"");notice("Email address copied.")}else if(action==="message"){if(typeof window.msgDockOpen==="function"&&!(opViewer&&String(opViewer.id)===String(u.id)))window.msgDockOpen(u.id,String(u.name||u.username||u.email||"User").trim()||"User",u.avatar_url||"",u.role||"");else if(opViewer&&String(opViewer.id)===String(u.id))notice("This is you.");else openMessageComposer(u);}else if(action==="promote")await changeRole(u,"admin");else if(action==="promote-mod")await changeRole(u,"moderator");else if(action==="demote")await changeRole(u,"user");else if(action==="demote-mod")await changeRole(u,"admin");else if(action==="remove-mod")await changeRole(u,"user");else if(action==="revoke")await revokeSessions(u);else if(["suspend","ban","restore"].includes(action))await restrictUser(u,action)}catch(e){notice(e.message);try{await loadUsers()}catch{}}},390)}
 /* ================= SECTION: Init + event listeners ================= */
-async function ensureInit(){if(opReady)return true;try{const status=await api("auth/status");if(!status.configured)throw new Error("Admin system is not configured.");const me=await api("auth/me");if(!me.authenticated)throw new Error("Please sign in first.");if(!["owner","admin","moderator"].includes(me.user.role))throw new Error("Only the Owner, Moderators and Admins can see who is online.");opViewer=me.user;isOwner=me.user.role==="owner";$("#opRestrictionsOpen").hidden=!isOwner;const k=$("#opDrawerKicker");if(k)k.textContent=isOwner?"ACCOUNT CONTROL / OWNER":"ACCOUNT";opReady=true;await loadUsers();return true}catch(e){$("#opList").innerHTML='<div class="op-state error">'+DRMUtils.esc(e.message)+'</div>';$("#opCount").textContent="—";$("#opUpdated").textContent="";return false}}
+async function ensureInit(){
+ try{
+  const status=await api("auth/status");
+  if(!status.configured)throw new Error("Admin system is not configured.");
+  const me=await api("auth/me");
+  if(!me.authenticated)throw new Error("Please sign in first.");
+  if(opReady&&opViewer&&String(opViewer.id)===String(me.user.id)&&opViewer.role===me.user.role)return true;
+  /* Identity or role changed without reload: drop the previous
+     viewer's list before showing this viewer's. */
+  latestUsers=[];accountUsers=[];selectedUser=null;
+  opViewer=me.user;
+  isStaff=["owner","admin","moderator"].includes(me.user.role);
+  isOwner=me.user.role==="owner";
+  $("#opRestrictionsOpen").hidden=!isOwner;
+  const k=$("#opDrawerKicker");if(k)k.textContent=isOwner?"ACCOUNT CONTROL / OWNER":"ACCOUNT";
+  const foot=$("#opFootnote");
+  if(foot)foot.textContent=isStaff?"Presence refreshes automatically · Online window 30 seconds":"People you follow who are active now · refreshes automatically";
+  opReady=true;
+  await loadUsers();
+  return true;
+ }catch(e){
+  opReady=false;
+  $("#opList").innerHTML='<div class="op-state error">'+DRMUtils.esc(e.message)+'</div>';
+  $("#opCount").textContent="—";$("#opUpdated").textContent="";
+  return false;
+ }
+}
 $("#opList").addEventListener("click",e=>{
  const more=e.target.closest("[data-account-user-id]");
  if(more){e.stopPropagation();const id=more.dataset.accountUserId,drawer=$("#opUserDrawer"),sameUser=drawer?.classList.contains("is-open")&&String(selectedUser?.id)===String(id);drawerReturnFocus=more;if(sameUser)closeDrawer();else openDrawer(id);return;}

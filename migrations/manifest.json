@@ -527,6 +527,17 @@
       "notes": [
         "ALTER TABLE ADD COLUMN is not re-runnable once applied. API/bot add the column lazily and fail safe, so code may deploy before this is applied."
       ]
+    },
+    {
+      "order": 49,
+      "file": "0047_session_device.sql",
+      "purpose": "sessions.device_label/device_kind/location_label: Security Vault (3A Frosted Security Vault, gallery uiux-errors-10g) lists real active sessions in the Settings sheet and revokes other devices; device + coarse location captured at sign-in, only the SHA-256 token hash stored as before.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ADD COLUMN is not re-runnable once applied. API adds the columns lazily and falls back to the original session insert, so code may deploy before this is applied."
+      ]
     }
   ]
 }

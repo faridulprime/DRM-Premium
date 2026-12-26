@@ -238,7 +238,7 @@ async function openThread(peerId){
   +avatarHtml(d.peer.avatar_url,"msg-avatar")
   +'<span class="msg-thread-title">'+DRMUtils.esc(d.peer.name)+DRMUtils.verifiedBadge(d.peer.role)+'</span>'
   +(d.peer.online?'<span class="msg-active-chip">Active now</span>':'<span class="msg-thread-role">'+DRMUtils.esc((d.peer.username?"@"+d.peer.username+" · ":"")+role)+'</span>');
- $("#msgThreadSearchWrap").hidden=false;$("#msgThreadSearch").value="";$("#msgThreadSearchNote").textContent="";
+ $("#msgThreadSearchWrap").hidden=false;deepReset();
  $("#msgComposer").hidden=false;
  box.value=peerDrafts[peerId]||"";$("#msgSend").classList.toggle("ready",!!box.value.trim());
  renderThread(threadMsgs,{stick:true});
@@ -295,24 +295,151 @@ function renderThread(msgs,opts={}){
   html+='<span class="msg-dock-status">'+(t==="just now"?"Sent just now":"Sent "+t+" ago")+'</span>';
  }
  body.innerHTML=html;
- applyThreadSearch();
+ deepHighlight(false);
  if(opts.preserveHeight!=null)body.scrollTop=body.scrollHeight-opts.preserveHeight+(opts.preserveTop||0);
  else if(near||opts.stick)body.scrollTop=body.scrollHeight;
 }
-/* 5A conversation search rail: dim non-matches, count matches. */
-function applyThreadSearch(){
- const q=$("#msgThreadSearch").value.trim().toLowerCase();
- const note=$("#msgThreadSearchNote");
- if(!q){document.querySelectorAll("#msgThreadBody .msg-dock-row").forEach(r=>r.style.opacity="");note.textContent="";return;}
- let n=0;
- document.querySelectorAll("#msgThreadBody .msg-dock-row").forEach(r=>{
-  const m=threadById[r.dataset.mid];
-  const hit=!!m&&String(m.body||"").toLowerCase().includes(q);
-  r.style.opacity=hit?"":"0.3";if(hit)n++;
- });
- note.textContent=n+" matching message"+(n===1?"":"s");
+/* 4A Deep Jump Search (gallery uiux-errors-10g): server-side search
+   across ALL messages in the thread (the old rail only dimmed the
+   loaded page and reported "0 matching" for older messages — deleted
+   at the root). Results list + ↑ older / ↓ newer; clicking a result
+   loads the window around that message and rings it yellow. While
+   jumped into history, polling does not yank the thread back to the
+   latest page; ↓ Latest (or sending) returns. */
+let deep={q:"",results:[],total:0,hasMore:false,index:-1,seq:0,jumped:false,timer:null};
+function deepReset(){
+ deep.seq++;clearTimeout(deep.timer);
+ deep={q:"",results:[],total:0,hasMore:false,index:-1,seq:deep.seq,jumped:false,timer:null};
+ const input=$("#msgThreadSearch");if(input)input.value="";
+ deepRender();
 }
-$("#msgThreadSearch").addEventListener("input",applyThreadSearch);
+function deepNote(){
+ const note=$("#msgThreadSearchNote"),meta=$("#msgDeepSearchMeta");
+ const up=$("#msgDeepSearchUp"),down=$("#msgDeepSearchDown"),latest=$("#msgDeepSearchLatest");
+ const has=deep.results.length>0;
+ up.disabled=down.disabled=!has;
+ latest.hidden=!deep.jumped;
+ meta.hidden=!(deep.q||deep.jumped);
+ if(deep.index>=0&&has)note.textContent="Match "+(deep.index+1)+" of "+deep.total+" · searched all messages";
+ else if(deep.q&&deep.total)note.textContent=deep.total+" matching message"+(deep.total===1?"":"s")+" · searched all messages";
+ else if(deep.q)note.textContent=deep.searching?"Searching all messages…":"No matches in this conversation.";
+ else note.textContent=deep.jumped?"Viewing older messages.":"";
+}
+function deepSnippet(body,q){
+ const text=String(body||"");
+ const at=text.toLowerCase().indexOf(q.toLowerCase());
+ if(at<0)return DRMUtils.esc(text.slice(0,140));
+ const from=Math.max(0,at-50),to=Math.min(text.length,at+q.length+70);
+ return (from>0?"…":"")+DRMUtils.esc(text.slice(from,at))+"<mark>"+DRMUtils.esc(text.slice(at,at+q.length))+"</mark>"+DRMUtils.esc(text.slice(at+q.length,to))+(to<text.length?"…":"");
+}
+function deepRender(){
+ const box=$("#msgDeepSearchResults");
+ if(!deep.q||!deep.results.length){box.hidden=true;box.innerHTML="";deepNote();return;}
+ box.hidden=false;
+ box.innerHTML=deep.results.map((r,i)=>{
+  const who=r.sender_id===me.id?"You":currentPeerName;
+  return '<button type="button" class="msg-deepsearch-result'+(i===deep.index?" is-current":"")+'" data-deep-index="'+i+'"><span class="msg-deepsearch-copy"><span class="msg-deepsearch-snippet">'+deepSnippet(r.body,deep.q)+'</span><span class="msg-deepsearch-when">'+DRMUtils.esc(who)+" · "+DRMUtils.esc(fullTime(r.created_at))+'</span></span></button>';
+ }).join("")+(deep.hasMore?'<button type="button" class="msg-deepsearch-more" id="msgDeepSearchMore">Load more matches</button>':"");
+ deepNote();
+}
+function deepHighlight(scroll){
+ document.querySelectorAll("#msgThreadBody .msg-dock-row.is-search-hit").forEach(r=>r.classList.remove("is-search-hit"));
+ const cur=deep.results[deep.index];
+ if(!cur)return;
+ const row=document.querySelector('#msgThreadBody .msg-dock-row[data-mid="'+CSS.escape(String(cur.id))+'"]');
+ if(!row)return;
+ row.classList.add("is-search-hit");
+ if(scroll){
+  const body=$("#msgThreadBody"),br=body.getBoundingClientRect(),rr=row.getBoundingClientRect();
+  body.scrollTop+=rr.top-br.top-(body.clientHeight-rr.height)/2;
+ }
+}
+async function deepSearch(offset){
+ const q=$("#msgThreadSearch").value.trim();
+ if(!currentPeer)return;
+ if(!q){deep.seq++;deep.q="";deep.results=[];deep.total=0;deep.hasMore=false;deep.index=-1;deep.searching=false;deepRender();deepHighlight(false);return;}
+ const peer=currentPeer,seq=++deep.seq;
+ deep.q=q;deep.searching=true;
+ if(!offset){deep.results=[];deep.total=0;deep.index=-1;}
+ deepRender();
+ try{
+  const d=await api("messages/thread-search?with="+encodeURIComponent(peer)+"&q="+encodeURIComponent(q)+"&offset="+encodeURIComponent(offset||0));
+  if(seq!==deep.seq||peer!==currentPeer)return;
+  deep.searching=false;
+  deep.results=offset?[...deep.results,...(d.results||[])]:d.results||[];
+  deep.total=Number(d.total||0);deep.hasMore=!!d.has_more;
+  deepRender();
+ }catch(e){
+  if(seq!==deep.seq||peer!==currentPeer)return;
+  deep.searching=false;deep.results=[];deep.total=0;deep.hasMore=false;deepRender();
+  $("#msgThreadSearchNote").textContent=e.message||"Search failed. Try again.";
+  $("#msgDeepSearchMeta").hidden=false;
+ }
+}
+async function deepJump(index){
+ const r=deep.results[index];
+ if(!r||!currentPeer)return;
+ const peer=currentPeer,seq=++deep.seq;
+ deep.index=index;deepRender();
+ try{
+  const d=await api("messages/thread?with="+encodeURIComponent(peer)+"&around="+encodeURIComponent(r.id));
+  if(seq!==deep.seq||peer!==currentPeer)return;
+  stashFailed(peer);
+  deep.jumped=true;
+  threadCursor=d.next_cursor||null;threadHasMore=!!d.has_more;threadLoadedOlder=true;
+  threadLatestIds=new Set((d.messages||[]).map(m=>m.id));
+  lastThreadKey="";
+  renderThread([...(d.messages||[]),...(failedByPeer[peer]||[])]);
+  deepRender();deepHighlight(true);
+ }catch(e){if(seq===deep.seq&&peer===currentPeer)notice(e.message||"Could not jump to that message.");}
+}
+async function deepExitJump(){
+ if(!currentPeer)return;
+ const peer=currentPeer;
+ deep.jumped=false;deep.index=-1;
+ try{
+  const d=await api("messages/thread?with="+encodeURIComponent(peer));
+  if(peer!==currentPeer)return;
+  stashFailed(peer);
+  threadCursor=d.next_cursor||null;threadHasMore=!!d.has_more;threadLoadedOlder=false;
+  threadLatestIds=new Set((d.messages||[]).map(m=>m.id));
+  lastThreadKey="";
+  renderThread([...(d.messages||[]),...(failedByPeer[peer]||[])],{stick:true});
+ }catch(e){notice(e.message||"Could not load the latest messages.");}
+ deepRender();deepHighlight(false);
+}
+/* While jumped, refresh() deliberately leaves the history window
+   alone, so in-window changes reload the window (or leave it). */
+async function deepAfterChange(removedId){
+ if(!deep.jumped){lastThreadKey="";await refresh();return;}
+ const cur=deep.results[deep.index];
+ if(removedId&&cur&&String(cur.id)===String(removedId)){await deepExitJump();await deepSearch(0);return;}
+ if(deep.index>=0)await deepJump(deep.index);
+}
+$("#msgThreadSearch").addEventListener("input",()=>{
+ clearTimeout(deep.timer);
+ deep.timer=setTimeout(()=>deepSearch(0),350);
+});
+$("#msgThreadSearch").addEventListener("keydown",e=>{
+ if(e.key!=="Enter")return;
+ e.preventDefault();clearTimeout(deep.timer);deepSearch(0);
+});
+$("#msgDeepSearchGo").addEventListener("click",()=>{clearTimeout(deep.timer);deepSearch(0);});
+$("#msgDeepSearchResults").addEventListener("click",e=>{
+ if(e.target.closest("#msgDeepSearchMore")){deepSearch(deep.results.length);return;}
+ const b=e.target.closest("[data-deep-index]");
+ if(b)deepJump(Number(b.dataset.deepIndex));
+});
+/* Results are newest-first: ↑ goes to the older match, ↓ the newer. */
+$("#msgDeepSearchUp").addEventListener("click",()=>{
+ if(!deep.results.length)return;
+ deepJump(deep.index<0?0:(deep.index+1)%deep.results.length);
+});
+$("#msgDeepSearchDown").addEventListener("click",()=>{
+ if(!deep.results.length)return;
+ deepJump(deep.index<0?0:(deep.index-1+deep.results.length)%deep.results.length);
+});
+$("#msgDeepSearchLatest").addEventListener("click",deepExitJump);
 
 function replySet(m){
  replyTo=m;
@@ -330,7 +457,7 @@ async function reactToggle(mid,emoji){
  try{
   if(mine&&mine.emoji===emoji)await api("messages/"+encodeURIComponent(mid)+"/reactions",{method:"DELETE"});
   else await api("messages/"+encodeURIComponent(mid)+"/reactions",{method:"POST",body:JSON.stringify({emoji})});
-  lastThreadKey="";await refresh();
+  await deepAfterChange();
  }catch(e){notice(e.message||"Reaction failed.");}
 }
 function reactPopClose(){$("#msgReactPop").hidden=true;reactMsg=null;}
@@ -412,7 +539,7 @@ $("#msgMsgMenu").addEventListener("click",async e=>{
   try{
    if(choice==="ok"&&mine)await api("messages/"+encodeURIComponent(mid),{method:"DELETE"});
    else await api("messages/"+encodeURIComponent(mid)+"/remove",{method:"POST",body:"{}"});
-   lastThreadKey="";await refresh();notice(choice==="ok"&&mine?"Message deleted for everyone.":"Message deleted.");
+   await deepAfterChange(mid);notice(choice==="ok"&&mine?"Message deleted for everyone.":"Message deleted.");
   }catch(err){notice(err.message||"Delete failed. Try again.");}
   return;
  }
@@ -486,6 +613,7 @@ async function sendCurrent(){
  const msg={id:"tmp"+Date.now()+Math.random().toString(36).slice(2,7),sender_id:me.id,body,created_at:Math.floor(Date.now()/1000),read_at:null,reply:null,reactions:[],reply_to_id:replyId,sending:true};
  renderThread([...threadMsgs,msg],{stick:true});
  await deliver(peer,msg);
+ if(deep.jumped&&peer===currentPeer)await deepExitJump();
  $("#msgSend").disabled=false;sending=false;
  if(matchMedia("(hover:hover) and (pointer:fine)").matches)box.focus();
 }
@@ -502,7 +630,7 @@ function failedDelete(mid){
 }
 async function refresh(){
  try{
-  if(currentPeer){
+  if(currentPeer&&!deep.jumped){
    const peer=currentPeer;
    const d=await api("messages/thread?with="+encodeURIComponent(peer));
    if(peer!==currentPeer)return;
@@ -521,7 +649,7 @@ $("#msgThreadHead").addEventListener("click",e=>{
   $("#msgInput").value="";$("#msgSend").classList.remove("ready");
   document.body.classList.remove("msg-thread-open");
   currentPeer=null;lastThreadKey="";threadMsgs=[];threadById={};threadCursor=null;threadHasMore=false;threadLoadedOlder=false;threadLatestIds=new Set();
-  replyClear();$("#msgComposer").hidden=true;$("#msgThreadSearchWrap").hidden=true;
+  replyClear();$("#msgComposer").hidden=true;$("#msgThreadSearchWrap").hidden=true;deepReset();
   $("#msgThreadBody").innerHTML='<div class="msg-state">Pick a conversation.</div>';
   $("#msgThreadHead").innerHTML='<span class="msg-thread-title">Select a conversation</span>';
   loadConversations();
@@ -559,7 +687,7 @@ $("#msgInput").addEventListener("keydown",e=>{
 async function sendGif(){
  const inp=$("#msgGifUrl"),url=(inp?.value||"").trim();if(!currentPeer)return;
  if(!gifUrl(url)){notice("Paste a GIF link — https and ending in .gif.");inp?.focus();return;}
- try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body:url})});inp.value="";$("#msgGifPop").hidden=true;$("#msgGifBtn")?.setAttribute("aria-expanded","false");lastThreadKey="";await refresh();}
+ try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:currentPeer,body:url})});inp.value="";$("#msgGifPop").hidden=true;$("#msgGifBtn")?.setAttribute("aria-expanded","false");if(deep.jumped)await deepExitJump();else{lastThreadKey="";await refresh();}}
  catch(e){notice(e.message);}
 }
 $("#msgGifBtn")?.addEventListener("click",()=>{const el=$("#msgGifPop");if(!el)return;el.hidden=!el.hidden;$("#msgGifBtn").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden&&matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgGifUrl")?.focus();});

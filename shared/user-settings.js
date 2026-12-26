@@ -446,6 +446,32 @@ function setSheetCss(){
   +".drm-set-saved{margin-top:12px;font-size:13px;color:#aeaeb2}"
   +".drm-set-saved b{color:#00e676}"
   +".drm-set-saved.is-error{color:#ff6961;font-weight:750}"
+  /* 3A Frosted Security Vault (gallery uiux-errors-10g) exact:
+     .fl labels, inputs, .btn/.btn-g/.btn-r pills, .list/.item,
+     .badge.g, .small — same values, vault-prefixed names. */
+  +".drm-vault{margin-top:14px}"
+  +".drm-vault-h{font-size:14px}"
+  +".drm-vault-fl{display:block;font-size:12.5px;color:#b8babd;margin:10px 0 6px}"
+  +".drm-vault-input{width:100%;background:#2b2c2d;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:11px 12px;font:inherit;font-size:14px;min-width:0}"
+  +".drm-vault-input:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}"
+  +".drm-vault-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;margin-top:12px}"
+  +".drm-vault-btn{background:#3a3b3c;color:#fff;padding:9px 14px;border-radius:999px;font-weight:650;font-size:13.5px;border:1px solid rgba(255,255,255,.09);font-family:inherit;cursor:pointer}"
+  +".drm-vault-btn:hover{background:#4f5051}"
+  +".drm-vault-btn-g{background:#00e676;color:#04150b}"
+  +".drm-vault-btn-g:hover{background:#35ef92}"
+  +".drm-vault-btn-r{background:transparent;color:#ff6b5e;border:1px solid rgba(245,63,39,.65)}"
+  +".drm-vault-btn-r:hover{background:rgba(245,63,39,.14)}"
+  +".drm-vault-btn:disabled{opacity:.55;cursor:default}"
+  +".drm-vault-msg{font-size:12px;color:#9a9da1}"
+  +".drm-vault-msg.is-error{color:#ff6b5e}"
+  +".drm-vault-sess-h{display:block;margin:18px 0 10px;font-size:14px}"
+  +".drm-vault-list{display:grid;gap:9px}"
+  +".drm-vault-item{display:flex;gap:11px;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:11px;min-width:0}"
+  +".drm-vault-ico{font-size:20px;flex:none}"
+  +".drm-vault-grow{flex:1;min-width:0}"
+  +".drm-vault-title{font-weight:700;line-height:1.35}"
+  +".drm-vault-small{font-size:12px;color:#9a9da1}"
+  +".drm-vault-badge{font-size:11px;font-weight:750;padding:3px 8px;border-radius:999px;background:rgba(0,230,118,.14);color:#00e676;flex:none}"
   +"@media(prefers-reduced-motion:reduce){.drm-set-sheet{animation:none}.drm-set-switch::after{transition:none}}";
 }
 function setPrefValue(key,def){
@@ -482,6 +508,18 @@ function openSettingsSheet(){
   +'<div class="drm-set-sec"><h4>Account</h4><p>Email, password, sessions</p>'
   +'<a class="drm-set-row" href="/profile"><span class="drm-set-grow"><span class="drm-set-t">Edit profile</span><span class="drm-set-s">Name, photo, bio and location</span></span><span aria-hidden="true">›</span></a>'
   +'<button type="button" class="drm-set-row" data-set-sync><span class="drm-set-grow"><span class="drm-set-t">Settings Sync</span><span class="drm-set-s">Keep these settings on your account or this device</span></span><span aria-hidden="true">›</span></button>'
+  /* 3A Frosted Security Vault: real change-password + sessions. */
+  +'<div class="drm-vault"><b class="drm-vault-h">🔒 Password</b>'
+  +'<form data-vault-form novalidate>'
+  +'<label class="drm-vault-fl" for="drmVaultCurrent">Current password</label>'
+  +'<input class="drm-vault-input" type="password" id="drmVaultCurrent" data-vault-current placeholder="••••••••" autocomplete="current-password">'
+  +'<label class="drm-vault-fl" for="drmVaultNew">New password (কমপক্ষে 8 অক্ষর)</label>'
+  +'<input class="drm-vault-input" type="password" id="drmVaultNew" data-vault-new placeholder="New password" autocomplete="new-password">'
+  +'<div class="drm-vault-row"><button class="drm-vault-btn drm-vault-btn-g" type="submit" data-vault-submit>Change password</button>'
+  +'<span class="drm-vault-msg" data-vault-msg role="status" aria-live="polite"></span></div></form>'
+  +'<b class="drm-vault-sess-h">Active sessions</b>'
+  +'<div class="drm-vault-list" data-vault-sessions><span class="drm-vault-small">Loading sessions…</span></div>'
+  +'</div>'
   +'</div>'
   +sections
   +'<div class="drm-set-sec"><h4>Privacy</h4><p>Who can follow / message</p>'
@@ -536,6 +574,86 @@ function openSettingsSheet(){
    });
   }catch(e){privacyNote.textContent="Could not load privacy settings.";}
  })();
+ /* 3A Security Vault wiring: server verifies the current password
+    and revokes other sessions; the list shows real sessions only
+    (device/location captured at sign-in, never any token). */
+ var vaultMsg=wrap.querySelector("[data-vault-msg]");
+ var vaultList=wrap.querySelector("[data-vault-sessions]");
+ var vaultForm=wrap.querySelector("[data-vault-form]");
+ function vaultNote(text,isError){
+  vaultMsg.textContent=text||"";
+  vaultMsg.classList.toggle("is-error",!!isError);
+ }
+ function vaultEsc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ function vaultAgo(sec){
+  var diff=Math.max(0,Math.floor(Date.now()/1000)-Number(sec||0));
+  if(diff<60)return"Just now";
+  if(diff<3600){var m=Math.floor(diff/60);return m+(m===1?" min ago":" mins ago");}
+  if(diff<86400){var h=Math.floor(diff/3600);return h+(h===1?" hour ago":" hours ago");}
+  if(diff<2592000){var d=Math.floor(diff/86400);return d+(d===1?" day ago":" days ago");}
+  return new Date(Number(sec)*1000).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});
+ }
+ async function loadVaultSessions(){
+  try{
+   var r=await origFetch("/api/auth/sessions",{credentials:"same-origin"});
+   var d=await r.json().catch(function(){return {};});
+   if(r.status===401){
+    vaultList.innerHTML='<span class="drm-vault-small">Log in to manage password and sessions.</span>';
+    vaultForm.querySelectorAll("input,button").forEach(function(el){el.disabled=true;});
+    return;
+   }
+   if(!r.ok||!Array.isArray(d.sessions))throw new Error(d.error||"load");
+   vaultList.innerHTML=d.sessions.map(function(sess){
+    var icon=sess.kind==="mobile"||sess.kind==="tablet"?"📱":"💻";
+    var sub=sess.current
+     ?[sess.location,"This device","Active now"].filter(Boolean).join(" · ")
+     :[sess.location,vaultAgo(sess.created_at)].filter(Boolean).join(" · ");
+    return '<div class="drm-vault-item"><span class="drm-vault-ico" aria-hidden="true">'+icon+'</span>'
+     +'<div class="drm-vault-grow"><div class="drm-vault-title">'+vaultEsc(sess.device||"Unknown device")+'</div>'
+     +'<div class="drm-vault-small">'+vaultEsc(sub)+'</div></div>'
+     +(sess.current
+       ?'<span class="drm-vault-badge">Current</span>'
+       :'<button type="button" class="drm-vault-btn drm-vault-btn-r" data-vault-revoke="'+vaultEsc(sess.id)+'">Revoke</button>')
+     +'</div>';
+   }).join("")||'<span class="drm-vault-small">No active sessions.</span>';
+  }catch(e){
+   vaultList.innerHTML='<span class="drm-vault-small">Could not load sessions.</span>';
+  }
+ }
+ loadVaultSessions();
+ vaultForm.addEventListener("submit",async function(e){
+  e.preventDefault();
+  var cur=wrap.querySelector("[data-vault-current]"),nw=wrap.querySelector("[data-vault-new]");
+  var btn=wrap.querySelector("[data-vault-submit]");
+  if(!cur.value){vaultNote("Current password দিন",true);cur.focus();return;}
+  if(nw.value.length<8){vaultNote("New password কমপক্ষে 8 অক্ষর",true);nw.focus();return;}
+  btn.disabled=true;vaultNote("");
+  try{
+   var r=await origFetch("/api/auth/change-password",{method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({current_password:cur.value,new_password:nw.value})});
+   var d=await r.json().catch(function(){return {};});
+   if(!r.ok)throw new Error(d.error||"Could not change password.");
+   cur.value="";nw.value="";
+   vaultNote("Password বদলে গেল ✓ অন্য session গুলো logout");
+   loadVaultSessions();
+  }catch(err){vaultNote(err.message||"Could not change password.",true);}
+  btn.disabled=false;
+ });
+ vaultList.addEventListener("click",async function(e){
+  var btn=e.target.closest("[data-vault-revoke]");
+  if(!btn||btn.disabled)return;
+  btn.disabled=true;
+  try{
+   var r=await origFetch("/api/auth/sessions/revoke",{method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify({id:btn.dataset.vaultRevoke})});
+   var d=await r.json().catch(function(){return {};});
+   if(!r.ok)throw new Error(d.error||"Could not revoke session.");
+   var item=btn.closest(".drm-vault-item");if(item)item.remove();
+   vaultNote("Session revoke হলো — ওই device logout");
+  }catch(err){btn.disabled=false;vaultNote(err.message||"Could not revoke session.",true);}
+ });
  function closeSheet(){
   document.removeEventListener("keydown",onKey,true);
   window.removeEventListener("drm-settings-applied",onApplied);

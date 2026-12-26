@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
 <link rel="stylesheet" href="/header/header.css?v=header-25-uiux10b">
-<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-25-uiux10f">
+<link rel="stylesheet" href="/upload/Desktop-Upload/desktop-upload.css?v=upload-26-uiux10g">
 <link rel="stylesheet" href="/upload/Mobile-Upload/mobile-upload.css?v=mobile-upload-19-uiux10f" media="(max-width:760px)">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-10">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-5">
@@ -212,6 +212,18 @@
   </div>
   </div>
 </aside>
+<!-- 8A Frosted Loading Veil (gallery uiux-errors-10g): in edit mode
+     the whole studio is locked under this veil until the card
+     prefill has loaded, so early typing can never be overwritten.
+     The inline script locks before first paint; desktop-upload.js
+     owns the ring, unlock, and Retry/Back on failure. -->
+<div class="edit-veil" id="editVeil" hidden role="status" aria-live="polite"><div>
+<div class="edit-veil-ring" id="editVeilRing"><i id="editVeilPct">0%</i></div>
+<b id="editVeilMsg">Loading card data…</b>
+<p class="edit-veil-small">The form stays locked until it's ready — nothing you type can be overwritten.</p>
+<div class="edit-veil-row"><button type="button" class="edit-veil-btn green" id="editVeilRetry" hidden>Retry</button><button type="button" class="edit-veil-btn" id="editVeilBack" hidden>Back</button></div>
+</div></div>
+<script>if(new URLSearchParams(location.search).get("edit")){document.getElementById("editVeil").hidden=false;document.querySelectorAll(".studio > .rail,.studio > .studio-main,.studio > .prev-wrap").forEach(function(el){el.inert=true;});}</script>
 </div>
 </div>
 
@@ -227,7 +239,7 @@
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03"></script>
 <script src="/dropdown/dropdown.js?v=dropdown-04"></script>
-<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-28-uiux10f"></script>
+<script src="/upload/Desktop-Upload/desktop-upload.js?v=upload-29-uiux10g"></script>
 <script src="/upload/poster-finder/poster-search.js?v=poster-search-2"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-automation.js?v=upload-07"></script>
 <script src="/upload/Desktop-Upload/desktop-upload-languages.js?v=upload-02"></script>

@@ -8,7 +8,7 @@ const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-sh
    script — defer, classic, and the public-profile inline script
    alike. Bump this version after editing shared/utils.js. */
 const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-4"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-14" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-15-uiux10g" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer></script>';
 
 export async function onRequest(context) {
@@ -129,7 +129,7 @@ async function titlePage(context,path){
   let v=null,links=[];
   try{
     v=await context.env.DB.prepare("SELECT id,title,category,thumbnail_url,description,release_date,rating,storyline,runtime,cast_json,created_at FROM videos WHERE id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(id).first();
-    if(v)links=(await context.env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=? ORDER BY sort_order").bind(id).all()).results||[];
+    if(v){try{links=(await context.env.DB.prepare("SELECT id,quality,size FROM video_links WHERE video_id=? ORDER BY sort_order").bind(id).all()).results||[];}catch(e){links=(await context.env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=? ORDER BY sort_order").bind(id).all()).results||[];}}
   }catch(e){}
   if(!v)return new Response("Not found",{status:404,headers:{"content-type":"text/plain"}});
   const base="https://drmpremium.bond",canon=base+titlePath(v.title,v.id);
@@ -144,19 +144,46 @@ async function titlePage(context,path){
     ...(year?{datePublished:v.release_date}:{}),
     ...(v.rating?{aggregateRating:{"@type":"AggregateRating",ratingValue:v.rating,bestRating:10,ratingCount:1}}:{}),
     ...(cast.length?{actor:cast.slice(0,10).map(c=>({"@type":"Person",name:c.name||c}))}:{})};
-  const dl=await Promise.all(links.map(async l=>'<a class="dl" href="/go?t='+await goTokenMw(context.env,l.id)+'">Download '+escHtml(l.quality||"")+'</a>'));
+  /* 5A Compact Hero + Sticky Download Bar (gallery uiux-errors-10g):
+     compact 96x144 hero, synopsis/cast below, and the download bar
+     sticky at the bottom — highest quality green with DOWNLOAD,
+     the rest dark, quality + size inside every pill (empty size =
+     quality only), same signed /go links as before. The old
+     300px-grid / all-green / size-less rules are deleted, not
+     overridden. Quality rank mirrors content-detail. */
+  const meta={};for(const part of String(v.description||"").split("|")){const i=part.indexOf(":");if(i>0){const k=part.slice(0,i).trim().toLowerCase(),val=part.slice(i+1).trim();if(val&&val!=="\u2014")meta[k]=val;}}
+  const genre=meta.genre||cat,audio=meta.audio||meta.language||"",runtime=v.runtime||meta.runtime||"";
+  const qualityRank=q=>{const t=String(q||"").toUpperCase();const base=t.includes("4K")||t.includes("2160")?2160:t.includes("2K")||t.includes("1440")?1440:t.includes("1080")?1080:t.includes("720")?720:t.includes("480")?480:t.includes("360")?360:0;return base+(t.includes("HEVC")?1:0);};
+  const sortedLinks=[...links].sort((a,b)=>qualityRank(b.quality)-qualityRank(a.quality));
+  const topRank=sortedLinks.length?qualityRank(sortedLinks[0].quality):0;
+  const dl=await Promise.all(sortedLinks.map(async l=>{
+    const best=topRank>0&&qualityRank(l.quality)===topRank,q=escHtml(l.quality||"Video"),size=l.size?" <b>"+escHtml(l.size)+"</b>":"";
+    return '<a class="dl'+(best?" best":"")+'" href="/go?t='+await goTokenMw(context.env,l.id)+'" aria-label="Download '+q+(l.size?" ("+escHtml(l.size)+")":"")+'">'+(best?"\u2b07 DOWNLOAD ":"")+q+size+'</a>';
+  }));
+  const qualityBadges=[...new Set(sortedLinks.map(l=>l.quality).filter(Boolean))].map((q,i)=>'<span class="badge'+(i===0&&topRank>0?" g":"")+'">'+escHtml(q)+'</span>').join(" ");
+  const castNames=cast.slice(0,10).map(c=>c.name||c).filter(Boolean);
+  const heroMeta=[v.rating?"\u2605 "+v.rating:"",genre].filter(Boolean).join(" \u00b7 ");
+  const heroMeta2=[runtime,audio].filter(Boolean).join(" \u00b7 ");
+  const creditLines=[castNames.length?"Cast: "+castNames.join(", "):"",meta.director?"Director: "+meta.director:"",meta.country?"Country: "+meta.country:""].filter(Boolean);
   const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     +'<title>'+escHtml(v.title)+(year?' ('+year+')':'')+' — '+escHtml(cat)+' Download | DRM– Premium</title>'
     +'<meta name="description" content="'+escHtml(desc)+'"><meta name="keywords" content="'+escHtml(keywords)+'"><link rel="canonical" href="'+canon+'">'
     +'<meta property="og:type" content="video.movie"><meta property="og:title" content="'+escHtml(v.title)+'"><meta property="og:description" content="'+escHtml(desc)+'"><meta property="og:image" content="'+escHtml(poster)+'"><meta property="og:url" content="'+canon+'">'
     +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escHtml(v.title)+'"><meta name="twitter:image" content="'+escHtml(poster)+'">'
     +'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,"\\u003c")+'</script>'
-    +'<style>body{margin:0;background:#1c1c1d;color:#e5e8eb;font-family:Segoe UI,system-ui,sans-serif}.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}.brand{color:#00e676;font-weight:700;text-decoration:none}.grid{display:grid;grid-template-columns:300px 1fr;gap:28px;margin-top:24px}@media(max-width:700px){.grid{grid-template-columns:1fr}}img.poster{width:100%;border-radius:16px;aspect-ratio:2/3;object-fit:cover;background:#252728}h1{margin:0 0 8px;font-size:34px}.meta{color:#b0b3b8}.dl{display:inline-block;margin:8px 8px 0 0;padding:12px 20px;border-radius:999px;background:#00e676;color:#062b18;font-weight:700;text-decoration:none}.open{display:inline-block;margin-top:18px;color:#5aa7ff}</style></head><body><main class="wrap">'
-    +'<a class="brand" href="/">DRM– Premium. &lt;/&gt;</a><div class="grid"><img class="poster" src="'+escHtml(poster)+'" alt="'+escHtml(v.title)+' poster"><div>'
-    +'<h1>'+escHtml(v.title)+(year?' ('+year+')':'')+'</h1><p class="meta">'+escHtml(cat)+(v.rating?' · ★ '+escHtml(v.rating)+'/10':'')+(v.runtime?' · '+escHtml(v.runtime):'')+'</p>'
-    +'<p>'+escHtml(desc)+'</p>'+dl.join("")
-    +'<br><a class="open" href="/?v='+encodeURIComponent(v.id)+'">Open in DRM– Premium →</a>'
-    +'</div></div></main></body></html>';
+    +'<style>*{box-sizing:border-box}body{margin:0;background:#1c1c1d;color:#f4f4f5;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}.wrap{max-width:980px;margin:0 auto;padding:28px 20px 0}.brand{color:#00e676;font-weight:700;text-decoration:none}.hero{display:flex;align-items:center;gap:10px;margin-top:18px}.poster{width:96px;height:144px;border-radius:11px;flex:none;object-fit:cover;background:#252728}.hero-copy{flex:1;min-width:0}h1{margin:0;font-size:18px;font-weight:700;line-height:1.35}.muted{color:#a7a9ad;font-size:13px;line-height:1.55}.badge{font-size:11px;font-weight:750;padding:3px 8px;border-radius:999px;background:rgba(90,167,255,.16);color:#8fc2ff}.badge.g{background:rgba(0,230,118,.14);color:#00e676}.syn{color:#a7a9ad;font-size:13px;line-height:1.55;margin:14px 0 0}.credits{color:#a7a9ad;font-size:13px;line-height:1.55;margin:10px 0 0}.open{display:inline-block;margin-top:14px;color:#5aa7ff;font-size:13px}.stickybar{position:sticky;bottom:0;margin:14px -20px 0;padding:12px 20px;background:rgba(37,39,40,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.1)}.dlrow{display:flex;gap:8px;flex-wrap:wrap}.dl{display:inline-flex;gap:8px;align-items:center;background:#333536;color:#fff;border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:999px;font-weight:750;font-size:13px;text-decoration:none}.dl b{color:#b8babd;font-weight:600}.dl.best{background:#00e676;color:#04150b;border-color:#00e676}.dl.best b{color:#0a3d22}</style></head><body><main class="wrap">'
+    +'<a class="brand" href="/">DRM– Premium. &lt;/&gt;</a>'
+    +'<div class="hero"><img class="poster" src="'+escHtml(poster)+'" alt="'+escHtml(v.title)+' poster"><div class="hero-copy">'
+    +'<h1>'+escHtml(v.title)+(year?' ('+year+')':'')+'</h1>'
+    +(heroMeta?'<div class="muted">'+escHtml(heroMeta)+'</div>':"")
+    +(heroMeta2?'<div class="muted">'+escHtml(heroMeta2)+'</div>':"")
+    +(qualityBadges?'<div class="muted">'+qualityBadges+'</div>':"")
+    +'</div></div>'
+    +'<p class="syn">'+escHtml(desc)+'</p>'
+    +(creditLines.length?'<p class="credits">'+creditLines.map(escHtml).join("<br>")+'</p>':"")
+    +'<a class="open" href="/?v='+encodeURIComponent(v.id)+'">Open in DRM– Premium →</a>'
+    +'<div class="stickybar"><div class="dlrow">'+(dl.length?dl.join(""):'<span class="muted">No download link has been added for this title yet.</span>')+'</div></div>'
+    +'</main></body></html>';
   return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
 }
 

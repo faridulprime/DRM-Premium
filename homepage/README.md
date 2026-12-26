@@ -83,6 +83,15 @@ injected from their own folders.
   empties. **4A** Movies panel search mirrors the header search both
   ways with x clears (owned by `search/`, pill styles in
   `homepage.css` for the panel side).
+- UI/UX fixes 10g (2026-12-26): **2A** pending cards in the Movies
+  panel carry Twin Verdict Pills — green ✓ Approve (two-step confirm
+  kept) + red-outline ✕ Reject (`armPendingVerdictButtons()` /
+  `rejectPending()` in `homepage.js`, `.approve-pill`/`.reject-pill`
+  in `homepage.css`, gallery exact values). Reject uses the
+  notifications undo-toast delayed verdict (`notifVerdict` hooks in
+  `notifications/notifications.js`): card leaves the queue at once,
+  server reject sends after the 6s undo window, Undo or a failed
+  send restores the exact card. No reason sheet.
 - The profile menu (markup/CSS/logic) is `profile-menu/profile-menu.*` —
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).
@@ -93,10 +102,15 @@ injected from their own folders.
   chevron above the grid, All by default, tap opens the frosted
   menu (blue check on the selected row); options rebuild from real
   categories with slug values, `?category=` deep-link kept. The old
-  hidden shared-dropdown state is deleted. The folder filter still
-  shows as a chip beside the pill (`#filterTray`, `.filter-chip`,
-  `renderFilterTray()`); its × clears only the folder, and empty
-  states name the active search/filter scope.
+  hidden shared-dropdown state is deleted. Active filters show in
+  the 6A Multi-Chip Filter Tray beside the pill (`#filterTray`,
+  `.filter-chip`, `renderFilterTray()`, gallery uiux-errors-10g):
+  category + one chip per folder group (genre/year/dubbed/country/
+  collections/subtitles/industry) combine AND everywhere (grid,
+  search, Movies panel); each chip's ✕ removes only its group, the
+  count row shows the real AND result count, Reset filters clears
+  all. Folder count pills count candidate AND category AND other
+  active groups. Empty states name the active search/filter scope.
   It is not a native `<select>` — the only native select left on the
   page is `#sbPage` inside the hidden Website Builder.
 

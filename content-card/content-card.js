@@ -46,7 +46,11 @@ function posterSrc(url){
    URL (watch / youtu.be / Shorts / embed — same shapes the API
    validates; the ID is re-extracted here so a hand-edited row can
    never embed another host). Click opens the premium centred modal
-   player below; it never opens the detail sheet. */
+   player below; it never opens the detail sheet.
+   1A Auto-Duck Cinema (gallery uiux-errors-10g): opening the trailer
+   fades the site music out and pauses it (DRMAudioPlayer owns the
+   duck), closing resumes it at the same volume if it was playing —
+   trailer dialogue never competes with the header player. */
 function trailerIdOf(value){
  const raw=String(value||"").trim();
  if(!raw)return "";
@@ -62,16 +66,21 @@ function trailerIdOf(value){
 }
 const TRAILER_PLAY='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 let trailerBackdrop=null,trailerOpener=null;
-function trailerClose(){
+function trailerClose(keepAudioDuck){
  if(!trailerBackdrop)return;
  trailerBackdrop.remove();trailerBackdrop=null;
+ /* 1A: resume the ducked music (only if it was playing at open).
+    keepAudioDuck===true is the trailer-replacing-trailer path in
+    trailerOpen — the duck carries over, no resume/re-duck flicker.
+    Click/Esc handlers pass their event, never true, so they resume. */
+ if(keepAudioDuck!==true&&window.DRMAudioPlayer&&DRMAudioPlayer.resumeAfterTrailer&&DRMAudioPlayer.resumeAfterTrailer())cardToast("Trailer closed — music resumed ♪");
  if(!document.querySelector(".card-report-backdrop"))document.body.style.overflow="";
  if(trailerOpener&&document.contains(trailerOpener))trailerOpener.focus({preventScroll:true});
  trailerOpener=null;
 }
 function trailerOpen(id,title,opener){
  if(!/^[A-Za-z0-9_-]{11}$/.test(id||""))return;
- trailerClose();
+ trailerClose(true);
  trailerOpener=opener||document.activeElement;
  trailerBackdrop=document.createElement("div");
  trailerBackdrop.className="trailer-backdrop";
@@ -81,6 +90,9 @@ function trailerOpen(id,title,opener){
   +'<div class="trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" title="Trailer: '+DRMUtils.esc(title||"")+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
  document.body.appendChild(trailerBackdrop);
  document.body.style.overflow="hidden";
+ /* 1A Auto-Duck: fade + pause site music for the trailer; toast
+    only when music was actually playing (gallery 1A). */
+ if(window.DRMAudioPlayer&&DRMAudioPlayer.duckForTrailer&&DRMAudioPlayer.duckForTrailer())cardToast("Music paused for trailer");
  trailerBackdrop.addEventListener("click",e=>{if(e.target===trailerBackdrop)trailerClose();});
  trailerBackdrop.querySelector(".trailer-close").addEventListener("click",trailerClose);
  trailerBackdrop.querySelector(".trailer-close").focus({preventScroll:true});

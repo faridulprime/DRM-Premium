@@ -4,6 +4,13 @@ This folder owns the homepage movie-library feature.
 
 - `folders-service.js` — fetch wrapper and client methods for `/api/movie-library` and `/api/admin/movie-library`.
 - `folders-navigation.js` — folder navigation, menu state, search/filter integration and movie-grid rendering.
+- **Multi-chip filters (6A, gallery uiux-errors-10g):** one active
+  folder per group (`activeByGroup`), combined AND with each other
+  and the homepage category pill in `homepage.js`
+  (`folderFilters` Map + `DRMFolderFilter.set/remove/clear`).
+  Clicking a folder sets only its group; clicking it again or its
+  tray chip removes only that group (`DRMFolderFilterUI.clearGroup`).
+  Count pills count candidate AND category AND other active groups.
 - **Count pills (3A, gallery uiux-errors-10d):** every folder button
   shows a count pill (titles it holds, counted with the same
   `DRMFolderFilter.matches` over `/api/videos` the click filter

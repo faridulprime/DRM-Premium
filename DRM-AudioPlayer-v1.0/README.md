@@ -57,7 +57,11 @@ No R2 (no payment method on Cloudflare — do not propose it).
 
 - Repeat default: All. Current/duration time labels are 11px.
 - Playlist: wheeling/touch-dragging over the open playlist scrolls only
-  the playlist, never the page behind it (Ctrl+wheel zoom untouched).
+  the playlist, never the page behind it and never the volume
+  (9A Isolated Glass Playlist, gallery `uiux-errors-10g` — the panel
+  stops wheel propagation and the player's volume-wheel scope
+  excludes it; wheel elsewhere on the player is still volume).
+  Ctrl+wheel zoom untouched.
   Clicking a song plays it and closes the playlist; the owner star/rank
   button does not close it. Exception — 2A Toggle Row (gallery
   `uiux-errors-10f`): clicking the current song pauses/resumes at the
@@ -74,6 +78,15 @@ No R2 (no payment method on Cloudflare — do not propose it).
   (one notch = 5%), never the page scroll. Active icon `#5aa7ff` on
   dark-blue `#243a52` (icon and background must not both be `#5aa7ff`).
   The rejected volume designs (#3 iOS Fat Bar, #2 Mono White) stay deleted.
+- Trailer duck (1A Auto-Duck Cinema, gallery `uiux-errors-10g`):
+  `window.DRMAudioPlayer.duckForTrailer()` fades the music out
+  (~350ms) and pauses it when the trailer modal opens;
+  `resumeAfterTrailer()` on close resumes at the same volume
+  (fade-in ~400ms) only if it was playing/loading to play. Was
+  paused = untouched, nothing resumes. Manual play/pause or song
+  pick during the duck cancels the resume; another tab taking
+  playback (BroadcastChannel) drops the duck. The saved volume
+  pref always stores the user's volume, never the duck envelope.
 - Rank popup: design 03 Soft Neumorphic, colour 01 Graphite Lift —
   compact 168px pill, 44px wells on `#36393f`, no title/status text.
   Owner-only; clicking the same rank again clears it.

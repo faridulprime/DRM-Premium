@@ -17,7 +17,7 @@
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
 <link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-49">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/messages/messages.css?v=messages-64-uiux10f">
+<link rel="stylesheet" href="/messages/messages.css?v=messages-65-uiux10g">
 </head>
 <body class="messages-page">
 <header class="msg-topbar">
@@ -39,7 +39,7 @@
   </section>
   <section class="msg-thread" aria-label="Conversation">
     <div id="msgThreadHead" class="msg-thread-head"><span class="msg-thread-title">Select a conversation</span></div>
-    <div class="msg-thread-search" id="msgThreadSearchWrap" hidden><input id="msgThreadSearch" type="search" placeholder="Search in this conversation…" aria-label="Search in this conversation" autocomplete="off"><span class="msg-thread-search-note" id="msgThreadSearchNote"></span></div>
+    <div class="msg-thread-search" id="msgThreadSearchWrap" hidden><div class="msg-deepsearch-row"><input id="msgThreadSearch" type="search" placeholder="Search in this conversation…" aria-label="Search in this conversation" autocomplete="off"><button type="button" class="msg-deepsearch-go" id="msgDeepSearchGo">Search all</button></div><div class="msg-deepsearch-meta" id="msgDeepSearchMeta" hidden><span class="msg-thread-search-note" id="msgThreadSearchNote" role="status"></span><button type="button" class="msg-deepsearch-nav" id="msgDeepSearchUp" aria-label="Older match" disabled>↑</button><button type="button" class="msg-deepsearch-nav" id="msgDeepSearchDown" aria-label="Newer match" disabled>↓</button><button type="button" class="msg-deepsearch-latest" id="msgDeepSearchLatest" hidden>↓ Latest</button></div><div class="msg-deepsearch-results" id="msgDeepSearchResults" hidden></div></div>
     <div id="msgThreadBody" class="msg-thread-body"><div class="msg-state">Pick someone from your inbox to read and reply.</div></div>
     <div id="msgReplyChip" class="msg-dock-replychip" hidden><span id="msgReplyText"></span><button id="msgReplyCancel" type="button" aria-label="Cancel reply">×</button></div>
     <div class="msg-composer" id="msgComposer" hidden>
@@ -60,6 +60,6 @@
 <div id="msgActionToast" class="msg-action-toast" hidden><span id="msgActionToastText"></span><button type="button" id="msgActionToastUndo">Undo</button></div>
 <p id="msgNotice" class="msg-notice" role="status" aria-live="polite"></p>
 <script src="/emoji-picker/emoji-picker.js?v=emoji-13"></script>
-<script src="/messages/messages.js?v=messages-64"></script>
+<script src="/messages/messages.js?v=messages-65-uiux10g"></script>
 </body>
 </html>

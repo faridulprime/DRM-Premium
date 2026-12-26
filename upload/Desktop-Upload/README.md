@@ -115,7 +115,13 @@ on pagehide. On return nothing auto-restores: the 8B summary card
 **Resume exact draft** / **Discard**; autosave is paused while the
 card is up so the blank form cannot overwrite the draft. An empty
 form clears the key instead of saving a blank draft. Edit mode
-(`?edit=`) never reads or writes the draft.
+(`?edit=`) never reads or writes the draft, and the whole studio
+stays locked under the 8A Frosted Loading Veil (gallery
+uiux-errors-10g, `#editVeil` + inert rail/main/preview, ring to
+90% while loading, 100% on arrival) until prefill is fully
+applied — early typing can never be overwritten. Prefill failure
+keeps the lock with Retry / Back; the form never opens
+half-loaded.
 
 ## Frosted Step Rail (8A, gallery `uiux-errors-10c`)
 Rail steps are 1 Title, 2 Video Links, 3 Details, 4 Languages,

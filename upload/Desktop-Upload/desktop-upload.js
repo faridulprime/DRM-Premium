@@ -567,10 +567,53 @@ window.addEventListener("pagehide",saveDraft);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveDraft();});
 checkDraftRecovery();
 
+/* 8A Frosted Loading Veil (gallery uiux-errors-10g): edit form
+   locked (inert + frosted veil, ring counting to 90% while the
+   fetch runs, 100% on arrival) until prefill is fully applied —
+   early typing can never be overwritten. Failure keeps the lock
+   and offers Retry / Back; the form never opens half-loaded. */
+let editVeilTimer=null,editVeilPct=0;
+function editVeilSetPct(p){
+ editVeilPct=p;
+ const ring=$("editVeilRing"),pct=$("editVeilPct");
+ if(ring)ring.style.setProperty("--p",p+"%");
+ if(pct)pct.textContent=p+"%";
+}
+function editVeilSetLocked(locked){
+ document.querySelectorAll(".studio > .rail,.studio > .studio-main,.studio > .prev-wrap").forEach(el=>{el.inert=locked;});
+ document.querySelector(".studio")?.setAttribute("aria-busy",String(locked));
+}
+function editVeilLock(){
+ const veil=$("editVeil");if(!veil)return;
+ veil.hidden=false;veil.classList.remove("off");
+ $("editVeilRetry").hidden=$("editVeilBack").hidden=true;
+ $("editVeilMsg").textContent="Loading card data…";
+ editVeilSetLocked(true);
+ editVeilSetPct(0);clearInterval(editVeilTimer);
+ editVeilTimer=setInterval(()=>{editVeilSetPct(Math.min(90,editVeilPct+5));if(editVeilPct>=90)clearInterval(editVeilTimer);},55);
+}
+function editVeilUnlock(){
+ clearInterval(editVeilTimer);editVeilSetPct(100);
+ const veil=$("editVeil");
+ editVeilSetLocked(false);
+ if(!veil)return;
+ veil.classList.add("off");
+ setTimeout(()=>{veil.hidden=true;veil.classList.remove("off");},400);
+}
+function editVeilFail(){
+ clearInterval(editVeilTimer);
+ $("editVeilMsg").textContent="⚠ Card data didn't load — network problem";
+ $("editVeilRetry").hidden=$("editVeilBack").hidden=false;
+ /* Lock stays on: Retry re-runs the prefill, Back leaves. */
+}
+$("editVeilRetry")?.addEventListener("click",()=>loadEditCard());
+$("editVeilBack")?.addEventListener("click",()=>{if(history.length>1)history.back();else location.href="/";});
+
 /* Edit-mode prefill: every field from the card (or its pending
    edit), badges on so Update is ready, final title = stored title. */
 async function loadEditCard(){
  if(!EDIT_ID)return;
+ editVeilLock();
  try{
   const r=await fetch("/api/admin/videos/"+encodeURIComponent(EDIT_ID)+"/edit-data",{credentials:"same-origin",cache:"no-store"});
   const v=await r.json().catch(()=>({}));
@@ -611,7 +654,8 @@ async function loadEditCard(){
   $("trailerLink").value=v.trailer_url||"";
   state.titleBadge=true;state.posterBadge=true;state.titleVerified=true;
   checkCountry();updateOrigNote();render();scheduleDuplicateCheck();
+  editVeilUnlock();
   toast(v.pending_edit?"Editing your pending update — Update replaces it.":"Editing this card — Update sends it for approval.");
- }catch(e){toast(String(e.message||e),"warning");}
+ }catch(e){editVeilFail();toast(String(e.message||e),"warning");}
 }
 loadEditCard();

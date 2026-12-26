@@ -31,7 +31,7 @@ function msgSheetLock(){const open=($("#messengerPanel")&&!$("#messengerPanel").
 /* Speed: Messenger/emoji/online-people assets load on first open, not homepage load. */
 let msgAssetsPromise=null,msgAssetsLoaded=false,msgEmojiInit=false;
 function msgInitEmoji(){if(msgEmojiInit||!window.DRMEmoji)return;msgEmojiInit=true;const dockPicker=DRMEmoji.createPicker({input:$("#dockInput"),button:$("#dockEmojiBtn")});document.querySelector(".msg-dock-fieldwrap")?.appendChild(dockPicker.el);document.querySelectorAll("#dockReactPop [data-react]").forEach(function(b){b.innerHTML=DRMEmoji.inlineImg(b.dataset.react);});DRMEmoji.onReady(function(){msgDockLastKey="";if(msgDockPeer)loadMsgDock();if(!$("#messengerPanel")?.hidden)loadMsgPanel();});}
-function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-64-uiux10f","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
+function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-65-uiux10g","/messages/online-people/online-people.css?v=online-people-12-uiux10g","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-9-uiux10g"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
 /* Panel scroll containment: wheel inside a panel never scrolls the page behind. */
 function panelWheelGuard(el){if(!el||el.dataset.wheelGuard)return;el.dataset.wheelGuard="1";el.addEventListener("wheel",e=>{let n=e.target;while(n&&n!==el){if(n.scrollHeight>n.clientHeight&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){const can=(e.deltaY<0&&n.scrollTop>0)||(e.deltaY>0&&n.scrollTop+n.clientHeight<n.scrollHeight-1);if(can)return;break;}n=n.parentElement;}e.preventDefault();},{passive:false});}
 function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;panelWheelGuard(p);panelWheelGuard($("#msgDock"));const will=open!==undefined?open:p.hidden;if(will&&!msgAssetsLoaded){ensureMsgAssets().then(()=>msgPanelOpen(true));return;}if(will){const np=$("#notificationPanel");if(np)np.hidden=true;document.body.classList.remove("notif-fullscreen-open");$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);msgPlacePanel();}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();msgComposeClose();}msgSheetLock();}
@@ -40,6 +40,12 @@ function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;panelWheel
    the same panel, sharing head/search/back. */
 let msgPanelOnline=false,msgPanelView="chats",msgFolderCounts={};
 const MSG_FOLDER_TITLES={chats:"Chats",online:"People online",archived:"Archived chats",spam:"Spam",restricted:"Restricted accounts",blocked:"Blocked accounts"};
+/* 7A Role-Aware Row (gallery uiux-errors-10g): staff get the full
+   "Find people online" list; a member gets "People you follow" who
+   are online — never the staff-only dead-end error. The server
+   enforces the split (admin/active-users vs messages/online-following). */
+function msgIsStaff(){return !!(window.__currentUser&&["owner","admin","moderator"].includes(window.__currentUser.role));}
+function msgOnlineTitle(){return msgIsStaff()?"Find people online":"People you follow";}
 function msgPanelShowView(view,load){
  msgPanelView=view;msgPanelOnline=view==="online";
  const online=$("#onlinePeopleView"),list=$("#msgPanelList"),foot=$("#msgPanelFoot"),back=$("#msgPanelOnlineBack"),title=$("#msgPanelTitle"),search=$("#msgPanelSearch");
@@ -47,8 +53,8 @@ function msgPanelShowView(view,load){
  if(list)list.hidden=view==="online";
  if(foot)foot.hidden=view!=="chats";
  if(back)back.hidden=view==="chats";
- if(title)title.textContent=MSG_FOLDER_TITLES[view]||"Chats";
- if(search){search.placeholder=view==="online"?"Search people online":view==="chats"?"Search Messenger":"Search "+(MSG_FOLDER_TITLES[view]||"chats").toLowerCase();search.setAttribute("aria-label",search.placeholder);}
+ if(title)title.textContent=view==="online"?msgOnlineTitle():(MSG_FOLDER_TITLES[view]||"Chats");
+ if(search){search.placeholder=view==="online"?(msgIsStaff()?"Search people online":"Search people you follow"):view==="chats"?"Search Messenger":"Search "+(MSG_FOLDER_TITLES[view]||"chats").toLowerCase();search.setAttribute("aria-label",search.placeholder);}
  msgChatMenuClose();
  if(view==="online")window.DRMOnlinePeople?.open();else window.DRMOnlinePeople?.close();
  if(view!=="online"&&load!==false)loadMsgPanel();
@@ -286,8 +292,9 @@ function msgCopyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){n
 
 /* 4A Glass Compose Sheet (gallery uiux-errors-10b): New message for
    every member — search people, recent chats, online dots; tap a
-   person and the dock opens. Find people online stays staff-only in
-   the three-dot menu; it is no longer the New message dead-end.
+   person and the dock opens. Find people online / People you
+   follow (7A role-aware) stays in the three-dot menu; it is no
+   longer the New message dead-end.
    People come from /api/messages/people-search, which hides banned,
    suspended, blocked and restricted accounts server-side. */
 let msgComposeRecent=[],msgComposeTimer=null,msgComposeSeq=0;
@@ -399,6 +406,8 @@ function msgChatMenuSync(){
  });
  const label=$("#msgChatActiveLabel");
  if(label)label.textContent=chatSetting("chatActiveStatus")===true?"ON":"OFF";
+ const findRow=$("#msgPanelFindOnline .msg-chat-menu-copy span");
+ if(findRow)findRow.textContent=msgOnlineTitle();
  msgChatMenuSyncCounts();
 }
 function msgChatMenuSyncCounts(){

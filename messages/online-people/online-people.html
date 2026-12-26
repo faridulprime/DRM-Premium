@@ -1,4 +1,5 @@
-<!-- Online People ("Find people online"): view inside the Chats panel.
+<!-- Online People (7A role-aware: staff "Find people online",
+     member "People you follow"): view inside the Chats panel.
      Injected by functions/_middleware.js. The part after the split marker
      is injected outside the panel so the account sheet / Block List /
      dialog are never clipped by the panel. -->
@@ -10,7 +11,7 @@
  </div>
  <div class="op-updated" id="opUpdated">CONNECTING…</div>
  <div id="opList" class="op-list" aria-live="polite"><div class="op-state">Checking secure access…</div></div>
- <div class="op-footnote">Presence refreshes automatically · Online window 30 seconds</div>
+ <div class="op-footnote" id="opFootnote">Presence refreshes automatically · Online window 30 seconds</div>
 </section>
 <!--DRM-ONLINE-PEOPLE-SPLIT-->
 <!-- Account sheet (… on a person): message + owner account controls. Row click opens the message dock. -->

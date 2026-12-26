@@ -15,8 +15,13 @@ Must stay at the repo root — Cloudflare Pages requires it.
   (`/title/<slug>-<id>`, all categories), static-list fallback if D1
   fails, 1h cache. `/title/<slug>-<id>` is server-rendered here:
   meta/OG/canonical/JSON-LD (Movie/TVSeries/CreativeWork by category),
-  poster, storyline, signed `/go` download buttons (raw links never
-  exposed), link back to homepage detail (`/?v=<id>`). Detail Share
+  5A Compact Hero + Sticky Download Bar (gallery uiux-errors-10g):
+  96×144 poster, rating/genre, runtime/audio, quality badges,
+  synopsis/cast below, download bar sticky at the bottom —
+  highest quality green `⬇ DOWNLOAD`, others dark, quality + size
+  inside every pill (empty size = quality only), signed `/go`
+  links (raw links never exposed), link back to homepage detail
+  (`/?v=<id>`). Detail Share
   copies this SEO URL. `title`/`content` are reserved usernames.
   `robots.txt` is a static root file pointing at it.
 - `api/[[path]].js` — the whole API (`/api/*`). Notes for editors:

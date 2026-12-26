@@ -1,6 +1,10 @@
-# Online People — "Find people online"
+# Online People — 7A Role-Aware Row
 
-The Chats panel's **Find people online** view: who is online now.
+The Chats panel's online view, role-aware (gallery
+`uiux-errors-10g` 7A): staff see **Find people online** (everyone),
+a member sees **People you follow** who are online now — never the
+staff-only dead-end error. The menu row and panel title switch with
+the role (`msgOnlineTitle()` in `messages/messenger.js`).
 The old `/live-users` page was deleted 2026-12-17; there is no separate
 page — the list opens inside the Chats panel.
 
@@ -12,14 +16,18 @@ page — the list opens inside the Chats panel.
 | `online-people.js` | List load/render, account sheet, Block List, account actions. Outside code calls only `window.DRMOnlinePeople.open() / close() / setQuery(q)` |
 
 ## Rules
-- **Staff-only access** (Owner/Moderator/Admin), same as the old page.
-  Members/guests see an in-panel message; email/guest data is not open
-  to everyone.
+- **Staff** (Owner/Moderator/Admin) keep the full list via
+  `admin/active-users`, same as the old page. **Members** load
+  `GET /api/messages/online-following`: people they follow who are
+  online now, with banned/suspended and block/restrict (either
+  direction) hidden server-side; no email/guest data, no account
+  sheet, no Block List. Guests still see "Please sign in first."
 - Row/name click opens that user's message dock (own row shows
-  "This is you"; guest rows are disabled). The row **…** opens the
-  account sheet: Send Message for staff; role change, revoke sessions,
-  suspend/ban/restore, account details, activity and copy email are
-  Owner-only.
+  "This is you"; guest rows are disabled). Member rows show
+  "@username · Active now" + a blue **Message** pill (gallery 7A).
+  The staff row **…** opens the account sheet: Send Message for
+  staff; role change, revoke sessions, suspend/ban/restore, account
+  details, activity and copy email are Owner-only.
 - **Block List** (Banned/Suspended tabs) shows only to the Owner.
 - Search reuses the Chats panel search box (`homepage.js` passes the
   query via `setQuery()`).

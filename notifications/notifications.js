@@ -4,6 +4,29 @@
 const notif$=s=>document.querySelector(s);
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
 let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="",notifVisible=8,notifTotal=0,notifOwnerId=undefined;
+/* 10A Needs-Action Segment (gallery uiux-errors-10g): staff
+   (Owner/Moderator — the roles pending/report notifications are
+   sent to) get a third segment beside All/Unread. Needs action =
+   still-actionable pending upload/edit (state, read or not) plus
+   unread report-family notifications; the API applies the exact
+   same predicate for ?action=1 and action_total (keep in sync). */
+let notifActionTotal=0;
+function notifNeedsAction(n){
+ if(n.type==="pending_upload")return n.approval_status==="pending";
+ if(n.type==="pending_edit")return !!n.has_pending_edit;
+ return !n.read_at&&/report|apply|application|approval/.test(String(n.type||""));
+}
+function notifSyncActionSeg(){
+ const btn=notif$("#notifFilterAction");
+ const staff=["owner","moderator"].includes(window.__currentUser?.role);
+ if(btn)btn.hidden=!staff;
+ if(!staff&&notifFilter==="action")notifFilter="all";
+ const cnt=notif$("#notifActionCount");
+ if(cnt)cnt.textContent=Math.max(0,notifActionTotal-(notifPendingUndo&&notifPendingUndo.kind==="reject"?1:0));
+ for(const [id,f] of [["#notifFilterAll","all"],["#notifFilterUnread","unread"],["#notifFilterAction","action"]]){
+  const b=notif$(id);if(b){b.classList.toggle("is-active",notifFilter===f);b.setAttribute("aria-pressed",String(notifFilter===f));}
+ }
+}
 /* 6A New Pill Freeze (gallery uiux-errors-10c): while the panel is
    open, polling never re-renders the list (focus/scroll untouched);
    brand-new items wait in notifHeld behind the "↑ N new" pill and
@@ -27,11 +50,14 @@ function notifHighlight(text){
  return DRMUtils.esc(String(text).slice(0,i))+"<mark>"+DRMUtils.esc(String(text).slice(i,i+q.length))+"</mark>"+DRMUtils.esc(String(text).slice(i+q.length));
 }
 async function notifRunSearch(append){
- const q=notifQuery.trim();if(!q){notifSearchRows=null;notifSearchBusy=false;renderNotifications();return;}
+ const q=notifQuery.trim();
+ /* Remote rows serve Deep Search (q) and the Needs-Action segment
+    (?action=1) alike — both must reach past the loaded 50. */
+ if(!q&&notifFilter!=="action"){notifSearchRows=null;notifSearchBusy=false;renderNotifications();return;}
  const seq=++notifSearchSeq;notifSearchBusy=true;renderNotifications();
  const offset=append?(notifSearchRows||[]).length:0;
  try{
-  const r=await fetch("/api/notifications?q="+encodeURIComponent(q)+(notifFilter==="unread"?"&unread=1":"")+"&offset="+offset,{credentials:"same-origin"});
+  const r=await fetch("/api/notifications?offset="+offset+(q?"&q="+encodeURIComponent(q):"")+(notifFilter==="unread"?"&unread=1":"")+(notifFilter==="action"?"&action=1":""),{credentials:"same-origin"});
   if(seq!==notifSearchSeq)return;
   if(!r.ok)throw new Error("Search failed ("+r.status+")");
   const d=await r.json();if(seq!==notifSearchSeq)return;
@@ -41,12 +67,13 @@ async function notifRunSearch(append){
   notifSearchTotal=Number(d.search_total??notifSearchRows.length);
   notifSearchHasMore=!!d.has_more;
   notifTotal=d.total??notifTotal;
+  if(d.action_total!==undefined)notifActionTotal=Number(d.action_total)||0;
  }catch(e){if(seq===notifSearchSeq&&!append){notifSearchRows=[];notifSearchTotal=0;notifSearchHasMore=false;}}
  if(seq===notifSearchSeq){notifSearchBusy=false;renderNotifications();}
 }
 function notifSearchSoon(){
  clearTimeout(notifSearchTimer);
- if(!notifQuery.trim()){notifSearchRows=null;notifSearchBusy=false;notifSearchSeq++;renderNotifications();return;}
+ if(!notifQuery.trim()&&notifFilter!=="action"){notifSearchRows=null;notifSearchBusy=false;notifSearchSeq++;renderNotifications();return;}
  notifSearchBusy=true;renderNotifications();
  notifSearchTimer=setTimeout(()=>notifRunSearch(false),300);
 }
@@ -57,7 +84,7 @@ function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidde
    tab without a reload — A's cached notifications must never merge
    into B's bell. The owner guard here is the backstop for every
    page; homepage setSignedIn also calls resetNotifications(). */
-function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
+function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifActionTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
 window.resetNotifications=resetNotifications;
 async function loadNotifications(opts){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;const panel=notif$("#notificationPanel");const freeze=!!(opts&&opts.poll&&panel&&!panel.hidden);try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();
  /* 10A: a pending delete/mark-all is not on the server yet — a poll
@@ -66,6 +93,8 @@ async function loadNotifications(opts){const ownerId=window.__currentUser?.id||n
  const fresh=(d.notifications||[]).filter(n=>!(pend&&pend.kind==="delete"&&String(n.id)===String(pend.id)));
  if(pend&&pend.kind==="markall")fresh.forEach(n=>{if(pend.prev&&!pend.prev.has(n.id))pend.prev.set(n.id,n.read_at||null);if(!n.read_at)n.read_at=pend.at;});
  notifTotal=d.total??notifTotal;
+ if(d.action_total!==undefined)notifActionTotal=Number(d.action_total)||0;
+ notifSyncActionSeg();
  if(pend&&pend.kind==="markall"){notifBadge(0);notifProfileDot(0);}
  else{notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);}
  if(freeze){
@@ -77,7 +106,7 @@ async function loadNotifications(opts){const ownerId=window.__currentUser?.id||n
   notifPillSync();
  }else{
   const seen=new Set(fresh.map(n=>n.id));notifCache=[...fresh,...notifCache.filter(n=>!seen.has(n.id))];notifMergeHeld();
-  renderNotifications();if(notifQuery.trim()&&!notifSearchBusy)notifRunSearch(false);
+  renderNotifications();if((notifQuery.trim()||notifFilter==="action")&&!notifSearchBusy)notifRunSearch(false);
  }
  const b=notif$("#notificationButton");if(b&&b.hasAttribute("data-notif-auto")){b.hidden=false;if(!window.__currentUser)window.__currentUser={};}return true;}catch(e){return false;}}
 function notifActions(n){const actionable=(n.type==="pending_upload"&&n.approval_status==="pending")||(n.type==="pending_edit"&&n.has_pending_edit);if(!actionable)return"";return '<div class="notif-actions"><button type="button" class="notif-btn notif-approve" data-notif-approve="'+DRMUtils.esc(n.video_id)+'">Approve</button><button type="button" class="notif-btn notif-reject" data-notif-reject="'+DRMUtils.esc(n.video_id)+'">Reject</button></div>';}
@@ -104,11 +133,11 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
  +((n.type==="message"||n.type==="reply")&&n.actor_id?'<a class="notif-menu-link" href="/messages?with='+DRMUtils.esc(encodeURIComponent(n.actor_id))+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2.5 6.7 2.5 11.2c0 2.6 1.3 4.9 3.4 6.4L5.4 21l3.5-1.7c1 .3 2 .4 3.1.4 5.5 0 9.5-3.7 9.5-8.5S17.5 3 12 3z"/><path fill="#252728" d="M13.4 6.2L8.6 12h3l-1 4.6 4.8-5.8h-3z"/></svg></span>Reply in Messenger</a>':"")
  +'<button type="button" class="notif-menu-danger" data-notif-delete="'+DRMUtils.esc(n.id)+'"><span class="notif-menu-ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 3h5.2a1 1 0 0 1 1 1v1.4H20v2.4H4V5.4h4.4V4a1 1 0 0 1 1-1z"/><path fill="currentColor" fill-rule="evenodd" d="M5.6 9.4h12.8l-.9 10.1a1.8 1.8 0 0 1-1.8 1.7H8.3a1.8 1.8 0 0 1-1.8-1.7zM9.2 11.6v6.8h1.9v-6.8zm3.7 0v6.8h1.9v-6.8z"/></svg></span>Delete this notification</button>'
  +'</div></div>';}
-function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim();
+function renderNotifications(){notifSyncActionSeg();const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim();
  const searching=!!q;
- const source=searching?(notifSearchRows||[]):notifCache;
- const rows=source.filter(n=>!(notifPendingUndo&&notifPendingUndo.kind==="reject"&&String(n.video_id)===String(notifPendingUndo.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&!(notifPendingUndo&&notifPendingUndo.kind==="delete"&&String(n.id)===String(notifPendingUndo.id))&&(searching||notifFilter==="all"||!n.read_at));
- const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
+ const remote=searching||notifFilter==="action";
+ const source=remote?(notifSearchRows||[]):notifCache;
+ const rows=source.filter(n=>!(notifPendingUndo&&notifPendingUndo.kind==="reject"&&String(n.video_id)===String(notifPendingUndo.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&!(notifPendingUndo&&notifPendingUndo.kind==="delete"&&String(n.id)===String(notifPendingUndo.id))&&(notifFilter==="action"?notifNeedsAction(n):searching||notifFilter==="all"||!n.read_at));
  const ring=notif$("#notificationSearchRing");if(ring)ring.hidden=!(searching&&notifSearchBusy);
  const meta=notif$("#notificationSearchMeta");
  if(meta){
@@ -116,7 +145,7 @@ function renderNotifications(){const list=notif$("#notificationList");if(!list)r
   if(searching)meta.innerHTML=notifSearchBusy?"Searching all "+notifTotal.toLocaleString()+" notifications…":"<b>"+notifSearchTotal.toLocaleString()+" match"+(notifSearchTotal===1?"":"es")+"</b> across all "+notifTotal.toLocaleString()+" notifications";
  }
  if(!rows.length){
-  list.innerHTML='<div class="notif-empty"><p>'+(searching?(notifSearchBusy?"Searching all notifications…":"No notifications match “"+DRMUtils.esc(q)+"” — searched all "+notifTotal.toLocaleString()+"."):(notifFilter==="unread"?"No unread notifications":"You have no notifications"))+'</p></div>';return;
+  list.innerHTML='<div class="notif-empty"><p>'+(searching?(notifSearchBusy?"Searching all notifications…":"No notifications match “"+DRMUtils.esc(q)+"” — searched all "+notifTotal.toLocaleString()+"."):notifFilter==="action"?(notifSearchBusy?"Loading action-needed notifications…":"Nothing needs action"):notifFilter==="unread"?"No unread notifications":"You have no notifications")+'</p></div>';return;
  }
  const shown=rows.slice(0,notifVisible);
  /* Date groups: within a day -> "23 hours ago", older -> "12 June 2025". */
@@ -127,7 +156,7 @@ function renderNotifications(){const list=notif$("#notificationList");if(!list)r
   if(ageMs<86400000){const h=Math.floor(mins/60);return h+" hour"+(h===1?"":"s")+" ago";}
   return g.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});};
  list.innerHTML=groups.map((g,i)=>'<div class="notif-section"><span>'+label(g)+'</span>'+(i===0&&g.rows.some(n=>!n.read_at)?'<button type="button" class="notif-seeall" data-notif-seeall>See all</button>':"")+'</div>'+g.rows.map(notifRow).join("")).join("")
- +((rows.length>notifVisible||(searching?notifSearchHasMore:notifCache.length<notifTotal))?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
+ +((rows.length>notifVisible||(remote?notifSearchHasMore:notifCache.length<notifTotal))?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
 /* 10A Frosted Undo Toast (gallery uiux-errors-10e; generalizes the
    earlier 2B reject-only undo): Delete, Mark-all-read and Reject all
    look instant, but the server call is delayed 6 seconds behind the
@@ -174,25 +203,31 @@ window.addEventListener("pagehide",()=>{
  const {url,body}=notifPendingUndo.beacon;notifPendingUndo=null;
  try{navigator.sendBeacon(url,new Blob([JSON.stringify(body)],{type:"application/json"}));}catch(e){}
 });
-async function notifSendVerdict(id,act){
+async function notifSendVerdict(id,act,hooks){
  if(notifVerdictBusy.has(id))return;notifVerdictBusy.add(id);
  try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");
   if(act==="approve")notifToast("Approved — now live.");
   const det=notif$("#notifDetail");if(det)det.hidden=true;loadNotifications();
- }catch(e){notifToast(e.message||"Something went wrong.");renderNotifications();}
+  hooks?.onSettled?.(true);
+ }catch(e){notifToast(e.message||"Something went wrong.");renderNotifications();hooks?.onSettled?.(false);}
  finally{notifVerdictBusy.delete(id);}
 }
-function notifVerdict(id,act,btn){
+/* hooks (2A pending-queue Reject, homepage.js): onQueued fires only
+   when the delayed reject actually queues, onUndo/onSettled let the
+   queue card leave and return exactly. Notification-row verdicts
+   pass no hooks and behave as before. */
+function notifVerdict(id,act,btn,hooks){
  if(notifVerdictBusy.has(id)||(notifPendingUndo&&notifPendingUndo.kind==="reject"&&notifPendingUndo.id===id))return;
  const row=btn?.closest(".notif-row,#notifDetail");
  row?.querySelectorAll(".notif-btn").forEach(b=>b.disabled=true);
- if(act==="approve"){notifCommitPendingUndo();notifSendVerdict(id,"approve");return;}
+ if(act==="approve"){notifCommitPendingUndo();notifSendVerdict(id,"approve",hooks);return;}
  const det=notif$("#notifDetail");if(det)det.hidden=true;
  notifQueueUndo({kind:"reject",id,msg:"Upload rejected",
   beacon:{url:"/api/moderation/reject",body:{id}},
-  commit:()=>notifSendVerdict(id,"reject"),
-  undo:()=>{renderNotifications();notifToast("Reject undone — still pending.");}});
+  commit:()=>notifSendVerdict(id,"reject",hooks),
+  undo:()=>{renderNotifications();hooks?.onUndo?.();notifToast("Reject undone — still pending.");}});
  renderNotifications(); /* row leaves at once, as in the gallery */
+ hooks?.onQueued?.();
 }
 function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetailBody");if(!d||!b)return;
  b.innerHTML='<div class="notif-detail-top">'+(n.thumbnail_url?'<img class="notif-detail-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':"")
@@ -210,7 +245,7 @@ function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetai
    profile links (handled before the row, stopPropagation). Approve/
    Reject/row-menu buttons return before the row handler below, so
    they never trigger routing. */
-function notifMarkRead(n){if(!n||n.read_at)return;n.read_at=Date.now();fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications).catch(()=>{});}
+function notifMarkRead(n){if(!n||n.read_at)return;if(notifNeedsAction(n)&&n.type!=="pending_upload"&&n.type!=="pending_edit")notifActionTotal=Math.max(0,notifActionTotal-1);n.read_at=Date.now();fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:n.id})}).then(loadNotifications).catch(()=>{});}
 function notifRoute(n){
  document.querySelector(".notif-row-menu-portal")?.remove();
  notifMarkRead(n);
@@ -234,8 +269,8 @@ document.addEventListener("click",async e=>{
   if(!menu)return;menu=menu.cloneNode(true);menu.hidden=false;menu.classList.add("notif-row-menu-portal");menu.dataset.forId=more.dataset.notifMore;document.body.appendChild(menu);
   const r=more.getBoundingClientRect(),mw=220;menu.style.left=Math.max(8,Math.min(r.right-mw,window.innerWidth-mw-8))+"px";
   const mh=menu.offsetHeight;menu.style.top=(r.bottom+6+mh<=window.innerHeight-8?r.bottom+6:Math.max(8,r.top-mh-6))+"px";return;}
- if(rd){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(rd.dataset.notifRead);if(n)n.read_at=Date.now();renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications).catch(()=>loadNotifications());return;}
- if(ur){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(ur.dataset.notifUnread);if(n)n.read_at=null;renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications).catch(()=>loadNotifications());return;}
+ if(rd){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(rd.dataset.notifRead);if(n&&!n.read_at&&notifNeedsAction(n)&&n.type!=="pending_upload"&&n.type!=="pending_edit")notifActionTotal=Math.max(0,notifActionTotal-1);if(n)n.read_at=Date.now();renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications).catch(()=>loadNotifications());return;}
+ if(ur){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(ur.dataset.notifUnread);if(n)n.read_at=null;if(n&&notifNeedsAction(n)&&n.type!=="pending_upload"&&n.type!=="pending_edit")notifActionTotal++;renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifDeleteWithUndo(del.dataset.notifDelete);return;}
  if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve",ap);return;}
  if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject",rj);return;}
@@ -244,11 +279,11 @@ document.addEventListener("click",async e=>{
  if(profileLink){e.stopPropagation();const row=profileLink.closest("[data-notif-row]");const n=row?notifFind(row.dataset.notifRow):null;if(n)notifMarkRead(n);return;}
  const rowEl=e.target.closest("[data-notif-row]");
  if(rowEl&&!e.target.closest("button,a")){const n=notifFind(rowEl.dataset.notifRow);if(n)notifRoute(n);return;}
- if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifQuery.trim()){if(notifSearchHasMore&&notifVisible>=(notifSearchRows||[]).length)notifRunSearch(true);return;}if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
- if(e.target.closest("[data-notif-newpill]")){const added=notifMergeHeld();if(added)notifVisible=Math.max(notifVisible,added+8);renderNotifications();const list=notif$("#notificationList");if(list)list.scrollTop=0;list?.querySelector(".notif-title")?.focus({preventScroll:true});if(notifQuery.trim())notifRunSearch(false);return;}
+ if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifQuery.trim()||notifFilter==="action"){if(notifSearchHasMore&&notifVisible>=(notifSearchRows||[]).length)notifRunSearch(true);return;}if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
+ if(e.target.closest("[data-notif-newpill]")){const added=notifMergeHeld();if(added)notifVisible=Math.max(notifVisible,added+8);renderNotifications();const list=notif$("#notificationList");if(list)list.scrollTop=0;list?.querySelector(".notif-title")?.focus({preventScroll:true});if(notifQuery.trim()||notifFilter==="action")notifRunSearch(false);return;}
  if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifSearchRows=null;notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
- if(e.target.id==="notifFilterAll"){notifFilter="all";notifVisible=8;if(notifQuery.trim())notifRunSearch(false);else renderNotifications();return;}
- if(e.target.id==="notifFilterUnread"){notifFilter="unread";notifVisible=8;if(notifQuery.trim())notifRunSearch(false);else renderNotifications();return;}
+ const segBtn=e.target.closest("#notifFilterAll,#notifFilterUnread,#notifFilterAction");
+ if(segBtn){notifFilter=segBtn.id==="notifFilterAction"?"action":segBtn.id==="notifFilterUnread"?"unread":"all";notifVisible=8;if(notifQuery.trim()||notifFilter==="action")notifRunSearch(false);else renderNotifications();return;}
  if(e.target.id==="notifDetail"){notif$("#notifDetail").hidden=true;return;}
 });
 /* Panel anchors to the BELL icon, not the header: on mobile the header
@@ -264,7 +299,7 @@ window.addEventListener("resize",notifRePlace);
 window.addEventListener("orientationchange",notifRePlace);
 window.addEventListener("scroll",notifRePlace,{passive:true});
 function notifClosePanel(){const p=notif$("#notificationPanel");if(p)p.hidden=true;if(typeof notifCloseMenus==="function")notifCloseMenus();notif$("#notificationButton")?.classList.remove("open");document.body.classList.remove("notif-fullscreen-open");}
-notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);notifVisible=8;loadNotifications();if(typeof panelWheelGuard==="function")panelWheelGuard(p);p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&e.target.isConnected&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail")&&!e.target.closest(".notif-row-menu-portal"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
+notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);notifVisible=8;notifSyncActionSeg();loadNotifications();if(typeof panelWheelGuard==="function")panelWheelGuard(p);p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&e.target.isConnected&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail")&&!e.target.closest(".notif-row-menu-portal"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelector(".notif-row-menu-portal")?.remove();notifClosePanel();}});
 document.addEventListener("click",e=>{const pm=document.querySelector(".notif-row-menu-portal");if(pm&&!e.target.closest(".notif-row-menu-portal")&&!e.target.closest("[data-notif-more]"))pm.remove();});
 window.addEventListener("resize",()=>document.querySelector(".notif-row-menu-portal")?.remove());
@@ -287,11 +322,14 @@ function notifDeleteWithUndo(id){
  notifCache=notifCache.filter(x=>String(x.id)!==String(id));
  if(notifSearchRows)notifSearchRows=notifSearchRows.filter(x=>String(x.id)!==String(id));
  notifHeld=notifHeld.filter(x=>String(x.id)!==String(id));
+ const wasAction=!!(item&&notifNeedsAction(item));
+ if(wasAction)notifActionTotal=Math.max(0,notifActionTotal-1);
  renderNotifications();notifUnreadSync();
  notifQueueUndo({kind:"delete",id,msg:"Notification deleted",
   beacon:{url:"/api/notifications/delete",body:{id}},
   commit:()=>{fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})}).then(loadNotifications).catch(()=>loadNotifications());},
   undo:()=>{
+   if(wasAction)notifActionTotal++;
    if(item){
     if(cacheIdx>=0&&!notifCache.some(x=>String(x.id)===String(id)))notifCache.splice(Math.min(cacheIdx,notifCache.length),0,item);
     if(searchIdx>=0&&notifSearchRows&&!notifSearchRows.some(x=>String(x.id)===String(id)))notifSearchRows.splice(Math.min(searchIdx,notifSearchRows.length),0,item);
@@ -303,16 +341,18 @@ function notifDeleteWithUndo(id){
    waits 6s. Undo restores every row's exact previous read_at. */
 function notifMarkAll(){
  if(notifPendingUndo&&notifPendingUndo.kind==="markall")return;
- const at=Date.now(),prev=new Map();
+ const at=Date.now(),prev=new Map();let actionDelta=0;
  for(const n of [...notifCache,...(notifSearchRows||[]),...notifHeld]){
-  if(!prev.has(n.id))prev.set(n.id,n.read_at||null);
+  if(!prev.has(n.id)){prev.set(n.id,n.read_at||null);if(!n.read_at&&notifNeedsAction(n)&&n.type!=="pending_upload"&&n.type!=="pending_edit")actionDelta++;}
   if(!n.read_at)n.read_at=at;
  }
+ notifActionTotal=Math.max(0,notifActionTotal-actionDelta);
  renderNotifications();notifBadge(0);notifProfileDot(0);
  notifQueueUndo({kind:"markall",at,prev,msg:"All notifications marked read",
   beacon:{url:"/api/notifications/read",body:{all:true}},
   commit:()=>{fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})}).then(()=>{loadNotifications();}).catch(()=>loadNotifications());},
   undo:()=>{
+   notifActionTotal+=actionDelta;
    for(const n of [...notifCache,...(notifSearchRows||[]),...notifHeld])if(prev.has(n.id))n.read_at=prev.get(n.id);
    renderNotifications();notifUnreadSync();notifToast("Undo — unread restored.");
   }});

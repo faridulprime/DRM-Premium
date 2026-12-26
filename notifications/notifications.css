@@ -59,12 +59,17 @@
 #notificationPanel .notif-setting-row[aria-checked="true"] .notif-switch{background:#0866ff}
 #notificationPanel .notif-setting-row[aria-checked="true"] .notif-switch i{left:23px}
 
-/* All / Unread pills */
-#notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 12px 4px}
-#notificationPanel .notif-pill{border:0;border-radius:99px;min-height:36px;padding:7px 14px;background:transparent;
-  color:#e5e8eb;font-size:15px;line-height:1.2;font-weight:600;cursor:pointer;transition:none}
-#notificationPanel .notif-pill:hover{background:var(--drm-menu-hover);transition:none}
-#notificationPanel .notif-pill.is-active,#notificationPanel .notif-pill.is-active:hover{background:#263951;color:#2d88ff;transition:none}
+/* 10A Needs-Action Segment (gallery uiux-errors-10g, exact .seg
+   values): All / Unread / Needs action + yellow count. The third
+   segment is staff-only — notifications.js unhides it for
+   Owner/Moderator and keeps the count live. */
+#notificationPanel .notif-filters{display:flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:4px;border-radius:999px;gap:4px;flex-wrap:wrap;margin:6px 12px 4px}
+#notificationPanel .notif-pill{flex:1;padding:8px 10px;border-radius:999px;background:transparent;color:#c9cbd0;
+  font-weight:700;font-size:13px;white-space:nowrap;border:0;cursor:pointer;font-family:inherit;transition:none}
+#notificationPanel .notif-pill.is-active{background:#3f4143;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#notificationPanel .notif-pill:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
+#notificationPanel #notifFilterAction[hidden]{display:none}
+#notificationPanel .notif-cnt{background:#ffd60a;color:#241d00;border-radius:99px;padding:1px 7px;font-size:11px;margin-left:5px}
 
 /* List */
 #notificationList{flex:0 1 auto;min-height:0;max-height:calc(100vh - 190px);overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden}
@@ -195,8 +200,8 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel #notificationOptionsMenu{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
   #notificationPanel #notificationOptionsMenu button{height:44px;min-height:44px}
   #notificationPanel #notificationSettings{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
-  #notificationPanel .notif-filters{display:flex;gap:6px;padding:6px 8px 2px}
-  #notificationPanel .notif-pill{min-height:36px;border-radius:99px;font-size:15px;font-weight:600}
+  #notificationPanel .notif-filters{margin:6px 8px 2px}
+  #notificationPanel .notif-pill{min-height:40px}
   #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;padding-bottom:12px}
   #notificationPanel .notif-section{padding:12px 12px 6px;font-size:17px;font-weight:600}
   #notificationPanel .notif-row{position:relative;align-items:flex-start;gap:12px;padding:10px 8px;padding-right:48px;

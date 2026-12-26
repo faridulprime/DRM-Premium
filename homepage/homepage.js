@@ -223,7 +223,16 @@ function applyBuilderStyleConfig(){
    semantics come from the fields upload actually stores: category /
    category_slug, release_date, and description composed as
    "Country: X | Genre: Y | Audio: Z | Cast: W". */
-let folderFilter=null; /* {group,label,canonical,year} | null — label is display-only, canonical is the taxonomy name filtering matches */
+/* 6A Multi-Chip Filter Tray (gallery uiux-errors-10g): one filter
+   per folder group (genre, year, dubbed, country, collections,
+   subtitles, industry) in a Map, combined AND with each other and
+   with the category pill — picking Year no longer erases Genre.
+   Each chip removes only its own group. {group,label,canonical,
+   year} per entry; label is display-only, canonical is the
+   taxonomy name filtering matches. The old single-filter root is
+   deleted, not overridden. */
+const folderFilters=new Map();
+function matchesAllFolders(v){return [...folderFilters.values()].every(f=>matchesFolder(v,f));}
 const slugifyCategory=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 function videoMeta(v){
  const out={};
@@ -296,31 +305,47 @@ function matchesFolder(v,f){
  return Boolean(lang)&&(audio.includes(lang)||hay.includes(lang));
 }
 window.DRMFolderFilter={
- set(f){folderFilter=f&&f.label?f:null;renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
- clear(){if(!folderFilter)return;folderFilter=null;render();renderMoviesPanel();},
- get(){return folderFilter;},
- matches:(v,f)=>matchesFolder(v,f===undefined?folderFilter:f),
+ set(f){if(!f||!f.label)return;folderFilters.set(f.group||"folder",f);renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
+ remove(group){if(!folderFilters.delete(group))return;renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
+ clear(){if(!folderFilters.size)return;folderFilters.clear();render();renderMoviesPanel();},
+ get(){return [...folderFilters.values()];},
+ matches:(v,f)=>f===undefined?matchesAllFolders(v):matchesFolder(v,f),
+ /* Folder count pills: candidate folder ANDed with the category
+    pill and every other active group, so a pill never promises
+    more than the combined filter opens. */
+ matchesAll:(v,list)=>matchesCategory(v,activeCategorySlug)&&(list||[]).every(f=>matchesFolder(v,f)),
+ signature:()=>activeCategorySlug+"|"+[...folderFilters.values()].map(f=>f.group+":"+f.label).sort().join("|"),
  matchesCategory
 };
 
-/* Active-filter chips beside the 1A category pill: the pill itself
-   shows the category, so the tray only carries the folder filter;
-   tapping its x clears only that filter. */
+/* 6A Multi-Chip Filter Tray (gallery uiux-errors-10g .pill.on
+   .chipx + count row + Reset filters, exact values in
+   homepage.css): category and every folder group get their own
+   removable blue chip; the count is the real AND result count. */
+const FILTER_CHIP_PREFIX={category:"Category: ",genre:"Genre: ",year:"Year: ",country:"Country: "};
 function activeFilters(includeCategory=true){
  const out=[];
  if(includeCategory&&activeCategorySlug&&activeCategorySlug!=="all"){
   const opt=categoryOptions().options.find(o=>o.value===activeCategorySlug);
   const label=opt?opt.label:activeCategorySlug;
-  out.push({kind:"category",label,scope:label+" category"});
+  out.push({kind:"category",group:"category",label,chipLabel:FILTER_CHIP_PREFIX.category+label,scope:label+" category"});
  }
- if(folderFilter)out.push({kind:"folder",label:folderFilter.label,scope:(folderFilter.group==="year"||folderFilter.year)?"year "+folderFilter.label:folderFilter.label+" folder"});
+ for(const f of folderFilters.values()){
+  out.push({kind:"folder",group:f.group,label:f.label,
+   chipLabel:(FILTER_CHIP_PREFIX[f.group]||"")+f.label,
+   scope:(f.group==="year"||f.year)?"year "+f.label:f.label+" folder"});
+ }
  return out;
 }
 function renderFilterTray(){
  const tray=$("#filterTray");if(!tray)return;
- const chips=activeFilters(false);
+ const chips=activeFilters(true);
  tray.hidden=!chips.length;
- tray.innerHTML=chips.map(c=>'<span class="filter-chip">'+DRMUtils.esc(c.label)+' <button type="button" data-clear-filter="'+c.kind+'" aria-label="Remove '+DRMUtils.esc(c.scope)+' filter">×</button></span>').join("");
+ if(!chips.length){tray.innerHTML="";return;}
+ const results=videos.filter(v=>matchesCategory(v,activeCategorySlug)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true)).length;
+ tray.innerHTML=chips.map(c=>'<button type="button" class="filter-chip" data-clear-filter="'+c.kind+'" data-clear-group="'+DRMUtils.esc(c.group)+'" aria-label="Remove '+DRMUtils.esc(c.scope)+' filter">'+DRMUtils.esc(c.chipLabel)+' <span aria-hidden="true">✕</span></button>').join("")
+  +'<span class="filter-tray-meta"><span class="filter-tray-count">'+results+' result'+(results===1?"":"s")+' · '+chips.length+' filter'+(chips.length===1?"":"s")+' active</span>'
+  +'<button type="button" class="filter-reset" data-reset-filters>Reset filters</button></span>';
 }
 function emptyFilterText(query,includeCategory=true){
  const filters=activeFilters(includeCategory),scopes=filters.map(f=>f.scope).join(" and ");
@@ -329,12 +354,26 @@ function emptyFilterText(query,includeCategory=true){
  if(filters.length)return "No content in "+scopes+" yet. Choose All in the category pill or remove a filter chip to see more.";
  return "";
 }
+function clearCategoryFilter(){
+ activeCategorySlug="all";paintCategoryPill();syncHomeFilterUrl();
+}
 $("#filterTray")?.addEventListener("click",e=>{
- const btn=e.target.closest("[data-clear-filter]");if(!btn)return;
- if(btn.dataset.clearFilter==="folder"){
+ if(e.target.closest("[data-reset-filters]")){
   renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;
+  clearCategoryFilter();
   window.DRMFolderFilterUI?.clearActive();
-  window.DRMFolderFilter.clear();
+  if(folderFilters.size)window.DRMFolderFilter.clear();
+  else{render();renderMoviesPanel();}
+  window.MovieFoldersRefresh?.();
+  return;
+ }
+ const btn=e.target.closest("[data-clear-filter]");if(!btn)return;
+ renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;
+ if(btn.dataset.clearFilter==="category"){
+  clearCategoryFilter();render();renderMoviesPanel();window.MovieFoldersRefresh?.();
+ }else{
+  window.DRMFolderFilterUI?.clearGroup(btn.dataset.clearGroup);
+  window.DRMFolderFilter.remove(btn.dataset.clearGroup);
  }
 });
 
@@ -373,7 +412,7 @@ $("#categoryMenu")?.addEventListener("click",e=>{
  activeCategorySlug=btn.dataset.categorySlug||"all";
  setCategoryMenuOpen(false);
  paintCategoryPill();
- syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();
+ syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();renderMoviesPanel();window.MovieFoldersRefresh?.();
  $("#categoryPill")?.focus({preventScroll:true});
 });
 $("#categoryMenu")?.addEventListener("keydown",e=>{
@@ -440,10 +479,10 @@ function renderMoviesPanel(){
  const mode="recent";
  const searchQ=window.DRMSearch?window.DRMSearch.query():"";
  const pool=queueFilter==="pending"?pendingVideos:[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))];
- const all=pool.filter(v=>matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
+ const all=pool.filter(v=>matchesCategory(v,activeCategorySlug)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
   .slice().sort((a,b)=>queueFilter==="pending"?pendingOldestFirst(a,b):searchQ?(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0)):mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(searchQ,false)||"No content has been added yet. Coming soon.")+'</p>';
- armPendingApproveButtons($("#moviesCards"));
+ $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(searchQ)||"No content has been added yet. Coming soon.")+'</p>';
+ armPendingVerdictButtons($("#moviesCards"));
  if(searchQ)decorateSearchCards($("#moviesCards"),all.slice(0,moviesLimit));
  $("#moviesCount").textContent=all.length?all.length+(all.length===1?" item":" items"):"";
  const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
@@ -467,14 +506,15 @@ async function loadPendingVideos(){
   pendingVideos=(Array.isArray(rows)?rows:[]).filter(x=>x&&x.approval_status==="pending");
  }catch(e){/* pending cards are optional; the rest of the page still works */}
 }
-/* 10A Two-Step Approve Pill (gallery uiux-errors-10b): the card's
+/* 2A Twin Verdict Pills (gallery uiux-errors-10g): the card's
    one-tap Approve button (content-card/) is replaced in the Movies
-   panel by this homepage-owned two-step control — first tap arms an
-   inline confirm strip ("Publish <title> to everyone?" Cancel / Yes,
-   publish), second tap publishes. A failure is never silent: an
-   error strip with the reason and a Retry button stays on the card
-   and the pending note reads "Still pending — approval failed". */
-function armPendingApproveButtons(root){
+   panel by twin pills — green ✓ Approve keeps the two-step pill
+   (gallery uiux-errors-10b: first tap arms an inline confirm strip
+   "Publish <title> to everyone?" Cancel / Yes, publish, second tap
+   publishes; a failure shows an error strip with Retry, never
+   silence), red-outline ✕ Reject beside it uses the notifications
+   undo-toast delayed verdict (rejectPending below). */
+function armPendingVerdictButtons(root){
  if(!root)return;
  root.querySelectorAll(".pending-approve").forEach(btn=>{
   const card=btn.closest(".video-card");
@@ -484,7 +524,7 @@ function armPendingApproveButtons(root){
   const wrap=document.createElement("div");
   wrap.className="approve-two-step";
   wrap.dataset.approveId=btn.dataset.approveId||"";
-  wrap.innerHTML='<div class="approve-actions"><button type="button" class="approve-pill" data-approve-arm>Approve</button></div>'
+  wrap.innerHTML='<div class="approve-actions"><button type="button" class="approve-pill" data-approve-arm>\u2713 Approve</button><button type="button" class="reject-pill" data-reject-pending>\u2715 Reject</button></div>'
    +'<div class="approve-confirm" hidden><span>Publish <b>'+DRMUtils.esc(title)+'</b> to everyone?</span>'
    +'<span class="approve-confirm-btns"><button type="button" class="approve-cancel" data-approve-cancel>Cancel</button>'
    +'<button type="button" class="approve-yes" data-approve-yes>Yes, publish</button></span></div>'
@@ -526,6 +566,22 @@ async function approvePending(id,ui){
   busyBtns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.label||b.textContent;});
   wrap?.querySelector("[data-approve-retry]")?.focus();
  }
+}
+/* 2A Reject: the existing notifications undo-toast delayed verdict
+   (notifVerdict in notifications/notifications.js) — the card leaves
+   the queue at once, the server reject is sent after the 6s undo
+   window, Undo (or a failed send) puts the exact card back. No
+   reason sheet: the delayed verdict is the safety net. */
+function rejectPending(id){
+ const idx=pendingVideos.findIndex(x=>x.id===id);
+ if(idx<0||typeof window.notifVerdict!=="function")return;
+ const item=pendingVideos[idx];
+ const restore=()=>{if(!pendingVideos.some(x=>x.id===id))pendingVideos.splice(Math.min(idx,pendingVideos.length),0,item);renderMoviesPanel();};
+ window.notifVerdict(id,"reject",null,{
+  onQueued:()=>{pendingVideos=pendingVideos.filter(x=>x.id!==id);renderMoviesPanel();},
+  onUndo:restore,
+  onSettled:ok=>{if(ok){if(pendingVideos.some(x=>x.id===id)){pendingVideos=pendingVideos.filter(x=>x.id!==id);renderMoviesPanel();}}else restore();}
+ });
 }
 /* 3A Scroll-Up Slim Glass Bar (gallery uiux-errors-10b): a 52px
    frosted bar (styles in header/header.css) slides in when the page
@@ -638,7 +694,7 @@ function render(append=false){
  paintCategoryPill();
  const activeCategory=activeCategorySlug;
  renderFilterTray();
- let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
+ let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
  const visible=filteredAll.slice(from,renderLimit);
  // Hero (hidden by theme.css until owner enables it): highest-rated real
@@ -672,7 +728,7 @@ function render(append=false){
      in the current category/folder scope. */
   const weakSearch=!ranked.length||window.DRMSearch.rank(ranked[0])<=150;
   const suggestion=weakSearch&&window.DRMSearch.suggestion
-   ?window.DRMSearch.suggestion(videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)))
+   ?window.DRMSearch.suggestion(videos.filter(v=>matchesCategory(v,activeCategory)&&matchesAllFolders(v)))
    :null;
   if(suggestion&&!ranked.some(v=>v.id===suggestion.id)){
    const year=suggestion.release_date?String(suggestion.release_date).slice(0,4):"";
@@ -710,13 +766,13 @@ function render(append=false){
  // sections if the fetch failed; zero sections shows the empty state.
  if(true){
   $("#videoRows").replaceChildren();
-  const homePool=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
+  const homePool=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
   const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
   const rows=$("#videoRows");
   let renderedSections=0;
   /* 3A Real Saved: cards saved from the context menu return here,
      newest saved first; hidden when nothing saved / filtered out. */
-  if(!folderFilter&&activeCategory==="all"){
+  if(!folderFilters.size&&activeCategory==="all"){
    const saved=(window.DRMContentCard?.savedIds?.()||[]).map(id=>videos.find(v=>String(v.id)===id)).filter(Boolean);
    if(saved.length){
     const el=document.createElement("section");
@@ -727,7 +783,7 @@ function render(append=false){
    }
   }
   /* 1A: expansion state resets when the filter scope changes. */
-  const filterSig=activeCategory+"|"+(folderFilter?folderFilter.group+":"+folderFilter.label:"");
+  const filterSig=activeCategory+"|"+[...folderFilters.values()].map(f=>f.group+":"+f.label).sort().join("|");
   if(filterSig!==sectionFilterSig){sectionFilterSig=filterSig;sectionState.clear();}
   for(const sec of sections){
    if(!sec.visible)continue;
@@ -1089,7 +1145,7 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
    other internal pages navigate away without claiming active.
    The old toggle-active-on-every-anchor line is deleted. */
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{const href=a.getAttribute("href")||"";if(href==="#home"||href==="/#movies")document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);if(href.startsWith("#")){const tab=href.slice(1);if(tab)sendTabView(tab);}}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const moreBtn=e.target.closest("[data-sec-more]");const lessBtn=e.target.closest("[data-sec-less]");if(moreBtn||lessBtn){e.stopPropagation();const el=(moreBtn||lessBtn).closest("[data-section-id]");const state=el&&sectionState.get(el.dataset.sectionId);if(!state)return;if(moreBtn){const from=Math.min(state.shown,state.pool.length);state.shown=Math.min(state.pool.length,state.shown+SECTION_STEP);el.querySelector(".cards")?.insertAdjacentHTML("beforeend",state.pool.slice(from,state.shown).map(window.DRMContentCard.html).join(""));window.DRMContentCard.fitAll();}else{state.shown=state.initial;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,state);return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const rejP=e.target.closest("[data-reject-pending]");if(rejP){e.stopPropagation();rejectPending(rejP.closest(".approve-two-step").dataset.approveId);return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const moreBtn=e.target.closest("[data-sec-more]");const lessBtn=e.target.closest("[data-sec-less]");if(moreBtn||lessBtn){e.stopPropagation();const el=(moreBtn||lessBtn).closest("[data-section-id]");const state=el&&sectionState.get(el.dataset.sectionId);if(!state)return;if(moreBtn){const from=Math.min(state.shown,state.pool.length);state.shown=Math.min(state.pool.length,state.shown+SECTION_STEP);el.querySelector(".cards")?.insertAdjacentHTML("beforeend",state.pool.slice(from,state.shown).map(window.DRMContentCard.html).join(""));window.DRMContentCard.fitAll();}else{state.shown=state.initial;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,state);return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  window.DRMContentDetail?.init();
  /* 1B Cinematic Loader: wordmark + progress line while loading;
