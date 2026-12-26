@@ -9,6 +9,20 @@ the `video_links` row. The raw URL is released only by
 - `go.html/css/js` — premium countdown page (poster, title, quality,
   ring countdown, ad slot, Continue button). Auto-redirects when the
   countdown ends; the button is the manual fallback.
+- **Deadline Ring (5A, gallery uiux-errors-10d):** the countdown is
+  a deadline timestamp (`deadlineAt = now + wait`), ticked every
+  100ms and re-read on `visibilitychange`/`focus`/`pageshow` — time
+  in a background tab counts, returning shows the true remaining
+  seconds or Ready. Ring is the gallery 112px / r48 / stroke 9 /
+  dash 301. The deadline is set once; a recovery retry never resets
+  it or reloads ads.
+- **Ad cards Fit Mat (4A, gallery uiux-errors-10d):** in-grid ad
+  creatives sit whole and uncropped on the gallery gradient mat
+  (18px padding, 12px radius); `ad-cards.js` `fitMat()` scales the
+  fixed 300x250/300x262 creative to fit at any card width
+  (ResizeObserver), images use `object-fit:contain`. The old
+  center-crop `scale(1.85)`/`cover` rules are deleted. Ad badge and
+  staff bypass unchanged.
 - **Inline recovery (10B, 2026-12-26):** a network failure on the
   initial load or on resolve shows the warning-medallion card in
   `go.html`, auto-retries once after ~1.3s, then offers manual

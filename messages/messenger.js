@@ -31,7 +31,7 @@ function msgSheetLock(){const open=($("#messengerPanel")&&!$("#messengerPanel").
 /* Speed: Messenger/emoji/online-people assets load on first open, not homepage load. */
 let msgAssetsPromise=null,msgAssetsLoaded=false,msgEmojiInit=false;
 function msgInitEmoji(){if(msgEmojiInit||!window.DRMEmoji)return;msgEmojiInit=true;const dockPicker=DRMEmoji.createPicker({input:$("#dockInput"),button:$("#dockEmojiBtn")});document.querySelector(".msg-dock-fieldwrap")?.appendChild(dockPicker.el);document.querySelectorAll("#dockReactPop [data-react]").forEach(function(b){b.innerHTML=DRMEmoji.inlineImg(b.dataset.react);});DRMEmoji.onReady(function(){msgDockLastKey="";if(msgDockPeer)loadMsgDock();if(!$("#messengerPanel")?.hidden)loadMsgPanel();});}
-function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-63-sc-20","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
+function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-63-sc-21","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
 /* Panel scroll containment: wheel inside a panel never scrolls the page behind. */
 function panelWheelGuard(el){if(!el||el.dataset.wheelGuard)return;el.dataset.wheelGuard="1";el.addEventListener("wheel",e=>{let n=e.target;while(n&&n!==el){if(n.scrollHeight>n.clientHeight&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){const can=(e.deltaY<0&&n.scrollTop>0)||(e.deltaY>0&&n.scrollTop+n.clientHeight<n.scrollHeight-1);if(can)return;break;}n=n.parentElement;}e.preventDefault();},{passive:false});}
 function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;panelWheelGuard(p);panelWheelGuard($("#msgDock"));const will=open!==undefined?open:p.hidden;if(will&&!msgAssetsLoaded){ensureMsgAssets().then(()=>msgPanelOpen(true));return;}if(will){const np=$("#notificationPanel");if(np)np.hidden=true;document.body.classList.remove("notif-fullscreen-open");$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);msgPlacePanel();}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();msgComposeClose();}msgSheetLock();}
@@ -106,7 +106,7 @@ function msgConfirm(title,text,okLabel){return new Promise(res=>{const m=$("#msg
    the everyone option (only the sender can delete for everyone). */
 function msgDeleteChoice(title,text,allowEveryone){return new Promise(res=>{const m=$("#msgConfirm");if(!m)return res(false);$("#msgConfirmTitle").textContent=title;$("#msgConfirmText").textContent=text;const ok=$("#msgConfirmOk"),alt=$("#msgConfirmAlt");ok.textContent=allowEveryone?"Delete for everyone":"Delete for me";if(alt){alt.hidden=!allowEveryone;alt.textContent="Delete for me";}m.hidden=false;const done=v=>{m.hidden=true;ok.onclick=null;$("#msgConfirmCancel").onclick=null;if(alt)alt.onclick=null;m.onclick=null;res(v);};ok.onclick=()=>done(allowEveryone?"everyone":"me");if(alt)alt.onclick=()=>done("me");$("#msgConfirmCancel").onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false);};});}
 function msgToast(text,type){if(window.DRMToast)DRMToast.show(text,type||(/fail|wrong|error|something went/i.test(text)?"error":"success"));}
-function msgDockOpen(peerId,name,avatar,peerRole,peerOnline){if(!msgAssetsLoaded){ensureMsgAssets().then(()=>msgDockOpen(peerId,name,avatar,peerRole,peerOnline));return;}const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;msgDockPeer=peerId;if(_box){_box.value=msgDrafts[peerId]||"";_box.style.height="auto";_box.style.height=Math.min(_box.scrollHeight,90)+"px";$("#dockSend")?.classList.toggle("ready",!!_box.value.trim());}msgDockName=name;msgDockAvatar=avatar||"";msgDockLastKey="";msgDockCursor=null;msgDockHasMore=false;msgDockLoadedOlder=false;msgDockLatestIds=new Set();msgDockMsgs=[];const _db=$("#dockBody");if(_db)_db.innerHTML="";msgReplyTo=null;const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const _c=msgPanelCache.find(x=>x.peer_id===peerId);$("#dockName").innerHTML=DRMUtils.esc(name)+DRMUtils.verifiedBadge(_c?_c.peer_role:(peerRole||""));$("#dockAvatar").dataset.tip=name;$("#dockAvatar").innerHTML='<img src="'+DRMUtils.esc(avatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">'+((peerOnline||_c?.peer_online)?'<span class="msg-dock-online" aria-label="Active now"></span>':"");const head=$("#dockHead");if(head)head.hidden=true;if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}const w=$("#dockWindow");w.hidden=false;msgPanelOpen(false);loadMsgDock();if(!msgDockTimer)msgDockTimer=setInterval(loadMsgDock,5000);msgSheetLock();if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#dockInput")?.focus();}
+function msgDockOpen(peerId,name,avatar,peerRole,peerOnline){if(!msgAssetsLoaded){ensureMsgAssets().then(()=>msgDockOpen(peerId,name,avatar,peerRole,peerOnline));return;}const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;msgStashFailed(msgDockPeer);msgDockPeer=peerId;if(_box){_box.value=msgDrafts[peerId]||"";_box.style.height="auto";_box.style.height=Math.min(_box.scrollHeight,90)+"px";$("#dockSend")?.classList.toggle("ready",!!_box.value.trim());}msgDockName=name;msgDockAvatar=avatar||"";msgDockLastKey="";msgDockCursor=null;msgDockHasMore=false;msgDockLoadedOlder=false;msgDockLatestIds=new Set();msgDockMsgs=(msgFailedByPeer[peerId]||[]).slice();const _db=$("#dockBody");if(_db)_db.innerHTML="";msgReplyTo=null;const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const _c=msgPanelCache.find(x=>x.peer_id===peerId);$("#dockName").innerHTML=DRMUtils.esc(name)+DRMUtils.verifiedBadge(_c?_c.peer_role:(peerRole||""));$("#dockAvatar").dataset.tip=name;$("#dockAvatar").innerHTML='<img src="'+DRMUtils.esc(avatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">'+((peerOnline||_c?.peer_online)?'<span class="msg-dock-online" aria-label="Active now"></span>':"");const head=$("#dockHead");if(head)head.hidden=true;msgHeadPreviewHide();msgHeadPreviewKey="";if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}const w=$("#dockWindow");w.hidden=false;msgPanelOpen(false);loadMsgDock();if(!msgDockTimer)msgDockTimer=setInterval(loadMsgDock,5000);msgSheetLock();if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#dockInput")?.focus();}
 async function loadMsgDock(older){
  if(!msgDockPeer)return;
  const peer=msgDockPeer;
@@ -126,7 +126,7 @@ async function loadMsgDock(older){
   const d=await msgApi("messages/thread?with="+encodeURIComponent(peer));
   if(peer!==msgDockPeer)return;
   const latest=d.messages||[],latestIds=new Set(latest.map(m=>m.id));
-  const retained=msgDockMsgs.filter(m=>!latestIds.has(m.id)&&!msgDockLatestIds.has(m.id)&&!String(m.id).startsWith("tmp"));
+  const retained=msgDockMsgs.filter(m=>!latestIds.has(m.id)&&!msgDockLatestIds.has(m.id)&&(!String(m.id).startsWith("tmp")||m.failed||m.sending));
   if(!msgDockLoadedOlder){msgDockCursor=d.next_cursor||null;msgDockHasMore=!!d.has_more;}
   msgDockLatestIds=latestIds;
   renderMsgDock([...retained,...latest],{stick:!retained.length});
@@ -180,20 +180,103 @@ function msgLinkSheetOpen(url,anchorEl){
 }
 
 function msgIsLike(body){return /^\u{1F44D}\uFE0F?$/u.test(String(body||"").trim());}function msgIsLikeSvg(){return '<span class="msg-like-sticker" role="img" aria-label="Like, thumbs up"><svg viewBox="0 0 16 16" width="48" height="48" fill="#0084ff" aria-hidden="true"><title>Thumbs up sign</title><path d="M16,9.1c0-0.8-0.3-1.1-0.6-1.3c0.2-0.3,0.3-0.7,0.3-1.2c0-1-0.8-1.7-2.1-1.7h-3.1c0.1-0.5,0.2-1.3,0.2-1.8 c0-1.1-0.3-2.4-1.2-3C9.3,0.1,9,0,8.7,0C8.1,0,7.7,0.2,7.6,0.4C7.5,0.5,7.5,0.6,7.5,0.7L7.6,3c0,0.2,0,0.4-0.1,0.5L5.7,6.6 c0,0-0.1,0.1-0.1,0.1l0,0l0,0L5.3,6.8C5.1,7,5,7.2,5,7.4v6.1c0,0.2,0.1,0.4,0.2,0.5c0.1,0.1,1,1,2,1h5.2c0.9,0,1.4-0.3,1.8-0.9 c0.3-0.5,0.2-1,0.1-1.4c0.5-0.2,0.9-0.5,1.1-1.2c0.1-0.4,0-0.8-0.2-1C15.6,10.3,16,9.9,16,9.1z"/><path d="M3.3,6H0.7C0.3,6,0,6.3,0,6.7v8.5C0,15.7,0.3,16,0.7,16h2.5C3.7,16,4,15.7,4,15.3V6.7C4,6.3,3.7,6,3.3,6z"/></svg></span>';}
-let msgDockMsgs=[];function renderMsgDock(msgs,opts={}){msgDockMsgs=msgs;const key=JSON.stringify(msgs);if(key===msgDockLastKey)return;msgDockLastKey=key;const body=$("#dockBody");const me=window.__currentUser&&window.__currentUser.id;msgDockById={};for(const m of msgs)msgDockById[m.id]=m;if(!msgs.length){body.innerHTML='<div class="msg-panel-state">No messages yet — say hello.</div>';return;}let html="";msgs.forEach((m,i)=>{const mine=m.sender_id===me;const prev=msgs[i-1],next=msgs[i+1];const showTime=i===0||Number(m.created_at)-Number(prev.created_at)>1800;if(showTime){html+='<div class="msg-dock-time">'+DRMUtils.esc(msgDockTime(m.created_at))+'</div>';}const prevSame=!!prev&&prev.sender_id===m.sender_id&&!showTime;const nextSame=!!next&&next.sender_id===m.sender_id&&Number(next.created_at)-Number(m.created_at)<=1800;const gpos=!prevSame&&!nextSame?"g-single":!prevSame?"g-first":!nextSame?"g-last":"g-mid";const groupFirst=!prevSame&&!showTime&&i>0;const showAv=!mine&&!nextSame;const EM=window.DRMEmoji;const quote=m.reply?'<div class="msg-dock-quote"><strong>'+DRMUtils.esc(m.reply.sender_name)+'</strong><span>'+(msgGifUrl(m.reply.body)?'GIF':(msgIsLike(m.reply.body)?'👍 Like':(EM?EM.renderText(m.reply.body):DRMUtils.esc(m.reply.body))))+'</span></div>':"";const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'" data-react-chip="'+DRMUtils.esc(m.id)+'" data-emoji="'+DRMUtils.esc(r.emoji)+'">'+(EM?EM.inlineImg(r.emoji):DRMUtils.esc(r.emoji))+' '+r.count+'</span>').join("")+'</div>':"";const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};const big=eo.only&&eo.count<=3;const ctl=mine?msgHctl("more",m,mine)+msgHctl("reply",m,mine)+msgHctl("react",m,mine):msgHctl("react",m,mine)+msgHctl("reply",m,mine)+msgHctl("more",m,mine);html+='<div class="msg-dock-row '+(mine?"mine":"theirs")+(groupFirst?" group-first":"")+'" data-mid="'+DRMUtils.esc(m.id)+'">'+(mine?"":(showAv?msgAvatar(msgDockAvatar,"msg-dock-mini-avatar"):'<span class="msg-dock-mini-avatar" style="visibility:hidden" aria-hidden="true"></span>'))+(mine?'<span class="msg-dock-hoverctl">'+ctl+'</span>':"")+'<div class="msg-dock-bubblewrap">'+quote+'<div class="msg-dock-bubble '+gpos+(big?" msg-emoji-big":"")+(msgGifUrl(m.body)?" msg-dock-bubble-gif":"")+(msgIsLike(m.body)?" msg-dock-bubble-like":"")+'" data-fulltime="'+DRMUtils.esc(msgFullTime(m.created_at))+'">'+(msgGifUrl(m.body)?'<img class="msg-gif-img" src="'+DRMUtils.esc(msgGifUrl(m.body))+'" alt="GIF" loading="lazy">':(msgIsLike(m.body)?msgIsLikeSvg():linkifyHtml(m.body,t=>EM?EM.renderText(t):DRMUtils.esc(t))))+'</div>'+reacts+'</div>'+(mine?"":'<span class="msg-dock-hoverctl">'+ctl+'</span>')+'</div>';});const last=msgs[msgs.length-1];if(last&&last.sender_id===me&&last.read_at){html+='<span class="msg-dock-seen" title="Seen">'+'<img src="'+DRMUtils.esc(msgDockAvatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">'+'</span>';}else if(last&&last.sender_id===me&&Date.now()/1000-Number(last.created_at)<86400){const t=DRMUtils.timeAgo(last.created_at,{unit:"s"});html+='<span class="msg-dock-status">'+(t==="just now"?"Sent just now":"Sent "+t+" ago")+'</span>';}const _nearBottom=body.scrollHeight-body.scrollTop-body.clientHeight<160;body.innerHTML=html;if(opts.preserveHeight!=null)body.scrollTop=body.scrollHeight-opts.preserveHeight+(opts.preserveTop||0);else if(opts.stick||_nearBottom)body.scrollTop=body.scrollHeight;}
+let msgDockMsgs=[];function renderMsgDock(msgs,opts={}){msgDockMsgs=msgs;const key=JSON.stringify(msgs);if(key===msgDockLastKey)return;msgDockLastKey=key;const body=$("#dockBody");const me=window.__currentUser&&window.__currentUser.id;msgDockById={};for(const m of msgs)msgDockById[m.id]=m;if(!msgs.length){body.innerHTML='<div class="msg-panel-state">No messages yet — say hello.</div>';return;}let html="";msgs.forEach((m,i)=>{const mine=m.sender_id===me;const prev=msgs[i-1],next=msgs[i+1];const showTime=i===0||Number(m.created_at)-Number(prev.created_at)>1800;if(showTime){html+='<div class="msg-dock-time">'+DRMUtils.esc(msgDockTime(m.created_at))+'</div>';}const prevSame=!!prev&&prev.sender_id===m.sender_id&&!showTime;const nextSame=!!next&&next.sender_id===m.sender_id&&Number(next.created_at)-Number(m.created_at)<=1800;const gpos=!prevSame&&!nextSame?"g-single":!prevSame?"g-first":!nextSame?"g-last":"g-mid";const groupFirst=!prevSame&&!showTime&&i>0;const showAv=!mine&&!nextSame;const EM=window.DRMEmoji;const quote=m.reply?'<div class="msg-dock-quote"><strong>'+DRMUtils.esc(m.reply.sender_name)+'</strong><span>'+(msgGifUrl(m.reply.body)?'GIF':(msgIsLike(m.reply.body)?'👍 Like':(EM?EM.renderText(m.reply.body):DRMUtils.esc(m.reply.body))))+'</span></div>':"";const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'" data-react-chip="'+DRMUtils.esc(m.id)+'" data-emoji="'+DRMUtils.esc(r.emoji)+'">'+(EM?EM.inlineImg(r.emoji):DRMUtils.esc(r.emoji))+' '+r.count+'</span>').join("")+'</div>':"";const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};const big=eo.only&&eo.count<=3;const ctl=(m.failed||m.sending)?"":mine?msgHctl("more",m,mine)+msgHctl("reply",m,mine)+msgHctl("react",m,mine):msgHctl("react",m,mine)+msgHctl("reply",m,mine)+msgHctl("more",m,mine);html+='<div class="msg-dock-row '+(mine?"mine":"theirs")+(groupFirst?" group-first":"")+'" data-mid="'+DRMUtils.esc(m.id)+'">'+(mine?"":(showAv?msgAvatar(msgDockAvatar,"msg-dock-mini-avatar"):'<span class="msg-dock-mini-avatar" style="visibility:hidden" aria-hidden="true"></span>'))+(mine?'<span class="msg-dock-hoverctl">'+ctl+'</span>':"")+'<div class="msg-dock-bubblewrap">'+quote+'<div class="msg-dock-bubble '+gpos+(m.failed?" msg-failed":"")+(big?" msg-emoji-big":"")+(msgGifUrl(m.body)?" msg-dock-bubble-gif":"")+(msgIsLike(m.body)?" msg-dock-bubble-like":"")+'" data-fulltime="'+DRMUtils.esc(msgFullTime(m.created_at))+'">'+(msgGifUrl(m.body)?'<img class="msg-gif-img" src="'+DRMUtils.esc(msgGifUrl(m.body))+'" alt="GIF" loading="lazy">':(msgIsLike(m.body)?msgIsLikeSvg():linkifyHtml(m.body,t=>EM?EM.renderText(t):DRMUtils.esc(t))))+'</div>'+reacts+((m.failed||m.sending)?msgFailedRow(m):"")+'</div>'+(mine?"":'<span class="msg-dock-hoverctl">'+ctl+'</span>')+'</div>';});const last=msgs[msgs.length-1];if(last&&!last.failed&&!last.sending&&last.sender_id===me&&last.read_at){html+='<span class="msg-dock-seen" title="Seen">'+'<img src="'+DRMUtils.esc(msgDockAvatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">'+'</span>';}else if(last&&!last.failed&&!last.sending&&last.sender_id===me&&Date.now()/1000-Number(last.created_at)<86400){const t=DRMUtils.timeAgo(last.created_at,{unit:"s"});html+='<span class="msg-dock-status">'+(t==="just now"?"Sent just now":"Sent "+t+" ago")+'</span>';}const _nearBottom=body.scrollHeight-body.scrollTop-body.clientHeight<160;body.innerHTML=html;if(opts.preserveHeight!=null)body.scrollTop=body.scrollHeight-opts.preserveHeight+(opts.preserveTop||0);else if(opts.stick||_nearBottom)body.scrollTop=body.scrollHeight;}
 function msgReplySet(m){msgReplyTo=m;const chip=$("#dockReplyChip"),txt=$("#dockReplyText");if(!chip||!txt)return;const who=m.sender_id===(window.__currentUser&&window.__currentUser.id)?"yourself":msgDockName;txt.textContent="Replying to "+who+": "+(msgIsLike(m.body)?"👍 Like":(m.body.length>80?m.body.slice(0,80)+"…":m.body));chip.hidden=false;if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#dockInput")?.focus();}
 function msgReplyClear(){msgReplyTo=null;const chip=$("#dockReplyChip");if(chip)chip.hidden=true;}
-async function msgDockSend(){const box=$("#dockInput"),body=box.value.trim();if(!msgDockPeer||!body)return;const peer=msgDockPeer,replyId=msgReplyTo?msgReplyTo.id:null;delete msgDrafts[peer];box.value="";box.style.height="auto";$("#dockSend").classList.remove("ready");msgReplyClear();box.focus();const me=window.__currentUser&&window.__currentUser.id;renderMsgDock([...msgDockMsgs,{id:"tmp"+Date.now(),sender_id:me,body,created_at:Math.floor(Date.now()/1000),read_at:null,reply:null,reactions:[]}],{stick:true});try{await msgApi("messages",{method:"POST",body:JSON.stringify({recipient_id:peer,body,reply_to_id:replyId})});await loadMsgDock();loadMsgPanel();refreshInboxBadge();}catch(e){msgDockLastKey="";msgDrafts[peer]=body;box.value=body;$("#dockSend")?.classList.add("ready");msgToast("Message failed to send. Try again.");loadMsgDock();}}
+/* 7A Failed Bubble + Retry (gallery uiux-errors-10d): a failed send
+   stays in the thread as a red-ring bubble with Retry/Delete. The
+   composer is never touched by a failure, so new text typed while
+   sending survives. Failed bubbles are kept per peer across polling,
+   peer switches and dock close (session only). */
+let msgFailedByPeer={};
+function msgStashFailed(peer){
+ if(!peer)return;
+ const failed=msgDockMsgs.filter(m=>m.failed||m.sending);
+ if(failed.length)msgFailedByPeer[peer]=failed;else delete msgFailedByPeer[peer];
+}
+function msgFailedRow(m){
+ if(m.sending)return '<div class="msg-failed-row"><span class="msg-failed-label is-sending">Sending…</span></div>';
+ return '<div class="msg-failed-row"><span class="msg-failed-label">⚠ Not sent</span>'
+  +'<button type="button" class="msg-failed-btn" data-failed-retry="'+DRMUtils.esc(m.id)+'">Retry</button>'
+  +'<button type="button" class="msg-failed-btn is-delete" data-failed-delete="'+DRMUtils.esc(m.id)+'">Delete</button></div>';
+}
+function msgFailedRender(){msgDockLastKey="";renderMsgDock(msgDockMsgs.slice(),{stick:true});msgStashFailed(msgDockPeer);}
+async function msgDockDeliver(peer,msg){
+ try{
+  await msgApi("messages",{method:"POST",body:JSON.stringify({recipient_id:peer,body:msg.body,reply_to_id:msg.reply_to_id||null})});
+  msgDockMsgs=msgDockMsgs.filter(m=>m.id!==msg.id);
+  if(msgFailedByPeer[peer]){msgFailedByPeer[peer]=msgFailedByPeer[peer].filter(m=>m.id!==msg.id);if(!msgFailedByPeer[peer].length)delete msgFailedByPeer[peer];}
+  if(peer===msgDockPeer){msgDockLastKey="";await loadMsgDock();}
+  loadMsgPanel();refreshInboxBadge();
+ }catch(e){
+  msg.sending=false;msg.failed=true;
+  if(peer===msgDockPeer)msgFailedRender();
+  else{const list=msgFailedByPeer[peer]||[];if(!list.some(m=>m.id===msg.id))list.push(msg);msgFailedByPeer[peer]=list;}
+ }
+}
+async function msgDockSend(){
+ const box=$("#dockInput"),body=box.value.trim();
+ if(!msgDockPeer||!body)return;
+ const peer=msgDockPeer,replyId=msgReplyTo?msgReplyTo.id:null;
+ delete msgDrafts[peer];box.value="";box.style.height="auto";
+ $("#dockSend").classList.remove("ready");msgReplyClear();box.focus();
+ const me=window.__currentUser&&window.__currentUser.id;
+ const msg={id:"tmp"+Date.now()+Math.random().toString(36).slice(2,7),sender_id:me,body,created_at:Math.floor(Date.now()/1000),read_at:null,reply:null,reactions:[],reply_to_id:replyId,sending:true};
+ renderMsgDock([...msgDockMsgs,msg],{stick:true});
+ await msgDockDeliver(peer,msg);
+}
+async function msgFailedRetry(mid){
+ const msg=msgDockMsgs.find(m=>m.id===mid);
+ if(!msg||msg.sending||!msgDockPeer)return;
+ msg.failed=false;msg.sending=true;msgFailedRender();
+ await msgDockDeliver(msgDockPeer,msg);
+}
+function msgFailedDelete(mid){
+ msgDockMsgs=msgDockMsgs.filter(m=>m.id!==mid);
+ msgFailedRender();
+}
 /* Identity change (2026-12-26): A logs out and B logs in on the same
    tab without a reload — A's drafts, conversation cache and open
    thread must never surface in B's Messenger. Called by homepage
    setSignedIn whenever the signed-in identity actually changes. */
-window.resetMessengerIdentity=function(){msgComposeClose(true);msgPanelOpen(false);msgDockClose();msgDrafts={};msgPanelCache=[];msgPeople={q:"",list:[]};msgFolderCounts={};msgDockMsgs=[];msgDockById={};msgReplyTo=null;const box=$("#dockInput");if(box){box.value="";box.style.height="auto";}$("#dockSend")?.classList.remove("ready");const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const search=$("#msgPanelSearch");if(search)search.value="";const list=$("#msgPanelList");if(list)list.innerHTML="";const db=$("#dockBody");if(db)db.innerHTML="";};
-function msgDockClose(){const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head)head.hidden=true;msgDockPeer=null;msgReplyTo=null;msgDockCursor=null;msgDockHasMore=false;msgDockLoadedOlder=false;msgDockLatestIds=new Set();if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}msgSheetLock();}
-let msgHeadTimer=null;
-async function msgHeadBadge(){try{const d=await fetch("/api/messages/unread-count",{credentials:"same-origin"}).then(r=>r.json());const n=Number(d.unread||0);const b=$("#dockHeadBadge");if(b){b.hidden=n<=0;b.textContent=n>99?"99+":String(n);}}catch{}}
-function msgDockMinimize(){const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head){head.hidden=false;const ho=$("#dockHeadOpen");if(ho){ho.style.setProperty("background","#3A3B3C");ho.style.setProperty("border-radius","50%");}$("#dockHeadAvatar").innerHTML='<img src="'+DRMUtils.esc(msgDockAvatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">';}if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}msgHeadBadge();if(!msgHeadTimer)msgHeadTimer=setInterval(msgHeadBadge,10000);msgSheetLock();}
-function msgDockRestore(){const head=$("#dockHead");if(head)head.hidden=true;if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}const w=$("#dockWindow");if(w)w.hidden=false;msgDockLastKey="";loadMsgDock();if(!msgDockTimer)msgDockTimer=setInterval(loadMsgDock,5000);if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#dockInput")?.focus();msgSheetLock();}
+window.resetMessengerIdentity=function(){msgComposeClose(true);msgPanelOpen(false);msgDockClose();msgDrafts={};msgFailedByPeer={};msgHeadPreviewKey="";msgPanelCache=[];msgPeople={q:"",list:[]};msgFolderCounts={};msgDockMsgs=[];msgDockById={};msgReplyTo=null;const box=$("#dockInput");if(box){box.value="";box.style.height="auto";}$("#dockSend")?.classList.remove("ready");const chip=$("#dockReplyChip");if(chip)chip.hidden=true;const search=$("#msgPanelSearch");if(search)search.value="";const list=$("#msgPanelList");if(list)list.innerHTML="";const db=$("#dockBody");if(db)db.innerHTML="";};
+function msgDockClose(){const _box=$("#dockInput");if(msgDockPeer&&_box)msgDrafts[msgDockPeer]=_box.value;msgStashFailed(msgDockPeer);const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head)head.hidden=true;msgHeadPreviewHide();msgHeadPreviewKey="";msgDockPeer=null;msgReplyTo=null;msgDockCursor=null;msgDockHasMore=false;msgDockLoadedOlder=false;msgDockLatestIds=new Set();if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}msgSheetLock();}
+/* 8A Per-Peer Head Badge (gallery uiux-errors-10d): the minimized
+   head's badge counts ONLY this peer's unread (muted/blocked/spam/
+   restricted stay silent), a preview pill shows their newest
+   message, and the frosted ✕ is always visible with a touch target. */
+let msgHeadTimer=null,msgHeadPreviewKey="",msgHeadPreviewTimer=null;
+function msgHeadPreviewHide(){const pill=$("#dockHeadPreview");if(pill)pill.hidden=true;clearTimeout(msgHeadPreviewTimer);msgHeadPreviewTimer=null;}
+async function msgHeadBadge(){
+ const head=$("#dockHead");
+ if(!msgDockPeer||!head||head.hidden)return;
+ const peer=msgDockPeer;
+ try{
+  const d=await msgApi("messages/conversations");
+  if(peer!==msgDockPeer||head.hidden)return;
+  const c=(d.conversations||[]).find(x=>x.peer_id===peer);
+  const silent=!c||c.muted||c.blocked||c.spam||c.restricted;
+  const n=silent?0:Number(c.unread||0);
+  const b=$("#dockHeadBadge");
+  if(b){b.hidden=n<=0;b.textContent=n>99?"99+":String(n);b.setAttribute("aria-label",n+" unread from "+msgDockName);}
+  const pill=$("#dockHeadPreview");
+  if(n>0&&c.last_sender_id===peer&&c.last_body&&pill){
+   const key=peer+":"+c.last_at+":"+n;
+   if(key!==msgHeadPreviewKey){
+    msgHeadPreviewKey=key;
+    $("#dockHeadPreviewName").textContent=c.peer_name||msgDockName;
+    $("#dockHeadPreviewText").textContent=msgGifUrl(c.last_body)?"GIF":msgIsLike(c.last_body)?"👍 Like":String(c.last_body);
+    const av=$("#dockHeadPreviewAvatar");if(av)av.src=c.peer_avatar_url||msgDockAvatar||"/assets/icons/default-avatar.svg";
+    pill.setAttribute("aria-label","Open chat with "+(c.peer_name||msgDockName)+": "+$("#dockHeadPreviewText").textContent);
+    pill.hidden=false;
+    clearTimeout(msgHeadPreviewTimer);
+    msgHeadPreviewTimer=setTimeout(msgHeadPreviewHide,6000);
+   }
+  }else{msgHeadPreviewKey="";msgHeadPreviewHide();}
+ }catch{}
+}
+function msgDockMinimize(){const w=$("#dockWindow");if(w)w.hidden=true;const head=$("#dockHead");if(head){head.hidden=false;$("#dockHeadOpen")?.setAttribute("aria-label","Open chat with "+msgDockName);$("#dockHeadAvatar").innerHTML='<img src="'+DRMUtils.esc(msgDockAvatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">';}if(msgDockTimer){clearInterval(msgDockTimer);msgDockTimer=null;}msgHeadBadge();if(!msgHeadTimer)msgHeadTimer=setInterval(msgHeadBadge,10000);msgSheetLock();}
+function msgDockRestore(){const head=$("#dockHead");if(head)head.hidden=true;msgHeadPreviewHide();msgHeadPreviewKey="";if(msgHeadTimer){clearInterval(msgHeadTimer);msgHeadTimer=null;}const w=$("#dockWindow");if(w)w.hidden=false;msgDockLastKey="";loadMsgDock();if(!msgDockTimer)msgDockTimer=setInterval(loadMsgDock,5000);if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#dockInput")?.focus();msgSheetLock();}
 let msgNoticeTimer=null;
 function msgDockNotice(text){let n=$("#dockNotice");if(!n){n=document.createElement("div");n.id="dockNotice";n.className="msg-dock-notice";$("#dockWindow").appendChild(n);}n.textContent=text;n.hidden=false;clearTimeout(msgNoticeTimer);msgNoticeTimer=setTimeout(()=>{n.hidden=true;},2400);}
 function msgReactPopClose(){const p=$("#dockReactPop");if(p)p.hidden=true;msgReactMsg=null;}
@@ -400,6 +483,7 @@ else if(act==="report"){if(await msgConfirm("Report "+name+"?","Our team will re
 $("#dockClose")?.addEventListener("click",msgDockClose);
 $("#dockMin")?.addEventListener("click",msgDockMinimize);
 $("#dockHeadOpen")?.addEventListener("click",msgDockRestore);
+$("#dockHeadPreview")?.addEventListener("click",msgDockRestore);
 $("#dockHeadX")?.addEventListener("click",msgDockClose);
 document.querySelectorAll(".msg-dock-tool").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.tool==="gif"){const el=$("#msgGifPop");if(el){msgPopClose("#msgForwardPop");const show=el.hidden;el.hidden=!show;b.setAttribute("aria-expanded",String(show));if(show){const r=b.getBoundingClientRect();el.style.left=Math.max(8,Math.min(r.left,window.innerWidth-el.offsetWidth-8))+"px";el.style.top=Math.max(8,r.top-el.offsetHeight-10)+"px";if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgGifUrl")?.focus();}}return;}const names={voice:"Voice messages",attach:"File attachments",sticker:"Stickers"};msgDockNotice((names[b.dataset.tool]||"That")+" are coming soon.");b.blur();}));
 async function msgGifSend(){const inp=$("#msgGifUrl"),url=(inp?.value||"").trim();if(!msgDockPeer)return;if(!msgGifUrl(url)){msgToast("Paste a GIF link — https and ending in .gif.");inp?.focus();return;}try{await msgApi("messages",{method:"POST",body:JSON.stringify({recipient_id:msgDockPeer,body:url})});inp.value="";msgPopClose("#msgGifPop");msgDockLastKey="";await loadMsgDock();loadMsgPanel();}catch(err){msgToast(err.message||"GIF failed to send. Try again.");}}
@@ -413,6 +497,10 @@ $("#dockInput")?.addEventListener("input",e=>{const b=e.target;if(msgDockPeer)ms
 $("#dockReplyCancel")?.addEventListener("click",()=>{msgReplyClear();$("#dockInput")?.focus();});
 $("#dockBody")?.addEventListener("scroll",()=>{const b=$("#dockBody");if(b&&b.scrollTop<80)loadMsgDock(true);},{passive:true});
 $("#dockBody")?.addEventListener("click",async e=>{
+ const retryBtn=e.target.closest("[data-failed-retry]");
+ if(retryBtn){msgFailedRetry(retryBtn.dataset.failedRetry);return;}
+ const deleteBtn=e.target.closest("[data-failed-delete]");
+ if(deleteBtn){msgFailedDelete(deleteBtn.dataset.failedDelete);return;}
  const link=e.target.closest("[data-msg-link]");
  if(link){e.preventDefault();msgLinkSheetOpen(link.dataset.msgLink,link);return;}
  const chip=e.target.closest("[data-react-chip]");

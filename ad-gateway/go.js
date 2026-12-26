@@ -9,7 +9,11 @@
    frequencyCapSeconds per device even if the visitor abandons the
    gateway before resolving (the signed drm_ad_seen cookie is only
    set on resolve). A network failure shows the 10B inline
-   recovery card: one auto-retry, then manual Retry now. */
+   recovery card: one auto-retry, then manual Retry now.
+   5A Deadline Ring (gallery uiux-errors-10d): the countdown is a
+   deadline timestamp, never a decrementing counter, so time in a
+   background tab (where timers throttle) still counts — returning
+   shows the true remaining seconds, or Ready if it already passed. */
 (function () {
   "use strict";
   var cfg = window.DRMAdConfig || {};
@@ -22,7 +26,7 @@
   var ringFill = document.getElementById("goRingFill");
   var statusEl = document.getElementById("goStatus");
   var btn = document.getElementById("goBtn");
-  var CIRC = 326.7;
+  var CIRC = 301; /* gallery 5A: r=48 ring */
   var resolveToken = "";
   var resolving = false;
   var recoveryEl = document.getElementById("goRecovery");
@@ -203,6 +207,43 @@
 
   if (!token) { fail("This download link is missing its code."); return; }
 
+  /* 5A Deadline Ring state: deadlineAt is set once, when the API
+     first grants a real wait. A recovery retry can never reset it
+     or reload the ads. */
+  var deadlineAt = 0, totalMs = 0, countTimer = null, readyDone = false;
+  function tickCountdown() {
+    if (!deadlineAt || readyDone) return;
+    var leftMs = deadlineAt - Date.now();
+    if (leftMs <= 0) {
+      readyDone = true;
+      if (countTimer) { clearInterval(countTimer); countTimer = null; }
+      countEl.textContent = "\u2713";
+      ringFill.style.strokeDashoffset = "0";
+      statusEl.textContent = "Your link is ready.";
+      btn.disabled = false;
+      setTimeout(resolve, 600);
+      return;
+    }
+    var s = Math.ceil(leftMs / 1000);
+    countEl.textContent = String(s);
+    ringFill.style.strokeDashoffset = String(CIRC * (leftMs / totalMs));
+    statusEl.textContent = "Please wait " + s + (s === 1 ? " second\u2026" : " seconds\u2026");
+  }
+  function startCountdown(wait) {
+    if (deadlineAt) { tickCountdown(); return; }
+    totalMs = wait * 1000;
+    deadlineAt = Date.now() + totalMs;
+    tickCountdown();
+    countTimer = setInterval(tickCountdown, 100);
+  }
+  /* Returning to the tab re-reads the deadline at once, instead of
+     waiting for a throttled background timer to fire. */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) tickCountdown();
+  });
+  window.addEventListener("focus", tickCountdown);
+  window.addEventListener("pageshow", tickCountdown);
+
   function loadGateway() {
   fetch("/api/go/" + encodeURIComponent(token), { credentials: "same-origin" })
     .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
@@ -231,30 +272,16 @@
         resolve();
         return;
       }
-      /* Real wait = not staff, not inside the cap window: ads. */
-      injectPopunder();
-      injectNativeAndBanner();
-      injectSideBanners();
-      injectMonetag(cfg.monetagVignette, "");
-      injectMonetag(cfg.monetagOnClick, "drm_monetag_onclick_at");
-      var left = wait;
-      countEl.textContent = String(left);
-      ringFill.style.strokeDashoffset = String(CIRC * (1 - 1 / wait));
-      statusEl.textContent = "Please wait " + wait + " seconds…";
-      var timer = setInterval(function () {
-        left -= 1;
-        if (left <= 0) {
-          clearInterval(timer);
-          countEl.textContent = "✓";
-          ringFill.style.strokeDashoffset = "0";
-          statusEl.textContent = "Your link is ready.";
-          btn.disabled = false;
-          setTimeout(resolve, 600);
-          return;
-        }
-        countEl.textContent = String(left);
-        ringFill.style.strokeDashoffset = String(CIRC * (left / wait));
-      }, 1000);
+      /* Real wait = not staff, not inside the cap window: ads,
+         once, then the deadline countdown. */
+      if (!deadlineAt) {
+        injectPopunder();
+        injectNativeAndBanner();
+        injectSideBanners();
+        injectMonetag(cfg.monetagVignette, "");
+        injectMonetag(cfg.monetagOnClick, "drm_monetag_onclick_at");
+      }
+      startCountdown(wait);
     })
     .catch(function () { showRecovery(loadGateway); });
   }

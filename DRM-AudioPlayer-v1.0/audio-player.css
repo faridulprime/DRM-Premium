@@ -29,7 +29,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-progress-fill{position:absolute;l
 header:is(.topbar,.top)>.drm-audio-player .dap-progress-fill::after{content:"";position:absolute;right:-4px;top:50%;width:9px;height:9px;transform:translateY(-50%);border-radius:50%;background:#d9edff;box-shadow:0 0 0 3px rgba(85,170,255,.18),0 0 10px var(--dap-blue)}
 header:is(.topbar,.top)>.drm-audio-player .dap-progress:focus-visible{outline:2px solid var(--dap-blue);outline-offset:2px}
 /* Capsule control group */
-header:is(.topbar,.top)>.drm-audio-player .dap-controls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,20px);width:max-content;max-width:100%;min-height:38px;margin:0 auto;padding:2px 15px;border:1px solid var(--dap-line);border-radius:40px;background:rgba(0,0,0,.09)}
+header:is(.topbar,.top)>.drm-audio-player .dap-controls{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,20px);width:max-content;max-width:100%;min-height:38px;margin:0 auto;padding:2px 15px;border:1px solid var(--dap-line);border-radius:40px;background:rgba(0,0,0,.09)}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;min-width:34px;min-height:34px;margin:0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#d7dce0;cursor:pointer;box-shadow:none;opacity:1;transition:background-color .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button:hover,header:is(.topbar,.top)>.drm-audio-player .dap-controls button:focus-visible{background:var(--dap-hover);color:#fff;outline:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button svg{width:17px;height:17px;display:block}
@@ -38,6 +38,14 @@ header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play:hover{ba
 header:is(.topbar,.top)>.drm-audio-player .dap-play .dap-ic-pause{display:none}
 header:is(.topbar,.top)>.drm-audio-player.is-playing .dap-play .dap-ic-play{display:none}
 header:is(.topbar,.top)>.drm-audio-player.is-playing .dap-play .dap-ic-pause{display:block}
+/* 2A Frosted Buffer Ring (gallery uiux-errors-10d, exact): spinning
+   ring around Play + Loading pill while the track buffers, so a slow
+   network never looks like a dead button. */
+header:is(.topbar,.top)>.drm-audio-player .dap-buffer-ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(255,255,255,.14);border-top-color:#5aa7ff;opacity:0;pointer-events:none}
+header:is(.topbar,.top)>.drm-audio-player.is-buffering .dap-buffer-ring{opacity:1;animation:dapBufferSpin .8s linear infinite}
+@keyframes dapBufferSpin{to{transform:rotate(360deg)}}
+header:is(.topbar,.top)>.drm-audio-player .dap-loading-pill{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:90;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(90,167,255,.16);color:#5aa7ff;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+header:is(.topbar,.top)>.drm-audio-player .dap-loading-pill[hidden]{display:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-mute .dap-ic-muted{display:none}
 header:is(.topbar,.top)>.drm-audio-player.is-muted .dap-mute .dap-ic-vol{display:none}
 header:is(.topbar,.top)>.drm-audio-player.is-muted .dap-mute .dap-ic-muted{display:block}

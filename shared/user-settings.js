@@ -391,13 +391,204 @@ async function openSettings(){
  if(!choice)return;
  lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
  if(choice==="account"&&account){
-   applySnapshot(account);
-   if(!sessionStorage.getItem("drm-settings-reloaded")){
-     sessionStorage.setItem("drm-settings-reloaded","1");location.reload();
-   }
+   applySnapshot(account); /* 6A: applied in place, never a reload */
  }else{
    lastSent="";scheduleSave();           /* device wins -> save to account */
  }
+}
+/* 6A Frosted Settings Sheet (gallery uiux-errors-10d): Settings &
+   privacy opens this real sheet — every section, every toggle wired
+   to the same DRMSettings extra keys the components already read
+   (chat/notifications/display) plus profile bio/location visibility.
+   Saved in place, never a reload. The sync question lives inside as
+   the Account section's Settings Sync row (openSettings above). */
+var SET_TOGGLES=[
+ ["Chat","Enter to send, read receipts",[
+  ["chatEnterToSend","Enter to send","Off: Enter adds a new line, Ctrl+Enter sends",true],
+  ["chatReadReceipts","Read receipts","Let people see when you've read their messages",true],
+  ["chatSounds","Message sounds","Play a sound for new messages",true],
+  ["chatPopup","Pop-up new messages","Open the chat dock when a message arrives",true],
+  ["chatDnd","Do Not Disturb","Pause message sounds and pop-ups",false],
+  ["chatActiveStatus","Active Status","Show when you're online",true]]],
+ ["Notifications","Mentions, uploads, reports",[
+  ["notifBadge","Unread badge","Show the count on the bell",true],
+  ["notifAutoRefresh","Auto-refresh","Check for new notifications every 15 seconds",true]]],
+ ["Display","Compact cards, animations",[
+  ["displayReduceMotion","Reduce motion","Turn off animations",false]]]
+];
+function setSheetCss(){
+ /* Gallery 6A exact: .sheet frosted values, .setrow, .switch,
+    .status; backdrop/close/segmented reuse the sheet's own scale. */
+ return ".drm-set-backdrop{position:fixed;inset:0;z-index:99998;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}"
+  +"@media(min-width:761px){.drm-set-backdrop{align-items:center}}"
+  +".drm-set-sheet{box-sizing:border-box;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.45);color:#f5f5f7;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;animation:drmSetUp .28s ease}"
+  +"@keyframes drmSetUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
+  +".drm-set-sheet *{box-sizing:border-box}"
+  +".drm-set-head{display:flex;align-items:center;gap:10px}"
+  +".drm-set-head h3{margin:0;font-size:17px;flex:1;min-width:0}"
+  +".drm-set-x{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer}"
+  +".drm-set-sec{margin-top:16px}"
+  +".drm-set-sec h4{margin:0;font-size:14px}"
+  +".drm-set-sec p{margin:2px 0 4px;color:#98989d;font-size:12.5px;line-height:1.45}"
+  +".drm-set-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);width:100%;text-align:left;background:transparent;border-top:0;border-left:0;border-right:0;color:#f5f5f7;font:inherit;cursor:pointer;text-decoration:none}"
+  +".drm-set-row:last-child{border-bottom:0}"
+  +".drm-set-grow{flex:1;min-width:0}"
+  +".drm-set-t{display:block;font-size:14px}"
+  +".drm-set-s{display:block;color:#98989d;font-size:12.5px;line-height:1.45;margin-top:1px}"
+  +".drm-set-switch{width:48px;height:28px;border-radius:999px;background:#48484a;border:0;position:relative;flex:none;padding:0;cursor:pointer}"
+  +".drm-set-switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}"
+  +".drm-set-switch[aria-checked='true']{background:#00e676}"
+  +".drm-set-switch[aria-checked='true']::after{left:23px}"
+  +".drm-set-switch:disabled{opacity:.38;cursor:not-allowed}"
+  +".drm-set-seg{display:flex;gap:6px;flex:none}"
+  +".drm-set-seg button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}"
+  +".drm-set-seg button.on{background:#00e676;color:#052b18;border-color:#00e676;font-weight:800}"
+  +".drm-set-saved{margin-top:12px;font-size:13px;color:#aeaeb2}"
+  +".drm-set-saved b{color:#00e676}"
+  +".drm-set-saved.is-error{color:#ff6961;font-weight:750}"
+  +"@media(prefers-reduced-motion:reduce){.drm-set-sheet{animation:none}.drm-set-switch::after{transition:none}}";
+}
+function setPrefValue(key,def){
+ var v=extra[key];
+ if(key==="displayReduceMotion"&&v===undefined)v=lsGet("drm-displayReduceMotion")==="1";
+ return v===undefined?def:!!v;
+}
+function openSettingsSheet(){
+ if(document.querySelector(".drm-set-backdrop"))return;
+ var style=document.createElement("style");style.textContent=setSheetCss();
+ var wrap=document.createElement("div");
+ wrap.className="drm-set-backdrop";
+ wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
+ wrap.setAttribute("aria-labelledby","drmSetTitle");
+ var toggleRow=function(key,label,sub,def){
+  return '<div class="drm-set-row"><span class="drm-set-grow"><span class="drm-set-t">'+label+'</span>'
+   +'<span class="drm-set-s">'+sub+'</span></span>'
+   +'<button type="button" class="drm-set-switch" role="switch" data-set-pref="'+key+'" data-set-def="'+(def?1:0)+'" aria-checked="'+setPrefValue(key,def)+'" aria-label="'+label+'"></button></div>';
+ };
+ var sections=SET_TOGGLES.map(function(sec){
+  return '<div class="drm-set-sec"><h4>'+sec[0]+'</h4><p>'+sec[1]+'</p>'
+   +sec[2].map(function(t){return toggleRow(t[0],t[1],t[2],t[3]);}).join("")
+   +(sec[0]==="Display"
+     ?'<div class="drm-set-row"><span class="drm-set-grow"><span class="drm-set-t">Text size</span><span class="drm-set-s">Make text easier to read</span></span>'
+      +'<span class="drm-set-seg" role="group" aria-label="Text size">'
+      +["s","m","l","xl"].map(function(v){return '<button type="button" data-set-textsize="'+v+'" aria-pressed="false">'+v.toUpperCase()+'</button>';}).join("")
+      +'</span></div>'
+     :"")
+   +'</div>';
+ }).join("");
+ wrap.innerHTML='<div class="drm-set-sheet">'
+  +'<div class="drm-set-head"><h3 id="drmSetTitle">Settings &amp; privacy</h3>'
+  +'<button type="button" class="drm-set-x" data-set-close aria-label="Close settings">✕</button></div>'
+  +'<div class="drm-set-sec"><h4>Account</h4><p>Email, password, sessions</p>'
+  +'<a class="drm-set-row" href="/profile"><span class="drm-set-grow"><span class="drm-set-t">Edit profile</span><span class="drm-set-s">Name, photo, bio and location</span></span><span aria-hidden="true">›</span></a>'
+  +'<button type="button" class="drm-set-row" data-set-sync><span class="drm-set-grow"><span class="drm-set-t">Settings Sync</span><span class="drm-set-s">Keep these settings on your account or this device</span></span><span aria-hidden="true">›</span></button>'
+  +'</div>'
+  +sections
+  +'<div class="drm-set-sec"><h4>Privacy</h4><p>Who can follow / message</p>'
+  +'<div class="drm-set-row"><span class="drm-set-grow"><span class="drm-set-t">Bio public</span><span class="drm-set-s">Show your bio on your public profile</span></span>'
+  +'<button type="button" class="drm-set-switch" role="switch" data-set-privacy="bio_public" aria-checked="true" aria-label="Bio public" disabled></button></div>'
+  +'<div class="drm-set-row"><span class="drm-set-grow"><span class="drm-set-t">Location public</span><span class="drm-set-s">Show your location on your public profile</span></span>'
+  +'<button type="button" class="drm-set-switch" role="switch" data-set-privacy="location_public" aria-checked="true" aria-label="Location public" disabled></button></div>'
+  +'<p data-set-privacy-note>Loading privacy…</p></div>'
+  +'<div class="drm-set-saved" data-set-saved role="status" aria-live="polite"><b>✓ Saved</b> · just now · no reload</div>'
+  +'</div>';
+ document.head.appendChild(style);
+ document.body.appendChild(wrap);
+ var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
+ var prevFocus=document.activeElement;
+ var savedEl=wrap.querySelector("[data-set-saved]");
+ function markSaved(){
+  savedEl.classList.remove("is-error");
+  savedEl.innerHTML="<b>✓ Saved</b> · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · no reload";
+ }
+ function markError(msg){savedEl.classList.add("is-error");savedEl.textContent=msg;}
+ function syncValues(){
+  wrap.querySelectorAll("[data-set-pref]").forEach(function(b){
+   b.setAttribute("aria-checked",String(setPrefValue(b.dataset.setPref,b.dataset.setDef==="1")));
+  });
+  var ts=extra.displayTextSize;
+  if(["s","m","l","xl"].indexOf(ts)===-1)ts=extra.displayLargerText?"l":"m";
+  wrap.querySelectorAll("[data-set-textsize]").forEach(function(b){
+   var on=b.dataset.setTextsize===ts;
+   b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
+  });
+ }
+ function announce(){
+  try{window.dispatchEvent(new CustomEvent("drm-settings-applied",{detail:{settings:snapshot()}}));}catch(e){}
+ }
+ syncValues();
+ /* Privacy: real profile visibility, loaded then saved per toggle. */
+ var privacyNote=wrap.querySelector("[data-set-privacy-note]");
+ (async function(){
+  try{
+   var r=await origFetch("/api/profile",{credentials:"same-origin"});
+   if(r.status===401){privacyNote.textContent="Log in to change profile privacy.";return;}
+   var d=await r.json().catch(function(){return {};});
+   if(!r.ok||!d.profile)throw new Error("load");
+   if(!String(d.profile.full_name||"").trim()){
+    privacyNote.innerHTML='Complete your profile first — <a href="/profile" style="color:#5aa7ff">Edit profile</a>';
+    return;
+   }
+   privacyNote.remove();
+   wrap.querySelectorAll("[data-set-privacy]").forEach(function(b){
+    b.disabled=false;
+    b.setAttribute("aria-checked",String(d.profile[b.dataset.setPrivacy]!==0));
+   });
+  }catch(e){privacyNote.textContent="Could not load privacy settings.";}
+ })();
+ function closeSheet(){
+  document.removeEventListener("keydown",onKey,true);
+  window.removeEventListener("drm-settings-applied",onApplied);
+  document.body.style.overflow=prevOverflow;
+  wrap.remove();style.remove();
+  if(prevFocus&&prevFocus.isConnected)prevFocus.focus({preventScroll:true});
+ }
+ function onKey(e){
+  if(e.key!=="Escape")return;
+  if(document.querySelector(".drm-settings-backdrop"))return; /* sync dialog owns Esc */
+  e.preventDefault();closeSheet();
+ }
+ function onApplied(){syncValues();}
+ document.addEventListener("keydown",onKey,true);
+ window.addEventListener("drm-settings-applied",onApplied);
+ wrap.addEventListener("click",async function(e){
+  if(e.target===wrap||e.target.closest("[data-set-close]")){closeSheet();return;}
+  if(e.target.closest("[data-set-sync]")){await openSettings();syncValues();return;}
+  var tsBtn=e.target.closest("[data-set-textsize]");
+  if(tsBtn){
+   var v=tsBtn.dataset.setTextsize;
+   extra.displayTextSize=v;delete extra.displayLargerText;applyExtra();scheduleSave();
+   try{lsSet("drm-displayTextSize",v);lsDel("drm-displayLargerText");}catch(err){}
+   syncValues();announce();markSaved();return;
+  }
+  var priv=e.target.closest("[data-set-privacy]");
+  if(priv){
+   var nextPriv=priv.getAttribute("aria-checked")!=="true";
+   priv.disabled=true;
+   var payload={};payload[priv.dataset.setPrivacy]=nextPriv;
+   try{
+    var pr=await origFetch("/api/profile",{method:"PUT",credentials:"same-origin",
+     headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    var pd=await pr.json().catch(function(){return {};});
+    if(!pr.ok)throw new Error(pd.error||"Could not save privacy.");
+    priv.setAttribute("aria-checked",String(pd.profile[priv.dataset.setPrivacy]!==0));
+    markSaved();
+   }catch(err){markError(err.message||"Could not save privacy.");}
+   priv.disabled=false;return;
+  }
+  var sw=e.target.closest("[data-set-pref]");
+  if(!sw)return;
+  var key=sw.dataset.setPref,next=sw.getAttribute("aria-checked")!=="true";
+  extra[key]=next;applyExtra();scheduleSave();
+  if(key==="displayReduceMotion")try{lsSet("drm-displayReduceMotion",next?"1":"0");}catch(err){}
+  sw.setAttribute("aria-checked",String(next));
+  if(key==="chatActiveStatus"){
+   origFetch("/api/presence",{method:"POST",headers:{"Content-Type":"application/json"},
+    credentials:"same-origin",body:JSON.stringify(next?{}:{active:false})}).catch(function(){});
+  }
+  announce();markSaved();
+ });
+ wrap.querySelector("[data-set-close]").focus({preventScroll:true});
 }
 document.addEventListener("click",function(e){
  if(!e.target.closest||!e.target.closest("[data-settings-sync]"))return;
@@ -457,10 +648,7 @@ async function initAccount(knownUser){
    if(!choice){/* not now: keep device settings, ask again next load */}
    else{lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
    if(choice==="account"){
-     applySnapshot(account);
-     if(!sessionStorage.getItem("drm-settings-reloaded")){
-       sessionStorage.setItem("drm-settings-reloaded","1");location.reload();return;
-     }
+     applySnapshot(account); /* 6A: applied in place, never a reload */
    }else{
      lastSent="";scheduleSave();           /* device wins -> save to account */
    }}
@@ -516,7 +704,8 @@ window.DRMSettings={
  },
  user:function(){return user;},
  bindAccount:bindAccount,
- open:openSettings
+ open:openSettings,
+ openSheet:openSettingsSheet
 };
 function boot(){delete extra.sidebarOpen;applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}bindAccount();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);

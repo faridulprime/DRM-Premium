@@ -281,10 +281,21 @@
 .msg-chat-head-avatar{appearance:none;width:48px;height:48px;min-width:48px;max-width:48px;min-height:48px;max-height:48px;aspect-ratio:1;flex:none;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;display:grid;place-items:center;font-size:18px;font-weight:700;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);padding:0}
 .msg-chat-head-avatar>span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
 .msg-chat-head-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
-.msg-chat-head-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#E41E3F;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.msg-chat-head-badge{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#ff453a;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid #252728;pointer-events:none;z-index:2}
 .msg-chat-head-badge[hidden]{display:none}
-.msg-chat-head-x{appearance:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .12s ease;padding:0}
-.msg-chat-head:hover .msg-chat-head-x{opacity:1}
+/* 8A: frosted ✕ always visible (gallery .xbtn exact); ::after
+   expands the 24px visual to a 44px touch target. */
+.msg-chat-head-x{appearance:none;position:absolute;top:-9px;left:-9px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+.msg-chat-head-x::after{content:"";position:absolute;inset:-10px;border-radius:50%}
+.msg-chat-head-x:hover{background:rgba(28,28,29,.92)}
+/* 8A preview pill (gallery .toast exact values) */
+.msg-chat-head-preview{position:absolute;right:0;bottom:60px;display:flex;gap:10px;align-items:center;width:max-content;max-width:min(280px,calc(100vw - 32px));margin:0;padding:9px 12px;background:rgba(28,28,29,.9);border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.45);color:#f5f5f7;font:inherit;text-align:left;cursor:pointer}
+.msg-chat-head-preview[hidden]{display:none}
+.msg-chat-head-preview-avatar{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:#3A3B3C}
+.msg-chat-head-preview-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.msg-chat-head-preview-copy{min-width:0}
+.msg-chat-head-preview-copy b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-chat-head-preview-copy span{display:block;color:#98989d;font-size:12.5px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg-dock-fieldwrap{min-width:0}
 .msg-dock-bubble{padding:6px 12px}
 .msg-dock-peer:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
@@ -340,7 +351,6 @@
 @media(max-width:760px){html body.home-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}html body.home-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}}
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-hctl{width:40px;height:40px;min-height:40px}}
 @media(max-width:760px){html body.home-page .msg-dock-bubblewrap{max-width:calc(100% - 132px)}}
-@media(max-width:760px){body .msg-chat-head-x{opacity:1;width:32px;height:32px}}
 @media(max-width:760px){.msg-row-menu button,.msg-confirm-actions button{height:44px;min-height:44px}}
 @media(max-width:420px){.msg-panel{right:8px;left:8px;width:auto}}
 .msg-panel-close{display:none}
@@ -364,8 +374,6 @@
 .msg-composer{position:relative}
 
 /* Component ownership final phase: moved from shared/global files. */
-#dockHeadOpen{background:#3A3B3C}
-#dockHeadOpen{border-radius:50%}
 #dockHeadPeer:hover{background:var(--drm-menu-hover);transition:none}
 #dockHeadPeer:hover{border-radius:4px;transition:none}
 
@@ -560,8 +568,6 @@
 }
 @media(hover:none){
  .msg-panel-row .msg-panel-rowmenu{opacity:1;visibility:visible}
- .msg-chat-head-x{opacity:1;width:36px;height:36px;min-width:36px;min-height:36px}
- .msg-chat-head-badge{left:-4px;right:auto}
 }
 @media(max-height:500px){
  #msgDockHeadMenu{overflow-y:auto;overscroll-behavior:contain}
@@ -575,7 +581,6 @@
 .msg-back-btn:hover,.msg-pop-send:hover,
 .msg-state a:hover,.msg-panel-state a:hover,.msg-topbar .brand:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
 .msg-icon-btn:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
-.msg-chat-head-x:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
 .msg-chat-menu .msg-chat-menu-back:hover{background:var(--drm-menu-hover);transition:none}
 /* ---- composer emoji buttons (dock + inbox) ---- */
 .msg-dock-emoji{flex:none;width:36px;height:36px;min-width:36px;min-height:36px;display:grid;place-items:center;border:0;background:transparent;color:#b0b3b8;cursor:pointer;border-radius:50%}
@@ -704,3 +709,14 @@
 .msg-link-sheet[hidden]{display:none}
 .msg-link-sheet button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:11px;color:inherit;font:inherit;cursor:pointer}
 .msg-link-sheet button:hover{background:rgba(90,167,255,.15)}
+
+/* 7A Failed Bubble + Retry (gallery uiux-errors-10d exact):
+   red-ring grey bubble, ⚠ Not sent + Retry ghost / Delete red. */
+.msg-dock-row.mine .msg-dock-bubble.msg-failed{background:#3a3b3c;box-shadow:0 0 0 2px #ff453a}
+.msg-failed-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px}
+.msg-failed-label{color:#ff6961;font-size:12.5px;font-weight:750}
+.msg-failed-label.is-sending{color:#98989d}
+.msg-failed-btn{border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:750;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;cursor:pointer;min-height:36px}
+.msg-failed-btn:hover{filter:brightness(1.15)}
+.msg-failed-btn:active{transform:scale(.97)}
+.msg-failed-btn.is-delete{background:rgba(255,69,58,.16);color:#ff6961;border-color:rgba(255,69,58,.4)}

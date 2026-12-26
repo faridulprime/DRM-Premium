@@ -146,6 +146,16 @@ async function ensureProfileVisibility(env){
  }
  profileVisReady=true;
 }
+/* Card report (1A Frosted Report Sheet, gallery uiux-errors-10d):
+   video_reports is created lazily so the code is fail-safe before
+   migration 0045 lands. */
+let videoReportsReady=false;
+async function ensureVideoReports(env){
+ if(videoReportsReady)return;
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS video_reports(id TEXT PRIMARY KEY,reporter_id TEXT NOT NULL,video_id TEXT NOT NULL,reason TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
+ await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_video_reports_video ON video_reports(video_id,created_at)").run();
+ videoReportsReady=true;
+}
 let editTablesReady=false;
 async function ensureEditTables(env){
  if(editTablesReady)return;
@@ -854,6 +864,37 @@ async function handle(req,env){
   const c=await env.DB.prepare("SELECT COUNT(*) AS n FROM card_reactions WHERE video_id=?").bind(vid).first();
   return json({ok:true,reacted:!mine,count:Number(c?.n||0)},200,guestCookie?{"set-cookie":guestCookie}:undefined);
  }
+ /* 1A Frosted Report Sheet (gallery uiux-errors-10d): card-menu
+    Report submits here in place — the old homepage reload with a
+    dead report parameter is deleted. Identity is the session user or
+    the same server-signed guest cookie as react (issued here when
+    absent), so guests can report a broken link too. One report per
+    identity+card per 24h (repeat returns already:true, no second
+    moderator notification); reasons are the gallery chips only. */
+ if(p[0]==="videos"&&p[1]&&p[2]==="report"&&p.length===3&&m==="POST"){
+  const vid=decodeURIComponent(p[1]);
+  const d=await readBody(req);
+  const reason=String(d?.reason||"").trim();
+  if(!["Broken link","Wrong quality","Wrong title","Spam","Other"].includes(reason))return fail("Choose a reason.",400);
+  const video=await env.DB.prepare("SELECT id,title FROM videos WHERE id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(vid).first();
+  if(!video)return fail("Not found.",404);
+  if(await ipRateLimited(env,req,"video-report:",20,3600))return fail("Too many reports from this network. Try again shortly.",429);
+  let reporter=await reactorId(),guestCookie=null;
+  if(!reporter){
+   const id=crypto.randomUUID();
+   reporter="guest:"+id;
+   guestCookie="drm_guest="+id+"."+await goSign(env,"guest."+id)+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000";
+  }
+  await ensureVideoReports(env);
+  const now=Math.floor(Date.now()/1000);
+  const prev=await env.DB.prepare("SELECT id FROM video_reports WHERE reporter_id=? AND video_id=? AND created_at>=? LIMIT 1").bind(reporter,vid,now-86400).first().catch(()=>null);
+  if(prev)return json({ok:true,already:true},200,guestCookie?{"set-cookie":guestCookie}:undefined);
+  await env.DB.prepare("INSERT INTO video_reports(id,reporter_id,video_id,reason,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),reporter,vid,reason,now).run();
+  const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];
+  const who=sessionUser?"@"+sessionUser.username:"A guest";
+  await notify(env,mods.map(x=>x.id).filter(id=>!sessionUser||id!==sessionUser.id),"video_report",vid,"Title reported",who+" reported \u201C"+String(video.title||"a title").slice(0,120)+"\u201D: "+reason+".",sessionUser?sessionUser.id:null);
+  return json({ok:true,already:false},200,guestCookie?{"set-cookie":guestCookie}:undefined);
+ }
  if(p[0]==="videos"&&p.length===2&&m==="GET"){
   /* Detail fetch (2026-12-26): heavy fields (full cast, download
      links) live here, fetched when a card is opened; the list below
@@ -1161,9 +1202,11 @@ async function handle(req,env){
   const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
   for(const v of ups){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}delete v.cast_json}await markReacted(ups);
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
-  let isFollowing=false;
-  if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,online:!!row.online,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
+  let isFollowing=false,isMuted=false;
+  if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}
+   /* 9A More Sheet: the Mute row must open in its real state. */
+   try{const fl=await env.DB.prepare("SELECT muted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(viewer.id,row.id).first();isMuted=!!fl?.muted;}catch{}}
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,online:!!row.online,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing,is_muted:isMuted}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
  }
  if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -1250,7 +1293,12 @@ async function handle(req,env){
   if(p.length===1&&m==="PUT"){
    const length=Number(req.headers.get("content-length")||0);if(length>2900000)return fail("Profile payload is too large.",413);
    let d;try{const raw=await req.text();if(new TextEncoder().encode(raw).length>2900000)return fail("Profile payload is too large.",413);d=JSON.parse(raw)}catch{return fail("Invalid profile data.",400)}
-   const fullName=String(d?.full_name||"").trim(),bio=String(d?.bio||"").trim(),dob=String(d?.date_of_birth||""),gender=String(d?.gender||""),location=String(d?.location||"").trim();
+   /* 6A settings sheet saves visibility alone: an absent field keeps
+      its stored value; a provided field replaces it (profile page
+      still sends every field). */
+   const prevProfile=await env.DB.prepare("SELECT full_name,bio,date_of_birth,gender,location FROM user_profiles WHERE user_id=?").bind(session.id).first().catch(()=>null);
+   const keep=(k,cur)=>d&&k in d?String(d[k]??""):String(cur??"");
+   const fullName=keep("full_name",prevProfile?.full_name).trim(),bio=keep("bio",prevProfile?.bio).trim(),dob=keep("date_of_birth",prevProfile?.date_of_birth),gender=keep("gender",prevProfile?.gender),location=keep("location",prevProfile?.location).trim();
    if(!fullName||fullName.length>100)return fail("Full name must be 1–100 characters.",400);
    if(bio.length>500||location.length>120)return fail("Bio or location exceeds the allowed limit.",400);
    if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob))return fail("Date of birth is invalid.",400);

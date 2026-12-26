@@ -37,3 +37,12 @@ Avatars without a photo show `assets/icons/default-avatar.svg`.
   (unsaved settings edits included) via `DRMSettings.reset()` /
   `DRMSettings.restore(prev)` in `shared/user-settings.js`.
 - Gender (`#gender`) is the shared dropdown component (`/dropdown/`, design 02 Apple Frosted) with a hidden `name="gender"` form input; load/save use `genderDropdown.value`. No native `<select>`.
+
+- Edit form load is 10A Skeleton + Locked Save (gallery
+  `uiux-errors-10d`): skeleton shimmer mirrors the field grid, real
+  fields hidden, Save + avatar controls disabled until
+  `GET /api/profile` lands with real values. A failed load keeps
+  everything locked and shows "Could not load profile." + Retry +
+  "Save stays locked." The submit handler also refuses while
+  unloaded, so blank initial fields can never overwrite the stored
+  profile.

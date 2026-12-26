@@ -206,8 +206,75 @@ function ctxOpen(card,x,y){
   else if(act==="share"){if(navigator.share){try{await navigator.share({url});cardToast("Shared");}catch(e){}}else{try{await navigator.clipboard.writeText(url);cardToast("Link copied");}catch(e){cardToast("Couldn't copy link","error");}}}
   else if(act==="copy"){try{await navigator.clipboard.writeText(url);cardToast("Link copied");}catch(e){cardToast("Couldn't copy link","error");}}
   else if(act==="save"){try{let list=savedIds();const has=list.includes(String(id));list=has?list.filter(x=>x!==String(id)):[String(id),...list];localStorage.setItem("drm-saved-cards",JSON.stringify(list));cardToast(has?"Removed from Saved":"Saved for later");document.dispatchEvent(new CustomEvent("drm-saved-changed"));}catch(e){cardToast("Couldn't save","error");}}
-  else if(act==="report"){location.href="/?report="+encodeURIComponent(id);}
+  else if(act==="report"){reportOpen(card);}
  }));
+}
+/* 1A Frosted Report Sheet (gallery uiux-errors-10d, exact sheet /
+   chip / preview / button values in content-card.css): card-menu
+   Report opens this sheet in place — reason chips + card preview —
+   and submits POST /api/videos/:id/report. The old reload to the
+   homepage with a dead report parameter (nothing read it) is
+   deleted whole. Success stays in the sheet
+   ("✓ Report sent. Moderators will check this link.", gallery
+   text); the page never reloads or moves. */
+const REPORT_REASONS=["Broken link","Wrong quality","Wrong title","Spam","Other"];
+let reportBackdrop=null;
+function reportClose(){
+ if(reportBackdrop)reportBackdrop.remove();
+ reportBackdrop=null;
+ if(!document.querySelector(".uf-backdrop:not([hidden]),.fl-backdrop:not([hidden])"))document.body.style.overflow="";
+}
+function reportOpen(card){
+ reportClose();
+ const id=card.dataset.id||"";
+ const title=(card.querySelector(".title")?.textContent||"this title").trim();
+ const thumbSrc=card.querySelector(".poster .thumb")?.currentSrc||card.querySelector(".poster .thumb")?.src||"";
+ let reason=REPORT_REASONS[0],sending=false,sent=false;
+ reportBackdrop=document.createElement("div");
+ reportBackdrop.className="card-report-backdrop";
+ reportBackdrop.innerHTML='<div class="card-report-sheet" role="dialog" aria-modal="true" aria-labelledby="cardReportTitle">'
+  +'<b id="cardReportTitle">Report this title</b><div class="card-report-muted">Your page stays exactly where it is.</div>'
+  +'<div class="card-report-chips" role="radiogroup" aria-label="Report reason">'
+  +REPORT_REASONS.map((c,i)=>'<button type="button" class="card-report-chip'+(i===0?" on":"")+'" role="radio" aria-checked="'+(i===0)+'" data-reason="'+DRMUtils.esc(c)+'">'+DRMUtils.esc(c)+'</button>').join("")
+  +'</div>'
+  +'<div class="card-report-preview">'+(thumbSrc?'<img src="'+DRMUtils.esc(thumbSrc)+'" alt="">':"")
+  +'<div class="card-report-preview-text"><b>'+DRMUtils.esc(title)+'</b><div class="card-report-muted" data-report-preview-reason>Reason: '+DRMUtils.esc(reason)+'</div></div></div>'
+  +'<div class="card-report-actions"><button type="button" class="card-report-btn ghost" data-report-cancel>Cancel</button>'
+  +'<button type="button" class="card-report-btn green" data-report-submit>Submit report</button></div>'
+  +'<div class="card-report-status" data-report-status role="status" aria-live="polite" hidden></div></div>';
+ document.body.appendChild(reportBackdrop);
+ document.body.style.overflow="hidden";
+ const sheet=reportBackdrop.querySelector(".card-report-sheet");
+ const status=sheet.querySelector("[data-report-status]");
+ const submitBtn=sheet.querySelector("[data-report-submit]");
+ sheet.querySelectorAll(".card-report-chip").forEach(chip=>chip.addEventListener("click",()=>{
+  if(sending||sent)return;
+  reason=chip.dataset.reason;
+  sheet.querySelectorAll(".card-report-chip").forEach(c=>{const on=c===chip;c.classList.toggle("on",on);c.setAttribute("aria-checked",String(on));});
+  sheet.querySelector("[data-report-preview-reason]").textContent="Reason: "+reason;
+ }));
+ sheet.querySelector("[data-report-cancel]").addEventListener("click",reportClose);
+ reportBackdrop.addEventListener("click",e=>{if(e.target===reportBackdrop&&!sending)reportClose();});
+ submitBtn.addEventListener("click",async()=>{
+  if(sending||sent)return;
+  sending=true;submitBtn.disabled=true;submitBtn.textContent="Sending…";
+  status.hidden=true;status.classList.remove("error");
+  try{
+   const r=await fetch("/api/videos/"+encodeURIComponent(id)+"/report",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({reason})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(d.error||"Report failed. Try again.");
+   sent=true;submitBtn.textContent="Sent ✓";
+   status.innerHTML=d.already?"<b>✓ Already reported.</b> Moderators already have this title.":"<b>✓ Report sent.</b> Moderators will check this link.";
+   status.hidden=false;
+   cardToast(d.already?"Already reported. Thank you.":"Report sent. Thank you.");
+  }catch(err){
+   submitBtn.disabled=false;submitBtn.textContent="Submit report";
+   status.textContent=err.message||"Report failed. Try again.";
+   status.classList.add("error");status.hidden=false;
+  }
+  sending=false;
+ });
+ submitBtn.focus({preventScroll:true});
 }
 document.addEventListener("contextmenu",e=>{
  const card=e.target.closest(".video-card.drm-card");if(!card)return;
@@ -221,7 +288,7 @@ document.addEventListener("touchstart",e=>{
 },{passive:true});
 ["touchend","touchmove","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(holdTimer),{passive:true}));
 document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu"))ctxClose();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")ctxClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){ctxClose();reportClose();}});
 addEventListener("scroll",()=>ctxClose(),{passive:true});
 window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia,savedIds};
 })();

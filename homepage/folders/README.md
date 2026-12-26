@@ -4,6 +4,16 @@ This folder owns the homepage movie-library feature.
 
 - `folders-service.js` — fetch wrapper and client methods for `/api/movie-library` and `/api/admin/movie-library`.
 - `folders-navigation.js` — folder navigation, menu state, search/filter integration and movie-grid rendering.
+- **Count pills (3A, gallery uiux-errors-10d):** every folder button
+  shows a count pill (titles it holds, counted with the same
+  `DRMFolderFilter.matches` over `/api/videos` the click filter
+  uses; cached per videos array, refreshed via
+  `MovieFoldersRefresh` when the catalogue loads/changes). Empty
+  folders are dimmed (`.45`) with an `Empty` pill but stay clickable
+  — the status line and the filter-tray chip are the way back, never
+  a dead-end. No pill while the catalogue is unknown (never a fake
+  0). The old chevron is deleted; pill styles live in
+  `homepage/homepage.css` with the rest of the folder-nav rules.
 - `folders-taxonomy.json` — canonical static folder taxonomy used for initial navigation and migration checks.
 
 The database tables are feature-owned names (`movie_folders`, `movie_metadata`,

@@ -64,3 +64,15 @@ reacting paints every `.card-react` instance of that id
 (optimistic, then the server reply repaints all), and a session
 mirror registry in `content-card.js` makes later re-renders paint
 the mirrored state instead of the stale list payload.
+
+## Report sheet (1A, gallery uiux-errors-10d)
+Card context-menu **Report** opens the Frosted Report Sheet in place
+(reason chips: Broken link / Wrong quality / Wrong title / Spam /
+Other, card preview with the chosen reason, Cancel / Submit report)
+and POSTs `{reason}` to `/api/videos/:id/report`. The old homepage
+reload with a dead `report` parameter is deleted — nothing reads it.
+The API stores `video_reports` (migration `0045`, also created
+lazily), dedupes one report per identity+card per 24h
+(`already:true`), accepts the session user or the signed guest
+cookie, and notifies Owner/Moderators (`video_report`). Success and
+failure feedback stay inside the sheet; the page never reloads.

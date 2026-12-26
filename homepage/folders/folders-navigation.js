@@ -35,7 +35,7 @@ function measurePanelWidth(panel,button){
  const saved={visibility:panel.style.visibility,width:panel.style.width,maxWidth:panel.style.maxWidth,overflowX:panel.style.overflowX,marginLeft:panel.style.marginLeft};
  const rows=[...panel.querySelectorAll(".folder-nav-folder")];
  const savedRows=rows.map(row=>({maxWidth:row.style.maxWidth,width:row.style.width}));
- const labels=[...panel.querySelectorAll(".folder-nav-folder span")];
+ const labels=[...panel.querySelectorAll(".folder-nav-folder-label")];
  const savedLabels=labels.map(label=>({whiteSpace:label.style.whiteSpace,width:label.style.width}));
  if(wasHidden){panel.hidden=false;panel.style.visibility="hidden";}
  /* Temporarily remove all width constraints so long names are measured unwrapped. */
@@ -116,6 +116,24 @@ function toggleMenu(key){
  if(activeMenu===key)closeMenu();
  else openMenu(key);
 }
+/* 3A Count Pill Folders (gallery uiux-errors-10d): every folder
+   shows how many real titles it holds, counted with the same
+   client-side matcher the click filter uses (homepage.js
+   DRMFolderFilter.matches over /api/videos), so the pill can never
+   promise more than the folder opens. Unknown (catalogue not loaded
+   yet) = no pill, never a fake 0. Cached per videos array. */
+let folderCountCache={pool:null,map:new Map()};
+function folderTitleCount(g,baseLabel,label,year){
+ const pool=(typeof videos!=="undefined"&&Array.isArray(videos))?videos:null;
+ if(!pool||!window.DRMFolderFilter?.matches)return null;
+ if(folderCountCache.pool!==pool)folderCountCache={pool,map:new Map()};
+ const key=g.key+"|"+baseLabel+"|"+(year||"");
+ if(!folderCountCache.map.has(key)){
+  const f={group:g.key,label,canonical:baseLabel,year:year||undefined};
+  folderCountCache.map.set(key,pool.reduce((n,v)=>n+(window.DRMFolderFilter.matches(v,f)?1:0),0));
+ }
+ return folderCountCache.map.get(key);
+}
 function renderPanel(g){
  if(!g)return "";
  const list=items(g),isYear=g.key==="year";
@@ -123,7 +141,10 @@ function renderPanel(g){
  '<header class="folder-nav-panel-head"><div class="folder-nav-panel-count">'+list.length+' Folders</div><button type="button" class="folder-nav-panel-close" data-close-menu aria-label="Close '+DRMUtils.esc(g.title)+' folder list">×</button></header>'+
  '<div class="folder-nav-folder-grid">'+list.map(n=>{
   const baseLabel=isYear?String(n.year):folderName(n.name),label=folderName(folderNameOverrides[n.id]||baseLabel),selected=isYear?activeYear===String(n.year):activeFolder===n.id,isFutureYear=isYear&&n.year>2026;
-  return '<button type="button" class="movie-library-nav-item folder-nav-folder'+(selected?' active':'')+(isFutureYear?' folder-nav-future-year':'')+'" data-folder-id="'+DRMUtils.esc(n.id)+'" data-folder-group="'+DRMUtils.esc(g.key)+'" data-folder-label="'+DRMUtils.esc(label)+'" data-folder-canonical="'+DRMUtils.esc(baseLabel)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+DRMUtils.esc(n.id)+'" data-category-label="'+DRMUtils.esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'">'+folderIcon+'<span>'+DRMUtils.esc(label)+'</span></button>'
+  const titleCount=folderTitleCount(g,baseLabel,label,isYear?String(n.year):""),isEmpty=titleCount===0;
+  const countPill=titleCount===null?"":'<span class="folder-nav-count'+(isEmpty?' is-zero':'')+'">'+(isEmpty?"Empty":titleCount.toLocaleString("en-US"))+'</span>';
+  const aria=titleCount===null?label:label+(isEmpty?", empty":", "+titleCount+" titles");
+  return '<button type="button" class="movie-library-nav-item folder-nav-folder'+(selected?' active':'')+(isFutureYear?' folder-nav-future-year':'')+(isEmpty?' is-empty':'')+'" data-folder-id="'+DRMUtils.esc(n.id)+'" data-folder-group="'+DRMUtils.esc(g.key)+'" data-folder-label="'+DRMUtils.esc(label)+'" data-folder-canonical="'+DRMUtils.esc(baseLabel)+'" data-folder-count="'+(titleCount===null?"":titleCount)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+DRMUtils.esc(n.id)+'" data-category-label="'+DRMUtils.esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'" aria-label="'+DRMUtils.esc(aria)+'">'+folderIcon+'<span class="folder-nav-folder-label">'+DRMUtils.esc(label)+'</span>'+countPill+'</button>' 
  }).join("")+'</div></section>'
 }
 function folderGroupTabIcon(key){
@@ -189,12 +210,16 @@ function clearActiveFolder(){
  renderCategories();
 }
 window.DRMFolderFilterUI={clearActive:clearActiveFolder};
+function emptyFolderStatus(label){
+ const status=$("#movieLibraryStatus");
+ if(status)status.textContent=label+" is empty \u2014 nothing here yet. Remove the filter chip to see more.";
+}
 async function loadMovies(reset=true){applyFolderFilter();}
 const panelContentObserver=new MutationObserver(()=>scheduleOpenPanelMeasure());
 panelContentObserver.observe(nav,{subtree:true,childList:true,characterData:true});
 window.addEventListener("resize",scheduleOpenPanelMeasure,{passive:true});
 if(document.fonts?.ready)document.fonts.ready.then(scheduleOpenPanelMeasure);
-nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".folder-nav-tab,.folder-nav-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){if(activeFolder===f.dataset.categoryFolder){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeFolder=f.dataset.categoryFolder;activeGroup=f.dataset.folderGroup||"";activeLabel=f.dataset.folderLabel||"";activeCanonical=f.dataset.folderCanonical||activeLabel;activeYear="";applyFolderFilter();}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeYear===y.dataset.year){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeYear=y.dataset.year;activeFolder="";activeGroup="year";activeLabel=y.dataset.year;activeCanonical=y.dataset.year;applyFolderFilter();}closeMenu();}});
+nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".folder-nav-tab,.folder-nav-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){if(activeFolder===f.dataset.categoryFolder){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeFolder=f.dataset.categoryFolder;activeGroup=f.dataset.folderGroup||"";activeLabel=f.dataset.folderLabel||"";activeCanonical=f.dataset.folderCanonical||activeLabel;activeYear="";applyFolderFilter();if(f.dataset.folderCount==="0")emptyFolderStatus(activeLabel);}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeYear===y.dataset.year){clearActiveFolder();window.DRMFolderFilter?.clear();}else{activeYear=y.dataset.year;activeFolder="";activeGroup="year";activeLabel=y.dataset.year;activeCanonical=y.dataset.year;applyFolderFilter();if(y.dataset.folderCount==="0")emptyFolderStatus(activeLabel);}closeMenu();}});
 document.addEventListener("click",e=>{if(!activeMenu||layout.contains(e.target))return;if(e.target.closest(".topbar .brand")){closeMenu();return}e.preventDefault();e.stopImmediatePropagation();closeMenu()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeMenu){e.preventDefault();closeMenu(true);return}if(e.key==="ArrowDown"&&e.target.matches("[data-category-menu]")){e.preventDefault();openMenu(e.target.dataset.categoryMenu);nav.querySelector("#folder-navFolderPanel-"+activeMenu+" .folder-nav-folder")?.focus()}});
 /* 4A One Query, Two Mirrors: mirroring into the header search is

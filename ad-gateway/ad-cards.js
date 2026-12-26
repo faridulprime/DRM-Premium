@@ -1,4 +1,7 @@
-/* Homepage ad cards (2026-12-19, owner order) — replaces the old
+/* Homepage ad cards (2026-12-19, owner order) — 4A Frosted Fit Mat
+   (gallery uiux-errors-10d): fitMat() scales each fixed-size
+   creative to fit whole inside the mat, never center-cropped.
+   Replaces the old
    popup-style homepage ads (Social Bar / In-Page Push, now OFF in
    ad-config.js). Ad cards sit inside the real card grids wearing
    the real card design (content-card classes), with NO quality /
@@ -42,6 +45,8 @@
     frame.className = "ad-card-frame";
     frame.style.width = w + "px";
     frame.style.height = h + "px";
+    frame.dataset.creativeWidth = String(w);
+    frame.dataset.creativeHeight = String(h);
     frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
       "<scr" + "ipt>atOptions={key:'" + p.key + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</scr" + "ipt>" +
       "<scr" + "ipt data-cfasync=false src='" + p.script + "'></scr" + "ipt></body></html>";
@@ -52,6 +57,8 @@
     var ins = document.createElement("ins");
     ins.className = "eas6a97888e2 ad-card-ins";
     ins.dataset.zoneid = String(p.zoneid);
+    ins.dataset.creativeWidth = "300";
+    ins.dataset.creativeHeight = "250";
     slot.appendChild(ins);
     var s = document.createElement("script");
     s.async = true;
@@ -70,6 +77,8 @@
     frame.className = "ad-card-frame";
     frame.style.width = "300px";
     frame.style.height = "262px";
+    frame.dataset.creativeWidth = "300";
+    frame.dataset.creativeHeight = "262";
     frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
       "<scr" + "ipt data-cfasync=false async src='https://poweredby.jads.co/js/jads.js'></scr" + "ipt>" +
       "<ins id='" + p.zoneid + "' data-width='300' data-height='262'></ins>" +
@@ -84,6 +93,8 @@
     frame.className = "ad-card-frame";
     frame.style.width = "300px";
     frame.style.height = "250px";
+    frame.dataset.creativeWidth = "300";
+    frame.dataset.creativeHeight = "250";
     frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
       "<scr" + "ipt async src='https://js.wpadmngr.com/static/adManager.js' data-admpid='" + p.admpid + "'></scr" + "ipt>" +
       "<div data-banner-id='" + p.bannerid + "'></div></body></html>";
@@ -104,6 +115,40 @@
     slot.appendChild(s);
   }
 
+  /* 4A Fit Mat: scale = min(availW/creativeW, availH/creativeH)
+     with the gallery 18px mat padding on every side, so the whole
+     creative is always visible. Radius is divided by the scale so
+     it stays a visual 12px. Re-fits on every card resize. */
+  var observedSlots = new Set();
+  function fitMat(slot) {
+    if (!slot.isConnected) { unobserveSlot(slot); return; }
+    var el = slot.querySelector("iframe.ad-card-frame, ins.ad-card-ins");
+    if (!el) return;
+    var cw = Number(el.dataset.creativeWidth) || 300;
+    var ch = Number(el.dataset.creativeHeight) || 250;
+    var availW = slot.clientWidth - 36, availH = slot.clientHeight - 36;
+    if (availW <= 0 || availH <= 0) return;
+    var scale = Math.min(availW / cw, availH / ch);
+    el.style.transform = "translate(-50%,-50%) scale(" + scale + ")";
+    el.style.borderRadius = (12 / scale) + "px";
+  }
+  var matObserver = ("ResizeObserver" in window) ? new ResizeObserver(function (entries) {
+    entries.forEach(function (en) { fitMat(en.target); });
+  }) : null;
+  function observeSlot(slot) {
+    if (!matObserver || observedSlots.has(slot)) return;
+    observedSlots.add(slot);
+    matObserver.observe(slot);
+  }
+  function unobserveSlot(slot) {
+    if (!observedSlots.has(slot)) return;
+    observedSlots.delete(slot);
+    if (matObserver) matObserver.unobserve(slot);
+  }
+  function pruneSlots() {
+    observedSlots.forEach(function (slot) { if (!slot.isConnected) unobserveSlot(slot); });
+  }
+
   function makeAdCard() {
     var p = providers[(rotation + slotSeq) % providers.length];
     var title = TITLES[slotSeq % TITLES.length];
@@ -122,6 +167,7 @@
     else if (p.type === "juicyads" && p.zoneid) mountJuicy(slot, p);
     else if (p.type === "clickadilla" && p.bannerid) mountClickadilla(slot, p);
     else if (/^https:\/\//i.test(p.script || "")) mountScript(slot, p);
+    observeSlot(slot);
     return card;
   }
 
@@ -162,13 +208,19 @@
         real.map(function (el) { return el.dataset.id || (el.querySelector(".title") || {}).textContent || ""; }).join("|");
       if (grid.dataset.adSig === sig && grid.querySelector(".ad-card")) return;
       grid.dataset.adSig = sig;
-      grid.querySelectorAll(".ad-card").forEach(function (el) { el.remove(); });
+      grid.querySelectorAll(".ad-card").forEach(function (el) {
+        var oldSlot = el.querySelector(".ad-card-slot");
+        if (oldSlot) unobserveSlot(oldSlot);
+        el.remove();
+      });
+      pruneSlots();
       var positions = adPositions(real.length, mobile);
       /* Insert from last to first so earlier indices stay valid. */
       for (var i = positions.length - 1; i >= 0; i--) {
         var ref = real[positions[i]];
         if (ref) grid.insertBefore(makeAdCard(), ref);
       }
+      grid.querySelectorAll(".ad-card-slot").forEach(fitMat);
     });
   }
 

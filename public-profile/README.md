@@ -64,3 +64,16 @@ max 30; empty query = latest uploads). Result click opens the detail
 on the homepage (`/?v=<id>`). API: `GET /api/public-profile/search?u=&q=`.
 
 Mobile hunt 2026-12-17: dead About/Reels/Photos tabs removed; guest bell respects hidden; search close 36px true circle.
+
+## More sheet (9A, gallery uiux-errors-10d)
+The **More ▾** tab is a button opening the Frosted More Sheet:
+Copy profile link, Share profile (Web Share, clipboard fallback),
+Mute/Unmute `@username`, Block `@username` (tap-again-to-confirm),
+Report profile. Mute/Block/Report reuse
+`POST /api/messages/conversation-action` (`mute`/`unmute`/`block`/
+`report`, same flags and moderator notification as Messenger);
+`GET /api/public-profile` returns `viewer.is_muted` so the Mute row
+opens in its real state. Guests tapping a safety row go to
+`/signup?returnTo=/<username>`; on your own profile the safety rows
+are hidden. After a block the profile is hidden from both sides
+(existing `blockBetween` rule), so it 404s on next load.

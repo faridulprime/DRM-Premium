@@ -125,7 +125,7 @@ function setSignedIn(user) {
 window.DRMProfileMenu = { setIdentity, setSignedIn, open: openProfileDrawer, close: closeProfileDrawer };
 
  $("#profileMenuToggle")?.addEventListener("click",()=>openProfileDrawer(!$("#profileDrawer")?.classList.contains("is-open")));
- $("#profileDrawerSettings")?.addEventListener("click",()=>{closeProfileDrawer();window.DRMSettings?.open();});
+ $("#profileDrawerSettings")?.addEventListener("click",()=>{closeProfileDrawer();window.DRMSettings?.openSheet();}); /* 6A Frosted Settings Sheet */
  [["#profileDrawerHelp","#profileDrawerHelpPanel"],["#profileDrawerDisplay","#profileDrawerDisplayPanel"]].forEach(([b,pn])=>{$(b)?.addEventListener("click",e=>profileDrawerShowSubview(e.currentTarget,pn));});
  document.querySelectorAll("[data-profile-back]").forEach(b=>b.addEventListener("click",profileDrawerBack));
  const applyDisplayPref=(k,v)=>{document.documentElement.classList.toggle("drm-reduce-motion",!!v);const b=document.querySelector('[data-display-pref="'+k+'"]');if(b)b.setAttribute("aria-checked",String(!!v));};
@@ -157,6 +157,7 @@ window.DRMProfileMenu = { setIdentity, setSignedIn, open: openProfileDrawer, clo
  /* Account settings arriving after boot re-sync the segmented state. */
  window.addEventListener("drm-settings-applied",e=>{
   const extra=e.detail?.settings?.extra||{};
+  applyDisplayPref("displayReduceMotion",!!extra.displayReduceMotion);
   const v=applyTextSize(TEXT_SIZES[extra.displayTextSize]?extra.displayTextSize:(extra.displayLargerText?"l":"m"));
   try{localStorage.setItem("drm-displayTextSize",v);localStorage.removeItem("drm-displayLargerText");}catch(err){}
  });

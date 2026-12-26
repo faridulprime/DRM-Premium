@@ -8,20 +8,53 @@ function setStatus(message,error=false){const el=$("#profileStatus");el.textCont
 function showAvatar(src){const box=$("#avatarPreview");box.innerHTML=src?'<img alt="Profile picture preview">':'<img src="/assets/icons/default-avatar.svg" alt="Default profile photo">';if(src)box.querySelector("img").src=src;$("#removeAvatar").hidden=!src}
 function fileToDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("The image could not be read."));reader.readAsDataURL(file)})}
 /* ================= SECTION: Load profile ================= */
-async function loadProfile(){
- const res=await fetch("/api/profile",{credentials:"same-origin"});if(res.status===401||res.status===423){location.href="/";return}const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not load the profile.");
- const p=data.profile||{};$("#fullName").value=p.full_name||"";$("#bio").value=p.bio||"";$("#dateOfBirth").value=p.date_of_birth||"";genderDropdown.value=p.gender||"";$("#location").value=p.location||"";$("#bioPublic").checked=p.bio_public!==0;$("#locationPublic").checked=p.location_public!==0;if(p.avatar_url)showAvatar(p.avatar_url);else $("#removeAvatar").hidden=true;
+/* 10A Skeleton + Locked Save (gallery uiux-errors-10d): the form
+   starts locked — skeleton shimmer, real fields hidden, Save and
+   avatar controls disabled (profile.html) — and only a successful
+   load unlocks it with real values. A failed load keeps everything
+   locked and shows Retry; there is no path that saves the blank
+   initial fields over the stored profile. */
+let profileLoaded=false;
+function setProfileLocked(locked){
+ $("#profileSkeleton").hidden=!locked;
+ $("#profileFields").hidden=locked;
+ $("#saveProfile").disabled=locked;
+ $("#avatarInput").disabled=locked;
+ if(locked)$("#removeAvatar").hidden=true;
 }
+async function loadProfile(){
+ profileLoaded=false;
+ setProfileLocked(true);
+ $("#profileLoadError").hidden=true;
+ setStatus("Loading profile… Save is locked.");
+ const res=await fetch("/api/profile",{credentials:"same-origin"});if(res.status===401||res.status===423){location.href="/";return}const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not load the profile.");
+ const p=data.profile||{};$("#fullName").value=p.full_name||"";$("#bio").value=p.bio||"";$("#dateOfBirth").value=p.date_of_birth||"";genderDropdown.value=p.gender||"";$("#location").value=p.location||"";$("#bioPublic").checked=p.bio_public!==0;$("#locationPublic").checked=p.location_public!==0;
+ profileLoaded=true;
+ setProfileLocked(false);
+ if(p.avatar_url)showAvatar(p.avatar_url);else $("#removeAvatar").hidden=true;
+ setStatus("");
+}
+function loadProfileOrRetry(){
+ loadProfile().catch(()=>{
+  /* Load failed: skeleton/fields stay locked, Retry is the only
+     way forward — Save can never overwrite with blanks. */
+  profileLoaded=false;
+  setProfileLocked(true);
+  setStatus("");
+  $("#profileLoadError").hidden=false;
+ });
+}
+$("#profileRetry").addEventListener("click",loadProfileOrRetry);
 $("#avatarInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setStatus("Use only JPG, PNG or WebP images.",true);e.target.value="";return}if(file.size>2*1024*1024){setStatus("Profile picture must be at most 2 MB.",true);e.target.value="";return}try{selectedAvatar=await fileToDataURL(file);removeExistingAvatar=false;showAvatar(selectedAvatar);setStatus("Image selected. Press Save profile to save it.")}catch(err){setStatus(err.message,true)}});
 $("#removeAvatar").addEventListener("click",()=>{selectedAvatar=null;removeExistingAvatar=true;showAvatar("");$("#avatarInput").value="";setStatus("The image will be removed. Press Save profile to apply the change.")});
 /* ================= SECTION: Save profile ================= */
-$("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("#saveProfile");button.disabled=true;button.textContent="Saving…";setStatus("");
+$("#profileForm").addEventListener("submit",async e=>{e.preventDefault();if(!profileLoaded){setStatus("Profile is still loading — Save stays locked until your real values arrive.",true);return}const button=$("#saveProfile");button.disabled=true;button.textContent="Saving…";setStatus("");
  try{const payload={full_name:$("#fullName").value.trim(),bio:$("#bio").value.trim(),date_of_birth:$("#dateOfBirth").value,gender:genderDropdown.value,location:$("#location").value.trim(),bio_public:$("#bioPublic").checked,location_public:$("#locationPublic").checked};if(selectedAvatar)payload.avatar_data_url=selectedAvatar;if(removeExistingAvatar)payload.remove_avatar=true;
  const res=await fetch("/api/profile",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not save the profile.");
  selectedAvatar=null;removeExistingAvatar=false;setStatus("Your profile has been saved successfully.");if(data.profile?.avatar_url)showAvatar(data.profile.avatar_url);else showAvatar("");setTimeout(()=>{if(window.opener)window.close();else location.href="/";},900);
- }catch(err){setStatus(err.message,true)}finally{button.disabled=false;button.textContent="Save profile"}
+ }catch(err){setStatus(err.message,true)}finally{button.disabled=!profileLoaded;button.textContent="Save profile"}
 });
-loadProfile().catch(e=>setStatus(e.message,true));
+loadProfileOrRetry();
 
 /* 7B Hold-to-Reset Ring + Undo (gallery uiux-errors-10b): press and
    hold 1.2s — a tap or early release resets nothing, so unsaved

@@ -40,7 +40,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .profile-footer>span{max-width:390px;font-size:12px;color:var(--drm-color-profile-muted, #777);line-height:1.5}
 .save-profile{min-height:var(--drm-size-touch-target-min,44px);padding:0 18px;border:1px solid var(--drm-color-profile-save-border, #83efa5);border-radius:7px;background:var(--drm-color-profile-save-bg, rgba(131,239,165,.13));color:var(--drm-color-profile-save-text, #a5f2bd);font:600 14px 'Space Grotesk',sans-serif;white-space:nowrap;cursor:pointer;transition:background .16s}
 /* Hover fill formerly painted by the deleted site-wide force. */
-.save-profile:hover{background:#3b3d3e;border-radius:8px;transition:none}.save-profile:disabled{opacity:.55;cursor:wait}
+.save-profile:hover{background:#3b3d3e;border-radius:8px;transition:none}.save-profile:disabled{opacity:.38;cursor:not-allowed}
 .profile-bottom-note{text-align:center;margin:17px 0 0;font-size:12px;color:var(--drm-color-profile-muted, #656565)}
 /* 7B Hold-to-Reset Ring + Undo (gallery uiux-errors-10b .hold/.toast
    values verbatim; toast fixed to the viewport bottom). */
@@ -109,3 +109,18 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 @media(max-width:420px){
  .avatar-section{flex-wrap:wrap}
 }
+
+/* 10A Skeleton + Locked Save (gallery uiux-errors-10d .skel/.field/
+   .status values verbatim; skeleton mirrors the real field grid). */
+.profile-skeleton{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
+.profile-skeleton[hidden],.profile-fields[hidden]{display:none}
+.profile-skel{height:46px;border-radius:12px;background:linear-gradient(100deg,#2c2c2e 35%,#48484a 50%,#2c2c2e 65%);background-size:220% 100%;animation:profile-skel 1.2s infinite}
+@keyframes profile-skel{to{background-position:-220% 0}}
+.profile-load-error{margin-top:12px;font-size:13px;color:#ff6961;font-weight:750}
+.profile-load-error[hidden]{display:none}
+.profile-load-error-note{color:#98989d;font-weight:400}
+.profile-retry{border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px 11px;font-weight:750;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;transition:.18s}
+.profile-retry:hover{filter:brightness(1.15)}
+.profile-retry:active{transform:scale(.97)}
+@media(max-width:600px){.profile-skeleton{grid-template-columns:minmax(0,1fr);gap:15px}.profile-skeleton .profile-field.full{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.profile-skel{animation:none}.profile-retry{transition:none}}

@@ -48,6 +48,7 @@ var errorEl=document.getElementById("dapError");
 var volumeWrap=document.getElementById("dapVolumeWrap");
 var mutePopBtn=document.getElementById("dapMutePop");
 var nextBtn=document.getElementById("dapNext");
+var loadingPill=document.getElementById("dapLoadingPill");
 var topbar=player&&player.closest?player.closest(".topbar"):null;
 if(!player||!audio||!playBtn||!titleEl||!progressEl||!progressFill||!muteBtn||!volumeEl)return;
 
@@ -78,6 +79,19 @@ function setRepeatMode(mode,animate){
  if(animate){repeatBtn.classList.remove("is-rotating");void repeatBtn.offsetWidth;repeatBtn.classList.add("is-rotating");}
 }
 setRepeatMode(repeatMode,false);
+/* 2A Frosted Buffer Ring: ring + Loading pill show only while a
+   requested playback is actually buffering (waiting/stalled, or a
+   play() whose data is not ready yet); playing/canplay/pause/error
+   clear it. A paused restore-load never shows it. */
+var buffering=false;
+function setBuffering(on){
+ buffering=!!on;
+ player.classList.toggle("is-buffering",buffering);
+ if(loadingPill)loadingPill.hidden=!buffering;
+ playBtn.setAttribute("aria-busy",buffering?"true":"false");
+ if(buffering)playBtn.setAttribute("aria-label","Loading");
+ else playBtn.setAttribute("aria-label",audio.paused?"Play":"Pause");
+}
 function setPlayingUI(playing){
  var active=!!playing;
  if(active){player.classList.add("is-playing");playBtn.setAttribute("aria-label","Pause");}
@@ -191,14 +205,16 @@ function previousTrack(autoplay){
  setTrack(currentIndex-1,autoplay);
 }
 function attemptPlay(){
+ if(audio.readyState<3)setBuffering(true); /* HAVE_FUTURE_DATA not reached yet */
  var p;
- try{p=audio.play();}catch(e){setPlayingUI(false);shouldPlay=false;return;}
+ try{p=audio.play();}catch(e){setBuffering(false);setPlayingUI(false);shouldPlay=false;return;}
  if(p&&typeof p.then==="function"){
   p.then(function(){setPlayingUI(true);broadcast("playing");})
-   .catch(function(){setPlayingUI(false);shouldPlay=false;});
+   .catch(function(){setBuffering(false);setPlayingUI(false);shouldPlay=false;});
  }else{setPlayingUI(true);}
 }
 function togglePlay(){
+ if(buffering&&shouldPlay){shouldPlay=false;playAfterLoad=false;setBuffering(false);audio.pause();return;}
  if(audio.paused){shouldPlay=true;attemptPlay();}
  else{shouldPlay=false;playAfterLoad=false;audio.pause();}
 }
@@ -616,12 +632,18 @@ progressEl.addEventListener("keydown",function(ev){
 });
 
 audio.addEventListener("play",function(){playAfterLoad=false;shouldPlay=true;setPlayingUI(true);broadcast("playing");savePref("state");});
+audio.addEventListener("playing",function(){setBuffering(false);});
+audio.addEventListener("canplay",function(){if(!audio.paused)setBuffering(false);});
+audio.addEventListener("waiting",function(){if(shouldPlay)setBuffering(true);});
+audio.addEventListener("stalled",function(){if(shouldPlay&&!audio.paused)setBuffering(true);});
 audio.addEventListener("pause",function(){
+ if(!shouldPlay)setBuffering(false);
  setPlayingUI(false);
  if(!silentPause)savePref("state");
  silentPause=false;
 });
 audio.addEventListener("ended",function(){
+ setBuffering(false);
  if(shouldPlay&&repeatMode==="one"){
   audio.currentTime=0;
   attemptPlay();
@@ -658,6 +680,7 @@ audio.addEventListener("loadedmetadata",function(){
  if(playAfterLoad){playAfterLoad=false;attemptPlay();}
 });
 audio.addEventListener("error",function(){
+ setBuffering(false);
  // A track URL failed (bad link, offline host): try the next track once each.
  // If every track failed, stay paused on the current title — never crash the page.
  var t=currentTrack();
@@ -679,7 +702,7 @@ if("BroadcastChannel" in window){
     // stored preference still says "playing" — yielding is not a user pause).
     // Also cancel any pending autoplay so a track still loading here does
     // not start playing while the other tab owns playback.
-    playAfterLoad=false;
+    playAfterLoad=false;shouldPlay=false;setBuffering(false);
     if(!audio.paused){silentPause=true;audio.pause();}
     if(d.trackId&&d.trackId!==currentTrackId())setTrackById(d.trackId,false);
     setPlayingUI(false);

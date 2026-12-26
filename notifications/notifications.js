@@ -252,6 +252,8 @@ setInterval(()=>{if(window.__currentUser&&notifPref("notifAutoRefresh"))loadNoti
 
 function notifMarkAll(){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})}).then(()=>{loadNotifications();});}
 function notifSyncSettings(){document.querySelectorAll("[data-nset]").forEach(b=>b.setAttribute("aria-checked",String(notifPref(b.dataset.nset))));}
+/* 6A settings sheet: reflect toggle changes without a reload. */
+document.addEventListener("drm-settings-applied",()=>{notifSyncSettings();if(window.__currentUser)loadNotifications({poll:true});});
 function notifCloseMenus(){const m=notif$("#notificationOptionsMenu"),st=notif$("#notificationSettings");if(m)m.hidden=true;if(st)st.hidden=true;notif$("#notificationOptions")?.setAttribute("aria-expanded","false");}
 notif$("#notificationOptions")?.addEventListener("click",e=>{e.stopPropagation();const m=notif$("#notificationOptionsMenu");if(!m)return;const open=m.hidden;notifCloseMenus();m.hidden=!open;e.currentTarget.setAttribute("aria-expanded",String(open));});
 notif$("#notificationOptionsMenu")?.addEventListener("click",e=>{const b=e.target.closest("[data-nopt]");if(!b)return;notifCloseMenus();

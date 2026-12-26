@@ -505,6 +505,17 @@
         "CREATE TABLE IF NOT EXISTS; re-running is safe. Bot code also creates lazily and seeds already-claimed owners.",
         "Re-enabling a claim is manual and documented in telegram-bot/BOOTSTRAP-OWNER-README.md."
       ]
+    },
+    {
+      "order": 47,
+      "file": "0045_video_reports.sql",
+      "purpose": "video_reports for the 1A Frosted Report Sheet (card-menu Report with reason chips); reporter is a user id or guest:<uuid> signed-cookie identity, API dedupes per reporter+video per 24h and notifies Owner/Moderators.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe. API also creates lazily, so code may deploy before this is applied."
+      ]
     }
   ]
 }

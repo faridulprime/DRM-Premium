@@ -1,15 +1,21 @@
 /* Homepage ad cards — only the ad-specific bits live here; the card
    shell itself is the real content-card design (content-card.css).
-   The provider creative fills the poster area; the small Ad badge
-   sits top-right where a quality badge would be on a real card. */
+   4A Frosted Fit Mat (gallery uiux-errors-10d, exact mat values):
+   the whole provider creative sits uncropped on the gradient mat
+   (18px mat padding, 12px creative radius, gallery shadow) instead
+   of the old center-crop scale(1.85)/object-fit:cover, which cut
+   the creative's headline and logo off. ad-cards.js fitMat() scales
+   the fixed-size creative (300x250 / 300x262) to fit inside the mat
+   at every card width; images use object-fit:contain. The small Ad
+   badge stays top-right; staff bypass lives in ad-cards.js. */
 .ad-card{cursor:default}
-.ad-card .ad-card-slot{position:absolute;inset:0;overflow:hidden;background:#17181a}
-.ad-card .ad-card-slot iframe.ad-card-frame{position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%) scale(1.85)}
-.ad-card .ad-card-slot img{width:100%;height:100%;object-fit:cover;display:block}
-.ad-card .ad-card-slot ins.ad-card-ins{position:absolute;top:50%;left:50%;width:300px;height:250px;transform:translate(-50%,-50%) scale(1.35)}
+.ad-card .poster::after{content:none}
+.ad-card .ad-card-slot{position:absolute;inset:0;overflow:hidden;border-radius:inherit;padding:18px;background:linear-gradient(135deg,rgba(255,55,95,.55),rgba(125,60,255,.5),rgba(90,167,255,.55));filter:saturate(1.1)}
+.ad-card .ad-card-slot iframe.ad-card-frame{position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%);border-radius:12px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.ad-card .ad-card-slot img{position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain;display:block;border-radius:12px}
+.ad-card .ad-card-slot ins.ad-card-ins{position:absolute;top:50%;left:50%;width:300px;height:250px;transform:translate(-50%,-50%);border-radius:12px;box-shadow:0 16px 36px rgba(0,0,0,.4);overflow:hidden}
+.ad-card .ad-card-slot>*:not(iframe):not(ins):not(img){position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;max-width:calc(100% - 36px);max-height:calc(100% - 36px);overflow:hidden;border-radius:12px}
 .ad-card .bdg.ad-badge{top:8px;right:8px;background:rgba(10,10,12,.58);color:#fff;text-transform:uppercase;letter-spacing:.6px;font-size:9.5px}
 @media(max-width:760px){
  .ad-card .bdg.ad-badge{background:#fff;color:#1c1c1e}
- .ad-card .ad-card-slot iframe.ad-card-frame{transform:translate(-50%,-50%) scale(1.05)}
- .ad-card .ad-card-slot ins.ad-card-ins{transform:translate(-50%,-50%) scale(.62)}
 }

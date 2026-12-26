@@ -448,6 +448,7 @@ async function approvePending(id,ui){
   }catch(e){}
   render();
   renderMoviesPanel();
+  window.MovieFoldersRefresh?.();
   window.DRMToast?.show({type:"success",title:"Published ✓",sub:"Live for everyone."});
  }catch(e){
   const card=wrap?.closest(".video-card");
@@ -1018,7 +1019,7 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
   if(!Array.isArray(videos))videos=[];
   videos=videos.filter(v=>v&&v.id&&v.title);
   if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
-  applySettings();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
+  applySettings();window.MovieFoldersRefresh?.();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
   return true;
  }
  await loadHomeCatalogue();

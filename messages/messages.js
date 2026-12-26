@@ -228,10 +228,10 @@ $("#msgComposeList").addEventListener("click",e=>{
 async function openThread(peerId){
  let d;try{d=await api("messages/thread?with="+encodeURIComponent(peerId));}catch(e){notice(e.message);return;}
  if(!d.peer){notice("Chat not found.");return;}
- const box=$("#msgInput");if(currentPeer&&currentPeer!==peerId)peerDrafts[currentPeer]=box.value;
+ const box=$("#msgInput");if(currentPeer&&currentPeer!==peerId){peerDrafts[currentPeer]=box.value;stashFailed(currentPeer);}
  currentPeer=peerId;lastThreadKey="";currentPeerName=d.peer.name||"";currentPeerAvatar=d.peer.avatar_url||"";
  replyTo=null;$("#msgReplyChip").hidden=true;
- threadMsgs=d.messages||[];threadCursor=d.next_cursor||null;threadHasMore=!!d.has_more;threadLoadedOlder=false;threadLatestIds=new Set(threadMsgs.map(m=>m.id));
+ threadMsgs=[...(d.messages||[]),...(failedByPeer[peerId]||[])];threadCursor=d.next_cursor||null;threadHasMore=!!d.has_more;threadLoadedOlder=false;threadLatestIds=new Set(threadMsgs.map(m=>m.id));
  document.body.classList.add("msg-thread-open");
  const role=!d.peer.role||d.peer.role==="user"?"Member":d.peer.role.charAt(0).toUpperCase()+d.peer.role.slice(1);
  $("#msgThreadHead").innerHTML='<button type="button" class="msg-back-btn" id="msgBackBtn" aria-label="Back to inbox">&larr;</button>'
@@ -276,21 +276,21 @@ function renderThread(msgs,opts={}){
   const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'" data-react-chip="'+DRMUtils.esc(m.id)+'" data-emoji="'+DRMUtils.esc(r.emoji)+'">'+(EM?EM.inlineImg(r.emoji):DRMUtils.esc(r.emoji))+' '+r.count+'</span>').join("")+'</div>':"";
   const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};
   const big=eo.only&&eo.count<=3;
-  const ctl=mine?hctl("more",m,mine)+hctl("reply",m,mine)+hctl("react",m,mine):hctl("react",m,mine)+hctl("reply",m,mine)+hctl("more",m,mine);
+  const ctl=(m.failed||m.sending)?"":mine?hctl("more",m,mine)+hctl("reply",m,mine)+hctl("react",m,mine):hctl("react",m,mine)+hctl("reply",m,mine)+hctl("more",m,mine);
   html+='<div class="msg-dock-row '+(mine?"mine":"theirs")+(groupFirst?" group-first":"")+'" data-mid="'+DRMUtils.esc(m.id)+'">'
    +(mine?"":(showAv?avatarHtml(currentPeerAvatar,"msg-dock-mini-avatar"):'<span class="msg-dock-mini-avatar" style="visibility:hidden" aria-hidden="true"></span>'))
    +(mine?'<span class="msg-dock-hoverctl">'+ctl+'</span>':"")
    +'<div class="msg-dock-bubblewrap">'+quote
-   +'<div class="msg-dock-bubble '+gpos+(big?" msg-emoji-big":"")+(gifUrl(m.body)?" msg-dock-bubble-gif":"")+(isLike(m.body)?" msg-dock-bubble-like":"")+'" data-fulltime="'+DRMUtils.esc(fullTime(m.created_at))+'">'+bodyHtml(m.body)+'</div>'
-   +reacts+'</div>'
+   +'<div class="msg-dock-bubble '+gpos+(m.failed?" msg-failed":"")+(big?" msg-emoji-big":"")+(gifUrl(m.body)?" msg-dock-bubble-gif":"")+(isLike(m.body)?" msg-dock-bubble-like":"")+'" data-fulltime="'+DRMUtils.esc(fullTime(m.created_at))+'">'+bodyHtml(m.body)+'</div>'
+   +reacts+((m.failed||m.sending)?failedRow(m):"")+'</div>'
    +(mine?"":'<span class="msg-dock-hoverctl">'+ctl+'</span>')
    +'</div>';
  });
  const last=msgs[msgs.length-1];
- if(last&&last.sender_id===me.id&&last.read_at){
+ if(last&&!last.failed&&!last.sending&&last.sender_id===me.id&&last.read_at){
   html+='<span class="msg-dock-seen" title="Seen · '+DRMUtils.esc(dockTime(last.read_at))+'"><img src="'+DRMUtils.esc(currentPeerAvatar||"/assets/icons/default-avatar.svg")+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'"></span>'
    +'<span class="msg-dock-status">Seen · '+DRMUtils.esc(dockTime(last.read_at))+'</span>';
- }else if(last&&last.sender_id===me.id&&Date.now()/1000-Number(last.created_at)<86400){
+ }else if(last&&!last.failed&&!last.sending&&last.sender_id===me.id&&Date.now()/1000-Number(last.created_at)<86400){
   const t=DRMUtils.timeAgo(last.created_at,{unit:"s"});
   html+='<span class="msg-dock-status">'+(t==="just now"?"Sent just now":"Sent "+t+" ago")+'</span>';
  }
@@ -399,6 +399,10 @@ $("#msgMsgMenu").addEventListener("click",async e=>{
  }
 });
 $("#msgThreadBody").addEventListener("click",e=>{
+ const retryBtn=e.target.closest("[data-failed-retry]");
+ if(retryBtn){failedRetry(retryBtn.dataset.failedRetry);return;}
+ const deleteBtn=e.target.closest("[data-failed-delete]");
+ if(deleteBtn){failedDelete(deleteBtn.dataset.failedDelete);return;}
  const link=e.target.closest("[data-msg-link]");
  if(link){e.preventDefault();linkSheetOpen(link.dataset.msgLink,link);return;}
  const chip=e.target.closest("[data-react-chip]");
@@ -419,17 +423,56 @@ $("#msgThreadBody").addEventListener("click",e=>{
  else if(ctl.dataset.hctl==="more")msgMenuOpen(mid,ctl);
 });
 
+/* 7A Failed Bubble + Retry (gallery uiux-errors-10d): same flow as
+   the dock — failed send stays as a red-ring bubble with
+   Retry/Delete; the composer is never overwritten by a failure. */
+let failedByPeer={};
+function stashFailed(peer){
+ if(!peer)return;
+ const failed=threadMsgs.filter(m=>m.failed||m.sending);
+ if(failed.length)failedByPeer[peer]=failed;else delete failedByPeer[peer];
+}
+function failedRow(m){
+ if(m.sending)return '<div class="msg-failed-row"><span class="msg-failed-label is-sending">Sending…</span></div>';
+ return '<div class="msg-failed-row"><span class="msg-failed-label">⚠ Not sent</span>'
+  +'<button type="button" class="msg-failed-btn" data-failed-retry="'+DRMUtils.esc(m.id)+'">Retry</button>'
+  +'<button type="button" class="msg-failed-btn is-delete" data-failed-delete="'+DRMUtils.esc(m.id)+'">Delete</button></div>';
+}
+function failedRender(){lastThreadKey="";renderThread(threadMsgs.slice(),{stick:true});stashFailed(currentPeer);}
+async function deliver(peer,msg){
+ try{
+  await api("messages",{method:"POST",body:JSON.stringify({recipient_id:peer,body:msg.body,reply_to_id:msg.reply_to_id||null})});
+  threadMsgs=threadMsgs.filter(m=>m.id!==msg.id);
+  if(failedByPeer[peer]){failedByPeer[peer]=failedByPeer[peer].filter(m=>m.id!==msg.id);if(!failedByPeer[peer].length)delete failedByPeer[peer];}
+  lastThreadKey="";await refresh();
+ }catch(e){
+  msg.sending=false;msg.failed=true;
+  if(peer===currentPeer)failedRender();
+  else{const list=failedByPeer[peer]||[];if(!list.some(m=>m.id===msg.id))list.push(msg);failedByPeer[peer]=list;}
+ }
+}
 async function sendCurrent(){
  const box=$("#msgInput"),body=box.value.trim();
  if(!currentPeer||!body||sending)return;sending=true;
  $("#msgSend").disabled=true;
  const peer=currentPeer,replyId=replyTo?replyTo.id:null;
  delete peerDrafts[peer];box.value="";$("#msgSend").classList.remove("ready");replyClear();syncDraftPill(peer);
- renderThread([...threadMsgs,{id:"tmp"+Date.now(),sender_id:me.id,body,created_at:Math.floor(Date.now()/1000),read_at:null,reply:null,reactions:[]}],{stick:true});
- try{await api("messages",{method:"POST",body:JSON.stringify({recipient_id:peer,body,reply_to_id:replyId})});lastThreadKey="";await refresh();}
- catch(e){peerDrafts[peer]=body;box.value=body;$("#msgSend").classList.add("ready");syncDraftPill(peer);lastThreadKey="";notice(e.message||"Message failed to send. Try again.");await refresh();}
+ const msg={id:"tmp"+Date.now()+Math.random().toString(36).slice(2,7),sender_id:me.id,body,created_at:Math.floor(Date.now()/1000),read_at:null,reply:null,reactions:[],reply_to_id:replyId,sending:true};
+ renderThread([...threadMsgs,msg],{stick:true});
+ await deliver(peer,msg);
  $("#msgSend").disabled=false;sending=false;
  if(matchMedia("(hover:hover) and (pointer:fine)").matches)box.focus();
+}
+async function failedRetry(mid){
+ const msg=threadMsgs.find(m=>m.id===mid);
+ if(!msg||msg.sending||!currentPeer||sending)return;
+ sending=true;msg.failed=false;msg.sending=true;failedRender();
+ await deliver(currentPeer,msg);
+ sending=false;
+}
+function failedDelete(mid){
+ threadMsgs=threadMsgs.filter(m=>m.id!==mid);
+ failedRender();
 }
 async function refresh(){
  try{
@@ -448,7 +491,7 @@ async function refresh(){
 }
 $("#msgThreadHead").addEventListener("click",e=>{
  if(e.target.closest("#msgBackBtn")){
-  if(currentPeer)peerDrafts[currentPeer]=$("#msgInput").value;
+  if(currentPeer){peerDrafts[currentPeer]=$("#msgInput").value;stashFailed(currentPeer);}
   $("#msgInput").value="";$("#msgSend").classList.remove("ready");
   document.body.classList.remove("msg-thread-open");
   currentPeer=null;lastThreadKey="";threadMsgs=[];threadById={};threadCursor=null;threadHasMore=false;threadLoadedOlder=false;threadLatestIds=new Set();

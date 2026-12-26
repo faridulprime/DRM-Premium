@@ -8,6 +8,13 @@ public-profile header for everyone, guests included). Styled only by
 is `audio-catalog.js`. Do not add its rules to shared/header/homepage/
 public-profile CSS.
 
+Buffering (2A Frosted Buffer Ring, gallery uiux-errors-10d): while a
+requested track buffers (`waiting`/`stalled`, or `play()` before
+`HAVE_FUTURE_DATA`), a spinning ring circles Play and a `Loading…`
+pill floats above the capsule; `playing`/`canplay`/pause/error clear
+it, and tapping Play while buffering cancels instead of stacking
+`play()` calls. A paused restore-load never shows it.
+
 The player is normal header content: it scrolls away with the page.
 The sticky/pinned player was cancelled 2026-12-17 — do not reintroduce it.
 

@@ -17,9 +17,9 @@
 <link rel="stylesheet" href="/notifications/notifications.css?v=notif-43-sc-8">
 <link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-20">
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
-<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-61-sc-2">
-<link rel="stylesheet" href="/content-card/content-card.css?v=content-card-15">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-34-sc-5">
+<link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-61-sc-3">
+<link rel="stylesheet" href="/content-card/content-card.css?v=content-card-16">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-34-sc-7">
 </head>
 <body class="public-profile-page">
 <!--DRM-HEADER-->
@@ -40,6 +40,20 @@
   <div class="uf-grab" aria-hidden="true"></div>
   <div class="uf-who"><span class="uf-avatar" id="ufAvatar"><img src="/assets/icons/default-avatar.svg" alt=""></span><div><b id="ufTitle">Unfollow?</b><div class="uf-sub" id="ufSub"></div></div></div>
   <div class="uf-actions"><button type="button" class="btn" id="ufCancel">Keep following</button><button type="button" class="btn danger" id="ufConfirm">Unfollow</button></div>
+ </div>
+</div>
+<!-- 9A Frosted More Sheet (gallery uiux-errors-10d): the More tab
+     opens this sheet — Copy / Share / Mute / Block / Report, all
+     wired to real actions below. Rows for Block/Report/Mute are
+     hidden on your own profile (filled in when the profile loads). -->
+<div class="pm-backdrop" id="pmBackdrop" hidden>
+ <div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Profile options">
+  <button type="button" class="pm-item" data-pm="copy"><span aria-hidden="true">🔗</span>Copy profile link</button>
+  <button type="button" class="pm-item" data-pm="share"><span aria-hidden="true">↗</span>Share profile</button>
+  <button type="button" class="pm-item" data-pm="mute"><span aria-hidden="true">🔕</span><span id="pmMuteLabel">Mute</span></button>
+  <button type="button" class="pm-item danger" data-pm="block"><span aria-hidden="true">🚫</span><span id="pmBlockLabel">Block</span></button>
+  <button type="button" class="pm-item danger" data-pm="report"><span aria-hidden="true">⚑</span>Report profile</button>
+  <div class="pm-status" id="pmStatus" role="status" aria-live="polite"></div>
  </div>
 </div>
 <div class="ps-backdrop" id="psBackdrop" hidden>
@@ -153,6 +167,89 @@ async function openList(type,more){
  }catch(e){if(more){flMoreBtn();}else list.innerHTML='<div class="empty">'+DRMUtils.esc(e.message||"Could not load the list.")+'</div>';}
 }
 function closeList(){document.getElementById("flBackdrop").hidden=true;document.body.style.overflow="";}
+/* 9A Frosted More Sheet (gallery uiux-errors-10d): More was a dead
+   <span>; it is now a button opening this sheet. Copy/Share work
+   for everyone; Mute/Block/Report reuse the real conversation-action
+   API (same flags as Messenger: mute, block with follow-edge
+   cleanup, report with 24h dedupe + moderator notification).
+   Guests are sent to signup with returnTo (7A pattern); on your own
+   profile the safety rows are hidden. Block asks tap-again-to-confirm
+   (gallery behaviour) before anything is sent. */
+let pmBlockArmed=false,pmBusy=false;
+function pmStatus(html){document.getElementById("pmStatus").innerHTML=html;}
+function pmProfileURL(){return location.origin+"/"+encodeURIComponent(profile.username);}
+function openMoreSheet(){
+ if(!profile)return;
+ pmBlockArmed=false;
+ const self=!!(viewer&&viewer.is_self);
+ document.querySelectorAll('[data-pm="mute"],[data-pm="block"],[data-pm="report"]').forEach(b=>{b.hidden=self;b.disabled=false;});
+ document.getElementById("pmMuteLabel").textContent=(viewer&&viewer.is_muted?"Unmute @":"Mute @")+profile.username;
+ document.getElementById("pmBlockLabel").textContent="Block @"+profile.username;
+ pmStatus("");
+ document.getElementById("pmBackdrop").hidden=false;
+ document.body.style.overflow="hidden";
+}
+function closeMoreSheet(){
+ document.getElementById("pmBackdrop").hidden=true;
+ if(document.getElementById("flBackdrop").hidden&&document.getElementById("ufBackdrop").hidden)document.body.style.overflow="";
+}
+async function pmAction(action){
+ const r=await fetch("/api/messages/conversation-action",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({peer_id:profile.id,action})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"Something went wrong.");
+ return d;
+}
+async function pmHandle(act,btn){
+ if(pmBusy||!profile)return;
+ if(act==="copy"){
+  try{await navigator.clipboard.writeText(pmProfileURL());pmStatus("<b>✓</b> Profile link copied.");}
+  catch(e){pmStatus('<span class="pm-error">Couldn\'t copy the link.</span>');}
+  return;
+ }
+ if(act==="share"){
+  if(navigator.share){
+   try{await navigator.share({title:profile.name+" | DRM– Premium. </>",url:pmProfileURL()});pmStatus("<b>✓</b> Share sheet opened.");}
+   catch(e){/* user dismissed the share sheet — nothing sent */}
+  }else{
+   try{await navigator.clipboard.writeText(pmProfileURL());pmStatus("<b>✓</b> Profile link copied.");}
+   catch(e){pmStatus('<span class="pm-error">Couldn\'t copy the link.</span>');}
+  }
+  return;
+ }
+ /* Mute / Block / Report need an account. */
+ if(!viewer){location.href="/signup?returnTo="+encodeURIComponent("/"+profile.username);return;}
+ if(act==="block"&&!pmBlockArmed){
+  pmBlockArmed=true;
+  document.getElementById("pmBlockLabel").textContent="Tap again to confirm block";
+  return;
+ }
+ pmBusy=true;btn.disabled=true;
+ try{
+  if(act==="mute"){
+   const nowMuted=!(viewer&&viewer.is_muted);
+   await pmAction(nowMuted?"mute":"unmute");
+   if(viewer)viewer.is_muted=nowMuted;
+   document.getElementById("pmMuteLabel").textContent=(nowMuted?"Unmute @":"Mute @")+profile.username;
+   pmStatus(nowMuted?"<b>✓</b> @"+DRMUtils.esc(profile.username)+" muted. Their messages won't notify you.":"<b>✓</b> @"+DRMUtils.esc(profile.username)+" unmuted.");
+  }else if(act==="block"){
+   await pmAction("block");
+   document.getElementById("pmBlockLabel").textContent="Blocked ✓";
+   pmStatus("<b>✓ @"+DRMUtils.esc(profile.username)+" blocked.</b> They can no longer message you.");
+   document.querySelectorAll('[data-pm="mute"],[data-pm="report"]').forEach(b=>b.disabled=true);
+   const fb=document.getElementById("followBtn");if(fb)fb.disabled=true;
+   const mb=document.getElementById("messageBtn");if(mb){mb.removeAttribute("href");mb.setAttribute("aria-disabled","true");}
+   pmBusy=false;return; /* Blocked stays disabled */
+  }else if(act==="report"){
+   const d=await pmAction("report");
+   pmStatus(d.already?"<b>✓</b> Already reported. Thank you.":"<b>✓</b> Report sent to moderators.");
+  }
+ }catch(e){
+  pmBlockArmed=false;
+  if(act==="block")document.getElementById("pmBlockLabel").textContent="Block @"+profile.username;
+  pmStatus('<span class="pm-error">'+DRMUtils.esc(e.message||"Something went wrong.")+"</span>");
+ }
+ btn.disabled=false;pmBusy=false;
+}
 document.addEventListener("click",e=>{
  const fl=e.target.closest("[data-flist]");if(fl){openList(fl.dataset.flist);return;}
  const fu=e.target.closest("[data-follow-user]");if(fu){requestFollow(fu,{username:fu.dataset.followUser},{name:fu.dataset.followName,avatar_url:fu.dataset.followAvatar});return;}
@@ -160,10 +257,13 @@ document.addEventListener("click",e=>{
  if(e.target.id==="ufCancel"||e.target.id==="ufBackdrop"){closeUnfollowSheet();return;}
  if(e.target.id==="ufConfirm"){const p=ufPending;closeUnfollowSheet();if(p)performFollow(p.btn,p.target);return;}
  if(e.target.id==="flClose"||e.target.id==="flBackdrop")closeList();
+ if(e.target.closest("#profileMoreBtn")){openMoreSheet();return;}
+ const pm=e.target.closest("[data-pm]");if(pm){pmHandle(pm.dataset.pm,pm);return;}
+ if(e.target.id==="pmBackdrop")closeMoreSheet();
  if(e.target.closest("#profileSearchBtn")){openSearch();return;}
  if(e.target.id==="psClose"||e.target.id==="psBackdrop")closeSearch();
 });
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!document.getElementById("ufBackdrop").hidden)closeUnfollowSheet();else if(!document.getElementById("flBackdrop").hidden)closeList();if(!document.getElementById("psBackdrop").hidden)closeSearch();});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!document.getElementById("ufBackdrop").hidden)closeUnfollowSheet();else if(!document.getElementById("flBackdrop").hidden)closeList();if(!document.getElementById("psBackdrop").hidden)closeSearch();if(!document.getElementById("pmBackdrop").hidden)closeMoreSheet();});
 document.addEventListener("input",e=>{if(e.target.id!=="psInput")return;clearTimeout(psTimer);psTimer=setTimeout(psSearch,200);});
 
 let psSeq=0,psTimer=0,psOffset=0,psHasMore=false,psQuery="";
@@ -260,7 +360,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  (p.bio?'<div class="intro">'+DRMUtils.esc(p.bio)+'</div>':"")+
  '</div>'+
  '<div class="actions">'+followBtnHTML()+(viewer&&viewer.is_self?"":'<a class="btn'+(viewer&&returnIntent==="message"?" is-message-intent":"")+'" id="messageBtn" href="'+(viewer?"/messages?with="+encodeURIComponent(p.id):guestSignupURL("message",p.username))+'">Message</a>')+'<button type="button" class="btn search-btn" id="profileSearchBtn" aria-label="Search this user\'s uploads" title="Search uploads"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button></div></section>'+
-  '<nav class="tabs"><span class="tab on" aria-current="page">All</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<span class="tab">More ▾</span></nav>'+
+  '<nav class="tabs"><span class="tab on" aria-current="page">All</span>'+(viewer&&viewer.is_self?'<button type="button" class="tab" data-flist="followers">Followers</button><button type="button" class="tab" data-flist="following">Following</button>':"")+'<button type="button" class="tab" id="profileMoreBtn" aria-haspopup="dialog">More ▾</button></nav>'+
   '<div class="cols"><aside><div class="card"><h2>Personal details</h2>'+
  (p.location?'<div class="row">📍 <span>Lives in</span> '+DRMUtils.esc(p.location)+'</div>':"")+
  '<div class="row">🛡️ <span>Role</span> '+roleLabel(p.role)+' at DRM– Premium</div>'+
@@ -290,15 +390,15 @@ document.addEventListener("click",e=>{const c=e.target.closest(".video-card[data
 </script>
 <!--DRM-CONTENT-CARD-->
 <!--DRM-TOAST-POPUP-->
-<script src="/content-card/content-card.js?v=content-card-17" defer></script>
-<script src="/profile-menu/profile-menu.js?v=profile-menu-4" defer></script>
+<script src="/content-card/content-card.js?v=content-card-18" defer></script>
+<script src="/profile-menu/profile-menu.js?v=profile-menu-5" defer></script>
 <script src="/shared/site-shell.js?v=site-shell-22" defer></script>
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-06" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
 <script src="/toast-popup/toast-popup.js?v=toast-03" defer></script>
 <script src="/homepage-login/homepage-login.js?v=hlogin-13" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
-<script src="/notifications/notifications.js?v=notif-44" defer></script>
-<script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-55" defer></script>
+<script src="/notifications/notifications.js?v=notif-45" defer></script>
+<script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-56" defer></script>
 <!--DRM-NOTIFICATIONS-->
 <script src="/ad-gateway/ad-config.js?v=go-07" defer></script>
 <script src="/ad-gateway/social-bar.js?v=go-07" defer></script>
