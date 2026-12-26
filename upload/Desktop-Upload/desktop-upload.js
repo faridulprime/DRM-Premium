@@ -221,7 +221,54 @@ $("fCountry").addEventListener("input",checkCountry);
 
 /* video links: 7 qualities, vertical list, at least one required */
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
-function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]={url:v,size:($("size"+id.slice(4))?.value||"").trim()};}return out;}
+/* 5A Unit Segment MB | GB (gallery uiux-errors-10f): the size
+   field holds only the number, the segment holds the unit, and
+   the stored string always carries both ("1.4 GB"). Existing
+   values are parsed back: "700 MB" / "1.4GB" / "1.4 GiB" split
+   into number + segment; a bare "1.4" keeps the segment's unit
+   (the old unit-less save is fixed on the next save); anything
+   unparseable is preserved verbatim, never dropped. */
+function sizeUnitOf(input){
+ const seg=input?.closest(".linksize-wrap")?.querySelector(".size-seg");
+ return seg?.querySelector("button.on")?.dataset.unit||"GB";
+}
+function setSizeUnit(input,unit){
+ const seg=input?.closest(".linksize-wrap")?.querySelector(".size-seg");
+ if(!seg)return;
+ seg.querySelectorAll("button").forEach(b=>{
+  const on=b.dataset.unit===unit;
+  b.classList.toggle("on",on);
+  b.setAttribute("aria-pressed",String(on));
+ });
+}
+function parseSize(raw){
+ const m=String(raw||"").trim().match(/^~?\s*(\d+(?:[.,]\d+)?)\s*(MB|GB|MiB|GiB)?$/i);
+ if(!m)return null;
+ const unit=m[2]?({mb:"MB",mib:"MB",gb:"GB",gib:"GB"})[m[2].toLowerCase()]:null;
+ return {num:m[1].replace(",","."),unit};
+}
+function setSizeValue(input,raw){
+ if(!input)return;
+ const p=parseSize(raw);
+ if(p){input.value=p.num;if(p.unit)setSizeUnit(input,p.unit);}
+ else input.value=String(raw||"");
+}
+function collectSize(input){
+ const raw=(input?.value||"").trim();
+ if(!raw)return "";
+ const p=parseSize(raw);
+ return p?p.num+" "+(p.unit||sizeUnitOf(input)):raw;
+}
+document.querySelectorAll(".size-seg button").forEach(b=>b.addEventListener("click",()=>{
+ const input=b.closest(".linksize-wrap")?.querySelector(".linksize");
+ if(input)setSizeUnit(input,b.dataset.unit);
+}));
+LINK_FIELDS.forEach(([,id])=>{
+ const input=$("size"+id.slice(4));
+ /* Typing/pasting a full "1.4 GB" normalises into number + segment. */
+ input?.addEventListener("change",()=>setSizeValue(input,input.value));
+});
+function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]={url:v,size:collectSize($("size"+id.slice(4)))};}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
 /* 9A Inline Row Error (gallery uiux-errors-10e) + 2A-modified
    Trailer link: every non-empty link row is validated as it is
@@ -416,7 +463,8 @@ function captureDraft(){
   if(el.type==="file"||el.type==="password")return;
   fields[el.id]=el.type==="checkbox"?el.checked:el.value;
  });
- return {savedAt:Date.now(),fields,movie:state.movie,poster:state.poster,
+ const sizeUnits={};LINK_FIELDS.forEach(([,id])=>{const input=$("size"+id.slice(4));if(input)sizeUnits[input.id]=sizeUnitOf(input);});
+ return {savedAt:Date.now(),fields,sizeUnits,movie:state.movie,poster:state.poster,
   langs:state.langs,fmts:state.fmts,uncut:state.uncut,
   titleBadge:state.titleBadge,posterBadge:state.posterBadge,
   titleVerified:!!state.titleVerified,postersArrived:!!state.postersArrived,
@@ -452,6 +500,9 @@ function draftAge(savedAt){
 }
 function applyDraft(d){
  Object.entries(d.fields||{}).forEach(([id,v])=>{const el=document.getElementById(id);if(!el||el.type==="file"||el.type==="password")return;if(el.type==="checkbox")el.checked=!!v;else el.value=v;});
+ /* 5A: split any stored "700 MB" into number + segment; a saved
+    segment unit wins over the parsed one for number-only drafts. */
+ LINK_FIELDS.forEach(([,id])=>{const input=$("size"+id.slice(4));if(!input)return;setSizeValue(input,input.value);const u=(d.sizeUnits||{})[input.id];if(u==="MB"||u==="GB")setSizeUnit(input,u);});
  if(d.movie)state.movie=Object.assign({},EMPTY_MOVIE,d.movie);
  state.poster=d.poster||"";
  state.langs=Array.isArray(d.langs)?d.langs.slice():[];
@@ -554,7 +605,7 @@ async function loadEditCard(){
   for(const l of v.video_links||[]){
    const f=LINK_FIELDS.find(([q])=>q===l.quality);if(!f)continue;
    $(f[1]).value=l.url||"";
-   const sizeEl=$("size"+f[1].slice(4));if(sizeEl)sizeEl.value=l.size||"";
+   setSizeValue($("size"+f[1].slice(4)),l.size||""); /* 5A: existing size split into number + unit segment */
    if(typeof renderLinkBadges==="function")renderLinkBadges(f[1],f[0]);
   }
   $("trailerLink").value=v.trailer_url||"";

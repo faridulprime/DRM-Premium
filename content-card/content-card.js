@@ -200,6 +200,11 @@ document.addEventListener("click",e=>{
     (all sections + Movies panel), never just the clicked heart. */
  const paint=(on,count)=>{
   reactMirror.set(String(id),{reacted:on,count});
+  /* 7A: an open context-menu state row for this card follows the
+     same paint (optimistic, then server truth). */
+  document.querySelectorAll(".card-ctx-react-row").forEach(row=>{
+   if(row.dataset.reactId===id)ctxReactPaint(row,on,count);
+  });
   document.querySelectorAll(".card-react").forEach(b=>{
    if(b.dataset.reactId!==id)return;
    b.classList.toggle("on",on);
@@ -234,13 +239,28 @@ let ctxMenu=null,ctxCard=null;
 function savedIds(){try{const l=JSON.parse(localStorage.getItem("drm-saved-cards")||"[]");return Array.isArray(l)?l.map(String):[];}catch(e){return[];}}
 function cardToast(text,type){if(window.DRMToast)DRMToast.show(text,type);}
 function ctxClose(){if(ctxMenu)ctxMenu.remove();ctxMenu=null;ctxCard=null;}
+/* 7A: paint the state row from the card heart's real state. */
+function ctxReactPaint(row,on,count){
+ row.classList.toggle("on",!!on);
+ row.setAttribute("aria-pressed",String(!!on));
+ const h=row.querySelector(".card-ctx-react-heart");
+ if(h){h.classList.toggle("off",!on);h.textContent=on?"\u2665":"\u2661";}
+ const b=row.querySelector(".card-ctx-react-copy b");
+ if(b)b.textContent=(on?"Reacted":"Not reacted")+" \u00b7 "+count;
+ const s=row.querySelector(".card-ctx-react-copy small");
+ if(s)s.textContent=on?"Tap to remove your react":"Tap to react";
+}
 function ctxOpen(card,x,y){
  ctxClose();ctxCard=card;
  const id=card.dataset.id||"";
  const heart=card.querySelector(".card-react");
+ const reacted=!!heart?.classList.contains("on");
+ const reactCount=Number(heart?.dataset.reactCount||0);
  ctxMenu=document.createElement("div");
  ctxMenu.className="card-ctx-menu";
- ctxMenu.innerHTML='<div class="card-ctx-heart"><button type="button" aria-label="React">\u2764\uFE0F</button></div>'
+ /* 7A State Glass Row: reacted state + count + tap consequence,
+    replacing the old static heart that toggled silently. */
+ ctxMenu.innerHTML='<button type="button" class="card-ctx-react-row'+(reacted?" on":"")+'" data-react-id="'+DRMUtils.esc(id)+'" aria-pressed="'+reacted+'"><span class="card-ctx-react-heart'+(reacted?"":" off")+'">'+(reacted?"\u2665":"\u2661")+'</span><span class="card-ctx-react-copy"><b>'+(reacted?"Reacted":"Not reacted")+" \u00b7 "+reactCount+'</b><small>'+(reacted?"Tap to remove your react":"Tap to react")+'</small></span><b class="card-ctx-react-chev">\u203a</b></button>'
   +[["open","Open details"],["dl","Download options"],["share","Share"],["copy","Copy link"]].map(o=>'<button type="button" class="card-ctx-opt" data-act="'+o[0]+'">'+CTX_ICONS[o[0]]+o[1]+'</button>').join("")
   +(()=>{const sv=savedIds().includes(String(id));return '<button type="button" class="card-ctx-opt'+(sv?" saved-state":"")+'" data-act="save">'+(sv?CTX_ICONS.saved:CTX_ICONS.save)+(sv?"Saved — tap to remove":"Save for later")+'</button>';})()
   +'<div class="card-ctx-sep"></div><button type="button" class="card-ctx-opt" data-act="report">'+CTX_ICONS.report+'Report</button>';
@@ -248,7 +268,13 @@ function ctxOpen(card,x,y){
  const r=ctxMenu.getBoundingClientRect();
  ctxMenu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
  ctxMenu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
- ctxMenu.querySelector(".card-ctx-heart button").addEventListener("click",()=>{ctxClose();if(heart)heart.click();});
+ ctxMenu.querySelector(".card-ctx-react-row").addEventListener("click",e=>{
+  if(!heart)return;
+  heart.click(); /* existing optimistic + server react flow paints the row */
+  const on=heart.classList.contains("on");
+  ctxReactPaint(e.currentTarget,on,Number(heart.dataset.reactCount||0));
+  cardToast(on?"\u2665 React added \u2014 state shown, not silent.":"React removed \u2014 you were warned first.");
+ });
  ctxMenu.querySelectorAll(".card-ctx-opt").forEach(b=>b.addEventListener("click",async()=>{
   const act=b.dataset.act;ctxClose();
   const url=location.origin+"/?v="+encodeURIComponent(id);

@@ -105,8 +105,15 @@ html[data-theme="dark"] body .global-search>.global-search-submit svg{display:bl
    count heading, reason chips and matched-text highlight on the
    homepage search results grid. Markup is built by homepage.js;
    the styles live here because search owns this component. */
-.search-count-line{margin:0 0 12px;font-size:13.5px;color:#f2f4f5}
-.search-count-line .search-count-for{color:#a7adb3}
+/* 1A Frosted Result Dock (gallery uiux-errors-10f .count + .pulse
+   exact values): the count heading is the frosted green pill;
+   Enter pulses it (search.js searchEnterDock). The old plain
+   13.5px count line is deleted. */
+.search-count-line{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;background:rgba(0,230,118,.14);color:#7dffb8;border:1px solid rgba(0,230,118,.35);padding:6px 11px;border-radius:999px;font-size:13px;font-weight:700;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);scroll-margin-top:12px}
+.search-count-line .search-count-for{color:#a7adb3;font-weight:600}
+.search-count-line.pulse{animation:searchCountPulse .7s ease}
+@keyframes searchCountPulse{0%{transform:scale(1)}35%{transform:scale(1.14);box-shadow:0 0 0 8px rgba(0,230,118,.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.search-count-line.pulse{animation:none}}
 .search-reason-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .search-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#a7adb3}
 .search-chip.is-title{color:#00e676;border-color:rgba(0,230,118,.4);background:rgba(0,230,118,.1)}

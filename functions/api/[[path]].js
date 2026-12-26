@@ -804,7 +804,15 @@ async function handle(req,env){
   if(!row||!/^https?:\/\//i.test(row.url||"")||(!staff&&!(row.published===1&&(!row.approval_status||row.approval_status==="approved"))))return fail("This download is no longer available.",404);
   const capped=!staff&&await goCapActive(req,env);
   const now=Math.floor(Date.now()/1000),remaining=GO_COUNTDOWN_SECONDS-(now-parsed.iat);
-  if(!staff&&now-parsed.iat>300)return fail("This download link has expired. Please open the download page again.",410);
+  /* 8B Silent Renewal (gallery uiux-errors-10f): an expired resolve
+     token never returns the URL and never dead-ends. It mints a
+     fresh resolve token for the SAME link row (same quality) and
+     reports the wait the current staff/cap state requires, exactly
+     like a fresh GET /api/go/<link>: staff/capped wait 0, everyone
+     else waits the full countdown again, enforced by the new
+     token's iat below (early resolve still gets 425). The client
+     swaps the token silently and re-runs that wait. */
+  if(!staff&&now-parsed.iat>300)return json({ok:false,expired:true,renewed:true,wait_seconds:capped?0:GO_COUNTDOWN_SECONDS,bypass:false,capped,resolve_token:await goToken(env,row.id,"resolve",now)},410);
   if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
   const visitor=await goVisitor(req,env,sessionUser);
   if(!staff)await goCount(req,env,row,sessionUser?.id,"download",visitor.key); /* staff test downloads never count in stats */

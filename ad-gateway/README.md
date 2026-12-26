@@ -29,6 +29,16 @@ the `video_links` row. The raw URL is released only by
   **Retry now** (+ Backup channel). Countdown/ads only run on a
   successful load, so a retry never restarts the wait or reloads
   ads; a non-network API error keeps the existing unavailable state.
+- **Silent Renewal (8B, gallery uiux-errors-10f):** a resolve token
+  older than 5 minutes no longer dead-ends in an expired error the
+  button retries forever. The API returns `410 {renewed:true}` with
+  a fresh resolve token for the **same link/quality** and the wait
+  the current staff/cap state requires (staff/capped 0, otherwise
+  the full countdown, enforced by the new token's `iat` — early
+  resolve still gets 425; the expired token itself never returns
+  the URL). `go.js` swaps the token silently, injects ads if this
+  page load never showed them, re-runs that wait on the deadline
+  ring and auto-resolves. Bounded to 5 renewals per page load.
 - `ad-config.js` — **the one config file**: countdown seconds,
   frequency cap, Adsterra script URLs and Monetag `{zone, src}`
   entries (both networks live since 2026-12-18).

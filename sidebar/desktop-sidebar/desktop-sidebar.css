@@ -35,6 +35,10 @@ body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-open{opacity:1;transform:transl
 button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:pointer}
 .yt-sidebar .side-link:hover{background:#3b3d3e;border-radius:8px;color:#F3F0ED;transform:translateX(3px);transition:none}
 .yt-sidebar .side-link.active{color:#F3F0ED;font-weight:700}
+/* 10A Truthful Active (gallery uiux-errors-10f .tick exact values):
+   external links flash this instead of ever looking current. */
+.side-opened-tick{margin-left:auto;color:#00e676;font-weight:900;opacity:0;transition:opacity .2s;white-space:nowrap;flex:0 0 auto}
+.side-opened-tick.show{opacity:1}
 .side-icon{width:var(--duss-nav-icon-size,24px);flex:0 0 var(--duss-nav-icon-size,24px);
   text-align:center;font-size:var(--duss-icon-size-sidebar-glyph,20px);color:#E2E5EB}
 .sidebar-heading{padding:8px 12px 10px;font-size:16px;font-weight:700;color:#E2E5EB}

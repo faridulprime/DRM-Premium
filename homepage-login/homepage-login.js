@@ -9,6 +9,27 @@
    f.classList.remove("error");f.classList.toggle("filled",input.value.length>0);
   });
  });
+ /* 4A Caps Pill (gallery uiux-errors-10f): warn BEFORE submit when
+    Caps Lock is on, from the real modifier state on either login
+    field — never from the typed text. Hides when focus leaves. */
+ var capsPill=document.getElementById("headerCapsPill");
+ if(capsPill&&pass){
+  var setCaps=function(on){
+   capsPill.classList.toggle("on",!!on);
+   capsPill.setAttribute("aria-hidden",on?"false":"true");
+   var f=pass.closest(".hlogin-field");if(f)f.classList.toggle("caps-on",!!on);
+  };
+  form.querySelectorAll("input").forEach(function(input){
+   ["keydown","keyup","click"].forEach(function(ev){
+    input.addEventListener(ev,function(e){
+     if(e.getModifierState)setCaps(e.getModifierState("CapsLock"));
+    });
+   });
+  });
+  form.addEventListener("focusout",function(e){
+   if(!form.contains(e.relatedTarget))setCaps(false);
+  });
+ }
  if(eye&&pass)eye.addEventListener("click",function(){
   var show=pass.type==="password";
   pass.type=show?"text":"password";

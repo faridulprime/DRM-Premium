@@ -127,9 +127,41 @@ window.DRMSearch = {
     else params.delete("q");
   },
 };
-$("#searchSubmit")?.addEventListener("click", () =>
-  $("#search").dispatchEvent(new Event("input", { bubbles: true }))
-);
+/* 1A Frosted Result Dock (gallery uiux-errors-10f): Enter / the
+   keyboard Search key (and the search icon) no longer dead-ends —
+   the pending render flushes at once, the input blurs so the mobile
+   keyboard dismisses, the results scroll into view and the count
+   pill pulses. The old click-only re-dispatch is deleted. */
+function searchEnterDock(input) {
+  clearTimeout(searchRenderTimer);
+  renderLimit = RENDER_BATCH;
+  render();
+  const moviesOpen = !$("#moviesPanel")?.hidden;
+  if (moviesOpen) renderMoviesPanel();
+  input?.blur(); /* mobile keyboard dismiss */
+  const count = document.querySelector(".search-count-line");
+  const target = moviesOpen && input?.id === "movieLibrarySearch"
+    ? $("#movieLibraryGrid")
+    : count || document.querySelector(".search-dym")
+      || (!$("#emptyState")?.hidden ? $("#emptyState") : $("#videoRows"));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  if (count) {
+    count.classList.remove("pulse");
+    void count.offsetWidth;
+    count.classList.add("pulse");
+  }
+}
+document.querySelector("form.global-search")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  searchEnterDock($("#search"));
+});
+$("#searchSubmit")?.addEventListener("click", () => searchEnterDock($("#search")));
+$("#movieLibrarySearch")?.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  searchEnterDock(e.target);
+});
 /* 4A One Query, Two Mirrors (gallery uiux-errors-10c): the header
    search and the Movies panel search (#movieLibrarySearch) are one
    query shown in two places — typing in either mirrors into the

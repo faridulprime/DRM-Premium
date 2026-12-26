@@ -59,7 +59,12 @@ No R2 (no payment method on Cloudflare — do not propose it).
 - Playlist: wheeling/touch-dragging over the open playlist scrolls only
   the playlist, never the page behind it (Ctrl+wheel zoom untouched).
   Clicking a song plays it and closes the playlist; the owner star/rank
-  button does not close it.
+  button does not close it. Exception — 2A Toggle Row (gallery
+  `uiux-errors-10f`): clicking the current song pauses/resumes at the
+  same position (never restarts) and the panel stays open; the current
+  row shows the gallery eq bars (animated only while playing) and a
+  ❚❚/▶ toggle icon (`.is-current` = loaded track, `.is-playing` =
+  actually playing).
 - Volume: click-only (hover never opens); click pins, click again
   unpins. At 761–1240px (3B Inline Expanding Slider) the speaker
   stays in the capsule and click expands the slider inline inside

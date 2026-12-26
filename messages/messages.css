@@ -274,8 +274,6 @@
 .msg-dock-body::-webkit-scrollbar-thumb,.msg-panel-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
 .msg-dock-body::-webkit-scrollbar-thumb:hover,.msg-panel-list::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
 .msg-dock-body::-webkit-scrollbar-track,.msg-panel-list::-webkit-scrollbar-track{background:transparent}
-.msg-dock-notice{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 16px);text-align:center;overflow-wrap:anywhere}
-.msg-dock-notice[hidden]{display:none}
 .msg-chat-head{position:fixed;right:40px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:150;width:48px;height:48px}
 .msg-chat-head[hidden]{display:none}
 .msg-chat-head-avatar{appearance:none;width:48px;height:48px;min-width:48px;max-width:48px;min-height:48px;max-height:48px;aspect-ratio:1;flex:none;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;display:grid;place-items:center;font-size:18px;font-weight:700;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);padding:0}
@@ -346,7 +344,7 @@
    text line, emoji, tools and send all share one centre line (20px
    from the bottom). Send keeps no margin-bottom (the desktop 28px
    button needed 4px to centre on the 36px field); tool width stays
-   32px so the 136px/72px tools group still fits its buttons exactly. */
+   32px so the 40px tools group still fits its one GIF button exactly. */
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-ctl,html body.home-page .msg-dock .msg-dock-send{width:40px;height:40px;min-height:40px}html body.home-page .msg-dock .msg-dock-send{margin-bottom:0}html body.home-page .msg-dock .msg-dock-tools{height:40px}html body.home-page .msg-dock .msg-dock-tool{height:40px;min-height:40px}html body.home-page .msg-dock .msg-dock-fieldwrap{min-height:36px;margin-bottom:2px}html body.home-page .msg-dock .msg-dock-fieldwrap textarea{padding-top:8px;padding-bottom:8px}html body.home-page .msg-dock .msg-dock-emoji{width:36px;height:36px;min-width:36px;min-height:36px}}
 @media(max-width:760px){html body.home-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}html body.home-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}}
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-hctl{width:40px;height:40px;min-height:40px}}
@@ -513,11 +511,13 @@
 .msg-dock-gif-btn,.msg-gif-btn{color:rgba(0,112,246,.6)}
 .msg-gif-btn{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer}
 .msg-gif-btn:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
-/* Dock composer left icon group (2026-12-17): Facebook exact 136x36,
-   padding-inline 4, four 32x36 buttons; input pill shrinks first. */
-.msg-dock-tools{flex:none;display:flex;width:136px;height:36px;padding:0 4px;box-sizing:border-box;overflow:hidden}
+/* 3B Honest Composer (gallery uiux-errors-10f): only the working GIF
+   tool remains in the left group (emoji + send sit beside the field);
+   the fake voice/attach/sticker buttons are deleted whole, so the
+   group is one 32x36 button + 4px padding each side = 40x36 and the
+   input pill gets the freed width. */
+.msg-dock-tools{flex:none;display:flex;width:40px;height:36px;padding:0 4px;box-sizing:border-box;overflow:hidden}
 .msg-dock-tools .msg-dock-tool{flex:none;width:32px;height:36px;min-width:32px;min-height:36px;margin:0;border-radius:50%}
-/* 136px group fits 320px composer: 136 + field(min 0) + send; no vw shrink (it clipped the GIF button). */
 
 /* Thumbs-up sticker + thread avatar exact (2026-12-17): Facebook
    "Like, thumbs up" two-path blue sticker ~48px, no bubble bg;
@@ -568,10 +568,6 @@
 .msg-dock-quote-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .msg-conv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-@media(max-width:380px){
- .msg-dock-tools{width:72px}
- .msg-dock-tools .msg-dock-tool[data-tool="voice"],.msg-dock-tools .msg-dock-tool[data-tool="sticker"]{display:none}
-}
 @media(hover:none){
  .msg-panel-row .msg-panel-rowmenu{opacity:1;visibility:visible}
 }

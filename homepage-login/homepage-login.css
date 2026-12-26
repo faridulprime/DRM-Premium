@@ -40,6 +40,13 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
  margin:0;padding:0;border:0;border-radius:50%;
  background:transparent;color:#9a9da2;display:grid;place-items:center;cursor:pointer;box-shadow:none}
 #headerLoginForm.hlogin .hlogin-eye:hover{background:rgba(255,255,255,.08);color:#e5e8eb}
+/* 4A Caps Pill inside capsule (gallery uiux-errors-10f .capspill
+   exact values; right offset sits before the 36px eye). While on,
+   the password text area shrinks so typed dots never hide under
+   the pill. */
+#headerLoginForm.hlogin .hlogin-caps-pill{position:absolute;right:42px;top:50%;transform:translateY(-50%) scale(.9);background:#f59e0b;color:#1a1000;font-size:11px;font-weight:900;padding:5px 8px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:2}
+#headerLoginForm.hlogin .hlogin-caps-pill.on{opacity:1;transform:translateY(-50%) scale(1)}
+#headerLoginForm.hlogin .hlogin-field.caps-on input{padding-right:88px}
 #headerLoginForm.hlogin .hlogin-eye svg{width:19px;height:19px;fill:none;stroke:currentColor}
 #headerLoginForm.hlogin .hlogin-btn{
  position:relative;overflow:hidden;flex:none;

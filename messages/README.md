@@ -72,9 +72,11 @@ the restricted sender is not told. Menu surface `#242526`, rows 52px,
   Emoji/GIF/Forward/head menus are width-capped so nothing clips.
 - Send icon: exact filled path, 20px, "Press enter to send". Empty =
   disabled grey `#6f7276` + `not-allowed`; with text = accent `#0084ff`.
-- Composer left icon group: **136×36px**, padding-inline 4px, four
-  **32×36px** buttons (mic/image/sticker/GIF). The input pill shrinks
-  first; the group and send button never clip, even at 320px.
+- Composer left icon group: **40×36px**, padding-inline 4px, one
+  **32×36px** GIF button — 3B Honest Composer (gallery
+  `uiux-errors-10f`): the fake voice/attach/sticker buttons and their
+  "coming soon" notice are deleted whole; only working tools exist
+  (GIF, emoji, send), same as the `/messages` full-page composer.
 - GIF button opens a panel that takes a GIF **link** (https ending
   `.gif`); it is sent as a message and renders as an inline image,
   preview shows "GIF". There is no image-attachment backend, so GIF
@@ -131,7 +133,7 @@ or yanking the scroll position. The Chats list is per-peer latest
 message + full unread count — one busy chat can no longer push other
 conversations out of the list.
 
-Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px; ≤380px voice/sticker tools hidden so attach/GIF/send fit. Mobile composer: tools and send are 40px; the field pill is slimmer at 36px (textarea padding 8px top/bottom) and sits 2px up so field, text, emoji, tools and send share one centre line (send has no margin-bottom on mobile; tool width stays 32px so the tools group fits exactly).
+Mobile hunt 2026-12-17: confirm dialog lives outside Chats panel; row … visible on touch; body scroll locks while panel/dock open on mobile; Escape closes menus then panel/dock; composer inputs 16px. Mobile composer: tools and send are 40px; the field pill is slimmer at 36px (textarea padding 8px top/bottom) and sits 2px up so field, text, emoji, tools and send share one centre line (send has no margin-bottom on mobile; tool width stays 32px so the tools group fits exactly).
 
 ## 4A Glass Compose Sheet + 5A/5B (gallery uiux-errors-10b, 2026-12-26)
 - **New message** (Chats panel head + `/messages` rail) opens the

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Download Stats — DRM– Premium</title>
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-3">
-<link rel="stylesheet" href="/stats/stats.css?v=stats-01">
+<link rel="stylesheet" href="/stats/stats.css?v=stats-02">
 </head>
 <body>
 <main class="st-wrap">
@@ -28,12 +28,18 @@
     <div class="st-card"><span>Conversion</span><strong id="stConv">—</strong></div>
     <div class="st-card"><span>Countries</span><strong id="stCountries">0</strong></div>
   </section>
-  <section class="st-panel" id="stDayPanel" hidden><h2>By day</h2><div class="st-chart" id="stChart"></div><div class="st-rows" id="stDays"></div></section>
+  <section class="st-panel" id="stDayPanel" hidden><h2>By day</h2>
+    <!-- 6A Tap Readout (gallery uiux-errors-10f, modified colours):
+         tap a bar, readout shows day + downloads. -->
+    <div class="st-readout" id="stReadout" aria-live="polite">Tap any bar</div>
+    <div class="st-chart" id="stChart"></div>
+    <div class="st-chart-axis" id="stChartAxis"></div>
+    <div class="st-rows" id="stDays"></div></section>
   <section class="st-panel" id="stTopPanel" hidden><h2>Top contents</h2><div class="st-rows" id="stTop"></div></section>
   <section class="st-panel" id="stLinkPanel" hidden><h2>By download link / quality</h2><div class="st-rows" id="stLinks"></div></section>
   <section class="st-panel" id="stCountryPanel" hidden><h2>By country</h2><div class="st-rows" id="stCountryRows"></div></section>
   <a class="st-back" href="/">← Back to homepage</a>
 </main>
-<script src="/stats/stats.js?v=stats-01" defer></script>
+<script src="/stats/stats.js?v=stats-02" defer></script>
 </body>
 </html>

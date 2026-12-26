@@ -68,6 +68,15 @@ searches only this user's uploaded content **titles** (multi-word AND,
 max 30; empty query = latest uploads). Result click opens the detail
 on the homepage (`/?v=<id>`). API: `GET /api/public-profile/search?u=&q=`.
 
+## Card actions (9A, gallery uiux-errors-10f)
+Upload cards act in place: the cast row opens the `cast/` window on
+this profile (`open(id, upload)`, `<!--DRM-CAST-->` + `cast.css`/
+`cast.js` loaded here) and a pending card's Approve button publishes
+via `POST /api/moderation/approve` without leaving the page
+(✓ Approved + "Approved · live on homepage" + toast; failure keeps
+the card pending with an error toast). Only a plain card tap still
+navigates to `/?v=<id>`.
+
 Mobile hunt 2026-12-17: dead About/Reels/Photos tabs removed; guest bell respects hidden; search close 36px true circle.
 
 ## More sheet (9A, gallery uiux-errors-10d)

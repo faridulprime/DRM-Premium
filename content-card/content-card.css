@@ -98,11 +98,19 @@
 .video-card.drm-card.card-flip{animation:drmCardJumpFlip 1.15s cubic-bezier(.2,.7,.3,1);transform-style:preserve-3d;will-change:transform}
 
 /* Card context menu design 01 Frosted Glass (picked 2026-12-25) */
-.card-ctx-menu{position:fixed;z-index:9999;width:230px;border-radius:18px;padding:8px;background:rgba(28,28,29,.72);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.55);color:#e4e6eb;animation:drmCtxPop .18s cubic-bezier(.2,.9,.3,1.2)}
+.card-ctx-menu{position:fixed;z-index:9999;width:264px;max-width:calc(100vw - 16px);border-radius:18px;padding:8px;background:rgba(28,28,29,.72);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.55);color:#e4e6eb;animation:drmCtxPop .18s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes drmCtxPop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
-.card-ctx-heart{display:flex;justify-content:center;padding:6px 4px 10px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px}
-.card-ctx-heart button{font-size:23px;background:none;border:0;cursor:pointer;padding:2px;line-height:1;transition:transform .15s}
-.card-ctx-heart button:hover{transform:scale(1.35) translateY(-3px)}
+/* 7A State Glass Row (gallery uiux-errors-10f .menurow/.heart exact
+   values): the menu heart shows the real reacted state + count and
+   what a tap will do. The old static centred heart is deleted. */
+.card-ctx-react-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#fff;padding:13px;border-radius:15px;cursor:pointer;font:inherit;margin-bottom:6px}
+.card-ctx-react-heart{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(245,63,39,.16);color:#f53f27;font-size:20px;flex:0 0 auto}
+.card-ctx-react-heart.off{background:#3b3d3e;color:#9aa0a6;filter:grayscale(1);opacity:.65}
+.card-ctx-react-copy{flex:1 1 auto;min-width:0}
+.card-ctx-react-copy b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-ctx-react-copy small{display:block;color:#ffb86b;font-size:12px;margin-top:2px}
+.card-ctx-react-row:not(.on) .card-ctx-react-copy small{color:#9aa0a6}
+.card-ctx-react-chev{font-weight:900;flex:0 0 auto}
 .card-ctx-opt{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;background:none;color:inherit;font:500 14px 'Segoe UI',sans-serif;border-radius:11px;cursor:pointer;text-align:left}
 .card-ctx-opt:hover{background:rgba(255,255,255,.16)}
 .card-ctx-opt.saved-state{color:#00e676}

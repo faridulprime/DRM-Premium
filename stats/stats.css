@@ -1,4 +1,8 @@
-/* Owner download stats (/stats). Component-owned: stats/ only. */
+/* Owner download stats (/stats). Component-owned: stats/ only.
+   6A Tap Readout (gallery uiux-errors-10f, modified): unselected
+   bars are white tinting into a blue gradient as they get taller
+   (--st-bar-bg is set per bar by height in stats.js); the tapped
+   bar is solid blue. */
 *{box-sizing:border-box}
 body{margin:0;background:#1c1c1d;color:#e5e8eb;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .st-wrap{max-width:980px;margin:0 auto;padding:28px 20px 56px}
@@ -14,8 +18,13 @@ body{margin:0;background:#1c1c1d;color:#e5e8eb;font-family:"Segoe UI Historic","
 .st-card strong{display:block;margin-top:6px;font-size:30px}
 .st-panel{background:#242526;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 12px 28px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08)}
 .st-panel h2{margin:0 0 14px;font-size:19px}
-.st-chart{display:flex;align-items:flex-end;gap:3px;height:120px;margin-bottom:16px}
-.st-bar{flex:1;min-width:3px;background:linear-gradient(180deg,#00e676,#0866ff);border-radius:4px 4px 0 0}
+.st-readout{background:#242526;border:1px solid rgba(255,255,255,.11);border-radius:12px;padding:10px 12px;font-weight:700;min-height:44px;display:flex;align-items:center}
+.st-readout span{color:#5aa7ff}
+.st-chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding:14px 4px 0;border-bottom:1px solid rgba(255,255,255,.13)}
+.st-bar{flex:1;min-width:3px;min-height:12px;border:0;padding:0;cursor:pointer;background:var(--st-bar-bg,#fff);border-radius:8px 8px 3px 3px}
+.st-bar.is-selected{background:#0866ff}
+.st-bar:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
+.st-chart-axis{display:flex;justify-content:space-between;gap:8px;color:#b0b3b8;font-size:12px;margin:6px 0 16px}
 .st-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
 .st-row:first-child{border-top:0}
 .st-row img{width:40px;height:56px;object-fit:cover;border-radius:8px;background:#3a3b3c;flex:none}

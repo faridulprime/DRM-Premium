@@ -13,7 +13,11 @@
    5A Deadline Ring (gallery uiux-errors-10d): the countdown is a
    deadline timestamp, never a decrementing counter, so time in a
    background tab (where timers throttle) still counts — returning
-   shows the true remaining seconds, or Ready if it already passed. */
+   shows the true remaining seconds, or Ready if it already passed.
+   8B Silent Renewal (gallery uiux-errors-10f): an expired resolve
+   token is swapped silently for the fresh token the API returns
+   (same link/quality); the staff/cap wait it reports runs again
+   before resolving, so no error loop and no countdown bypass. */
 (function () {
   "use strict";
   var cfg = window.DRMAdConfig || {};
@@ -35,6 +39,8 @@
   var retryBtn = document.getElementById("goRetryBtn");
   var autoRetried = false;
   var retryFn = null;
+  var adsInjected = false;
+  var renewals = 0;
 
   function injectPopunder() {
     var src = cfg.popunderScriptUrl || "";
@@ -162,6 +168,16 @@
     retryFn();
   });
 
+  function injectAds() {
+    if (adsInjected) return;
+    adsInjected = true;
+    injectPopunder();
+    injectNativeAndBanner();
+    injectSideBanners();
+    injectMonetag(cfg.monetagVignette, "");
+    injectMonetag(cfg.monetagOnClick, "drm_monetag_onclick_at");
+  }
+
   function fail(message) {
     hideRecovery();
     titleEl.textContent = "Link unavailable";
@@ -188,6 +204,26 @@
       if (res.ok && res.d && /^https?:\/\//i.test(res.d.url || "")) {
         hideRecovery();
         location.replace(res.d.url);
+        return;
+      }
+      /* 8B: expired token, silently renewed by the API. Adopt the
+         fresh token for the same link and run the wait it reports
+         (0 for staff/cap, full countdown otherwise, ads included
+         if this page load never showed them). Bounded so a broken
+         renewal can never loop forever. */
+      if (res.d && res.d.renewed && res.d.resolve_token && renewals < 5) {
+        renewals++;
+        hideRecovery();
+        resolving = false;
+        resolveToken = res.d.resolve_token;
+        var wait = Math.max(0, Math.floor(Number(res.d.wait_seconds) || 0));
+        statusEl.textContent = "Renewing your link\u2026";
+        if (!wait) { resolve(); return; }
+        injectAds();
+        deadlineAt = 0; readyDone = false;
+        btn.disabled = true;
+        btn.textContent = "Continue to download";
+        startCountdown(wait);
         return;
       }
       hideRecovery();
@@ -273,14 +309,8 @@
         return;
       }
       /* Real wait = not staff, not inside the cap window: ads,
-         once, then the deadline countdown. */
-      if (!deadlineAt) {
-        injectPopunder();
-        injectNativeAndBanner();
-        injectSideBanners();
-        injectMonetag(cfg.monetagVignette, "");
-        injectMonetag(cfg.monetagOnClick, "drm_monetag_onclick_at");
-      }
+         once per page load, then the deadline countdown. */
+      if (!deadlineAt) injectAds();
       startCountdown(wait);
     })
     .catch(function () { showRecovery(loadGateway); });

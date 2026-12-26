@@ -1,4 +1,8 @@
-/* Owner download stats: reads GET /api/stats/downloads (owner-only). */
+/* Owner download stats: reads GET /api/stats/downloads (owner-only).
+   6A Tap Readout (gallery uiux-errors-10f, modified colours): bars
+   are tap targets; unselected bars run white (short) into a blue
+   gradient (tall), the tapped bar is solid blue, and the readout
+   above the chart shows that day + downloads. */
 (() => {
   "use strict";
   const $ = s => document.querySelector(s);
@@ -9,6 +13,18 @@
     try { return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code; }
     catch { return code; }
   };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmtDay = day => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+    return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : String(day || "");
+  };
+  const fmtDayShort = day => fmtDay(day).replace(/ \d{4}$/, "");
+  /* White -> blue by height ratio: short bars stay white, taller
+     bars take a gradually deeper blue gradient. */
+  const mixWhite = (target, t) =>
+    `rgb(${target.map(c => Math.round(255 + (c - 255) * t)).join(",")})`;
+  const barBg = ratio =>
+    `linear-gradient(180deg,${mixWhite([90, 167, 255], ratio * 0.9)},${mixWhite([36, 90, 158], ratio * 0.9)})`;
   const row = (title, sub, downloads, views, img) =>
     `<div class="st-row">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}` +
     `<div class="st-row-main"><div class="st-row-title">${esc(title)}</div>` +
@@ -44,8 +60,24 @@
     $("#stCards").hidden = false;
 
     const max = Math.max(1, ...data.by_day.map(d => d.downloads));
-    $("#stChart").innerHTML = data.by_day.map(d =>
-      `<div class="st-bar" style="height:${Math.max(3, d.downloads / max * 100)}%" title="${esc(d.day)}: ${fmt(d.downloads)} downloads"></div>`).join("");
+    const tallest = data.by_day.reduce((a, d) => (d.downloads > (a?.downloads || 0) ? d : a), null);
+    $("#stReadout").textContent = tallest
+      ? `Tap any bar — tallest is ${fmtDay(tallest.day)}` : "Tap any bar";
+    $("#stChart").innerHTML = data.by_day.map((d, i) =>
+      `<button type="button" class="st-bar" data-i="${i}" aria-pressed="false" ` +
+      `aria-label="${esc(fmtDay(d.day))}: ${fmt(d.downloads)} downloads" ` +
+      `style="height:${Math.max(3, d.downloads / max * 100)}%;--st-bar-bg:${barBg(d.downloads / max)}"></button>`).join("");
+    const bars = [...document.querySelectorAll("#stChart .st-bar")];
+    bars.forEach(bar => bar.addEventListener("click", () => {
+      bars.forEach(x => { x.classList.toggle("is-selected", x === bar); x.setAttribute("aria-pressed", String(x === bar)); });
+      const d = data.by_day[Number(bar.dataset.i)];
+      $("#stReadout").innerHTML =
+        `${esc(fmtDay(d.day))} · <span>${fmt(d.downloads)} downloads</span>`;
+    }));
+    $("#stChartAxis").innerHTML = data.by_day.length
+      ? `<span>${esc(fmtDayShort(data.by_day[0].day))}</span><span>Downloads / day</span>` +
+        (data.by_day.length > 1 ? `<span>${esc(fmtDayShort(data.by_day[data.by_day.length - 1].day))}</span>` : "")
+      : "";
     fill("#stDays", "#stDayPanel", [...data.by_day].reverse().slice(0, 31)
       .map(d => row(d.day, "", d.downloads, d.views)).join(""));
     fill("#stTop", "#stTopPanel", data.by_content

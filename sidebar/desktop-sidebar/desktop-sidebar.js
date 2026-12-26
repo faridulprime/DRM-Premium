@@ -14,6 +14,35 @@
     });
   };
   const isHome = () => document.body.classList.contains("home-page");
+
+  /* 10A Truthful Active (gallery uiux-errors-10f): an external
+     sidebar link (Telegram, Facebook, backup) flashes a green
+     \u2713 opened tick for 1.8s and NEVER becomes the active item.
+     Capture phase + stopPropagation so no page handler can mark
+     it active or close the menu before the tick is seen; the
+     default action (new tab) still runs. Internal links pass
+     through untouched. */
+  document.addEventListener("click", (e) => {
+    const a = e.target?.closest?.("#ytSidebar a[href]");
+    if (!a) return;
+    let url;
+    try { url = new URL(a.href); } catch (err) { return; }
+    if (url.origin === location.origin) return;
+    e.stopPropagation();
+    let tick = a.querySelector(".side-opened-tick");
+    if (!tick) {
+      tick = document.createElement("b");
+      tick.className = "side-opened-tick";
+      tick.textContent = "\u2713 opened";
+      a.appendChild(tick);
+    }
+    clearTimeout(tick._hideTimer);
+    requestAnimationFrame(() => tick.classList.add("show"));
+    tick._hideTimer = setTimeout(() => {
+      tick.classList.remove("show");
+      setTimeout(() => tick.remove(), 220);
+    }, 1800);
+  }, true);
   const mobile = () => window.matchMedia("(max-width: 760px)").matches;
 
   /* Same open/close state transition as homepage.js openAccountMenu(). */

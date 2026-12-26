@@ -98,6 +98,7 @@ function setPlayingUI(playing){
  else{player.classList.remove("is-playing");playBtn.setAttribute("aria-label","Play");}
  if(active&&topbar)topbar.classList.add("has-audio-started");
  if(topbar)topbar.classList.toggle("is-audio-playing",active);
+ markPlayingRow(active); /* 2A: row eq bars + ❚❚/▶ follow real state */
 }
 function setProgressUI(){
  var d=audio.duration,pct=0;
@@ -245,22 +246,38 @@ function renderPlaylist(){
    star='<button type="button" class="dap-pl-star'+(rank?(" rank-"+rank):"")+'" data-id="'+DRMUtils.esc(t.id)+'" aria-label="Rank song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.28 1.72 Q14.56 2.44 16.03 2.46 Q17.50 2.47 18.25 3.74 Q19.00 5.00 20.26 5.75 Q21.53 6.50 21.54 7.97 Q21.56 9.44 22.28 10.72 Q23.00 12.00 22.28 13.28 Q21.56 14.56 21.54 16.03 Q21.53 17.50 20.26 18.25 Q19.00 19.00 18.25 20.26 Q17.50 21.53 16.03 21.54 Q14.56 21.56 13.28 22.28 Q12.00 23.00 10.72 22.28 Q9.44 21.56 7.97 21.54 Q6.50 21.53 5.75 20.26 Q5.00 19.00 3.74 18.25 Q2.47 17.50 2.46 16.03 Q2.44 14.56 1.72 13.28 Q1.00 12.00 1.72 10.72 Q2.44 9.44 2.46 7.97 Q2.47 6.50 3.74 5.75 Q5.00 5.00 5.75 3.74 Q6.50 2.47 7.97 2.46 Q9.44 2.44 10.72 1.72 Q12.00 1.00 13.28 1.72 Z"/></svg><span class="dap-pl-rank-num">'+(rank||"")+'</span></button>';
   }
   var dur=durations[t.id]?fmtDur(durations[t.id]):"--:--";
-  html+='<div class="dap-pl-row'+(i===currentIndex?" is-playing":"")+'" role="option" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
+  /* 2A Toggle Row (gallery uiux-errors-10f): the current row carries
+     the gallery eq bars + ❚❚/▶ toggle icon; tapping it pauses/resumes
+     in place (see the plList click handler), never restarts. */
+  var isCurrent=i===currentIndex,isPlaying=isCurrent&&!audio.paused;
+  html+='<div class="dap-pl-row'+(isCurrent?" is-current":"")+(isPlaying?" is-playing":"")+'" role="option" aria-selected="'+isCurrent+'" aria-label="'+DRMUtils.esc((isCurrent?(isPlaying?"Pause ":"Resume "):"Play ")+t.title)+'" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
    +'<span class="dap-pl-num">'+String(i+1).padStart(2,"0")+'</span>'
    +star
    +'<div class="dap-pl-meta"><span class="dap-pl-title">'+DRMUtils.esc(t.title)+'</span>'
    +(t.artist?'<span class="dap-pl-artist">'+DRMUtils.esc(t.artist)+'</span>':"")
-   +'</div><span class="dap-pl-dur">'+dur+'</span></div>';
+   +'</div><span class="dap-pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+   +'<span class="dap-pl-toggle" aria-hidden="true">'+(isPlaying?"\u275A\u275A":"\u25B6")+'</span>'
+   +'<span class="dap-pl-dur">'+dur+'</span></div>';
  }
  plList.innerHTML=html;
  if(plCount)plCount.textContent=tracks.length+(tracks.length===1?" song":" songs");
 }
-function markPlayingRow(){
+/* 2A: is-current = the loaded track (highlight, eq, toggle icon);
+   is-playing = actually playing right now (eq bars animate). The old
+   single is-playing class meant "current" even while paused. */
+function markPlayingRow(playingOverride){
  if(!plList)return;
+ var playing=typeof playingOverride==="boolean"?playingOverride:!audio.paused;
  var rows=plList.children;
  for(var i=0;i<rows.length;i++){
-  if(rows[i].getAttribute("data-id")===currentTrackId())rows[i].classList.add("is-playing");
-  else rows[i].classList.remove("is-playing");
+  var row=rows[i],isCurrent=row.getAttribute("data-id")===currentTrackId();
+  var t=tracks[Number(row.getAttribute("data-index"))];
+  row.classList.toggle("is-current",isCurrent);
+  row.classList.toggle("is-playing",isCurrent&&playing);
+  row.setAttribute("aria-selected",String(isCurrent));
+  if(t)row.setAttribute("aria-label",(isCurrent?(playing?"Pause ":"Resume "):"Play ")+t.title);
+  var icon=row.querySelector(".dap-pl-toggle");
+  if(icon)icon.textContent=(isCurrent&&playing)?"\u275A\u275A":"\u25B6";
  }
 }
 function updateRowDuration(id){
@@ -423,6 +440,11 @@ if(plList)plList.addEventListener("click",function(ev){
  if(row){
   var idx=Number(row.getAttribute("data-index"));
   if(Number.isFinite(idx)){
+   /* 2A Toggle Row (gallery uiux-errors-10f): tapping the current
+      row pauses/resumes at the same position — togglePlay() never
+      seeks and setTrack() (which resets currentTime to 0) is not
+      called — and the panel stays open. */
+   if(idx===currentIndex){togglePlay();return;}
    /* setTrack first, synchronously inside the click (user activation
       for play()), then close the playlist (owner request 2026-12-16:
       choosing a song dismisses the panel). The star button returns
