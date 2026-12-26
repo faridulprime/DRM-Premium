@@ -191,10 +191,15 @@ function openContentDetail(v){
  /* Light list rows carry no download links / full cast: fetch the
     detail record, merge it into the shared row, re-render in place.
     Rows that already carry links (pending/admin) skip the fetch. */
- if(v&&v.id&&!v._detailLoaded){
-  v._detailLoaded=true;
+ if(v&&v.id&&!v._detailLoaded&&!v._detailLoading){
+  v._detailLoading=true;
   fetch("/api/videos/"+encodeURIComponent(v.id),{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
+   v._detailLoading=false;
+   /* Only a successful fetch marks the detail loaded: a network
+      hiccup must retry on the next open, not hide downloads until
+      a page reload. */
    if(!d||d.id!==v.id)return;
+   v._detailLoaded=true;
    Object.assign(v,d);
    const dlg=$("#contentDetailDialog"),bd=$("#detailBody");
    if(dlg&&dlg.open&&bd&&new URLSearchParams(location.search).get("v")===String(v.id)){
@@ -204,7 +209,7 @@ function openContentDetail(v){
     if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(bd);
     dlg.scrollTop=st;
    }
-  }).catch(()=>{});
+  }).catch(()=>{v._detailLoading=false;});
  }
  if(!dialog.open&&document.activeElement&&document.activeElement!==document.body)detailOpener=document.activeElement;
  const body=$("#detailBody");if(!body)return;

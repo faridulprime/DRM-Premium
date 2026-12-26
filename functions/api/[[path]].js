@@ -236,7 +236,28 @@ function editChanges(oldV,oldLinks,pay){
 }
 /* Apply a stored/submitted edit payload to the live card + links in
    one batch. Approval state is the caller's decision. */
-async function applyEditPayload(env,vid,pay,extraSets,extraVals){
+/* Edit with a brand-new category (2026-12-26): the category row is
+   created only when the edit goes live — Owner/Moderator direct
+   edit, or pending-edit approval — never while an Admin edit is
+   still waiting, so an unapproved category never becomes public.
+   Idempotent: an existing slug/name wins and its canonical
+   name/slug are written back into the payload. */
+const slugifyCategoryName=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50).replace(/-+$/,"");
+async function ensureCategory(env,name,slug,ownerId){
+ const catName=String(name||"").trim(),catSlug=slugifyCategoryName(slug||catName);
+ if(!catName||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return null;
+ let cat=await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();
+ if(!cat){
+  await env.DB.prepare("INSERT OR IGNORE INTO categories(id,slug,name,owner_id,sort_order) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),catSlug,catName,ownerId||null,Date.now()).run();
+  cat=await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug,catName).first();
+ }
+ return cat?{name:cat.name||catName,slug:cat.slug||catSlug}:null;
+}
+async function applyEditPayload(env,vid,pay,extraSets,extraVals,createCategoryOwnerId){
+ if(createCategoryOwnerId!==undefined){
+  const cat=await ensureCategory(env,pay.category,pay.category_slug,createCategoryOwnerId);
+  if(cat){pay.category=cat.name;pay.category_slug=cat.slug;}
+ }
  const now=Date.now();
  const sets=["title=?","category=?","category_slug=?","thumbnail_url=?","description=?","featured=?","release_date=?","rating=?","actor_name=?","actor_photo=?","storyline=?","runtime=?","cast_json=?",...(extraSets||[]),"updated_at=?"];
  const vals=[pay.title,pay.category,pay.category_slug,pay.thumbnail_url,pay.description,pay.featured?1:0,pay.release_date||null,pay.rating,pay.actor_name,pay.actor_photo,pay.storyline,pay.runtime,pay.cast_json,...(extraVals||[]),now];
@@ -764,23 +785,34 @@ async function handle(req,env){
     by_country:byCountry.map(r=>({country:r.country||"",...num(r)}))});
   }catch(e){if(/download_clicks|no such table/i.test(String(e?.message||e)))return json({ok:true,days,totals:{views:0,downloads:0},by_day:[],by_content:[],by_link:[],by_country:[]});throw e;}
  }
+ /* React identity: session user, else the server-signed drm_guest
+    cookie. Read paths never issue a cookie — no identity means
+    reacted_by_me=false everywhere. */
+ async function reactorId(){
+  if(sessionUser)return sessionUser.id;
+  const raw=(req.headers.get("Cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith("drm_guest="))?.slice(10)||"";
+  const [gid,gsig]=raw.split(".");
+  if(!/^[A-Za-z0-9-]{8,64}$/.test(gid||"")||!gsig)return null;
+  const want=await goSign(env,"guest."+gid);
+  let d=want.length^gsig.length;for(let i=0;i<Math.max(want.length,gsig.length);i++)d|=(want.charCodeAt(i)||0)^(gsig.charCodeAt(i)||0);
+  return d===0?"guest:"+gid:null;
+ }
+ async function markReacted(rows){
+  const rid=await reactorId().catch(()=>null);
+  let mine=new Set();
+  if(rid&&rows.length){try{const r=await env.DB.prepare("SELECT video_id FROM card_reactions WHERE user_id=?").bind(rid).all();mine=new Set((r.results||[]).map(x=>x.video_id));}catch{}}
+  for(const v of rows)v.reacted_by_me=mine.has(v.id);
+  return rows;
+ }
  if(p[0]==="videos"&&p[1]&&p[2]==="react"&&m==="POST"){
   const vid=decodeURIComponent(p[1]);
   /* Guest identity is a server-signed cookie; any client-sent device
      string is ignored so counts cannot be inflated with fake IDs. */
-  let reactor=sessionUser?sessionUser.id:null,guestCookie=null;
+  let reactor=await reactorId(),guestCookie=null;
   if(!reactor){
-   const raw=(req.headers.get("Cookie")||"").split(";").map(v=>v.trim()).find(v=>v.startsWith("drm_guest="))?.slice(10)||"";
-   const [gid,gsig]=raw.split(".");
-   let valid=false;
-   if(/^[A-Za-z0-9-]{8,64}$/.test(gid||"")&&gsig){
-    const want=await goSign(env,"guest."+gid);
-    let d=want.length^gsig.length;for(let i=0;i<Math.max(want.length,gsig.length);i++)d|=(want.charCodeAt(i)||0)^(gsig.charCodeAt(i)||0);
-    valid=d===0;
-   }
-   const id=valid?gid:crypto.randomUUID();
+   const id=crypto.randomUUID();
    reactor="guest:"+id;
-   if(!valid)guestCookie="drm_guest="+id+"."+await goSign(env,"guest."+id)+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000";
+   guestCookie="drm_guest="+id+"."+await goSign(env,"guest."+id)+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000";
   }
   const exists=await env.DB.prepare("SELECT id FROM videos WHERE id=? AND published=1").bind(vid).first();
   if(!exists)return fail("Not found.",404);
@@ -804,6 +836,7 @@ async function handle(req,env){
      card. Decided server-side; owner_id itself never leaves. */
   v.can_edit=!!(sessionUser&&(["owner","moderator"].includes(sessionUser.role)||(sessionUser.role==="admin"&&sessionUser.id===v.owner_id)));
   delete v.cast_json;delete v.owner_id;
+  await markReacted([v]);
   try{const byId=await videoLinksById(env,[v.id]);v.video_links=(byId[v.id]||[]).map(l=>({id:l.id,quality:l.quality,size:l.size||"",go:l.go}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));v.video_links=[];}
   return json(v);
  }
@@ -818,7 +851,17 @@ async function handle(req,env){
      quality_names, NOT quality: the card badge reads description/
      title for its type (WEB-DL etc.) and must never see this list. */
   try{const q=(await env.DB.prepare("SELECT video_id,quality FROM video_links ORDER BY sort_order").all()).results||[];const byId={};for(const l of q){(byId[l.video_id]=byId[l.video_id]||[]).push(l.quality);}for(const v of (r.results||[]))v.quality_names=(byId[v.id]||[]).join(" ");}catch(e){console.warn("quality lookup failed",String(e?.message||e));}
-  return r.results||[]};return cachedPublicList(req,sessionUser,"videos",loadVideos)}
+  return r.results||[]};
+  /* reacted_by_me is per-identity, so it is stamped AFTER the shared
+     cached list is read; the cached body itself stays identity-free
+     and identity responses are no-store. */
+  const res=await cachedPublicList(req,sessionUser,"videos",loadVideos);
+  const rid=await reactorId().catch(()=>null);
+  if(!rid)return res;
+  const rows=await res.clone().json().catch(()=>null);
+  if(!Array.isArray(rows))return res;
+  await markReacted(rows);
+  return json(rows)}
  if(p[0]==="categories"&&m==="GET"){
   const loadCategories=async()=>{
    const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();
@@ -1083,8 +1126,8 @@ async function handle(req,env){
   if(viewer0&&await blockBetween(env,viewer0.id,row.id))return fail("User not found.",404);
   const upOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
   const upTotal=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(row.id).first())?.n||0);
-  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
-  for(const v of ups){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}delete v.cast_json}
+  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
+  for(const v of ups){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}delete v.cast_json}await markReacted(ups);
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
@@ -1101,7 +1144,7 @@ async function handle(req,env){
   const q=String(u.searchParams.get("q")||"").trim().slice(0,120);
   const terms=q.split(/\s+/).filter(Boolean).slice(0,6);
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
-  let sql="SELECT id,title,thumbnail_url,rating,category,release_date,created_at FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'";
+  let sql="SELECT id,title,thumbnail_url,rating,category,release_date,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'";
   const binds=[row.id];
   for(const t of terms){sql+=" AND lower(title) LIKE ? ESCAPE '\\'";binds.push("%"+escLike(t.toLowerCase())+"%");}
   const sOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
@@ -1109,6 +1152,7 @@ async function handle(req,env){
   const sTotal=Number((await env.DB.prepare(countSql).bind(...binds).first())?.n||0);
   sql+=" ORDER BY created_at DESC LIMIT 30 OFFSET ?";
   const rows=(await env.DB.prepare(sql).bind(...binds,sOffset).all()).results||[];
+  await markReacted(rows);
   return json({username:row.username,q,results:rows,total:sTotal,offset:sOffset,has_more:sOffset+rows.length<sTotal});
  }
  if(p[0]==="follows"&&p.length===1&&m==="GET"){
@@ -1523,7 +1567,7 @@ async function handle(req,env){
   if((p[1]==="approve"||p[1]==="reject")&&m==="POST"){
    const d=await readBody(req),id=String(d?.id||"").trim();
    if(!id)return fail("Video id required.",400);
-   const target=await env.DB.prepare("SELECT id,approval_status,title,owner_id,featured FROM videos WHERE id=?").bind(id).first();
+   const target=await env.DB.prepare("SELECT id,approval_status,title,owner_id,featured,category,category_slug FROM videos WHERE id=?").bind(id).first();
    if(!target)return fail("Video not found.",404);
    const verdict=p[1]==="approve"?"approved":"rejected";
    /* Pending edit of a live card: approve applies the stored version,
@@ -1548,7 +1592,7 @@ async function handle(req,env){
        pending instead of being silently discarded. */
     const claim=await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=? AND updated_at=?").bind(id,pe.updated_at).run();
     if(!claim.meta.changes)return fail("This update was just changed or already decided. Refresh and review the latest version.",409);
-    if(verdict==="approved")await applyEditPayload(env,id,pay,["approval_status=?","published=?"],["approved",1]);
+    if(verdict==="approved")await applyEditPayload(env,id,pay,["approval_status=?","published=?"],["approved",1],pe.editor_id||mUser.id);
     await env.DB.prepare("UPDATE notifications SET read_at=? WHERE video_id=? AND type IN ('pending_upload','pending_edit') AND read_at IS NULL").bind(Date.now(),id).run().catch(()=>{});
     if(pe.editor_id&&pe.editor_id!==mUser.id)await notify(env,[pe.editor_id],verdict,id,target.title,verdict==="approved"?"Your update was approved and is now live.":"Your update was rejected by a moderator. The live card is unchanged.",mUser.id);
     bumpPublicLists();return json({ok:true,id,approval_status:verdict,pending_edit:true});
@@ -1558,6 +1602,10 @@ async function handle(req,env){
        approve-after-reject, changes 0 rows and sends no notification. */
     const upd=await env.DB.prepare("UPDATE videos SET approval_status=?,published=?,updated_at=? WHERE id=? AND COALESCE(approval_status,'approved')='pending'").bind(verdict,verdict==="approved"?1:0,Date.now(),id).run();
     if(!upd.meta.changes)return fail("This upload is no longer pending, so it cannot be "+(verdict==="approved"?"approved":"rejected")+" again.",409);
+   /* A card edited into a brand-new category while pending gets its
+      category row now that it goes live. */
+   if(verdict==="approved"){const cat=await ensureCategory(env,target.category,target.category_slug,target.owner_id).catch(()=>null);
+    if(cat&&(cat.name!==target.category||cat.slug!==target.category_slug))await env.DB.prepare("UPDATE videos SET category=?,category_slug=? WHERE id=?").bind(cat.name,cat.slug,id).run().catch(()=>{});}
    await env.DB.prepare("UPDATE notifications SET read_at=? WHERE video_id=? AND type='pending_upload' AND read_at IS NULL").bind(Date.now(),id).run().catch(()=>{});
    if(target.owner_id&&target.owner_id!==mUser.id)await notify(env,[target.owner_id],verdict,id,target.title,verdict==="approved"?"Your upload was approved and is now live.":"Your upload was rejected by a moderator.",mUser.id);
    bumpPublicLists();return json({ok:true,id,approval_status:verdict});
@@ -1889,10 +1937,14 @@ async function handle(req,env){
   if(!textOK(d?.title,120)||!textOK(d?.category,50))return fail("Title and category are required.");
   const hasRd=d&&Object.prototype.hasOwnProperty.call(d,"release_date"),rd=hasRd?releaseDateValue(d.release_date):null;
   if(hasRd&&d.release_date!=null&&d.release_date!==""&&rd===null)return fail("Enter a valid release date (YYYY-MM-DD).");
-  /* Category must exist, but need not be owned by the editor. */
+  /* Existing category: canonical name/slug, need not be owned by the
+     editor. Brand-new category: kept in the edit payload only; the
+     row is created when the edit goes live (direct Owner/Moderator
+     edit now, Admin pending edit on approval), so an unapproved
+     category never shows in the public list. */
   const cat=await env.DB.prepare("SELECT id,name,slug FROM categories WHERE lower(name)=lower(?)").bind(d.category.trim()).first();
-  if(!cat)return fail("This category does not exist.",400);
-  const catSlug=cat.slug||d.category.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50).replace(/-+$/,"");
+  const catSlug=cat?.slug||slugifyCategoryName(d.category);
+  if(!cat&&!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return fail("Category name is not valid.",400);
   await ensureEditTables(env).catch(()=>{});
   const existing=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,approval_status,owner_id FROM videos WHERE id=? AND (?='owner' OR ?='moderator' OR owner_id=?)").bind(p[2],user.role,user.role,user.id).first();
   if(!existing)return fail("Video not found.",404);
@@ -1914,7 +1966,7 @@ async function handle(req,env){
   }
   const castList=(Array.isArray(d?.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));
   const pay={
-   title:d.title.trim(),category:cat.name||d.category.trim(),category_slug:catSlug,
+   title:d.title.trim(),category:cat?.name||d.category.trim(),category_slug:catSlug,
    thumbnail_url:String(d.thumbnail_url??existing.thumbnail_url??"").slice(0,1000),
    description:String(d.description??existing.description??"").slice(0,1000),
    /* Admin edit cannot change featured (Owner/Moderator only);
@@ -1952,7 +2004,7 @@ async function handle(req,env){
      rejected card applies and (re-)pends it as before. */
   const nextStatus=isAdminEdit?"pending":wasStatus;
   const nextPublished=isAdminEdit?0:(nextStatus==="approved"?(d.published===false?0:1):0);
-  await applyEditPayload(env,p[2],pay,["published=?","approval_status=?"],[nextPublished,nextStatus]);
+  await applyEditPayload(env,p[2],pay,["published=?","approval_status=?"],[nextPublished,nextStatus],isAdminEdit?undefined:user.id);
   /* A direct edit supersedes any pending edit: clear it and its
      approval notification so a stale version can never be approved
      over this one later. */

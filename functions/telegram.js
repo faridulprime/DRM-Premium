@@ -197,7 +197,24 @@ async function clearPendingWork(env, userId) {
   await env.DB.batch(stmts).catch(() => {});
 }
 
-async function applyPendingEdit(env, vid, pay) {
+/* Brand-new category in an edit (same rule as site API): the row is
+   created only when the edit goes live on approval, never while it
+   waits. Existing slug/name wins, canonical values go into pay. */
+async function ensureCategory(env, name, slug, ownerId) {
+  const catName = String(name || "").trim();
+  const catSlug = String(slug || catName).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "");
+  if (!catName || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug)) return null;
+  let cat = await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug, catName).first();
+  if (!cat) {
+    await env.DB.prepare("INSERT OR IGNORE INTO categories(id,slug,name,owner_id,sort_order) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(), catSlug, catName, ownerId || null, Date.now()).run();
+    cat = await env.DB.prepare("SELECT id,name,slug FROM categories WHERE slug=? OR lower(name)=lower(?)").bind(catSlug, catName).first();
+  }
+  return cat ? { name: cat.name || catName, slug: cat.slug || catSlug } : null;
+}
+
+async function applyPendingEdit(env, vid, pay, editorId) {
+  const cat = await ensureCategory(env, pay.category, pay.category_slug, editorId).catch(() => null);
+  if (cat) { pay.category = cat.name; pay.category_slug = cat.slug; }
   const now = Date.now();
   const head = [
     env.DB.prepare("UPDATE videos SET title=?,category=?,category_slug=?,thumbnail_url=?,description=?,featured=?,release_date=?,rating=?,actor_name=?,actor_photo=?,storyline=?,runtime=?,cast_json=?,approval_status='approved',published=1,updated_at=? WHERE id=?")
@@ -846,7 +863,7 @@ async function verdict({ env, actor, args }, result) {
   const prefix = String(args[0] || "").trim().toLowerCase();
   if (prefix.length < 4) return `Usage: /${result === "approved" ? "approve" : "reject"} <id-prefix from /pending>`;
   const rows = (await env.DB.prepare(
-    "SELECT id,title,owner_id,approval_status,featured FROM videos WHERE lower(id) LIKE ? LIMIT 2"
+    "SELECT id,title,owner_id,approval_status,featured,category,category_slug FROM videos WHERE lower(id) LIKE ? LIMIT 2"
   ).bind(prefix + "%").all()).results || [];
   if (!rows.length) return "No pending card with that id.";
   if (rows.length > 1) return "That id prefix matches more than one pending card — use more characters.";
@@ -883,7 +900,7 @@ async function verdict({ env, actor, args }, result) {
        mid-verdict stays pending instead of being discarded. */
     const claim = await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=? AND updated_at=?").bind(target.id, pe.updated_at).run();
     if (!claim.meta.changes) return "That update was just changed or already decided — send /pending and review the latest version.";
-    if (result === "approved") await applyPendingEdit(env, target.id, pay);
+    if (result === "approved") await applyPendingEdit(env, target.id, pay, pe.editor_id);
     await env.DB.prepare(
       "UPDATE notifications SET read_at=? WHERE video_id=? AND type IN ('pending_upload','pending_edit') AND read_at IS NULL"
     ).bind(Date.now(), target.id).run().catch(() => {});
@@ -905,6 +922,13 @@ async function verdict({ env, actor, args }, result) {
     "UPDATE videos SET approval_status=?,published=?,updated_at=? WHERE id=? AND COALESCE(approval_status,'approved')='pending'"
   ).bind(result, result === "approved" ? 1 : 0, Date.now(), target.id).run();
   if (!upd.meta.changes) return "That card is no longer pending.";
+  /* Card edited into a brand-new category while pending: create the
+     category row now that it goes live. */
+  if (result === "approved") {
+    const cat = await ensureCategory(env, target.category, target.category_slug, target.owner_id).catch(() => null);
+    if (cat && (cat.name !== target.category || cat.slug !== target.category_slug))
+      await env.DB.prepare("UPDATE videos SET category=?,category_slug=? WHERE id=?").bind(cat.name, cat.slug, target.id).run().catch(() => {});
+  }
   await env.DB.prepare(
     "UPDATE notifications SET read_at=? WHERE video_id=? AND type='pending_upload' AND read_at IS NULL"
   ).bind(Date.now(), target.id).run().catch(() => {});

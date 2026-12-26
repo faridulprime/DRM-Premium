@@ -104,7 +104,7 @@ function videoCardHTML(v){
  const canApprove=isPending&&window.__currentUser&&["owner","moderator"].includes(window.__currentUser.role);
  const pendingLine=isPending?`<p class="pending-note">Pending. Contact Moderator</p>`+(canApprove?`<button type="button" class="pending-approve" data-approve-id="${DRMUtils.esc(v.id)}">Approve</button>`:""):"";
  const poster=posterSrc(thumb(v));
- let reacted=false;try{reacted=(JSON.parse(localStorage.getItem("drm-card-reacts")||"[]")).includes(String(v.id));}catch(e){}
+ const reacted=!!v.reacted_by_me; /* server truth, never localStorage */
  const reactCount=Number(v.react_count||0);
  const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" aria-label="React to ${DRMUtils.esc(v.title)}">${reactCount?`<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span>`:""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.4 3.6 3.8 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></button>`;
  return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
@@ -115,25 +115,24 @@ function fitCardMedia(img){}
 function fitAllCardMedia(root){}
 
 /* Card react (design 03 Jump Flip, picked 2026-12-25): heart on the
-   poster, one react per card, remembered in localStorage; reacting
-   plays the cinematic jump flip on the whole card. Capture phase so
-   the card click (detail open) never fires from the heart. */
+   poster, one react per card. State is the server's reacted_by_me
+   (session/guest-cookie identity) — localStorage disagreed with the
+   server after login and inverted the heart. Reacting plays the
+   cinematic jump flip. Capture phase so the card click (detail
+   open) never fires from the heart. */
 document.addEventListener("click",e=>{
  const btn=e.target.closest(".card-react");if(!btn)return;
  e.preventDefault();e.stopPropagation();
- const id=btn.dataset.reactId;let list=[];
- try{list=JSON.parse(localStorage.getItem("drm-card-reacts")||"[]");}catch(err){}
- const on=!list.includes(id);
- list=on?[...list,id]:list.filter(x=>x!==id);
- try{localStorage.setItem("drm-card-reacts",JSON.stringify(list));}catch(err){}
- btn.classList.toggle("on",on);
+ const id=btn.dataset.reactId;
+ const wasOn=btn.classList.contains("on");
+ btn.classList.toggle("on",!wasOn); /* optimistic; server reply decides */
  fetch("/api/videos/"+encodeURIComponent(id)+"/react",{method:"POST",credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
   if(!d)return;
   btn.classList.toggle("on",!!d.reacted);
   let c=btn.querySelector(".card-react-count");
   if(d.count>0){if(!c){c=document.createElement("span");c.className="card-react-count";btn.prepend(c);}c.textContent=d.count>=1000?(d.count/1000).toFixed(1).replace(/\.0$/,"")+"K":d.count;}
   else if(c)c.remove();
- }).catch(()=>{});
+ }).catch(()=>{btn.classList.toggle("on",wasOn);});
  const card=btn.closest(".video-card");
  if(card){card.classList.remove("card-flip");void card.offsetWidth;card.classList.add("card-flip");}
 },true);

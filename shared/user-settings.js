@@ -37,6 +37,7 @@ function deviceId(){
 }
 var DEV=deviceId();
 var user=null;              /* logged-in user or null (guest) */
+var boundUserId=null,bindingPromise=null; /* account bind dedupe */
 var extra={};               /* language / notifications / sidebar etc. */
 try{var _bootGuest=JSON.parse(lsGet(GUEST_PREFIX+DEV)||"null");if(_bootGuest&&_bootGuest.extra&&typeof _bootGuest.extra==="object")extra=_bootGuest.extra;}catch(e){}
 var saveTimer=null,lastSent="";
@@ -156,7 +157,7 @@ window.fetch=function(input,init){
  var method=((init&&init.method)||(input&&input.method)||"GET").toUpperCase();
  var p=origFetch.apply(this,arguments);
  if(/\/api\/auth\/logout/.test(url)&&method==="POST"){
-   p=p.then(function(r){if(r.ok){user=null;eraseBrowserSettings();}return r;});
+   p=p.then(function(r){if(r.ok){user=null;boundUserId=null;accountRevision=null;baseSnapshot=null;lastSent="";eraseBrowserSettings();}return r;});
  }
  return p;
 };
@@ -416,13 +417,29 @@ function sameSettings(a,b){
  return JSON.stringify(a&&a.keys||{})===JSON.stringify(b&&b.keys||{})
      && JSON.stringify(a&&a.extra||{})===JSON.stringify(b&&b.extra||{});
 }
-async function initAccount(){
- /* Guest fast path: no signed-in hint -> zero server calls. */
- if(!lsGet("drm-header-state")){guestSave();return;}
- var me;
- try{me=await (await origFetch("/api/auth/me",{credentials:"same-origin"})).json();}catch(e){return;}
- if(!me||!me.authenticated||!me.user){guestSave();return;}
- user=me.user;
+/* Bind to the signed-in account: fetch account settings and run the
+   same merge decision as page boot. Called at boot AND right after
+   an in-page login/register (homepage setSignedIn), so settings
+   changed after logging in save to the account without a reload.
+   Deduped per user; switching accounts resets the sync base. */
+function bindAccount(knownUser){
+ if(knownUser&&knownUser.id&&boundUserId===knownUser.id)return bindingPromise||Promise.resolve();
+ if(bindingPromise)return knownUser?bindingPromise.then(function(){return bindAccount(knownUser);}):bindingPromise;
+ bindingPromise=initAccount(knownUser).catch(function(){}).then(function(){bindingPromise=null;});
+ return bindingPromise;
+}
+async function initAccount(knownUser){
+ if(!knownUser){
+  /* Guest fast path: no signed-in hint -> zero server calls. */
+  if(!lsGet("drm-header-state")){guestSave();return;}
+  var me;
+  try{me=await (await origFetch("/api/auth/me",{credentials:"same-origin"})).json();}catch(e){return;}
+  if(!me||!me.authenticated||!me.user){guestSave();return;}
+  knownUser=me.user;
+ }
+ if(boundUserId===knownUser.id&&user)return;
+ if(user&&user.id!==knownUser.id){accountRevision=null;baseSnapshot=null;lastSent="";}
+ user=knownUser;boundUserId=user.id;
  var account=null;
  try{
    var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
@@ -465,9 +482,10 @@ window.DRMSettings={
    location.reload();
  },
  user:function(){return user;},
+ bindAccount:bindAccount,
  open:openSettings
 };
-function boot(){delete extra.sidebarOpen;applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}initAccount();}
+function boot(){delete extra.sidebarOpen;applyExtra();if(/[?&]settings-popup=1/.test(location.search)){askMerge(null);return;}bindAccount();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
 else boot();
 })();
