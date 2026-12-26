@@ -1116,7 +1116,7 @@ async function handle(req,env){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
   if(!/^[a-z0-9_.-]{2,40}$/.test(uname))return fail("User not found.",404);
   await ensureProfileVisibility(env).catch(()=>{});
-  const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,COALESCE(up.bio_public,1) AS bio_public,COALESCE(up.location_public,1) AS location_public,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(uname).first();
+  const row=await env.DB.prepare("SELECT u.id,u.username,u.role,u.created_at,up.full_name,up.bio,up.location,COALESCE(up.bio_public,1) AS bio_public,COALESCE(up.location_public,1) AS location_public,up.avatar_key,up.updated_at AS avatar_updated,(EXISTS(SELECT 1 FROM visitor_presence vp WHERE vp.presence_key='u:'||u.id AND vp.last_seen>=?)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE lower(u.username)=?").bind(Math.floor(Date.now()/1000)-30,uname).first();
   if(!row)return fail("User not found.",404);
   /* Permanently banned: profile hidden from everyone except staff
      (moderation); their uploads stay live in the grids. */
@@ -1130,7 +1130,7 @@ async function handle(req,env){
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false;
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}}
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,online:!!row.online,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
  }
  if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -1163,12 +1163,12 @@ async function handle(req,env){
   const joinCol=type==="followers"?"f.follower_id":"f.following_id",whereCol=type==="followers"?"f.following_id":"f.follower_id";
   const fOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
   let rows=[];
-  try{await ensureProfileVisibility(env).catch(()=>{});rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,CASE WHEN COALESCE(up.bio_public,1)=0 AND u.id<>? THEN '' ELSE up.bio END AS bio,up.avatar_key,up.updated_at AS avatar_updated,f.created_at AS followed_at FROM user_follows f JOIN users u ON u.id="+joinCol+" LEFT JOIN user_profiles up ON up.user_id=u.id WHERE "+whereCol+"=? ORDER BY f.created_at DESC LIMIT 50 OFFSET ?").bind(viewer?viewer.id:"",target.id,fOffset).all()).results||[];}catch{rows=[]}
+  try{await ensureProfileVisibility(env).catch(()=>{});rows=(await env.DB.prepare("SELECT u.id,u.username,u.role,up.full_name,CASE WHEN COALESCE(up.bio_public,1)=0 AND u.id<>? THEN '' ELSE up.bio END AS bio,up.avatar_key,up.updated_at AS avatar_updated,f.created_at AS followed_at,(EXISTS(SELECT 1 FROM visitor_presence vp WHERE vp.presence_key='u:'||u.id AND vp.last_seen>=?)) AS online FROM user_follows f JOIN users u ON u.id="+joinCol+" LEFT JOIN user_profiles up ON up.user_id=u.id WHERE "+whereCol+"=? ORDER BY f.created_at DESC LIMIT 50 OFFSET ?").bind(viewer?viewer.id:"",Math.floor(Date.now()/1000)-30,target.id,fOffset).all()).results||[];}catch{rows=[]}
   let mine=new Set();
   if(viewer&&rows.length){try{const mr=(await env.DB.prepare("SELECT following_id FROM user_follows WHERE follower_id=?").bind(viewer.id).all()).results||[];mine=new Set(mr.map(x=>x.following_id));}catch{}}
   const counts=await followCounts(env,target.id);
   const fTotal=type==="followers"?counts.followers:counts.following;
-  return json({type,username:target.username,followers:counts.followers,following:counts.following,total:fTotal,offset:fOffset,has_more:fOffset+rows.length<fTotal,users:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,bio:x.bio||"",avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,followed_at:Number(x.followed_at)||0,is_self:!!viewer&&viewer.id===x.id,is_following:mine.has(x.id)}))});
+  return json({type,username:target.username,followers:counts.followers,following:counts.following,total:fTotal,offset:fOffset,has_more:fOffset+rows.length<fTotal,users:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,bio:x.bio||"",avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,followed_at:Number(x.followed_at)||0,online:!!x.online,is_self:!!viewer&&viewer.id===x.id,is_following:mine.has(x.id)}))});
  }
  if(p[0]==="follows"&&p.length===1&&(m==="POST"||m==="DELETE")){
   const viewer=await getSession(req,env);if(!viewer)return fail("Please sign in to follow people.",401);
@@ -1324,20 +1324,20 @@ async function handle(req,env){
    const peerIds=[...new Set([...rows.map(r=>r.peer_id),...Object.keys(flags)])];
    const peers={};
    if(peerIds.length){
-    const pr=await inQuery(env,peerIds,ph=>"SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+ph+")");
+    const pr=await inQuery(env,peerIds,ph=>"SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(EXISTS(SELECT 1 FROM visitor_presence vp WHERE vp.presence_key='u:'||u.id AND vp.last_seen>="+(Math.floor(Date.now()/1000)-30)+")) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+ph+")");
     for(const x of pr)peers[x.id]=x;
    }
    const convs=[];
    for(const r of rows){
     const pid=r.peer_id,px=peers[pid]||{},fl=flags[pid]||{};
-    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:Number(r.unread_count||0)});
+    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,peer_online:!!px.online && !fl.blocked,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:Number(r.unread_count||0)});
    }
   /* Blocked/Restricted/Spam/Archived lists also show flagged accounts
      with no message history (e.g. blocked before ever chatting). */
   for(const pid of Object.keys(flags)){
    if(convs.some(c=>c.peer_id===pid)||!peers[pid])continue;
    const px=peers[pid],fl=flags[pid];
-   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
+   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,peer_online:!!px.online && !fl.blocked,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
   }
    convs.sort((a,b)=>b.last_at-a.last_at);
    const receiptPeerIds=[...new Set(convs.filter(c=>c.last_sender_id===user.id&&c.last_read_at).map(c=>c.peer_id))];

@@ -6,7 +6,9 @@ a{color:#4599FF;text-decoration:none}
 .cover{height:350px;border-radius:0 0 8px 8px;background:#000;position:relative;overflow:hidden}
 .cover::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 220px at 70% 20%,rgba(255,46,77,.25),transparent 60%)}
 .head{display:flex;align-items:flex-end;gap:18px;padding:0 18px;margin-top:-16px;position:relative;z-index:2;flex-wrap:wrap}
-.avatar{position:relative;width:168px;height:168px;aspect-ratio:1;border-radius:50%;border:4px solid #252728;background:#3A3B3C;display:grid;place-items:center;font-size:64px;font-weight:700;overflow:hidden;flex:none}
+.avatar{position:relative;width:168px;height:168px;aspect-ratio:1;border-radius:50%;border:4px solid #252728;background:#3A3B3C;display:grid;place-items:center;font-size:64px;font-weight:700;overflow:visible;flex:none}
+/* Facebook active badge (2026-12-26 capture): 32x32 on 168px avatar (19.05%), 4px #252728 border, #3fbb46 core; scales with avatar. */
+.avatar-online{position:absolute;right:5.1%;bottom:5.1%;width:19.05%;aspect-ratio:1;box-sizing:border-box;border:4px solid #252728;border-radius:999px;background:#3fbb46;z-index:2}
 .avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .namebox{flex:1;min-width:220px;padding-bottom:14px}
 h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -27,8 +29,8 @@ body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page 
 .pname{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px}.ptime{color:#B0B3B8;font-size:13px}
 .empty{color:#B0B3B8;text-align:center;padding:28px 10px;font-size:15px}
 .badge{display:block;width:22px;height:22px;flex:none}
-@media(max-width:760px){.cols{grid-template-columns:1fr}.cover{height:180px}.avatar{width:128px;height:128px;font-size:48px}h1{font-size:26px}.head{margin-top:-20px}}
-@media(max-width:420px){.cover{height:132px}.avatar{width:80px;height:80px;font-size:34px}h1{font-size:21px}.head{margin-top:-14px}}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.cover{height:180px}.avatar{width:128px;height:128px;font-size:48px}.avatar-online{border-width:3px}h1{font-size:26px}.head{margin-top:-20px}}
+@media(max-width:420px){.cover{height:132px}.avatar{width:80px;height:80px;font-size:34px}.avatar-online{border-width:2px}h1{font-size:21px}.head{margin-top:-14px}}
 
 
 /* Follows (0026): counts under the name, intro right below, list modal. */
@@ -57,6 +59,9 @@ button.tab{background:none;border:0;font-family:inherit}
 .fl-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px}
 .fl-row:hover{background:#2e2f30}
 .fl-who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:#E4E6EB}
+.pavatar{position:relative;width:48px;height:48px;flex:none;display:block;border-radius:50%;background:#3A3B3C}
+.pavatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pavatar-online{position:absolute;right:0;bottom:0;width:14px;height:14px;box-sizing:border-box;border:2px solid #252728;border-radius:999px;background:#3fbb46;z-index:2}
 .fl-meta{display:flex;flex-direction:column;min-width:0}
 .fl-meta .pname,.fl-meta .ptime{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.followline{font-size:14px}.intro{font-size:14px}.actions .btn{flex:1}.fl-modal{border-radius:20px}}

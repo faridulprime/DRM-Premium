@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-60-sc-2">
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-15">
-<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-32-sc-4">
+<link rel="stylesheet" href="/public-profile/public-profile.css?v=public-profile-33-sc-4">
 </head>
 <body class="public-profile-page">
 <!--DRM-HEADER-->
@@ -87,7 +87,7 @@ function flRow(x){
    const av='<img src="/assets/icons/default-avatar.svg" alt="">'+(x.avatar_url?'<img src="'+DRMUtils.esc(x.avatar_url)+'" alt="" onerror="this.remove()">':"");
    const bd2=["admin","moderator","owner"].includes(x.role)?'<img class="badge sm" src="/assets/icons/verified-blue.svg?v=2" alt="Verified">':"";
    const btn=x.is_self?"":'<button type="button" class="btn sm '+(x.is_following?"is-following":"blue")+'" data-follow-user="'+DRMUtils.esc(x.username)+'" aria-pressed="'+!!x.is_following+'">'+followLabelHTML(x.is_following,false)+'</button>';
-   return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+'</span><span class="fl-meta"><span class="pname">'+DRMUtils.esc(x.name)+bd2+'</span><span class="ptime">@'+DRMUtils.esc(x.username)+(x.bio?" · "+DRMUtils.esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
+   return '<div class="fl-row"><a class="fl-who" href="/'+encodeURIComponent(x.username)+'"><span class="pavatar">'+av+(x.online&&!x.is_self?'<span class="pavatar-online" aria-label="Active now"></span>':"")+'</span><span class="fl-meta"><span class="pname">'+DRMUtils.esc(x.name)+bd2+'</span><span class="ptime">@'+DRMUtils.esc(x.username)+(x.bio?" · "+DRMUtils.esc(x.bio):"")+'</span></span></a>'+btn+'</div>';
 }
 function flMoreBtn(){
  let b=document.getElementById("flLoadMore");
@@ -217,7 +217,7 @@ fetch("/api/public-profile?u="+encodeURIComponent(u),{credentials:"same-origin"}
  const posts=(d.uploads||[]).length?'<div class="cards" id="profileCards">'+d.uploads.map(v=>window.DRMContentCard.html(v)).join("")+'</div>'+(d.uploads_has_more?'<div class="load-more-wrap"><button type="button" class="btn load-more" id="uploadsLoadMore">Load more</button></div>':""):'<div class="card empty">No posts yet.</div>';
  app.innerHTML=
  '<div class="cover"></div>'+
- '<section class="head"><div class="avatar">'+avatar+'</div><div class="namebox"><h1>'+DRMUtils.esc(p.name)+badge+'</h1><div class="sub">@'+DRMUtils.esc(p.username)+' · '+roleLabel(p.role)+'</div>'+
+ '<section class="head"><div class="avatar">'+avatar+(p.online&&!(viewer&&viewer.is_self)?'<span class="avatar-online" aria-label="Active now"></span>':"")+'</div><div class="namebox"><h1>'+DRMUtils.esc(p.name)+badge+'</h1><div class="sub">@'+DRMUtils.esc(p.username)+' · '+roleLabel(p.role)+'</div>'+
  countsHTML()+
  (p.bio?'<div class="intro">'+DRMUtils.esc(p.bio)+'</div>':"")+
  '</div>'+

@@ -152,7 +152,11 @@
 .msg-person-avwrap{position:relative;flex:none}
 .msg-person-avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;overflow:hidden;position:relative;display:block}
 .msg-person-avatar img{position:absolute;inset:0;width:42px;height:42px;object-fit:cover;border-radius:50%}
-.msg-person-online{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#31d158;box-shadow:0 0 0 2.5px #242526}
+/* Facebook active badge (2026-12-26 capture): 14x14 total, 2px page-bg border, 10x10 green #3fbb46 core. */
+.msg-person-online{position:absolute;right:0;bottom:0;width:14px;height:14px;box-sizing:border-box;border:2px solid #242526;border-radius:999px;background:#3fbb46}
+.msg-panel-avwrap{position:relative;flex:none;display:block}
+.msg-panel-online{position:absolute;right:0;bottom:0;width:14px;height:14px;box-sizing:border-box;border:2px solid #242526;border-radius:999px;background:#3fbb46;z-index:2}
+.msg-dock-online{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;box-sizing:border-box;border:2px solid #242526;border-radius:999px;background:#3fbb46;z-index:2}
 .msg-person-sub{display:block;font-size:12.5px;color:#b0b3b8;margin-top:2px}
 .msg-person-sub.is-online{color:#7ee2a8}
 .msg-panel-state a{color:#2d88ff}
