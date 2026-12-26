@@ -41,6 +41,56 @@ function posterSrc(url){
  return{src:at(widths[widths.length-1]) /* default = largest, high quality */,
   attrs:` srcset="${widths.map(w=>DRMUtils.esc(at(w))+" "+w+"w").join(", ")}" sizes="(max-width:760px) 46vw, 16vw"`};
 }
+/* Trailer (2A-modified, gallery uiux-errors-10e): the centre glass
+   play button exists ONLY when trailer_url is a real YouTube video
+   URL (watch / youtu.be / Shorts / embed — same shapes the API
+   validates; the ID is re-extracted here so a hand-edited row can
+   never embed another host). Click opens the premium centred modal
+   player below; it never opens the detail sheet. */
+function trailerIdOf(value){
+ const raw=String(value||"").trim();
+ if(!raw)return "";
+ let u;try{u=new URL(raw);}catch(e){return "";}
+ const host=u.hostname.toLowerCase();
+ const ok=id=>/^[A-Za-z0-9_-]{11}$/.test(id||"")?id:"";
+ if(host==="youtu.be")return ok(u.pathname.split("/").filter(Boolean)[0]);
+ if(!["youtube.com","www.youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(host))return "";
+ const parts=u.pathname.split("/").filter(Boolean);
+ if(parts[0]==="watch")return ok(u.searchParams.get("v"));
+ if(["shorts","embed","live","v"].includes(parts[0]))return ok(parts[1]);
+ return "";
+}
+const TRAILER_PLAY='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+let trailerBackdrop=null,trailerOpener=null;
+function trailerClose(){
+ if(!trailerBackdrop)return;
+ trailerBackdrop.remove();trailerBackdrop=null;
+ if(!document.querySelector(".card-report-backdrop"))document.body.style.overflow="";
+ if(trailerOpener&&document.contains(trailerOpener))trailerOpener.focus({preventScroll:true});
+ trailerOpener=null;
+}
+function trailerOpen(id,title,opener){
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id||""))return;
+ trailerClose();
+ trailerOpener=opener||document.activeElement;
+ trailerBackdrop=document.createElement("div");
+ trailerBackdrop.className="trailer-backdrop";
+ trailerBackdrop.innerHTML='<div class="trailer-modal" role="dialog" aria-modal="true" aria-label="Trailer: '+DRMUtils.esc(title||"")+'">'
+  +'<div class="trailer-head"><b>'+DRMUtils.esc(title||"Trailer")+'</b><span class="trailer-tag">Trailer</span>'
+  +'<button type="button" class="trailer-close" aria-label="Close trailer">&times;</button></div>'
+  +'<div class="trailer-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" title="Trailer: '+DRMUtils.esc(title||"")+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+ document.body.appendChild(trailerBackdrop);
+ document.body.style.overflow="hidden";
+ trailerBackdrop.addEventListener("click",e=>{if(e.target===trailerBackdrop)trailerClose();});
+ trailerBackdrop.querySelector(".trailer-close").addEventListener("click",trailerClose);
+ trailerBackdrop.querySelector(".trailer-close").focus({preventScroll:true});
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&trailerBackdrop){e.preventDefault();e.stopPropagation();trailerClose();}},true);
+document.addEventListener("click",e=>{
+ const btn=e.target.closest(".card-trailer-play");if(!btn)return;
+ e.preventDefault();e.stopPropagation();
+ trailerOpen(btn.dataset.trailerId,btn.dataset.trailerTitle,btn);
+},true);
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';
 /* Quality type for the top-right badge (e.g. "4K WEB-DL", "WEB-DL"):
@@ -122,7 +172,9 @@ function videoCardHTML(v){
     (icon, icon background, sizes, colours): heart + count in one
     frosted pill above the genre badge, count shown even at 0. */
  const reactBtn=`<button type="button" class="card-react${reacted?" on":""}" data-react-id="${DRMUtils.esc(v.id)}" data-react-count="${reactCount}" aria-label="React to ${DRMUtils.esc(v.title)}, ${reactCount} reacts">${heartSVG(reacted)}<span class="card-react-count">${reactCount>=1000?(reactCount/1000).toFixed(1).replace(/\.0$/,"")+"K":reactCount}</span></button>`;
- return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
+ const trailerId=trailerIdOf(v.trailer_url);
+ const trailerBtn=trailerId?`<button type="button" class="card-trailer-play" data-trailer-id="${trailerId}" data-trailer-title="${DRMUtils.esc(v.title)}" aria-label="Play trailer of ${DRMUtils.esc(v.title)}">${TRAILER_PLAY}</button>`:"";
+ return fillTemplate({pendingClass:isPending?" pending-card":"",id:DRMUtils.esc(v.id),thumb:DRMUtils.esc(poster.src),thumbSrcset:poster.attrs,ratingBadge,typeBadge,qualBadge,catBadge,viewsBadge,reactBtn,trailerBtn,title:DRMUtils.esc(v.title),metaLine,actorRow,pendingLine});
 }
 /* Fixed 2/3 poster aspect in content-card.css; fit/fitAll
    stay as no-ops for interface compat. */
@@ -290,5 +342,5 @@ document.addEventListener("touchstart",e=>{
 document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu"))ctxClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){ctxClose();reportClose();}});
 addEventListener("scroll",()=>ctxClose(),{passive:true});
-window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia,savedIds};
+window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia,savedIds,trailerId:trailerIdOf,openTrailer:trailerOpen};
 })();

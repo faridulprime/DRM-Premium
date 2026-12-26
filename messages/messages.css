@@ -483,8 +483,9 @@
 #msgDockMenu button{width:120.25px;height:36px;min-height:36px;margin:0 8px;padding:0 8px;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;white-space:nowrap;color:#e2e5e9}
 #msgDockMenu button:hover,#msgDockMenu button:focus-visible{background:var(--drm-menu-hover);transition:none}
 #msgDockMenu button[hidden]{display:none}
-/* Forward picker + GIF paste panel (2026-12-17): real actions, dark card. */
-.msg-pop-card{position:fixed;z-index:220;width:280px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);color:#e2e5e9;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+/* Forward picker + GIF paste panel: gallery uiux-errors-10e 5A frosted
+   sheet (.frost values verbatim) — one sheet, Recent chats + People. */
+.msg-pop-card{position:fixed;z-index:220;width:320px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:14px;background:rgba(28,28,29,.72);border:1px solid rgba(255,255,255,.13);border-radius:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f2f2f3;box-shadow:0 18px 42px rgba(0,0,0,.35);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .msg-pop-card[hidden]{display:none}
 .msg-pop-page{left:50%;bottom:96px;transform:translateX(-50%)}
 .msg-pop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}
@@ -493,11 +494,16 @@
 .msg-pop-note{margin:0 0 8px;font-size:13px;color:#b0b3b8}
 .msg-pop-search{width:100%;height:36px;font-size:16px;padding:0 12px;border:0;border-radius:18px;background:#3A3B3C;color:#e2e5e9;font-family:inherit;outline:0;box-sizing:border-box}
 .msg-pop-search::placeholder{color:#b0b3b8}
-.msg-pop-list{max-height:240px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;overscroll-behavior:contain}
-.msg-pop-person{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#e2e5e9;font-size:15px;font-family:inherit;text-align:left;cursor:pointer}
-.msg-pop-person:hover{background:var(--drm-menu-hover);transition:none}
+.msg-pop-list{max-height:min(380px,55dvh);overflow-y:auto;overscroll-behavior:contain;margin-top:8px}
+.msg-fwd-sub{font-size:12px;color:#9da1a6;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-fwd-label{font-weight:800;margin:14px 0 9px;font-size:15px}
+.msg-fwd-label:first-child{margin-top:0}
+.msg-fwd-meta{min-width:0;text-align:left}.msg-fwd-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-fwd-meta span{font-size:12px;color:#9da1a6}
+.msg-fwd-send{margin-left:auto;color:#5aa7ff;font-size:13px;font-weight:700;flex:none}
+.msg-pop-person{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:0;border-radius:14px;background:transparent;color:#fff;font-size:15px;font-family:inherit;text-align:left;cursor:pointer}
+.msg-pop-person:hover{background:rgba(255,255,255,.06)}
 .msg-pop-person:disabled{opacity:.5;cursor:wait}
-.msg-pop-avatar{flex:none;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#3A3B3C;overflow:hidden;position:relative;font-size:15px}
+.msg-pop-avatar{flex:none;width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#3A3B3C;border:2px solid rgba(255,255,255,.18);overflow:hidden;position:relative;font-size:15px}
 .msg-pop-avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
 .msg-pop-row{display:flex;gap:8px}
 .msg-pop-row .msg-pop-search{flex:1;min-width:0}
@@ -535,7 +541,7 @@
 /* Panel shadow system (2026-12-17): every floating window/panel gets a
    light shadow + subtle ring so it separates from the page/posters behind. */
 
-.msg-panel,.msg-dock,.msg-chat-menu,.msg-mini-menu,.msg-row-menu,.msg-pop-card,.msg-confirm-card,.msg-react-pop{box-shadow:var(--drm-panel-shadow)}
+.msg-panel,.msg-dock,.msg-chat-menu,.msg-mini-menu,.msg-row-menu,.msg-confirm-card,.msg-react-pop{box-shadow:var(--drm-panel-shadow)}
 #msgDockHeadMenu{box-shadow:var(--drm-panel-shadow)}
 #msgDockMenu{box-shadow:0 0 0 1px rgba(255,255,255,.08);filter:drop-shadow(rgba(0,0,0,.35) 0 4px 10px)}
 
@@ -545,7 +551,7 @@
    is untouched. Radius 12 all corners so the 50px gaps read as a
    sheet; panel shadow system above stays. Header stays 48px, thread
    (.msg-dock-body flex:1) scrolls, composer pinned at sheet bottom.
-   GIF/Forward pop cards (280, max-width 100vw-16, JS clamps left>=8)
+   GIF/Forward pop cards (320, max-width 100vw-16, JS clamps left>=8)
    and head menu (344, max-width 100vw-16, JS clamps) already fit;
    emoji picker mobile fit is in emoji-picker.css. Minimized chat
    head (48px circle, right/bottom 16) is separate and unchanged. */

@@ -355,19 +355,45 @@ function msgMenuOpen(mid,btn){
  const above=r.top-m.offsetHeight-15;
  m.style.top=(above>=8?above:Math.min(r.bottom+15,window.innerHeight-m.offsetHeight-8))+"px";
 }
+/* 5A Forward sheet Recent + People (gallery uiux-errors-10e): Recent
+   chats first, then People from /api/messages/people-search (2+ chars)
+   so a new follower with no chat yet can still receive a forward.
+   The API hides banned/suspended and block/restrict either way; the
+   send endpoint re-enforces blocks server-side. */
+let fwdPeople={q:"",list:[],loading:false},fwdTimer=null;
+function fwdRow(id,name,username,avatar){return '<button type="button" class="msg-pop-person" data-fwd="'+DRMUtils.esc(id)+'">'+avatarHtml(avatar,"msg-pop-avatar")+'<span class="msg-fwd-meta"><b>'+DRMUtils.esc(name)+'</b><span>'+(username?"@"+DRMUtils.esc(username):"")+'</span></span><span class="msg-fwd-send">Send</span></button>';}
 function forwardRender(){
- const q=($("#msgForwardSearch").value||"").trim().toLowerCase();
- const rows=[...convCache,...archivedCache].filter(c=>c.peer_id&&(!q||(c.peer_name||"").toLowerCase().includes(q)||(c.peer_username||"").toLowerCase().includes(q)));
- $("#msgForwardList").innerHTML=rows.length?rows.map(c=>'<button type="button" class="msg-pop-person" data-fwd="'+DRMUtils.esc(c.peer_id)+'">'+avatarHtml(c.peer_avatar_url,"msg-pop-avatar")+'<span>'+DRMUtils.esc(c.peer_name)+'</span></button>').join(""):'<div class="msg-pop-note">No chats yet — start a chat first, then forward here.</div>';
+ const q=($("#msgForwardSearch").value||"").trim().toLowerCase().replace(/^@+/,"");
+ const seen=new Set(),recent=[];
+ for(const c of [...convCache,...archivedCache]){if(!c.peer_id||seen.has(String(c.peer_id)))continue;seen.add(String(c.peer_id));if(!q||(c.peer_name||"").toLowerCase().includes(q)||(c.peer_username||"").toLowerCase().includes(q))recent.push(c);}
+ const recentIds=new Set(recent.map(c=>String(c.peer_id)));
+ let peopleHtml;
+ if(q.length<2)peopleHtml='<div class="msg-pop-note">Search 2+ letters — new followers included, no chat needed.</div>';
+ else if(fwdPeople.q!==q||fwdPeople.loading)peopleHtml='<div class="msg-pop-note">Searching people…</div>';
+ else{const people=fwdPeople.list.filter(x=>!recentIds.has(String(x.id)));peopleHtml=people.length?people.map(x=>fwdRow(x.id,x.name,x.username,x.avatar_url)).join(""):'<div class="msg-pop-note">No people match “'+DRMUtils.esc(q)+'”.</div>';}
+ $("#msgForwardList").innerHTML='<div class="msg-fwd-label">Recent chats</div>'+(recent.length?recent.map(c=>fwdRow(c.peer_id,c.peer_name,c.peer_username,c.peer_avatar_url)).join(""):'<div class="msg-pop-note">'+(q?"No recent chats match.":"No recent chats yet.")+'</div>')+'<div class="msg-fwd-label">People</div>'+peopleHtml;
+}
+function fwdPeopleFetch(q){
+ clearTimeout(fwdTimer);
+ if(q.length<2){fwdPeople={q:"",list:[],loading:false};forwardRender();return;}
+ fwdPeople={q,list:[],loading:true};forwardRender();
+ fwdTimer=setTimeout(async()=>{
+  try{const d=await api("messages/people-search?q="+encodeURIComponent(q));if(fwdPeople.q===q){fwdPeople={q,list:d.people||[],loading:false};forwardRender();}}
+  catch{if(fwdPeople.q===q){fwdPeople={q,list:[],loading:false};forwardRender();}}
+ },250);
 }
 function forwardOpen(body,btn){
- forwardBody=body;const el=$("#msgForwardPop");forwardRender();el.hidden=false;
+ forwardBody=body;const el=$("#msgForwardPop");
+ const sub=$("#msgForwardSub");if(sub)sub.textContent=String(body||"").slice(0,90);
+ const search=$("#msgForwardSearch");search.value="";
+ fwdPeople={q:"",list:[],loading:false};
+ forwardRender();el.hidden=false;
  const r=btn.getBoundingClientRect();
  el.style.left=Math.max(8,Math.min(r.left+r.width/2-el.offsetWidth/2,window.innerWidth-el.offsetWidth-8))+"px";
  el.style.top=Math.max(8,Math.min(r.top-el.offsetHeight-15,window.innerHeight-el.offsetHeight-8))+"px";
- if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgForwardSearch").focus();
+ if(matchMedia("(hover:hover) and (pointer:fine)").matches)search.focus();
 }
-$("#msgForwardSearch").addEventListener("input",forwardRender);
+$("#msgForwardSearch").addEventListener("input",e=>{fwdPeopleFetch(e.target.value.trim().toLowerCase().replace(/^@+/,""));forwardRender();});
 $("#msgForwardList").addEventListener("click",async e=>{
  const b=e.target.closest("[data-fwd]");if(!b||!forwardBody)return;
  const body=forwardBody;b.disabled=true;

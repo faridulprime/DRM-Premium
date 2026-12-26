@@ -34,6 +34,17 @@ README before touching anything ≤760px.
 - Bump the `?v=` version in `desktop-upload.html` for every changed
   CSS/JS file, or the live page keeps the cached old one.
 
+## Trailer link + inline validation (2A-modified / 9A, gallery `uiux-errors-10e`)
+Below the quality link rows, shared by desktop + mobile (upload and
+`?edit=` update mode): a **Trailer link** field, prefilled in edit
+mode from `trailer_url`, sent as `trailer_url` in the publish
+payload, and included in draft autosave. Optional, but non-empty
+must be a YouTube video link (watch/shorts/embed/live/youtu.be).
+Every non-empty link row validates as typed: an invalid row gets
+the red frosted inline error under it, the Ready chip turns into
+"⚠ Fix the highlighted link", progress/step credit and Upload stay
+locked until fixed — Ready never lies.
+
 ## Duplicate Radar (9A, gallery `uiux-errors-10b`)
 Under the video links, shared by desktop + mobile: empty form shows
 neutral **Waiting** (the old static green "No duplicate found" pill

@@ -59,6 +59,14 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   other actor notifications → actor profile. Avatar and name are
   profile links inside the row. Title and row-menu Open route the
   same way.
+- **Frosted Undo Toast (10A, gallery `uiux-errors-10e`):** Delete,
+  Mark-all-read and Reject look instant but the server call is
+  delayed 6s behind the frosted toast (timer bar); Undo cancels it
+  before anything is sent — deleted row returns at its exact index,
+  mark-all restores every previous `read_at`. Polling/search during
+  the window cannot resurrect the row or unread state; pagehide
+  still sends via `sendBeacon`; a second action commits the first;
+  identity reset cancels without sending.
 - The public-profile bell is an exact copy of the homepage desktop bell
   and shows only when signed in (guests get no bell). Opening the bell
   panel on the homepage closes the Messenger panel.

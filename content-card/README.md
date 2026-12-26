@@ -20,7 +20,15 @@ the file list below.
 
 ## Interface
 `window.DRMContentCard`: `html(video)` (card HTML string), `fit(img)`
-(sets `--card-ar` from the poster's real ratio), `fitAll(root?)`.
+(sets `--card-ar` from the poster's real ratio), `fitAll(root?)`,
+`trailerId(url)`, `openTrailer(id, title, openerEl)`.
+Trailer (2A-modified): when `video.trailer_url` is a real YouTube
+URL the poster centre shows the premium glass play button
+(`.card-trailer-play`); click opens the centred frosted modal
+player (`.trailer-backdrop`/`.trailer-modal`, YouTube-nocookie
+embed, autoplay, close/backdrop/Esc) and never opens the detail.
+No trailer = no play button (the old hover-only fake play disc is
+deleted).
 
 ## Dependencies
 Uses the shared `DRMUtils.esc()` (`shared/utils.js`) and

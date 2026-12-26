@@ -6,6 +6,11 @@ Everything for the `/<username>` page: `public-profile.html` +
 placeholder injection — never early-return, or the drawer, toast,
 notifications and shell markup will be missing here.
 
+Cover is 7A Poster Collage (gallery `uiux-errors-10e`): first 4
+upload posters (`thumbnail_url` from the existing profile uploads)
+in a 4-column collage under the frosted gradient; no uploads keeps
+the previous black/radial cover (`.cover.is-empty`).
+
 ## Follow system and privacy
 - Follower/following counts sit under the name; the intro/bio is
   directly below the counts.

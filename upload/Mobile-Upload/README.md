@@ -36,7 +36,10 @@ inputs at 14px, chips/format buttons 38px, publish normal-flow
 padding (owner, 2026-12-17), modals bottom sheets, suggestions in-flow (not
 absolute dropdown), language chips direct (no dropdown button), rail 8A Frosted Step Rail (3-across; desktop rail 2-across,
 tablet 6-across), poster gradient/meta line, alt-poster
-labels, always-visible pending note, Finder "Copy poster". Live
+labels, always-visible pending note, Finder "Copy poster". Link rows
+are 8A Full-width (gallery `uiux-errors-10e`): quality chip + link
+field full remaining width, 112px Size pill below it; Trailer link
+label chip above its full-width field. Live
 preview poster is portrait 2/3, `min(240px,72vw)` centred in its
 card (owner, 2026-12-17), rating chip top-left, quality chip
 top-right, poster badge bottom-right inside the portrait; desktop

@@ -140,6 +140,44 @@ function viewsLabel(v){
  if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,"")+"K";
  return String(Math.round(n));
 }
+/* True Related (3A, gallery uiux-errors-10e): score every other
+   title by shared cast / genre / category / year instead of
+   passing Latest off as Related. The strongest shared field names
+   the reason chip on the card ("Same cast", "Same genre", ...).
+   Titles with no shared field only fill leftover slots, newest
+   first, with no chip — the honest fallback. */
+function relatedGenres(x){
+ const meta=parseDesc(x);
+ return String(x.genre||meta.genre||"").toLowerCase().replace(/science fiction/g,"sci-fi")
+  .split(/[,/]/).map(g=>g.trim()).filter(Boolean);
+}
+function relatedCast(x){
+ const names=new Set();
+ const add=n=>{const t=String(n||"").trim().toLowerCase();if(t)names.add(t);};
+ (Array.isArray(x.cast)?x.cast:[]).forEach(c=>add(typeof c==="string"?c:c?.name));
+ String(x.cast_names||"").split(",").forEach(add);
+ add(x.actor_name);
+ const meta=parseDesc(x);
+ if(meta.cast)meta.cast.split(",").forEach(add);
+ return names;
+}
+function relatedYear(x){
+ const y=String(x.release_date||"").slice(0,4);
+ return /^\d{4}$/.test(y)?Number(y):(Number(x.year)||0);
+}
+function scoreRelated(v,x){
+ const vCast=relatedCast(v),xCast=relatedCast(x);
+ const sharedCast=[...xCast].filter(n=>vCast.has(n)).length;
+ const vGenres=relatedGenres(v);
+ const sharedGenre=relatedGenres(x).filter(g=>vGenres.includes(g)).length;
+ const sameCategory=Boolean(v.category&&x.category&&String(v.category).toLowerCase()===String(x.category).toLowerCase());
+ const vy=relatedYear(v),xy=relatedYear(x);
+ const yearGap=vy&&xy?Math.abs(vy-xy):99;
+ let score=Math.min(sharedCast,2)*40+Math.min(sharedGenre,2)*30+(sameCategory?25:0)
+  +(yearGap===0?15:yearGap===1?8:yearGap<=3?4:0);
+ const reason=sharedCast?"Same cast":sharedGenre?"Same genre":sameCategory?"Same category":yearGap===0?"Same year":"";
+ return{score,reason};
+}
 function detailHTML(v){
  const meta=parseDesc(v);
  const genre=v.genre||meta.genre||"";
@@ -178,18 +216,21 @@ function detailHTML(v){
   ?`<div class="cast">${castPeople.map(c=>`<div class="person">${c.photo?`<span class="av"><img src="${DRMUtils.esc(c.photo)}" alt="${DRMUtils.esc(c.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/icons/default-avatar.svg'"></span>`:`<span class="av"><img src="/assets/icons/default-avatar.svg" alt="" loading="lazy" decoding="async"></span>`}<div><div class="pn">${DRMUtils.esc(c.name)}</div>${c.character?`<div class="pr">${DRMUtils.esc(c.character)}</div>`:""}</div></div>`).join("")}</div>`
   :"";
  const story=storyline?`<p class="syn">${DRMUtils.esc(storyline)}</p>`:"";
- /* Related = Latest Released: newest release_date first (missing dates
-    last, same ordering as the homepage section), current title excluded,
-    up to 30 cards. */
- const related=videos.filter(x=>x.id!==v.id).sort((a,b)=>{
+ /* 3A True Related: shared cast/genre/category/year score first
+    (ties: newest, then highest rated); zero-score titles fill the
+    remaining slots as Latest, up to 30 cards, current excluded. */
+ const byLatest=(a,b)=>{
   const da=String(a.release_date||""),db=String(b.release_date||"");
-  if(!da&&!db)return 0;
-  if(!da)return 1;
-  if(!db)return -1;
-  return db.localeCompare(da);
- }).slice(0,30);
+  if(da!==db){if(!da)return 1;if(!db)return -1;return db.localeCompare(da);}
+  return (Number(b.rating)||0)-(Number(a.rating)||0);
+ };
+ const scored=videos.filter(x=>x.id!==v.id).map(x=>({x,...scoreRelated(v,x)}));
+ const related=[
+  ...scored.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||byLatest(a.x,b.x)),
+  ...scored.filter(r=>r.score<=0).sort((a,b)=>byLatest(a.x,b.x))
+ ].slice(0,30);
  const rel=related.length
-  ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(r=>{
+  ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(({x:r,reason})=>{
    const rm=parseDesc(r),rGenre=(r.genre||rm.genre||"").split(",")[0].trim(),rQual=qualityTypeOf(r,rm),rViews=viewsLabel(r);
    /* One badge per corner, same as the main content card: rating
       top-left, quality top-right, type bottom-left, genre bottom-right.
@@ -200,7 +241,7 @@ function detailHTML(v){
     r.category?`<span class="rel-bdg rel-type">${DRMUtils.esc(String(r.category))}</span>`:"",
     rGenre?`<span class="rel-bdg rel-cat">${DRMUtils.esc(rGenre)}</span>`:""].join("");
    const relPoster=posterSrc(thumb(r),[342,500],342,"(max-width:760px) 30vw, 140px");
-   return `<button type="button" class="detail-related-card" data-detail-id="${DRMUtils.esc(r.id)}" aria-label="Open ${DRMUtils.esc(r.title)}"><span class="rel-thumb"><img src="${DRMUtils.esc(relPoster.src)}"${relPoster.attrs} alt="" width="240" height="360" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://placehold.co/240x360/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${DRMUtils.esc(r.title)}</span><span class="rel-sub">${r.release_date?DRMUtils.esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+DRMUtils.esc(r.category):""}</span></button>`;
+   return `<button type="button" class="detail-related-card" data-detail-id="${DRMUtils.esc(r.id)}" aria-label="Open ${DRMUtils.esc(r.title)}"><span class="rel-thumb"><img src="${DRMUtils.esc(relPoster.src)}"${relPoster.attrs} alt="" width="240" height="360" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='https://placehold.co/240x360/252728/e5e8eb?text=DRM'">${rb}</span><span class="rel-title">${DRMUtils.esc(r.title)}</span><span class="rel-sub">${r.release_date?DRMUtils.esc(String(r.release_date).slice(0,4)):""}${r.category?" · "+DRMUtils.esc(r.category):""}</span>${reason?`<span class="rel-reason">${DRMUtils.esc(reason)}</span>`:""}</button>`;
   }).join("")}</div></section>`
   :"";
  const sub=[genre,category].filter(Boolean).join(" • ");
@@ -217,8 +258,12 @@ function detailHTML(v){
     only when the stored URL was original (retina desktop). Eager
     (default) — it is the dialog's main visual. */
  const mainPoster=posterSrc(thumb(v),[500,780],500,"(max-width:760px) min(70vw,280px), 372px");
+ /* 2A-modified: centre glass trailer play on the detail poster,
+    only when a trailer exists; opens the card modal player. */
+ const trailerId=window.DRMContentCard?.trailerId?window.DRMContentCard.trailerId(v.trailer_url):"";
+ const trailerBtn=trailerId?`<button type="button" class="detail-trailer-play" data-trailer-id="${trailerId}" data-trailer-title="${DRMUtils.esc(v.title)}" aria-label="Play trailer of ${DRMUtils.esc(v.title)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>`:"";
  const editPen=v.can_edit?`<a class="detail-edit-pen" href="/upload?edit=${DRMUtils.esc(encodeURIComponent(v.id))}" aria-label="Edit this card" title="Edit this card">${ICON_PEN}<span class="tip">Edit this card</span></a>`:"";
- return editPen+`<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
+ return editPen+`<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}${trailerBtn}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
   +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")
   +downloads
@@ -352,6 +397,8 @@ function initContentDetail(){
  });
  bindDialogScroll(dialog);
  $("#detailBody")?.addEventListener("click",async e=>{
+  const trailer=e.target.closest(".detail-trailer-play");
+  if(trailer){e.preventDefault();e.stopPropagation();window.DRMContentCard?.openTrailer(trailer.dataset.trailerId,trailer.dataset.trailerTitle,trailer);return;}
   const share=e.target.closest("[data-share]");
   if(share){
    const vid=new URL(location).searchParams.get("v");const ttl=document.querySelector("#detailTitle")?.textContent||"title";const slug=ttl.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"title";const url=vid?location.origin+"/title/"+slug+"-"+vid:location.href;

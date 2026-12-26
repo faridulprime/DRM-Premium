@@ -180,6 +180,10 @@ async function ensurePendingEdits(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS pending_edits(video_id TEXT PRIMARY KEY,editor_id TEXT,payload_json TEXT NOT NULL,changes_json TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
   try { await env.DB.prepare("ALTER TABLE video_links ADD COLUMN size TEXT").run(); }
   catch (e) { if (!/duplicate column|already exists/i.test(String(e?.message || e))) throw e; }
+  /* Trailer (2A-modified): same lazy column as the site API /
+     migration 0046, so a Telegram-approved edit can carry it. */
+  try { await env.DB.prepare("ALTER TABLE videos ADD COLUMN trailer_url TEXT").run(); }
+  catch (e) { if (!/duplicate column|already exists/i.test(String(e?.message || e))) throw e; }
 }
 
 /* Demote via bot clears pending work too (same rule as site API):
@@ -209,12 +213,18 @@ async function ensureCategory(env, name, slug, ownerId) {
 }
 
 async function applyPendingEdit(env, vid, pay, editorId) {
+  await ensurePendingEdits(env);
+  /* Pre-trailer payloads carry no trailer_url: keep the live one. */
+  if (pay.trailer_url === undefined) {
+    const cur = await env.DB.prepare("SELECT trailer_url FROM videos WHERE id=?").bind(vid).first().catch(() => null);
+    pay.trailer_url = cur?.trailer_url || "";
+  }
   const cat = await ensureCategory(env, pay.category, pay.category_slug, editorId).catch(() => null);
   if (cat) { pay.category = cat.name; pay.category_slug = cat.slug; }
   const now = Date.now();
   const head = [
-    env.DB.prepare("UPDATE videos SET title=?,category=?,category_slug=?,thumbnail_url=?,description=?,featured=?,release_date=?,rating=?,actor_name=?,actor_photo=?,storyline=?,runtime=?,cast_json=?,approval_status='approved',published=1,updated_at=? WHERE id=?")
-      .bind(pay.title, pay.category, pay.category_slug, pay.thumbnail_url, pay.description, pay.featured ? 1 : 0, pay.release_date || null, pay.rating, pay.actor_name, pay.actor_photo, pay.storyline, pay.runtime, pay.cast_json, now, vid),
+    env.DB.prepare("UPDATE videos SET title=?,category=?,category_slug=?,thumbnail_url=?,description=?,featured=?,release_date=?,rating=?,actor_name=?,actor_photo=?,storyline=?,runtime=?,cast_json=?,trailer_url=?,approval_status='approved',published=1,updated_at=? WHERE id=?")
+      .bind(pay.title, pay.category, pay.category_slug, pay.thumbnail_url, pay.description, pay.featured ? 1 : 0, pay.release_date || null, pay.rating, pay.actor_name, pay.actor_photo, pay.storyline, pay.runtime, pay.cast_json, pay.trailer_url || "", now, vid),
   ];
   /* Update links in place per quality: /go link IDs and stats stay. */
   const oldLinks = (await env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=?").bind(vid).all()).results || [];
@@ -897,6 +907,7 @@ async function verdict({ env, actor, args }, result) {
     /* Claim first (same guard as site API): conditional DELETE on
        the exact version read — one verdict wins, a re-edit landing
        mid-verdict stays pending instead of being discarded. */
+    if (result === "approved") await ensurePendingEdits(env); /* before the claim: a failed ALTER must not lose the edit */
     const claim = await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=? AND updated_at=?").bind(target.id, pe.updated_at).run();
     if (!claim.meta.changes) return "That update was just changed or already decided — send /pending and review the latest version.";
     if (result === "approved") await applyPendingEdit(env, target.id, pay, pe.editor_id);

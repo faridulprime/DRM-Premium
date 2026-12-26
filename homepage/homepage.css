@@ -181,10 +181,27 @@ main#home{max-width:none;margin-block:0;padding:0 var(--drm-size-page-gutter-hom
   -webkit-backdrop-filter:none;backdrop-filter:none;}
 #browse{padding-top:20px}
 .eyebrow{display:none}
-/* 1A Frosted Filter Tray (gallery uiux-errors-10, exact chip values):
-   replaces the deleted .library-tools{display:none} row that hid the
-   active category filter. Tray shows only while a filter is active. */
-.filter-tray{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+/* 1A Frosted Category Pill (gallery uiux-errors-10e .pill/.menu
+   exact values): 40px frosted pill with the current category +
+   chevron above the grid, All by default; tap opens the frosted
+   menu, selected row carries the blue check. The folder filter
+   chip tray sits beside it and shows only while a folder is on. */
+.cat-pill-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.cat-pill-wrap{position:relative}
+.cat-pill{height:40px;border-radius:999px;border:1px solid rgba(0,230,118,.55);background:rgba(28,28,29,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:0 15px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 0 3px rgba(0,230,118,.12);font:inherit;font-weight:650;cursor:pointer}
+.cat-pill:focus-visible{outline:2px solid #00e676;outline-offset:2px}
+.cat-pill svg{transition:transform .2s}
+.cat-pill[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cat-menu{position:absolute;left:0;top:calc(100% + 10px);z-index:60;min-width:220px;max-width:min(280px,calc(100vw - 32px));background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:6px;box-shadow:0 20px 45px rgba(0,0,0,.45)}
+.cat-menu[hidden]{display:none}
+.cat-menu button{width:100%;text-align:left;background:transparent;border:0;color:#eee;padding:11px 12px;border-radius:11px;display:flex;justify-content:space-between;gap:12px;font:inherit;cursor:pointer}
+.cat-menu button:hover,.cat-menu button.sel{background:#243a52;color:#fff}
+.cat-menu button:focus-visible{outline:2px solid #5aa7ff;outline-offset:-2px}
+.cat-menu .cat-check{color:#5aa7ff;font-weight:800;visibility:hidden}
+.cat-menu button.sel .cat-check{visibility:visible}
+@media(max-width:760px){.cat-pill{min-height:40px}.cat-menu button{min-height:44px;align-items:center}}
+@media(prefers-reduced-motion:reduce){.cat-pill svg{transition:none}}
+.filter-tray{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0}
 .filter-tray[hidden]{display:none}
 .filter-chip{display:inline-flex;gap:7px;align-items:center;background:rgba(90,167,255,.14);color:#bcd9ff;border:1px solid rgba(90,167,255,.4);padding:6px 8px 6px 11px;border-radius:999px;font-size:12.5px}
 .filter-chip button{border:0;background:rgba(255,255,255,.14);color:#fff;width:20px;height:20px;border-radius:50%;line-height:1;padding:0;box-sizing:border-box;font:inherit;cursor:pointer}

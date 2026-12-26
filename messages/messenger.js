@@ -31,7 +31,7 @@ function msgSheetLock(){const open=($("#messengerPanel")&&!$("#messengerPanel").
 /* Speed: Messenger/emoji/online-people assets load on first open, not homepage load. */
 let msgAssetsPromise=null,msgAssetsLoaded=false,msgEmojiInit=false;
 function msgInitEmoji(){if(msgEmojiInit||!window.DRMEmoji)return;msgEmojiInit=true;const dockPicker=DRMEmoji.createPicker({input:$("#dockInput"),button:$("#dockEmojiBtn")});document.querySelector(".msg-dock-fieldwrap")?.appendChild(dockPicker.el);document.querySelectorAll("#dockReactPop [data-react]").forEach(function(b){b.innerHTML=DRMEmoji.inlineImg(b.dataset.react);});DRMEmoji.onReady(function(){msgDockLastKey="";if(msgDockPeer)loadMsgDock();if(!$("#messengerPanel")?.hidden)loadMsgPanel();});}
-function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-63-sc-21","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
+function ensureMsgAssets(){if(msgAssetsPromise)return msgAssetsPromise;const css=["/messages/messages.css?v=messages-63-sc-22","/messages/online-people/online-people.css?v=online-people-11-sc-6","/emoji-picker/emoji-picker.css?v=emoji-18-sc-5"];css.forEach(href=>{if(!document.querySelector('link[href="'+href+'"]')){const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l);}});const js=["/emoji-picker/emoji-picker.js?v=emoji-13","/messages/online-people/online-people.js?v=online-people-8"];msgAssetsPromise=Promise.all(js.map(src=>new Promise(res=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=res;document.body.appendChild(sc);}))).then(()=>{msgAssetsLoaded=true;msgInitEmoji();});return msgAssetsPromise;}
 /* Panel scroll containment: wheel inside a panel never scrolls the page behind. */
 function panelWheelGuard(el){if(!el||el.dataset.wheelGuard)return;el.dataset.wheelGuard="1";el.addEventListener("wheel",e=>{let n=e.target;while(n&&n!==el){if(n.scrollHeight>n.clientHeight&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){const can=(e.deltaY<0&&n.scrollTop>0)||(e.deltaY>0&&n.scrollTop+n.clientHeight<n.scrollHeight-1);if(can)return;break;}n=n.parentElement;}e.preventDefault();},{passive:false});}
 function msgPanelOpen(open){const p=$("#messengerPanel");if(!p)return;panelWheelGuard(p);panelWheelGuard($("#msgDock"));const will=open!==undefined?open:p.hidden;if(will&&!msgAssetsLoaded){ensureMsgAssets().then(()=>msgPanelOpen(true));return;}if(will){const np=$("#notificationPanel");if(np)np.hidden=true;document.body.classList.remove("notif-fullscreen-open");$("#notificationButton")?.classList.remove("open");msgPanelShowView("chats",false);msgPlacePanel();}p.hidden=!will;$("#messengerButton")?.classList.toggle("active",will);$("#messengerButton")?.setAttribute("aria-expanded",String(will));if(will){loadMsgPanel();if(!msgPanelTimer)msgPanelTimer=setInterval(loadMsgPanel,10000);}else{if(msgPanelTimer){clearInterval(msgPanelTimer);msgPanelTimer=null;}msgPanelShowView("chats",false);msgChatMenuClose();msgComposeClose();}msgSheetLock();}
@@ -515,9 +515,51 @@ $("#dockBody")?.addEventListener("click",async e=>{
 $("#dockReactPop")?.addEventListener("click",async e=>{const b=e.target.closest("[data-react]");if(!b||!msgReactMsg)return;const mid=msgReactMsg;msgReactPopClose();await msgReactToggle(mid,b.dataset.react);});
 let msgForwardBody="";
 function msgPopClose(id){const el=$(id);if(el)el.hidden=true;}
-function msgForwardRender(){const list=$("#msgForwardList");if(!list)return;const q=(($("#msgForwardSearch")||{}).value||"").trim().toLowerCase();const rows=msgPanelCache.filter(c=>c.peer_id&&(!q||(c.peer_name||"").toLowerCase().includes(q)||(c.peer_username||"").toLowerCase().includes(q)));list.innerHTML=rows.length?rows.map(c=>'<button type="button" class="msg-pop-person" data-fwd="'+DRMUtils.esc(c.peer_id)+'">'+msgAvatar(c.peer_avatar_url,"msg-pop-avatar")+'<span>'+DRMUtils.esc(c.peer_name)+'</span></button>').join(""):'<div class="msg-pop-note">No chats yet — start a chat first, then forward here.</div>';}
-async function msgForwardOpen(body,btn){msgForwardBody=body;const el=$("#msgForwardPop");if(!el)return;msgPopClose("#msgGifPop");if(!msgPanelCache.length){try{await loadMsgPanel();}catch{}}msgForwardRender();el.hidden=false;const r=btn.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8))+"px";el.style.top=Math.max(8,Math.min(r.top-h-15,window.innerHeight-h-8))+"px";if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgForwardSearch")?.focus();}
-$("#msgForwardSearch")?.addEventListener("input",msgForwardRender);
+/* 5A Forward sheet Recent + People (gallery uiux-errors-10e): Recent
+   chats first, then People from /api/messages/people-search (2+ chars)
+   so a new follower with no chat yet can still receive a forward.
+   The API hides banned/suspended and block/restrict either way; the
+   send endpoint re-enforces blocks server-side. */
+let msgFwdPeople={q:"",list:[],loading:false},msgFwdTimer=null;
+function msgFwdRow(id,name,username,avatar){return '<button type="button" class="msg-pop-person" data-fwd="'+DRMUtils.esc(id)+'">'+msgAvatar(avatar,"msg-pop-avatar")+'<span class="msg-fwd-meta"><b>'+DRMUtils.esc(name)+'</b><span>'+(username?"@"+DRMUtils.esc(username):"")+'</span></span><span class="msg-fwd-send">Send</span></button>';}
+function msgForwardRender(){
+ const list=$("#msgForwardList");if(!list)return;
+ const q=(($("#msgForwardSearch")||{}).value||"").trim().toLowerCase().replace(/^@+/,"");
+ const recent=msgPanelCache.filter(c=>c.peer_id&&(!q||(c.peer_name||"").toLowerCase().includes(q)||(c.peer_username||"").toLowerCase().includes(q)));
+ const recentIds=new Set(recent.map(c=>String(c.peer_id)));
+ let peopleHtml;
+ if(q.length<2)peopleHtml='<div class="msg-pop-note">Search 2+ letters — new followers included, no chat needed.</div>';
+ else if(msgFwdPeople.q!==q||msgFwdPeople.loading)peopleHtml='<div class="msg-pop-note">Searching people…</div>';
+ else{const people=msgFwdPeople.list.filter(x=>!recentIds.has(String(x.id)));peopleHtml=people.length?people.map(x=>msgFwdRow(x.id,x.name,x.username,x.avatar_url)).join(""):'<div class="msg-pop-note">No people match “'+DRMUtils.esc(q)+'”.</div>';}
+ list.innerHTML='<div class="msg-fwd-label">Recent chats</div>'+(recent.length?recent.map(c=>msgFwdRow(c.peer_id,c.peer_name,c.peer_username,c.peer_avatar_url)).join(""):'<div class="msg-pop-note">'+(q?"No recent chats match.":"No recent chats yet.")+'</div>')+'<div class="msg-fwd-label">People</div>'+peopleHtml;
+}
+function msgFwdPeopleFetch(q){
+ clearTimeout(msgFwdTimer);
+ if(q.length<2){msgFwdPeople={q:"",list:[],loading:false};msgForwardRender();return;}
+ msgFwdPeople={q,list:[],loading:true};msgForwardRender();
+ msgFwdTimer=setTimeout(async()=>{
+  try{const d=await msgApi("messages/people-search?q="+encodeURIComponent(q));if(msgFwdPeople.q===q){msgFwdPeople={q,list:d.people||[],loading:false};msgForwardRender();}}
+  catch{if(msgFwdPeople.q===q){msgFwdPeople={q,list:[],loading:false};msgForwardRender();}}
+ },250);
+}
+async function msgForwardOpen(body,btn){
+ msgForwardBody=body;const el=$("#msgForwardPop");if(!el)return;msgPopClose("#msgGifPop");
+ /* Sheet head lives in homepage.html (out of this component's files):
+    set the gallery title/subtitle/search hint from the owner JS. */
+ const head=el.querySelector(".msg-pop-head strong");if(head)head.textContent="Forward link";
+ let sub=el.querySelector(".msg-fwd-sub");
+ if(!sub){sub=document.createElement("div");sub.className="msg-fwd-sub";el.querySelector(".msg-pop-head")?.after(sub);}
+ sub.textContent=String(body||"").slice(0,90);
+ const search=$("#msgForwardSearch");if(search){search.value="";search.placeholder="Search people or chats";search.setAttribute("aria-label","Search people or chats");}
+ msgFwdPeople={q:"",list:[],loading:false};
+ if(!msgPanelCache.length){try{await loadMsgPanel();}catch{}}
+ msgForwardRender();el.hidden=false;
+ const r=btn.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+ el.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8))+"px";
+ el.style.top=Math.max(8,Math.min(r.top-h-15,window.innerHeight-h-8))+"px";
+ if(matchMedia("(hover:hover) and (pointer:fine)").matches)search?.focus();
+}
+$("#msgForwardSearch")?.addEventListener("input",e=>{msgFwdPeopleFetch(e.target.value.trim().toLowerCase().replace(/^@+/,""));msgForwardRender();});
 $("#msgForwardList")?.addEventListener("click",async e=>{const b=e.target.closest("[data-fwd]");if(!b||!msgForwardBody)return;const body=msgForwardBody;b.disabled=true;try{await msgApi("messages",{method:"POST",body:JSON.stringify({recipient_id:b.dataset.fwd,body})});msgPopClose("#msgForwardPop");msgForwardBody="";msgToast("Forwarded.");loadMsgPanel();}catch(err){b.disabled=false;msgToast(err.message||"Forward failed. Try again.");}});
 document.querySelectorAll("[data-popclose]").forEach(b=>b.addEventListener("click",()=>{msgPopClose("#msgForwardPop");msgPopClose("#msgGifPop");}));
 $("#msgDockMenu")?.addEventListener("click",async e=>{const b=e.target.closest("[data-dockact]");if(!b||!msgDockMenuMsg)return;const mid=msgDockMenuMsg,m=msgDockById[mid],btn=msgDockMenuBtn;msgDockMenuClose();if(!m)return;const act=b.dataset.dockact;

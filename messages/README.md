@@ -108,8 +108,11 @@ the message (flips below if there is no space) with exactly:
   migration `0028_message_remove_report.sql`, applied to production).
   Thread, Chats preview/unread, unread count, reply quotes and
   reactions all filter it; the other side still sees it.
-- **Forward** — picker (search + existing chats); sends through the
-  normal send API, so blocked / who-can-message rules apply.
+- **Forward** — 5A frosted sheet (gallery `uiux-errors-10e`): Recent
+  chats + People (`/api/messages/people-search`, 2+ chars, deduped
+  against Recent) in both the dock picker and `/messages`, so a new
+  follower with no chat yet can receive a forward. Sends through the
+  normal send API; block/restrict rules apply server-side.
 - **Report** — one report per reporter+message (`message_reports`);
   Owner/Moderators get a notification. Own messages cannot be reported.
 The old Copy/Open/Delete menu items are deleted (a delete-for-everyone

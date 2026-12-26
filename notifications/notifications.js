@@ -35,7 +35,7 @@ async function notifRunSearch(append){
   if(seq!==notifSearchSeq)return;
   if(!r.ok)throw new Error("Search failed ("+r.status+")");
   const d=await r.json();if(seq!==notifSearchSeq)return;
-  const rows=d.notifications||[];
+  const rows=(d.notifications||[]).filter(n=>!(notifPendingUndo&&notifPendingUndo.kind==="delete"&&String(n.id)===String(notifPendingUndo.id)));
   if(append){const seen=new Set((notifSearchRows||[]).map(n=>n.id));notifSearchRows=[...(notifSearchRows||[]),...rows.filter(n=>!seen.has(n.id))];}
   else notifSearchRows=rows;
   notifSearchTotal=Number(d.search_total??notifSearchRows.length);
@@ -57,9 +57,17 @@ function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidde
    tab without a reload — A's cached notifications must never merge
    into B's bell. The owner guard here is the backstop for every
    page; homepage setSignedIn also calls resetNotifications(). */
-function resetNotifications(){notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
+function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
 window.resetNotifications=resetNotifications;
-async function loadNotifications(opts){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;const panel=notif$("#notificationPanel");const freeze=!!(opts&&opts.poll&&panel&&!panel.hidden);try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();const fresh=d.notifications||[];notifTotal=d.total??notifTotal;notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);
+async function loadNotifications(opts){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;const panel=notif$("#notificationPanel");const freeze=!!(opts&&opts.poll&&panel&&!panel.hidden);try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();
+ /* 10A: a pending delete/mark-all is not on the server yet — a poll
+    must not resurrect the deleted row or the unread state. */
+ const pend=notifPendingUndo;
+ const fresh=(d.notifications||[]).filter(n=>!(pend&&pend.kind==="delete"&&String(n.id)===String(pend.id)));
+ if(pend&&pend.kind==="markall")fresh.forEach(n=>{if(pend.prev&&!pend.prev.has(n.id))pend.prev.set(n.id,n.read_at||null);if(!n.read_at)n.read_at=pend.at;});
+ notifTotal=d.total??notifTotal;
+ if(pend&&pend.kind==="markall"){notifBadge(0);notifProfileDot(0);}
+ else{notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);}
  if(freeze){
   /* Hold new items behind the pill; refresh known rows in the cache
      only — the rendered list, its scroll and focus stay untouched. */
@@ -99,7 +107,7 @@ function notifRow(n){const head=n.type==="pending_edit"?"Edited upload awaiting 
 function renderNotifications(){const list=notif$("#notificationList");if(!list)return;const q=notifQuery.trim();
  const searching=!!q;
  const source=searching?(notifSearchRows||[]):notifCache;
- const rows=source.filter(n=>!(notifPendingReject&&String(n.video_id)===String(notifPendingReject.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&(searching||notifFilter==="all"||!n.read_at));
+ const rows=source.filter(n=>!(notifPendingUndo&&notifPendingUndo.kind==="reject"&&String(n.video_id)===String(notifPendingUndo.id)&&(n.type==="pending_upload"||n.type==="pending_edit"))&&!(notifPendingUndo&&notifPendingUndo.kind==="delete"&&String(n.id)===String(notifPendingUndo.id))&&(searching||notifFilter==="all"||!n.read_at));
  const fa=notif$("#notifFilterAll"),fu=notif$("#notifFilterUnread");if(fa)fa.classList.toggle("is-active",notifFilter==="all");if(fu)fu.classList.toggle("is-active",notifFilter==="unread");
  const ring=notif$("#notificationSearchRing");if(ring)ring.hidden=!(searching&&notifSearchBusy);
  const meta=notif$("#notificationSearchMeta");
@@ -120,31 +128,52 @@ function renderNotifications(){const list=notif$("#notificationList");if(!list)r
   return g.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});};
  list.innerHTML=groups.map((g,i)=>'<div class="notif-section"><span>'+label(g)+'</span>'+(i===0&&g.rows.some(n=>!n.read_at)?'<button type="button" class="notif-seeall" data-notif-seeall>See all</button>':"")+'</div>'+g.rows.map(notifRow).join("")).join("")
  +((rows.length>notifVisible||(searching?notifSearchHasMore:notifCache.length<notifTotal))?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
-/* 2B Undo Toast (gallery uiux-errors-5): Reject looks instant — the
-   row leaves at once — but the verdict is only sent after 6 seconds.
-   Undo inside the frosted toast cancels it, so nothing was ever
-   rejected server-side. One pending reject at a time: a new verdict
-   commits the previous one first. Buttons lock during any verdict,
-   so a double-tap can never send two. */
-let notifPendingReject=null,notifVerdictBusy=new Set();
+/* 10A Frosted Undo Toast (gallery uiux-errors-10e; generalizes the
+   earlier 2B reject-only undo): Delete, Mark-all-read and Reject all
+   look instant, but the server call is delayed 6 seconds behind the
+   frosted toast. Undo inside the window cancels it — nothing was
+   ever sent, so the restore is exact. One pending action at a time:
+   starting another commits the previous one first. Leaving the page
+   inside the window still sends it (sendBeacon). */
+let notifPendingUndo=null,notifVerdictBusy=new Set();
 function notifUndoToast(){
  let t=document.querySelector(".notif-undo-toast");
  if(!t){t=document.createElement("div");t.className="notif-undo-toast";t.setAttribute("role","status");
-  t.innerHTML='<span class="dot"></span><span class="msg">Upload rejected</span><button type="button">Undo</button><span class="tbar"><i></i></span>';
+  t.innerHTML='<div class="notif-undo-row"><span class="msg"></span><button type="button">Undo</button></div><div class="tbar"><i></i></div>';
   document.body.appendChild(t);
   t.querySelector("button").addEventListener("click",e=>{e.stopPropagation();
-   if(!notifPendingReject)return;
-   clearTimeout(notifPendingReject.timer);notifPendingReject=null;
-   t.classList.remove("show");renderNotifications();notifToast("Reject undone — still pending.");
+   if(!notifPendingUndo)return;
+   const p=notifPendingUndo;notifPendingUndo=null;clearTimeout(p.timer);
+   t.classList.remove("show");p.undo();
   });}
  return t;
 }
-function notifCommitReject(){
- if(!notifPendingReject)return;
- const {id}=notifPendingReject;clearTimeout(notifPendingReject.timer);notifPendingReject=null;
- document.querySelector(".notif-undo-toast")?.classList.remove("show");
- notifSendVerdict(id,"reject");
+function notifQueueUndo(p){
+ notifCommitPendingUndo(); /* previous undo window ends now */
+ notifPendingUndo={...p,timer:setTimeout(notifCommitPendingUndo,6000)};
+ const t=notifUndoToast();
+ t.querySelector(".msg").textContent=p.msg;
+ t.classList.add("show");
+ const bar=t.querySelector(".tbar i");bar.style.transition="none";bar.style.transform="scaleX(1)";
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition="transform 6000ms linear";bar.style.transform="scaleX(0)";}));
 }
+function notifCommitPendingUndo(){
+ if(!notifPendingUndo)return;
+ const p=notifPendingUndo;notifPendingUndo=null;clearTimeout(p.timer);
+ document.querySelector(".notif-undo-toast")?.classList.remove("show");
+ p.commit();
+}
+function notifCancelPendingUndo(){
+ if(!notifPendingUndo)return;
+ clearTimeout(notifPendingUndo.timer);notifPendingUndo=null;
+ document.querySelector(".notif-undo-toast")?.classList.remove("show");
+}
+/* Leaving the page inside the undo window still sends the action. */
+window.addEventListener("pagehide",()=>{
+ if(!notifPendingUndo||!notifPendingUndo.beacon)return;
+ const {url,body}=notifPendingUndo.beacon;notifPendingUndo=null;
+ try{navigator.sendBeacon(url,new Blob([JSON.stringify(body)],{type:"application/json"}));}catch(e){}
+});
 async function notifSendVerdict(id,act){
  if(notifVerdictBusy.has(id))return;notifVerdictBusy.add(id);
  try{const r=await fetch("/api/moderation/"+act,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Failed");
@@ -154,24 +183,17 @@ async function notifSendVerdict(id,act){
  finally{notifVerdictBusy.delete(id);}
 }
 function notifVerdict(id,act,btn){
- if(notifVerdictBusy.has(id)||(notifPendingReject&&notifPendingReject.id===id))return;
+ if(notifVerdictBusy.has(id)||(notifPendingUndo&&notifPendingUndo.kind==="reject"&&notifPendingUndo.id===id))return;
  const row=btn?.closest(".notif-row,#notifDetail");
  row?.querySelectorAll(".notif-btn").forEach(b=>b.disabled=true);
- if(act==="approve"){notifCommitReject();notifSendVerdict(id,"approve");return;}
- notifCommitReject(); /* previous undo window ends now */
+ if(act==="approve"){notifCommitPendingUndo();notifSendVerdict(id,"approve");return;}
  const det=notif$("#notifDetail");if(det)det.hidden=true;
- notifPendingReject={id,timer:setTimeout(notifCommitReject,6000)};
+ notifQueueUndo({kind:"reject",id,msg:"Upload rejected",
+  beacon:{url:"/api/moderation/reject",body:{id}},
+  commit:()=>notifSendVerdict(id,"reject"),
+  undo:()=>{renderNotifications();notifToast("Reject undone — still pending.");}});
  renderNotifications(); /* row leaves at once, as in the gallery */
- const t=notifUndoToast();t.classList.add("show");
- const bar=t.querySelector(".tbar i");bar.style.transition="none";bar.style.transform="scaleX(1)";
- requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition="transform 6000ms linear";bar.style.transform="scaleX(0)";}));
 }
-/* Leaving the page inside the undo window still sends the reject. */
-window.addEventListener("pagehide",()=>{
- if(!notifPendingReject)return;
- const {id}=notifPendingReject;notifPendingReject=null;
- try{navigator.sendBeacon("/api/moderation/reject",new Blob([JSON.stringify({id})],{type:"application/json"}));}catch(e){}
-});
 function openNotifDetail(n){const d=notif$("#notifDetail"),b=notif$("#notifDetailBody");if(!d||!b)return;
  b.innerHTML='<div class="notif-detail-top">'+(n.thumbnail_url?'<img class="notif-detail-poster" loading="lazy" decoding="async" src="'+DRMUtils.esc(n.thumbnail_url)+'" alt="">':"")
  +'<div class="notif-detail-main"><h3>'+DRMUtils.esc(n.video_title||n.title||'Notification')+'</h3>'
@@ -214,7 +236,7 @@ document.addEventListener("click",async e=>{
   const mh=menu.offsetHeight;menu.style.top=(r.bottom+6+mh<=window.innerHeight-8?r.bottom+6:Math.max(8,r.top-mh-6))+"px";return;}
  if(rd){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(rd.dataset.notifRead);if(n)n.read_at=Date.now();renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:rd.dataset.notifRead})}).then(loadNotifications).catch(()=>loadNotifications());return;}
  if(ur){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();const n=notifFind(ur.dataset.notifUnread);if(n)n.read_at=null;renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ur.dataset.notifUnread,unread:true})}).then(loadNotifications).catch(()=>loadNotifications());return;}
- if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifCache=notifCache.filter(x=>x.id!==del.dataset.notifDelete);if(notifSearchRows)notifSearchRows=notifSearchRows.filter(x=>x.id!==del.dataset.notifDelete);renderNotifications();notifBadge(notifCache.filter(x=>!x.read_at).length);fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:del.dataset.notifDelete})}).then(loadNotifications).catch(()=>loadNotifications());return;}
+ if(del){e.stopPropagation();e.stopImmediatePropagation();document.querySelector(".notif-row-menu-portal")?.remove();notifDeleteWithUndo(del.dataset.notifDelete);return;}
  if(ap){e.stopPropagation();notifVerdict(ap.dataset.notifApprove,"approve",ap);return;}
  if(rj){e.stopPropagation();notifVerdict(rj.dataset.notifReject,"reject",rj);return;}
  if(op){const n=notifFind(op.dataset.notifOpen);if(n)notifRoute(n);return;}
@@ -250,7 +272,51 @@ document.addEventListener("scroll",e=>{if(!e.target.closest||!e.target.closest("
 setInterval(()=>{if(window.__currentUser&&notifPref("notifAutoRefresh"))loadNotifications({poll:true});},15000);
 
 
-function notifMarkAll(){fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})}).then(()=>{loadNotifications();});}
+function notifUnreadSync(){
+ const unread=notifCache.filter(x=>!x.read_at);
+ notifBadge(unread.length);
+ notifProfileDot(unread.length,unread.some(n=>/pending|report|apply|application|approval/.test(String(n.type||""))));
+}
+/* 10A delete: row leaves at once, server delete waits 6s. Undo puts
+   the exact item back at its exact index (cache + search rows). */
+function notifDeleteWithUndo(id){
+ if(notifPendingUndo&&notifPendingUndo.kind==="delete"&&String(notifPendingUndo.id)===String(id))return;
+ const item=notifFind(id);
+ const cacheIdx=notifCache.findIndex(x=>String(x.id)===String(id));
+ const searchIdx=notifSearchRows?notifSearchRows.findIndex(x=>String(x.id)===String(id)):-1;
+ notifCache=notifCache.filter(x=>String(x.id)!==String(id));
+ if(notifSearchRows)notifSearchRows=notifSearchRows.filter(x=>String(x.id)!==String(id));
+ notifHeld=notifHeld.filter(x=>String(x.id)!==String(id));
+ renderNotifications();notifUnreadSync();
+ notifQueueUndo({kind:"delete",id,msg:"Notification deleted",
+  beacon:{url:"/api/notifications/delete",body:{id}},
+  commit:()=>{fetch("/api/notifications/delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})}).then(loadNotifications).catch(()=>loadNotifications());},
+  undo:()=>{
+   if(item){
+    if(cacheIdx>=0&&!notifCache.some(x=>String(x.id)===String(id)))notifCache.splice(Math.min(cacheIdx,notifCache.length),0,item);
+    if(searchIdx>=0&&notifSearchRows&&!notifSearchRows.some(x=>String(x.id)===String(id)))notifSearchRows.splice(Math.min(searchIdx,notifSearchRows.length),0,item);
+   }
+   renderNotifications();notifUnreadSync();notifToast("Undo — notification restored.");
+  }});
+}
+/* 10A mark-all-read: unread state clears at once, the server call
+   waits 6s. Undo restores every row's exact previous read_at. */
+function notifMarkAll(){
+ if(notifPendingUndo&&notifPendingUndo.kind==="markall")return;
+ const at=Date.now(),prev=new Map();
+ for(const n of [...notifCache,...(notifSearchRows||[]),...notifHeld]){
+  if(!prev.has(n.id))prev.set(n.id,n.read_at||null);
+  if(!n.read_at)n.read_at=at;
+ }
+ renderNotifications();notifBadge(0);notifProfileDot(0);
+ notifQueueUndo({kind:"markall",at,prev,msg:"All notifications marked read",
+  beacon:{url:"/api/notifications/read",body:{all:true}},
+  commit:()=>{fetch("/api/notifications/read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})}).then(()=>{loadNotifications();}).catch(()=>loadNotifications());},
+  undo:()=>{
+   for(const n of [...notifCache,...(notifSearchRows||[]),...notifHeld])if(prev.has(n.id))n.read_at=prev.get(n.id);
+   renderNotifications();notifUnreadSync();notifToast("Undo — unread restored.");
+  }});
+}
 function notifSyncSettings(){document.querySelectorAll("[data-nset]").forEach(b=>b.setAttribute("aria-checked",String(notifPref(b.dataset.nset))));}
 /* 6A settings sheet: reflect toggle changes without a reload. */
 document.addEventListener("drm-settings-applied",()=>{notifSyncSettings();if(window.__currentUser)loadNotifications({poll:true});});

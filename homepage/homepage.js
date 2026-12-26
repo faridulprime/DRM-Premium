@@ -10,9 +10,13 @@ function drmDialogClose(d,done){if(window.DRMAnim){window.DRMAnim.dialogClose(d,
 /* ================= SECTION: State ================= */
 let videos=[],categories=[],settings={};
 let categoryOptionsKey="";
-/* Dropdown component (design 02 Apple Frosted, /dropdown/). Options are
-   rebuilt from real categories; values stay category slugs. */
-const categoryDropdown=DRMDropdown.create($("#categoryFilter"),{label:"Category",options:[{value:"all",label:"All categories"}],value:"all"});
+/* 1A Frosted Category Pill (gallery uiux-errors-10e): the visible
+   pill above the grid IS the category filter — current category +
+   chevron, tap opens the frosted menu, All is the default. The old
+   hidden dropdown state (unreachable from the homepage) is deleted
+   whole; this slug is the one state, options rebuilt from real
+   categories in categoryOptions(). */
+let activeCategorySlug="all";
 let renderLimit=24;
 const RENDER_BATCH=24;
 /* Homepage sections (D1 home_sections), fetched once per page load.
@@ -299,16 +303,14 @@ window.DRMFolderFilter={
  matchesCategory
 };
 
-/* 1A Frosted Filter Tray (gallery uiux-errors-10): active category /
-   folder filters are always visible as chips above the grid; tapping
-   a chip's x clears only that filter. The category dropdown itself
-   stays hidden state (its old .library-tools row is deleted) — the
-   chip is the visible surface, so ?category= can never hide. */
+/* Active-filter chips beside the 1A category pill: the pill itself
+   shows the category, so the tray only carries the folder filter;
+   tapping its x clears only that filter. */
 function activeFilters(includeCategory=true){
  const out=[];
- if(includeCategory&&categoryDropdown.value&&categoryDropdown.value!=="all"){
-  const opt=categoryOptions().options.find(o=>o.value===categoryDropdown.value);
-  const label=opt?opt.label:categoryDropdown.value;
+ if(includeCategory&&activeCategorySlug&&activeCategorySlug!=="all"){
+  const opt=categoryOptions().options.find(o=>o.value===activeCategorySlug);
+  const label=opt?opt.label:activeCategorySlug;
   out.push({kind:"category",label,scope:label+" category"});
  }
  if(folderFilter)out.push({kind:"folder",label:folderFilter.label,scope:(folderFilter.group==="year"||folderFilter.year)?"year "+folderFilter.label:folderFilter.label+" folder"});
@@ -316,27 +318,89 @@ function activeFilters(includeCategory=true){
 }
 function renderFilterTray(){
  const tray=$("#filterTray");if(!tray)return;
- const chips=activeFilters();
+ const chips=activeFilters(false);
  tray.hidden=!chips.length;
  tray.innerHTML=chips.map(c=>'<span class="filter-chip">'+DRMUtils.esc(c.label)+' <button type="button" data-clear-filter="'+c.kind+'" aria-label="Remove '+DRMUtils.esc(c.scope)+' filter">×</button></span>').join("");
 }
 function emptyFilterText(query,includeCategory=true){
  const filters=activeFilters(includeCategory),scopes=filters.map(f=>f.scope).join(" and ");
- if(query&&filters.length)return "No results for \u201c"+query+"\u201d in "+scopes+". Remove a filter chip to search more widely.";
+ if(query&&filters.length)return "No results for \u201c"+query+"\u201d in "+scopes+". Choose All in the category pill or remove a filter chip to search more widely.";
  if(query)return "No results for \u201c"+query+"\u201d. Try a different spelling or fewer words.";
- if(filters.length)return "No content in "+scopes+" yet. Remove a filter chip to see more.";
+ if(filters.length)return "No content in "+scopes+" yet. Choose All in the category pill or remove a filter chip to see more.";
  return "";
 }
 $("#filterTray")?.addEventListener("click",e=>{
  const btn=e.target.closest("[data-clear-filter]");if(!btn)return;
- if(btn.dataset.clearFilter==="category"){
-  categoryDropdown.value="all";syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();
- }else if(btn.dataset.clearFilter==="folder"){
+ if(btn.dataset.clearFilter==="folder"){
   renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;
   window.DRMFolderFilterUI?.clearActive();
   window.DRMFolderFilter.clear();
  }
 });
+
+/* 1A pill paint + menu wiring. Menu options come from
+   categoryOptions() (real categories, All first); the selected row
+   carries the gallery blue check. Selecting filters the grid and
+   syncs ?category= through the same URL path as before. */
+function paintCategoryPill(){
+ const pill=$("#categoryPill"),menu=$("#categoryMenu"),label=$("#categoryPillLabel");
+ if(!pill||!menu||!label)return;
+ const opts=categoryOptions();
+ if(activeCategorySlug!=="all"&&!opts.slugs.includes(activeCategorySlug))activeCategorySlug="all";
+ const current=opts.options.find(o=>o.value===activeCategorySlug);
+ label.textContent=activeCategorySlug==="all"?"All":(current?current.label:activeCategorySlug);
+ pill.classList.toggle("is-filtered",activeCategorySlug!=="all");
+ menu.innerHTML=opts.options.map(o=>'<button type="button" role="option" aria-selected="'+(o.value===activeCategorySlug)+'" class="'+(o.value===activeCategorySlug?"sel":"")+'" data-category-slug="'+DRMUtils.esc(o.value)+'">'+DRMUtils.esc(o.label)+' <span class="cat-check" aria-hidden="true">\u2713</span></button>').join("");
+}
+function setCategoryMenuOpen(open,focusSelected){
+ const pill=$("#categoryPill"),menu=$("#categoryMenu");
+ if(!pill||!menu)return;
+ menu.hidden=!open;
+ pill.setAttribute("aria-expanded",String(open));
+ if(open&&focusSelected)(menu.querySelector("button.sel")||menu.querySelector("button"))?.focus();
+}
+$("#categoryPill")?.addEventListener("click",()=>{
+ const menu=$("#categoryMenu");
+ if(menu.hidden)paintCategoryPill();
+ setCategoryMenuOpen(menu.hidden);
+});
+$("#categoryPill")?.addEventListener("keydown",e=>{
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setCategoryMenuOpen(true,true);}
+ else if(e.key==="Escape")setCategoryMenuOpen(false);
+});
+$("#categoryMenu")?.addEventListener("click",e=>{
+ const btn=e.target.closest("[data-category-slug]");if(!btn)return;
+ activeCategorySlug=btn.dataset.categorySlug||"all";
+ setCategoryMenuOpen(false);
+ paintCategoryPill();
+ syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();
+ $("#categoryPill")?.focus({preventScroll:true});
+});
+$("#categoryMenu")?.addEventListener("keydown",e=>{
+ const rows=[...e.currentTarget.querySelectorAll("button")];
+ const idx=rows.indexOf(document.activeElement);
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+  e.preventDefault();
+  const next=e.key==="ArrowDown"?Math.min(idx+1,rows.length-1):Math.max(idx-1,0);
+  rows[next]?.focus();
+ }else if(e.key==="Home"){e.preventDefault();rows[0]?.focus();}
+ else if(e.key==="End"){e.preventDefault();rows[rows.length-1]?.focus();}
+ else if(e.key==="Escape"){e.preventDefault();setCategoryMenuOpen(false);$("#categoryPill")?.focus({preventScroll:true});}
+ else if(e.key==="Tab")setCategoryMenuOpen(false);
+});
+/* 4A Did-you-mean: tapping the frosted suggestion card applies
+   the suggested title as the new query (mirror + URL sync run
+   through the one search input handler in search/search.js). */
+document.addEventListener("click",e=>{
+ const card=e.target.closest(".search-dym");if(!card)return;
+ const input=$("#search");if(!input)return;
+ input.value=card.dataset.dymTitle||"";
+ input.dispatchEvent(new Event("input",{bubbles:true}));
+});
+document.addEventListener("pointerdown",e=>{
+ const wrap=$("#categoryPillWrap");
+ if(wrap&&!wrap.contains(e.target))setCategoryMenuOpen(false);
+},true);
 
 /* Movies expand panel: /movies page deleted (2026-12-09). Sidebar
    Movies (/#movies) expands this area on the homepage with animation;
@@ -566,13 +630,13 @@ function categoryOptions(){
 }
 function render(append=false){
  ensureSectionManager();
- const cat=slugifyCategory(categoryDropdown.value);
  const opts=categoryOptions();
  if(categoryOptionsKey!==opts.key){
   categoryOptionsKey=opts.key;
-  categoryDropdown.setOptions(opts.options,opts.slugs.includes(cat)?cat:"all");
+  if(activeCategorySlug!=="all"&&!opts.slugs.includes(activeCategorySlug))activeCategorySlug="all";
  }
- const activeCategory=categoryDropdown.value;
+ paintCategoryPill();
+ const activeCategory=activeCategorySlug;
  renderFilterTray();
  let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
  const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
@@ -603,6 +667,26 @@ function render(append=false){
      rank()), result-count heading, reason chips + highlight. */
   const ranked=filteredAll.slice().sort((a,b)=>(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0))||String(b.release_date||"").localeCompare(String(a.release_date||"")));
   const items=ranked.slice(0,renderLimit);
+  /* 4A Did-you-mean: no results, or only weak (non-title) matches,
+     gets the frosted suggestion card for the closest real title
+     in the current category/folder scope. */
+  const weakSearch=!ranked.length||window.DRMSearch.rank(ranked[0])<=150;
+  const suggestion=weakSearch&&window.DRMSearch.suggestion
+   ?window.DRMSearch.suggestion(videos.filter(v=>matchesCategory(v,activeCategory)&&matchesFolder(v,folderFilter)))
+   :null;
+  if(suggestion&&!ranked.some(v=>v.id===suggestion.id)){
+   const year=suggestion.release_date?String(suggestion.release_date).slice(0,4):"";
+   const meta=[suggestion.rating?"\u2605 "+suggestion.rating:"",suggestion.category||"",year].filter(Boolean).join(" \u00b7 ");
+   const dym=document.createElement("button");
+   dym.type="button";dym.className="search-dym";dym.dataset.dymTitle=suggestion.title;
+   dym.setAttribute("aria-label","Did you mean "+suggestion.title+"?");
+   dym.innerHTML='<img class="search-dym-poster" src="'+DRMUtils.esc(suggestion.thumbnail_url||"https://placehold.co/144x192/252728/e5e8eb?text=DRM")+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'https://placehold.co/144x192/252728/e5e8eb?text=DRM\'">'
+    +'<span class="search-dym-copy"><span class="search-dym-small">Did you mean?</span>'
+    +'<span class="search-dym-title">'+DRMUtils.esc(suggestion.title)+(year?" ("+year+")":"")+'</span>'
+    +(meta?'<span class="search-dym-meta">'+DRMUtils.esc(meta)+' \u2014 tap to search this title</span>':"")
+    +'</span>';
+   rows.append(dym);
+  }
   if(items.length){
    const el=document.createElement("section");
    el.className="video-row home-row";
@@ -614,7 +698,7 @@ function render(append=false){
    rows.append(el);
    decorateSearchCards(el,items);
   }
-  const emptyEl=$("#emptyState");emptyEl.hidden=filteredAll.length>0;
+  const emptyEl=$("#emptyState");emptyEl.hidden=filteredAll.length>0||Boolean(rows.querySelector(".search-dym"));
   if(!filteredAll.length)emptyEl.textContent=emptyFilterText(searchQuery);
   const more=$("#loadMoreVideos");
   if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
@@ -669,7 +753,7 @@ function render(append=false){
    renderedSections++;
   }
   const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0&&renderedSections>0;
-  if(!emptyEl.hidden)emptyEl.textContent=!homePool.length?(emptyFilterText(window.DRMSearch?window.DRMSearch.query():"")||(videos.length?"No videos found.":"No content has been added yet. Coming soon.")):(activeFilters().length?"Content exists, but no homepage section shows it under the active filters. Remove a filter chip to see more.":"Content exists, but no homepage section is showing it yet.");
+  if(!emptyEl.hidden)emptyEl.textContent=!homePool.length?(emptyFilterText(window.DRMSearch?window.DRMSearch.query():"")||(videos.length?"No videos found.":"No content has been added yet. Coming soon.")):(activeFilters().length?"Content exists, but no homepage section shows it under the active filters. Choose All in the category pill or remove a filter chip to see more.":"Content exists, but no homepage section is showing it yet.");
   const more=$("#loadMoreVideos");if(more)more.hidden=true;
   window.DRMContentCard.fitAll();
   return;
@@ -918,11 +1002,12 @@ function restoreHomeFilters(){
  const params=new URLSearchParams(location.search),opts=categoryOptions();
  categoryOptionsKey=opts.key;
  const requested=slugifyCategory(params.get("category")||"all");
- categoryDropdown.setOptions(opts.options,opts.slugs.includes(requested)?requested:"all");
+ activeCategorySlug=opts.slugs.includes(requested)?requested:"all";
+ paintCategoryPill();
  window.DRMSearch?.restoreQuery(params);
 }
 function syncHomeFilterUrl(){
- const params=new URLSearchParams(location.search),category=categoryDropdown.value;
+ const params=new URLSearchParams(location.search),category=activeCategorySlug;
  if(category&&category!=="all")params.set("category",category);else params.delete("category");
  window.DRMSearch?.syncQuery(params);
  const next=location.pathname+(params.toString()?"?"+params.toString():"")+location.hash;
@@ -998,7 +1083,7 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")openAccountMenu(false);});
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);const href=a.getAttribute("href")||"";if(href.startsWith("/"))return;const tab=href.slice(1);if(tab)sendTabView(tab);}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const moreBtn=e.target.closest("[data-sec-more]");const lessBtn=e.target.closest("[data-sec-less]");if(moreBtn||lessBtn){e.stopPropagation();const el=(moreBtn||lessBtn).closest("[data-section-id]");const state=el&&sectionState.get(el.dataset.sectionId);if(!state)return;if(moreBtn){const from=Math.min(state.shown,state.pool.length);state.shown=Math.min(state.pool.length,state.shown+SECTION_STEP);el.querySelector(".cards")?.insertAdjacentHTML("beforeend",state.pool.slice(from,state.shown).map(window.DRMContentCard.html).join(""));window.DRMContentCard.fitAll();}else{state.shown=state.initial;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,state);return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#categoryFilter").addEventListener("change",()=>{syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const moreBtn=e.target.closest("[data-sec-more]");const lessBtn=e.target.closest("[data-sec-less]");if(moreBtn||lessBtn){e.stopPropagation();const el=(moreBtn||lessBtn).closest("[data-section-id]");const state=el&&sectionState.get(el.dataset.sectionId);if(!state)return;if(moreBtn){const from=Math.min(state.shown,state.pool.length);state.shown=Math.min(state.pool.length,state.shown+SECTION_STEP);el.querySelector(".cards")?.insertAdjacentHTML("beforeend",state.pool.slice(from,state.shown).map(window.DRMContentCard.html).join(""));window.DRMContentCard.fitAll();}else{state.shown=state.initial;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,state);return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  window.DRMContentDetail?.init();
  /* 1B Cinematic Loader: wordmark + progress line while loading;

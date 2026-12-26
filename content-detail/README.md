@@ -70,9 +70,16 @@ scrolling works. Mobile poster is a tall portrait card (~70% width,
 max 280px, 2/3 aspect) below the close button. Badges one per corner
 on the poster and on related cards: rating top-left, quality top-right
 (real data only), type bottom-left, category bottom-right; views only
-if the API provides them. Related = 30 Latest
-Released cards, newest `release_date` first, current title excluded;
-mobile related grid is 2 per row. Telegram backup link
+if the API provides them. Related is 3A True Related
+(`scoreRelated()` in `content-detail.js`): shared cast/genre/
+category/year score first with a reason chip on the card ("Same
+cast" / "Same genre" / "Same category" / "Same year", `.rel-reason`
+in `content-detail.css`); zero-score titles fill leftover slots as
+Latest (newest `release_date` first, no chip), 30 cards, current
+title excluded; mobile related grid is 2 per row. When the video
+has a `trailer_url`, the poster centre carries the glass trailer
+play button (`.detail-trailer-play`) opening the card-owned modal
+player (`DRMContentCard.openTrailer`). Telegram backup link
 (https://t.me/DRM_Backup) sits under the 3B download panel.
 Desktop left column: poster card, then a 300x250 ad slot
 (`.detail-ad`, hidden until `ad-gateway/detail-ad.js` confirms

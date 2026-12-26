@@ -516,6 +516,17 @@
       "notes": [
         "CREATE TABLE/INDEX IF NOT EXISTS; re-running is safe. API also creates lazily, so code may deploy before this is applied."
       ]
+    },
+    {
+      "order": 48,
+      "file": "0046_trailer_url.sql",
+      "purpose": "videos.trailer_url: optional canonical YouTube trailer URL per card (2A-modified, gallery uiux-errors-10e); card centre glass play button + modal embed show only when set. Upload create/edit validate watch/youtu.be/Shorts/embed and store the rebuilt watch URL; the pending-edit payload carries it through website + Telegram approval.",
+      "depends_on": [
+        "0001_admin.sql"
+      ],
+      "notes": [
+        "ALTER TABLE ADD COLUMN is not re-runnable once applied. API/bot add the column lazily and fail safe, so code may deploy before this is applied."
+      ]
     }
   ]
 }

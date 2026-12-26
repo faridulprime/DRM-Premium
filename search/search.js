@@ -68,6 +68,50 @@ window.DRMSearch = {
     if (words.some((w) => f.storyline.includes(w))) return "Storyline match";
     return "Match";
   },
+  /* 4A Did-you-mean (gallery uiux-errors-10e): closest title by
+     edit distance when a search finds nothing (or only weak,
+     non-title matches). Compares the query against the full
+     normalized title and each title word, so "avtar" finds
+     "Avatar" and "conjurnig" finds "The Conjuring". Threshold
+     scales with query length; an exact title is never suggested
+     (it would already be result #1). */
+  suggestion(pool) {
+    const q = window.DRMSearch.query().replace(/\s+/g, " ");
+    if (q.length < 3 || !Array.isArray(pool) || !pool.length) return null;
+    const norm = (t) => String(t || "").toLowerCase()
+      .replace(/\([^)]*\)/g, " ").replace(/[^\p{L}\p{N} ]/gu, " ")
+      .replace(/\s+/g, " ").trim();
+    const dist = (a, b) => {
+      if (Math.abs(a.length - b.length) > 3) return 99;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+            prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+      }
+      return prev[b.length];
+    };
+    const maxDist = q.length <= 4 ? 1 : q.length <= 8 ? 2 : 3;
+    let best = null, bestScore = Infinity;
+    for (const v of pool) {
+      const title = norm(v.title);
+      if (!title || title === q) continue;
+      let d = dist(q, title);
+      for (const word of title.split(" ")) {
+        if (word.length >= 3) d = Math.min(d, dist(q, word));
+      }
+      /* A shared long prefix counts as closer than raw distance
+         (missing/extra tail letters are the common typo). */
+      let prefix = 0;
+      while (prefix < Math.min(q.length, title.length) && q[prefix] === title[prefix]) prefix++;
+      const score = d - (prefix >= 4 ? 0.5 : 0);
+      if (d <= maxDist && score < bestScore) { best = v; bestScore = score; }
+    }
+    return best;
+  },
   restoreQuery(params) {
     const el = $("#search"); if (!el) return;
     el.value = params.get("q") || "";

@@ -29,6 +29,11 @@ footer links, and the old Soft Neumorphic / Frosted Glass designs.
 When replacing this design, delete the old one whole; never blend.
 
 Avatars without a photo show `assets/icons/default-avatar.svg`.
+Avatar upload is 6A auto-compress + crop/adjust (gallery
+`uiux-errors-10e`): any-size JPG/PNG/WebP opens the frosted crop
+sheet (drag/pinch/zoom, square stage, circular guide); canvas crops
+to max 512px and steps quality/size down until <=2 MB, then the
+existing save sends `avatar_data_url`. No >2 MB rejection.
 
 - Reset settings is 7B Hold-to-Reset Ring + Undo (gallery
   `uiux-errors-10b`): hold the 118px ring 1.2s (tap does nothing),

@@ -37,8 +37,13 @@ exact first hit) and `<mark class="search-mark">` title highlights;
 those styles live at the end of `search.css`.
 
 ## What remains elsewhere
-- The category filter (`#categoryFilter`, shares the URL as
+- The category filter (1A Frosted Category Pill, shares the URL as
   `?category=`) is homepage logic in `homepage/homepage.js`.
+- 4A Did-you-mean (`DRMSearch.suggestion(pool)` in `search.js`,
+  `.search-dym` frosted card styles at the end of `search.css`):
+  on no/weak (non-title) search results the homepage shows the
+  closest real title by edit distance; tapping it applies that
+  title as the query.
 - Other pages' own search boxes (signup, Chats panel, public-profile
   upload search) belong to those components; this one is homepage-only.
 

@@ -86,13 +86,16 @@ injected from their own folders.
 - The profile menu (markup/CSS/logic) is `profile-menu/profile-menu.*` —
   this page only carries its placeholder and calls
   `window.DRMProfileMenu` (`setIdentity`/`setSignedIn`).
-- Category filter (`#categoryFilter`) is the shared dropdown
-  component (`/dropdown/`, design 02 Apple Frosted), kept as hidden
-  state; options rebuild from real categories with slug values,
-  `?category=` deep-link kept. Active category/folder filters show as
-  1A Frosted Filter Tray chips (`#filterTray` in `homepage.html`,
-  `.filter-chip` in `homepage.css`, `renderFilterTray()` in
-  `homepage.js`); a chip's × clears only that filter, and empty
+- Category filter is the 1A Frosted Category Pill
+  (`#categoryPill`/`#categoryMenu` in `homepage.html`, `.cat-pill`/
+  `.cat-menu` in `homepage.css`, `paintCategoryPill()` in
+  `homepage.js`, gallery uiux-errors-10e): current category +
+  chevron above the grid, All by default, tap opens the frosted
+  menu (blue check on the selected row); options rebuild from real
+  categories with slug values, `?category=` deep-link kept. The old
+  hidden shared-dropdown state is deleted. The folder filter still
+  shows as a chip beside the pill (`#filterTray`, `.filter-chip`,
+  `renderFilterTray()`); its × clears only the folder, and empty
   states name the active search/filter scope.
   It is not a native `<select>` — the only native select left on the
   page is `#sbPage` inside the hidden Website Builder.

@@ -85,12 +85,16 @@ function render(){
   if(state.titleBadge){tn.textContent="✓ Title confirmed.";tn.classList.add("on");}else{tn.textContent="Got the right title? Turn on the blue badge beside it.";tn.classList.remove("on");}
   /* checks */
   const checks=[["Title verified",state.titleBadge],["Poster verified",state.posterBadge],["Languages picked",state.langs.length>0]];
-  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">'+(window.innerWidth<=760?'✓ Ready — '+Object.keys(collectVideoLinks()).length+' link'+(Object.keys(collectVideoLinks()).length===1?"":"s")+' added':'✓ Ready to upload')+'</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
-  $("publishBtn").disabled=state.uploading||state.redirecting||!(state.titleBadge&&state.posterBadge&&hasVideoLink());
+  /* 9A: Ready is honest — any invalid link/trailer row replaces the
+     green Ready chip with the fix-it chip and locks Upload. */
+  const linkErrs=uploadLinkErrors();
+  renderLinkErrors(linkErrs);
+  $("checks").innerHTML=checks.map(c=>'<span class="check'+(c[1]?" ok":"")+'">'+(c[1]?"✓ ":"")+c[0]+"</span>").join("")+(linkErrs.length?'<span class="check bad">⚠ Fix the highlighted link</span>':state.titleBadge&&state.posterBadge?(hasVideoLink()?'<span class="check ok">'+(window.innerWidth<=760?'✓ Ready — '+Object.keys(collectVideoLinks()).length+' link'+(Object.keys(collectVideoLinks()).length===1?"":"s")+' added':'✓ Ready to upload')+'</span>':'<span class="check">Add at least one video link</span>'):'<span class="check">Both blue badges unlock Upload Now</span>');
+  $("publishBtn").disabled=state.uploading||state.redirecting||linkErrs.length>0||!(state.titleBadge&&state.posterBadge&&hasVideoLink());
   /* progress: title badge 20 + poster badge 20 + languages 15 + actor 10 + genre+country+date 10 + video link 25 = 100. No free points — 100% needs a video link. */
   let p=0;if(state.titleBadge)p+=20;if(state.posterBadge)p+=20;if(state.langs.length)p+=15;if(actor&&actor!=="—")p+=10;
   if($("fGenre").value.trim()&&country&&$("fDate").value)p+=10;
-  if(hasVideoLink())p+=25;
+  if(hasVideoLink()&&!uploadLinkErrors().length)p+=25;
   $("progPct").textContent=p+"%";$("progFill").style.width=p+"%";
   $("publishBtn").classList.toggle("ready",p===100);
   $("uncutBtn").classList.toggle("on",!!state.uncut);$("uncutBtn").setAttribute("aria-pressed",String(!!state.uncut));
@@ -164,10 +168,11 @@ $("posterBadge").addEventListener("click",()=>{state.posterBadge=!state.posterBa
    its first field. One DOM/logic set serves desktop + mobile. */
 let upStepClicked=null;
 function updateSteps(){
-  const done=[state.titleBadge,hasVideoLink(),
+  const linksOk=hasVideoLink()&&!uploadLinkErrors().length;
+  const done=[state.titleBadge,linksOk,
     !!($("fGenre").value.trim()&&$("fCountry").value.trim()&&$("fDate").value),
     state.langs.length>0,!!$("fActor").value.trim(),
-    !!(state.titleBadge&&state.posterBadge&&hasVideoLink())];
+    !!(state.titleBadge&&state.posterBadge&&linksOk)];
   const firstOpen=done.indexOf(false);
   const cur=upStepClicked!==null?upStepClicked:(firstOpen===-1?5:firstOpen);
   document.querySelectorAll(".up-step").forEach((b,i)=>{
@@ -218,6 +223,46 @@ $("fCountry").addEventListener("input",checkCountry);
 const LINK_FIELDS=[["480P","link480P"],["720P","link720P"],["720P HEVC","link720PHEVC"],["1080P","link1080P"],["1080P HEVC","link1080PHEVC"],["2K","link2K"],["4K","link4K"]];
 function collectVideoLinks(){const out={};for(const [q,id] of LINK_FIELDS){const v=$(id).value.trim();if(v)out[q]={url:v,size:($("size"+id.slice(4))?.value||"").trim()};}return out;}
 function hasVideoLink(){return Object.keys(collectVideoLinks()).length>0;}
+/* 9A Inline Row Error (gallery uiux-errors-10e) + 2A-modified
+   Trailer link: every non-empty link row is validated as it is
+   typed; the invalid row gets the red frosted error under it and
+   Ready/Upload stay locked until it is fixed. Trailer is optional,
+   but a non-empty trailer must be a real YouTube video link. */
+function videoLinkError(v){
+ if(!v)return "";
+ if(!/^https?:\/\//i.test(v))return "⚠ This link has no https:// — fix it here and try again.";
+ let u;try{u=new URL(v);}catch(e){return "⚠ This link is not a valid URL — fix it here and try again.";}
+ if(!u.hostname.includes("."))return "⚠ This link is not a valid URL — fix it here and try again.";
+ return "";
+}
+function trailerLinkError(v){
+ if(!v)return "";
+ let u;try{u=new URL(v);}catch(e){return "⚠ Trailer link must be a YouTube link — youtube.com/watch?v=… or youtu.be/…";}
+ const host=u.hostname.toLowerCase().replace(/^(www\.|m\.|music\.)/,"");
+ const id=host==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]
+  :(host==="youtube.com"||host==="youtube-nocookie.com")
+   ?(u.pathname==="/watch"?u.searchParams.get("v"):(u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/)||[])[1])
+   :null;
+ if(!id||!/^[A-Za-z0-9_-]{6,20}$/.test(id))return "⚠ Trailer link must be a YouTube link — youtube.com/watch?v=… or youtu.be/…";
+ return "";
+}
+function uploadLinkErrors(){
+ const errs=[];
+ for(const [q,id] of LINK_FIELDS){const msg=videoLinkError($(id).value.trim());if(msg)errs.push({id,label:q,msg});}
+ const tmsg=trailerLinkError($("trailerLink").value.trim());
+ if(tmsg)errs.push({id:"trailerLink",label:"Trailer link",msg:tmsg});
+ return errs;
+}
+function renderLinkErrors(errs){
+ const byId=new Map((errs||uploadLinkErrors()).map(e=>[e.id,e.msg]));
+ for(const id of [...LINK_FIELDS.map(x=>x[1]),"trailerLink"]){
+  const input=$(id),box=$("error-"+id),msg=byId.get(id)||"";
+  input.classList.toggle("invalid",!!msg);
+  input.setAttribute("aria-invalid",msg?"true":"false");
+  if(box){box.textContent=msg;box.hidden=!msg;}
+ }
+}
+$("trailerLink").addEventListener("input",render);
 LINK_FIELDS.forEach(([label,id])=>{$(id).addEventListener("input",()=>{render();renderLinkBadges(id,label);scheduleDuplicateCheck();});$(id).addEventListener("paste",()=>setTimeout(async()=>{await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);},0));$(id).addEventListener("change",async()=>{if(!$(id).value.trim()){if(state.langSource===label)state.langSource=null;if(state.qualitySource===label)state.qualitySource=null;}await maybeFillTitleFromLink($(id).value,label);parseLinkText($(id).value,label);render();renderLinkBadges(id,label);scheduleDuplicateCheck();});});
 
 /* 9A Live Duplicate Radar (gallery uiux-errors-10b), shared by the
@@ -280,7 +325,8 @@ $("publishBtn").addEventListener("click",async()=>{
   if(!effTitle()){toast("Pick a title first.","warning");return;}
   if(effTitle().length>120){toast("Final title is too long (max 120 characters). Shorten it first.","warning");return;}
   if(($("fCategory").value.trim()||"Movie").length>50){toast("Category name is too long (max 50 characters).","warning");return;}
-  const badLink=Object.entries(collectVideoLinks()).find(([,v])=>!/^https?:\/\//i.test(v.url));if(badLink){toast("The "+badLink[0]+" link must start with http:// or https://","warning");return;}
+  const linkErrs=uploadLinkErrors();
+  if(linkErrs.length){render();const first=$(linkErrs[0].id);first.scrollIntoView({behavior:"smooth",block:"center"});first.focus({preventScroll:true});return;}
   const btn=$("publishBtn");state.uploading=true;btn.disabled=true;btn.textContent=EDIT_ID?"Updating…":"Uploading…";
   let succeeded=false;
   try{
@@ -301,7 +347,8 @@ $("publishBtn").addEventListener("click",async()=>{
       storyline:state.movie.overview||"",
       runtime:state.movie.dur||"",
       cast:Array.isArray(state.movie.cast)?state.movie.cast.slice(0,8):[],
-      video_links:collectVideoLinks()
+      video_links:collectVideoLinks(),
+      trailer_url:$("trailerLink").value.trim()
     })});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||d.message||((EDIT_ID?"Update":"Upload")+" failed ("+r.status+")."));
@@ -361,7 +408,7 @@ function draftHasContent(d){
  if(!d)return false;
  const f=d.fields||{};
  if(d.poster||(Array.isArray(d.langs)&&d.langs.length))return true;
- return ["titleInput","finalTitle","fActor","fGenre","fCountry","fDate",...LINK_FIELDS.map(x=>x[1])].some(id=>String(f[id]||"").trim());
+ return ["titleInput","finalTitle","fActor","fGenre","fCountry","fDate","trailerLink",...LINK_FIELDS.map(x=>x[1])].some(id=>String(f[id]||"").trim());
 }
 function captureDraft(){
  const fields={};
@@ -433,7 +480,7 @@ function showDraftRecovery(d){
  const f=d.fields||{};
  const title=String(f.titleInput||"").trim()||(d.movie&&d.movie.title)||String(f.finalTitle||"").trim()||"Untitled draft";
  const langs=(Array.isArray(d.langs)?d.langs:[]).map(l=>l+" "+((d.fmts||{})[l]||"ORG")).join(", ");
- const links=LINK_FIELDS.filter(([,id])=>String(f[id]||"").trim()).map(([q])=>q+" ✓").join(" • ");
+ const links=[...LINK_FIELDS.filter(([,id])=>String(f[id]||"").trim()).map(([q])=>q+" ✓"),...(String(f.trailerLink||"").trim()?["Trailer ✓"]:[])].join(" • ");
  const card=document.createElement("section");
  card.className="draft-recovery";card.id="draftRecovery";card.setAttribute("aria-live","polite");
  card.innerHTML='<div class="draft-recovery-head"><b>Unfinished draft found</b><span class="draft-recovery-pill">'+DRMUtils.esc(draftAge(d.savedAt))+'</span></div>'
@@ -510,6 +557,7 @@ async function loadEditCard(){
    const sizeEl=$("size"+f[1].slice(4));if(sizeEl)sizeEl.value=l.size||"";
    if(typeof renderLinkBadges==="function")renderLinkBadges(f[1],f[0]);
   }
+  $("trailerLink").value=v.trailer_url||"";
   state.titleBadge=true;state.posterBadge=true;state.titleVerified=true;
   checkCountry();updateOrigNote();render();scheduleDuplicateCheck();
   toast(v.pending_edit?"Editing your pending update — Update replaces it.":"Editing this card — Update sends it for approval.");

@@ -161,7 +161,42 @@ async function ensureEditTables(env){
  if(editTablesReady)return;
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS pending_edits(video_id TEXT PRIMARY KEY,editor_id TEXT,payload_json TEXT NOT NULL,changes_json TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
  try{await env.DB.prepare("ALTER TABLE video_links ADD COLUMN size TEXT").run();}catch(e){if(!/duplicate column|already exists/i.test(String(e?.message||e)))throw e;}
+ await ensureTrailerColumn(env);
  editTablesReady=true;
+}
+/* Trailer (2A-modified, gallery uiux-errors-10e): videos.trailer_url
+   holds ONE canonical YouTube watch URL (or ""), created lazily so
+   code is fail-safe before migration 0046 lands. Only real YouTube
+   video URLs are accepted — watch / youtu.be / shorts / embed —
+   and the stored value is always rebuilt from the extracted ID, so
+   no other host or path can ever reach the card's embed. */
+let trailerColumnReady=false;
+async function ensureTrailerColumn(env){
+ if(trailerColumnReady)return;
+ try{await env.DB.prepare("ALTER TABLE videos ADD COLUMN trailer_url TEXT").run();}
+ catch(e){if(!/duplicate column|already exists/i.test(String(e?.message||e)))throw e;}
+ trailerColumnReady=true;
+}
+function youtubeTrailerId(value){
+ const raw=String(value||"").trim();
+ if(!raw||raw.length>500)return null;
+ let u;try{u=new URL(raw);}catch(e){return null;}
+ if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
+ const host=u.hostname.toLowerCase();
+ const idOK=id=>/^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null;
+ if(host==="youtu.be")return idOK(u.pathname.split("/").filter(Boolean)[0]);
+ if(!["youtube.com","www.youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(host))return null;
+ const parts=u.pathname.split("/").filter(Boolean);
+ if(parts[0]==="watch")return idOK(u.searchParams.get("v"));
+ if(["shorts","embed","live","v"].includes(parts[0]))return idOK(parts[1]);
+ return null;
+}
+/* "" = no trailer; null = submitted but not a valid YouTube URL. */
+function trailerUrlValue(value){
+ const raw=String(value??"").trim();
+ if(!raw)return "";
+ const id=youtubeTrailerId(raw);
+ return id?"https://www.youtube.com/watch?v="+id:null;
 }
 /* Demote/ban (owner decision 2026-12-26): the user's pending
    uploads and pending edits leave the queue with them, so nothing
@@ -225,6 +260,7 @@ function editChanges(oldV,oldLinks,pay){
  field("Lead cast",oldV.actor_name,pay.actor_name);
  field("Storyline",oldV.storyline,pay.storyline);
  field("Runtime",oldV.runtime,pay.runtime);
+ field("Trailer",oldV.trailer_url,pay.trailer_url);
  if(norm(oldV.cast_json)!==norm(pay.cast_json))out.push("Cast updated");
  const oldByQ={},newByQ={};
  for(const l of oldLinks||[])oldByQ[l.quality]=l;
@@ -260,13 +296,20 @@ async function ensureCategory(env,name,slug,ownerId){
  return cat?{name:cat.name||catName,slug:cat.slug||catSlug}:null;
 }
 async function applyEditPayload(env,vid,pay,extraSets,extraVals,createCategoryOwnerId){
+ await ensureTrailerColumn(env);
+ /* A pending payload stored before trailers existed carries no
+    trailer_url: keep the live card's trailer instead of wiping it. */
+ if(pay.trailer_url===undefined){
+  const cur=await env.DB.prepare("SELECT trailer_url FROM videos WHERE id=?").bind(vid).first().catch(()=>null);
+  pay.trailer_url=cur?.trailer_url||"";
+ }
  if(createCategoryOwnerId!==undefined){
   const cat=await ensureCategory(env,pay.category,pay.category_slug,createCategoryOwnerId);
   if(cat){pay.category=cat.name;pay.category_slug=cat.slug;}
  }
  const now=Date.now();
- const sets=["title=?","category=?","category_slug=?","thumbnail_url=?","description=?","featured=?","release_date=?","rating=?","actor_name=?","actor_photo=?","storyline=?","runtime=?","cast_json=?",...(extraSets||[]),"updated_at=?"];
- const vals=[pay.title,pay.category,pay.category_slug,pay.thumbnail_url,pay.description,pay.featured?1:0,pay.release_date||null,pay.rating,pay.actor_name,pay.actor_photo,pay.storyline,pay.runtime,pay.cast_json,...(extraVals||[]),now];
+ const sets=["title=?","category=?","category_slug=?","thumbnail_url=?","description=?","featured=?","release_date=?","rating=?","actor_name=?","actor_photo=?","storyline=?","runtime=?","cast_json=?","trailer_url=?",...(extraSets||[]),"updated_at=?"];
+ const vals=[pay.title,pay.category,pay.category_slug,pay.thumbnail_url,pay.description,pay.featured?1:0,pay.release_date||null,pay.rating,pay.actor_name,pay.actor_photo,pay.storyline,pay.runtime,pay.cast_json,pay.trailer_url||"",...(extraVals||[]),now];
  const head=[env.DB.prepare("UPDATE videos SET "+sets.join(",")+" WHERE id=?").bind(...vals,vid)];
  const oldLinks=(await env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=?").bind(vid).all()).results||[];
  try{await env.DB.batch([...head,...linkSyncStmts(env,vid,pay.links||[],now,true,oldLinks)]);}
@@ -695,6 +738,7 @@ async function handle(req,env){
   const limit=Number.isFinite(requestedLimit)?Math.min(60,Math.max(1,Math.floor(requestedLimit))):36;
   const offset=Number.isFinite(requestedOffset)?Math.min(1000000,Math.max(0,Math.floor(requestedOffset))):0;
   try{
+   await ensureTrailerColumn(env).catch(()=>{});
    const folders=await env.DB.prepare(`SELECT f.id,f.parent_id,COALESCE((SELECT value FROM settings WHERE key='movie_folder_name_override:'||f.id),f.name) AS name,f.description,f.kind,f.sort_order,
     (SELECT COUNT(DISTINCT v.id) FROM videos v
       WHERE v.published=1 AND COALESCE(v.approval_status,'approved')='approved' AND (
@@ -707,7 +751,7 @@ async function handle(req,env){
    const byId=new Map((folders.results||[]).map(x=>[x.id,{...x,name:displayMovieFolderName(x.name),children:[]}]));
    const roots=[];
    for(const node of byId.values()){if(node.parent_id&&byId.has(node.parent_id))byId.get(node.parent_id).children.push(node);else if(!node.parent_id)roots.push(node);}
-   let movieSql=`SELECT v.id,v.title,v.category,v.thumbnail_url,v.description,v.featured,v.release_date,v.created_at,
+   let movieSql=`SELECT v.id,v.title,v.category,v.thumbnail_url,v.description,v.featured,v.release_date,v.trailer_url,v.created_at,
       dm.original_language_folder_id,dm.industry_folder_id,dm.production_country_folder_id,dm.release_year
      FROM videos v LEFT JOIN movie_metadata dm ON dm.video_id=v.id WHERE v.published=1 AND COALESCE(v.approval_status,'approved')='approved'`;
    const binds=[];
@@ -900,8 +944,9 @@ async function handle(req,env){
      links) live here, fetched when a card is opened; the list below
      stays light. Staff/uploader may open a pending card's detail. */
   const vid=decodeURIComponent(p[1]);
-  let v;try{v=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at,owner_id,approval_status,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE id=?").bind(vid).first();}
-  catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;v=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at,owner_id,approval_status FROM videos WHERE id=?").bind(vid).first();}
+  await ensureTrailerColumn(env).catch(()=>{});
+  let v;try{v=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,created_at,owner_id,approval_status,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE id=?").bind(vid).first();}
+  catch(e){if(!/storyline|runtime|cast_json|trailer_url|no such column/i.test(String(e?.message||e)))throw e;v=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at,owner_id,approval_status FROM videos WHERE id=?").bind(vid).first();}
   const staff=sessionUser&&["owner","moderator"].includes(sessionUser.role);
   if(!v||!(staff||(sessionUser&&sessionUser.id===v.owner_id)||(v.published===1&&(!v.approval_status||v.approval_status==="approved"))))return fail("Not found.",404);
   try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}
@@ -913,7 +958,7 @@ async function handle(req,env){
   try{const byId=await videoLinksById(env,[v.id]);v.video_links=(byId[v.id]||[]).map(l=>({id:l.id,quality:l.quality,size:l.size||"",go:l.go}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));v.video_links=[];}
   return json(v);
  }
- if(p[0]==="videos"&&p.length===1&&m==="GET"){const loadVideos=async()=>{let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}
+ if(p[0]==="videos"&&p.length===1&&m==="GET"){const loadVideos=async()=>{await ensureTrailerColumn(env).catch(()=>{});let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|trailer_url|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}
   /* Light list: grid/search/filter fields only. Full cast (photos)
      and download links are fetched per card from GET
      /api/videos/:id when the detail opens. Lead cast member and
@@ -1199,7 +1244,8 @@ async function handle(req,env){
   if(viewer0&&await blockBetween(env,viewer0.id,row.id))return fail("User not found.",404);
   const upOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
   const upTotal=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(row.id).first())?.n||0);
-  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
+  await ensureTrailerColumn(env).catch(()=>{});
+  const ups=(await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY created_at DESC LIMIT 30 OFFSET ?").bind(row.id,upOffset).all()).results||[];
   for(const v of ups){try{v.cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{v.cast=[]}delete v.cast_json}await markReacted(ups);
   const counts=await followCounts(env,row.id),viewer=await getSession(req,env);
   let isFollowing=false,isMuted=false;
@@ -1661,8 +1707,8 @@ async function handle(req,env){
    const list=rows.results||[];
    /* Live cards with a pending edit join the queue too (old version
       stays live until the edit is approved). */
-   const edits=(await env.DB.prepare("SELECT pe.video_id,pe.editor_id,pe.changes_json,pe.updated_at,v.title,v.category,v.thumbnail_url,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS owner_username,eu.username AS editor_username FROM pending_edits pe JOIN videos v ON v.id=pe.video_id LEFT JOIN users u ON u.id=v.owner_id LEFT JOIN users eu ON eu.id=pe.editor_id ORDER BY pe.updated_at DESC").all().catch(()=>({results:[]}))).results||[];
-   for(const e of edits)list.push({id:e.video_id,title:e.title,category:e.category,thumbnail_url:e.thumbnail_url,release_date:e.release_date,rating:e.rating,actor_name:e.actor_name,approval_status:e.approval_status,owner_username:e.owner_username,editor_username:e.editor_username,pending_edit:true,changes:safeJSON(e.changes_json,[]),created_at:e.updated_at});
+   const edits=(await env.DB.prepare("SELECT pe.video_id,pe.editor_id,pe.payload_json,pe.changes_json,pe.updated_at,v.title,v.category,v.thumbnail_url,v.release_date,v.rating,v.actor_name,v.trailer_url,v.approval_status,u.username AS owner_username,eu.username AS editor_username FROM pending_edits pe JOIN videos v ON v.id=pe.video_id LEFT JOIN users u ON u.id=v.owner_id LEFT JOIN users eu ON eu.id=pe.editor_id ORDER BY pe.updated_at DESC").all().catch(()=>({results:[]}))).results||[];
+   for(const e of edits)list.push({id:e.video_id,title:e.title,category:e.category,thumbnail_url:e.thumbnail_url,release_date:e.release_date,rating:e.rating,actor_name:e.actor_name,trailer_url:(safeJSON(e.payload_json,{})||{}).trailer_url??e.trailer_url??"",approval_status:e.approval_status,owner_username:e.owner_username,editor_username:e.editor_username,pending_edit:true,changes:safeJSON(e.changes_json,[]),created_at:e.updated_at});
    if(mUser.role!=="owner")for(const v of list)delete v.owner_email;
    if(list.length){
      const byId=await videoLinksById(env,list.map(x=>x.id)).catch(()=>({}));
@@ -1696,6 +1742,7 @@ async function handle(req,env){
        Only one verdict wins; a re-edit landing mid-verdict changes
        updated_at, so this claim misses and that newer edit stays
        pending instead of being silently discarded. */
+    if(verdict==="approved")await ensureTrailerColumn(env); /* before the claim: a failed ALTER must not lose the edit */
     const claim=await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=? AND updated_at=?").bind(id,pe.updated_at).run();
     if(!claim.meta.changes)return fail("This update was just changed or already decided. Refresh and review the latest version.",409);
     if(verdict==="approved")await applyEditPayload(env,id,pay,["approval_status=?","published=?"],["approved",1],pe.editor_id||mUser.id);
@@ -1963,7 +2010,8 @@ async function handle(req,env){
    /* Pending cards + their download links: Owner/Moderator see all pending;
       an Admin sees only their OWN uploads (incl. own pending). The old
       "OR pending" clause handed every admin every pending card and link. */
-   const r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json,sort_order FROM videos WHERE (?='owner' OR ?='moderator' OR owner_id=?) ORDER BY created_at DESC").bind(user.role,user.role,user.id).all();const rows=r.results||[];
+   await ensureTrailerColumn(env).catch(()=>{});
+   const r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,sort_order FROM videos WHERE (?='owner' OR ?='moderator' OR owner_id=?) ORDER BY created_at DESC").bind(user.role,user.role,user.id).all();const rows=r.results||[];
    if(rows.length){try{const byId=await videoLinksById(env,rows.map(x=>x.id));for(const v of rows)v.video_links=byId[v.id]||[];}catch(e){console.warn("video_links lookup failed",String(e?.message||e));}}
    return json(rows)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===2&&m==="POST"){
@@ -1978,6 +2026,8 @@ async function handle(req,env){
   const runtime=typeof d?.runtime==="string"?d.runtime.trim().slice(0,30):(Number.isFinite(Number(d?.runtime))&&Number(d.runtime)>0?String(Math.floor(Number(d.runtime))):"");
   const castList=(Array.isArray(d?.cast)?d.cast:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim()).slice(0,8).map(c=>({name:c.name.trim().slice(0,100),character:typeof c.character==="string"?c.character.trim().slice(0,100):"",photo:(typeof c.photo==="string"&&/^https?:\/\//i.test(c.photo.trim()))?c.photo.trim().slice(0,1000):""}));
   const castJson=castList.length?JSON.stringify(castList):"";
+  const trailerUrl=trailerUrlValue(d?.trailer_url);
+  if(trailerUrl===null)return fail("Trailer link must be a valid YouTube URL (watch, youtu.be, Shorts or embed).",400);
   const slugify=v=>String(v||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,50).replace(/-+$/,"");
   const catName=(textOK(d?.category_name,50)?d.category_name.trim():d.category.trim());
   const catSlug=slugify(d?.category_slug||catName);
@@ -2008,14 +2058,14 @@ async function handle(req,env){
   const featuredVal=(["owner","moderator"].includes(user.role)&&d.featured)?1:0;
   /* Atomic: video row + every download link in ONE D1 batch, so a
      mid-upload failure can never leave a half card behind. */
-  await ensureEditTables(env).catch(()=>{});
-  const videoStmt=env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),featuredVal,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto,storyline,runtime,castJson);
+  await ensureEditTables(env);
+  const videoStmt=env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),featuredVal,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto,storyline,runtime,castJson,trailerUrl);
   try{await env.DB.batch([videoStmt,...linkInsertStmts(env,vid,links,now,true)]);}
   catch(e){
    if(/size|no such column/i.test(String(e?.message||e))&&!/storyline|runtime|cast_json/i.test(String(e?.message||e))){
     await env.DB.batch([videoStmt,...linkInsertStmts(env,vid,links,now,false)]);
    }else if(/storyline|runtime|cast_json|no such column/i.test(String(e?.message||e))){
-    const legacyStmt=env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),featuredVal,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto);
+    const legacyStmt=env.DB.prepare("INSERT INTO videos(id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,owner_id,created_at,updated_at,approval_status,actor_name,actor_photo,trailer_url) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(vid,d.title.trim(),finalCatName,finalCatSlug,String(d.thumbnail_url||"").slice(0,1000),String(d.description||"").slice(0,1000),featuredVal,published,rd,ratingValue(d?.rating),user.id,now,now,approval,actorName,actorPhoto,trailerUrl);
     try{await env.DB.batch([legacyStmt,...linkInsertStmts(env,vid,links,now,true)]);}
     catch(e2){if(!/size|no such column/i.test(String(e2?.message||e2)))throw e2;
      await env.DB.batch([legacyStmt,...linkInsertStmts(env,vid,links,now,false)]);}
@@ -2025,13 +2075,13 @@ async function handle(req,env){
    if(made&&(made.name!==finalCatName||made.slug!==finalCatSlug)){finalCatName=made.name;finalCatSlug=made.slug;await env.DB.prepare("UPDATE videos SET category=?,category_slug=? WHERE id=?").bind(finalCatName,finalCatSlug,vid).run().catch(()=>{});}}
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
-  bumpPublicLists();return json({ok:true,id:vid,approval_status:approval,category:{slug:finalCatSlug,name:finalCatName}},201)}
+  bumpPublicLists();return json({ok:true,id:vid,approval_status:approval,trailer_url:trailerUrl,category:{slug:finalCatSlug,name:finalCatName}},201)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===4&&p[3]==="edit-data"&&m==="GET"){
   /* Prefill for the upload page in edit mode: every field plus raw
      links/sizes. If a pending edit exists, its version is what the
      editor sees (re-editing updates that same pending version). */
   await ensureEditTables(env).catch(()=>{});
-  const v=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,approval_status,owner_id FROM videos WHERE id=? AND (?='owner' OR ?='moderator' OR owner_id=?)").bind(p[2],user.role,user.role,user.id).first();
+  const v=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,approval_status,owner_id FROM videos WHERE id=? AND (?='owner' OR ?='moderator' OR owner_id=?)").bind(p[2],user.role,user.role,user.id).first();
   if(!v)return fail("Video not found or it is not yours.",404);
   const byId=await videoLinksById(env,[v.id]).catch(()=>({}));
   let links=(byId[v.id]||[]).map(l=>({quality:l.quality,url:l.url,size:l.size||""}));
@@ -2039,7 +2089,7 @@ async function handle(req,env){
   const pe=await env.DB.prepare("SELECT payload_json,changes_json FROM pending_edits WHERE video_id=?").bind(v.id).first().catch(()=>null);
   if(pe){
    const pay=safeJSON(pe.payload_json,null);
-   if(pay){pendingEdit=true;Object.assign(v,{title:pay.title,category:pay.category,category_slug:pay.category_slug,thumbnail_url:pay.thumbnail_url,description:pay.description,featured:pay.featured,release_date:pay.release_date,rating:pay.rating,actor_name:pay.actor_name,actor_photo:pay.actor_photo,storyline:pay.storyline,runtime:pay.runtime,cast_json:pay.cast_json});links=pay.links||links;}
+   if(pay){pendingEdit=true;Object.assign(v,{title:pay.title,category:pay.category,category_slug:pay.category_slug,thumbnail_url:pay.thumbnail_url,description:pay.description,featured:pay.featured,release_date:pay.release_date,rating:pay.rating,actor_name:pay.actor_name,actor_photo:pay.actor_photo,storyline:pay.storyline,runtime:pay.runtime,cast_json:pay.cast_json,trailer_url:pay.trailer_url??v.trailer_url??""});links=pay.links||links;}
   }
   let cast=[];try{cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{cast=[]}
   delete v.cast_json;delete v.owner_id;
@@ -2059,7 +2109,7 @@ async function handle(req,env){
   const catSlug=cat?.slug||slugifyCategoryName(d.category);
   if(!cat&&!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(catSlug))return fail("Category name is not valid.",400);
   await ensureEditTables(env).catch(()=>{});
-  const existing=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,approval_status,owner_id FROM videos WHERE id=? AND (?='owner' OR ?='moderator' OR owner_id=?)").bind(p[2],user.role,user.role,user.id).first();
+  const existing=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,approval_status,owner_id FROM videos WHERE id=? AND (?='owner' OR ?='moderator' OR owner_id=?)").bind(p[2],user.role,user.role,user.id).first();
   if(!existing)return fail("Video not found.",404);
   const wasStatus=existing.approval_status||"approved",isAdminEdit=user.role==="admin";
   /* Links: sent by the upload page in edit mode. Absent = keep the
@@ -2092,8 +2142,10 @@ async function handle(req,env){
    storyline:d&&Object.prototype.hasOwnProperty.call(d,"storyline")?(typeof d.storyline==="string"?d.storyline.trim().slice(0,2000):""):(existing.storyline||""),
    runtime:d&&Object.prototype.hasOwnProperty.call(d,"runtime")?(typeof d.runtime==="string"?d.runtime.trim().slice(0,30):""):(existing.runtime||""),
    cast_json:d&&Object.prototype.hasOwnProperty.call(d,"cast")?(castList.length?JSON.stringify(castList):""):(existing.cast_json||""),
+   trailer_url:d&&Object.prototype.hasOwnProperty.call(d,"trailer_url")?trailerUrlValue(d.trailer_url):(existing.trailer_url||""),
    links
   };
+  if(pay.trailer_url===null)return fail("Trailer link must be a valid YouTube URL (watch, youtu.be, Shorts or embed).",400);
   const changes=editChanges(existing,oldLinks,pay);
   if(isAdminEdit&&wasStatus==="approved"&&existing.published===1){
    /* Live card: old version stays live, new version waits in
@@ -2111,7 +2163,7 @@ async function handle(req,env){
    await env.DB.prepare("DELETE FROM notifications WHERE video_id=? AND type='pending_edit' AND read_at IS NULL").bind(p[2]).run().catch(()=>{});
    const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];
    await notify(env,mods.map(x=>x.id),"pending_edit",p[2],pay.title,"Edited upload awaiting approval: "+changes.join(", ")+"\n"+changes.map(c=>"• "+c).join("\n"),user.id);
-   return json({ok:true,pending_edit:true,changes,approval_status:wasStatus,published:1});
+   return json({ok:true,pending_edit:true,changes,trailer_url:pay.trailer_url,approval_status:wasStatus,published:1});
   }
   /* Owner/Moderator edit applies at once; Admin edit of a pending or
      rejected card applies and (re-)pends it as before. */
@@ -2124,7 +2176,7 @@ async function handle(req,env){
   await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(p[2]).run().catch(()=>{});
   await env.DB.prepare("DELETE FROM notifications WHERE video_id=? AND type='pending_edit' AND read_at IS NULL").bind(p[2]).run().catch(()=>{});
   if(isAdminEdit&&wasStatus!=="pending"){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",p[2],pay.title,"Edited upload awaiting approval",user.id);}
-  bumpPublicLists();return json({ok:true,approval_status:nextStatus,published:nextPublished,changes});
+  bumpPublicLists();return json({ok:true,approval_status:nextStatus,published:nextPublished,trailer_url:pay.trailer_url,changes});
  }
  // Backfill (2026-12-14): owner-only. Fills storyline/runtime/cast_json
  // (and actor_name/actor_photo) from TMDB for an existing video, only where
