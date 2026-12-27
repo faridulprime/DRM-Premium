@@ -262,7 +262,25 @@ function ctxReactPaint(row,on,count){
  const s=row.querySelector(".card-ctx-react-copy small");
  if(s)s.textContent=on?"Tap to remove your react":"Tap to react";
 }
+/* 1A Ad Glass Shield (gallery uiux-errors-10h): an ad card is not
+   a movie — right-click / long-press shows the sponsored shield
+   pill menu instead of the fake movie menu (Save stored an empty
+   id, Share produced /?v=). Root branch in ctxOpen, so both the
+   contextmenu and touch long-press handlers are covered. */
+function adShieldOpen(card,x,y){
+ ctxClose();ctxCard=card;
+ ctxMenu=document.createElement("div");
+ ctxMenu.className="ad-shield-menu";
+ ctxMenu.setAttribute("role","note");
+ ctxMenu.setAttribute("aria-label","Sponsored advertisement");
+ ctxMenu.innerHTML='<div class="ad-shield-body"><span class="ad-shield-pill">Sponsored \u2022 Ad</span><p class="ad-shield-note">This is an ad, not a movie \u2014 so Save / Share aren\'t here.</p></div>';
+ document.body.appendChild(ctxMenu);
+ const r=ctxMenu.getBoundingClientRect();
+ ctxMenu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
+ ctxMenu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
+}
 function ctxOpen(card,x,y){
+ if(card.classList.contains("ad-card")){adShieldOpen(card,x,y);return;}
  ctxClose();ctxCard=card;
  const id=card.dataset.id||"";
  const heart=card.querySelector(".card-react");
@@ -377,7 +395,7 @@ document.addEventListener("touchstart",e=>{
  holdTimer=setTimeout(()=>{if(navigator.vibrate)navigator.vibrate(15);ctxOpen(card,t.clientX,t.clientY);},550);
 },{passive:true});
 ["touchend","touchmove","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(holdTimer),{passive:true}));
-document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu"))ctxClose();});
+document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu,.ad-shield-menu"))ctxClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){ctxClose();reportClose();}});
 addEventListener("scroll",()=>ctxClose(),{passive:true});
 window.DRMContentCard={html:videoCardHTML,fit:fitCardMedia,fitAll:fitAllCardMedia,savedIds,trailerId:trailerIdOf,openTrailer:trailerOpen};

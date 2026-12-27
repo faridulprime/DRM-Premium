@@ -35,7 +35,7 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   takes the whole screen.
 - **Desktop:** 360px card, title + `…`, All/Unread/Needs-action
   segment (below), date-group
-  headings (e.g. "Just now", "16 December 2025") with "See all" (resets filter/search), 56px avatar + 28px
+  headings (e.g. "Just now", "16 December 2025"), 56px avatar + 28px
   type badge, one flowing 15px text block (bold @username + regular
   text), short time (`4h`/`1d`, blue when unread), row `…` on hover.
   Actor without a photo shows `assets/icons/default-avatar.svg`.
@@ -98,3 +98,14 @@ carries `action_total` for the count, kept live through polling,
 verdicts, mark read/unread, delete and mark-all (undo restores).
 Non-staff never see the segment. Segment styles are the gallery
 `.seg` values at the root `.notif-filters`/`.notif-pill` rules.
+
+## 8A Honest Label (gallery uiux-errors-10h)
+
+The old header "See all" reset the list to 8 rows — deleted. Below
+the list a blue toggle says exactly what it does: **Show all N
+notifications** (N = the current view's true total: full total,
+server unread count, or search/action match count) fetches every
+remaining page of that view and shows all N; **Show less** returns
+to the first 8. Filter/search/segment never changes from the
+toggle. All/Unread/Needs-action segments and See-previous batch
+loading are unchanged.

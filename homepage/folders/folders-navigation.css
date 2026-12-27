@@ -1,0 +1,15 @@
+/* DRM-Premium folder navigation — owned by homepage/folders/.
+   2A Frosted Folder Finder (gallery uiux-errors-10h input/.count/
+   .years button.hit exact values): live filter at the top of every
+   folder panel, matching folders highlighted, count line below. */
+.folder-nav-finder{margin-bottom:2px}
+.folder-nav-finder-input{font:inherit;background:#3a3b3c;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:11px 16px;width:100%;box-sizing:border-box;outline:none}
+.folder-nav-finder-input:focus{border-color:#5aa7ff}
+.folder-nav-finder-input::placeholder{color:#aeb4ba}
+.folder-nav-finder-count{color:#9fd8ff;font-size:13px;margin:8px 0}
+/* Finder-hidden folders stay hidden even though folder buttons are
+   display:flex in homepage.css. */
+html[data-theme] body.home-page #movieLibraryCategories .folder-nav-folder[hidden]{display:none}
+/* Gallery hit highlight on matching folders. */
+html[data-theme] body.home-page #movieLibraryCategories .folder-nav-folder.is-finder-hit{background:rgba(0,230,118,.24);background-image:none;outline:1px solid #00e676;color:#baffd6}
+html[data-theme] body.home-page #movieLibraryCategories .folder-nav-folder.is-finder-hit .folder-nav-folder-label{color:#baffd6}

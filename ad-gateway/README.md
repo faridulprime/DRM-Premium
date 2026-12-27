@@ -7,8 +7,18 @@ the `video_links` row. The raw URL is released only by
 `POST /api/go/<token>/resolve` after the countdown.
 
 - `go.html/css/js` — premium countdown page (poster, title, quality,
-  ring countdown, ad slot, Continue button). Auto-redirects when the
-  countdown ends; the button is the manual fallback.
+  ring countdown, ad slot).
+- **Download Receipt (4A, gallery uiux-errors-10h):** when the
+  countdown ends (or staff/cap wait is 0) the page shows a receipt —
+  **⬇ Open download** (green) + **Choose another quality** — instead
+  of the old bare auto-redirect. Open resolves the selected quality
+  into a new tab and the receipt stays, so a failed host or a wrong
+  quality is one tap from recovery. The API returns every quality of
+  the title with its own signed resolve token minted at the same
+  `iat` (early resolve of any quality still gets 425); raw URLs are
+  released only by resolve, at click time. Renewal responses carry
+  fresh quality tokens too. Counting, cap cookie and ad injection
+  are unchanged.
 - **Deadline Ring (5A, gallery uiux-errors-10d):** the countdown is
   a deadline timestamp (`deadlineAt = now + wait`), ticked every
   100ms and re-read on `visibilitychange`/`focus`/`pageshow` — time
@@ -38,7 +48,8 @@ the `video_links` row. The raw URL is released only by
   resolve still gets 425; the expired token itself never returns
   the URL). `go.js` swaps the token silently, injects ads if this
   page load never showed them, re-runs that wait on the deadline
-  ring and auto-resolves. Bounded to 5 renewals per page load.
+  ring and returns to the receipt (wait 0 retries the open at once).
+  Bounded to 5 renewals per page load.
 - `ad-config.js` — **the one config file**: countdown seconds,
   frequency cap, Adsterra script URLs and Monetag `{zone, src}`
   entries (both networks live since 2026-12-18).

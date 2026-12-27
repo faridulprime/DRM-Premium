@@ -39,7 +39,10 @@
 /* Reaction chips (same data as the docked chat). */
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#232323;color:#f2f5fa;font-size:12px}
-.msg-react-chip.mine{border-color:transparent}
+/* 6A Blue Ring (gallery uiux-errors-10h, exact own values): own reaction
+   gets the blue ring; own avatar (not 'You' text) sits in the chip. */
+.msg-react-chip.mine{border-color:#5aa7ff;background:rgba(36,58,82,.9);box-shadow:0 0 0 3px rgba(90,167,255,.22)}
+.msg-react-mine-avatar{width:16px;height:16px;min-width:16px;aspect-ratio:1;flex:none;border-radius:50%;object-fit:cover;display:block}
 
 /* Mobile audit (2026-12-14): <=760 / <=420 only, desktop unchanged.
    Composer textarea 16px (no iOS focus zoom), send >=44px, bubbles use
@@ -213,14 +216,20 @@
 .msg-dock-hctl svg{display:block}
 .msg-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .msg-react-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid transparent;border-radius:99px;background:#3A3B3C;color:#E4E6EB;font-size:12px;cursor:pointer}
-.msg-react-chip.mine{border-color:transparent}
+.msg-react-chip.mine{border-color:#5aa7ff;background:rgba(36,58,82,.9);box-shadow:0 0 0 3px rgba(90,167,255,.22)}
 .msg-react-pop{position:fixed;z-index:210;display:flex;gap:2px;padding:6px 8px;border-radius:99px;background:#3A3B3C;box-shadow:0 8px 28px rgba(0,0,0,.55)}
 .msg-react-pop[hidden]{display:none}
 .msg-react-pop button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:22px;cursor:pointer;transition:transform .12s ease}
 .msg-react-pop button:hover{background:var(--drm-menu-hover);border-radius:8px;transform:scale(1.25);transition:none}
-.msg-dock-replychip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#242526;color:#B0B3B8;font-size:12px}
+/* 7A Thumbnail Chip (gallery uiux-errors-10h exact): GIF reply shows the
+   GIF thumbnail + label, never the raw URL; text replies use title+small. */
+.msg-dock-replychip{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-left:3px solid #5aa7ff;border-radius:10px;padding:8px;margin:0 10px 9px;color:#E4E6EB;font-size:12px}
 .msg-dock-replychip[hidden]{display:none}
-.msg-dock-replychip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-reply-gifthumb{width:52px;height:40px;border-radius:8px;flex:none;object-fit:cover;display:block;background:linear-gradient(135deg,#5aa7ff,#b16cff,#00e676)}
+.msg-reply-gifthumb[hidden]{display:none}
+.msg-reply-copy{flex:1;min-width:0}
+.msg-reply-copy b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-reply-copy small{color:#aeb4ba;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msg-dock-replychip button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:#E4E6EB;font-size:16px;cursor:pointer}
 .msg-dock-replychip button:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
 /* Chats panel anchors to the MESSENGER icon (JS msgPlacePanel in

@@ -332,12 +332,17 @@ function renderPlaylist(){
      the gallery eq bars + ❚❚/▶ toggle icon; tapping it pauses/resumes
      in place (see the plList click handler), never restarts. */
   var isCurrent=i===currentIndex,isPlaying=isCurrent&&!audio.paused;
-  html+='<div class="dap-pl-row'+(isCurrent?" is-current":"")+(isPlaying?" is-playing":"")+'" role="option" aria-selected="'+isCurrent+'" aria-label="'+DRMUtils.esc((isCurrent?(isPlaying?"Pause ":"Resume "):"Play ")+t.title)+'" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
+  /* 3A Skip Notice (gallery uiux-errors-10h): a track that failed
+     this session keeps the gallery red Unavailable pill on its row
+     until a retry of that same track loads successfully. */
+  var unavailable=!!failedIds[t.id];
+  html+='<div class="dap-pl-row'+(isCurrent?" is-current":"")+(isPlaying?" is-playing":"")+(unavailable?" is-unavailable-track":"")+'" role="option" aria-selected="'+isCurrent+'" aria-label="'+DRMUtils.esc((isCurrent?(isPlaying?"Pause ":"Resume "):"Play ")+t.title+(unavailable?" (unavailable)":""))+'" data-id="'+DRMUtils.esc(t.id)+'" data-index="'+i+'">'
    +'<span class="dap-pl-num">'+String(i+1).padStart(2,"0")+'</span>'
    +star
    +'<div class="dap-pl-meta"><span class="dap-pl-title">'+DRMUtils.esc(t.title)+'</span>'
    +(t.artist?'<span class="dap-pl-artist">'+DRMUtils.esc(t.artist)+'</span>':"")
-   +'</div><span class="dap-pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+   +'</div>'+(unavailable?'<span class="dap-pl-unavailable">Unavailable</span>':"")
+   +'<span class="dap-pl-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
    +'<span class="dap-pl-toggle" aria-hidden="true">'+(isPlaying?"\u275A\u275A":"\u25B6")+'</span>'
    +'<span class="dap-pl-dur">'+dur+'</span></div>';
  }
@@ -357,7 +362,7 @@ function markPlayingRow(playingOverride){
   row.classList.toggle("is-current",isCurrent);
   row.classList.toggle("is-playing",isCurrent&&playing);
   row.setAttribute("aria-selected",String(isCurrent));
-  if(t)row.setAttribute("aria-label",(isCurrent?(playing?"Pause ":"Resume "):"Play ")+t.title);
+  if(t)row.setAttribute("aria-label",(isCurrent?(playing?"Pause ":"Resume "):"Play ")+t.title+(failedIds[t.id]?" (unavailable)":""));
   var icon=row.querySelector(".dap-pl-toggle");
   if(icon)icon.textContent=(isCurrent&&playing)?"\u275A\u275A":"\u25B6";
  }
@@ -799,7 +804,10 @@ audio.addEventListener("timeupdate",function(){
  }
 });
 audio.addEventListener("loadedmetadata",function(){
- failedIds={};
+ /* 3A: only this track proved playable again — other failed tracks
+    keep their Unavailable pill (the old blanket reset erased it the
+    moment the skip target loaded). */
+ if(failedIds[currentTrackId()]){delete failedIds[currentTrackId()];if(panelOpen)renderPlaylist();}
  var d=audio.duration;
  if(Number.isFinite(d)&&d>0){durations[currentTrackId()]=d;updateRowDuration(currentTrackId());}
  if(Number.isFinite(d)&&d>0&&restorePosition>0){
@@ -809,16 +817,34 @@ audio.addEventListener("loadedmetadata",function(){
  setProgressUI();
  if(playAfterLoad){playAfterLoad=false;attemptPlay();}
 });
+/* 3A Skip Notice (gallery uiux-errors-10h): a failed track still
+   skips, but never silently — toast naming the failed track and the
+   one taking over, plus the red Unavailable pill on its playlist
+   row. Toast only (window.DRMToast, the site toast): no alert sound
+   is played here, so sound-effect/ stays untouched. */
+function skipNotice(failed,next){
+ var msg=next
+  ?"\u26A0 \u201C"+failed.title+"\u201D unavailable \u2014 "+(shouldPlay?"playing \u201C"+next.title+"\u201D instead.":"switched to \u201C"+next.title+"\u201D.")
+  :"\u26A0 \u201C"+failed.title+"\u201D unavailable \u2014 no playable track left.";
+ if(window.DRMToast&&typeof window.DRMToast.show==="function")window.DRMToast.show(msg,"error");
+ else showError(msg);
+}
 audio.addEventListener("error",function(){
  setBuffering(false);
- // A track URL failed (bad link, offline host): try the next track once each.
+ // A track URL failed (bad link, offline host): mark it Unavailable
+ // and skip to the next track that has not failed this session.
  // If every track failed, stay paused on the current title — never crash the page.
  var t=currentTrack();
- if(t)failedIds[t.id]=true;
- var failedCount=0;
- for(var k in failedIds){if(failedIds[k])failedCount++;}
- if(tracks.length&&failedCount<tracks.length){nextTrack(shouldPlay);}
- else{setPlayingUI(false);showError("Unable to play this track. Check your connection or try another track.");}
+ if(!t)return;
+ failedIds[t.id]=true;
+ var nextIndex=-1;
+ for(var step=1;step<tracks.length;step++){
+  var cand=(currentIndex+step)%tracks.length;
+  if(!failedIds[tracks[cand].id]){nextIndex=cand;break;}
+ }
+ if(panelOpen)renderPlaylist();
+ if(nextIndex>=0){skipNotice(t,tracks[nextIndex]);setTrack(nextIndex,shouldPlay);}
+ else{shouldPlay=false;playAfterLoad=false;setPlayingUI(false);skipNotice(t,null);showError("Unable to play this track. Check your connection or try another track.");}
 });
 window.addEventListener("beforeunload",saveBeforeUnload);
 if("BroadcastChannel" in window){

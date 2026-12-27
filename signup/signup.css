@@ -68,6 +68,10 @@
 .su-reset-field{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:11px 12px;outline:none;box-sizing:border-box;color:#fff;font:inherit;font-size:16px;margin-top:9px}
 .su-reset-field:focus{border-color:#5aa7ff}
 .su-reset-field[readonly]{opacity:.65}
+/* 9 custom: normal eye on the reset password, manual toggle only. */
+.su-reset-passwrap{position:relative}
+.su-reset-passwrap .su-reset-field{padding-right:44px}
+.su-reset-passwrap .su-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin-top:4px;background:none;border:none;color:#9a9da2;font-size:19px;padding:0;width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .su-reset-note{margin:10px 0 0;font-size:12.5px;color:#00e676;min-height:18px;line-height:1.55}
 .su-reset-note.su-error{color:#ff6b6b}
 .su-reset-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}

@@ -203,6 +203,24 @@ $("#movieLibrarySearch")?.addEventListener("input", (e) => {
   });
 });
 mirrorSearchQuery($("#search")?.value || "");
+/* 5A Rotating Hint Pill (gallery uiux-errors-10h, exact hints and
+   2200ms rotation): the placeholder itself teaches that actor /
+   year / quality / genre are searchable, not just titles. Pauses
+   while the user is typing in the focused input (a value is
+   present); rotation resumes once it is empty again. */
+(() => {
+  const input = $("#search");
+  if (!input) return;
+  const hints = ["Search movies\u2026", "Try actor: \u201cShakib Khan\u201d", "Try year: \u201c2024\u201d", "Try quality: \u201c1080p\u201d", "Try genre: \u201cAction\u201d"];
+  let hi = 0;
+  input.placeholder = hints[0];
+  setInterval(() => {
+    if (document.activeElement !== input || !input.value) {
+      hi = (hi + 1) % hints.length;
+      input.placeholder = hints[hi];
+    }
+  }, 2200);
+})();
 
 /* Mobile header search toggle (<=760px, FB-style): the header row is
    only logo + search button + profile; tapping the search button

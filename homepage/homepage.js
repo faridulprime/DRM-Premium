@@ -1107,17 +1107,25 @@ async function init(){
 /* Dialog footnote "Admin Role" is a span (same as /signup): open Telegram on click / Enter / Space. */
 document.addEventListener("click",e=>{if(e.target?.closest?.("#registerForm .su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.("#registerForm .su-footnote-link")){e.preventDefault();window.open("https://t.me/TF_Faridul","_blank","noopener");}});
-/* Dialog password eye toggles (same as /signup). */
+/* 9 custom: normal eye, manual show/hide only — no auto-mask.
+   Closing the register dialog re-masks, so reopening starts masked. */
+function setRegisterPasswordVisible(btn,show){
+ const input=document.querySelector("#"+btn.dataset.target);
+ if(!input)return;
+ input.type=show?"text":"password";
+ const icon=btn.querySelector("i");
+ if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
+ btn.setAttribute("aria-label",show?"Hide password":"Show password");
+ btn.setAttribute("aria-pressed",show?"true":"false");
+}
 document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(btn){
  btn.addEventListener("click",function(){
   const input=document.querySelector("#"+btn.dataset.target);
-  if(!input)return;
-  const show=input.type==="password";
-  input.type=show?"text":"password";
-  const icon=btn.querySelector("i");
-  if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
-  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  if(input)setRegisterPasswordVisible(btn,input.type==="password");
  });
+});
+$("#registerDialog")?.addEventListener("close",function(){
+ document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(btn){setRegisterPasswordVisible(btn,false);});
 });
  $("#menuToggle")?.addEventListener("click",e=>{const mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?e.currentTarget.getAttribute("aria-expanded")!=="true":!document.body.classList.contains("sidebar-open"));});
  initSlimBar();

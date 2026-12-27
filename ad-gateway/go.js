@@ -1,6 +1,13 @@
 /* Ad gateway (/go): reads the signed token, asks the API for title /
    quality / wait (never the raw URL), runs the countdown, then
-   resolves and redirects. The Adsterra popunder, native banner and
+   shows the 4A Download Receipt (gallery uiux-errors-10h) instead
+   of the old bare auto-redirect: Open download resolves the
+   selected quality into a new tab, Choose another quality switches
+   to another quality of the same title right on the receipt, and
+   this page stays put — a failed host never strands the visitor
+   with no way back. Each quality carries its own signed resolve
+   token from the API; the raw URL is released only by resolve, at
+   click time, and is never written into this page. The Adsterra popunder, native banner and
    728x90 banner plus Monetag Vignette and OnClick (ad-config.js)
    load ONLY here and ONLY when the API says a real wait applies —
    staff bypass and the 10-minute frequency cap arrive as
@@ -29,7 +36,13 @@
   var countEl = document.getElementById("goCount");
   var ringFill = document.getElementById("goRingFill");
   var statusEl = document.getElementById("goStatus");
-  var btn = document.getElementById("goBtn");
+  var ringEl = document.getElementById("goRing");
+  var receiptEl = document.getElementById("goReceipt");
+  var selectedEl = document.getElementById("goSelected");
+  var openBtn = document.getElementById("goOpenBtn");
+  var chooseBtn = document.getElementById("goChooseBtn");
+  var qualitiesEl = document.getElementById("goQualities");
+  var qualities = [], selectedId = null, receiptReady = false;
   var CIRC = 301; /* gallery 5A: r=48 ring */
   var resolveToken = "";
   var resolving = false;
@@ -165,7 +178,9 @@
     if (!retryFn) return;
     recoveryActions.hidden = true;
     recoveryMsg.textContent = "Retrying…";
-    retryFn();
+    /* Manual retry is a user gesture: pre-open the download tab for
+       a resolve retry so popup blockers cannot eat it. */
+    retryFn(retryFn === resolve ? preOpenTab() : undefined);
   });
 
   function injectAds() {
@@ -183,15 +198,72 @@
     titleEl.textContent = "Link unavailable";
     statusEl.textContent = message;
     countEl.textContent = "!";
-    btn.disabled = true;
-    btn.textContent = "This link cannot be opened";
+    if (receiptEl) receiptEl.hidden = false;
+    if (selectedEl) selectedEl.hidden = true;
+    if (chooseBtn) chooseBtn.hidden = true;
+    if (qualitiesEl) qualitiesEl.hidden = true;
+    openBtn.disabled = true;
+    openBtn.textContent = "This link cannot be opened";
   }
 
-  function resolve() {
-    if (resolving || !resolveToken) return;
+  /* 4A receipt rendering: selected line + quality pills (gallery
+     .quality, .sel on the chosen one). Choosing a quality only
+     swaps which signed resolve token Open will use — no raw URL,
+     no count, no new wait (tokens share the countdown's iat). */
+  function selectedQuality() {
+    for (var i = 0; i < qualities.length; i++) if (qualities[i].id === selectedId) return qualities[i];
+    return qualities[0] || null;
+  }
+  function renderReceipt() {
+    var sel = selectedQuality();
+    if (sel) {
+      selectedId = sel.id;
+      resolveToken = sel.resolve_token || resolveToken;
+      selectedEl.hidden = false;
+      selectedEl.textContent = "Selected: " + sel.quality + (sel.size ? " \u00B7 " + sel.size : "");
+      qualityEl.textContent = sel.quality + (sel.size ? " \u00B7 " + sel.size : "");
+      qualityEl.hidden = false;
+    }
+    chooseBtn.hidden = qualities.length < 2;
+    qualitiesEl.innerHTML = "";
+    qualities.forEach(function (q) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = q.quality + (q.size ? " \u00B7 " + q.size : "");
+      if (sel && q.id === sel.id) b.className = "sel";
+      b.setAttribute("aria-pressed", sel && q.id === sel.id ? "true" : "false");
+      b.addEventListener("click", function () {
+        selectedId = q.id;
+        renderReceipt();
+        statusEl.textContent = "Selected " + q.quality + " \u2014 tap Open download.";
+      });
+      qualitiesEl.appendChild(b);
+    });
+  }
+  function showReceipt(message) {
+    receiptReady = true;
+    countEl.textContent = "\u2713";
+    ringFill.style.strokeDashoffset = "0";
+    if (ringEl) ringEl.hidden = true;
+    if (receiptEl) receiptEl.hidden = false;
+    openBtn.disabled = false;
+    openBtn.textContent = "\u2B07 Open download";
+    statusEl.textContent = message;
+    renderReceipt();
+  }
+  function preOpenTab() {
+    try {
+      var win = window.open("about:blank", "_blank");
+      if (win) win.opener = null;
+      return win;
+    } catch (e) { return null; }
+  }
+
+  function resolve(win) {
+    if (resolving || !resolveToken || !receiptReady) { if (win && !win.closed) win.close(); return; }
     resolving = true;
-    btn.disabled = true;
-    btn.textContent = "Opening your download…";
+    openBtn.disabled = true;
+    openBtn.textContent = "Opening your download\u2026";
     statusEl.textContent = "Your link is ready.";
     fetch("/api/go/" + encodeURIComponent(resolveToken) + "/resolve", {
       method: "POST",
@@ -201,45 +273,65 @@
     }).then(function (r) {
       return r.json().then(function (d) { return { ok: r.ok, d: d }; });
     }).then(function (res) {
+      resolving = false;
       if (res.ok && res.d && /^https?:\/\//i.test(res.d.url || "")) {
         hideRecovery();
-        location.replace(res.d.url);
+        /* 4A: the host opens in the pre-opened tab and this receipt
+           stays — host failure, wrong quality, or a second quality
+           are all one tap away. Same-tab only when the popup was
+           blocked, and then Back returns to this receipt. */
+        if (win && !win.closed) win.location.replace(res.d.url);
+        else location.href = res.d.url;
+        openBtn.disabled = false;
+        openBtn.textContent = "\u2B07 Open download";
+        statusEl.textContent = "Download opened \u2014 this receipt stays here if the host fails.";
         return;
       }
-      /* 8B: expired token, silently renewed by the API. Adopt the
-         fresh token for the same link and run the wait it reports
-         (0 for staff/cap, full countdown otherwise, ads included
-         if this page load never showed them). Bounded so a broken
-         renewal can never loop forever. */
+      /* 8B: expired token, silently renewed by the API (fresh tokens
+         for every quality ride along). Adopt them for the same
+         selection and run the wait it reports (0 for staff/cap,
+         full countdown otherwise, ads included if this page load
+         never showed them). Bounded so a broken renewal can never
+         loop forever. */
       if (res.d && res.d.renewed && res.d.resolve_token && renewals < 5) {
         renewals++;
         hideRecovery();
-        resolving = false;
+        if (Array.isArray(res.d.qualities) && res.d.qualities.length) qualities = res.d.qualities;
+        if (res.d.selected_id) selectedId = res.d.selected_id;
         resolveToken = res.d.resolve_token;
+        renderReceipt();
         var wait = Math.max(0, Math.floor(Number(res.d.wait_seconds) || 0));
+        if (!wait) { resolve(win); return; }
+        if (win && !win.closed) win.close();
+        receiptReady = false;
+        if (receiptEl) receiptEl.hidden = true;
+        if (ringEl) ringEl.hidden = false;
         statusEl.textContent = "Renewing your link\u2026";
-        if (!wait) { resolve(); return; }
         injectAds();
         deadlineAt = 0; readyDone = false;
-        btn.disabled = true;
-        btn.textContent = "Continue to download";
         startCountdown(wait);
         return;
       }
+      if (win && !win.closed) win.close();
       hideRecovery();
-      resolving = false;
-      btn.disabled = false;
-      btn.textContent = "Continue to download";
-      statusEl.textContent = (res.d && res.d.error) || "Something went wrong. Tap the button to try again.";
+      openBtn.disabled = false;
+      openBtn.textContent = "\u2B07 Open download";
+      statusEl.textContent = (res.d && res.d.error) || "Something went wrong. Tap Open download to try again.";
     }).catch(function () {
       resolving = false;
-      btn.disabled = true;
-      btn.textContent = "Continue to download";
+      if (win && !win.closed) win.close();
+      openBtn.disabled = true;
+      openBtn.textContent = "\u2B07 Open download";
       showRecovery(resolve);
     });
   }
 
-  btn.addEventListener("click", resolve);
+  openBtn.addEventListener("click", function () { resolve(preOpenTab()); });
+  if (chooseBtn) chooseBtn.addEventListener("click", function () {
+    var open = qualitiesEl.hidden;
+    qualitiesEl.hidden = !open;
+    chooseBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
 
   if (!token) { fail("This download link is missing its code."); return; }
 
@@ -253,11 +345,7 @@
     if (leftMs <= 0) {
       readyDone = true;
       if (countTimer) { clearInterval(countTimer); countTimer = null; }
-      countEl.textContent = "\u2713";
-      ringFill.style.strokeDashoffset = "0";
-      statusEl.textContent = "Your link is ready.";
-      btn.disabled = false;
-      setTimeout(resolve, 600);
+      showReceipt("Your link is ready.");
       return;
     }
     var s = Math.ceil(leftMs / 1000);
@@ -291,9 +379,12 @@
       hideRecovery();
       var d = res.d;
       resolveToken = d.resolve_token || "";
+      qualities = Array.isArray(d.qualities) && d.qualities.length ? d.qualities
+        : [{ id: d.selected_id || null, quality: d.quality || "Download", size: d.size || "", resolve_token: resolveToken }];
+      selectedId = d.selected_id || (qualities[0] && qualities[0].id) || null;
       titleEl.textContent = d.title || "Your download";
       document.title = (d.title || "Download") + " — DRM– Premium";
-      if (d.quality) { qualityEl.textContent = d.quality; qualityEl.hidden = false; }
+      renderReceipt();
       if (d.poster) {
         posterImg.src = d.poster;
         posterImg.onerror = function () { posterEl.hidden = true; };
@@ -301,11 +392,7 @@
       }
       var wait = Math.max(0, Math.floor(Number(d.wait_seconds) || 0));
       if (!wait) {
-        countEl.textContent = "✓";
-        ringFill.style.strokeDashoffset = "0";
-        statusEl.textContent = d.bypass ? "Staff bypass — opening directly…" : "Opening your download…";
-        btn.disabled = false;
-        resolve();
+        showReceipt(d.bypass ? "Staff bypass \u2014 your download is ready." : "Your download is ready.");
         return;
       }
       /* Real wait = not staff, not inside the cap window: ads,

@@ -454,6 +454,13 @@ function setSheetCss(){
   +".drm-vault-fl{display:block;font-size:12.5px;color:#b8babd;margin:10px 0 6px}"
   +".drm-vault-input{width:100%;background:#2b2c2d;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:11px 12px;font:inherit;font-size:14px;min-width:0}"
   +".drm-vault-input:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}"
+  /* 9 custom: normal eye, manual show/hide only; sheet is rebuilt per
+     open, so reopening always starts masked. */
+  +".drm-vault-passwrap{position:relative;display:block}"
+  +".drm-vault-passwrap .drm-vault-input{padding-right:44px;box-sizing:border-box}"
+  +".drm-vault-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-width:36px;min-height:36px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#9a9da2;display:grid;place-items:center;cursor:pointer}"
+  +".drm-vault-eye:hover{background:rgba(255,255,255,.08);color:#e5e8eb}"
+  +".drm-vault-eye svg{width:19px;height:19px;fill:none;stroke:currentColor}"
   +".drm-vault-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;margin-top:12px}"
   +".drm-vault-btn{background:#3a3b3c;color:#fff;padding:9px 14px;border-radius:999px;font-weight:650;font-size:13.5px;border:1px solid rgba(255,255,255,.09);font-family:inherit;cursor:pointer}"
   +".drm-vault-btn:hover{background:#4f5051}"
@@ -512,9 +519,9 @@ function openSettingsSheet(){
   +'<div class="drm-vault"><b class="drm-vault-h">🔒 Password</b>'
   +'<form data-vault-form novalidate>'
   +'<label class="drm-vault-fl" for="drmVaultCurrent">Current password</label>'
-  +'<input class="drm-vault-input" type="password" id="drmVaultCurrent" data-vault-current placeholder="••••••••" autocomplete="current-password">'
+  +'<span class="drm-vault-passwrap"><input class="drm-vault-input" type="password" id="drmVaultCurrent" data-vault-current placeholder="••••••••" autocomplete="current-password"><button type="button" class="drm-vault-eye" data-vault-eye="drmVaultCurrent" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle class="eye-open" cx="12" cy="12" r="3.2"/><path class="eye-off" d="M4 4l16 16" hidden/><path class="eye-off" d="M9.9 5.2A9.4 9.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3.3 4M6 7.5A16.8 16.8 0 0 0 2.5 12S6 19 12 19c1.4 0 2.7-.4 3.9-1" hidden/><path class="eye-off" d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" hidden/></svg></button></span>'
   +'<label class="drm-vault-fl" for="drmVaultNew">New password (কমপক্ষে 8 অক্ষর)</label>'
-  +'<input class="drm-vault-input" type="password" id="drmVaultNew" data-vault-new placeholder="New password" autocomplete="new-password">'
+  +'<span class="drm-vault-passwrap"><input class="drm-vault-input" type="password" id="drmVaultNew" data-vault-new placeholder="New password" autocomplete="new-password"><button type="button" class="drm-vault-eye" data-vault-eye="drmVaultNew" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle class="eye-open" cx="12" cy="12" r="3.2"/><path class="eye-off" d="M4 4l16 16" hidden/><path class="eye-off" d="M9.9 5.2A9.4 9.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3.3 4M6 7.5A16.8 16.8 0 0 0 2.5 12S6 19 12 19c1.4 0 2.7-.4 3.9-1" hidden/><path class="eye-off" d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2" hidden/></svg></button></span>'
   +'<div class="drm-vault-row"><button class="drm-vault-btn drm-vault-btn-g" type="submit" data-vault-submit>Change password</button>'
   +'<span class="drm-vault-msg" data-vault-msg role="status" aria-live="polite"></span></div></form>'
   +'<b class="drm-vault-sess-h">Active sessions</b>'
@@ -622,6 +629,21 @@ function openSettingsSheet(){
   }
  }
  loadVaultSessions();
+ function setVaultVisible(btn,show){
+  var input=wrap.querySelector("#"+btn.dataset.vaultEye);
+  if(!input)return;
+  input.type=show?"text":"password";
+  btn.querySelectorAll(".eye-open").forEach(function(p){p.hidden=show;});
+  btn.querySelectorAll(".eye-off").forEach(function(p){p.hidden=!show;});
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  btn.setAttribute("aria-pressed",show?"true":"false");
+ }
+ wrap.querySelectorAll("[data-vault-eye]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   var input=wrap.querySelector("#"+btn.dataset.vaultEye);
+   if(input){setVaultVisible(btn,input.type==="password");input.focus();}
+  });
+ });
  vaultForm.addEventListener("submit",async function(e){
   e.preventDefault();
   var cur=wrap.querySelector("[data-vault-current]"),nw=wrap.querySelector("[data-vault-new]");
@@ -636,6 +658,7 @@ function openSettingsSheet(){
    var d=await r.json().catch(function(){return {};});
    if(!r.ok)throw new Error(d.error||"Could not change password.");
    cur.value="";nw.value="";
+   wrap.querySelectorAll("[data-vault-eye]").forEach(function(b){setVaultVisible(b,false);});
    vaultNote("Password বদলে গেল ✓ অন্য session গুলো logout");
    loadVaultSessions();
   }catch(err){vaultNote(err.message||"Could not change password.",true);}

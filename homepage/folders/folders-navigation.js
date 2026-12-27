@@ -15,6 +15,11 @@ let roots=[],movies=[],offset=0,query="",loading=false,hasMore=false,activeMenu=
    keeps Genre. The old single-filter root (one
    filter total, silently replaced) is deleted. */
 const activeByGroup=new Map(); /* group -> {id,group,label,canonical,year} */
+/* 2A Frosted Folder Finder (gallery uiux-errors-10h): live filter
+   per panel — type, matching folders highlight, the rest hide, and
+   a count line says how many matched. Query survives re-renders
+   (renderPanel re-applies it); closing the panel clears it. */
+const finderQueries=new Map(); /* group -> query */
 let folderNameOverrides={};
 window.MovieFolderNameOverrides=folderNameOverrides;
 window.MovieFolderNameOverrides=folderNameOverrides;
@@ -39,7 +44,7 @@ function measurePanelWidth(panel,button){
  const wasHidden=panel.hidden;
  const saved={visibility:panel.style.visibility,width:panel.style.width,maxWidth:panel.style.maxWidth,overflowX:panel.style.overflowX,marginLeft:panel.style.marginLeft};
  const rows=[...panel.querySelectorAll(".folder-nav-folder")];
- const savedRows=rows.map(row=>({maxWidth:row.style.maxWidth,width:row.style.width}));
+ const savedRows=rows.map(row=>({maxWidth:row.style.maxWidth,width:row.style.width,display:row.style.display}));
  const labels=[...panel.querySelectorAll(".folder-nav-folder-label")];
  const savedLabels=labels.map(label=>({whiteSpace:label.style.whiteSpace,width:label.style.width}));
  if(wasHidden){panel.hidden=false;panel.style.visibility="hidden";}
@@ -47,15 +52,15 @@ function measurePanelWidth(panel,button){
  panel.style.width="max-content";
  panel.style.maxWidth="none";
  panel.style.overflowX="visible";
- rows.forEach(row=>{row.style.width="max-content";row.style.maxWidth="none"});
+ rows.forEach(row=>{row.style.width="max-content";row.style.maxWidth="none";row.style.display="flex"}); /* 2A: finder-hidden rows still count, width stays stable while typing */
  labels.forEach(label=>{label.style.whiteSpace="nowrap";label.style.width="max-content"});
  const panelLeft=panel.getBoundingClientRect().left;
  const widestRight=rows.reduce((max,row)=>Math.max(max,row.getBoundingClientRect().right),panelLeft);
- const desiredWidth=Math.ceil(widestRight-panelLeft+43);
+ const desiredWidth=Math.max(280,Math.ceil(widestRight-panelLeft+43)); /* 2A: finder input never clips its placeholder */
  const maxWidth=Math.max(120,Math.min(nav.clientWidth,window.innerWidth-40));
  panel.style.width=Math.min(desiredWidth,maxWidth)+"px";
  panel.style.maxWidth=maxWidth+"px";
- rows.forEach((row,i)=>{row.style.width=savedRows[i].width;row.style.maxWidth=savedRows[i].maxWidth});
+ rows.forEach((row,i)=>{row.style.width=savedRows[i].width;row.style.maxWidth=savedRows[i].maxWidth;row.style.display=savedRows[i].display});
  labels.forEach((label,i)=>{label.style.whiteSpace=savedLabels[i].whiteSpace;label.style.width=savedLabels[i].width});
  panel.style.overflowX=saved.overflowX;
  if(wasHidden){panel.style.visibility=saved.visibility;panel.hidden=true;}
@@ -105,6 +110,10 @@ function syncMenuState(animate=true){
  clearFocusModeIfIdle();
 }
 function closeMenu(focus=false){
+ /* 2A: reopening a panel starts unfiltered, never stuck on the
+    last finder query. */
+ finderQueries.clear();
+ nav.querySelectorAll(".folder-nav-panel").forEach(panel=>applyFinder(panel,""));
  if(activeMenu)document.body.classList.add("folder-nav-focus-closing");
  activeMenu="";
  syncMenuState(true);
@@ -146,18 +155,46 @@ function folderTitleCount(g,baseLabel,label,year){
  }
  return folderCountCache.map.get(key);
 }
+/* 2A: apply one panel's finder query — matching folders get the
+   gallery hit highlight, non-matches hide, count line updates. */
+function finderCountText(q,matched,total,isYear){
+ return q?matched+" match"+(matched===1?"":"es")+" \u2014 \u201c"+q+"\u201d":total+" "+(isYear?"year folders":"folders");
+}
+function applyFinder(panel,q){
+ if(!panel)return;
+ const needle=String(q||"").trim().toLowerCase();
+ let matched=0;
+ const rows=panel.querySelectorAll(".folder-nav-folder");
+ rows.forEach(row=>{
+  const hit=!needle||(row.dataset.folderLabel||"").toLowerCase().includes(needle);
+  if(hit)matched++;
+  row.hidden=!hit;
+  row.classList.toggle("is-finder-hit",Boolean(needle)&&hit);
+ });
+ const input=panel.querySelector(".folder-nav-finder-input");
+ if(input&&input.value!==q)input.value=q||"";
+ const count=panel.querySelector(".folder-nav-finder-count");
+ if(count)count.textContent=finderCountText(String(q||"").trim(),matched,rows.length,panel.dataset.finderYear==="1");
+}
 function renderPanel(g){
  if(!g)return "";
  const list=items(g),isYear=g.key==="year";
- return '<section class="folder-nav-panel" id="folder-navFolderPanel-'+DRMUtils.esc(g.key)+'" aria-label="'+DRMUtils.esc(g.title)+' folder list" hidden inert aria-hidden="true">'+
- '<header class="folder-nav-panel-head"><div class="folder-nav-panel-count">'+list.length+' Folders</div><button type="button" class="folder-nav-panel-close" data-close-menu aria-label="Close '+DRMUtils.esc(g.title)+' folder list">×</button></header>'+
- '<div class="folder-nav-folder-grid">'+list.map(n=>{
+ const finderQuery=finderQueries.get(g.key)||"",needle=finderQuery.trim().toLowerCase();
+ let finderMatched=0;
+ const finderPlaceholder=isYear?"Find a year\u2026 e.g. 1998":"Find in "+g.title+"\u2026";
+ const grid=list.map(n=>{
   const baseLabel=isYear?String(n.year):folderName(n.name),label=folderName(folderNameOverrides[n.id]||baseLabel),selected=activeByGroup.get(g.key)?.id===n.id,isFutureYear=isYear&&n.year>2026;
   const titleCount=folderTitleCount(g,baseLabel,label,isYear?String(n.year):""),isEmpty=titleCount===0;
   const countPill=titleCount===null?"":'<span class="folder-nav-count'+(isEmpty?' is-zero':'')+'">'+(isEmpty?"Empty":titleCount.toLocaleString("en-US"))+'</span>';
   const aria=titleCount===null?label:label+(isEmpty?", empty":", "+titleCount+" titles");
-  return '<button type="button" class="movie-library-nav-item folder-nav-folder'+(selected?' active':'')+(isFutureYear?' folder-nav-future-year':'')+(isEmpty?' is-empty':'')+'" data-folder-id="'+DRMUtils.esc(n.id)+'" data-folder-group="'+DRMUtils.esc(g.key)+'" data-folder-label="'+DRMUtils.esc(label)+'" data-folder-canonical="'+DRMUtils.esc(baseLabel)+'" data-folder-count="'+(titleCount===null?"":titleCount)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+DRMUtils.esc(n.id)+'" data-category-label="'+DRMUtils.esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'" aria-label="'+DRMUtils.esc(aria)+'">'+folderIcon+'<span class="folder-nav-folder-label">'+DRMUtils.esc(label)+'</span>'+countPill+'</button>' 
- }).join("")+'</div></section>'
+  const finderHit=!needle||label.toLowerCase().includes(needle);
+  if(finderHit)finderMatched++;
+  return '<button type="button" class="movie-library-nav-item folder-nav-folder'+(selected?' active':'')+(isFutureYear?' folder-nav-future-year':'')+(isEmpty?' is-empty':'')+(needle&&finderHit?' is-finder-hit':'')+'"'+(finderHit?'':' hidden')+' data-folder-id="'+DRMUtils.esc(n.id)+'" data-folder-group="'+DRMUtils.esc(g.key)+'" data-folder-label="'+DRMUtils.esc(label)+'" data-folder-canonical="'+DRMUtils.esc(baseLabel)+'" data-folder-count="'+(titleCount===null?"":titleCount)+'" '+(isYear?'data-year="'+String(n.year)+'"':'data-category-folder="'+DRMUtils.esc(n.id)+'" data-category-label="'+DRMUtils.esc(label)+'"')+' aria-pressed="'+(selected?'true':'false')+'" aria-label="'+DRMUtils.esc(aria)+'">'+folderIcon+'<span class="folder-nav-folder-label">'+DRMUtils.esc(label)+'</span>'+countPill+'</button>' 
+ }).join("");
+ return '<section class="folder-nav-panel" id="folder-navFolderPanel-'+DRMUtils.esc(g.key)+'" data-finder-year="'+(isYear?"1":"0")+'" aria-label="'+DRMUtils.esc(g.title)+' folder list" hidden inert aria-hidden="true">'+
+ '<header class="folder-nav-panel-head"><div class="folder-nav-panel-count">'+list.length+' Folders</div><button type="button" class="folder-nav-panel-close" data-close-menu aria-label="Close '+DRMUtils.esc(g.title)+' folder list">×</button></header>'+
+ '<div class="folder-nav-finder"><input type="search" class="folder-nav-finder-input" data-finder-group="'+DRMUtils.esc(g.key)+'"'+(isYear?' inputmode="numeric"':'')+' placeholder="'+DRMUtils.esc(finderPlaceholder)+'" aria-label="'+DRMUtils.esc(finderPlaceholder)+'" value="'+DRMUtils.esc(finderQuery)+'" autocomplete="off"><div class="folder-nav-finder-count" role="status" aria-live="polite">'+DRMUtils.esc(finderCountText(finderQuery.trim(),finderMatched,list.length,isYear))+'</div></div>'+
+ '<div class="folder-nav-folder-grid">'+grid+'</div></section>'
 }
 function folderGroupTabIcon(key){
  const paths={
@@ -242,6 +279,11 @@ const panelContentObserver=new MutationObserver(()=>scheduleOpenPanelMeasure());
 panelContentObserver.observe(nav,{subtree:true,childList:true,characterData:true});
 window.addEventListener("resize",scheduleOpenPanelMeasure,{passive:true});
 if(document.fonts?.ready)document.fonts.ready.then(scheduleOpenPanelMeasure);
+nav.addEventListener("input",e=>{
+ const input=e.target.closest(".folder-nav-finder-input");if(!input)return;
+ finderQueries.set(input.dataset.finderGroup,input.value);
+ applyFinder(input.closest(".folder-nav-panel"),input.value);
+});
 nav.addEventListener("click",e=>{window.DRMCreateTabRipple?.(e.target.closest(".folder-nav-tab,.folder-nav-folder"),e);const x=e.target.closest("[data-close-menu]");if(x){closeMenu();return}const t=e.target.closest("[data-category-menu]");if(t){toggleMenu(t.dataset.categoryMenu);return}const f=e.target.closest("[data-category-folder]");if(f){const group=f.dataset.folderGroup||"";if(activeByGroup.get(group)?.id===f.dataset.categoryFolder){clearGroupFilter(group);window.DRMFolderFilter?.remove(group);}else{setGroupFilter({id:f.dataset.categoryFolder,group,label:f.dataset.folderLabel||"",canonical:f.dataset.folderCanonical||f.dataset.folderLabel||""});if(f.dataset.folderCount==="0")emptyFolderStatus(f.dataset.folderLabel||"");}closeMenu();return}const y=e.target.closest("[data-year]");if(y){if(activeByGroup.get("year")?.id===y.dataset.folderId){clearGroupFilter("year");window.DRMFolderFilter?.remove("year");}else{setGroupFilter({id:y.dataset.folderId,group:"year",label:y.dataset.year,canonical:y.dataset.year,year:y.dataset.year});if(y.dataset.folderCount==="0")emptyFolderStatus(y.dataset.year);}closeMenu();}});
 document.addEventListener("click",e=>{if(!activeMenu||layout.contains(e.target))return;if(e.target.closest(".topbar .brand")){closeMenu();return}e.preventDefault();e.stopImmediatePropagation();closeMenu()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeMenu){e.preventDefault();closeMenu(true);return}if(e.key==="ArrowDown"&&e.target.matches("[data-category-menu]")){e.preventDefault();openMenu(e.target.dataset.categoryMenu);nav.querySelector("#folder-navFolderPanel-"+activeMenu+" .folder-nav-folder")?.focus()}});

@@ -5,13 +5,15 @@
 const $=s=>document.querySelector(s);
 async function api(path,opts={}){const r=await fetch("/api/"+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d}
 function notice(m){const n=$("#msgNotice");n.textContent=m;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
-let me=null,currentPeer=null,peerDrafts={},currentPeerName="",currentPeerAvatar="",pollTimer=null,lastThreadKey="",sending=false;
+let me=null,ownAvatar="/assets/icons/default-avatar.svg",currentPeer=null,peerDrafts={},currentPeerName="",currentPeerAvatar="",pollTimer=null,lastThreadKey="",sending=false;
 let convCache=[],archivedCache=[],railFilter="all",railQuery="",peerMenuPeer=null,msgMenuMsg=null,msgMenuBtn=null,reactMsg=null,replyTo=null,forwardBody="";
 let threadMsgs=[],threadById={},threadCursor=null,threadHasMore=false,threadLoadingOlder=false,threadLoadedOlder=false,threadLatestIds=new Set();
 /* Per-peer drafts: unsent text belongs to its peer only — saved live
    on input and on switch/back, restored on open, deleted on send. */
 function syncDraftPill(peerId){const row=document.querySelector('#msgConvList [data-peer="'+CSS.escape(String(peerId))+'"] .msg-draft-pill');if(row)row.hidden=!(peerDrafts[peerId]||"").trim();}
 function gifUrl(body){const t=String(body||"").trim();return /^https:\/\/[^\s]+\.gif(\?[^\s]*)?$/i.test(t)?t:null;}
+/* 7A: GIF chip label from the host, never the raw URL. */
+function gifLabel(url){try{const h=new URL(url).hostname.replace(/^www\./,"");if(/(^|\.)tenor\.com$/.test(h))return "GIF · Tenor";if(/(^|\.)giphy\.com$/.test(h))return "GIF · GIPHY";return "GIF · "+h;}catch{return "GIF";}}
 function isLike(body){return /^\u{1F44D}\uFE0F?$/u.test(String(body||"").trim());}
 function isLikeSvg(){return '<span class="msg-like-sticker" role="img" aria-label="Like, thumbs up"><svg viewBox="0 0 16 16" width="48" height="48" fill="#0084ff" aria-hidden="true"><title>Thumbs up sign</title><path d="M16,9.1c0-0.8-0.3-1.1-0.6-1.3c0.2-0.3,0.3-0.7,0.3-1.2c0-1-0.8-1.7-2.1-1.7h-3.1c0.1-0.5,0.2-1.3,0.2-1.8 c0-1.1-0.3-2.4-1.2-3C9.3,0.1,9,0,8.7,0C8.1,0,7.7,0.2,7.6,0.4C7.5,0.5,7.5,0.6,7.5,0.7L7.6,3c0,0.2,0,0.4-0.1,0.5L5.7,6.6 c0,0-0.1,0.1-0.1,0.1l0,0l0,0L5.3,6.8C5.1,7,5,7.2,5,7.4v6.1c0,0.2,0.1,0.4,0.2,0.5c0.1,0.1,1,1,2,1h5.2c0.9,0,1.4-0.3,1.8-0.9 c0.3-0.5,0.2-1,0.1-1.4c0.5-0.2,0.9-0.5,1.1-1.2c0.1-0.4,0-0.8-0.2-1C15.6,10.3,16,9.9,16,9.1z"/><path d="M3.3,6H0.7C0.3,6,0,6.3,0,6.7v8.5C0,15.7,0.3,16,0.7,16h2.5C3.7,16,4,15.7,4,15.3V6.7C4,6.3,3.7,6,3.3,6z"/></svg></span>';}
 function fullTime(ts){return new Date(Number(ts)*1000).toLocaleString([],{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
@@ -73,6 +75,7 @@ async function init(){
   const st=await api("auth/me");
   if(!st.authenticated){location.replace("/");return;}
   me=st.user;
+  try{const pr=await api("profile");if(pr.profile?.avatar_url)ownAvatar=pr.profile.avatar_url;}catch{}
   await loadConversations();
   const withId=new URLSearchParams(location.search).get("with");
   if(withId)await openThread(withId);
@@ -273,7 +276,7 @@ function renderThread(msgs,opts={}){
   const groupFirst=!prevSame&&!showTime&&i>0;
   const showAv=!mine&&!nextSame;
   const quote=m.reply?'<div class="msg-dock-quote"><strong>'+DRMUtils.esc(m.reply.sender_name)+'</strong><span>'+previewHtml(m.reply.body)+'</span></div>':"";
-  const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'" data-react-chip="'+DRMUtils.esc(m.id)+'" data-emoji="'+DRMUtils.esc(r.emoji)+'">'+(EM?EM.inlineImg(r.emoji):DRMUtils.esc(r.emoji))+' '+r.count+'</span>').join("")+'</div>':"";
+  const reacts=(m.reactions||[]).length?'<div class="msg-reacts">'+m.reactions.map(r=>'<span class="msg-react-chip'+(r.mine?" mine":"")+'" data-react-chip="'+DRMUtils.esc(m.id)+'" data-emoji="'+DRMUtils.esc(r.emoji)+'"'+(r.mine?' title="You reacted" aria-label="You reacted with '+DRMUtils.esc(r.emoji)+'"':"")+'>'+(EM?EM.inlineImg(r.emoji):DRMUtils.esc(r.emoji))+' '+r.count+(r.mine?'<img class="msg-react-mine-avatar" src="'+DRMUtils.esc(ownAvatar)+'" alt="" onerror="this.onerror=null;this.src=\'/assets/icons/default-avatar.svg\'">':"")+'</span>').join("")+'</div>':"";
   const eo=EM?EM.emojiOnly(m.body):{only:false,count:0};
   const big=eo.only&&eo.count<=3;
   const ctl=(m.failed||m.sending)?"":mine?hctl("more",m,mine)+hctl("reply",m,mine)+hctl("react",m,mine):hctl("react",m,mine)+hctl("reply",m,mine)+hctl("more",m,mine);
@@ -444,11 +447,14 @@ $("#msgDeepSearchLatest").addEventListener("click",deepExitJump);
 function replySet(m){
  replyTo=m;
  const who=m.sender_id===me.id?"yourself":currentPeerName;
- $("#msgReplyText").textContent="Replying to "+who+": "+(isLike(m.body)?"👍 Like":(m.body.length>80?m.body.slice(0,80)+"…":m.body));
+ const gif=gifUrl(m.body),thumb=$("#msgReplyThumb");
+ $("#msgReplyTitle").textContent="Replying to "+who;
+ $("#msgReplySub").textContent=gif?gifLabel(gif):(isLike(m.body)?"👍 Like":(m.body.length>80?m.body.slice(0,80)+"…":m.body));
+ if(thumb){thumb.onerror=()=>{thumb.hidden=true;};thumb.hidden=!gif;if(gif)thumb.src=gif;else thumb.removeAttribute("src");}
  $("#msgReplyChip").hidden=false;
  if(matchMedia("(hover:hover) and (pointer:fine)").matches)$("#msgInput").focus();
 }
-function replyClear(){replyTo=null;$("#msgReplyChip").hidden=true;}
+function replyClear(){replyTo=null;$("#msgReplyChip").hidden=true;const thumb=$("#msgReplyThumb");if(thumb){thumb.hidden=true;thumb.removeAttribute("src");}}
 $("#msgReplyCancel").addEventListener("click",()=>{replyClear();$("#msgInput").focus();});
 
 async function reactToggle(mid,emoji){

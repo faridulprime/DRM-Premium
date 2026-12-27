@@ -30,15 +30,30 @@
    if(!form.contains(e.relatedTarget))setCaps(false);
   });
  }
- if(eye&&pass)eye.addEventListener("click",function(){
-  var show=pass.type==="password";
-  pass.type=show?"text":"password";
-  eye.querySelectorAll(".hlogin-eye-open").forEach(function(p){p.hidden=show;});
-  eye.querySelectorAll(".hlogin-eye-off").forEach(function(p){p.hidden=!show;});
-  eye.setAttribute("aria-label",show?"Hide password":"Show password");
-  eye.setAttribute("aria-pressed",show?"true":"false");
-  pass.focus();
- });
+ /* 9 custom: normal eye, manual show/hide only — no auto-mask timer.
+    Reopening a panel always starts masked (maskPassword below). */
+ function setPasswordVisible(input,btn,show){
+  if(!input||!btn)return;
+  input.type=show?"text":"password";
+  btn.querySelectorAll(".hlogin-eye-open,.eye-open").forEach(function(p){p.hidden=show;});
+  btn.querySelectorAll(".hlogin-eye-off,.eye-off").forEach(function(p){p.hidden=!show;});
+  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  btn.setAttribute("aria-pressed",show?"true":"false");
+ }
+ function bindEye(input,btn){
+  if(!input||!btn)return;
+  btn.addEventListener("click",function(){
+   setPasswordVisible(input,btn,input.type==="password");
+   input.focus();
+  });
+ }
+ bindEye(pass,eye);
+ /* Header login form hidden/shown again (logout, account switch):
+    never come back with the password in plain text. */
+ if(form&&pass&&eye&&window.MutationObserver){
+  new MutationObserver(function(){setPasswordVisible(pass,eye,false);})
+   .observe(form,{attributes:true,attributeFilter:["hidden"]});
+ }
  /* Forgot password: email -> 6-digit code -> new password.
     Server response is generic whether the email exists or not. */
  var forgot=document.getElementById("headerForgotPassword"),
@@ -52,12 +67,16 @@
       rTimer=window.DRMUtils.otpTimer(rTimerWrap),
       rSub=document.getElementById("hresetSub"),sent=false;
   function setStatus(msg,err){rStatus.textContent=msg||"";rStatus.classList.toggle("error",!!err);}
+  var rEye=document.getElementById("hresetPasswordEye");
+  bindEye(rPass,rEye);
+  function maskReset(){setPasswordVisible(rPass,rEye,false);}
   function openReset(){
+   maskReset();
    var idf=document.getElementById("headerEmail");
    if(idf&&idf.value.includes("@"))rEmail.value=idf.value.trim();
    bd.hidden=false;document.body.style.overflow="hidden";rEmail.focus();
   }
-  function closeReset(){rTimer.stop();bd.hidden=true;document.body.style.overflow="";}
+  function closeReset(){maskReset();rTimer.stop();bd.hidden=true;document.body.style.overflow="";}
   forgot.addEventListener("click",openReset);
   document.getElementById("hresetClose").addEventListener("click",closeReset);
   bd.addEventListener("click",function(e){if(e.target===bd)closeReset();});

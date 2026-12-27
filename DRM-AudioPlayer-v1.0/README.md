@@ -90,3 +90,9 @@ No R2 (no payment method on Cloudflare — do not propose it).
 - Rank popup: design 03 Soft Neumorphic, colour 01 Graphite Lift —
   compact 168px pill, 44px wells on `#36393f`, no title/status text.
   Owner-only; clicking the same rank again clears it.
+- Skip Notice (3A, gallery `uiux-errors-10h`): a track that fails
+  to load still skips to the next unfailed track, but never
+  silently — an error toast names the failed track and the one
+  taking over, and its playlist row keeps the red **Unavailable**
+  pill for the session (cleared only when that same track later
+  loads). Toast only; no alert sound (`sound-effect/` untouched).

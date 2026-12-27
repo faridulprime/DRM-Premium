@@ -28,9 +28,10 @@ const suReturn=(()=>{
 })();
 
 /* ================= SECTION: Dialog open / close ================= */
-function setMode(mode){container.classList.toggle("su-active",mode==="signup");}
+function setMode(mode){maskAllPasswords();container.classList.toggle("su-active",mode==="signup");}
 function openSignup(mode){
  if(!dialog)return;
+ maskAllPasswords();
  setMode(mode||"signup");
  if(dialog.open)return;
  dialog.showModal();
@@ -53,6 +54,7 @@ function openSignupWithHandoff(handoff){
  openSignup("signup");
 }
 function closeSignup(){
+ maskAllPasswords();
  if(!dialog?.open||dialogClosing)return;
  dialogClosing=true;
  let finished=false;
@@ -84,6 +86,7 @@ bindDialogScroll(dialog);
 $("#suClose")?.addEventListener("click",closeSignup);
 $("#suClose")?.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();closeSignup();}});
 dialog?.addEventListener("cancel",e=>{e.preventDefault();closeSignup();});
+dialog?.addEventListener("close",maskAllPasswords);
 dialog?.addEventListener("click",e=>{if(e.target===dialog)closeSignup();});
 
 /* Footnote "here" is a plain span (2026-12-02): the <a> link's hover style never
@@ -333,6 +336,7 @@ function suResetStatus(message,error){
 }
 function openSuReset(){
  if(!suResetDialog)return;
+ maskAllPasswords();
  const identifier=$("#suLoginIdentifier")?.value.trim()||"",email=$("#suResetEmail");
  suResetSent=false;suResetTimer.stop();
  $("#suResetStep2").hidden=true;$("#suResetTimer").hidden=true;
@@ -345,7 +349,7 @@ function openSuReset(){
  if(!suResetDialog.open)suResetDialog.showModal();
  (email.value?$("#suResetSubmit"):email).focus({preventScroll:true});
 }
-function closeSuReset(){suResetTimer.stop();if(suResetDialog?.open)suResetDialog.close();}
+function closeSuReset(){maskAllPasswords();suResetTimer.stop();if(suResetDialog?.open)suResetDialog.close();}
 async function suResetPost(path,body){
  const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});
  const data=await res.json().catch(()=>({}));
@@ -490,16 +494,24 @@ if(suTipWrap){
  if(suDlg)suDlg.addEventListener("close",suHideTip);
 }
 
-/* Password visibility toggles (2026-12-02): an eye on both password fields.
-   Default is hidden (eye closed); tapping the eye shows the password. */
+/* 9 custom: normal eye on every password field, manual show/hide only —
+   no auto-mask. Reopening any panel starts masked: maskAllPasswords()
+   runs on dialog open/close and on sign-in/sign-up mode switch. */
+function setSuPasswordVisible(btn,show){
+ const input=document.querySelector("#"+btn.dataset.target);
+ if(!input)return;
+ input.type=show?"text":"password";
+ const icon=btn.querySelector("i");
+ if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
+ btn.setAttribute("aria-label",show?"Hide password":"Show password");
+ btn.setAttribute("aria-pressed",show?"true":"false");
+}
+function maskAllPasswords(){
+ document.querySelectorAll(".su-password-toggle").forEach(function(btn){setSuPasswordVisible(btn,false);});
+}
 document.querySelectorAll(".su-password-toggle").forEach(function(btn){
  btn.addEventListener("click",function(){
   const input=document.querySelector("#"+btn.dataset.target);
-  if(!input)return;
-  const show=input.type==="password";
-  input.type=show?"text":"password";
-  const icon=btn.querySelector("i");
-  if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
-  btn.setAttribute("aria-label",show?"Hide password":"Show password");
+  if(input)setSuPasswordVisible(btn,input.type==="password");
  });
 });

@@ -411,6 +411,18 @@ async function goCount(req,env,row,userId,event,visitorKey){
   .bind(...base).run();}
  catch(e){console.warn("download_clicks unavailable (migration 0031?)",String(e?.message||e));}
 }
+/* 4A Download Receipt (gallery uiux-errors-10h): every quality of the
+   same title, each with its OWN signed resolve token minted at the
+   same iat as the selected one — so the countdown the visitor just
+   waited covers whichever quality they pick on the receipt, and an
+   early resolve of any of them still gets 425. Raw URLs never leave
+   the server here; only POST resolve releases one, per quality. */
+async function goQualities(env,videoId,iat){
+ let rows;
+ try{rows=(await env.DB.prepare("SELECT id,quality,size FROM video_links WHERE video_id=? ORDER BY sort_order").bind(videoId).all()).results||[];}
+ catch(e){rows=(await env.DB.prepare("SELECT id,quality FROM video_links WHERE video_id=? ORDER BY sort_order").bind(videoId).all()).results||[];}
+ return Promise.all(rows.map(async l=>({id:l.id,quality:l.quality||"Download",size:l.size||"",resolve_token:await goToken(env,l.id,"resolve",iat)})));
+}
 /* Public list cache (speed phase 4): GET /api/videos and /api/categories
    only — never admin/moderation/pending or any per-user payload. Both
    payloads are role-invariant public data (videos are filtered in SQL to
@@ -893,7 +905,8 @@ async function handle(req,env){
   const wait=staff||capped?0:GO_COUNTDOWN_SECONDS;
   const visitor=await goVisitor(req,env,sessionUser);
   if(!staff)await goCount(req,env,row,sessionUser?.id,"view",visitor.key); /* staff test views never count in stats */
-  return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,resolve_token:await goToken(env,row.id,"resolve",Math.floor(Date.now()/1000))},200,visitor.cookie?{"set-cookie":visitor.cookie}:undefined);
+  const iat=Math.floor(Date.now()/1000);
+  return json({ok:true,title:row.title,quality:row.quality||"Download",poster:row.thumbnail_url||"",wait_seconds:wait,bypass:!!staff,capped,selected_id:row.id,resolve_token:await goToken(env,row.id,"resolve",iat),qualities:await goQualities(env,row.video_id,iat)},200,visitor.cookie?{"set-cookie":visitor.cookie}:undefined);
  }
  if(p[0]==="go"&&p.length===3&&p[2]==="resolve"&&m==="POST"){
   const parsed=await goParse(env,p[1]);if(!parsed||parsed.purpose!=="resolve")return fail("This download link is invalid.",404);
@@ -910,7 +923,7 @@ async function handle(req,env){
      else waits the full countdown again, enforced by the new
      token's iat below (early resolve still gets 425). The client
      swaps the token silently and re-runs that wait. */
-  if(!staff&&now-parsed.iat>300)return json({ok:false,expired:true,renewed:true,wait_seconds:capped?0:GO_COUNTDOWN_SECONDS,bypass:false,capped,resolve_token:await goToken(env,row.id,"resolve",now)},410);
+  if(!staff&&now-parsed.iat>300)return json({ok:false,expired:true,renewed:true,wait_seconds:capped?0:GO_COUNTDOWN_SECONDS,bypass:false,capped,selected_id:row.id,resolve_token:await goToken(env,row.id,"resolve",now),qualities:await goQualities(env,row.video_id,now)},410);
   if(!staff&&!capped&&remaining>0)return json({error:"Please wait for the countdown to finish.",remaining},425);
   const visitor=await goVisitor(req,env,sessionUser);
   if(!staff)await goCount(req,env,row,sessionUser?.id,"download",visitor.key); /* staff test downloads never count in stats */

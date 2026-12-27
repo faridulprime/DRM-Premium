@@ -5,6 +5,14 @@ const notif$=s=>document.querySelector(s);
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
 let notifPrevUnread=null,notifPrevAction=null;
 let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="",notifVisible=8,notifTotal=0,notifOwnerId=undefined;
+/* 8A Honest Label (gallery uiux-errors-10h): the old "See all" reset
+   the list to 8 rows — the label lied. It is replaced by a toggle
+   that says exactly what it does: "Show all N notifications" while
+   collapsed, "Show less" once expanded (back to 8). All/Unread/
+   Needs-action segments are unchanged (side-note). notifUnreadTotal
+   is the server unread count, so N is honest in the Unread segment
+   too; notifExpanded is the toggle state for the current view. */
+let notifUnreadTotal=0,notifExpanded=false,notifShowAllBusy=false;
 /* 10A Needs-Action Segment (gallery uiux-errors-10g): staff
    (Owner/Moderator — the roles pending/report notifications are
    sent to) get a third segment beside All/Unread. Needs action =
@@ -68,6 +76,7 @@ async function notifRunSearch(append){
   notifSearchTotal=Number(d.search_total??notifSearchRows.length);
   notifSearchHasMore=!!d.has_more;
   notifTotal=d.total??notifTotal;
+  if(d.unread!==undefined)notifUnreadTotal=Number(d.unread)||0;
   if(d.action_total!==undefined)notifActionTotal=Number(d.action_total)||0;
  }catch(e){if(seq===notifSearchSeq&&!append){notifSearchRows=[];notifSearchTotal=0;notifSearchHasMore=false;}}
  if(seq===notifSearchSeq){notifSearchBusy=false;renderNotifications();}
@@ -85,7 +94,7 @@ function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidde
    tab without a reload — A's cached notifications must never merge
    into B's bell. The owner guard here is the backstop for every
    page; homepage setSignedIn also calls resetNotifications(). */
-function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifActionTotal=0;notifPrevUnread=null;notifPrevAction=null;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
+function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifUnreadTotal=0;notifExpanded=false;notifActionTotal=0;notifPrevUnread=null;notifPrevAction=null;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
 window.resetNotifications=resetNotifications;
 async function loadNotifications(opts){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;const panel=notif$("#notificationPanel");const freeze=!!(opts&&opts.poll&&panel&&!panel.hidden);try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();
  /* 10A: a pending delete/mark-all is not on the server yet — a poll
@@ -94,6 +103,7 @@ async function loadNotifications(opts){const ownerId=window.__currentUser?.id||n
  const fresh=(d.notifications||[]).filter(n=>!(pend&&pend.kind==="delete"&&String(n.id)===String(pend.id)));
  if(pend&&pend.kind==="markall")fresh.forEach(n=>{if(pend.prev&&!pend.prev.has(n.id))pend.prev.set(n.id,n.read_at||null);if(!n.read_at)n.read_at=pend.at;});
  notifTotal=d.total??notifTotal;
+ if(d.unread!==undefined)notifUnreadTotal=Number(d.unread)||0;
  if(d.action_total!==undefined)notifActionTotal=Number(d.action_total)||0;
  notifSyncActionSeg();
  if(pend&&pend.kind==="markall"){notifBadge(0);notifProfileDot(0);}
@@ -164,8 +174,13 @@ function renderNotifications(){notifSyncActionSeg();const list=notif$("#notifica
   if(mins<60)return mins<=1?"Just now":mins+" minutes ago";
   if(ageMs<86400000){const h=Math.floor(mins/60);return h+" hour"+(h===1?"":"s")+" ago";}
   return g.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});};
- list.innerHTML=groups.map((g,i)=>'<div class="notif-section"><span>'+label(g)+'</span>'+(i===0&&g.rows.some(n=>!n.read_at)?'<button type="button" class="notif-seeall" data-notif-seeall>See all</button>':"")+'</div>'+g.rows.map(notifRow).join("")).join("")
- +((rows.length>notifVisible||(remote?notifSearchHasMore:notifCache.length<notifTotal))?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"");}
+ /* 8A: N = the true total of the CURRENT view (search/action match
+    count, unread count, or full total), never just the loaded rows. */
+ const viewTotal=remote?notifSearchTotal:notifFilter==="unread"?Math.max(notifUnreadTotal,rows.length):notifTotal;
+ const showToggle=viewTotal>8;
+ list.innerHTML=groups.map(g=>'<div class="notif-section"><span>'+label(g)+'</span></div>'+g.rows.map(notifRow).join("")).join("")
+ +((rows.length>notifVisible||(remote?notifSearchHasMore:notifFilter==="unread"?rows.length<notifUnreadTotal:notifCache.length<notifTotal))?'<button type="button" class="notif-previous" data-notif-previous>See previous notifications</button>':"")
+ +(showToggle?'<button type="button" class="notif-showall" data-notif-showall aria-expanded="'+notifExpanded+'"'+(notifShowAllBusy?" disabled":"")+'>'+(notifShowAllBusy?"Loading all "+viewTotal.toLocaleString()+" notifications\u2026":notifExpanded?"Show less":"Show all "+viewTotal.toLocaleString()+" notifications")+'</button>':"");}
 /* 10A Frosted Undo Toast (gallery uiux-errors-10e; generalizes the
    earlier 2B reject-only undo): Delete, Mark-all-read and Reject all
    look instant, but the server call is delayed 6 seconds behind the
@@ -290,9 +305,9 @@ document.addEventListener("click",async e=>{
  if(rowEl&&!e.target.closest("button,a")){const n=notifFind(rowEl.dataset.notifRow);if(n)notifRoute(n);return;}
  if(e.target.closest("[data-notif-previous]")){notifVisible+=10;renderNotifications();if(notifQuery.trim()||notifFilter==="action"){if(notifSearchHasMore&&notifVisible>=(notifSearchRows||[]).length)notifRunSearch(true);return;}if(notifCache.length<notifTotal&&notifVisible>=notifCache.length){try{const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});if(r.ok){const d=await r.json();const seen=new Set(notifCache.map(n=>n.id));notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];notifTotal=d.total??notifTotal;renderNotifications();}}catch(err){}}return;}
  if(e.target.closest("[data-notif-newpill]")){const added=notifMergeHeld();if(added)notifVisible=Math.max(notifVisible,added+8);renderNotifications();const list=notif$("#notificationList");if(list)list.scrollTop=0;list?.querySelector(".notif-title")?.focus({preventScroll:true});if(notifQuery.trim()||notifFilter==="action")notifRunSearch(false);return;}
- if(e.target.closest("[data-notif-seeall]")){notifFilter="all";notifQuery="";notifSearchRows=null;notifVisible=8;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();return;}
+ if(e.target.closest("[data-notif-showall]")){await notifToggleShowAll();return;}
  const segBtn=e.target.closest("#notifFilterAll,#notifFilterUnread,#notifFilterAction");
- if(segBtn){notifFilter=segBtn.id==="notifFilterAction"?"action":segBtn.id==="notifFilterUnread"?"unread":"all";notifVisible=8;if(notifQuery.trim()||notifFilter==="action")notifRunSearch(false);else renderNotifications();return;}
+ if(segBtn){notifFilter=segBtn.id==="notifFilterAction"?"action":segBtn.id==="notifFilterUnread"?"unread":"all";notifVisible=8;notifExpanded=false;if(notifQuery.trim()||notifFilter==="action")notifRunSearch(false);else renderNotifications();return;}
  if(e.target.id==="notifDetail"){notif$("#notifDetail").hidden=true;return;}
 });
 /* Panel anchors to the BELL icon, not the header: on mobile the header
@@ -308,13 +323,70 @@ window.addEventListener("resize",notifRePlace);
 window.addEventListener("orientationchange",notifRePlace);
 window.addEventListener("scroll",notifRePlace,{passive:true});
 function notifClosePanel(){const p=notif$("#notificationPanel");if(p)p.hidden=true;if(typeof notifCloseMenus==="function")notifCloseMenus();notif$("#notificationButton")?.classList.remove("open");document.body.classList.remove("notif-fullscreen-open");}
-notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);notifVisible=8;notifSyncActionSeg();loadNotifications();if(typeof panelWheelGuard==="function")panelWheelGuard(p);p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&e.target.isConnected&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail")&&!e.target.closest(".notif-row-menu-portal"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
+notif$("#notificationButton")?.addEventListener("click",e=>{e.stopPropagation();const p=notif$("#notificationPanel");if(p){if(p.hidden){if(typeof msgPanelOpen==="function")msgPanelOpen(false);notifVisible=8;notifExpanded=false;notifSyncActionSeg();loadNotifications();if(typeof panelWheelGuard==="function")panelWheelGuard(p);p.hidden=false;notifPlacePanel();e.currentTarget.classList.add("open");document.body.classList.add("notif-fullscreen-open");}else notifClosePanel();}});document.addEventListener("click",e=>{const p=notif$("#notificationPanel");if(p&&!p.hidden&&e.target.isConnected&&!e.target.closest("#notificationPanel")&&!e.target.closest("#notifDetail")&&!e.target.closest(".notif-row-menu-portal"))notifClosePanel();if(!e.target.closest(".notif-row"))document.querySelectorAll(".notif-row-menu").forEach(m=>m.hidden=true);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelector(".notif-row-menu-portal")?.remove();notifClosePanel();}});
 document.addEventListener("click",e=>{const pm=document.querySelector(".notif-row-menu-portal");if(pm&&!e.target.closest(".notif-row-menu-portal")&&!e.target.closest("[data-notif-more]"))pm.remove();});
 window.addEventListener("resize",()=>document.querySelector(".notif-row-menu-portal")?.remove());
 document.addEventListener("scroll",e=>{if(!e.target.closest||!e.target.closest(".notif-row-menu-portal"))document.querySelector(".notif-row-menu-portal")?.remove();},true);
 setInterval(()=>{if(window.__currentUser&&notifPref("notifAutoRefresh"))loadNotifications({poll:true});},15000);
 
+
+/* 8A Honest Label toggle: collapsed -> fetch every remaining page of
+   the current view (50/page, same endpoints as See previous / Deep
+   Search) and show all N; expanded -> back to the first 8. The
+   filter/search/segment never changes here — that was the old
+   "See all" lie. A failed page stops the loop and keeps what loaded;
+   the label then still offers Show all N, never a false Show less. */
+async function notifToggleShowAll(){
+ if(notifShowAllBusy)return;
+ if(notifExpanded){
+  notifExpanded=false;notifVisible=8;renderNotifications();
+  const list=notif$("#notificationList");if(list)list.scrollTop=0;
+  return;
+ }
+ notifShowAllBusy=true;renderNotifications();
+ try{
+  const q=notifQuery.trim(),remote=!!q||notifFilter==="action";
+  if(remote){
+   let guard=0;
+   while(notifSearchHasMore&&guard++<200){
+    const before=(notifSearchRows||[]).length;
+    await notifRunSearch(true);
+    if((notifSearchRows||[]).length<=before)break; /* no progress: stop, stay honest */
+   }
+   notifExpanded=!notifSearchHasMore;
+  }else if(notifFilter==="unread"){
+   let offset=0,guard=0;
+   while(guard++<200){
+    const r=await fetch("/api/notifications?offset="+offset+"&unread=1",{credentials:"same-origin"});
+    if(!r.ok)break;
+    const d=await r.json();
+    if(d.unread!==undefined)notifUnreadTotal=Number(d.unread)||0;
+    const page=d.notifications||[],seen=new Set(notifCache.map(n=>n.id));
+    notifCache=[...notifCache,...page.filter(n=>!seen.has(n.id))];
+    offset+=page.length;
+    if(!d.has_more||!page.length)break;
+   }
+   notifExpanded=notifCache.filter(n=>!n.read_at).length>=notifUnreadTotal;
+  }else{
+   let guard=0;
+   while(notifCache.length<notifTotal&&guard++<200){
+    const before=notifCache.length;
+    const r=await fetch("/api/notifications?offset="+notifCache.length,{credentials:"same-origin"});
+    if(!r.ok)break;
+    const d=await r.json();
+    const seen=new Set(notifCache.map(n=>n.id));
+    notifCache=[...notifCache,...(d.notifications||[]).filter(n=>!seen.has(n.id))];
+    notifTotal=d.total??notifTotal;
+    if(notifCache.length<=before)break;
+   }
+   notifExpanded=notifCache.length>=notifTotal;
+  }
+ }catch(e){/* keep partial load; label stays Show all N */}
+ notifShowAllBusy=false;
+ if(notifExpanded)notifVisible=Number.MAX_SAFE_INTEGER;
+ renderNotifications();
+}
 
 function notifUnreadSync(){
  const unread=notifCache.filter(x=>!x.read_at);
@@ -380,8 +452,8 @@ notif$("#notificationSettingsBack")?.addEventListener("click",e=>{e.stopPropagat
 document.addEventListener("click",e=>{if(!e.target.closest("#notificationOptionsMenu")&&!e.target.closest("#notificationSettings")&&!e.target.closest("#notificationOptions"))notifCloseMenus();});
 notif$("#notificationMarkAll")?.addEventListener("click",e=>{e.stopPropagation();notifMarkAll();});
 notif$("#notificationBack")?.addEventListener("click",e=>{e.stopPropagation();notifClosePanel();});
-notif$("#notificationSearchToggle")?.addEventListener("click",e=>{e.stopPropagation();const bar=notif$("#notificationSearch");if(!bar)return;bar.hidden=!bar.hidden;e.currentTarget.setAttribute("aria-expanded",String(!bar.hidden));if(!bar.hidden)notif$("#notificationSearchInput")?.focus();else if(notifQuery){notifQuery="";notifSearchRows=null;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();}});
-notif$("#notificationSearchInput")?.addEventListener("input",e=>{notifQuery=e.target.value;notifVisible=8;notifSearchSoon();});
+notif$("#notificationSearchToggle")?.addEventListener("click",e=>{e.stopPropagation();const bar=notif$("#notificationSearch");if(!bar)return;bar.hidden=!bar.hidden;e.currentTarget.setAttribute("aria-expanded",String(!bar.hidden));if(!bar.hidden)notif$("#notificationSearchInput")?.focus();else if(notifQuery){notifQuery="";notifSearchRows=null;notifVisible=8;notifExpanded=false;const inp=notif$("#notificationSearchInput");if(inp)inp.value="";renderNotifications();}});
+notif$("#notificationSearchInput")?.addEventListener("input",e=>{notifQuery=e.target.value;notifVisible=8;notifExpanded=false;notifSearchSoon();});
 
 notif$("#notificationClose")?.addEventListener("click",e=>{e.stopPropagation();notifClosePanel();});
 

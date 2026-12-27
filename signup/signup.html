@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/header/header.css?v=header-25-uiux10b">
 <link rel="stylesheet" href="/search/search.css?v=search-16-uiux10f">
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-24-uiux10f">
-<link rel="stylesheet" href="/signup/signup.css?v=su-44-sc">
+<link rel="stylesheet" href="/signup/signup.css?v=su-45-uiux10h">
 <link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-10-sc-sc">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
@@ -173,7 +173,7 @@
     <input class="su-reset-field" id="suResetEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email">
     <div id="suResetStep2" hidden>
       <input class="su-reset-field" id="suResetCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
-      <input class="su-reset-field" id="suResetPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="New password (at least 8 characters)">
+      <div class="su-reset-passwrap"><input class="su-reset-field" id="suResetPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="New password (at least 8 characters)"><button type="button" class="su-password-toggle" data-target="suResetPassword" aria-label="Show password" aria-pressed="false"><i class="bx bxs-hide"></i></button></div>
     </div>
     <p class="su-reset-note" id="suResetStatus" role="status" aria-live="polite"></p>
     <div class="su-reset-actions">
@@ -185,7 +185,7 @@
 <!-- ================= SECTION: Scripts ================= -->
 <script src="/sidebar/desktop-sidebar/desktop-sidebar.js?v=sidebar-07-uiux10f" defer></script>
 <script src="/sidebar/mobile-sidebar/mobile-sidebar.js?v=mmm-16" defer></script>
-<script src="/signup/signup.js?v=su-27"></script>
+<script src="/signup/signup.js?v=su-28-uiux10h"></script>
 <script src="/signup/mobile-signup.js?v=msu-4"></script>
 <script src="/shared/site-shell.js?v=site-shell-22"></script>
 </body>

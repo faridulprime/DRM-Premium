@@ -116,6 +116,13 @@
 .card-ctx-opt.saved-state{color:#00e676}
 .card-ctx-opt svg{width:18px;height:18px;flex:none}
 .card-ctx-sep{height:1px;background:rgba(255,255,255,.1);margin:6px 4px}
+/* 1A Ad Glass Shield (gallery uiux-errors-10h .menu/.pill/.muted
+   exact values): sponsored pill menu for ad cards, never the
+   movie Save/Share menu. */
+.ad-shield-menu{position:fixed;z-index:9999;width:264px;max-width:calc(100vw - 16px);background:rgba(37,39,40,.92);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.55);color:#f2f3f5;font-family:"Segoe UI",system-ui,Arial,sans-serif;animation:drmCtxPop .18s cubic-bezier(.2,.9,.3,1.2)}
+.ad-shield-body{padding:8px}
+.ad-shield-pill{display:inline-flex;gap:6px;align-items:center;background:rgba(0,230,118,.14);color:#7dffb8;border:1px solid rgba(0,230,118,.35);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
+.ad-shield-note{color:#aeb4ba;font-size:13px;line-height:1.5;margin:8px 0 0}
 
 /* 1A Frosted Report Sheet (gallery uiux-errors-10d .sheet/.chips/
    .chip/.btn/.muted/.status values verbatim; fixed to the viewport
