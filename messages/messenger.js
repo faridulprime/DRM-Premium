@@ -381,25 +381,7 @@ function chatSettingSet(key,value){
  if(window.DRMSettings)window.DRMSettings.set(key,value);
  msgChatMenuSync();
 }
-let chatAudioCtx=null;
-function chatPlaySound(){
- if(chatSetting("chatSounds")!==true||chatSetting("chatDnd")===true)return;
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  if(!chatAudioCtx)chatAudioCtx=new AC();
-  if(chatAudioCtx.state==="suspended")chatAudioCtx.resume().catch(()=>{});
-  const t=chatAudioCtx.currentTime;
-  [[880,0],[1318,.09]].forEach(([freq,delay])=>{
-   const o=chatAudioCtx.createOscillator(),g=chatAudioCtx.createGain();
-   o.type="sine";o.frequency.value=freq;
-   g.gain.setValueAtTime(0,t+delay);
-   g.gain.linearRampToValueAtTime(.12,t+delay+.015);
-   g.gain.exponentialRampToValueAtTime(.0001,t+delay+.22);
-   o.connect(g).connect(chatAudioCtx.destination);
-   o.start(t+delay);o.stop(t+delay+.25);
-  });
- }catch{}
-}
+function chatPlaySound(){window.DRMSound?.message();}
 function msgChatMenuSync(){
  document.querySelectorAll("[data-chat-toggle]").forEach(b=>{
   b.setAttribute("aria-checked",String(chatSetting(b.dataset.chatToggle)===true));

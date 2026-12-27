@@ -14,8 +14,9 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer>
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   if (path === "/sitemap.xml") return sitemapXml(context);
+  if (path.startsWith("/sound-effect/") && path.endsWith(".ogg")) return soundEffect(context, path);
   if (path.startsWith("/title/")) return titlePage(context, path);
-  const known = new Set(["","admin","homepage","homepage-login","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","telegram","stats","dmca","terms","privacy","legal","title","content","search","shared","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","homepage-login","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","telegram","stats","dmca","terms","privacy","legal","title","content","search","shared","sound-effect","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
   const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/go":"/ad-gateway/go","/go/":"/ad-gateway/go","/stats":"/stats/stats","/stats/":"/stats/stats","/dmca":"/legal/dmca","/dmca/":"/legal/dmca","/terms":"/legal/terms","/terms/":"/legal/terms","/privacy":"/legal/privacy","/privacy/":"/legal/privacy","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
   let response;
@@ -215,4 +216,19 @@ async function sitemapXml(context) {
       "<changefreq>" + u.freq + "</changefreq><priority>" + u.pri + "</priority></url>").join("\n") +
     "\n</urlset>\n";
   return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+}
+
+/* Sound effects are stored base64-encoded in sound-effect/ (the
+   GitHub tooling here cannot push binary); decode to real audio. */
+async function soundEffect(context, path) {
+  const url = new URL(context.request.url); url.search = "";
+  const r = await context.env.ASSETS.fetch(new Request(url, context.request));
+  if (!r.ok) return r;
+  try {
+    const b64 = (await r.text()).trim();
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Response(bytes, { headers: { "content-type": "audio/ogg", "cache-control": "public, max-age=86400" } });
+  } catch (e) { return r; }
 }

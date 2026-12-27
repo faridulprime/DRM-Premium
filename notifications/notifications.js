@@ -3,6 +3,7 @@
    closes the Messenger panel and toasts through homepage.js helpers. */
 const notif$=s=>document.querySelector(s);
 function notifToast(text){if(typeof msgToast==="function")msgToast(text);else if(window.DRMToast)DRMToast.show(text,/fail|wrong|error|something went/i.test(text)?"error":"success");}
+let notifPrevUnread=null,notifPrevAction=null;
 let notifCache=[],notifFilter="all",notifPoll=null,notifQuery="",notifVisible=8,notifTotal=0,notifOwnerId=undefined;
 /* 10A Needs-Action Segment (gallery uiux-errors-10g): staff
    (Owner/Moderator — the roles pending/report notifications are
@@ -84,7 +85,7 @@ function notifBadge(n){const b=notif$("#notificationBadge");if(!b)return;b.hidde
    tab without a reload — A's cached notifications must never merge
    into B's bell. The owner guard here is the backstop for every
    page; homepage setSignedIn also calls resetNotifications(). */
-function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifActionTotal=0;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
+function resetNotifications(){notifCancelPendingUndo();notifCache=[];notifHeld=[];notifPillSync();notifTotal=0;notifActionTotal=0;notifPrevUnread=null;notifPrevAction=null;notifVisible=8;notifFilter="all";notifQuery="";notifSearchRows=null;notifSearchTotal=0;notifSearchBusy=false;notifSearchSeq++;clearTimeout(notifSearchTimer);const inp=notif$("#notificationSearchInput");if(inp)inp.value="";document.querySelector(".notif-row-menu-portal")?.remove();notifBadge(0);notifProfileDot(0);if(typeof notifClosePanel==="function")notifClosePanel();renderNotifications();}
 window.resetNotifications=resetNotifications;
 async function loadNotifications(opts){const ownerId=window.__currentUser?.id||null;if(notifOwnerId!==undefined&&notifOwnerId!==ownerId)resetNotifications();notifOwnerId=ownerId;if(document.querySelector(".notif-row-menu:not([hidden])"))return true;const panel=notif$("#notificationPanel");const freeze=!!(opts&&opts.poll&&panel&&!panel.hidden);try{const r=await fetch("/api/notifications",{credentials:"same-origin"});if(!r.ok)return false;const d=await r.json();
  /* 10A: a pending delete/mark-all is not on the server yet — a poll
@@ -97,6 +98,14 @@ async function loadNotifications(opts){const ownerId=window.__currentUser?.id||n
  notifSyncActionSeg();
  if(pend&&pend.kind==="markall"){notifBadge(0);notifProfileDot(0);}
  else{notifBadge(d.unread||0);notifProfileDot(d.unread||0,d.action_unread||0);}
+ /* Alert sound on a genuinely new notification (never on first
+    load, never while the panel is open in front of the user).
+    Needs-action arrivals ring; ordinary ones use the short sound. */
+ if(notifPrevUnread!==null&&(d.unread||0)>notifPrevUnread&&!(panel&&!panel.hidden&&!document.hidden)){
+  if((d.action_unread||0)>(notifPrevAction||0))window.DRMSound?.ringtone();
+  else window.DRMSound?.notification();
+ }
+ notifPrevUnread=d.unread||0;notifPrevAction=d.action_unread||0;
  if(freeze){
   /* Hold new items behind the pill; refresh known rows in the cache
      only — the rendered list, its scroll and focus stay untouched. */
