@@ -1,27 +1,21 @@
-/* Brand logo mark: design 12 Cinema Ticket (logo-designs-20), exact
-   shapes in brand/logo.svg; shown before the wordmark via ::before so
-   every .brand-title surface carries it. Wordmark: Aurora Gradient
-   (title-designs-20 #11), animated gradient; PC font #13 Cascadia Code
-   17px/600/-0.02em, mobile font #7 Trebuchet Soft 15.5px/800/-0.01em;
-   </> slightly smaller (.82em). One owner: this file. */
-.brand-title{font-family:"Cascadia Code",Consolas,monospace;font-weight:600;letter-spacing:-.02em;line-height:1.12;white-space:nowrap;font-size:17px;background:linear-gradient(90deg,#00e676,#22d3ee,#a78bfa,#f472b6,#00e676);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bt-aurora 4s linear infinite}
-@keyframes bt-aurora{to{background-position:240% 0}}
-.brand-title .bt-c{margin-left:.3em;font-size:.82em}
-@media(max-width:760px){.brand-title{font-family:"Trebuchet MS","Segoe UI",sans-serif;font-weight:800;letter-spacing:-.01em}.brand-title:not(.brand-title-lg):not(.brand-title-sm){font-size:15.5px}}
-.brand-title-lg{font-size:clamp(25px,6.6vw,41px)}
-.brand-title-sm{font-size:12px}
+/* Brand title final: #2 Hairline Wide, Segoe Light Spaced +
+   Monogram D icon; icon animation 3 Icon Draw, title animation 8
+   Wave Letters (no zoom), effect 6 Chrome Silver
+   (title2-effect-10). Old Aurora/aperture/ticket header look deleted.
+   One owner: this file. */
+.brand-title{font-family:"Segoe UI Light","Segoe UI",system-ui,sans-serif;font-weight:300;letter-spacing:.14em;line-height:1.12;white-space:nowrap;font-size:15px;color:#c7ccd4;filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
+.brand-title::before{content:"";display:inline-block;width:1.75em;height:1.75em;margin-right:.55em;vertical-align:-.5em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c7ccd4%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2010v44M18%2010h14a22%2022%200%200%201%200%2044H18%22%20stroke-dasharray%3D%22180%22%3E%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20values%3D%22180%3B0%3B0%22%20keyTimes%3D%220%3B.55%3B1%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22%2F%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M27%2020v24%22%20stroke-dasharray%3D%22180%22%3E%3Canimate%20attributeName%3D%22stroke-dashoffset%22%20values%3D%22180%3B0%3B0%22%20keyTimes%3D%220%3B.55%3B1%22%20dur%3D%226s%22%20repeatCount%3D%22indefinite%22%2F%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.brand-title .lt{display:inline-block;background-image:linear-gradient(100deg,#8a8f98,#ffffff,#c7ccd4,#8a8f98);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:bt-wave 2.6s ease-in-out infinite,bt-sweep 6s ease-in-out infinite}
+.brand-title .bt-c{margin-left:.45em;font-size:.55em;opacity:.65;background-image:linear-gradient(100deg,#8a8f98,#ffffff,#c7ccd4,#8a8f98);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:bt-sweep 6s ease-in-out infinite}
+@keyframes bt-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bt-sweep{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media(max-width:760px){.brand-title:not(.brand-title-lg):not(.brand-title-sm){font-size:12.5px;letter-spacing:.1em}}
+.brand-title-lg{font-size:clamp(22px,5.5vw,36px)}
+.brand-title-sm{font-size:11px}
 /* Suffix pill after the wordmark (Messages / Suspended variants). The
    red Suspended variant below (moved from homepage.css 2026-12-25). */
 .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:5px;padding:4px 7px;border:1px solid rgba(131,239,165,.2);border-radius:7px;background:rgba(131,239,165,.10);color:#83efa5;font-family:'Space Grotesk',Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:.015em;white-space:nowrap;text-shadow:none}
 @media(max-width:760px){.brand-admin-suffix{padding:3px 5px}}
-
-.brand-title:not(.brand-title-header)::before{content:"";display:inline-block;width:1.9em;height:1.9em;margin-right:.45em;vertical-align:-.55em;border-radius:.45em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%231a1512%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2229%22%20width%3D%2268%22%20height%3D%2242%22%20rx%3D%229%22%20fill%3D%22%23f3e9d7%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2250%22%20r%3D%227.5%22%20fill%3D%22%231a1512%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2250%22%20r%3D%227.5%22%20fill%3D%22%231a1512%22%2F%3E%3Cpath%20d%3D%22M63%2033v34%22%20stroke%3D%22%231a1512%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%225%205%22%2F%3E%3Cpath%20d%3D%22M36%2039v22l18-11Z%22%20fill%3D%22%2317181a%22%2F%3E%3Ccircle%20cx%3D%2273.5%22%20cy%3D%2250%22%20r%3D%224%22%20fill%3D%22%2300a86b%22%2F%3E%3C%2Fsvg%3E") center/cover no-repeat}
-
-/* Header title icon: design 08 Aperture (title-icon-20), exact SVG,
-   blades spin 26s as in the gallery. Header only; favicon/OG and
-   other wordmark surfaces keep the Cinema Ticket. */
-.brand-title-header::before{content:"";display:inline-block;width:1.9em;height:1.9em;margin-right:.45em;vertical-align:-.55em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g8%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2300e5ff%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23a855f7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f7c948%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2245%22%20fill%3D%22%2312161f%22%20stroke%3D%22url%28%23g8%29%22%20stroke-width%3D%223.5%22%2F%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-width%3D%225.5%22%3E%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%2060%2060%22%20to%3D%22360%2060%2060%22%20dur%3D%2226s%22%20repeatCount%3D%22indefinite%22%2F%3E%3Cline%20x1%3D%2243%22%20y1%3D%2250%22%20x2%3D%2285%22%20y2%3D%2227%22%20stroke%3D%22%2300e5ff%22%2F%3E%3Cline%20x1%3D%2260%22%20y1%3D%2240%22%20x2%3D%2296%22%20y2%3D%2261%22%20stroke%3D%22%23818cf8%22%2F%3E%3Cline%20x1%3D%2277%22%20y1%3D%2250%22%20x2%3D%2278%22%20y2%3D%2294%22%20stroke%3D%22%23a855f7%22%2F%3E%3Cline%20x1%3D%2277%22%20y1%3D%2270%22%20x2%3D%2235%22%20y2%3D%2293%22%20stroke%3D%22%23ec4899%22%2F%3E%3Cline%20x1%3D%2260%22%20y1%3D%2280%22%20x2%3D%2224%22%20y2%3D%2259%22%20stroke%3D%22%23f59e0b%22%2F%3E%3Cline%20x1%3D%2243%22%20y1%3D%2270%22%20x2%3D%2242%22%20y2%3D%2226%22%20stroke%3D%22%2300e676%22%2F%3E%3C%2Fg%3E%3Cpolygon%20points%3D%2260%2C40%2077%2C50%2077%2C70%2060%2C80%2043%2C70%2043%2C50%22%20fill%3D%22%230b0e14%22%20stroke%3D%22rgba%28255%2C255%2C255%2C.25%29%22%2F%3E%3Cpolygon%20points%3D%2255%2C51%2055%2C69%2069%2C60%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
-
 
 /* Red Suspended variant of the brand suffix pill. */
 .suspension-brand .brand-admin-suffix{display:inline-flex;align-items:center;margin-left:3px;padding:4px 7px;border:1px solid rgba(248,113,113,.28);border-radius:7px;background:rgba(239,68,68,.13);color:#f87171;font-size:13px;font-weight:600;letter-spacing:-.02em}

@@ -12,7 +12,7 @@ PC font Cascadia Code 17px/600, mobile font Trebuchet MS 15.5px/800,
   `upload/poster-finder/poster-finder.css` and the suffix copy in
   `messages/messages.css` were deleted at the root.
 - Every page showing the wordmark loads
-  `/brand/brand-title.css?v=brand-5` before its page/header CSS:
+  `/brand/brand-title.css?v=brand-6` before its page/header CSS:
   homepage, signup, messages, profile, public profile, upload,
   poster finder. Bump the version in all of them after editing.
 - The wordmark markup itself stays inline where it appears (header

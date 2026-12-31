@@ -45,7 +45,7 @@ The homepage header lives here. One component = this folder only.
   `.topbar`. Html background is owned by `shared/site-shell.css`.
 
 ## Current design
-- Brand title: **Aurora Gradient** (title-designs-20 #11), animated gradient; PC Cascadia Code 17px/600, mobile Trebuchet MS 15.5px/800, `</>` .82em. `.brand-title-lg` = headline `clamp(25px,6.6vw,41px)`. Old SVG logo wordmark deleted from brand
+- Brand title: **Hairline Wide** (#2) Segoe Light Spaced + Monogram D icon, icon draw + wave letters (no zoom), Chrome Silver effect 6; PC 15px, mobile 12.5px, `</>` .55em. `.brand-title-lg` = headline `clamp(22px,5.5vw,36px)`. Old Aurora/aperture deleted from brand
   spots. The wordmark CSS itself lives in `brand/brand-title.css`
   (moved 2026-12-18; the public-profile/poster-finder copies were
   deleted) — every wordmark page loads that file, including this
