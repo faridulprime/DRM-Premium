@@ -4,7 +4,7 @@
    live ONLY in signup/. Desktop (>760px) untouched. Logic/fields unchanged. */
 .su-mobile-logo,.su-mobile-sub,.su-tg-split{display:none}
 @media(max-width:760px){
- #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(688px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none}
+ #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(669px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none}
  #signupDialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  #signupDialog .su-container{width:100%;height:100%;min-height:0;max-height:none;color:#222;border-radius:28px;background:#fff;box-shadow:none;font-family:"Montserrat","Hind Siliguri",sans-serif;overflow:hidden}
  /* Curtain with fixed anchors: everything in the form slides sideways
@@ -32,7 +32,7 @@
  #signupDialog .su-container.su-active .su-sign-in button.su-primary{opacity:0}
  /* Transparent form so the exiting pane stays visible under the entering
     one; the white comes from .su-container. */
- #signupDialog .su-container form{position:relative;background:transparent;padding:18px 26px 21px;justify-content:flex-start;align-items:stretch;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box}
+ #signupDialog .su-container form{position:relative;background:transparent;padding:18px 26px 2px;justify-content:flex-start;align-items:stretch;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box}
  #signupDialog .su-container form::-webkit-scrollbar{display:none}
  #signupDialog .su-container form>*{flex:none}
  #signupDialog .su-container form>*:first-child{margin-top:0}
@@ -62,12 +62,13 @@
  #signupDialog .su-login-actions button.su-primary{margin-top:auto}
  /* Status out of flow (just above the button) so it cannot push the
     switch line down: switch text sits exactly 8px below the button
-    (3px margin + 5px tap padding; extra form bottom padding keeps the
-    button Y unchanged) and the button Y is identical in both modes.
+    (3px margin + 5px tap padding; form bottom padding is 2px so no blank
+    white space remains below the switch — dialog height cut by the same
+    19px, button/switch Y unchanged, strip sits right under the switch) and the button Y is identical in both modes.
     Error text overlays the blank space above the button, no layout
     jump. Empty status is hidden — its white overlay bar must never
     paint a line across the button. */
- #signupDialog .su-status{position:absolute;left:20px;right:20px;bottom:104px;z-index:6;min-height:0;font-size:13px;line-height:1.4;text-align:center;margin:0;padding:2px 8px;border-radius:8px;background:#fff;color:#333;pointer-events:none}
+ #signupDialog .su-status{position:absolute;left:20px;right:20px;bottom:85px;z-index:6;min-height:0;font-size:13px;line-height:1.4;text-align:center;margin:0;padding:2px 8px;border-radius:8px;background:#fff;color:#333;pointer-events:none}
  #signupDialog .su-status.su-error{color:#d21f1f}
  #signupDialog .su-status:empty{display:none}
  #signupDialog .su-switch{display:block;width:100%;margin-top:3px;padding:5px 0;text-align:center;color:#555;font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;border-radius:12px;cursor:pointer}
@@ -125,7 +126,7 @@
 }
 @media(max-width:380px){
  #signupDialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
- #signupDialog .su-container form{padding:22px 20px 21px}
+ #signupDialog .su-container form{padding:22px 20px 2px}
  #signupDialog .su-container .su-form-container form h1{font-size:26px}
  #signupDialog .su-toggle-panel{padding:16px 20px}
  #signupDialog .su-otp-digits{gap:4px}
