@@ -16,7 +16,7 @@
    Scoped to the homepage: profile uploads sit in a 1180px wrap,
    where 8 columns would squeeze cards instead of widening them. */
 @media(min-width:1920px){body.home-page .cards{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.video-card.drm-card{--acc:#7c3aed;position:relative;width:100%;min-width:0;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible;color:#f2f3f5}
+.video-card.drm-card{--acc:#7c3aed;position:relative;width:100%;min-width:0;cursor:pointer;outline:none;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible;color:#f2f3f5}
 .video-card.drm-card:focus-visible{box-shadow:0 0 0 3px #fff;border-radius:16px}
 .video-card.drm-card .poster{position:relative;aspect-ratio:2/3;overflow:hidden;background:#2b2d2f;isolation:isolate;max-height:none;
  /* 01 Aurora Glass */border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.45)}

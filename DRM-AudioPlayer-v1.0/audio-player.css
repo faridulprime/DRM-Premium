@@ -191,17 +191,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button{transition:none}
 }
 /* Volume active state: global active icon #5aa7ff on #243a52 (same as notification/messenger open) */
-header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open>.dap-mute{background:#243a52;color:#5aa7ff}
-
-/* Tap/focus glow must follow the button shape (dap-43): kill the
-   browser's square blue tap highlight, keep active/hover backgrounds
-   clipped to each button's own border-radius (8px controls, 50% play),
-   and use a rounded box-shadow ring instead of a square outline. */
-header:is(.topbar,.top)>.drm-audio-player,
-header:is(.topbar,.top)>.drm-audio-player button,
-header:is(.topbar,.top)>.drm-audio-player .dap-progress,
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-row{-webkit-tap-highlight-color:transparent}
-header:is(.topbar,.top)>.drm-audio-player .dap-controls button{background-clip:padding-box;outline:none}
+header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open>.dap-mute{background:#243a52;color:#5aa7ff}header:is(.topbar,.top)>.drm-audio-player .dap-controls button{background-clip:padding-box;outline:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button:active{background-color:var(--dap-hover);color:#fff;outline:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play:active{background-color:var(--dap-blue2);box-shadow:0 0 18px rgba(38,140,255,.28)}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button:focus{outline:none}

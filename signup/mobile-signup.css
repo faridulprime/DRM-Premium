@@ -48,12 +48,14 @@
  #signupDialog .su-container button.su-primary{width:100%;height:48px;min-height:48px;margin-top:16px;border:0;border-radius:10px;background:rgb(255,13,13);color:#fff;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:0 20px;cursor:pointer}
  #signupDialog .su-container button.su-primary:active{transform:scale(.98)}
  #signupDialog .su-login-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:2px;width:100%}
- #signupDialog .su-container button.su-forgot{align-self:flex-start;border:0;background:none;color:#555;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:2px 0;margin:0;min-height:24px;cursor:pointer}
+ #signupDialog .su-container button.su-forgot{align-self:flex-start;border:0;border-radius:8px;background:none;color:#555;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:2px 0;margin:0;min-height:24px;cursor:pointer}
+ #signupDialog .su-container button.su-forgot:active{background:rgba(0,0,0,.06)}
  #signupDialog .su-login-actions button.su-primary{margin-top:94px}
  #signupDialog .su-status:empty{display:none}
  #signupDialog .su-status{min-height:18px;font-size:13px;line-height:1.4;text-align:center;margin:8px 0 0;color:#333}
  #signupDialog .su-status.su-error{color:#d21f1f}
- #signupDialog .su-switch{display:block;width:100%;margin-top:10px;padding:6px 0;text-align:center;color:#555;font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;cursor:pointer}
+ #signupDialog .su-switch{display:block;width:100%;margin-top:10px;padding:6px 0;text-align:center;color:#555;font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;border-radius:12px;cursor:pointer}
+ #signupDialog .su-switch:active{background:rgba(0,0,0,.06)}
  #signupDialog .su-switch-accent{color:rgb(255,13,13);font-weight:700}
  /* Bottom toggle strip: Patel red, fixed — never slides with the form */
  #signupDialog .su-toggle-container{display:block;position:absolute;left:0;right:0;top:auto;bottom:0;width:100%;height:196px;overflow:hidden;border-radius:0;z-index:10;transform:none;transition:none}
@@ -83,7 +85,7 @@
  #signupDialog .su-container button.su-hidden{padding:10px 38px;min-height:44px;border-radius:9px;border:1.5px solid #fff;background:transparent;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-top:0;cursor:pointer}
  /* z-index must stay above the active form or the form covers the button
     and swallows its taps (2026-12-15 bug). */
- #signupDialog .su-close{top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.06);color:#222;-webkit-text-fill-color:#222;opacity:1;font-size:19px;z-index:2001;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ #signupDialog .su-close{top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.06);color:#222;-webkit-text-fill-color:#222;opacity:1;font-size:19px;z-index:2001;pointer-events:auto;touch-action:manipulation}
  #signupDialog .su-close:hover,#signupDialog .su-close:focus-visible{background:rgba(0,0,0,.1);color:#000;-webkit-text-fill-color:#000;opacity:1}
  /* OTP step: full-height white pane, toggle strip away */
  #signupDialog .su-container.su-otp-mode .su-toggle-container{display:none}

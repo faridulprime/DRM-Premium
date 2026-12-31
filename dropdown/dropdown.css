@@ -29,7 +29,7 @@
   text-align:left;cursor:pointer;box-sizing:border-box;
   backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);
   transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
-  -webkit-tap-highlight-color:transparent;
+  
 }
 .drm-dd-field:hover{border-color:rgba(255,255,255,.2)}
 .drm-dd-field:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -60,7 +60,7 @@
   padding:0 12px;border:0;border-radius:calc(var(--mrad) - 4px);background:transparent;
   font:inherit;font-size:var(--fs);color:var(--txt);text-align:left;cursor:pointer;
   box-sizing:border-box;transition:background .12s ease,color .12s ease;
-  -webkit-tap-highlight-color:transparent;
+  
 }
 .drm-dd-row:hover,.drm-dd-row.active{background:var(--hover)}
 .drm-dd-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}

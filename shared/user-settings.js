@@ -186,7 +186,7 @@ function dialogCss(){
   +".drm-settings-backdrop .drm-settings-d7{width:100%;max-width:430px;background:#242526;border-radius:22px;padding:10px 20px 24px;box-shadow:0 24px 60px rgba(0,0,0,.55)}"
   +".drm-settings-backdrop .drm-settings-grab{width:44px;height:5px;border-radius:99px;background:#4e4f50;margin:4px auto 16px}"
   +".drm-settings-backdrop .drm-settings-sub{color:#b0b3b8;font-size:14.5px;line-height:1.5;margin:8px 0 16px}"
-  +".drm-settings-backdrop button.drm-settings-opt-card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px 15px;border:1.5px solid #3e4042;border-radius:14px;background-color:#2a2b2c;background-clip:padding-box;-webkit-background-clip:padding-box;overflow:hidden;transform:none;will-change:auto;-webkit-tap-highlight-color:transparent;color:#e4e6eb;font:inherit;cursor:pointer;box-shadow:none;min-height:68px;transition:border-color .15s,background-color .15s}"
+  +".drm-settings-backdrop button.drm-settings-opt-card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px 15px;border:1.5px solid #3e4042;border-radius:14px;background-color:#2a2b2c;background-clip:padding-box;-webkit-background-clip:padding-box;overflow:hidden;transform:none;will-change:auto;color:#e4e6eb;font:inherit;cursor:pointer;box-shadow:none;min-height:68px;transition:border-color .15s,background-color .15s}"
   +".drm-settings-backdrop button.drm-settings-opt-card+button.drm-settings-opt-card{margin-top:11px}"
   +".drm-settings-backdrop button.drm-settings-opt-card:hover{background-color:#303132}"
   +".drm-settings-backdrop button.drm-settings-opt-card:active{transform:none}"

@@ -54,7 +54,7 @@
 .su-container .su-footnote{font-size:14px;line-height:1.5;color:#777;margin:10px 0 0;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.45)}
 .su-footnote-link{color:#e50914;text-decoration:none;cursor:pointer;padding:2px 8px;border-radius:999px}
 .su-footnote-link:hover{color:#16a34a;text-decoration:none}
-.su-container .su-switch{display:none;background:none;border:none;color:#d21f1f;font-size:13px;text-transform:none;letter-spacing:0;padding:6px 0;margin-top:12px;cursor:pointer}
+.su-container .su-switch{display:none;background:none;border:none;border-radius:12px;color:#d21f1f;font-size:13px;text-transform:none;letter-spacing:0;padding:6px 0;margin-top:12px;cursor:pointer}
 /* 6A Identifier + Forgot (gallery uiux-errors-10 #6A exact values:
    .row space-between/margin-top:11px, .btn.ghost.small geometry.
    Desktop card is white, so the ghost alpha colours are inverted

@@ -65,7 +65,7 @@ h2 span{color:var(--acc)}
 .badgenote.on{color:var(--blue);font-weight:800}
 .sug{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1.5px solid var(--bd);border-radius:16px;max-height:350px;overflow:auto;overscroll-behavior:contain;box-shadow:var(--drm-panel-shadow);z-index:40;display:none}
 .sug.open{display:block}
-.sug button{display:flex;gap:13px;align-items:center;width:100%;background:transparent;border:0;padding:10px 14px;min-height:66px;text-align:left}
+.sug button{display:flex;gap:13px;align-items:center;width:100%;background:transparent;border:0;border-radius:12px;padding:10px 14px;min-height:66px;text-align:left}
 .sug button:hover,.sug button.active{background:rgba(255,176,32,.1)}
 .sug img{width:34px;height:51px;object-fit:cover;border-radius:6px;flex:none;background:#0a0d11}
 .sug .thumbph{width:34px;height:51px;border-radius:6px;flex:none;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}

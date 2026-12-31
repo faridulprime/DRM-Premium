@@ -38,6 +38,15 @@ that component's folder. Breaking this is what caused the old
   `?v=` versions (`functions/_middleware.js` constants) — bump there.
   The old base reset that made buttons transparent with text glow was
   deleted; do not re-add glow or transparent-button resets.
+  `site-shell.css` owns the site-wide tap/hold feedback root:
+  `-webkit-tap-highlight-color:transparent` on html + every
+  interactive element (the browser default paints a square blue
+  box ignoring border-radius), `touch-action:manipulation`, and
+  buttons not text-selecting on hold. No component re-declares it
+  (17 duplicates deleted 2027-01-01); press feedback is each
+  component's own rounded `:active`/`:hover` background. The SEO
+  `/title/` page returns before shell injection, so its inline
+  style carries the same two declarations.
   `site-shell.css` also owns the generic base (`*` box-sizing,
   `body` margin, `[hidden]` force) — moved from `header/header.css`
   2026-12-18; middleware injects this file into every HTML page.

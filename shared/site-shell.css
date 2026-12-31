@@ -53,6 +53,17 @@ html{background:#1c1c1d;scroll-padding-top:12px}
    three rules are truly site-wide. No content-box anywhere in the repo,
    so the universal border-box cannot flip a component. */
 *{box-sizing:border-box}
+/* Tap/hold feedback root (owner screenshot 2027-01-01): the browser's
+   default tap highlight paints a square blue box over the whole
+   element (switch line, rows, cards) ignoring border-radius. Kill it
+   once here — middleware injects this file into every HTML page, so
+   no component may re-declare it. Press feedback is each component's
+   own rounded :active/:hover background. Buttons also must not
+   text-select blue on hold; inputs/text stay selectable. */
+html{-webkit-tap-highlight-color:transparent}
+:is(a,button,[role="button"],input,select,textarea,label,summary){-webkit-tap-highlight-color:transparent}
+:is(a,button,[role="button"],summary){touch-action:manipulation}
+:is(button,[role="button"]){-webkit-user-select:none;user-select:none}
 body{margin:0}
 /* Justified force: [hidden] must beat component display values
    (grid/flex on the icon buttons), which the UA rule cannot. */

@@ -78,7 +78,7 @@
 /* 8A Honest Label (gallery uiux-errors-10h .blue exact): Show all N
    / Show less toggle below the list. The old header "See all" rule
    is deleted with its button. */
-#notificationPanel .notif-showall{display:block;margin:4px auto 16px;border:0;border-radius:999px;padding:9px 15px;background:#5aa7ff;color:#071522;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#notificationPanel .notif-showall{display:block;margin:4px auto 16px;border:0;border-radius:999px;padding:9px 15px;background:#5aa7ff;color:#071522;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
 #notificationPanel .notif-showall:hover{background:#82bdff}
 #notificationPanel .notif-showall:disabled{opacity:.6;cursor:wait}
 /* Design 04 Airy Spacious (picked 2026-12-25) */
@@ -173,10 +173,7 @@ body.public-profile-page #notificationButton:hover{background:#4f5051;border-rad
    not in the inline style, so [hidden] still hides it. */
 #notificationBadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:99px;
   background:#e41e3f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
-#notificationBadge[hidden]{display:none}
-/* Click feel = desktop exact, also on mobile. */
-body:is(.home-page,.public-profile-page) #notificationButton{-webkit-tap-highlight-color:transparent}
-body:is(.home-page,.public-profile-page) #notificationButton.open{background:#243a52;color:#5aa7ff}
+#notificationBadge[hidden]{display:none}body:is(.home-page,.public-profile-page) #notificationButton.open{background:#243a52;color:#5aa7ff}
 body:is(.home-page,.public-profile-page) #notificationButton:active{background:#4f5051;color:#e2e5e9;transition:none}
 body:is(.home-page,.public-profile-page) #notificationButton.open:active{background:#243a52;color:#5aa7ff}
 body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-visible){outline:none;box-shadow:none}
@@ -196,7 +193,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel .notif-search-toggle{width:40px;height:40px}
   #notificationPanel #notificationOptions{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
     min-width:40px;max-width:40px;min-height:40px;max-height:40px;padding:0;border-radius:50%;
-    background:transparent;color:#b0b3b8;font-size:16px;letter-spacing:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    background:transparent;color:#b0b3b8;font-size:16px;letter-spacing:2px;cursor:pointer}
   #notificationPanel #notificationOptions:active{background:#3b3d3e}
   #notificationPanel #notificationOptionsMenu{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
   #notificationPanel #notificationOptionsMenu button{height:44px;min-height:44px}

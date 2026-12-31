@@ -28,12 +28,12 @@ body.sidebar-open .yt-sidebar,.yt-sidebar.mobile-open{opacity:1;transform:transl
 
 .side-link{height:var(--duss-nav-item-height,42px);min-block-size:var(--duss-touch-target-min,44px);
   display:flex;align-items:center;gap:var(--duss-nav-item-gap,20px);padding:0 12px;
-  border:0;border-radius:0;background:transparent;color:#A6A4A6;text-decoration:none;
+  border:0;border-radius:8px;background:transparent;color:#A6A4A6;text-decoration:none;
   font-size:14px;font-weight:500;white-space:nowrap;text-shadow:none;
   transition:color .22s ease,text-shadow .22s ease}
 /* Settings Sync is a <button>: reset to match the .side-link anchors. */
 button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:pointer}
-.yt-sidebar .side-link:hover{background:#3b3d3e;border-radius:8px;color:#F3F0ED;transform:translateX(3px);transition:none}
+.yt-sidebar .side-link:hover,.yt-sidebar .side-link:active{background:#3b3d3e;color:#F3F0ED;transform:translateX(3px);transition:none}
 .yt-sidebar .side-link.active{color:#F3F0ED;font-weight:700}
 /* 10A Truthful Active (gallery uiux-errors-10f .tick exact values):
    external links flash this instead of ever looking current. */
@@ -111,7 +111,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
     background:linear-gradient(145deg,#ff4d4d,#d61f2c);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(214,31,44,.4),inset 0 1px 0 rgba(255,255,255,.25);
     backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);
     color:#fff;line-height:1;cursor:pointer;
-    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    touch-action:manipulation;
     transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .sidebar-close:hover{
     background:linear-gradient(145deg,#ff6666,#e02635);transform:rotate(90deg)}
@@ -136,7 +136,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
     border-radius:11px;background:transparent;color:#e9e9ec;
     font-size:15px;font-weight:550;line-height:1;text-align:left;vertical-align:middle;
     text-decoration:none;transform:none;box-shadow:none;
-    -webkit-tap-highlight-color:transparent;transition:background-color .15s}
+    transition:background-color .15s}
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .side-link:hover{background:rgba(255,255,255,.07);transform:none}
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .side-link.active{
     background:rgba(90,167,255,.18);color:#fff;box-shadow:none}
@@ -169,7 +169,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .drm-follow-icon{
     width:40px;height:40px;min-width:40px;min-height:40px;
     border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#e5e8eb;
-    display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+    display:grid;place-items:center}
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .drm-follow-icon:hover{background:rgba(90,167,255,.18);border-color:rgba(90,167,255,.55)}
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .drm-backup-link{
     display:flex;gap:11px;margin:12px 0 0;padding:14px;box-sizing:border-box;width:100%;

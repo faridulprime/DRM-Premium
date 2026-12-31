@@ -178,7 +178,7 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
   background:#3a3b3c;color:#e4e6eb;
   overflow:visible;clip-path:none;
   box-shadow:none;text-shadow:none;transform:none;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  cursor:pointer;
 }
 html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle[hidden]{display:none}
 html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle:hover{background:#4e4f50;border:0;box-shadow:none;transform:none}

@@ -2,13 +2,13 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-51-layout10c">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-52-tap">';
 /* Shared helpers (DRMUtils.esc / DRMUtils.timeAgo). Classic script in
    <head> on purpose: it must execute before every page/component
    script — defer, classic, and the public-profile inline script
    alike. Bump this version after editing shared/utils.js. */
 const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-5-layout10c"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-16-uiux10h" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-17-tap" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer></script>';
 
 export async function onRequest(context) {
@@ -82,7 +82,7 @@ export async function onRequest(context) {
       html = html.replace("<!--DRM-ONLINE-PEOPLE-OVERLAYS-->", () => opOverlays || "");
     }
   }
-  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-48");
+  html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-52-tap");
   html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-21");
   html = html.replace(/(\/shared\/utils\.js\?v=)[^"'\s>]*/g, "$1utils-03");
 
@@ -173,7 +173,7 @@ async function titlePage(context,path){
     +'<meta property="og:type" content="video.movie"><meta property="og:title" content="'+escHtml(v.title)+'"><meta property="og:description" content="'+escHtml(desc)+'"><meta property="og:image" content="'+escHtml(poster)+'"><meta property="og:url" content="'+canon+'">'
     +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+escHtml(v.title)+'"><meta name="twitter:image" content="'+escHtml(poster)+'">'
     +'<script type="application/ld+json">'+JSON.stringify(ld).replace(/</g,"\\u003c")+'</script>'
-    +'<style>*{box-sizing:border-box}body{margin:0;background:#1c1c1d;color:#f4f4f5;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}.wrap{max-width:980px;margin:0 auto;padding:28px 20px 0}.hero{display:flex;align-items:center;gap:10px;margin-top:18px}.poster{width:96px;height:144px;border-radius:11px;flex:none;object-fit:cover;background:#252728}.hero-copy{flex:1;min-width:0}h1{margin:0;font-size:18px;font-weight:700;line-height:1.35}.muted{color:#a7a9ad;font-size:13px;line-height:1.55}.badge{font-size:11px;font-weight:750;padding:3px 8px;border-radius:999px;background:rgba(90,167,255,.16);color:#8fc2ff}.badge.g{background:rgba(0,230,118,.14);color:#00e676}.syn{color:#a7a9ad;font-size:13px;line-height:1.55;margin:14px 0 0}.credits{color:#a7a9ad;font-size:13px;line-height:1.55;margin:10px 0 0}.open{display:inline-block;margin-top:14px;color:#5aa7ff;font-size:13px}.stickybar{position:sticky;bottom:0;margin:14px -20px 0;padding:12px 20px;background:rgba(37,39,40,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.1)}.dlrow{display:flex;gap:8px;flex-wrap:wrap}.dl{display:inline-flex;gap:8px;align-items:center;background:#333536;color:#fff;border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:999px;font-weight:750;font-size:13px;text-decoration:none}.dl b{color:#b8babd;font-weight:600}.dl.best{background:#00e676;color:#04150b;border-color:#00e676}.dl.best b{color:#0a3d22}</style></head><body><main class="wrap">'
+    +'<style>*{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent}a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}body{margin:0;background:#1c1c1d;color:#f4f4f5;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}.wrap{max-width:980px;margin:0 auto;padding:28px 20px 0}.hero{display:flex;align-items:center;gap:10px;margin-top:18px}.poster{width:96px;height:144px;border-radius:11px;flex:none;object-fit:cover;background:#252728}.hero-copy{flex:1;min-width:0}h1{margin:0;font-size:18px;font-weight:700;line-height:1.35}.muted{color:#a7a9ad;font-size:13px;line-height:1.55}.badge{font-size:11px;font-weight:750;padding:3px 8px;border-radius:999px;background:rgba(90,167,255,.16);color:#8fc2ff}.badge.g{background:rgba(0,230,118,.14);color:#00e676}.syn{color:#a7a9ad;font-size:13px;line-height:1.55;margin:14px 0 0}.credits{color:#a7a9ad;font-size:13px;line-height:1.55;margin:10px 0 0}.open{display:inline-block;margin-top:14px;color:#5aa7ff;font-size:13px}.stickybar{position:sticky;bottom:0;margin:14px -20px 0;padding:12px 20px;background:rgba(37,39,40,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.1)}.dlrow{display:flex;gap:8px;flex-wrap:wrap}.dl{display:inline-flex;gap:8px;align-items:center;background:#333536;color:#fff;border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:999px;font-weight:750;font-size:13px;text-decoration:none}.dl b{color:#b8babd;font-weight:600}.dl.best{background:#00e676;color:#04150b;border-color:#00e676}.dl.best b{color:#0a3d22}</style></head><body><main class="wrap">'
     +'<link rel="stylesheet" href="/brand/brand-title.css?v=brand-8"><a class="brand-title" href="/" aria-label="DRM– Premium. &lt;/&gt; — Homepage"><span class="bt-sr">DRM– Premium. &lt;/&gt;</span><span class="bt-vis" aria-hidden="true"><span class="lt" style="animation-delay:0.00s">D</span><span class="lt" style="animation-delay:0.09s">R</span><span class="lt" style="animation-delay:0.18s">M</span><span class="lt" style="animation-delay:0.27s">–</span> <span class="lt" style="animation-delay:0.54s">P</span><span class="lt" style="animation-delay:0.63s">r</span><span class="lt" style="animation-delay:0.72s">e</span><span class="lt" style="animation-delay:0.81s">m</span><span class="lt" style="animation-delay:0.90s">i</span><span class="lt" style="animation-delay:0.99s">u</span><span class="lt" style="animation-delay:1.08s">m</span><span class="lt" style="animation-delay:1.17s">.</span><span class="bt-c">&lt;/&gt;</span></span></a>'
     +'<div class="hero"><img class="poster" src="'+escHtml(poster)+'" alt="'+escHtml(v.title)+' poster"><div class="hero-copy">'
     +'<h1>'+escHtml(v.title)+(year?' ('+year+')':'')+'</h1>'
