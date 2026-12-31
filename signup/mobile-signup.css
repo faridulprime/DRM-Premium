@@ -4,7 +4,14 @@
    live ONLY in signup/. Desktop (>760px) untouched. Logic/fields unchanged. */
 .su-mobile-logo,.su-mobile-sub,.su-tg-split{display:none}
 @media(max-width:760px){
- #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(669px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none}
+ #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(669px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none;transform:translateY(var(--su-drag-y,0px));will-change:transform}
+ /* Drag anywhere except fields (mobile-signup.js): touch-action none
+    on the panel so vertical pushes move it instead of scrolling;
+    fields keep native touch so tap opens the keyboard normally. */
+ #signupDialog .su-container{touch-action:none}
+ #signupDialog input,#signupDialog textarea,#signupDialog select{touch-action:auto}
+ #signupDialog.su-dragging{cursor:grabbing}
+ #signupDialog.su-dragging .su-container{user-select:none;-webkit-user-select:none}
  #signupDialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  #signupDialog .su-container{width:100%;height:100%;min-height:0;max-height:none;color:#222;border-radius:28px;background:#fff;box-shadow:none;font-family:"Montserrat","Hind Siliguri",sans-serif;overflow:hidden}
  /* Curtain with fixed anchors: everything in the form slides sideways

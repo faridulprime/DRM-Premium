@@ -3,6 +3,7 @@
 const $=s=>document.querySelector(s);
 const dialog=$("#signupDialog"),container=$("#suContainer");
 let dialogClosing=false;
+const suMobile=()=>window.matchMedia("(max-width:760px)").matches; /* keyboard only on field tap: no autofocus on mobile */
 function consumeSignupHandoff(){
  const key="drm.signup.handoff.v1";let raw="";
  try{raw=sessionStorage.getItem(key)||"";sessionStorage.removeItem(key);}catch{return null;}
@@ -276,7 +277,7 @@ async function requestRegCode(){
   syncOtpCode();setOtpState("idle");
   suRegStep="verify";suRegTimer.start();
   status.textContent=data.message||(ownerSetup?"The Owner verification code has been sent by email.":"A verification code has been sent by email.");
-  $("#suRegDeliveryHint").hidden=false;suOtpInputs[0]?.focus();
+  $("#suRegDeliveryHint").hidden=false;if(!suMobile())suOtpInputs[0]?.focus();
  }catch(error){
   $("#suRegDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("su-error");
  }finally{button.disabled=false;suRegTimer.setLocked(false);button.textContent=suRegStep==="verify"?"VERIFY":"SIGN UP";}
@@ -326,7 +327,7 @@ function editRegistrationDetails(){
  $("#suRegFootnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
  delete $("#suRegisterForm").dataset.ownerSetup;
  suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();setOtpState("idle");
- $("#suRegSendCode").textContent="SIGN UP";$("#suRegEmail").focus();
+ $("#suRegSendCode").textContent="SIGN UP";if(!suMobile())$("#suRegEmail").focus();
 }
 /* ---- Sign In (6A: Email/Username identifier, same as header login) ---- */
 async function submitLogin(e){
@@ -374,7 +375,7 @@ function openSuReset(){
  $("#suResetSubmit").textContent="Send code";
  suResetStatus("");
  if(!suResetDialog.open)suResetDialog.showModal();
- (email.value?$("#suResetSubmit"):email).focus({preventScroll:true});
+ if(!suMobile())(email.value?$("#suResetSubmit"):email).focus({preventScroll:true});
 }
 function closeSuReset(){maskAllPasswords();suResetTimer.stop();if(suResetDialog?.open)suResetDialog.close();$("#suForgotPassword")?.focus({preventScroll:true});}
 async function suResetPost(path,body){
@@ -393,7 +394,7 @@ async function suResetSendCode(){
   $("#suResetEmail").readOnly=true;submit.textContent="Set new password";
   $("#suResetSub").textContent="Enter the 6-digit code from your email and choose a new password.";
   suResetStatus(data.message||"Code sent. Check your email.");
-  $("#suResetCode").focus();return true;
+  if(!suMobile())$("#suResetCode").focus();return true;
  }catch(err){suResetStatus(err.message,true);return false;}
  finally{submit.disabled=false;suResetTimer.setLocked(false);}
 }
@@ -416,7 +417,7 @@ $("#suResetForm")?.addEventListener("submit",async e=>{
   if(identifier)identifier.value=email;
   $("#suLoginPassword").value="";
   /* 7A: no auto-close — Done button, message stays readable. */
-  suResetDone=true;submit.textContent="Done";submit.focus({preventScroll:true});
+  suResetDone=true;submit.textContent="Done";if(!suMobile())submit.focus({preventScroll:true});
  }catch(err){suResetStatus(err.message,true);}
  finally{submit.disabled=false;}
 });
