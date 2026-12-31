@@ -135,39 +135,69 @@ async function sectionApi(method,path,body){
  return d;
 }
 async function refreshSections(){homeSections=null;homeSectionsPromise=null;await fetchHomeSections(true);render();}
+let sectionPanelOpen=false;
 function ensureSectionManager(){
  const isOwner=window.__currentUser?.role==="owner";
- let box=$("#sectionManager");
- if(!isOwner){if(box)box.remove();return;}
+ let box=$("#sectionManager"),trig=$("#sectionManagerTrigger");
+ if(!isOwner){if(box)box.remove();if(trig)trig.remove();sectionPanelOpen=false;return;}
+ if(!trig){
+  trig=document.createElement("button");trig.id="sectionManagerTrigger";trig.type="button";
+  trig.className="sm-trigger";trig.textContent="Sections";trig.setAttribute("aria-haspopup","dialog");
+  document.body.append(trig);
+  trig.onclick=()=>{sectionPanelOpen=!sectionPanelOpen;ensureSectionManager();};
+ }
  if(!box){
   box=document.createElement("div");box.id="sectionManager";box.className="section-manager";
-  const rows=$("#videoRows");if(!rows)return;rows.before(box);
-  /* Sections may have been fetched as a guest (visible only);
-     refetch as Owner so hidden sections are listed too. */
+  document.body.append(box);
   refreshSections().catch(()=>{});
  }
- if(sectionManagerBusy||box.dataset.renderedFor===JSON.stringify(homeSections))return;
- box.dataset.renderedFor=JSON.stringify(homeSections);
+ trig.setAttribute("aria-expanded",String(sectionPanelOpen));
+ if(sectionManagerBusy)return;
+ const sig=JSON.stringify(homeSections)+"|"+sectionPanelOpen;
+ if(box.dataset.renderedFor===sig)return;
+ box.dataset.renderedFor=sig;
  const secs=homeSections===null?[]:(homeSections||[]);
  const esc=DRMUtils.esc;
- box.innerHTML='<div class="sm-head"><strong>Homepage Sections</strong><button type="button" class="sm-add">+ Add section</button></div>'
+ const sortNames={release_date:"Release date",rating:"Rating",title:"Title"};
+ box.innerHTML='<div class="sm-scrim"'+(sectionPanelOpen?"":" hidden")+'></div>'
+  +'<aside class="sm-panel'+(sectionPanelOpen?" is-open":"")+'" role="dialog" aria-modal="true" aria-label="Homepage Sections"'+(sectionPanelOpen?"":" hidden")+'>'
+  +'<div class="sm-head"><span class="sm-dot"></span><strong>Homepage Sections</strong>'
+  +'<button type="button" class="sm-close" aria-label="Close">✕</button></div>'
+  +'<div class="sm-sub">Owner only · reorder, instant save</div>'
+  +'<div class="sm-rows">'
   +(homeSections===null?'<p class="sm-note">Sections could not be loaded.</p>':"")
-  +secs.map((sec,i)=>'<div class="sm-row" data-id="'+esc(sec.id)+'">'
-   +'<input class="sm-title" value="'+esc(sec.title)+'" maxlength="60" aria-label="Section title">'
-   +'<select class="sm-sort" aria-label="Sort by">'+["release_date","rating","title"].map(v=>'<option value="'+v+'"'+(sec.sort_by===v?" selected":"")+'>'+({release_date:"Release date",rating:"Rating",title:"Title"})[v]+'</option>').join("")+'</select>'
-   +'<select class="sm-dir" aria-label="Sort direction"><option value="desc"'+(sec.sort_dir!=="asc"?" selected":"")+'>Newest / highest first</option><option value="asc"'+(sec.sort_dir==="asc"?" selected":"")+'>Oldest / lowest first</option></select>'
-   +'<input class="sm-cats" value="'+esc((sec.categories||["all"]).join(", "))+'" aria-label="Categories (comma-separated, or all)" title="Categories: comma-separated slugs, or all">'
-   +'<input class="sm-limit" type="number" min="1" max="60" value="'+(Number(sec.card_limit)||30)+'" aria-label="Card limit">'
-   +'<label class="sm-vis"><input type="checkbox" '+(sec.visible?"checked":"")+'> Visible</label>'
-   +'<button type="button" class="sm-up" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button>'
-   +'<button type="button" class="sm-down" '+(i===secs.length-1?"disabled":"")+' aria-label="Move down">↓</button>'
+  +(homeSections!==null&&!secs.length?'<p class="sm-note">No sections yet.</p>':"")
+  +secs.map((sec,i)=>'<div class="sm-row'+(i===0?" is-open":"")+(sec.visible?"":" is-hidden-sec")+'" data-id="'+esc(sec.id)+'">'
+   +'<div class="sm-r-top" role="button" tabindex="0" aria-expanded="'+(i===0)+'"><span class="sm-grip">⠿</span>'
+   +'<span class="sm-r-name">'+esc(sec.title)+'</span>'
+   +'<span class="sm-r-meta">'+esc(sortNames[sec.sort_by]||"Release date")+' · '+(Number(sec.card_limit)||30)+' cards'+(sec.visible?"":" · hidden")+'</span>'
+   +'<span class="sm-chev">▾</span></div>'
+   +'<div class="sm-r-body">'
+   +'<label class="sm-f">Title<input class="sm-title" value="'+esc(sec.title)+'" maxlength="60"></label>'
+   +'<div class="sm-two"><label class="sm-f">Sort by<select class="sm-sort">'+["release_date","rating","title"].map(v=>'<option value="'+v+'"'+(sec.sort_by===v?" selected":"")+'>'+sortNames[v]+'</option>').join("")+'</select></label>'
+   +'<label class="sm-f">Direction<select class="sm-dir"><option value="desc"'+(sec.sort_dir!=="asc"?" selected":"")+'>Newest / highest first</option><option value="asc"'+(sec.sort_dir==="asc"?" selected":"")+'>Oldest / lowest first</option></select></label></div>'
+   +'<div class="sm-two"><label class="sm-f">Categories<input class="sm-cats" value="'+esc((sec.categories||["all"]).join(", "))+'" title="Categories: comma-separated slugs, or all"></label>'
+   +'<label class="sm-f">Card limit<input class="sm-limit" type="number" min="1" max="60" value="'+(Number(sec.card_limit)||30)+'"></label></div>'
+   +'<div class="sm-actions">'
+   +'<button type="button" class="sm-icon sm-up" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button>'
+   +'<button type="button" class="sm-icon sm-down" '+(i===secs.length-1?"disabled":"")+' aria-label="Move down">↓</button>'
    +'<button type="button" class="sm-save">Save</button>'
    +'<button type="button" class="sm-del">Delete</button>'
-   +'</div>').join("");
+   +'<label class="sm-vis"><input type="checkbox" '+(sec.visible?"checked":"")+'><span class="sm-sw"></span>Visible</label>'
+   +'</div></div></div>').join("")
+  +'</div><div class="sm-foot"><button type="button" class="sm-add">+ Add section</button></div></aside>';
+ const close=()=>{sectionPanelOpen=false;ensureSectionManager();};
+ box.querySelector(".sm-close").onclick=close;
+ box.querySelector(".sm-scrim").onclick=close;
  const run=async(fn)=>{if(sectionManagerBusy)return;sectionManagerBusy=true;try{await fn();await refreshSections();}catch(e){alert(e.message||"Section change failed.");}finally{sectionManagerBusy=false;const b=$("#sectionManager");if(b)delete b.dataset.renderedFor;ensureSectionManager();}};
  box.querySelector(".sm-add").onclick=()=>run(()=>sectionApi("POST","/api/home-sections",{title:"New Section",sort_by:"release_date",sort_dir:"desc",categories:["all"],card_limit:30,visible:true}));
  box.querySelectorAll(".sm-row").forEach((row,i)=>{
-  const id=row.dataset.id;
+  const id=row.dataset.id,top=row.querySelector(".sm-r-top");
+  const toggle=()=>{const open=row.classList.toggle("is-open");top.setAttribute("aria-expanded",String(open));};
+  top.onclick=toggle;
+  top.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
+  row.querySelector(".sm-title").addEventListener("input",e=>{row.querySelector(".sm-r-name").textContent=e.target.value||"Untitled";});
+  row.querySelector(".sm-vis input").addEventListener("change",e=>{row.classList.toggle("is-hidden-sec",!e.target.checked);});
   row.querySelector(".sm-save").onclick=()=>run(()=>sectionApi("PUT","/api/home-sections/"+encodeURIComponent(id),{
    title:row.querySelector(".sm-title").value.trim(),
    sort_by:row.querySelector(".sm-sort").value,
@@ -181,6 +211,7 @@ function ensureSectionManager(){
   row.querySelector(".sm-down").onclick=()=>move(1);
  });
 }
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sectionPanelOpen){sectionPanelOpen=false;ensureSectionManager();}});
 
 /* Card/hero click opens the content detail (download links live there). */
 function play(v){window.DRMContentDetail?.open(v);}
