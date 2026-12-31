@@ -216,7 +216,7 @@ function ensureSectionManager(){
    +'<span class="sm-r-name">'+esc(sec.title)+'</span>'
    +'<span class="sm-r-meta">'+esc(sortNames[sec.sort_by]||"Release date")+' · '+(Number(sec.card_limit)||30)+' cards'+(sec.visible?"":" · hidden")+'</span>'
    +'<span class="sm-chev">▾</span></div>'
-   +'<div class="sm-r-body">'
+   +'<div class="sm-r-body"><div class="sm-r-inner">'
    +'<label class="sm-f">Title<input class="sm-title" value="'+esc(sec.title)+'" maxlength="60"></label>'
    +'<div class="sm-two"><div class="sm-f">Sort by<div class="sm-dd-wrap sm-sort-dd"></div></div>'
    +'<div class="sm-f">Direction<div class="sm-dd-wrap sm-dir-dd"></div></div></div>'
@@ -228,7 +228,7 @@ function ensureSectionManager(){
    +'<button type="button" class="sm-save">Save</button>'
    +'<button type="button" class="sm-del">Delete</button>'
    +'<label class="sm-vis"><input type="checkbox" '+(sec.visible?"checked":"")+'><span class="sm-sw"></span>Visible</label>'
-   +'</div></div></div>').join("")
+   +'</div></div></div></div>').join("")
   +'</div><div class="sm-foot"><button type="button" class="sm-add">+ Add section</button></div></aside>';
  const close=()=>{sectionPanelOpen=false;ensureSectionManager();};
  box.querySelector(".sm-close").onclick=close;

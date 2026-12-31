@@ -446,18 +446,31 @@ html[data-theme] body.home-page #browse{padding-top:12px}
 .section-manager .sm-close{margin-left:auto;width:30px;height:30px;border-radius:50%;border:0;background:linear-gradient(180deg,#ff4d4d,#d61f2c);color:#fff;font-size:15px;cursor:pointer;flex:none}
 .section-manager .sm-sub{padding:0 16px 10px;color:#9a9da3;font-size:12px}
 .section-manager .sm-panel *{box-sizing:border-box}
-.section-manager .sm-rows{overflow-y:auto;overflow-x:hidden;padding:0 12px 8px;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;min-width:0}
+.section-manager .sm-rows{overflow-y:auto;overflow-x:hidden;padding:0 12px 8px;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;min-width:0;perspective:900px}
 .section-manager .sm-rows::-webkit-scrollbar{display:none;width:0;height:0}
-.section-manager .sm-row{min-width:0;max-width:100%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;margin-bottom:10px}
+.section-manager .sm-row{min-width:0;max-width:100%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;margin-bottom:10px;transition:border-color .4s,box-shadow .4s}
+.section-manager .sm-row.is-open{border-color:color-mix(in srgb,var(--sm-ac) 50%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--sm-ac) 18%,transparent)}
 .section-manager .sm-row.is-hidden-sec{opacity:.55}
 .section-manager .sm-r-top{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
 .section-manager .sm-grip{color:#777;font-size:14px;flex:none}
 .section-manager .sm-r-name{font-weight:700;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .section-manager .sm-r-meta{color:#9a9da3;font-size:11.5px;white-space:nowrap}
-.section-manager .sm-chev{margin-left:auto;color:#aaa;transition:transform .25s;flex:none}
+.section-manager .sm-chev{margin-left:auto;color:#aaa;transition:transform .45s cubic-bezier(.2,.8,.2,1);flex:none}
 .section-manager .sm-row.is-open .sm-chev{transform:rotate(180deg)}
-.section-manager .sm-r-body{display:none;margin-top:12px}
-.section-manager .sm-row.is-open .sm-r-body{display:block}
+/* Row open animation — gallery sections-anim-10 picks combined:
+   06 Flip Reveal (inner rotateX -72deg, origin top, .65s) +
+   10 Morph Cascade (fields rise .55s spring, .1s/.2s stagger,
+   row border/glow morph above) over the gallery height glide. */
+.section-manager .sm-r-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
+.section-manager .sm-row.is-open .sm-r-body{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.section-manager .sm-r-inner{overflow:hidden;min-height:0;padding-top:0;transform-origin:top;transition:padding-top .55s cubic-bezier(.2,.8,.2,1)}
+.section-manager .sm-row.is-open .sm-r-inner{padding-top:12px}
+.section-manager .sm-row.is-open .sm-r-inner{animation:smFlipReveal .65s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes smFlipReveal{0%{opacity:0;transform:rotateX(-72deg);overflow:hidden}99%{overflow:hidden}100%{opacity:1;transform:rotateX(0);overflow:visible}}
+.section-manager .sm-row.is-open .sm-r-inner>*{animation:smMorphRise .55s cubic-bezier(.34,1.4,.64,1) both}
+.section-manager .sm-row.is-open .sm-r-inner>*:nth-child(2){animation-delay:.1s}
+.section-manager .sm-row.is-open .sm-r-inner>*:nth-child(3){animation-delay:.2s}
+@keyframes smMorphRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .section-manager .sm-f{display:block;min-width:0;max-width:100%;font-size:11px;color:#9a9da3;margin:0 0 8px}
 .section-manager .sm-f input{width:100%;box-sizing:border-box;background:#2c2d2f;border:1px solid rgba(255,255,255,.1);color:#eee;border-radius:10px;padding:9px 11px;font-size:13px;outline:none;margin-top:4px}
 .section-manager .sm-f input:focus{border-color:var(--sm-ac)}
