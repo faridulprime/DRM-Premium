@@ -135,7 +135,7 @@ async function sectionApi(method,path,body){
  return d;
 }
 async function refreshSections(){homeSections=null;homeSectionsPromise=null;await fetchHomeSections(true);render();}
-let sectionPanelOpen=false;
+let sectionPanelOpen=false,sectionOpenId=null,sectionDrafts={};
 /* Sections pill drag: desktop drag anywhere; mobile hold (350ms) then
    drag, plain tap still opens. Position persists per device in
    localStorage and is clamped inside the viewport. */
@@ -179,6 +179,13 @@ function bindSectionTriggerDrag(trig){
   if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}
   sectionPanelOpen=!sectionPanelOpen;ensureSectionManager();
  });
+ trig.addEventListener("keydown",e=>{
+  const step=e.shiftKey?24:8;let dx=0,dy=0;
+  if(e.key==="ArrowLeft")dx=-step;else if(e.key==="ArrowRight")dx=step;
+  else if(e.key==="ArrowUp")dy=-step;else if(e.key==="ArrowDown")dy=step;else return;
+  e.preventDefault();const r=trig.getBoundingClientRect(),pos=place(r.left+dx,r.top+dy);
+  try{localStorage.setItem(KEY,JSON.stringify(pos));}catch(err){}
+ });
 }
 function ensureSectionManager(){
  const isOwner=window.__currentUser?.role==="owner";
@@ -186,7 +193,7 @@ function ensureSectionManager(){
  if(!isOwner){if(box)box.remove();if(trig)trig.remove();sectionPanelOpen=false;return;}
  if(!trig){
   trig=document.createElement("button");trig.id="sectionManagerTrigger";trig.type="button";
-  trig.className="sm-trigger";trig.textContent="Sections";trig.setAttribute("aria-haspopup","dialog");
+  trig.className="sm-trigger";trig.textContent="Sections";trig.setAttribute("aria-haspopup","dialog");trig.setAttribute("aria-controls","sectionManager");
   document.body.append(trig);
   bindSectionTriggerDrag(trig);
  }
@@ -202,64 +209,101 @@ function ensureSectionManager(){
  box.dataset.renderedFor=sig;
  const secs=homeSections===null?[]:(homeSections||[]);
  const esc=DRMUtils.esc;
+ /* Preserve unsaved edits + which row is open across re-renders
+    (open/close, refresh) instead of silently discarding them. */
+ box.querySelectorAll(".sm-row").forEach(r=>{
+  if(r.classList.contains("is-open"))sectionOpenId=r.dataset.id;
+  const d=sectionDrafts[r.dataset.id]||{};
+  const t=r.querySelector(".sm-title"),c=r.querySelector(".sm-cats"),l=r.querySelector(".sm-limit"),v=r.querySelector(".sm-vis input");
+  if(t)d.title=t.value;if(c)d.cats=c.value;if(l)d.limit=l.value;if(v)d.visible=v.checked;
+  sectionDrafts[r.dataset.id]=d;
+ });
+ if(sectionOpenId===null&&secs.length)sectionOpenId=String(secs[0].id);
  const sortNames={release_date:"Release date",rating:"Rating",title:"Title"};
  box.innerHTML='<div class="sm-scrim"'+(sectionPanelOpen?"":" hidden")+'></div>'
   +'<aside class="sm-panel'+(sectionPanelOpen?" is-open":"")+'" role="dialog" aria-modal="true" aria-label="Homepage Sections"'+(sectionPanelOpen?"":" hidden")+'>'
   +'<div class="sm-head"><span class="sm-dot"></span><strong>Homepage Sections</strong>'
   +'<button type="button" class="sm-close" aria-label="Close">✕</button></div>'
-  +'<div class="sm-sub">Owner only · reorder, instant save</div>'
+  +'<div class="sm-sub">Owner only · reorder, then Save each section</div>'
   +'<div class="sm-rows">'
   +(homeSections===null?'<p class="sm-note">Sections could not be loaded.</p>':"")
   +(homeSections!==null&&!secs.length?'<p class="sm-note">No sections yet.</p>':"")
-  +secs.map((sec,i)=>'<div class="sm-row'+(i===0?" is-open":"")+(sec.visible?"":" is-hidden-sec")+'" data-id="'+esc(sec.id)+'">'
-   +'<div class="sm-r-top" role="button" tabindex="0" aria-expanded="'+(i===0)+'"><span class="sm-grip">⠿</span>'
-   +'<span class="sm-r-name">'+esc(sec.title)+'</span>'
-   +'<span class="sm-r-meta">'+esc(sortNames[sec.sort_by]||"Release date")+' · '+(Number(sec.card_limit)||30)+' cards'+(sec.visible?"":" · hidden")+'</span>'
+  +secs.map((sec,i)=>{const d=sectionDrafts[sec.id]||{},vis=d.visible!==undefined?d.visible:sec.visible,open=String(sec.id)===String(sectionOpenId);return '<div class="sm-row'+(open?" is-open":"")+(vis?"":" is-hidden-sec")+'" data-id="'+esc(sec.id)+'">'
+   +'<div class="sm-r-top" role="button" tabindex="0" aria-expanded="'+open+'">'
+   +'<span class="sm-r-name">'+esc(d.title!==undefined?d.title:sec.title)+'</span>'
+   +'<span class="sm-r-meta">'+esc(sortNames[sec.sort_by]||"Release date")+' · '+(Number(d.limit!==undefined?d.limit:sec.card_limit)||30)+' cards'+(vis?"":" · hidden")+'</span>'
    +'<span class="sm-chev">▾</span></div>'
    +'<div class="sm-r-body"><div class="sm-r-inner">'
-   +'<label class="sm-f">Title<input class="sm-title" value="'+esc(sec.title)+'" maxlength="60"></label>'
+   +'<label class="sm-f">Title<input class="sm-title" value="'+esc(d.title!==undefined?d.title:sec.title)+'" maxlength="60"></label>'
    +'<div class="sm-two"><div class="sm-f">Sort by<div class="sm-dd-wrap sm-sort-dd"></div></div>'
    +'<div class="sm-f">Direction<div class="sm-dd-wrap sm-dir-dd"></div></div></div>'
-   +'<div class="sm-two"><label class="sm-f">Categories<input class="sm-cats" value="'+esc((sec.categories||["all"]).join(", "))+'" title="Categories: comma-separated slugs, or all"></label>'
-   +'<label class="sm-f">Card limit<input class="sm-limit" type="number" min="1" max="60" value="'+(Number(sec.card_limit)||30)+'"></label></div>'
+   +'<div class="sm-two"><label class="sm-f">Categories<input class="sm-cats" value="'+esc(d.cats!==undefined?d.cats:(sec.categories||["all"]).join(", "))+'" placeholder="all"></label>'
+   +'<label class="sm-f">Card limit<input class="sm-limit" type="number" min="1" max="60" value="'+(Number(d.limit!==undefined?d.limit:sec.card_limit)||30)+'"></label></div>'
    +'<div class="sm-actions">'
    +'<button type="button" class="sm-icon sm-up" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button>'
    +'<button type="button" class="sm-icon sm-down" '+(i===secs.length-1?"disabled":"")+' aria-label="Move down">↓</button>'
    +'<button type="button" class="sm-save">Save</button>'
    +'<button type="button" class="sm-del">Delete</button>'
-   +'<label class="sm-vis"><input type="checkbox" '+(sec.visible?"checked":"")+'><span class="sm-sw"></span>Visible</label>'
-   +'</div></div></div></div>').join("")
-  +'</div><div class="sm-foot"><button type="button" class="sm-add">+ Add section</button></div></aside>';
- const close=()=>{sectionPanelOpen=false;ensureSectionManager();};
+   +'<label class="sm-vis"><input type="checkbox" '+(vis?"checked":"")+'><span class="sm-sw"></span>Visible</label>'
+   +'</div></div></div></div>';}).join("")
+   +'</div><div class="sm-foot"><button type="button" class="sm-add"'+(homeSections===null?" disabled":"")+'>+ Add section</button></div></aside>';
+ const close=()=>{sectionPanelOpen=false;ensureSectionManager();trig.focus();};
  box.querySelector(".sm-close").onclick=close;
  box.querySelector(".sm-scrim").onclick=close;
- const run=async(fn)=>{if(sectionManagerBusy)return;sectionManagerBusy=true;try{await fn();await refreshSections();}catch(e){alert(e.message||"Section change failed.");}finally{sectionManagerBusy=false;const b=$("#sectionManager");if(b)delete b.dataset.renderedFor;ensureSectionManager();}};
+ const run=async(fn,clearId)=>{if(sectionManagerBusy)return;sectionManagerBusy=true;
+  box.querySelectorAll("button,input").forEach(el=>{el.disabled=true;});
+  try{await fn();if(clearId!==undefined)delete sectionDrafts[clearId];await refreshSections();}
+  catch(e){alert(e.message||"Section change failed.");}
+  finally{sectionManagerBusy=false;const b=$("#sectionManager");if(b)delete b.dataset.renderedFor;ensureSectionManager();}};
  box.querySelector(".sm-add").onclick=()=>run(()=>sectionApi("POST","/api/home-sections",{title:"New Section",sort_by:"release_date",sort_dir:"desc",categories:["all"],card_limit:30,visible:true}));
  box.querySelectorAll(".sm-row").forEach((row,i)=>{
   const id=row.dataset.id,top=row.querySelector(".sm-r-top"),sec=secs[i];
   /* Premium custom dropdowns: site component #02 Apple Frosted
      (dropdown/), same values/API as the old native selects. */
-  const sortDd=window.DRMDropdown.create(row.querySelector(".sm-sort-dd"),{label:"Sort by",options:["release_date","rating","title"].map(v=>({value:v,label:sortNames[v]})),value:sec.sort_by||"release_date"});
-  const dirDd=window.DRMDropdown.create(row.querySelector(".sm-dir-dd"),{label:"Direction",options:[{value:"desc",label:"Newest / highest first"},{value:"asc",label:"Oldest / lowest first"}],value:sec.sort_dir==="asc"?"asc":"desc"});
-  const toggle=()=>{const open=row.classList.toggle("is-open");top.setAttribute("aria-expanded",String(open));};
+  const sortDd=window.DRMDropdown.create(row.querySelector(".sm-sort-dd"),{label:"Sort by",options:["release_date","rating","title"].map(v=>({value:v,label:sortNames[v]})),value:(sectionDrafts[id]||{}).sort_by||sec.sort_by||"release_date"});
+  const dirDd=window.DRMDropdown.create(row.querySelector(".sm-dir-dd"),{label:"Direction",options:[{value:"desc",label:"Newest / highest first"},{value:"asc",label:"Oldest / lowest first"}],value:((sectionDrafts[id]||{}).sort_dir||sec.sort_dir)==="asc"?"asc":"desc"});
+  sortDd.root.addEventListener("change",()=>{(sectionDrafts[id]=sectionDrafts[id]||{}).sort_by=sortDd.value;});
+  dirDd.root.addEventListener("change",()=>{(sectionDrafts[id]=sectionDrafts[id]||{}).sort_dir=dirDd.value;});
+  const toggle=()=>{row.classList.add("is-anim");const open=row.classList.toggle("is-open");sectionOpenId=open?id:null;top.setAttribute("aria-expanded",String(open));};
   top.onclick=toggle;
   top.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
   row.querySelector(".sm-title").addEventListener("input",e=>{row.querySelector(".sm-r-name").textContent=e.target.value||"Untitled";});
   row.querySelector(".sm-vis input").addEventListener("change",e=>{row.classList.toggle("is-hidden-sec",!e.target.checked);});
-  row.querySelector(".sm-save").onclick=()=>run(()=>sectionApi("PUT","/api/home-sections/"+encodeURIComponent(id),{
-   title:row.querySelector(".sm-title").value.trim(),
-   sort_by:sortDd.value,
-   sort_dir:dirDd.value,
-   categories:row.querySelector(".sm-cats").value.split(",").map(x=>x.trim()).filter(Boolean),
-   card_limit:Number(row.querySelector(".sm-limit").value)||30,
-   visible:row.querySelector(".sm-vis input").checked}));
-  row.querySelector(".sm-del").onclick=()=>{if(confirm("Delete this homepage section?"))run(()=>sectionApi("DELETE","/api/home-sections/"+encodeURIComponent(id)));};
+  row.querySelector(".sm-save").onclick=()=>{
+   const titleEl=row.querySelector(".sm-title"),title=titleEl.value.trim();
+   if(!title){titleEl.classList.add("is-invalid");titleEl.focus();return;}
+   titleEl.classList.remove("is-invalid");
+   const cats=row.querySelector(".sm-cats").value.split(",").map(x=>x.trim()).filter(Boolean);
+   run(()=>sectionApi("PUT","/api/home-sections/"+encodeURIComponent(id),{
+    title,sort_by:sortDd.value,sort_dir:dirDd.value,
+    categories:cats.length?cats:["all"],
+    card_limit:Math.min(60,Math.max(1,Number(row.querySelector(".sm-limit").value)||30)),
+    visible:row.querySelector(".sm-vis input").checked}),id);};
+  row.querySelector(".sm-del").onclick=()=>{if(confirm("Delete this homepage section?"))run(()=>sectionApi("DELETE","/api/home-sections/"+encodeURIComponent(id)),id);};
   const move=dir=>{const ids=secs.map(x=>x.id);const j=i+dir;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];run(()=>sectionApi("POST","/api/home-sections/reorder",{ids}));};
   row.querySelector(".sm-up").onclick=()=>move(-1);
   row.querySelector(".sm-down").onclick=()=>move(1);
  });
+ if(sectionPanelOpen){
+  const panel=box.querySelector(".sm-panel");
+  if(!panel.contains(document.activeElement))box.querySelector(".sm-close").focus();
+  panel.onkeydown=e=>{
+   if(e.key!=="Tab")return;
+   const f=[...panel.querySelectorAll("button:not([disabled]),input:not([disabled]),[tabindex='0']")]
+     .filter(el=>el.offsetParent!==null||el===document.activeElement);
+   if(!f.length)return;
+   const first=f[0],last=f[f.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  };
+ }
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sectionPanelOpen){sectionPanelOpen=false;ensureSectionManager();}});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Escape"||!sectionPanelOpen)return;
+ if(document.querySelector(".drm-dd.open"))return; /* dropdown closes first */
+ sectionPanelOpen=false;ensureSectionManager();
+ const t=$("#sectionManagerTrigger");if(t)t.focus();
+});
 
 /* Card/hero click opens the content detail (download links live there). */
 function play(v){window.DRMContentDetail?.open(v);}

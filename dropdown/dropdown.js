@@ -16,31 +16,73 @@
   var CHECK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 6.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var uid = 0;
   var openRoots = new Set();
+  var allRoots = new Set();
 
   function closeAll(except) {
     openRoots.forEach(function (r) { if (r !== except) r._drmClose(); });
   }
   document.addEventListener("pointerdown", function (e) {
-    openRoots.forEach(function (r) { if (!r.contains(e.target)) r._drmClose(); });
+    openRoots.forEach(function (r) {
+      if (!r.contains(e.target) && !(r._drmMenu && r._drmMenu.contains(e.target))) r._drmClose();
+    });
   }, true);
+  /* Portal menus live on <body>; when a host panel re-renders and its
+     dropdown root leaves the DOM, remove the orphaned menu too. */
+  new MutationObserver(function () {
+    allRoots.forEach(function (r) {
+      if (!r.isConnected) {
+        if (r._drmMenu) r._drmMenu.remove();
+        openRoots.delete(r); allRoots.delete(r);
+      }
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
 
+  /* The menu is portalled to <body> and fixed-positioned: an absolutely
+     positioned menu inside a scrollable/clipped panel (Sections panel
+     .sm-rows overflow, upload cards) was cut off below/outside the
+     panel. Fixed + viewport clamping keeps it fully visible, flipping
+     above the field when there is more room there. */
   function place(root, menu) {
-    root.classList.remove("flip-up");
-    menu.style.left = "0px";
     var rect = root.getBoundingClientRect();
-    var need = Math.min(menu.scrollHeight + 8, 360);
-    if (rect.bottom + need > window.innerHeight - 8 && rect.top > need) {
-      root.classList.add("flip-up");
+    menu.style.minWidth = rect.width + "px";
+    menu.style.maxHeight = "";
+    var menuW = menu.offsetWidth;
+    var menuH = Math.min(menu.scrollHeight, 352);
+    var below = window.innerHeight - rect.bottom - 16;
+    var above = rect.top - 16;
+    var flip = menuH > below && above > below;
+    var avail = Math.max(96, flip ? above : below);
+    menu.style.maxHeight = Math.min(352, avail) + "px";
+    menuH = Math.min(menu.scrollHeight, avail, 352);
+    root.classList.toggle("flip-up", flip);
+    menu.classList.toggle("flip-up", flip);
+    var left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - menuW - 8));
+    var top = flip ? rect.top - menuH - 8 : rect.bottom + 8;
+    menu.style.left = left + "px";
+    menu.style.top = Math.max(8, top) + "px";
+  }
+  function portal(root, menu, setOpen) {
+    menu.classList.add("drm-dd-portal");
+    document.body.appendChild(menu);
+    root._drmMenu = menu;
+    allRoots.add(root);
+    var reposition = function (e) {
+      if (e && e.type === "scroll" && menu.contains(e.target)) return;
+      if (!root.isConnected) { setOpen(false); return; }
+      place(root, menu);
+    };
+    root._drmReposition = reposition;
+  }
+  function trackOpen(root, menu, open) {
+    menu.classList.toggle("is-open", open);
+    if (open) {
+      place(root, menu);
+      addEventListener("scroll", root._drmReposition, true);
+      addEventListener("resize", root._drmReposition);
+    } else {
+      removeEventListener("scroll", root._drmReposition, true);
+      removeEventListener("resize", root._drmReposition);
     }
-    /* Menu sizes to its longest option (can be wider than a narrow field);
-       shift it horizontally so it never leaves the viewport. */
-    var menuRect = menu.getBoundingClientRect();
-    var shift = 0;
-    if (menuRect.right > window.innerWidth - 8) {
-      shift = window.innerWidth - 8 - menuRect.right;
-    }
-    if (menuRect.left + shift < 8) shift = 8 - menuRect.left;
-    if (shift) menu.style.left = shift + "px";
   }
 
   function rowHTML(opt, selected) {
@@ -69,6 +111,7 @@
     var valueEl = root.querySelector(".drm-dd-value");
     var menu = root.querySelector(".drm-dd-menu");
     var hidden = root.querySelector('input[type="hidden"]');
+    portal(root, menu, function (o) { setOpen(o); });
 
     function labelFor(v) {
       for (var i = 0; i < options.length; i++) {
@@ -89,13 +132,14 @@
       field.setAttribute("aria-expanded", String(open));
       if (open) {
         openRoots.add(root);
-        place(root, menu);
+        trackOpen(root, menu, true);
         if (focusSelected) {
           var sel = menu.querySelector(".drm-dd-row.selected") || menu.querySelector(".drm-dd-row");
           if (sel) sel.focus();
         }
       } else {
         openRoots.delete(root);
+        trackOpen(root, menu, false);
       }
     }
     root._drmClose = function () { setOpen(false); };
@@ -187,7 +231,7 @@
     menu.id = id + "-menu";
     menu.setAttribute("role", "listbox");
     if (opts.label) menu.setAttribute("aria-label", opts.label);
-    root.appendChild(menu);
+    portal(root, menu, function (o) { setOpen(o); });
 
     function filtered() {
       var q = input.value.trim().toLowerCase();
@@ -214,8 +258,8 @@
       }
       root.classList.toggle("open", open);
       input.setAttribute("aria-expanded", String(open));
-      if (open) { openRoots.add(root); place(root, menu); }
-      else { openRoots.delete(root); active = -1; }
+      if (open) { openRoots.add(root); trackOpen(root, menu, true); }
+      else { openRoots.delete(root); trackOpen(root, menu, false); active = -1; }
     }
     root._drmClose = function () { setOpen(false); };
     function pick(v) {
