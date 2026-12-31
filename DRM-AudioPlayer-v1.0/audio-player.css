@@ -156,21 +156,20 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
  header:is(.topbar,.top)>.drm-audio-player .dap-volume{width:100%;transform:none}
  header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px;gap:8px}
 }
-/* 1101-1240px keeps the 3B Inline Expanding Volume Slider (gallery
-   uiux-errors-10c): click expands the slider inline 0 -> 130px,
-   .3s; mute is slider-to-0 here. */
+/* Layout 7B Floating Volume: slider floats above the player at
+   every desktop width (1101-1240px inline expansion deleted), so
+   opening volume never widens the header over account icons. */
 @media(min-width:1101px) and (max-width:1240px){
- header:is(.topbar,.top)>.drm-audio-player{grid-column:4;grid-row:1;justify-self:stretch;width:100%;min-width:0;max-width:220px;margin:0;padding:0;transition:max-width .3s}
- header:is(.topbar,.top)>.drm-audio-player:has(.dap-volume-wrap.is-open){max-width:356px}
+ header:is(.topbar,.top)>.drm-audio-player{grid-column:4;grid-row:1;justify-self:stretch;width:100%;min-width:0;max-width:220px;margin:0;padding:0}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:4px;padding:2px 6px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:28px;height:28px;min-width:28px;min-height:28px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{width:34px;height:34px;min-width:34px;min-height:34px}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex;align-items:center;gap:4px}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:static;transform:none;width:0;opacity:0;visibility:hidden;overflow:hidden;flex-direction:row;gap:0;padding:0;border:0;background:transparent;box-shadow:none;transition:width .3s,opacity .3s,visibility 0s .3s}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{width:130px;opacity:1;visibility:visible;transform:none;transition:width .3s,opacity .3s,visibility 0s}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:auto;width:130px;flex:none}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume{width:130px;transform:none}
- header:is(.topbar,.top)>.drm-audio-player .dap-mute-pop{display:none}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex;align-items:center}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:210px;flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px;border-radius:16px;background:rgba(37,39,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 45px rgba(0,0,0,.55);transition:opacity .25s,visibility 0s .25s,transform .25s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{transform:translate(-50%,0);transition:opacity .25s,visibility 0s,transform .25s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-label{display:block;flex:1 0 100%;font-size:14px;color:#e5e8eb}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:auto;width:auto;flex:1;min-width:0}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume{width:100%;transform:none}
  header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px;gap:8px}
 }
 /* Mobile: capsule below icon row, inset 20px from both screen edges

@@ -31,7 +31,7 @@ function castDialogClose(dialog){
 /* Tap the actor row under a card -> a window with the full cast (TMDB) and the title's description. */
 function castHTML(title,year,poster,overview,cast){
  const members=(cast||[]).map(c=>`<div class="cast-member">${c.photo?`<img src="${DRMUtils.esc(c.photo)}" alt="">`:`<img src="/assets/icons/default-avatar.svg" alt="">`}<strong>${DRMUtils.esc(c.name)}</strong>${c.character?`<span>as ${DRMUtils.esc(c.character)}</span>`:""}</div>`).join("");
- return `${poster?`<img class="cast-poster" src="${DRMUtils.esc(poster)}" alt="">`:""}<h2 id="castTitle">${DRMUtils.esc(title)}${year?" ("+DRMUtils.esc(year)+")":""}</h2><h3>Cast</h3><div class="cast-grid">${members||"<p>No cast listed.</p>"}</div>${overview?`<h3>About this title</h3><p class="cast-overview">${DRMUtils.esc(overview)}</p>`:""}`;
+ return `<div class="cast-head">${poster?`<img class="cast-poster" src="${DRMUtils.esc(poster)}" alt="">`:""}<h2 id="castTitle">${DRMUtils.esc(title)}${year?" ("+DRMUtils.esc(year)+")":""}</h2></div><h3>Cast</h3><div class="cast-grid">${members||"<p>No cast listed.</p>"}</div>${overview?`<h3>About this title</h3><p class="cast-overview">${DRMUtils.esc(overview)}</p>`:""}`;
 }
 async function openCastWindow(id,video){
  const myRequest=++castRequestSeq; /* 9A: latest open wins */

@@ -1,6 +1,8 @@
 /* Messages inbox + homepage Chats panel/dock. Online People list: messages/online-people/. */
-.messages-page{background:#1c1c1d;color:#f2f5fa;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;min-height:100vh}
-.msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;max-width:1080px;margin:0 auto;padding:104px 16px 40px}
+/* Layout 1A Exact Fit Shell: 100dvh grid, topbar auto + pane 1fr,
+   composer always inside, no page scroll. */
+.messages-page{background:#1c1c1d;color:#f2f5fa;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;width:100%;max-width:1080px;margin:0 auto;padding:16px;box-sizing:border-box;min-height:0}
 .msg-rail-toggle{display:none}
 /* Layout 9A Collapsible Avatar Rail (gallery .msgpage/.rail exact):
    761-960px the list is an 88px avatar rail, toggle expands it to
@@ -16,7 +18,7 @@
  .msg-layout:not(.rail-open) .msg-conv{justify-content:center;gap:11px;padding:7px;border-radius:12px}
  .msg-layout:not(.rail-open) .msg-conv-copy,.msg-layout:not(.rail-open) .msg-conv-side{display:none}
 }
-.msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
+.msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;min-height:0;display:flex;flex-direction:column}
 .msg-convs-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #2a2a2a}
 .msg-convs-head h1{margin:0;font-size:17px}
 .msg-conv-list{overflow-y:auto}
@@ -30,7 +32,7 @@
 .msg-conv-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#95a0b4;margin-top:3px}
 .msg-conv-time{font-size:11px;color:#95a0b4;flex:none}
 .msg-unread-dot{width:9px;height:9px;border-radius:50%;background:#5aa7ff;display:inline-block;flex:none}
-.msg-thread{background:#252728;border:1px solid #2a2a2a;border-radius:12px;height:calc(100vh - 150px);display:flex;flex-direction:column;overflow:hidden}
+.msg-thread{background:#252728;border:1px solid #2a2a2a;border-radius:12px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .msg-thread-head{display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid #2a2a2a;min-height:66px}
 .msg-thread-title{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .msg-thread-role{font-size:11px;color:#95a0b4}
@@ -94,8 +96,8 @@
 .msg-back-btn{display:none}
 @media(max-width:760px){
  .messages-page{min-height:100dvh}
- .msg-layout{display:block;padding:74px 10px 12px;max-width:100%}
- .msg-convs,.msg-thread{height:calc(100dvh - 86px);max-height:none}
+ .msg-layout{display:block;padding:10px;max-width:100%;min-height:0}
+ .msg-convs,.msg-thread{height:100%;max-height:none}
  .msg-conv-list{max-height:none;flex:1}
  .msg-thread{display:none}
  body.msg-thread-open .msg-convs{display:none}

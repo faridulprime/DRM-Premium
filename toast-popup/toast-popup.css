@@ -4,7 +4,9 @@
 .drm-toast{position:fixed;z-index:10000;display:flex;align-items:center;gap:12px;top:0;left:0;right:0;max-width:none;justify-content:center;background:linear-gradient(90deg,#14532d,#16a34a 55%,#14532d);color:#fff;padding:14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.45);animation:drm-toast-drop .5s cubic-bezier(.2,1.15,.3,1) both;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;box-sizing:border-box;pointer-events:none}
 .drm-toast[data-type="error"]{background:linear-gradient(90deg,#7f1d1d,#dc2626 55%,#7f1d1d)}
 .drm-toast[data-type="warning"]{background:linear-gradient(90deg,#7c2d12,#ea8a0c 55%,#7c2d12)}
-.drm-toast .drm-toast-body{flex:none;text-align:left;min-width:0}
+/* Layout 6A Wrap + Max Width: body shrinks/wraps (max 560px),
+   icon+close always inside on tablet widths. */
+.drm-toast .drm-toast-body{flex:0 1 auto;max-width:560px;text-align:left;min-width:0;overflow-wrap:anywhere}
 .drm-toast .drm-toast-title{overflow-wrap:anywhere;font-weight:700;font-size:14.5px;line-height:1.3;color:#fff}
 .drm-toast .drm-toast-sub{font-size:12.5px;line-height:1.45;opacity:.72;margin-top:2px;color:#fff}
 .drm-toast .drm-toast-icon{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}

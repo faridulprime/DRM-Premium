@@ -6,7 +6,11 @@
 .cast-dialog .close{position:sticky;top:0;z-index:2;float:right;background:#242321;color:#fff;border:0;border-radius:50%;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;aspect-ratio:1/1;padding:0;flex:none;font-size:17px;cursor:pointer}
 .cast-dialog h2{font-size:21px;margin:2px 0 4px}
 .cast-dialog .cast-body h3{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#FFB020;margin:18px 0 10px}
-.cast-poster{float:right;width:96px;border-radius:10px;margin:0 0 10px 14px}
+/* Layout 4A Header Row: poster+title one row, cast grid full
+   width below (float deleted, grid no longer squeezed). */
+.cast-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.cast-head h2{margin:0;min-width:0}
+.cast-poster{width:72px;flex:none;border-radius:10px;aspect-ratio:2/3;object-fit:cover}
 .cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr));gap:12px}
 .cast-member{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 6px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#252728}
 .cast-member img,.cast-member .cast-init{width:64px;height:64px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#2a2f3a;color:#fff;font-size:16px;font-weight:800}

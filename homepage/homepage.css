@@ -344,7 +344,10 @@ html[data-theme] body #movieLibraryCategories .folder-nav-folder-label,#movieLib
 html[data-theme] body #movieLibraryCategories .folder-nav-tabs .tab-water-ripple,html[data-theme] body #movieLibraryCategories .folder-nav-folder .tab-water-ripple{z-index:0}
 @media(max-width:760px){html[data-theme] body #movieLibraryCategories .folder-nav-tabs .folder-nav-tab{gap:6px}}
 @media(max-width:760px){html[data-theme] body #movieLibraryCategories .folder-nav-tabs .tab-icon{flex-basis:14px;width:14px;height:14px}}
-html[data-theme] body #movieLibraryCategories .folder-nav-panel{
+/* Layout 9A Root Rule Split: the in-flow (transparent) panel rule
+   applies only when the dock is closed; the fixed dock panel keeps
+   its own padding/radius/shadow from the dock rule above. */
+html[data-theme] body:not(.movies-open) #movieLibraryCategories .folder-nav-panel{
   padding:58px 0 12px;border:0;border-radius:0;
   background:transparent;background-image:none;box-shadow:none;
 }

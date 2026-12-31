@@ -6,6 +6,16 @@
  --drm-motion-dur-open:700ms;
  --drm-motion-dur-close:350ms;
  --drm-size-profile-drawer-width:240px;
+ /* Layout 3A: profile size tokens defined once in shared (were
+    undefined, so padding/avatar collapsed to 0/auto). Values are
+    the profile design's own: card 28px, avatar 84/68px, gaps. */
+ --drm-size-card-padding-lg:28px;
+ --drm-size-profile-avatar-size:84px;
+ --drm-size-profile-avatar-size-mobile:68px;
+ --drm-size-form-row-gap:18px;
+ --drm-size-field-gap:7px;
+ --drm-size-space-3:13px;
+ --drm-size-space-4:16px;
  /* The one panel shadow for every floating panel/popup/menu (light
     shadow + 1px ring so it reads apart from the background).
     Components use box-shadow:var(--drm-panel-shadow); never copy the
