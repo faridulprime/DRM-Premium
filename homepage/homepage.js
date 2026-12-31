@@ -136,6 +136,50 @@ async function sectionApi(method,path,body){
 }
 async function refreshSections(){homeSections=null;homeSectionsPromise=null;await fetchHomeSections(true);render();}
 let sectionPanelOpen=false;
+/* Sections pill drag: desktop drag anywhere; mobile hold (350ms) then
+   drag, plain tap still opens. Position persists per device in
+   localStorage and is clamped inside the viewport. */
+function bindSectionTriggerDrag(trig){
+ const KEY="drm-sections-pill-pos-v1",M=8;
+ const clamp=(x,y)=>{const r=trig.getBoundingClientRect();return{x:Math.min(Math.max(M,x),Math.max(M,innerWidth-r.width-M)),y:Math.min(Math.max(M,y),Math.max(M,innerHeight-r.height-M))};};
+ const place=(x,y)=>{const p=clamp(x,y);trig.style.left=p.x+"px";trig.style.top=p.y+"px";trig.style.right="auto";trig.style.bottom="auto";return p;};
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&isFinite(s.x)&&isFinite(s.y))place(s.x,s.y);}catch(e){}
+ addEventListener("resize",()=>{if(trig.style.left)place(parseFloat(trig.style.left),parseFloat(trig.style.top));});
+ let drag=null,suppressClick=false;
+ trig.addEventListener("contextmenu",e=>e.preventDefault());
+ trig.addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  const r=trig.getBoundingClientRect();
+  drag={id:e.pointerId,type:e.pointerType,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,armed:e.pointerType==="mouse",moved:false,timer:0};
+  if(e.pointerType!=="mouse"){
+   drag.timer=setTimeout(()=>{if(!drag)return;drag.armed=true;trig.classList.add("is-armed");try{navigator.vibrate&&navigator.vibrate(12);}catch(err){}},350);
+  }
+ });
+ trig.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,dist=Math.hypot(dx,dy);
+  if(!drag.armed){if(dist>10){clearTimeout(drag.timer);drag=null;}return;}
+  if(!drag.moved&&dist<=(drag.type==="mouse"?5:2))return;
+  if(!drag.moved){drag.moved=true;trig.classList.remove("is-armed");trig.classList.add("is-dragging");try{trig.setPointerCapture(e.pointerId);}catch(err){}}
+  e.preventDefault();place(drag.ox+dx,drag.oy+dy);
+ });
+ const end=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  clearTimeout(drag.timer);trig.classList.remove("is-armed","is-dragging");
+  if(drag.moved||(drag.armed&&drag.type!=="mouse")){
+   suppressClick=true;setTimeout(()=>{suppressClick=false;},350);
+   const r=trig.getBoundingClientRect(),p=place(r.left,r.top);
+   try{localStorage.setItem(KEY,JSON.stringify(p));}catch(err){}
+  }
+  drag=null;
+ };
+ trig.addEventListener("pointerup",end);
+ trig.addEventListener("pointercancel",end);
+ trig.addEventListener("click",e=>{
+  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}
+  sectionPanelOpen=!sectionPanelOpen;ensureSectionManager();
+ });
+}
 function ensureSectionManager(){
  const isOwner=window.__currentUser?.role==="owner";
  let box=$("#sectionManager"),trig=$("#sectionManagerTrigger");
@@ -144,7 +188,7 @@ function ensureSectionManager(){
   trig=document.createElement("button");trig.id="sectionManagerTrigger";trig.type="button";
   trig.className="sm-trigger";trig.textContent="Sections";trig.setAttribute("aria-haspopup","dialog");
   document.body.append(trig);
-  trig.onclick=()=>{sectionPanelOpen=!sectionPanelOpen;ensureSectionManager();};
+  bindSectionTriggerDrag(trig);
  }
  if(!box){
   box=document.createElement("div");box.id="sectionManager";box.className="section-manager";
@@ -174,8 +218,8 @@ function ensureSectionManager(){
    +'<span class="sm-chev">▾</span></div>'
    +'<div class="sm-r-body">'
    +'<label class="sm-f">Title<input class="sm-title" value="'+esc(sec.title)+'" maxlength="60"></label>'
-   +'<div class="sm-two"><label class="sm-f">Sort by<select class="sm-sort">'+["release_date","rating","title"].map(v=>'<option value="'+v+'"'+(sec.sort_by===v?" selected":"")+'>'+sortNames[v]+'</option>').join("")+'</select></label>'
-   +'<label class="sm-f">Direction<select class="sm-dir"><option value="desc"'+(sec.sort_dir!=="asc"?" selected":"")+'>Newest / highest first</option><option value="asc"'+(sec.sort_dir==="asc"?" selected":"")+'>Oldest / lowest first</option></select></label></div>'
+   +'<div class="sm-two"><div class="sm-f">Sort by<div class="sm-dd-wrap sm-sort-dd"></div></div>'
+   +'<div class="sm-f">Direction<div class="sm-dd-wrap sm-dir-dd"></div></div></div>'
    +'<div class="sm-two"><label class="sm-f">Categories<input class="sm-cats" value="'+esc((sec.categories||["all"]).join(", "))+'" title="Categories: comma-separated slugs, or all"></label>'
    +'<label class="sm-f">Card limit<input class="sm-limit" type="number" min="1" max="60" value="'+(Number(sec.card_limit)||30)+'"></label></div>'
    +'<div class="sm-actions">'
@@ -192,7 +236,11 @@ function ensureSectionManager(){
  const run=async(fn)=>{if(sectionManagerBusy)return;sectionManagerBusy=true;try{await fn();await refreshSections();}catch(e){alert(e.message||"Section change failed.");}finally{sectionManagerBusy=false;const b=$("#sectionManager");if(b)delete b.dataset.renderedFor;ensureSectionManager();}};
  box.querySelector(".sm-add").onclick=()=>run(()=>sectionApi("POST","/api/home-sections",{title:"New Section",sort_by:"release_date",sort_dir:"desc",categories:["all"],card_limit:30,visible:true}));
  box.querySelectorAll(".sm-row").forEach((row,i)=>{
-  const id=row.dataset.id,top=row.querySelector(".sm-r-top");
+  const id=row.dataset.id,top=row.querySelector(".sm-r-top"),sec=secs[i];
+  /* Premium custom dropdowns: site component #02 Apple Frosted
+     (dropdown/), same values/API as the old native selects. */
+  const sortDd=window.DRMDropdown.create(row.querySelector(".sm-sort-dd"),{label:"Sort by",options:["release_date","rating","title"].map(v=>({value:v,label:sortNames[v]})),value:sec.sort_by||"release_date"});
+  const dirDd=window.DRMDropdown.create(row.querySelector(".sm-dir-dd"),{label:"Direction",options:[{value:"desc",label:"Newest / highest first"},{value:"asc",label:"Oldest / lowest first"}],value:sec.sort_dir==="asc"?"asc":"desc"});
   const toggle=()=>{const open=row.classList.toggle("is-open");top.setAttribute("aria-expanded",String(open));};
   top.onclick=toggle;
   top.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
@@ -200,8 +248,8 @@ function ensureSectionManager(){
   row.querySelector(".sm-vis input").addEventListener("change",e=>{row.classList.toggle("is-hidden-sec",!e.target.checked);});
   row.querySelector(".sm-save").onclick=()=>run(()=>sectionApi("PUT","/api/home-sections/"+encodeURIComponent(id),{
    title:row.querySelector(".sm-title").value.trim(),
-   sort_by:row.querySelector(".sm-sort").value,
-   sort_dir:row.querySelector(".sm-dir").value,
+   sort_by:sortDd.value,
+   sort_dir:dirDd.value,
    categories:row.querySelector(".sm-cats").value.split(",").map(x=>x.trim()).filter(Boolean),
    card_limit:Number(row.querySelector(".sm-limit").value)||30,
    visible:row.querySelector(".sm-vis input").checked}));
