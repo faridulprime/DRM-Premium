@@ -236,7 +236,6 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
    because the header owns this component. */
 .slim-bar{position:fixed;top:0;left:0;right:0;z-index:115;height:calc(52px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top,0px) 10px 0;background:rgba(37,39,40,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.11);box-shadow:var(--drm-panel-shadow,0 10px 30px rgba(0,0,0,.3));transform:translateY(-110%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s;box-sizing:border-box}
 .slim-bar.show{transform:none;visibility:visible;transition:transform .28s ease}
-.slim-bar-brand{font-size:12.5px;font-weight:700;color:#f2f4f5;white-space:nowrap}
 .slim-bar-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
 .slim-bar-btn{position:relative;width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1px solid rgba(255,255,255,.11);background:#3b3d3e;color:#f2f4f5;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}
 .slim-bar-btn:hover{background:#4f5051}
@@ -250,4 +249,10 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
    360px with nothing outside the screen. Signed-in unchanged. */
 @media(max-width:760px){
  html[data-theme]:not(.hdr-signed-in) body>header.topbar{padding-inline:12px;column-gap:8px}
+}
+/* 4B (title errors): at 320-380px search stays icon-only (36px
+   toggle column) with tighter padding/gap, giving the full title
+   its width instead of shrinking the title. */
+@media(max-width:380px){
+ html[data-theme] body>header.topbar{grid-template-columns:40px minmax(0,1fr) 36px auto;padding-inline:12px;column-gap:8px}
 }

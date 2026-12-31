@@ -161,3 +161,7 @@ mark.search-mark{background:rgba(0,230,118,.35);color:#eafff3;border-radius:3px;
  html[data-theme] body header.topbar>form.yt-search.global-search>#search{height:36px;min-height:36px;padding-block:5px 7px}
  html[data-theme] body header.topbar>form.yt-search.global-search>#searchSubmit{height:36px;min-height:36px}
 }
+
+/* 4B (title errors): icon-only search toggle compacts to 36px at
+   320-380px so the brand title keeps its full width. */
+@media(max-width:380px){html[data-theme] body header.topbar>#mobileSearchToggle{flex-basis:36px;width:36px;min-width:36px;height:36px;min-height:36px}}

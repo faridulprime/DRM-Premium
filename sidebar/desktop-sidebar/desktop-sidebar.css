@@ -101,9 +101,6 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .mmm-head{display:block}
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .mmm-brand-row{
     display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 16px;padding-right:40px}
-  body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .mmm-brand{
-    font-weight:800;font-size:16px;letter-spacing:.2px;white-space:nowrap;color:#e5e8eb}
-  body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .mmm-brand em{font-style:normal;color:#ff3636}
   /* Close button: frosted glass disc tucked into the top-right corner. */
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .sidebar-close{
     align-self:flex-end;z-index:5;

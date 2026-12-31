@@ -1,9 +1,12 @@
 # Brand / ব্র্যান্ড
 
-The site wordmark component: **Aurora Gradient** (title-designs-20 #11) —
-"DRM– Premium. </>", animated gradient `#00e676→#22d3ee→#a78bfa→#f472b6`,
-PC font Cascadia Code 17px/600, mobile font Trebuchet MS 15.5px/800,
-`</>` at .82em, plus the `.brand-admin-suffix` pill (Messages / Suspended).
+The site wordmark component: **#2 Hairline Wide** — "DRM– Premium. </>",
+Segoe UI 700 letterspaced, Monogram D icon (1.35em, draw loop with
+fade), wave letters 2px, Chrome Silver gradient with solid-white
+fallback, `</>` at .62em, plus the `.brand-admin-suffix` pill
+(Messages / Suspended). Letters are aria-hidden with an sr-only
+full name. Favicon, `logo.svg`, OG image and apple-touch icon are
+the same Monogram D (title-error picks 2027-01-01).
 
 - `brand-title.css` — the only owner of `.brand-title` / `.bt-*` /
   `.brand-admin-suffix` rules. Moved here 2026-12-18 from
@@ -12,7 +15,7 @@ PC font Cascadia Code 17px/600, mobile font Trebuchet MS 15.5px/800,
   `upload/poster-finder/poster-finder.css` and the suffix copy in
   `messages/messages.css` were deleted at the root.
 - Every page showing the wordmark loads
-  `/brand/brand-title.css?v=brand-7` before its page/header CSS:
+  `/brand/brand-title.css?v=brand-8` before its page/header CSS:
   homepage, signup, messages, profile, public profile, upload,
   poster finder. Bump the version in all of them after editing.
 - The wordmark markup itself stays inline where it appears (header
