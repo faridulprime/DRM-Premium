@@ -242,6 +242,20 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
 .slim-bar-btn[hidden]{display:none}
 .slim-bar-dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#00e676;border:1.5px solid #252728}
 .slim-bar-dot[hidden]{display:none}
+/* 5B Slim-bar search (gallery site-big-errors-10), mobile only:
+   opening search expands the real input inside this bar — the
+   brand title and bell give up their space, menu + input + search
+   toggle stay. The input pill itself is styled in search/
+   (search owns it); this file owns only the bar layout state.
+   Desktop never gets .search-open (homepage.js gates it), and
+   the form stays hidden there. */
+.slim-bar-search[hidden]{display:none}
+@media(max-width:760px){
+ .slim-bar.search-open>.brand-title{display:none}
+ .slim-bar.search-open .slim-bar-actions{margin-left:0}
+ .slim-bar.search-open [data-slim="bell"]{display:none}
+ .slim-bar.search-open>.slim-bar-search{flex:1 1 auto;min-width:0}
+}
 @media(prefers-reduced-motion:reduce){.slim-bar{transition:none}}
 
 /* Guest header (flip button, 2027-01-01): tighter mobile padding/gap

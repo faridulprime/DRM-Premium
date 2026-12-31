@@ -16,8 +16,9 @@
    Dependencies (classic scripts, shared global scope, resolved at call
    time): homepage.js's $, releaseLabel(), shared
    DRMUtils.esc() (shared/utils.js), drmDialogOpen(),
-   drmDialogClose(), bindDialogScroll(), videos array.
-   Data: light fields from GET /api/videos plus heavy fields
+   drmDialogClose(), bindDialogScroll(), videos cache (fetched
+   catalogue pages only — 1A server pagination).
+   Data: light fields from a GET /api/videos page plus heavy fields
    (full cast, download links) fetched from GET /api/videos/:id
    when the detail opens — title, category, rating,
    release_date, actor_name/actor_photo, storyline, runtime, cast[]
@@ -30,7 +31,7 @@
    detail record loads, quality rows when links exist, otherwise an
    honest unavailable / couldn't-load state (never a fake button). */
 (function(){
-let detailClosing=false,detailOpener=null;
+let detailClosing=false,detailOpener=null,lastRelated=[];
 /* 2A history session: token of the one pushed entry for the open
    sheet (related-title switches replaceState inside it, so Back
    always closes the sheet, never steps through related titles),
@@ -224,11 +225,19 @@ function detailHTML(v){
   if(da!==db){if(!da)return 1;if(!db)return -1;return db.localeCompare(da);}
   return (Number(b.rating)||0)-(Number(a.rating)||0);
  };
- const scored=videos.filter(x=>x.id!==v.id).map(x=>({x,...scoreRelated(v,x)}));
- const related=[
-  ...scored.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||byLatest(a.x,b.x)),
-  ...scored.filter(r=>r.score<=0).sort((a,b)=>byLatest(a.x,b.x))
- ].slice(0,30);
+ /* 1A: Related is scored server-side over the whole catalogue
+    (GET /api/videos/:id related[] with related_reason) because the
+    browser only holds fetched pages now. Until that record lands,
+    the fetched-pages cache scores the first paint as before. */
+ const serverRelated=Array.isArray(v.related)&&v.related.length?v.related:null;
+ const scored=serverRelated?[]:videos.filter(x=>x.id!==v.id).map(x=>({x,...scoreRelated(v,x)}));
+ const related=serverRelated
+  ?serverRelated.filter(x=>x.id!==v.id).slice(0,30).map(x=>({x,reason:x.related_reason||""}))
+  :[
+   ...scored.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||byLatest(a.x,b.x)),
+   ...scored.filter(r=>r.score<=0).sort((a,b)=>byLatest(a.x,b.x))
+  ].slice(0,30);
+ lastRelated=related.map(r=>r.x);
  const rel=related.length
   ?`<section class="dsec detail-related"><h3>Related</h3><div class="detail-related-grid">${related.map(({x:r,reason})=>{
    const rm=parseDesc(r),rGenre=(r.genre||rm.genre||"").split(",")[0].trim(),rQual=qualityTypeOf(r,rm),rViews=viewsLabel(r);
@@ -424,7 +433,7 @@ function initContentDetail(){
    return;
   }
   const rel=e.target.closest("[data-detail-id]");
-  if(rel){const target=videos.find(x=>x.id===rel.dataset.detailId);if(target)openContentDetail(target);}
+  if(rel){const target=lastRelated.find(x=>x.id===rel.dataset.detailId)||videos.find(x=>x.id===rel.dataset.detailId);if(target)openContentDetail(target);}
  });
 }
 window.DRMContentDetail={open:openContentDetail,close:closeContentDetail,init:initContentDetail,html:detailHTML};

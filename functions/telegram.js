@@ -16,6 +16,7 @@
 import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
 import { deleteCard, syncReleaseYear } from "./_video-card.js";
+import { notifyFollowersOfUpload } from "./_follower-notifications.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
@@ -948,6 +949,8 @@ async function verdict({ env, actor, args }, result) {
       result === "approved" ? "Your upload was approved and is now live." : "Your upload was rejected by a moderator.",
       owner?.id);
   }
+  /* 8A: Telegram approval notifies followers exactly like the site. */
+  if (result === "approved") await notifyFollowersOfUpload(env, { ownerId: target.owner_id, videoId: target.id, title: target.title });
   await audit(env, actor, result, `${target.id} ${target.title}`);
   return result === "approved"
     ? `✅ Approved — <b>${esc(target.title)}</b> is now live.`

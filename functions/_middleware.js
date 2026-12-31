@@ -8,11 +8,26 @@ const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-sh
    script — defer, classic, and the public-profile inline script
    alike. Bump this version after editing shared/utils.js. */
 const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-5-layout10c"></script>';
-const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-17-tap" defer></script>';
-const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer></script>';
+const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-18-overlay" defer></script>';
+const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-23-sw-cleanup" defer></script>';
+
+/* 10B (gallery site-big-errors-10): internal repo paths are never
+   public. Deploy exclusion (scripts/build-pages.mjs) keeps them out
+   of the output; this is the second layer if they are ever served
+   from the repo root again. Public assets (.js/.css/.html/.json/
+   images/audio), /api/*, /telegram and /go are unaffected. */
+const INTERNAL_PREFIXES = ["/migrations", "/docs", "/telegram-bot", "/functions", "/scripts", "/dist"];
+function isInternalPath(path) {
+  let p = path;
+  try { p = decodeURIComponent(path); } catch (e) { /* keep raw path */ }
+  p = p.toLowerCase().replace(/\/{2,}/g, "/");
+  if (/\.(md|sql)\/?$/.test(p)) return true;
+  return INTERNAL_PREFIXES.some((pre) => p === pre || p.startsWith(pre + "/"));
+}
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
+  if (isInternalPath(path)) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
   if (path === "/sitemap.xml") return sitemapXml(context);
   if (path.startsWith("/sound-effect/") && path.endsWith(".ogg")) return base64Asset(context, "audio/ogg");
   if (path === "/og-image.png" || path === "/apple-touch-icon.png") return base64Asset(context, "image/png");
@@ -83,7 +98,7 @@ export async function onRequest(context) {
     }
   }
   html = html.replace(/(site-shell\.css\?v=)[^"'\s>]*/g, "$1site-shell-52-tap");
-  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-21");
+  html = html.replace(/(site-shell\.js\?v=)[^"'\s>]*/g, "$1site-shell-23-sw-cleanup");
   html = html.replace(/(\/shared\/utils\.js\?v=)[^"'\s>]*/g, "$1utils-03");
 
   if (!html.includes("/shared/site-shell.css")) {

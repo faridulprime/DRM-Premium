@@ -12,10 +12,13 @@ This folder owns the homepage movie-library feature.
   tray chip removes only that group (`DRMFolderFilterUI.clearGroup`).
   Count pills count candidate AND category AND other active groups.
 - **Count pills (3A, gallery uiux-errors-10d):** every folder button
-  shows a count pill (titles it holds, counted with the same
-  `DRMFolderFilter.matches` over `/api/videos` the click filter
-  uses; cached per videos array, refreshed via
-  `MovieFoldersRefresh` when the catalogue loads/changes). Empty
+  shows a count pill (titles it holds). Since 1A server pagination
+  the browser holds no catalogue, so counts come from
+  `GET /api/videos?counts=<group>` through homepage.js
+  `window.DRMFolderCounts` (fetched when a panel opens, counted
+  server-side with the same folder predicates the click filter
+  uses, candidate AND category AND other active groups; refreshed
+  via `MovieFoldersRefresh` when counts land). Empty
   folders are dimmed (`.45`) with an `Empty` pill but stay clickable
   — the status line and the filter-tray chip are the way back, never
   a dead-end. No pill while the catalogue is unknown (never a fake

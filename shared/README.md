@@ -67,7 +67,12 @@ that component's folder. Breaking this is what caused the old
   (localStorage, no server calls). Signed-in: account-synced via
   `GET/POST/DELETE /api/user-settings` (migration
   `0025_user_settings.sql`), debounced; on a new device the user is
-  asked once whether to keep device or account settings. Logout
+  asked once whether to keep device or account settings. 7A: the
+  account copy is always the base and device changes are a persisted
+  overlay diff on top (reload in "This device" mode never starts
+  from defaults, one toggle never overwrites the account set);
+  "Saved" shows only after the server confirms, a failed save keeps
+  the overlay and offers Retry. Logout
   erases browser preferences. Passwords/tokens are never stored.
   Chat/notification/display preferences ride in its `extra` store.
   Reset (`DRMSettings.reset`) DELETEs the account copy with a JSON

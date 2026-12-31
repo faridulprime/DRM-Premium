@@ -6,9 +6,89 @@ const $=s=>document.querySelector(s);
 function drmDialogOpen(d){if(window.DRMAnim){window.DRMAnim.dialogOpen(d);return;}if(d&&!d.open)d.showModal();}
 function drmDialogClose(d,done){if(window.DRMAnim){window.DRMAnim.dialogClose(d,done);return;}if(d&&d.open)d.close();if(done)done();}
 /* Real content only: cards come from GET /api/videos (approved, published).
-   There is no example/placeholder card data anywhere on the site. */
+   There is no example/placeholder card data anywhere on the site.
+   1A server pagination + search (big-errors): the homepage never
+   downloads the whole catalogue. Sections, search, the Movies panel
+   and Saved each fetch only their page (page/limit/offset, q,
+   category, folder filters, ids) and Show more fetches the next page.
+   `videos` is only the accumulated cache of rows already fetched
+   (card-click lookup, detail Related fallback) — never the catalogue. */
 /* ================= SECTION: State ================= */
 let videos=[],categories=[],settings={};
+let catalogueTotal=null,heroVideo=null,renderSeq=0;
+const videoCache=new Map();
+function rememberVideos(items){
+ return (Array.isArray(items)?items:[]).filter(v=>v&&v.id&&v.title).map(v=>{
+  const old=videoCache.get(String(v.id));
+  if(old){
+   const keep={video_links:old.video_links,_detailLoaded:old._detailLoaded,_detailLoading:old._detailLoading,can_edit:old.can_edit,related:old.related};
+   Object.assign(old,v);
+   for(const k of Object.keys(keep))if(keep[k]!==undefined)old[k]=keep[k];
+   return old;
+  }
+  videoCache.set(String(v.id),v);videos.push(v);return v;
+ });
+}
+async function fetchVideosPage(params){
+ const r=await fetch("/api/videos?"+params.toString(),{credentials:"same-origin"});
+ if(!r.ok)throw new Error("Catalogue page unavailable");
+ const d=await r.json();
+ if(Array.isArray(d.items))d.items=rememberVideos(d.items);
+ return d;
+}
+function catalogueScopeParams(extra){
+ const params=new URLSearchParams();
+ if(activeCategorySlug&&activeCategorySlug!=="all")params.set("category",activeCategorySlug);
+ if(folderFilters.size)params.set("filters",JSON.stringify([...folderFilters.values()].map(f=>({group:f.group,canonical:f.canonical||f.label,year:f.year||undefined}))));
+ for(const [k,v] of Object.entries(extra||{}))if(v!==undefined&&v!==null&&v!=="")params.set(k,String(v));
+ return params;
+}
+function catalogueScopeSig(includeQuery){
+ return activeCategorySlug+"|"+[...folderFilters.values()].map(f=>f.group+":"+(f.canonical||f.label)+":"+(f.year||"")).sort().join("|")
+  +(includeQuery?"|q:"+(window.DRMSearch?window.DRMSearch.query():""):"");
+}
+/* Scope total (category + folder filters, no search) for the filter
+   tray count and empty states; cached per scope, one limit=1 page. */
+const scopeTotalCache=new Map();
+let scopeTotalKnown={sig:"",total:null};
+async function fetchScopeTotal(){
+ const sig=catalogueScopeSig(false);
+ if(scopeTotalCache.has(sig))return scopeTotalCache.get(sig);
+ const promise=fetchVideosPage(catalogueScopeParams({limit:1})).then(d=>{const total=Number(d.total||0);scopeTotalKnown={sig,total};return total;});
+ scopeTotalCache.set(sig,promise);
+ promise.catch(()=>{if(scopeTotalCache.get(sig)===promise)scopeTotalCache.delete(sig);});
+ return promise;
+}
+/* Folder count pills come from the server (counts=<group>), counted
+   with the same predicates the filter uses; folders-navigation.js
+   reads them through this interface and asks ensure() on panel open. */
+const folderCountsCache=new Map();
+window.DRMFolderCounts={
+ total:()=>catalogueTotal,
+ get(group,label){
+  const entry=folderCountsCache.get(catalogueScopeSig(false)+"|"+group);
+  if(!entry||!(entry.counts))return null;
+  return Object.prototype.hasOwnProperty.call(entry.counts,label)?entry.counts[label]:null;
+ },
+ ensure(group){
+  const key=catalogueScopeSig(false)+"|"+group;
+  if(folderCountsCache.has(key))return folderCountsCache.get(key).promise;
+  const promise=fetchVideosPage(catalogueScopeParams({counts:group})).then(d=>{
+   folderCountsCache.set(key,{counts:d.counts||{},promise});
+   const active=document.activeElement;
+   if(!(active&&active.classList&&active.classList.contains("folder-nav-finder-input")))window.MovieFoldersRefresh?.();
+   return d;
+  }).catch(()=>null);
+  folderCountsCache.set(key,{counts:null,promise});
+  return promise;
+ }
+};
+function invalidateCatalogueCaches(){
+ sectionState.clear();scopeTotalCache.clear();folderCountsCache.clear();
+ searchState={sig:"",items:[],total:0,suggestion:null};
+ savedState={sig:"",items:[],total:0,shown:24};
+ moviesState={sig:"",items:[],total:null};
+}
 let categoryOptionsKey="";
 /* 1A Frosted Category Pill (gallery uiux-errors-10e): the visible
    pill above the grid IS the category filter — current category +
@@ -17,7 +97,6 @@ let categoryOptionsKey="";
    whole; this slug is the one state, options rebuilt from real
    categories in categoryOptions(). */
 let activeCategorySlug="all";
-let renderLimit=24;
 const RENDER_BATCH=24;
 /* Homepage sections (D1 home_sections), fetched once per page load.
    (render falls back to the two built-in sections); [] = owner deleted all. */
@@ -34,9 +113,8 @@ const bn=n=>Number(n||0).toLocaleString("en-US");
    id and resets when the category/folder filter changes. */
 const SECTION_STEP=30;
 const sectionState=new Map();
-let sectionFilterSig="";
 function sectionFootHTML(state){
- const total=state.pool.length,shown=Math.min(state.shown,total);
+ const total=state.total??state.pool.length,shown=Math.min(state.shown,total);
  const pct=total?Math.round(shown/total*100):100;
  return '<div class="sec-continuation"'+(total<=state.initial&&shown<=state.initial?" hidden":"")+'>'
   +'<div class="sec-progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
@@ -45,7 +123,7 @@ function sectionFootHTML(state){
   +'<button type="button" class="sec-more" data-sec-more'+(shown>=total?" disabled":"")+'>'+(shown>=total?"All "+total+" shown":"Show more")+'</button></span></div></div>';
 }
 function updateSectionFoot(el,state){
- const total=state.pool.length,shown=Math.min(state.shown,total);
+ const total=state.total??state.pool.length,shown=Math.min(state.shown,total);
  const chip=el.querySelector(".sec-count-chip");if(chip)chip.textContent=shown+" / "+total;
  const foot=el.querySelector(".sec-continuation");if(!foot)return;
  foot.hidden=total<=state.initial&&shown<=state.initial;
@@ -58,14 +136,14 @@ function updateSectionFoot(el,state){
 /* 2A: reason chip + matched-text highlight on search result cards
    (styles in search/search.css). Cards are matched to items by order;
    ad cards carry .ad-card and are skipped. */
-function decorateSearchCards(root,items){
+function decorateSearchCards(root,items,startIndex=0){
  const q=window.DRMSearch?window.DRMSearch.query():"";
  if(!q||!root)return;
  const cards=root.querySelectorAll(".video-card:not(.ad-card)");
  const words=q.split(/\s+/).filter(w=>/^[\p{L}\p{N}][\p{L}\p{N}-]*$/u.test(w)).sort((a,b)=>b.length-a.length);
  const re=words.length?new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi"):null;
- items.forEach((v,i)=>{
-  const card=cards[i];if(!card)return;
+ items.forEach((v,j)=>{
+  const i=startIndex+j,card=cards[i];if(!card)return;
   const titleEl=card.querySelector(".title");
   if(titleEl&&re&&re.test(titleEl.textContent)){
    re.lastIndex=0;
@@ -81,6 +159,18 @@ function decorateSearchCards(root,items){
    copy.append(row);
   }
  });
+}
+/* Poster loading (1A): the first cards of a grid stay eager (above
+   the fold, the black-poster fix in content-card/), the rest are
+   lazy + low priority — same w500/srcset quality, only the download
+   timing changes. content-card/ itself is untouched; the homepage
+   owns how many of its grids' posters load up front. */
+const EAGER_POSTERS=12;
+function cardsHTML(items,eagerCount=EAGER_POSTERS){
+ return items.map((v,i)=>{
+  const html=window.DRMContentCard.html(v);
+  return i<eagerCount?html:html.replace('<img class="thumb"','<img class="thumb" loading="lazy" fetchpriority="low"');
+ }).join("");
 }
 let builderStyleConfig={};
 const RELEASE_MONTHS_SHORT=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -110,18 +200,6 @@ async function fetchHomeSections(force=false){
  })();
  return homeSectionsPromise;
 }
-function sortSectionItems(pool,sec){
- const dir=sec.sort_dir==="asc"?1:-1,arr=[...pool];
- if(sec.sort_by==="rating")return arr.sort((a,b)=>dir*((Number(a.rating)||0)-(Number(b.rating)||0)));
- if(sec.sort_by==="title")return arr.sort((a,b)=>dir*String(a.title||"").localeCompare(String(b.title||"")));
- return arr.sort((a,b)=>{
-  const da=String(a.release_date||""),db=String(b.release_date||"");
-  if(!da&&!db)return 0;
-  if(!da)return 1;
-  if(!db)return -1;
-  return sec.sort_dir==="desc"?db.localeCompare(da):da.localeCompare(db);
- });
-}
 
 /* Owner homepage-section manager (2026-12-26): create / edit /
    hide / reorder / delete the DB sections rendered above. Owner
@@ -134,7 +212,7 @@ async function sectionApi(method,path,body){
  if(!r.ok)throw new Error(d.error||"Section change failed.");
  return d;
 }
-async function refreshSections(){homeSections=null;homeSectionsPromise=null;await fetchHomeSections(true);render();}
+async function refreshSections(){homeSections=null;homeSectionsPromise=null;sectionState.clear();await fetchHomeSections(true);render();}
 let sectionPanelOpen=false,sectionOpenId=null,sectionDrafts={};
 /* Sections pill drag: desktop drag anywhere; mobile hold (350ms) then
    drag, plain tap still opens. Position persists per device in
@@ -428,8 +506,8 @@ function matchesFolder(v,f){
  return Boolean(lang)&&(audio.includes(lang)||hay.includes(lang));
 }
 window.DRMFolderFilter={
- set(f){if(!f||!f.label)return;folderFilters.set(f.group||"folder",f);renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
- remove(group){if(!folderFilters.delete(group))return;renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
+ set(f){if(!f||!f.label)return;folderFilters.set(f.group||"folder",f);moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
+ remove(group){if(!folderFilters.delete(group))return;moviesLimit=RENDER_BATCH;render();renderMoviesPanel();},
  clear(){if(!folderFilters.size)return;folderFilters.clear();render();renderMoviesPanel();},
  get(){return [...folderFilters.values()];},
  matches:(v,f)=>f===undefined?matchesAllFolders(v):matchesFolder(v,f),
@@ -465,9 +543,12 @@ function renderFilterTray(){
  const chips=activeFilters(true);
  tray.hidden=!chips.length;
  if(!chips.length){tray.innerHTML="";return;}
- const results=videos.filter(v=>matchesCategory(v,activeCategorySlug)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true)).length;
+ const searchQ=window.DRMSearch?window.DRMSearch.query():"";
+ let results=null;
+ if(searchQ&&searchState.sig===catalogueScopeSig(true))results=searchState.total;
+ else if(!searchQ&&scopeTotalKnown.sig===catalogueScopeSig(false))results=scopeTotalKnown.total;
  tray.innerHTML=chips.map(c=>'<button type="button" class="filter-chip" data-clear-filter="'+c.kind+'" data-clear-group="'+DRMUtils.esc(c.group)+'" aria-label="Remove '+DRMUtils.esc(c.scope)+' filter">'+DRMUtils.esc(c.chipLabel)+' <span aria-hidden="true">✕</span></button>').join("")
-  +'<span class="filter-tray-meta"><span class="filter-tray-count">'+results+' result'+(results===1?"":"s")+' · '+chips.length+' filter'+(chips.length===1?"":"s")+' active</span>'
+  +'<span class="filter-tray-meta"><span class="filter-tray-count">'+(results===null?"":results+' result'+(results===1?"":"s")+' · ')+chips.length+' filter'+(chips.length===1?"":"s")+' active</span>'
   +'<button type="button" class="filter-reset" data-reset-filters>Reset filters</button></span>';
 }
 function emptyFilterText(query,includeCategory=true){
@@ -482,7 +563,7 @@ function clearCategoryFilter(){
 }
 $("#filterTray")?.addEventListener("click",e=>{
  if(e.target.closest("[data-reset-filters]")){
-  renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;
+  moviesLimit=RENDER_BATCH;
   clearCategoryFilter();
   window.DRMFolderFilterUI?.clearActive();
   if(folderFilters.size)window.DRMFolderFilter.clear();
@@ -491,7 +572,7 @@ $("#filterTray")?.addEventListener("click",e=>{
   return;
  }
  const btn=e.target.closest("[data-clear-filter]");if(!btn)return;
- renderLimit=RENDER_BATCH;moviesLimit=RENDER_BATCH;
+ moviesLimit=RENDER_BATCH;
  if(btn.dataset.clearFilter==="category"){
   clearCategoryFilter();render();renderMoviesPanel();window.MovieFoldersRefresh?.();
  }else{
@@ -535,7 +616,7 @@ $("#categoryMenu")?.addEventListener("click",e=>{
  activeCategorySlug=btn.dataset.categorySlug||"all";
  setCategoryMenuOpen(false);
  paintCategoryPill();
- syncHomeFilterUrl();renderLimit=RENDER_BATCH;render();renderMoviesPanel();window.MovieFoldersRefresh?.();
+ syncHomeFilterUrl();render();renderMoviesPanel();window.MovieFoldersRefresh?.();
  $("#categoryPill")?.focus({preventScroll:true});
 });
 $("#categoryMenu")?.addEventListener("keydown",e=>{
@@ -595,24 +676,87 @@ $("#pendingQueueBar")?.addEventListener("click",e=>{
  const btn=e.target.closest("[data-queue-filter]");if(!btn)return;
  queueFilter=btn.dataset.queueFilter;moviesLimit=RENDER_BATCH;renderMoviesPanel();
 });
+/* 1A: the Movies panel is one server page at a time (newest first,
+   or search-ranked when searching). Staff pending cards still merge
+   in locally in created order — pending is a staff queue, not the
+   public catalogue — and the merged grid keeps its 24-card steps. */
+let moviesState={sig:"",items:[],total:null};
+function moviesScopeSig(){
+ return queueFilter+"|"+catalogueScopeSig(true);
+}
+function pendingInScope(){
+ const searchQ=window.DRMSearch?window.DRMSearch.query():"";
+ return pendingVideos.filter(v=>matchesCategory(v,activeCategorySlug)&&matchesAllFolders(v)&&(!searchQ||window.DRMSearch.matches(v)));
+}
+async function fetchMoviesPage(offset,limit){
+ const searchQ=window.DRMSearch?window.DRMSearch.query():"";
+ const d=await fetchVideosPage(catalogueScopeParams(searchQ
+  ?{q:searchQ,limit,offset}
+  :{sort:"created_at",dir:"desc",limit,offset}));
+ return d;
+}
 function renderMoviesPanel(){
  renderFilterTray();
  const panel=$("#moviesPanel");if(!panel)return;
  renderPendingQueueBar();
- const mode="recent";
+ /* 1A: no page fetch for a closed panel — opening it renders (and
+    fetches) then, with the current scope signature. */
+ if(!moviesExpanded)return;
  const searchQ=window.DRMSearch?window.DRMSearch.query():"";
- const pool=queueFilter==="pending"?pendingVideos:[...videos,...pendingVideos.filter(pv=>!videos.some(v=>v.id===pv.id))];
- const all=pool.filter(v=>matchesCategory(v,activeCategorySlug)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true))
-  .slice().sort((a,b)=>queueFilter==="pending"?pendingOldestFirst(a,b):searchQ?(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0)):mode==="title-asc"?String(a.title).localeCompare(String(b.title)):mode==="rating-desc"?(Number(b.rating)||0)-(Number(a.rating)||0):mode==="release-year"?String(b.release_date||"").localeCompare(String(a.release_date||"")):String(b.created_at||"").localeCompare(String(a.created_at||"")));
- $("#moviesCards").innerHTML=all.length?all.slice(0,moviesLimit).map(window.DRMContentCard.html).join(""):'<p class="empty">'+DRMUtils.esc(emptyFilterText(searchQ)||"No content has been added yet. Coming soon.")+'</p>';
- armPendingVerdictButtons($("#moviesCards"));
- if(searchQ)decorateSearchCards($("#moviesCards"),all.slice(0,moviesLimit));
- $("#moviesCount").textContent=all.length?all.length+(all.length===1?" item":" items"):"";
- const more=$("#moviesMore");more.hidden=moviesLimit>=all.length;
- more.textContent="Show more videos ("+Math.min(RENDER_BATCH,all.length-moviesLimit)+")";
- window.DRMContentCard.fitAll();
+ const paint=(all,total)=>{
+  const shown=all.slice(0,moviesLimit);
+  $("#moviesCards").innerHTML=shown.length?cardsHTML(shown):'<p class="empty">'+DRMUtils.esc(emptyFilterText(searchQ)||"No content has been added yet. Coming soon.")+'</p>';
+  armPendingVerdictButtons($("#moviesCards"));
+  if(searchQ)decorateSearchCards($("#moviesCards"),shown);
+  $("#moviesCount").textContent=total?total+(total===1?" item":" items"):"";
+  const more=$("#moviesMore");more.hidden=moviesLimit>=total;
+  more.textContent="Show more videos ("+Math.min(RENDER_BATCH,Math.max(0,total-moviesLimit))+")";
+  window.DRMContentCard.fitAll();
+ };
+ if(queueFilter==="pending"){
+  const all=pendingInScope().slice().sort(pendingOldestFirst);
+  paint(all,all.length);
+  return;
+ }
+ const sig=moviesScopeSig();
+ if(moviesState.sig!==sig){
+  moviesState={sig,items:[],total:null};
+  $("#moviesCards").innerHTML='<p class="empty">Loading…</p>';
+  $("#moviesCount").textContent="";
+  $("#moviesMore").hidden=true;
+  fetchMoviesPage(0,RENDER_BATCH).then(d=>{
+   if(moviesState.sig!==sig)return;
+   moviesState.items=d.items;moviesState.total=Number(d.total||0);
+   renderMoviesPanel();
+  }).catch(()=>{
+   if(moviesState.sig!==sig)return;
+   moviesState.total=0;
+   $("#moviesCards").innerHTML='<p class="empty">Couldn\'t load content. Check your connection and try again.</p>';
+  });
+  return;
+ }
+ if(moviesState.total===null)return; /* first page still loading */
+ const pending=pendingInScope().filter(pv=>!moviesState.items.some(v=>v.id===pv.id));
+ const all=[...moviesState.items,...pending].sort((a,b)=>searchQ
+  ?(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0))
+  :String(b.created_at||"").localeCompare(String(a.created_at||"")));
+ paint(all,moviesState.total+pending.length);
 }
-
+async function loadMoreMovies(){
+ moviesLimit+=RENDER_BATCH;
+ if(queueFilter!=="pending"&&moviesState.total!==null){
+  while(moviesState.items.length<Math.min(moviesLimit,moviesState.total)){
+   const before=moviesState.items.length;
+   try{
+    const d=await fetchMoviesPage(before,RENDER_BATCH);
+    moviesState.items.push(...d.items.filter(v=>!moviesState.items.some(x=>x.id===v.id)));
+    moviesState.total=Number(d.total||0);
+   }catch(e){break;}
+   if(moviesState.items.length===before)break;
+  }
+ }
+ renderMoviesPanel();
+}
 /* Pending approvals (0017): Owner/Moderator see every pending card in the
    Movies panel; an Admin sees only their OWN pending cards (the API scopes
    /api/admin/videos that way, download links included). Guests and plain
@@ -667,12 +811,10 @@ async function approvePending(id,ui){
   const d=await r.json().catch(()=>({}));
   if(!r.ok){const err=new Error(d.error||"the server refused the approval");err.fromServer=true;throw err;}
   pendingVideos=pendingVideos.filter(x=>x.id!==id);
-  /* Refetch the public list so the approved card joins the sections
-     grid at once instead of vanishing until a reload. */
-  try{
-   const vr=await fetch("/api/videos",{credentials:"same-origin",cache:"no-store"});
-   if(vr.ok){const rows=await vr.json();if(Array.isArray(rows))videos=rows;}
-  }catch(e){}
+  /* The approved card joins the public catalogue: drop the cached
+     pages so sections/search/Movies refetch their page and it
+     appears at once instead of vanishing until a reload. */
+  invalidateCatalogueCaches();
   render();
   renderMoviesPanel();
   window.MovieFoldersRefresh?.();
@@ -711,15 +853,26 @@ function rejectPending(id){
    is scrolled up from deep in the catalogue and hides on scroll
    down / near the top. Shortcuts: menu, search, notifications
    (bell mirrors the header bell's signed-in state and unread dot).
-   Homepage-only wiring, like the rest of the header click wiring. */
+   Homepage-only wiring, like the rest of the header click wiring.
+   5B Slim-bar search (gallery site-big-errors-10): on mobile the
+   search button expands a real search input INSIDE this fixed bar
+   and focuses it with preventScroll — the page never scrolls to
+   the off-screen header input and the scroll position is kept.
+   The old mobile branch (clicking #mobileSearchToggle, which
+   focused the header input at the top of the page) is deleted.
+   Query sync with the main search lives in search/search.js
+   (mirrorSearchQuery, like the Movies mirror); the pill styles
+   live in search/search.css, the bar's search-open layout in
+   header/header.css. Desktop keeps scroll-to-top + main focus. */
 function initSlimBar(){
  if($("#slimBar"))return;
  const bar=document.createElement("div");
  bar.id="slimBar";bar.className="slim-bar";bar.setAttribute("aria-label","Quick navigation");
  bar.innerHTML='<button type="button" class="slim-bar-btn" data-slim="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></svg></button>'
   +'<span class="brand-title"><span class="bt-sr">DRM– Premium. &lt;/&gt;</span><span class="bt-vis" aria-hidden="true"><span class="lt" style="animation-delay:0.00s">D</span><span class="lt" style="animation-delay:0.09s">R</span><span class="lt" style="animation-delay:0.18s">M</span><span class="lt" style="animation-delay:0.27s">–</span> <span class="lt" style="animation-delay:0.54s">P</span><span class="lt" style="animation-delay:0.63s">r</span><span class="lt" style="animation-delay:0.72s">e</span><span class="lt" style="animation-delay:0.81s">m</span><span class="lt" style="animation-delay:0.90s">i</span><span class="lt" style="animation-delay:0.99s">u</span><span class="lt" style="animation-delay:1.08s">m</span><span class="lt" style="animation-delay:1.17s">.</span><span class="bt-c">&lt;/&gt;</span></span></span>'
+  +'<form class="slim-bar-search" role="search" hidden><input id="slimSearchInput" type="search" placeholder="Search movies…" aria-label="Search content" enterkeyhint="search" autocomplete="off"><button type="button" id="slimSearchClear" class="slim-bar-search-clear" aria-label="Clear search" hidden>&#10005;</button></form>'
   +'<span class="slim-bar-actions">'
-  +'<button type="button" class="slim-bar-btn" data-slim="search" aria-label="Search"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M10.743 2.257a6 6 0 1 1-8.485 8.486 6 6 0 0 1 8.485-8.486zm-1.06 1.06a4.5 4.5 0 1 0-6.365 6.364 4.5 4.5 0 0 0 6.364-6.363z"/><path d="M10.39 8.75a2.94 2.94 0 0 0-.199.432c-.155.417-.23.849-.172 1.284.055.415.232.794.54 1.103a.75.75 0 0 0 1.112-1.004l-.051-.057a.39.39 0 0 1-.114-.24c-.021-.155.014-.356.09-.563.031-.081.06-.145.08-.182l.012-.022a.75.75 0 1 0-1.299-.752z"/><path d="M9.557 11.659c.038-.018.09-.04.15-.064.207-.077.408-.112.562-.092.08.01.143.034.198.077l.041.036a.75.75 0 0 0 1.06-1.06 1.881 1.881 0 0 0-1.103-.54c-.435-.058-.867.018-1.284.175-.189.07-.336.143-.433.2a.75.75 0 0 0 .624 1.356l.066-.027.12-.061z"/><path d="m13.463 15.142-.04-.044-3.574-4.192c-.599-.703.355-1.656 1.058-1.057l4.191 3.574.044.04c.058.059.122.137.182.24.249.425.249.96-.154 1.41l-.057.057c-.45.403-.986.403-1.411.154a1.182 1.182 0 0 1-.24-.182zm.617-.616.444-.444a.31.31 0 0 0-.063-.052c-.093-.055-.263-.055-.35.024l.208.232.207-.206.006.007-.22.257-.026-.024.033-.034.025.027-.257.22-.007-.007zm-.027-.415c-.078.088-.078.257-.023.35a.31.31 0 0 0 .051.063l.205-.204-.233-.209z"/></svg></button>'
+  +'<button type="button" class="slim-bar-btn" data-slim="search" aria-label="Search" aria-expanded="false" aria-controls="slimSearchInput"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M10.743 2.257a6 6 0 1 1-8.485 8.486 6 6 0 0 1 8.485-8.486zm-1.06 1.06a4.5 4.5 0 1 0-6.365 6.364 4.5 4.5 0 0 0 6.364-6.363z"/><path d="M10.39 8.75a2.94 2.94 0 0 0-.199.432c-.155.417-.23.849-.172 1.284.055.415.232.794.54 1.103a.75.75 0 0 0 1.112-1.004l-.051-.057a.39.39 0 0 1-.114-.24c-.021-.155.014-.356.09-.563.031-.081.06-.145.08-.182l.012-.022a.75.75 0 1 0-1.299-.752z"/><path d="M9.557 11.659c.038-.018.09-.04.15-.064.207-.077.408-.112.562-.092.08.01.143.034.198.077l.041.036a.75.75 0 0 0 1.06-1.06 1.881 1.881 0 0 0-1.103-.54c-.435-.058-.867.018-1.284.175-.189.07-.336.143-.433.2a.75.75 0 0 0 .624 1.356l.066-.027.12-.061z"/><path d="m13.463 15.142-.04-.044-3.574-4.192c-.599-.703.355-1.656 1.058-1.057l4.191 3.574.044.04c.058.059.122.137.182.24.249.425.249.96-.154 1.41l-.057.057c-.45.403-.986.403-1.411.154a1.182 1.182 0 0 1-.24-.182zm.617-.616.444-.444a.31.31 0 0 0-.063-.052c-.093-.055-.263-.055-.35.024l.208.232.207-.206.006.007-.22.257-.026-.024.033-.034.025.027-.257.22-.007-.007zm-.027-.415c-.078.088-.078.257-.023.35a.31.31 0 0 0 .051.063l.205-.204-.233-.209z"/></svg></button>'
   +'<button type="button" class="slim-bar-btn" data-slim="bell" aria-label="Notifications" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="slim-bar-dot" hidden></span></button>'
   +'</span>';
  document.body.append(bar);
@@ -734,15 +887,49 @@ function initSlimBar(){
  const headerBell=$("#notificationButton"),badge=$("#notificationBadge");
  if(headerBell)bellObserver.observe(headerBell,{attributes:true,attributeFilter:["hidden"]});
  if(badge)bellObserver.observe(badge,{attributes:true,attributeFilter:["hidden"],childList:true,characterData:true,subtree:true});
+ const slimSearchForm=bar.querySelector(".slim-bar-search"),slimSearchInput=bar.querySelector("#slimSearchInput"),slimSearchBtn=bar.querySelector('[data-slim="search"]');
+ const closeSlimSearch=()=>{
+  if(!bar.classList.contains("search-open"))return;
+  bar.classList.remove("search-open");
+  slimSearchForm.hidden=true;
+  slimSearchBtn.setAttribute("aria-expanded","false");
+  if(document.activeElement===slimSearchInput)slimSearchInput.blur();
+ };
+ const openSlimSearch=()=>{
+  /* Sync from the main search before showing, so a query typed at
+     the top (or restored from ?q=) is already here; search.js
+     mirrorSearchQuery keeps both directions live after this. */
+  slimSearchInput.value=$("#search")?.value||"";
+  const clear=bar.querySelector("#slimSearchClear");if(clear)clear.hidden=!slimSearchInput.value;
+  bar.classList.add("show","search-open");
+  slimSearchForm.hidden=false;
+  slimSearchBtn.setAttribute("aria-expanded","true");
+  /* Fixed bar is already on screen: preventScroll focus opens the
+     keyboard with zero scroll movement. */
+  slimSearchInput.focus({preventScroll:true});
+ };
+ slimSearchInput.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  e.preventDefault();closeSlimSearch();slimSearchBtn.focus({preventScroll:true});
+ });
+ /* Rotating to desktop width with the mobile input open: close it
+    whole rather than leaving a hidden focused field. */
+ const slimMobileMq=window.matchMedia("(max-width: 760px)");
+ const onSlimMqChange=()=>{if(!slimMobileMq.matches)closeSlimSearch();};
+ if(slimMobileMq.addEventListener)slimMobileMq.addEventListener("change",onSlimMqChange);else slimMobileMq.addListener(onSlimMqChange);
  bar.addEventListener("click",e=>{
   const btn=e.target.closest("[data-slim]");if(!btn)return;
+  if(btn.dataset.slim==="search"&&window.matchMedia("(max-width: 760px)").matches){
+   /* 5B mobile: toggle the in-bar input; the bar stays shown and
+      the page does not scroll. */
+   if(bar.classList.contains("search-open"))closeSlimSearch();else openSlimSearch();
+   return;
+  }
+  closeSlimSearch();
   bar.classList.remove("show");
   if(btn.dataset.slim==="menu"){$("#menuToggle")?.click();return;}
   if(btn.dataset.slim==="bell"){$("#notificationButton")?.click();return;}
   if(btn.dataset.slim==="search"){
-   const header=document.querySelector("header.topbar");
-   const mobile=window.matchMedia("(max-width: 760px)").matches;
-   if(mobile&&header&&!header.classList.contains("mobile-search-open")){$("#mobileSearchToggle")?.click();return;}
    window.scrollTo({top:0});
    $("#search")?.focus({preventScroll:true});
   }
@@ -753,9 +940,9 @@ function initSlimBar(){
   requestAnimationFrame(()=>{
    ticking=false;
    const y=window.scrollY,dy=y-lastY;
-   if(y<=60)bar.classList.remove("show");
+   if(y<=60){closeSlimSearch();bar.classList.remove("show");}
    else if(dy<-4&&!document.body.classList.contains("drawer-open")&&!document.body.classList.contains("account-suspended"))bar.classList.add("show");
-   else if(dy>4)bar.classList.remove("show");
+   else if(dy>4){closeSlimSearch();bar.classList.remove("show");}
    if(Math.abs(dy)>4||y<=60)lastY=y;
   });
  },{passive:true});
@@ -807,7 +994,54 @@ function categoryOptions(){
  opts.sort((a,b)=>a.name.localeCompare(b.name));
  return {options:[{value:"all",label:"All categories"}].concat(opts.map(o=>({value:o.slug,label:o.name}))),slugs:opts.map(o=>o.slug),key:opts.map(o=>o.slug).join("\u0000")};
 }
-function render(append=false){
+/* 1A server pagination: render() paints from per-surface page caches
+   (sectionState / searchState / savedState) and fetches only the page
+   a surface needs. A scope change (category, folder filters, query)
+   changes the cache signature, so stale pages never paint; a repeat
+   render with the same scope (Saved toggle, section manager) reuses
+   the fetched pages instead of refetching. renderSeq drops paints
+   from superseded renders. */
+let searchState={sig:"",items:[],total:0,suggestion:null};
+let savedState={sig:"",items:[],total:0,shown:24};
+function paintHero(){
+ const heroEl=$("#hero");
+ if(!heroEl)return;
+ const featured=heroVideo;
+ heroEl.hidden=!featured||settings.show_hero==="false";
+ if(!featured)return;
+ heroEl.setAttribute("aria-label",settings.hero_title||featured.title||"");
+ const poster=featured.thumbnail_url||"";
+ if(poster&&(!settings.hero_image||/images\.unsplash\.com/.test(settings.hero_image)))heroEl.style.backgroundImage=`linear-gradient(90deg,#080808 0%,rgba(8,8,8,.86) 32%,rgba(8,8,8,.12) 100%),url("${poster}")`;
+ const desc=$("#heroDescription");
+ if(desc)desc.textContent=settings.hero_description||featured.storyline||featured.category||"";
+ const hp=$("#heroPlay");if(hp){hp.disabled=false;hp.onclick=()=>play(featured);}
+}
+async function loadSectionPage(sec){
+ const initial=Math.max(1,Math.min(60,Number(sec.card_limit)||30));
+ const cats=Array.isArray(sec.categories)?sec.categories.filter(c=>c&&c!=="all"):[];
+ const sig=catalogueScopeSig(false)+"|"+sec.id+"|"+sec.sort_by+"|"+sec.sort_dir+"|"+cats.join(",")+"|"+initial;
+ let state=sectionState.get(sec.id);
+ if(state&&state.sig===sig)return state;
+ const d=await fetchVideosPage(catalogueScopeParams({
+  categories:cats.length?cats.join(","):undefined,
+  sort:["release_date","rating","title"].includes(sec.sort_by)?sec.sort_by:"release_date",
+  dir:sec.sort_dir==="asc"?"asc":"desc",
+  limit:initial,offset:0
+ }));
+ state={sig,pool:d.items,total:Number(d.total||0),initial,shown:Math.min(initial,Number(d.total||0))};
+ sectionState.set(sec.id,state);
+ return state;
+}
+async function loadSavedPage(){
+ const ids=window.DRMContentCard?.savedIds?.()||[];
+ const sig=ids.join(",");
+ if(savedState.sig===sig)return savedState;
+ if(!ids.length){savedState={sig,items:[],total:0,shown:24};return savedState;}
+ const d=await fetchVideosPage(new URLSearchParams({ids:sig,limit:"24",offset:"0"}));
+ savedState={sig,items:d.items,total:Number(d.total||0),shown:Math.min(24,Number(d.total||0))};
+ return savedState;
+}
+async function render(){
  ensureSectionManager();
  const opts=categoryOptions();
  if(categoryOptionsKey!==opts.key){
@@ -815,138 +1049,129 @@ function render(append=false){
   if(activeCategorySlug!=="all"&&!opts.slugs.includes(activeCategorySlug))activeCategorySlug="all";
  }
  paintCategoryPill();
- const activeCategory=activeCategorySlug;
  renderFilterTray();
- let filteredAll=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
- const from=append?Math.max(0,renderLimit-RENDER_BATCH):0;
- const visible=filteredAll.slice(from,renderLimit);
- // Hero (hidden by theme.css until owner enables it): highest-rated real
- // video, never placeholder/demo copy. No real video -> hero stays hidden.
- const featured=videos.slice().sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0))[0]||null;
- const heroEl=$("#hero");
- if(heroEl){
-  heroEl.hidden=!featured||settings.show_hero==="false";
-  if(featured){
-   heroEl.setAttribute("aria-label",settings.hero_title||featured.title||"");
-   const poster=featured.thumbnail_url||"";
-   if(poster&&(!settings.hero_image||/images\.unsplash\.com/.test(settings.hero_image)))heroEl.style.backgroundImage=`linear-gradient(90deg,#080808 0%,rgba(8,8,8,.86) 32%,rgba(8,8,8,.12) 100%),url("${poster}")`;
-   const desc=$("#heroDescription");
-   if(desc)desc.textContent=settings.hero_description||featured.storyline||featured.category||"";
-   const hp=$("#heroPlay");if(hp){hp.disabled=false;hp.onclick=()=>play(featured);}
-  }
- }
- if(!append)$("#videoRows").replaceChildren();
- // Search mode: sections are ignored — every match (any category) goes
- // into ONE grid with Load More, so a match outside every section's
- // categories/limit is still reachable instead of a blank page.
+ paintHero();
+ const seq=++renderSeq;
  const searchQuery=window.DRMSearch?window.DRMSearch.query():"";
- if(searchQuery){
-  const rows=$("#videoRows");rows.replaceChildren();
-  /* 2A Relevance Aurora Rank: exact title first (search/search.js
-     rank()), result-count heading, reason chips + highlight. */
-  const ranked=filteredAll.slice().sort((a,b)=>(window.DRMSearch.rank(b)-window.DRMSearch.rank(a))||((Number(b.rating)||0)-(Number(a.rating)||0))||String(b.release_date||"").localeCompare(String(a.release_date||"")));
-  const items=ranked.slice(0,renderLimit);
-  /* 4A Did-you-mean: no results, or only weak (non-title) matches,
-     gets the frosted suggestion card for the closest real title
-     in the current category/folder scope. */
-  const weakSearch=!ranked.length||window.DRMSearch.rank(ranked[0])<=150;
-  const suggestion=weakSearch&&window.DRMSearch.suggestion
-   ?window.DRMSearch.suggestion(videos.filter(v=>matchesCategory(v,activeCategory)&&matchesAllFolders(v)))
-   :null;
-  if(suggestion&&!ranked.some(v=>v.id===suggestion.id)){
-   const year=suggestion.release_date?String(suggestion.release_date).slice(0,4):"";
-   const meta=[suggestion.rating?"\u2605 "+suggestion.rating:"",suggestion.category||"",year].filter(Boolean).join(" \u00b7 ");
-   const dym=document.createElement("button");
-   dym.type="button";dym.className="search-dym";dym.dataset.dymTitle=suggestion.title;
-   dym.setAttribute("aria-label","Did you mean "+suggestion.title+"?");
-   dym.innerHTML='<img class="search-dym-poster" src="'+DRMUtils.esc(suggestion.thumbnail_url||"https://placehold.co/144x192/252728/e5e8eb?text=DRM")+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'https://placehold.co/144x192/252728/e5e8eb?text=DRM\'">'
-    +'<span class="search-dym-copy"><span class="search-dym-small">Did you mean?</span>'
-    +'<span class="search-dym-title">'+DRMUtils.esc(suggestion.title)+(year?" ("+year+")":"")+'</span>'
-    +(meta?'<span class="search-dym-meta">'+DRMUtils.esc(meta)+' \u2014 tap to search this title</span>':"")
-    +'</span>';
-   rows.append(dym);
-  }
-  if(items.length){
-   const el=document.createElement("section");
-   el.className="video-row home-row";
-   const rawQuery=($("#search")?.value||searchQuery).trim();
-   el.innerHTML='<div class="sec-head"><h3 class="drm-section-title">Search results</h3><span class="search-chip is-field">Ranked</span></div>'
-    +'<p class="search-count-line">\u2315 <b>'+filteredAll.length+' result'+(filteredAll.length===1?"":"s")+'</b> <span class="search-count-for">for &ldquo;'+DRMUtils.esc(rawQuery)+'&rdquo; — exact title first</span></p>'
-    +'<div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>';
-   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
-   rows.append(el);
-   decorateSearchCards(el,items);
-  }
-  const emptyEl=$("#emptyState");emptyEl.hidden=filteredAll.length>0||Boolean(rows.querySelector(".search-dym"));
-  if(!filteredAll.length)emptyEl.textContent=emptyFilterText(searchQuery);
-  const more=$("#loadMoreVideos");
-  if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
-  window.DRMContentCard.fitAll();
-  return;
+ try{
+  if(searchQuery)await renderSearchResults(seq,searchQuery);
+  else await renderSections(seq);
+ }catch(e){
+  if(seq!==renderSeq)return;
+  const emptyEl=$("#emptyState");
+  if(emptyEl){emptyEl.hidden=false;emptyEl.textContent="Couldn't load content. Check your connection and try again.";}
+  if(window.DRMToast)DRMToast.show({type:"error",title:"Couldn't load content",sub:"Check your connection.",duration:30000,action:{label:"Retry",doneLabel:"Retrying…",onClick:()=>render()}});
  }
- // Homepage: owner-managed sections from GET /api/home-sections (each section:
- // title, sort order, categories, card limit). Falls back to the two built-in
- // sections if the fetch failed; zero sections shows the empty state.
- if(true){
-  $("#videoRows").replaceChildren();
-  const homePool=videos.filter(v=>matchesCategory(v,activeCategory)&&matchesAllFolders(v)&&(window.DRMSearch?window.DRMSearch.matches(v):true));
-  const sections=homeSections===null?FALLBACK_SECTIONS:(homeSections||[]);
-  const rows=$("#videoRows");
-  let renderedSections=0;
-  /* 3A Real Saved: cards saved from the context menu return here,
-     newest saved first; hidden when nothing saved / filtered out. */
-  if(!folderFilters.size&&activeCategory==="all"){
-   const saved=(window.DRMContentCard?.savedIds?.()||[]).map(id=>videos.find(v=>String(v.id)===id)).filter(Boolean);
-   if(saved.length){
-    const el=document.createElement("section");
-    el.className="video-row home-row saved-row";
-    el.innerHTML=`<h3 class="drm-section-title saved-head"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 3.5h11V21L12 16.8 6.5 21z"/></svg><span class="dst-main">Saved</span><span class="saved-count">${saved.length}</span></h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`;
-    el.querySelector(".cards").insertAdjacentHTML("beforeend",saved.map(window.DRMContentCard.html).join(""));
-    rows.append(el);renderedSections++;
-   }
-  }
-  /* 1A: expansion state resets when the filter scope changes. */
-  const filterSig=activeCategory+"|"+[...folderFilters.values()].map(f=>f.group+":"+f.label).sort().join("|");
-  if(filterSig!==sectionFilterSig){sectionFilterSig=filterSig;sectionState.clear();}
-  for(const sec of sections){
-   if(!sec.visible)continue;
-   const cats=Array.isArray(sec.categories)?sec.categories:[];
-   const pool=!cats.length||cats.includes("all")?homePool:homePool.filter(v=>cats.some(c=>matchesCategory(v,c)));
-   const sorted=sortSectionItems(pool,sec);
-   if(!sorted.length)continue;
-   const initial=Math.max(1,Math.min(60,Number(sec.card_limit)||30));
-   let state=sectionState.get(sec.id);
-   if(!state){state={pool:sorted,initial,shown:initial};sectionState.set(sec.id,state);}
-   state.pool=sorted;state.initial=initial;
-   state.shown=Math.max(Math.min(state.shown,sorted.length),Math.min(initial,sorted.length));
-   const items=sorted.slice(0,state.shown);
-   const el=document.createElement("section");
-   el.className="video-row home-row";
-   el.dataset.sectionId=sec.id;
-   el.innerHTML='<div class="sec-head"><h3 class="drm-section-title">'+sectionTitleHTML(sec.title)+'</h3>'
-    +'<span class="sec-count-chip">'+items.length+" / "+sorted.length+'</span></div>'
-    +'<div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>'
-    +sectionFootHTML(state);
-   el.querySelector(".cards").insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
-   rows.append(el);
-   renderedSections++;
-  }
-  const emptyEl=$("#emptyState");emptyEl.hidden=homePool.length>0&&renderedSections>0;
-  if(!emptyEl.hidden)emptyEl.textContent=!homePool.length?(emptyFilterText(window.DRMSearch?window.DRMSearch.query():"")||(videos.length?"No videos found.":"No content has been added yet. Coming soon.")):(activeFilters().length?"Content exists, but no homepage section shows it under the active filters. Choose All in the category pill or remove a filter chip to see more.":"Content exists, but no homepage section is showing it yet.");
-  const more=$("#loadMoreVideos");if(more)more.hidden=true;
-  window.DRMContentCard.fitAll();
-  return;
+ if(seq===renderSeq)renderFilterTray();
+}
+/* Search mode: sections are ignored — every match (any category, in
+   the active filter scope) goes into ONE server-ranked grid, 24 per
+   page, so a match outside every section is still reachable. */
+async function renderSearchResults(seq,searchQuery){
+ const sig=catalogueScopeSig(true);
+ if(searchState.sig!==sig){
+  const d=await fetchVideosPage(catalogueScopeParams({q:searchQuery,limit:RENDER_BATCH,offset:0}));
+  if(seq!==renderSeq)return;
+  searchState={sig,items:d.items,total:Number(d.total||0),suggestion:d.suggestion||null};
  }
- const groups=new Map();
- visible.forEach(v=>{const name=v.category||"Other";if(!groups.has(name))groups.set(name,[]);groups.get(name).push(v);});
- for(const [name,items] of groups){
-  let section=[...$("#videoRows").children].find(el=>el.dataset.category===name);
-  if(!section){section=document.createElement("section");section.className="video-row";section.dataset.category=name;section.innerHTML=`<h3>${DRMUtils.esc(name)}</h3><div class="cards"></div>`;$("#videoRows").append(section);}
-  const cards=section.querySelector(".cards");
-  cards.insertAdjacentHTML("beforeend",items.map(window.DRMContentCard.html).join(""));
+ const rows=$("#videoRows");rows.replaceChildren();
+ const suggestion=searchState.suggestion;
+ if(suggestion&&!searchState.items.some(v=>v.id===suggestion.id)){
+  const year=suggestion.release_date?String(suggestion.release_date).slice(0,4):"";
+  const meta=[suggestion.rating?"★ "+suggestion.rating:"",suggestion.category||"",year].filter(Boolean).join(" · ");
+  const dym=document.createElement("button");
+  dym.type="button";dym.className="search-dym";dym.dataset.dymTitle=suggestion.title;
+  dym.setAttribute("aria-label","Did you mean "+suggestion.title+"?");
+  dym.innerHTML='<img class="search-dym-poster" src="'+DRMUtils.esc(suggestion.thumbnail_url||"https://placehold.co/144x192/252728/e5e8eb?text=DRM")+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'https://placehold.co/144x192/252728/e5e8eb?text=DRM\'">'
+   +'<span class="search-dym-copy"><span class="search-dym-small">Did you mean?</span>'
+   +'<span class="search-dym-title">'+DRMUtils.esc(suggestion.title)+(year?" ("+year+")":"")+'</span>'
+   +(meta?'<span class="search-dym-meta">'+DRMUtils.esc(meta)+' — tap to search this title</span>':"")
+   +'</span>';
+  rows.append(dym);
  }
- $("#emptyState").hidden=filteredAll.length>0;
- const more=$("#loadMoreVideos");if(more){more.hidden=renderLimit>=filteredAll.length;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,filteredAll.length-renderLimit)+")";}
+ if(searchState.items.length){
+  const el=document.createElement("section");
+  el.className="video-row home-row";
+  const rawQuery=($("#search")?.value||searchQuery).trim();
+  el.innerHTML='<div class="sec-head"><h3 class="drm-section-title">Search results</h3><span class="search-chip is-field">Ranked</span></div>'
+   +'<p class="search-count-line">⌕ <b>'+searchState.total+' result'+(searchState.total===1?"":"s")+'</b> <span class="search-count-for">for &ldquo;'+DRMUtils.esc(rawQuery)+'&rdquo; — exact title first</span></p>'
+   +'<div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>';
+  el.querySelector(".cards").insertAdjacentHTML("beforeend",cardsHTML(searchState.items));
+  rows.append(el);
+  decorateSearchCards(el,searchState.items);
+ }
+ const emptyEl=$("#emptyState");emptyEl.hidden=searchState.total>0||Boolean(rows.querySelector(".search-dym"));
+ if(!searchState.total)emptyEl.textContent=emptyFilterText(searchQuery);
+ const more=$("#loadMoreVideos");
+ if(more){more.hidden=searchState.items.length>=searchState.total;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,searchState.total-searchState.items.length)+")";}
+ window.DRMContentCard.fitAll();
+}
+async function loadMoreSearch(){
+ if(searchState.items.length>=searchState.total)return;
+ const sig=searchState.sig;
+ const d=await fetchVideosPage(catalogueScopeParams({
+  q:window.DRMSearch?window.DRMSearch.query():"",limit:RENDER_BATCH,offset:searchState.items.length
+ }));
+ if(searchState.sig!==sig)return;
+ const start=searchState.items.length;
+ searchState.items.push(...d.items.filter(v=>!searchState.items.some(x=>x.id===v.id)));
+ searchState.total=Number(d.total||0);
+ const grid=$("#videoRows .cards");
+ if(grid){
+  grid.insertAdjacentHTML("beforeend",cardsHTML(searchState.items.slice(start),0));
+  decorateSearchCards($("#videoRows"),searchState.items.slice(start),start);
+ }
+ const more=$("#loadMoreVideos");
+ if(more){more.hidden=searchState.items.length>=searchState.total;more.textContent="Show more videos ("+Math.min(RENDER_BATCH,searchState.total-searchState.items.length)+")";}
+ renderFilterTray();
+ window.DRMContentCard.fitAll();
+}
+/* Homepage: owner-managed sections from GET /api/home-sections (each
+   section: title, sort order, categories, card limit), each backed by
+   its own server page. Falls back to the two built-in sections if the
+   fetch failed; zero sections shows the empty state. */
+async function renderSections(seq){
+ const sections=(homeSections===null?FALLBACK_SECTIONS:(homeSections||[])).filter(sec=>sec.visible);
+ const showSaved=!folderFilters.size&&activeCategorySlug==="all";
+ const [scopeTotal,saved,states]=await Promise.all([
+  fetchScopeTotal().catch(()=>null),
+  showSaved?loadSavedPage().catch(()=>null):Promise.resolve(null),
+  Promise.all(sections.map(sec=>loadSectionPage(sec).catch(()=>null)))
+ ]);
+ if(seq!==renderSeq)return;
+ const rows=$("#videoRows");rows.replaceChildren();
+ let renderedSections=0,firstGrid=true;
+ /* 3A Real Saved: cards saved from the context menu return here,
+    newest saved first, capped at 24 with Show more/less (1A);
+    hidden when nothing saved / filtered out. */
+ if(saved&&saved.total>0){
+  const el=document.createElement("section");
+  el.className="video-row home-row saved-row";
+  el.dataset.savedRow="1";
+  el.innerHTML=`<h3 class="drm-section-title saved-head"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 3.5h11V21L12 16.8 6.5 21z"/></svg><span class="dst-main">Saved</span><span class="saved-count">${saved.total}</span></h3><div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>`
+   +sectionFootHTML({pool:saved.items,total:saved.total,initial:24,shown:saved.shown}).replaceAll("data-sec-","data-saved-");
+  el.querySelector(".cards").insertAdjacentHTML("beforeend",cardsHTML(saved.items.slice(0,saved.shown),firstGrid?EAGER_POSTERS:0));
+  rows.append(el);renderedSections++;firstGrid=false;
+ }
+ sections.forEach((sec,i)=>{
+  const state=states[i];
+  if(!state||!state.total)return;
+  const items=state.pool.slice(0,state.shown);
+  const el=document.createElement("section");
+  el.className="video-row home-row";
+  el.dataset.sectionId=sec.id;
+  el.innerHTML='<div class="sec-head"><h3 class="drm-section-title">'+sectionTitleHTML(sec.title)+'</h3>'
+   +'<span class="sec-count-chip">'+items.length+" / "+state.total+'</span></div>'
+   +'<div class="sec-glow-line" aria-hidden="true"></div><div class="cards"></div>'
+   +sectionFootHTML(state);
+  el.querySelector(".cards").insertAdjacentHTML("beforeend",cardsHTML(items,firstGrid?EAGER_POSTERS:0));
+  rows.append(el);
+  renderedSections++;firstGrid=false;
+ });
+ const emptyEl=$("#emptyState");
+ emptyEl.hidden=(scopeTotal===null?renderedSections>0:scopeTotal>0&&renderedSections>0);
+ if(!emptyEl.hidden)emptyEl.textContent=scopeTotal===0?(emptyFilterText("")||(catalogueTotal?"No videos found.":"No content has been added yet. Coming soon.")):(activeFilters().length?"Content exists, but no homepage section shows it under the active filters. Choose All in the category pill or remove a filter chip to see more.":"Content exists, but no homepage section is showing it yet.");
+ const more=$("#loadMoreVideos");if(more)more.hidden=true;
  window.DRMContentCard.fitAll();
 }
 
@@ -1166,7 +1391,7 @@ async function init(){
   openAccountMenu(false);
  },true);
 $("#moviesClose")?.addEventListener("click",()=>{setMoviesExpanded(false);if(location.hash==="#movies")history.replaceState(null,"",location.pathname+location.search);});
-$("#moviesMore")?.addEventListener("click",()=>{moviesLimit+=RENDER_BATCH;renderMoviesPanel();});
+$("#moviesMore")?.addEventListener("click",()=>{loadMoreMovies();});
 
 if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
  window.addEventListener("hashchange",()=>{if(location.hash==="#movies")setMoviesExpanded(true);});
@@ -1178,7 +1403,7 @@ if(location.hash==="#movies")setTimeout(()=>setMoviesExpanded(true),600);
    other internal pages navigate away without claiming active.
    The old toggle-active-on-every-anchor line is deleted. */
  document.querySelectorAll("#ytSidebar a").forEach(a=>a.addEventListener("click",()=>{const href=a.getAttribute("href")||"";if(href==="#home"||href==="/#movies")document.querySelectorAll("#ytSidebar .side-link").forEach(x=>x.classList.toggle("active",x===a));openAccountMenu(false);if(href.startsWith("#")){const tab=href.slice(1);if(tab)sendTabView(tab);}}));
-restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const rejP=e.target.closest("[data-reject-pending]");if(rejP){e.stopPropagation();rejectPending(rejP.closest(".approve-two-step").dataset.approveId);return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",e=>{const moreBtn=e.target.closest("[data-sec-more]");const lessBtn=e.target.closest("[data-sec-less]");if(moreBtn||lessBtn){e.stopPropagation();const el=(moreBtn||lessBtn).closest("[data-section-id]");const state=el&&sectionState.get(el.dataset.sectionId);if(!state)return;if(moreBtn){const from=Math.min(state.shown,state.pool.length);state.shown=Math.min(state.pool.length,state.shown+SECTION_STEP);el.querySelector(".cards")?.insertAdjacentHTML("beforeend",state.pool.slice(from,state.shown).map(window.DRMContentCard.html).join(""));window.DRMContentCard.fitAll();}else{state.shown=state.initial;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,state);return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#loadMoreVideos").addEventListener("click",()=>{renderLimit+=RENDER_BATCH;render();});document.addEventListener("drm-saved-changed",()=>render());
+restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const arm=e.target.closest("[data-approve-arm]");if(arm){e.stopPropagation();const wrap=arm.closest(".approve-two-step");wrap.querySelector(".approve-actions").hidden=true;wrap.querySelector(".approve-error").hidden=true;const conf=wrap.querySelector(".approve-confirm");conf.hidden=false;conf.querySelector("[data-approve-yes]")?.focus();return;}const cancelAp=e.target.closest("[data-approve-cancel]");if(cancelAp){e.stopPropagation();const wrap=cancelAp.closest(".approve-two-step");wrap.querySelector(".approve-confirm").hidden=true;wrap.querySelector(".approve-actions").hidden=false;wrap.querySelector("[data-approve-arm]")?.focus();return;}const rejP=e.target.closest("[data-reject-pending]");if(rejP){e.stopPropagation();rejectPending(rejP.closest(".approve-two-step").dataset.approveId);return;}const yesAp=e.target.closest("[data-approve-yes],[data-approve-retry]");if(yesAp){e.stopPropagation();const wrap=yesAp.closest(".approve-two-step");approvePending(wrap.dataset.approveId,{wrap});return;}const card=e.target.closest(".video-card");if(!card)return;const video=[...videos,...pendingVideos].find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});$("#videoRows").addEventListener("click",async e=>{const moreBtn=e.target.closest("[data-sec-more],[data-saved-more]");const lessBtn=e.target.closest("[data-sec-less],[data-saved-less]");if(moreBtn||lessBtn){e.stopPropagation();const savedBtn=(moreBtn||lessBtn).hasAttribute("data-saved-more")||(moreBtn||lessBtn).hasAttribute("data-saved-less");const el=(moreBtn||lessBtn).closest(savedBtn?"[data-saved-row]":"[data-section-id]");const state=savedBtn?{pool:savedState.items,total:savedState.total,initial:24,shown:savedState.shown}:el&&sectionState.get(el.dataset.sectionId);if(!el||!state)return;const footState=()=>savedBtn?{pool:savedState.items,total:savedState.total,initial:24,shown:savedState.shown}:state;if(moreBtn){const target=Math.min(state.total,state.shown+(savedBtn?24:SECTION_STEP));if(state.pool.length<target&&!moreBtn.disabled){moreBtn.disabled=true;const label=moreBtn.textContent;moreBtn.textContent="Loading…";try{const sec=(homeSections||FALLBACK_SECTIONS).find(x=>String(x.id)===el.dataset.sectionId);const d=savedBtn?await fetchVideosPage(new URLSearchParams({ids:savedState.sig,limit:"24",offset:String(state.pool.length)})):await fetchVideosPage(catalogueScopeParams({categories:sec&&Array.isArray(sec.categories)&&sec.categories.some(c=>c&&c!=="all")?sec.categories.filter(c=>c&&c!=="all").join(","):undefined,sort:sec&&["release_date","rating","title"].includes(sec.sort_by)?sec.sort_by:"release_date",dir:sec&&sec.sort_dir==="asc"?"asc":"desc",limit:String(target-state.pool.length),offset:String(state.pool.length)}));state.pool.push(...d.items.filter(v=>!state.pool.some(x=>x.id===v.id)));state.total=Number(d.total||state.total);if(savedBtn){savedState.items=state.pool;savedState.total=state.total;}}catch(err){moreBtn.disabled=false;moreBtn.textContent=label;window.DRMToast?.show({type:"error",title:"Couldn't load more",sub:"Check your connection."});return;}}const from=state.shown;state.shown=Math.min(state.total,state.pool.length,target);if(savedBtn)savedState.shown=state.shown;el.querySelector(".cards")?.insertAdjacentHTML("beforeend",cardsHTML(state.pool.slice(from,state.shown),0));window.DRMContentCard.fitAll();}else{state.shown=state.initial;if(savedBtn)savedState.shown=state.shown;el.querySelectorAll(".video-card:not(.ad-card)").forEach((cardEl,i)=>{if(i>=state.initial)cardEl.remove();});if(el.getBoundingClientRect().top<0)el.scrollIntoView();}updateSectionFoot(el,footState());return;}const castBtn=e.target.closest(".card-cast");if(castBtn){e.stopPropagation();window.DRMCast.open(castBtn.dataset.castId);return;}const card=e.target.closest(".video-card");if(!card)return;const video=videos.find(v=>v.id===card.dataset.id);if(video)window.DRMContentDetail.open(video);});document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList?.contains("video-card")){e.preventDefault();e.target.click();}});$("#loadMoreVideos").addEventListener("click",()=>{loadMoreSearch().catch(()=>window.DRMToast?.show({type:"error",title:"Couldn't load more",sub:"Check your connection."}));});document.addEventListener("drm-saved-changed",()=>render());
  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{if(b.dataset.close==="contentDetailDialog")window.DRMContentDetail.close();else document.getElementById(b.dataset.close)?.close();});
  window.DRMContentDetail?.init();
  /* 1B Cinematic Loader: wordmark + progress line while loading;
@@ -1187,19 +1412,17 @@ restoreAccount();$("#moviesCards")?.addEventListener("click",e=>{const castBtn=e
  async function loadHomeCatalogue(){
   const loader=$("#homeLoader");if(loader)loader.hidden=false;
   let apiReady=false;
-  try{const [vr,cr,sr]=await Promise.all([fetch("/api/videos"),fetch("/api/categories"),fetch("/api/settings")]);if(vr.ok){videos=await vr.json();apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
+  try{const [heroPage,cr,sr]=await Promise.all([fetchVideosPage(new URLSearchParams({sort:"rating",dir:"desc",limit:"1",offset:"0"})).catch(()=>null),fetch("/api/categories"),fetch("/api/settings")]);if(heroPage){heroVideo=heroPage.items[0]||null;catalogueTotal=Number(heroPage.total||0);apiReady=true;}if(cr.ok)categories=await cr.json();if(sr.ok)settings=await sr.json();}
   catch(e){console.warn("DRM PREMIUM API is not available yet.",e);}
   if(loader)loader.hidden=true;
   if(!apiReady){
-   videos=[];render();
+   render();
    const emptyEl=$("#emptyState");if(emptyEl){emptyEl.hidden=false;emptyEl.textContent="Couldn't load content. Check your connection and try again.";}
    if(window.DRMToast)DRMToast.show({type:"error",title:"Couldn't load content",sub:"Check your connection.",duration:30000,action:{label:"Retry",doneLabel:"Retrying…",onClick:()=>loadHomeCatalogue()}});
    return false;
   }
-  if(!Array.isArray(videos))videos=[];
-  videos=videos.filter(v=>v&&v.id&&v.title);
-  if(!categories.length)categories=[...new Set(videos.map(v=>v.category).filter(Boolean))].map(name=>({name}));
-  applySettings();window.MovieFoldersRefresh?.();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){const target=videos.find(x=>x.id===deepId);if(target)window.DRMContentDetail.open(target);}
+  if(!Array.isArray(categories))categories=[];
+  applySettings();window.MovieFoldersRefresh?.();restoreHomeFilters();builderStyleConfig={};try{builderStyleConfig=JSON.parse(settings.visual_editor_config||"{}");}catch{}applyBuilderStyleConfig();await fetchHomeSections();await render();await loadPendingVideos();renderMoviesPanel();syncHomeFilterUrl();const deepId=new URLSearchParams(location.search).get("v");if(deepId){let target=videos.find(x=>x.id===deepId);if(!target){try{const dr=await fetch("/api/videos/"+encodeURIComponent(deepId),{credentials:"same-origin"});if(dr.ok)target=rememberVideos([await dr.json()])[0];}catch(e){}}if(target)window.DRMContentDetail.open(target);}
   return true;
  }
  await loadHomeCatalogue();

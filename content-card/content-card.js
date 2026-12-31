@@ -20,6 +20,37 @@ function fillTemplate(values){
  }
  return templateHTML.replace(/\{\{(\w+)\}\}/g,(m,key)=>key in values?values[key]:m);
 }
+/* 4A Long-press click swallow (gallery site-big-errors-10): a
+   successful 550ms long-press opens the card menu, but the click
+   fired when the finger lifts used to land on the card underneath
+   (detail open, heart toggle, trailer play, cast). Exactly that
+   one next click is swallowed whole. This capture listener is
+   registered before the trailer/heart capture handlers below, so
+   it runs first at the document; stopImmediatePropagation keeps
+   every later handler (card detail, cast, menu-close) from seeing
+   it, so the menu stays open. Armed only by the touch long-press
+   timer at the end of this file — never by right-click
+   (contextmenu fires no click) and never by a normal tap. The
+   flag stays armed while the finger is still down (however long
+   the hold), then expires 700ms after touchend/touchcancel if
+   the browser fires no click, so a later genuine tap (a menu
+   item, another card) is never eaten. */
+let longPressClickArmed=false,longPressClickExpiry=null;
+function armLongPressClickSwallow(){
+ longPressClickArmed=true;
+ clearTimeout(longPressClickExpiry);longPressClickExpiry=null;
+}
+function releaseLongPressClickSwallow(){
+ if(!longPressClickArmed)return;
+ clearTimeout(longPressClickExpiry);
+ longPressClickExpiry=setTimeout(()=>{longPressClickArmed=false;longPressClickExpiry=null;},700);
+}
+document.addEventListener("click",e=>{
+ if(!longPressClickArmed)return;
+ longPressClickArmed=false;
+ clearTimeout(longPressClickExpiry);longPressClickExpiry=null;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+},true);
 /* Poster sizing (speed): stored thumbnail_url is usually a TMDB
    w500 poster (upload/API), sometimes an external URL or the
    placeholder fallback from thumb(). Only TMDB URLs can be resized —
@@ -392,9 +423,17 @@ let holdTimer=null;
 document.addEventListener("touchstart",e=>{
  const card=e.target.closest(".video-card.drm-card");if(!card)return;
  const t=e.touches[0];
- holdTimer=setTimeout(()=>{if(navigator.vibrate)navigator.vibrate(15);ctxOpen(card,t.clientX,t.clientY);},550);
+ holdTimer=setTimeout(()=>{holdTimer=null;armLongPressClickSwallow();if(navigator.vibrate)navigator.vibrate(15);ctxOpen(card,t.clientX,t.clientY);},550);
 },{passive:true});
-["touchend","touchmove","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(holdTimer),{passive:true}));
+["touchend","touchmove","touchcancel"].forEach(ev=>document.addEventListener(ev,()=>{
+ clearTimeout(holdTimer);holdTimer=null;
+ /* 4A: finger lifted/cancelled after the menu opened — the
+    release click (if the browser fires one) is due now, so the
+    swallow's 700ms expiry starts here, not at menu open. A move
+    before 550ms only cancels the pending timer above; the flag
+    was never armed, so scrolling taps are untouched. */
+ if(ev!=="touchmove")releaseLongPressClickSwallow();
+},{passive:true}));
 document.addEventListener("click",e=>{if(ctxMenu&&!e.target.closest(".card-ctx-menu,.ad-shield-menu"))ctxClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){ctxClose();reportClose();}});
 addEventListener("scroll",()=>ctxClose(),{passive:true});

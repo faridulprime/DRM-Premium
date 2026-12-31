@@ -39,6 +39,21 @@ injected from their own folders.
 - Content comes only from the real `/api/videos` (approved, published)
   plus `/api/categories` and `/api/settings` — no demo cards or fake
   trailers. Default sections are Latest Released and Top Rated.
+- Server pagination + search (1A, gallery site-big-errors-10):
+  the homepage never downloads the whole catalogue. `GET /api/videos`
+  returns one page envelope `{items,total,page,limit,offset,has_more,
+  next_page}` (limit ≤60, default 24); sections fetch their
+  `card_limit` page with their sort/categories, search sends `q`
+  (server-ranked exact-title-first, `suggestion` for did-you-mean),
+  the category pill + folder groups send `category`/`filters`, Saved
+  sends `ids` (24/page, Show more/less), the Movies panel pages
+  newest-first (staff pending still merges locally), and folder count
+  pills read `counts=<group>` via `window.DRMFolderCounts`. Show more
+  fetches the next page (`offset`) and appends, so card counts per
+  grid — and therefore ad placement counts — are unchanged. The
+  `videos` array is only the cache of pages already fetched. First
+  12 posters of the first grid stay eager; the rest are
+  `loading=lazy` at the same w500/srcset quality (`cardsHTML()`).
 - Cards are `content-card/`, the detail window `content-detail/`,
   search matching `search/`, chat CSS `messages/`.
 - SEO head (2026-12-18): description, robots index/follow, canonical

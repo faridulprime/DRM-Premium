@@ -31,7 +31,14 @@ Must stay at the repo root — Cloudflare Pages requires it.
   generic. Follower lists are owner-only and the following count is
   privacy-gated (see `public-profile/README.md`). Presence respects
   the Active Status setting; chat folders (spam/restricted) and
-  message remove/report are enforced here. Never expose secrets
+  message remove/report are enforced here. 6A: `peerVisibility` is
+  the one server guard for peer surfaces (presence, profile, follow,
+  thread/search, composer, reactions, unread/read-all, avatar, card
+  react) — block separates both directions, restrict hides presence
+  + contact from the restricted side; own-state cleanup and reports
+  stay exempt. 8A: `_follower-notifications.js` notifies followers
+  on upload approval/direct publish, batched into one unread row
+  per uploader and mute/block-aware. Never expose secrets
   (e.g. the TMDB key) in API responses. Verification/notice email is
   sent by `sendVerificationEmail` through the **Resend API**
   (`RESEND_API_KEY`, from `verification@drmpremium.bond`) — the old
@@ -68,13 +75,29 @@ Must stay at the repo root — Cloudflare Pages requires it.
   **Owner only**; totals + by day/content/link-quality/country
   aggregates for the `/stats` page (`stats/`).
   Public `/api/videos` video_links are `{id, quality, go}` only.
-- Public list cache (speed phase 4, 2026-12-18): exact-path
-  `GET /api/videos` and `GET /api/categories` only (extra path segments
-  bypass it, uncached, as before) are cached 20s in the isolate
-  (`cachedPublicList`), keyed by version + list + `visibility=public` +
-  role bucket (anonymous/user/admin/moderator/owner/other); neither
-  handler reads a query parameter, so the query string is canonicalised
-  out of the key. Both payloads are role-invariant public data — videos
+- Catalogue pagination + search (1A, gallery site-big-errors-10):
+  `GET /api/videos` returns ONE page, never the whole table —
+  envelope `{items,total,page,limit,offset,has_more,next_page}` with
+  `page`/`limit` (≤60, default 24; `offset` overrides the page start),
+  `q` (every word must match title/category/description/cast/
+  storyline/year/quality names; ranked exact-title-first, weak
+  searches also return a did-you-mean `suggestion`), `category` /
+  `categories`, `filters` (JSON folder groups, ANDed, predicates
+  mirror homepage `matchesFolder`), `ids` (caller order preserved,
+  for Saved), `sort`/`dir` (featured default, release_date, rating,
+  title, created_at), and `counts=<folder group>` returning
+  `{group,total,counts}` for folder count pills. Rows stay
+  SQL-filtered to `published=1` and approved; `reacted_by_me` is
+  stamped on the returned page only. `GET /api/videos/:id` also
+  returns server-scored `related[]` (shared cast/genre/category/year,
+  `related_reason`) since the browser no longer holds the catalogue.
+- Public list cache (speed phase 4, 2026-12-18): `GET /api/categories`
+  is cached 20s in the isolate (`cachedPublicList`), keyed by version
+  + list + `visibility=public` + role bucket
+  (anonymous/user/admin/moderator/owner/other). Paginated
+  `/api/videos` pages are not isolate-cached; anonymous page responses
+  keep the 20s shared-cache permission, identity responses are
+  no-store. Both payloads are role-invariant public data — videos
   stay SQL-filtered to `published=1` and approved, categories expose no
   owner fields — so no pending/admin/private row can enter an entry,
   and admin/moderation routes are never cached. Anonymous responses

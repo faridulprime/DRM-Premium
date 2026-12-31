@@ -89,4 +89,5 @@ Report profile. Mute/Block/Report reuse
 opens in its real state. Guests tapping a safety row go to
 `/signup?returnTo=/<username>`; on your own profile the safety rows
 are hidden. After a block the profile is hidden from both sides
-(existing `blockBetween` rule), so it 404s on next load.
+(server `peerVisibility` guard), so it 404s on next load. Muting
+an uploader also stops their 8A new-upload follower notifications.

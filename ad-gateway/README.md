@@ -26,13 +26,21 @@ the `video_links` row. The raw URL is released only by
   seconds or Ready. Ring is the gallery 112px / r48 / stroke 9 /
   dash 301. The deadline is set once; a recovery retry never resets
   it or reloads ads.
-- **Ad cards Fit Mat (4A, gallery uiux-errors-10d):** in-grid ad
-  creatives sit whole and uncropped on the gallery gradient mat
-  (18px padding, 12px radius); `ad-cards.js` `fitMat()` scales the
-  fixed 300x250/300x262 creative to fit at any card width
-  (ResizeObserver), images use `object-fit:contain`. The old
-  center-crop `scale(1.85)`/`cover` rules are deleted. Ad badge and
+- **Ad cards full-bleed cover (2026-12-31, replacing 4A Fit Mat):**
+  the creative fills the whole poster card edge to edge on mobile
+  and PC; `ad-cards.js` `fitCover()` scales the fixed
+  300x250/300x262 creative with cover math (ResizeObserver),
+  overflow cropped, blank/broken = dark `#1c1c1d`. Ad badge and
   staff bypass unchanged.
+- **Ad node reuse + measured columns (2A+3A, gallery
+  site-big-errors-10):** grid changes move the existing ad card
+  node (same iframe, `moveBefore` where supported so the creative
+  does not reload; surplus/re-render-removed cards wait in a pool)
+  instead of destroying/recreating it — the old all-card-ID
+  signature is deleted. Placement measures the grid's actual
+  column count (computed `grid-template-columns`: 2/4/5/6/8) and
+  re-measures on window resize; one ad per row at staggered
+  column cols/cols-1/cols-2, mobile gaps 12/7/13/6 unchanged.
 - **Inline recovery (10B, 2026-12-26):** a network failure on the
   initial load or on resolve shows the warning-medallion card in
   `go.html`, auto-retries once after ~1.3s, then offers manual
@@ -86,6 +94,13 @@ the `video_links` row. The raw URL is released only by
   (`ad-cards.js` / `detail-ad.js`): programmatic `window.open` and
   synthetic clicks are swallowed, top navigation needs a real user
   tap, and a real tap on a creative still opens the advertiser.
+- **Monetag push service worker: removed 2027-01-01 (9A).** The root
+  `sw.js` used to `importScripts()` a remote push script (zone
+  `12519352`) controlling the whole origin; it is now a
+  self-unregistering kill switch and `shared/site-shell.js`
+  unregisters/clears caches for existing visitors. Do not
+  reintroduce a remote-import service worker. Vignette/OnClick
+  below are separate page scripts and do not depend on it.
 - **Monetag Vignette** (`monetagVignette`, zone `12519369`) and
   **Monetag OnClick** (`monetagOnClick`, zone `12519371`) load only
   on `/go` on a real wait, same rule as the Adsterra popunder;

@@ -7,10 +7,18 @@
    2026-12-31 — pop formats live only on /go). Ad cards sit inside the real card grids wearing
    the real card design (content-card classes), with NO quality /
    rating / category badges and one small "Ad" badge top-right.
-   Placement: desktop (6/row) one ad card per row at a staggered
-   column cycling 6,5,4 so it never lines up with the row above or
-   below; mobile (2/row) ad cards after 12, then 7, then 13, then 6
-   real cards (owner order 2026-12-19: irregular spacing).
+   Placement (3A, gallery site-big-errors-10): the grid's ACTUAL
+   column count is measured (computed grid-template-columns), never
+   assumed 6 — one ad card per row at a staggered column cycling
+   cols, cols-1, cols-2 so it never lines up with the row above or
+   below, at 4/5/6/8 columns alike; window resize re-measures and
+   re-places. Mobile (2/row) ad cards after 12, then 7, then 13,
+   then 6 real cards (owner order 2026-12-19: irregular spacing).
+   Node reuse (2A, same gallery): grid changes MOVE the existing ad
+   card node (same iframe, via moveBefore where supported so the
+   creative does not reload) instead of destroying and recreating
+   it; surplus/rescued cards wait in a pool for the next slot. The
+   old all-card-ID signature that forced recreation is deleted.
    Providers rotate per slot and per page load (ad-config.js
    adCardProviders) so the same ad does not repeat. Staff bypass:
    owner/admin/moderator never see or load ad cards (same cached-
@@ -103,7 +111,9 @@
      object-fit:cover). Re-fits on every card resize. */
   var observedSlots = new Set();
   function fitCover(slot) {
-    if (!slot.isConnected) { unobserveSlot(slot); return; }
+    /* Pooled (detached) cards keep their observer: on reuse the
+       ResizeObserver refits the same iframe to its new card. */
+    if (!slot.isConnected) return;
     var el = slot.querySelector("iframe.ad-card-frame, ins.ad-card-ins");
     if (!el) return;
     var cw = Number(el.dataset.creativeWidth) || 300;
@@ -125,9 +135,6 @@
     if (!observedSlots.has(slot)) return;
     observedSlots.delete(slot);
     if (matObserver) matObserver.unobserve(slot);
-  }
-  function pruneSlots() {
-    observedSlots.forEach(function (slot) { if (!slot.isConnected) unobserveSlot(slot); });
   }
 
   function makeAdCard() {
@@ -153,12 +160,34 @@
     return card;
   }
 
-  /* Flat grid indices where ad cards go, for a grid holding
-     `realCount` real cards. Desktop: row r (6 cols) ad at column
-     [6,5,4][r%3]. Mobile: ad after every 12 real cards. */
-  function adPositions(realCount, mobile) {
+  /* 3A: measure the grid's actual column count from its computed
+     style (content-card.css steps 2/4/5/6/8 by width) instead of
+     assuming 6. Fallbacks: count first-row cards by offsetTop,
+     then the old mobile/desktop guess. */
+  function measureColumns(grid, real) {
+    try {
+      var tpl = window.getComputedStyle(grid).gridTemplateColumns;
+      if (tpl && tpl !== "none") {
+        var n = tpl.split(/\s+/).filter(function (x) { return parseFloat(x) > 0; }).length;
+        if (n > 0) return n;
+      }
+    } catch (e) { /* fall through */ }
+    if (real.length > 1 && real[0].offsetWidth > 0) {
+      var top = real[0].offsetTop, count = 0;
+      while (count < real.length && real[count].offsetTop === top) count++;
+      if (count > 0) return count;
+    }
+    return window.matchMedia("(max-width: 760px)").matches ? 2 : 6;
+  }
+
+  /* Real-card counts before each ad card, for a grid holding
+     `realCount` real cards in `cols` measured columns. cols>=3:
+     one ad per row, row r at staggered column
+     [cols, cols-1, cols-2][r%3] (6 cols = the old 6,5,4 cycle).
+     cols<=2 (mobile): irregular gaps 12,7,13,6. */
+  function adPositions(realCount, cols) {
     var pos = [];
-    if (mobile) {
+    if (cols <= 2) {
       var gaps = [12, 7, 13, 6], at = 0, gi = 0;
       while (true) {
         at += gaps[gi % gaps.length];
@@ -168,40 +197,82 @@
       }
       return pos;
     }
-    var cols = [6, 5, 4], row = 0, placed = 0;
-    while (true) {
-      var idx = row * 6 + (cols[row % 3] - 1); /* flat index incl. earlier ads */
+    var cycle = [cols, cols - 1, cols - 2], row = 0, placed = 0;
+    while (row <= 200) {
+      var idx = row * cols + (cycle[row % 3] - 1); /* flat index incl. earlier ads */
       var realBefore = idx - placed;
       if (realBefore >= realCount) break;
       if (realBefore > 0) { pos.push(realBefore); placed++; }
       row++;
-      if (row > 200) break;
     }
     return pos;
   }
 
+  /* 2A node pool: ad cards not currently placed (grid shrank, grid
+     replaced by a re-render, resize changed the row count) wait
+     here and are MOVED into the next slot — same card, same iframe,
+     provider and title preserved, no new ad request from us. */
+  var pool = [];
+  var POOL_MAX = 24;
+  function parkCard(card) {
+    if (!card || card.isConnected || pool.indexOf(card) !== -1) return;
+    if (pool.length >= POOL_MAX) {
+      var slot = card.querySelector(".ad-card-slot");
+      if (slot) unobserveSlot(slot);
+      return;
+    }
+    pool.unshift(card); /* freshest (just-visible) creative reused first */
+  }
+  function takeFromPool() {
+    while (pool.length) {
+      var card = pool.shift();
+      if (!card.isConnected) return card;
+    }
+    return null;
+  }
+  /* Move an existing ad card before `ref` (null = grid end).
+     moveBefore (Chrome/Edge 133+) moves a connected node WITHOUT
+     reloading its iframe; insertBefore is the fallback for older
+     browsers and for pooled (detached) cards. Already-in-place
+     cards are not touched at all. */
+  function placeCard(grid, card, ref) {
+    if (card.parentNode === grid &&
+        (ref ? card.nextSibling === ref : grid.lastElementChild === card)) return;
+    if (card.isConnected && grid.moveBefore) {
+      try { grid.moveBefore(card, ref); return; } catch (e) { /* fall through */ }
+    }
+    grid.insertBefore(card, ref);
+  }
+
   function refresh() {
     if (allowed !== true) return;
-    var mobile = window.matchMedia("(max-width: 760px)").matches;
     document.querySelectorAll("#videoRows .cards").forEach(function (grid) {
       var real = Array.prototype.slice.call(grid.querySelectorAll(".video-card:not(.ad-card)"));
-      if (real.length < 6) return;
-      var sig = (mobile ? "m" : "d") + ":" + real.length + ":" +
-        real.map(function (el) { return el.dataset.id || (el.querySelector(".title") || {}).textContent || ""; }).join("|");
-      if (grid.dataset.adSig === sig && grid.querySelector(".ad-card")) return;
-      grid.dataset.adSig = sig;
-      grid.querySelectorAll(".ad-card").forEach(function (el) {
-        var oldSlot = el.querySelector(".ad-card-slot");
-        if (oldSlot) unobserveSlot(oldSlot);
-        el.remove();
+      var existing = Array.prototype.slice.call(grid.querySelectorAll(".ad-card"));
+      var positions = real.length < 6 ? [] : adPositions(real.length, measureColumns(grid, real));
+      /* Already exactly placed? Touch nothing — this replaces the
+         old all-card-ID signature: a search/filter/Show-more that
+         keeps the same ad rhythm never disturbs a loaded creative. */
+      var current = [], seen = 0;
+      Array.prototype.forEach.call(grid.children, function (el) {
+        if (!el.classList) return;
+        if (el.classList.contains("ad-card")) current.push(seen);
+        else if (el.classList.contains("video-card")) seen++;
       });
-      pruneSlots();
-      var positions = adPositions(real.length, mobile);
-      /* Insert from last to first so earlier indices stay valid. */
-      for (var i = positions.length - 1; i >= 0; i--) {
-        var ref = real[positions[i]];
-        if (ref) grid.insertBefore(makeAdCard(), ref);
-      }
+      var placed = current.length === positions.length &&
+        current.every(function (v, i) { return v === positions[i]; });
+      if (placed) return;
+      var keep = existing.slice(0, positions.length);
+      existing.slice(positions.length).forEach(function (card) {
+        card.remove();
+        parkCard(card);
+      });
+      positions.forEach(function (pos, i) {
+        var card = keep[i] || takeFromPool() || makeAdCard();
+        placeCard(grid, card, real[pos] || null);
+        var slot = card.querySelector(".ad-card-slot");
+        if (slot) observeSlot(slot);
+      });
       grid.querySelectorAll(".ad-card-slot").forEach(fitCover);
     });
   }
@@ -216,7 +287,20 @@
     var rows = document.getElementById("videoRows");
     if (!rows) return;
     new MutationObserver(function (muts) {
-      /* Ignore mutations caused by our own ad-card insertion. */
+      /* 2A rescue: a homepage re-render replaces whole sections, ad
+         cards included. Park any ad card found in a removed subtree
+         so refresh reuses that same node instead of minting a new
+         slot. Cards we merely moved are connected again by the time
+         this runs, and parkCard skips connected cards. */
+      muts.forEach(function (m) {
+        Array.prototype.forEach.call(m.removedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.classList && n.classList.contains("ad-card")) parkCard(n);
+          else if (n.querySelectorAll) {
+            Array.prototype.forEach.call(n.querySelectorAll(".ad-card"), parkCard);
+          }
+        });
+      });
       /* Ignore our own ad-card insertion/removal AND anything an ad
          script injects inside an ad card (ExoClick fills its <ins> in
          the page DOM) — reacting to that recreated every ad card in a
@@ -231,7 +315,12 @@
       });
       if (external) schedule();
     }).observe(rows, { childList: true, subtree: true });
-    window.matchMedia("(max-width: 760px)").addEventListener("change", schedule);
+    /* 3A: resize can change the measured column count (2/4/5/6/8
+       steps, rotation, window drag) — re-measure and re-place the
+       same nodes. schedule() debounces; refresh() no-ops when the
+       placement is already right, so same-column resizes cost
+       nothing and never touch a loaded creative. */
+    window.addEventListener("resize", schedule);
     schedule();
   }
 

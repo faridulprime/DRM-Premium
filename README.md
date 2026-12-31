@@ -1,6 +1,15 @@
 # DRM– Premium. </>
 
-Premium movie website — https://drmpremium.bond (Cloudflare Pages, no build step).
+Premium movie website — https://drmpremium.bond (Cloudflare Pages).
+Deploy exclusion (10B, 2027-01-01): dashboard build command
+`node scripts/build-pages.mjs`, output directory `dist` — internal
+paths (`migrations/`, `docs/`, `telegram-bot/`, `functions/`,
+`scripts/`, `*.md`, `*.sql`) never reach the public output, and
+`functions/_middleware.js` 404s them as a second layer. Until the
+dashboard pair is set together the repo root is served and only the
+middleware layer is active. The third-party push service worker was
+removed the same day (9A): root `sw.js` is only a self-unregistering
+kill switch — never reintroduce a remote-import service worker.
 All user-facing site text is English. These READMEs may mix Bengali and English;
 they are developer notes, not site text.
 

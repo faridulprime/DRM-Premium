@@ -14,15 +14,18 @@ add its rules to shared/header/homepage CSS.
 - `search.js` — input listener (140ms debounce), submit button, `?q=`
   URL restore/sync, and video matching (title/category/genre/actor/
   cast/year/storyline/language/country/quality, multi-word AND).
-  Loaded right after `homepage.js`. Filtering is client-side; there is
-  no search API endpoint.
+  Loaded right after `homepage.js`. Matching/ranking run server-side
+  (1A, gallery site-big-errors-10): homepage sends `q` to
+  `GET /api/videos` and paints the ranked page; `matches()`/`rank()`/
+  `reason()` here still label result cards and filter staff pending
+  cards locally.
 
 ## Interface
 `window.DRMSearch`: `query()`, `matches(video)`, `rank(video)`, `reason(video)`,
 `restoreQuery(params)`, `syncQuery(params)` — used by homepage.js's
 `render()`, `renderMoviesPanel()`, `restoreHomeFilters()` and
 `syncHomeFilterUrl()`. In return `search.js` uses homepage.js's `$`,
-`render()`, `syncHomeFilterUrl()`, `renderLimit`, `RENDER_BATCH`
+`render()`, `syncHomeFilterUrl()`, `renderMoviesPanel()`
 (classic scripts, shared scope).
 
 ## 2A Relevance ranking (2026-12-26, gallery uiux-errors-10b)
@@ -39,11 +42,12 @@ those styles live at the end of `search.css`.
 ## What remains elsewhere
 - The category filter (1A Frosted Category Pill, shares the URL as
   `?category=`) is homepage logic in `homepage/homepage.js`.
-- 4A Did-you-mean (`DRMSearch.suggestion(pool)` in `search.js`,
-  `.search-dym` frosted card styles at the end of `search.css`):
-  on no/weak (non-title) search results the homepage shows the
-  closest real title by edit distance; tapping it applies that
-  title as the query.
+- 4A Did-you-mean (`.search-dym` frosted card styles at the end of
+  `search.css`): on no/weak (non-title) search results the API
+  returns a `suggestion` (same edit-distance rule, computed over the
+  filtered scope server-side) and the homepage shows the closest
+  real title; tapping it applies that title as the query.
+  `DRMSearch.suggestion(pool)` remains for local pools.
 - Other pages' own search boxes (signup, Chats panel, public-profile
   upload search) belong to those components; this one is homepage-only.
 
@@ -84,3 +88,15 @@ into the other instantly, either x clear (`#searchClear` desktop /
 empties both, and `restoreQuery()` starts both in sync. Logic in
 `search/search.js` (`mirrorSearchQuery()`); the header input stays
 the single source `DRMSearch.query()` reads.
+
+## Slim-bar search mirror (5B, gallery site-big-errors-10)
+
+The mobile slim bar carries a real search input
+(`#slimSearchInput`, markup/open-close in `homepage.js`
+`initSlimBar()`, bar layout in `header/header.css`, pill styles
+at the end of `search.css`). It is a third mirror of the same
+query: typing there dispatches into `#search` (render/URL sync
+run once), header/Movies typing mirrors back via
+`mirrorSearchQuery()`, its x clear (`#slimSearchClear`) empties
+all three, and Enter only dismisses the keyboard — no scroll
+dock, no scroll jump.

@@ -121,6 +121,8 @@ function closeMenu(focus=false){
 }
 function openMenu(key){
  if(!groups().some(g=>g.key===key)||activeMenu===key)return;
+ /* 1A: count pills are server-counted per group, fetched on open. */
+ window.DRMFolderCounts?.ensure(key);
  document.body.classList.remove("folder-nav-focus-closing");
  document.body.classList.add("folder-nav-focus-mode");
  activeMenu=key;
@@ -131,29 +133,16 @@ function toggleMenu(key){
  else openMenu(key);
 }
 /* 3A Count Pill Folders (gallery uiux-errors-10d): every folder
-   shows how many real titles it holds, counted with the same
-   client-side matcher the click filter uses (homepage.js
-   DRMFolderFilter.matches over /api/videos), so the pill can never
-   promise more than the folder opens. Unknown (catalogue not loaded
-   yet) = no pill, never a fake 0. Cached per videos array. */
-let folderCountCache={pool:null,map:new Map()};
+   shows how many real titles it holds. 1A server pagination: the
+   browser no longer holds the catalogue, so counts come from
+   GET /api/videos?counts=<group> (homepage.js DRMFolderCounts),
+   counted server-side with the same folder predicates the filter
+   uses, candidate AND category AND every other active group — the
+   pill can never promise more than the folder opens. Unknown
+   (counts not fetched yet) = no pill, never a fake 0. */
 function folderTitleCount(g,baseLabel,label,year){
- const pool=(typeof videos!=="undefined"&&Array.isArray(videos))?videos:null;
- if(!pool||!window.DRMFolderFilter?.matches)return null;
- if(folderCountCache.pool!==pool)folderCountCache={pool,map:new Map()};
- /* 6A: count = candidate AND category AND every other active
-    group, so the pill matches what the combined filter opens. */
- const sig=window.DRMFolderFilter.signature?window.DRMFolderFilter.signature():"";
- const key=sig+"|"+g.key+"|"+baseLabel+"|"+(year||"");
- if(!folderCountCache.map.has(key)){
-  const f={group:g.key,label,canonical:baseLabel,year:year||undefined};
-  const others=[...activeByGroup.values()].filter(x=>x.group!==g.key);
-  const match=window.DRMFolderFilter.matchesAll
-   ?v=>window.DRMFolderFilter.matchesAll(v,[...others,f])
-   :v=>window.DRMFolderFilter.matches(v,f);
-  folderCountCache.map.set(key,pool.reduce((n,v)=>n+(match(v)?1:0),0));
- }
- return folderCountCache.map.get(key);
+ const key=g.key==="year"?String(year):baseLabel;
+ return window.DRMFolderCounts?window.DRMFolderCounts.get(g.key,key):null;
 }
 /* 2A: apply one panel's finder query — matching folders get the
    gallery hit highlight, non-matches hide, count line updates. */
@@ -210,13 +199,14 @@ function folderGroupTabIcon(key){
 }
 function renderCategories(){
  const gs=groups();
+ if(activeMenu)window.DRMFolderCounts?.ensure(activeMenu);
  if(activeMenu&&!gs.some(g=>g.key===activeMenu)){activeMenu="";document.body.classList.remove("folder-nav-focus-mode","folder-nav-focus-closing")}
  nav.innerHTML='<div class="folder-nav-tabs" role="group" aria-label="Movie folder categories">'+gs.map(g=>
   '<button type="button" class="folder-nav-tab'+(activeMenu===g.key?' is-open':'')+'" data-category-menu="'+g.key+'" aria-expanded="'+(activeMenu===g.key)+'" aria-controls="folder-navFolderPanel-'+g.key+'">'+folderGroupTabIcon(g.key)+'<span class="tab-label">'+DRMUtils.esc(g.title)+'</span><svg class="folder-nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
  ).join('')+'<span class="movie-library-home-count" id="movieLibraryCount">'+count().toLocaleString("en-US")+' folders · '+movies.length.toLocaleString("en-US")+' movies</span></div>'+gs.map(renderPanel).join('');
  syncMenuState(true);
 }
-function updateCount(){const el=$("#movieLibraryCount");if(el)el.textContent=count().toLocaleString("en-US")+" folders · "+(typeof videos!=="undefined"&&Array.isArray(videos)?videos.length:movies.length).toLocaleString("en-US")+" movies"}
+function updateCount(){const el=$("#movieLibraryCount");if(el)el.textContent=count().toLocaleString("en-US")+" folders · "+(window.DRMFolderCounts?.total()??movies.length).toLocaleString("en-US")+" movies"}
 async function loadTaxonomy(){
  try{
   const d=window.MovieFolders?.loadTaxonomy?await window.MovieFolders.loadTaxonomy():await (async()=>{const response=await fetch("/homepage/folders/folders-taxonomy.json",{cache:"no-cache"});if(!response.ok)throw Error("MovieFolders taxonomy unavailable");return response.json()})();
@@ -234,8 +224,9 @@ async function loadTaxonomy(){
  }
 }
 function renderMovies(){host.innerHTML=movies.length?movies.map(v=>'<article class="movie-library-movie-card" data-movie-id="'+DRMUtils.esc(v.id)+'"><button type="button" class="movie-library-movie-open" data-movie-id="'+DRMUtils.esc(v.id)+'" aria-label="Play '+DRMUtils.esc(v.title)+'"><img src="'+DRMUtils.esc(thumb(v))+'" alt="" loading="lazy" decoding="async"><span class="movie-library-movie-play" aria-hidden="true">▶</span></button><div class="movie-library-movie-copy"><h3>'+DRMUtils.esc(v.title)+'</h3><p>'+DRMUtils.esc(v.description||v.category||"Watch movie")+'</p>'+(v.release_year?'<small>'+DRMUtils.esc(v.release_year)+'</small>':"")+'</div></article>').join(""):'<p class="empty movie-library-empty">'+(query?"No matches found.":"No published movies in this category and year yet.")+'</p>';updateCount();$("#movieLibraryMore").hidden=!hasMore||Boolean(query)}
-/* Folder filtering is client-side over the real /api/videos array
-   (homepage.js window.DRMFolderFilter) — the MovieFolders folder database is not
+/* Folder filtering is server-side over /api/videos pages
+   (homepage.js window.DRMFolderFilter sends the folder groups as
+   API filters) — the MovieFolders folder database is not
    installed, so browsing it only ever returned an empty grid. The folder
    panel design is unchanged; 6A: clicking a folder sets only its
    own group (genre/year/dubbed/… combine AND with each other and

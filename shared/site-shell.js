@@ -7,6 +7,26 @@
 (() => {
   "use strict";
 
+  /* 9A (2027-01-01): the third-party push service worker is removed.
+     Nothing on this site registers a service worker; unregister any
+     registration an existing visitor still carries (and clear its
+     caches) so no remote script keeps control of the origin. Runs
+     every load — a no-op once clean, and it also undoes any ad tag
+     that tries to re-register one. /sw.js is the matching
+     self-unregistering kill switch for the worker update path. */
+  try {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(async (regs) => {
+        if (!regs.length) return;
+        await Promise.all(regs.map((reg) => reg.unregister().catch(() => false)));
+        if ("caches" in window) {
+          const keys = await caches.keys().catch(() => []);
+          await Promise.all(keys.map((key) => caches.delete(key).catch(() => false)));
+        }
+      }).catch(() => {});
+    }
+  } catch (e) { /* cleanup must never break the page */ }
+
   /* ================= Shared Patel open/close motion (2026-12-04) ================= */
   /* One motion language for every menu/drawer/dialog on the site, copied from the
      /signup "Patel window" (signup.js openSignup/closeSignup): open = 700ms expo-out

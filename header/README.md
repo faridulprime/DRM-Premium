@@ -78,3 +78,10 @@ The homepage header lives here. One component = this folder only.
   wiring are homepage-only (`initSlimBar()` in `homepage/homepage.js`,
   like the rest of the header click wiring), so other header pages
   never render it.
+- 5B Slim-bar search (gallery site-big-errors-10): on mobile the
+  slim bar's search button expands a real search input inside the
+  bar itself (`.slim-bar.search-open` layout here: title + bell
+  hidden, input takes the free space) and focuses it with
+  `preventScroll`, so the page never jumps to the off-screen
+  header input. Pill styles + query sync are owned by `search/`;
+  desktop keeps scroll-to-top + header-input focus.

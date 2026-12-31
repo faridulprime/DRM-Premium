@@ -90,3 +90,13 @@ lazily), dedupes one report per identity+card per 24h
 (`already:true`), accepts the session user or the signed guest
 cookie, and notifies Owner/Moderators (`video_report`). Success and
 failure feedback stay inside the sheet; the page never reloads.
+
+## Long-press click swallow (4A, gallery site-big-errors-10)
+
+A successful 550ms touch long-press opens the card context menu
+and arms a one-click swallow (capture listener registered before
+the heart/trailer handlers in `content-card.js`): the click fired
+when the finger lifts is consumed whole, so it cannot open the
+detail, toggle the heart, start the trailer, or close the menu.
+Normal taps and right-click are untouched; if no release click
+fires, the swallow expires 700ms after touchend/touchcancel.

@@ -3,8 +3,8 @@
    homepage.js init() has started but its first await (API fetch) has not
    resolved yet — the listeners below are registered before any render.
    Dependencies from homepage.js (classic scripts, shared lexical scope):
-   $ (querySelector), render(), syncHomeFilterUrl(), renderLimit and
-   RENDER_BATCH. Interface used by homepage.js: window.DRMSearch with
+   $ (querySelector), render(), syncHomeFilterUrl() and
+   renderMoviesPanel(). Interface used by homepage.js: window.DRMSearch with
    query(), matches(video), restoreQuery(params), syncQuery(params). */
 let searchRenderTimer = null;
 /* 2A Relevance Aurora Rank (gallery uiux-errors-10b): exact title
@@ -132,10 +132,11 @@ window.DRMSearch = {
    the pending render flushes at once, the input blurs so the mobile
    keyboard dismisses, the results scroll into view and the count
    pill pulses. The old click-only re-dispatch is deleted. */
-function searchEnterDock(input) {
+async function searchEnterDock(input) {
   clearTimeout(searchRenderTimer);
-  renderLimit = RENDER_BATCH;
-  render();
+  /* 1A: search is a server page now — wait for it before scrolling
+     to the result count, or the target does not exist yet. */
+  await render();
   const moviesOpen = !$("#moviesPanel")?.hidden;
   if (moviesOpen) renderMoviesPanel();
   input?.blur(); /* mobile keyboard dismiss */
@@ -170,19 +171,29 @@ $("#movieLibrarySearch")?.addEventListener("keydown", (e) => {
    Movies input only mirrors into it (dispatching its input event
    so render/URL sync run once, through the one handler below).
    The old one-way 250ms-debounced copy in folders-navigation.js
-   is deleted. */
+   is deleted.
+   5B (gallery site-big-errors-10): the mobile slim-bar input
+   (#slimSearchInput, markup/open-close in homepage.js initSlimBar)
+   is a third mirror of the same query — typing there mirrors into
+   the header input exactly like the Movies input, and typing in
+   the header/Movies inputs mirrors back into it here. Setting
+   .value fires no input event, so there is no mirror loop; the
+   focused slim input is never rewritten with a different value
+   than the one it just sent. */
 function mirrorSearchQuery(value) {
   const movies = $("#movieLibrarySearch");
   if (movies && movies.value !== value) movies.value = value;
+  const slim = $("#slimSearchInput");
+  if (slim && slim.value !== value) slim.value = value;
   const has = Boolean(value);
   const clear = $("#searchClear"); if (clear) clear.hidden = !has;
   const moviesClear = $("#movieLibrarySearchClear"); if (moviesClear) moviesClear.hidden = !has;
+  const slimClear = $("#slimSearchClear"); if (slimClear) slimClear.hidden = !has;
 }
 $("#search")?.addEventListener("input", () => {
   mirrorSearchQuery($("#search").value);
   try { syncHomeFilterUrl(); } catch (e) { /* render must still run */ }
   clearTimeout(searchRenderTimer);
-  renderLimit = RENDER_BATCH;
   searchRenderTimer = setTimeout(() => {
     render();
     /* 4A: the Movies mirror's grid follows the same query. */
@@ -194,7 +205,23 @@ $("#movieLibrarySearch")?.addEventListener("input", (e) => {
   header.value = e.target.value;
   header.dispatchEvent(new Event("input", { bubbles: true }));
 });
-[["#searchClear", "#search"], ["#movieLibrarySearchClear", "#movieLibrarySearch"]].forEach(([btnSel, inputSel]) => {
+/* 5B: slim-bar typing takes the same one path into the header
+   input (render debounce + URL sync run once, in the #search
+   handler above); nothing here scrolls the page. */
+$("#slimSearchInput")?.addEventListener("input", (e) => {
+  const header = $("#search"); if (!header) return;
+  header.value = e.target.value;
+  header.dispatchEvent(new Event("input", { bubbles: true }));
+});
+/* 5B: Enter / keyboard Search in the slim bar only dismisses the
+   keyboard — live results are already rendering from the input
+   events, and searchEnterDock's scroll-into-view would break the
+   no-scroll-jump promise, so it is deliberately not called. */
+document.querySelector(".slim-bar-search")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("#slimSearchInput")?.blur();
+});
+[["#searchClear", "#search"], ["#movieLibrarySearchClear", "#movieLibrarySearch"], ["#slimSearchClear", "#slimSearchInput"]].forEach(([btnSel, inputSel]) => {
   $(btnSel)?.addEventListener("click", () => {
     const header = $("#search"); if (!header) return;
     header.value = "";

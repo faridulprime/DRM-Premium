@@ -54,7 +54,8 @@ Polling every 15s (unless the user turned Auto-refresh off, below).
   anywhere on a row routes by type and marks it read — follow →
   actor profile; pending upload/edit and rejected → moderation detail
   dialog (Approve/Reject/Undo unchanged, buttons stopPropagation and
-  never route); approved/other card notifications → card detail
+  never route); `follower_upload` (8A new-upload, batched per
+  uploader, mute-aware) and approved/other card notifications → card detail
   (`DRMContentDetail.open`, fallback `/?v=<id>`); message/reply →
   that peer's thread (dock on homepage, else `/messages?with=<id>`);
   other actor notifications → actor profile. Avatar and name are

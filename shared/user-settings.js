@@ -1,18 +1,21 @@
 /* DRM-Premium user settings persistence (2026-12-14, owner spec 1C/2/3B/4C/5B/6A/7A/9A/10B).
    Guest: settings live ONLY on this device (localStorage), namespaced by a
    stable per-browser device id so people sharing one IP/WiFi never clash.
-   No server calls for guests. Logged-in: settings save to the account
-   (GET/POST/DELETE /api/user-settings), debounced; device settings apply
-   immediately first, then the account copy is fetched and, if it differs
-   from this device's guest settings, the user is asked (in-page dialog)
-   which to keep. Logout erases settings from the browser; the account
-   copy stays. Passwords/tokens/OTP are NEVER stored here — preferences only. */
+   No server calls for guests. Logged-in (7A, gallery site-big-errors-10):
+   the ACCOUNT copy is always the base and this device's changes are an
+   overlay diff layered on top — a reload in "This device" mode starts
+   from the account values, never from defaults, so one toggle can no
+   longer overwrite the whole account set. "Saved" is shown only after
+   the server confirms; a failed save keeps the overlay on this device
+   and offers Retry. Logout erases settings from the browser; the
+   account copy stays. Passwords/tokens/OTP are NEVER stored here. */
 (function(){
 "use strict";
 if(window.DRMSettings)return;
 var DEVICE_KEY="drm-device-id";
 var GUEST_PREFIX="drm-settings:guest:";
 var DECIDED_PREFIX="drm-settings:decided:";
+var OVERLAY_PREFIX="drm-settings:overlay:";
 /* Every preference key the site already keeps in localStorage. */
 var PREF_KEYS=["drm_audio_pref","drm-theme","drm-emoji-tone","drm-emoji-recent",
  "drm-upload-actor-photos"];
@@ -40,11 +43,15 @@ var user=null;              /* logged-in user or null (guest) */
 var boundUserId=null,bindingPromise=null; /* account bind dedupe */
 var extra={};               /* language / notifications / sidebar etc. */
 try{var _bootGuest=JSON.parse(lsGet(GUEST_PREFIX+DEV)||"null");if(_bootGuest&&_bootGuest.extra&&typeof _bootGuest.extra==="object")extra=_bootGuest.extra;}catch(e){}
-var saveTimer=null,lastSent="";
+var saveTimer=null;
 var accountRevision=null;  /* server revision this device last synced */
-var baseSnapshot=null;     /* settings as last known on the server */
+var baseSnapshot=null;     /* account base: settings as last known on the server */
+var deviceOverlay=null;    /* this device's diff layered over the account base */
+var prevLocal=null;        /* last local snapshot (diff source before base loads) */
+var applyingSnapshot=false;/* applying base/overlay must not record itself as a change */
+var saveState="idle",saveUiArmed=false,saveInFlight=null,savePill=null,savePillTimer=null;
 function snapshot(){
- var out={v:1,keys:{},extra:extra};
+ var out={v:1,keys:{},extra:clone(extra)};
  PREF_KEYS.forEach(function(k){var v=lsGet(k);if(v!==null)out.keys[k]=v;});
  return out;
 }
@@ -60,12 +67,14 @@ function stripSecrets(o){
 }
 function applySnapshot(s){
  if(!s||typeof s!=="object")return;
+ applyingSnapshot=true;
  if(s.keys)PREF_KEYS.forEach(function(k){
    if(typeof s.keys[k]==="string")lsSet(k,s.keys[k]);else lsDel(k);
  });
- extra=(s.extra&&typeof s.extra==="object")?s.extra:{};
+ extra=(s.extra&&typeof s.extra==="object")?clone(s.extra):{};
+ applyingSnapshot=false;
  applyExtra();
- try{window.dispatchEvent(new CustomEvent("drm-settings-applied",{detail:{settings:s}}));}catch(e){}
+ try{window.dispatchEvent(new CustomEvent("drm-settings-applied",{detail:{settings:clone(s)}}));}catch(e){}
 }
 function applyExtra(){
  if(extra.language)document.documentElement.lang=extra.language;
@@ -82,74 +91,235 @@ function guestLoad(){
  try{return JSON.parse(lsGet(GUEST_PREFIX+DEV)||"null");}catch(e){return null;}
 }
 function clone(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return o;}}
-/* Merge only this device's changes (base -> local) onto the latest
-   server settings, so a change made on another device in the
-   meantime is kept instead of being overwritten. */
-function mergeLocalChanges(base,local,server){
- var out=clone(server)||{v:1,keys:{},extra:{}};
- out.keys=out.keys||{};out.extra=out.extra||{};
- [["keys"],["extra"]].forEach(function(part){
-   var k=part[0],b=(base&&base[k])||{},l=(local&&local[k])||{};
-   var names={};Object.keys(b).forEach(function(n){names[n]=1;});
-   Object.keys(l).forEach(function(n){names[n]=1;});
-   Object.keys(names).forEach(function(n){
-     if(JSON.stringify(b[n])===JSON.stringify(l[n]))return; /* unchanged here */
-     if(n in l)out[k][n]=clone(l[n]);else delete out[k][n];
-   });
+/* ---- 7A account base + device overlay ----
+   Effective settings = account base with the device overlay applied.
+   The overlay holds ONLY keys this device actually changed (null =
+   deleted here), persisted per account+device so an unsaved change
+   survives a reload and can be retried — it is never a whole
+   snapshot, so defaults can never clobber the account. */
+function emptySettings(){return {v:1,keys:{},extra:{}};}
+function normalizeSettings(s){
+ var out=emptySettings();
+ if(s&&typeof s==="object"){
+  if(s.keys&&typeof s.keys==="object")out.keys=clone(s.keys);
+  if(s.extra&&typeof s.extra==="object")out.extra=clone(s.extra);
+ }
+ return out;
+}
+function overlayIsEmpty(o){
+ return !o||(!Object.keys(o.keys||{}).length&&!Object.keys(o.extra||{}).length);
+}
+function overlayStorageKey(){return user?OVERLAY_PREFIX+user.id+":"+DEV:null;}
+function loadOverlay(){
+ var k=overlayStorageKey();if(!k)return null;
+ try{var o=JSON.parse(lsGet(k)||"null");
+  if(o&&typeof o==="object")return {keys:(o.keys&&typeof o.keys==="object")?o.keys:{},
+   extra:(o.extra&&typeof o.extra==="object")?o.extra:{}};
+ }catch(e){}
+ return null;
+}
+function persistOverlay(){
+ var k=overlayStorageKey();if(!k)return;
+ if(overlayIsEmpty(deviceOverlay))lsDel(k);
+ else lsSet(k,JSON.stringify(deviceOverlay));
+}
+function clearOverlay(){deviceOverlay=null;var k=overlayStorageKey();if(k)lsDel(k);}
+function applyOverlay(base,overlay){
+ var out=normalizeSettings(base);
+ if(!overlay)return out;
+ ["keys","extra"].forEach(function(part){
+  var entries=overlay[part]||{};
+  Object.keys(entries).forEach(function(k){
+   if(entries[k]===null)delete out[part][k];else out[part][k]=clone(entries[k]);
+  });
  });
  return out;
 }
-async function saveNow(settingsObj,retried){
- var payload={settings:settingsObj};
+/* Diff of local against a known base (deletions included). Only used
+   when local was derived from that base, so a missing key is a real
+   deletion — never an unloaded default. */
+function diffOverlay(base,local){
+ var out={keys:{},extra:{}};
+ ["keys","extra"].forEach(function(part){
+  var b=(base&&base[part])||{},l=(local&&local[part])||{};
+  var names={};Object.keys(b).forEach(function(n){names[n]=1;});
+  Object.keys(l).forEach(function(n){names[n]=1;});
+  Object.keys(names).forEach(function(n){
+   if(JSON.stringify(b[n])===JSON.stringify(l[n]))return;
+   out[part][n]=(n in l)?clone(l[n]):null;
+  });
+ });
+ return out;
+}
+/* Overlay from a standalone device snapshot ("This device" choice /
+   first login): only keys the device actually has count as choices;
+   anything missing inherits the account value instead of deleting it. */
+function presentOverlay(local){
+ var out={keys:{},extra:{}};
+ if(!local)return out;
+ ["keys","extra"].forEach(function(part){
+  var l=local[part]||{};
+  Object.keys(l).forEach(function(n){out[part][n]=clone(l[n]);});
+ });
+ return out;
+}
+function pruneOverlay(){
+ if(!baseSnapshot||overlayIsEmpty(deviceOverlay))return;
+ deviceOverlay=diffOverlay(baseSnapshot,applyOverlay(baseSnapshot,deviceOverlay));
+ if(overlayIsEmpty(deviceOverlay))deviceOverlay=null;
+ persistOverlay();
+}
+function recordLocalChange(){
+ if(!user||applyingSnapshot)return;
+ var local=stripSecrets(clone(snapshot()));
+ if(baseSnapshot){
+  deviceOverlay=diffOverlay(baseSnapshot,local);
+  if(overlayIsEmpty(deviceOverlay))deviceOverlay=null;
+ }else{
+  /* Base not loaded yet (offline boot): record only what changed
+     since the last local snapshot, as explicit overlay entries. */
+  deviceOverlay=deviceOverlay||{keys:{},extra:{}};
+  if(prevLocal){
+   var d=diffOverlay(prevLocal,local);
+   ["keys","extra"].forEach(function(part){
+    Object.keys(d[part]).forEach(function(n){deviceOverlay[part][n]=d[part][n];});
+   });
+  }
+  if(overlayIsEmpty(deviceOverlay))deviceOverlay=null;
+ }
+ prevLocal=local;
+ persistOverlay();
+}
+/* Save status: "Saved" exists only after the server confirms (or a
+   guest's local write). Failure keeps the overlay and shows Retry —
+   in the settings sheet footer when open, else a small pill. */
+function saveStatusHtml(){
+ if(saveState==="saving")return "Saving\u2026";
+ if(saveState==="saved")return "<b>\u2713 Saved</b> \u00b7 "+
+  new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" \u00b7 no reload";
+ if(saveState==="error")return "Could not save. "+
+  '<button type="button" data-drm-settings-retry style="background:#0866ff;color:#fff;border:0;border-radius:999px;padding:4px 14px;font:inherit;font-weight:700;cursor:pointer">Retry</button>';
+ return "";
+}
+function setSaveState(state,arm){
+ saveState=state;
+ if(arm)saveUiArmed=true;
+ var footer=document.querySelector("[data-set-saved]");
+ if(footer&&(state==="saving"||state==="saved"||state==="error")){
+  footer.classList.toggle("is-error",state==="error");
+  footer.innerHTML=saveStatusHtml();
+ }
+ clearTimeout(savePillTimer);
+ var showPill=!footer&&(state==="error"||(saveUiArmed&&(state==="saving"||state==="saved")));
+ if(showPill){
+  if(!savePill){
+   savePill=document.createElement("div");
+   savePill.setAttribute("role","status");savePill.setAttribute("aria-live","polite");
+   savePill.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:10px;background:rgba(28,28,29,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:10px 18px;color:#f5f5f7;font:14px 'Segoe UI',system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45)";
+   document.body.appendChild(savePill);
+  }
+  savePill.style.display="flex";
+  savePill.innerHTML=saveStatusHtml();
+  if(state==="saved")savePillTimer=setTimeout(function(){
+   if(savePill)savePill.style.display="none";saveUiArmed=false;
+  },2600);
+ }else if(savePill)savePill.style.display="none";
+ try{window.dispatchEvent(new CustomEvent("drm-settings-save-state",{detail:{state:state}}));}catch(e){}
+}
+document.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest("[data-drm-settings-retry]"))flushSave();
+});
+async function fetchAccountBase(){
+ try{
+  var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
+  if(!r.ok)return false;
+  var d=await r.json();
+  baseSnapshot=normalizeSettings(d.settings);
+  if(typeof d.revision==="number")accountRevision=d.revision;
+  return true;
+ }catch(e){return false;}
+}
+async function doSave(retried){
+ if(!user){guestSave();setSaveState("saved");return true;}
+ recordLocalChange();
+ if(!baseSnapshot){
+  setSaveState("saving");
+  if(!await fetchAccountBase()){setSaveState("error");return false;}
+  /* Start from the account values, overlay on top. */
+  applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+  prevLocal=stripSecrets(clone(snapshot()));
+  pruneOverlay();
+ }
+ if(overlayIsEmpty(deviceOverlay)){setSaveState("saved");return true;}
+ setSaveState("saving");
+ var merged=stripSecrets(applyOverlay(baseSnapshot,deviceOverlay));
+ var payload={settings:merged};
  if(accountRevision!==null)payload.baseRevision=accountRevision;
- var body=JSON.stringify(payload);
- if(body===lastSent&&!retried)return;
- lastSent=body;
  var r;
  try{
-   r=await origFetch("/api/user-settings",{method:"POST",credentials:"same-origin",
-     headers:{"Content-Type":"application/json"},body:body});
- }catch(e){lastSent="";return;}
+  r=await origFetch("/api/user-settings",{method:"POST",credentials:"same-origin",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ }catch(e){setSaveState("error");return false;}
  if(r.ok){
-   var d=null;try{d=await r.json();}catch(e){}
-   if(d&&typeof d.revision==="number")accountRevision=d.revision;
-   baseSnapshot=clone(settingsObj);
-   return;
+  var d=null;try{d=await r.json();}catch(e){}
+  if(d&&typeof d.revision==="number")accountRevision=d.revision;
+  baseSnapshot=merged;
+  clearOverlay();
+  prevLocal=clone(merged);
+  setSaveState("saved");
+  return true;
  }
  if(r.status===409&&!retried){
-   /* Another device saved first: pull its settings, reapply only
-      this device's changes on top, retry once with the new base. */
-   var c=null;try{c=await r.json();}catch(e){}
-   if(c&&typeof c.revision==="number"){
-     var merged=mergeLocalChanges(baseSnapshot,settingsObj,c.settings);
-     accountRevision=c.revision;
-     baseSnapshot=clone(c.settings);
-     applySnapshot(merged);
-     lastSent="";
-     return saveNow(merged,true);
-   }
+  /* Another device saved first: its settings become the new base,
+     this device's overlay reapplies on top, one retry. */
+  var c=null;try{c=await r.json();}catch(e){}
+  if(c&&typeof c.revision==="number"){
+   baseSnapshot=normalizeSettings(c.settings);
+   accountRevision=c.revision;
+   applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+   prevLocal=stripSecrets(clone(snapshot()));
+   return doSave(true);
+  }
  }
- lastSent="";
+ setSaveState("error");
+ return false;
+}
+function saveNow(){
+ if(saveInFlight)return saveInFlight;
+ var run=doSave(false);
+ saveInFlight=run;
+ run.then(function(){if(saveInFlight===run)saveInFlight=null;},
+          function(){if(saveInFlight===run)saveInFlight=null;});
+ return run;
+}
+function flushSave(){
+ clearTimeout(saveTimer);saveTimer=null;
+ saveUiArmed=true;
+ return saveNow();
 }
 function scheduleSave(){
+ recordLocalChange();
+ setSaveState("saving");
  clearTimeout(saveTimer);
  saveTimer=setTimeout(function(){
-   if(!user){guestSave();return;}          /* guest: device only, zero server */
-   saveNow(stripSecrets(snapshot()),false);
+  if(!user){guestSave();setSaveState("saved");return;} /* guest: device only, zero server */
+  saveNow();
  },2000);                                   /* debounced: no server pressure */
 }
 /* Capture existing preference writes site-wide without touching every feature. */
 var origSet=Storage.prototype.setItem,origDel=Storage.prototype.removeItem;
 Storage.prototype.setItem=function(k,v){
  origSet.call(this,k,v);
- if(this===window.localStorage&&PREF_KEYS.indexOf(k)!==-1)scheduleSave();
+ if(this===window.localStorage&&!applyingSnapshot&&PREF_KEYS.indexOf(k)!==-1)scheduleSave();
 };
 Storage.prototype.removeItem=function(k){
  origDel.call(this,k);
- if(this===window.localStorage&&PREF_KEYS.indexOf(k)!==-1)scheduleSave();
+ if(this===window.localStorage&&!applyingSnapshot&&PREF_KEYS.indexOf(k)!==-1)scheduleSave();
 };
 function eraseBrowserSettings(){
+ applyingSnapshot=true;
  PREF_KEYS.forEach(lsDel);
+ applyingSnapshot=false;
  lsDel(GUEST_PREFIX+DEV);
  extra={};
 }
@@ -160,7 +330,7 @@ window.fetch=function(input,init){
  var method=((init&&init.method)||(input&&input.method)||"GET").toUpperCase();
  var p=origFetch.apply(this,arguments);
  if(/\/api\/auth\/logout/.test(url)&&method==="POST"){
-   p=p.then(function(r){if(r.ok){user=null;boundUserId=null;accountRevision=null;baseSnapshot=null;lastSent="";eraseBrowserSettings();applyExtra();}return r;});
+   p=p.then(function(r){if(r.ok){clearOverlay();user=null;boundUserId=null;accountRevision=null;baseSnapshot=null;prevLocal=null;saveUiArmed=false;setSaveState("idle");eraseBrowserSettings();applyExtra();}return r;});
  }
  return p;
 };
@@ -233,7 +403,6 @@ function askMerge(accountSettings){
   wrap.className="drm-settings-backdrop";
   wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
   wrap.setAttribute("aria-labelledby","drmSettingsTitle");
-  var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>';
   if(mobile){
    var gear='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>';
    wrap.innerHTML='<div class="drm-settings-dlg drm-settings-d5">'
@@ -274,9 +443,9 @@ function askMerge(accountSettings){
   var closing=false;
   function finish(btn){
    if(closing)return;closing=true;
-   /* Zip flashSaved: green check "Saved" first, then close. */
-   if(btn){btn.classList.add("is-saved");btn.innerHTML=CHECK+"Saved";btn.setAttribute("aria-live","polite");}
-   setTimeout(closeSheet,900);
+   /* 7A: no "Saved" flash here — the choice is only saved once the
+      server confirms (flushSave status pill / sheet footer). */
+   setTimeout(closeSheet,250);
   }
   function closeSheet(){
    var done=function(){document.removeEventListener("keydown",onKey,true);document.body.style.overflow=prevOverflow;wrap.remove();style.remove();resolve(selected);};
@@ -380,20 +549,27 @@ async function openSettings(){
   }catch(e){}
  }
  if(!user){askGuest();return;}
- var account=null;
- try{
-   var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
-   if(r.ok){var gd=await r.json();account=gd.settings||null;
-     if(typeof gd.revision==="number")accountRevision=gd.revision;
-     baseSnapshot=clone(account);}
- }catch(e){}
+ /* 7A: always start from the account base. If it cannot be loaded,
+    nothing is chosen or overwritten — Retry re-runs the save path. */
+ if(!await fetchAccountBase()){setSaveState("error",true);return;}
+ var account=baseSnapshot;
  var choice=await askMerge(account);
  if(!choice)return;
  lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
- if(choice==="account"&&account){
-   applySnapshot(account); /* 6A: applied in place, never a reload */
+ if(choice==="account"){
+   clearOverlay();
+   applySnapshot(account); /* applied in place, never a reload */
+   prevLocal=stripSecrets(clone(snapshot()));
+   setSaveState("saved",true); /* account copy is already on the server */
  }else{
-   lastSent="";scheduleSave();           /* device wins -> save to account */
+   /* This device: its present keys become the overlay over the
+      account base (missing keys inherit, never delete), then save —
+      "Saved" only when the server confirms, Retry on failure. */
+   deviceOverlay=presentOverlay(stripSecrets(clone(snapshot())));
+   pruneOverlay();
+   applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+   prevLocal=stripSecrets(clone(snapshot()));
+   flushSave();
  }
 }
 /* 6A Frosted Settings Sheet (gallery uiux-errors-10d): Settings &
@@ -535,18 +711,29 @@ function openSettingsSheet(){
   +'<div class="drm-set-row"><span class="drm-set-grow"><span class="drm-set-t">Location public</span><span class="drm-set-s">Show your location on your public profile</span></span>'
   +'<button type="button" class="drm-set-switch" role="switch" data-set-privacy="location_public" aria-checked="true" aria-label="Location public" disabled></button></div>'
   +'<p data-set-privacy-note>Loading privacy…</p></div>'
-  +'<div class="drm-set-saved" data-set-saved role="status" aria-live="polite"><b>✓ Saved</b> · just now · no reload</div>'
+  +'<div class="drm-set-saved" data-set-saved role="status" aria-live="polite">Changes are saved automatically</div>'
   +'</div>';
  document.head.appendChild(style);
  document.body.appendChild(wrap);
  var prevOverflow=document.body.style.overflow;document.body.style.overflow="hidden";
  var prevFocus=document.activeElement;
  var savedEl=wrap.querySelector("[data-set-saved]");
- function markSaved(){
-  savedEl.classList.remove("is-error");
-  savedEl.innerHTML="<b>✓ Saved</b> · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · no reload";
+ /* 7A: markSaved is only for server-confirmed saves (privacy PUT);
+    settings toggles go through scheduleSave -> setSaveState. */
+ function markSaved(){setSaveState("saved",true);}
+ var privacyRetry=null;
+ function markError(msg,retryFn){
+  savedEl.classList.add("is-error");
+  privacyRetry=retryFn||null;
+  savedEl.innerHTML="";
+  savedEl.appendChild(document.createTextNode(msg+" "));
+  if(retryFn){
+   var rb=document.createElement("button");
+   rb.type="button";rb.textContent="Retry";rb.setAttribute("data-set-privacy-retry","");
+   rb.style.cssText="background:#0866ff;color:#fff;border:0;border-radius:999px;padding:4px 14px;font:inherit;font-weight:700;cursor:pointer";
+   savedEl.appendChild(rb);
+  }
  }
- function markError(msg){savedEl.classList.add("is-error");savedEl.textContent=msg;}
  function syncValues(){
   wrap.querySelectorAll("[data-set-pref]").forEach(function(b){
    b.setAttribute("aria-checked",String(setPrefValue(b.dataset.setPref,b.dataset.setDef==="1")));
@@ -562,6 +749,10 @@ function openSettingsSheet(){
   try{window.dispatchEvent(new CustomEvent("drm-settings-applied",{detail:{settings:snapshot()}}));}catch(e){}
  }
  syncValues();
+ if(saveState==="saving"||saveState==="error")setSaveState(saveState);
+ /* Account base may still be loading: re-sync once it lands so the
+    sheet never shows defaults over account values (7A). */
+ bindAccount().then(function(){if(wrap.isConnected)syncValues();});
  /* Privacy: real profile visibility, loaded then saved per toggle. */
  var privacyNote=wrap.querySelector("[data-set-privacy-note]");
  (async function(){
@@ -693,6 +884,7 @@ function openSettingsSheet(){
  document.addEventListener("keydown",onKey,true);
  window.addEventListener("drm-settings-applied",onApplied);
  wrap.addEventListener("click",async function(e){
+  if(e.target.closest("[data-set-privacy-retry]")){if(privacyRetry)privacyRetry();return;}
   if(e.target===wrap||e.target.closest("[data-set-close]")){closeSheet();return;}
   if(e.target.closest("[data-set-sync]")){await openSettings();syncValues();return;}
   var tsBtn=e.target.closest("[data-set-textsize]");
@@ -700,22 +892,26 @@ function openSettingsSheet(){
    var v=tsBtn.dataset.setTextsize;
    extra.displayTextSize=v;delete extra.displayLargerText;applyExtra();scheduleSave();
    try{lsSet("drm-displayTextSize",v);lsDel("drm-displayLargerText");}catch(err){}
-   syncValues();announce();markSaved();return;
+   syncValues();announce();return; /* Saved after server OK only */
   }
   var priv=e.target.closest("[data-set-privacy]");
   if(priv){
    var nextPriv=priv.getAttribute("aria-checked")!=="true";
-   priv.disabled=true;
-   var payload={};payload[priv.dataset.setPrivacy]=nextPriv;
-   try{
-    var pr=await origFetch("/api/profile",{method:"PUT",credentials:"same-origin",
-     headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-    var pd=await pr.json().catch(function(){return {};});
-    if(!pr.ok)throw new Error(pd.error||"Could not save privacy.");
-    priv.setAttribute("aria-checked",String(pd.profile[priv.dataset.setPrivacy]!==0));
-    markSaved();
-   }catch(err){markError(err.message||"Could not save privacy.");}
-   priv.disabled=false;return;
+   var savePrivacy=async function(){
+    priv.disabled=true;
+    setSaveState("saving",true);
+    var payload={};payload[priv.dataset.setPrivacy]=nextPriv;
+    try{
+     var pr=await origFetch("/api/profile",{method:"PUT",credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+     var pd=await pr.json().catch(function(){return {};});
+     if(!pr.ok)throw new Error(pd.error||"Could not save privacy.");
+     priv.setAttribute("aria-checked",String(pd.profile[priv.dataset.setPrivacy]!==0));
+     markSaved(); /* server confirmed */
+    }catch(err){markError(err.message||"Could not save privacy.",savePrivacy);}
+    priv.disabled=false;
+   };
+   savePrivacy();return;
   }
   var sw=e.target.closest("[data-set-pref]");
   if(!sw)return;
@@ -727,7 +923,7 @@ function openSettingsSheet(){
    origFetch("/api/presence",{method:"POST",headers:{"Content-Type":"application/json"},
     credentials:"same-origin",body:JSON.stringify(next?{}:{active:false})}).catch(function(){});
   }
-  announce();markSaved();
+  announce(); /* Saved after server OK only (scheduleSave status) */
  });
  wrap.querySelector("[data-set-close]").focus({preventScroll:true});
 }
@@ -773,36 +969,72 @@ async function initAccount(knownUser){
   knownUser=me.user;
  }
  if(boundUserId===knownUser.id&&user)return;
- if(user&&user.id!==knownUser.id){accountRevision=null;baseSnapshot=null;lastSent="";}
+ if(user&&user.id!==knownUser.id){accountRevision=null;baseSnapshot=null;deviceOverlay=null;prevLocal=null;}
  user=knownUser;boundUserId=user.id;
- var account=null;
+ var account=null,accountLoaded=false;
  try{
    var r=await origFetch("/api/user-settings",{credentials:"same-origin"});
-   if(r.ok){var gd2=await r.json();account=gd2.settings||null;
+   if(r.ok){var gd2=await r.json();account=gd2.settings||null;accountLoaded=true;
      if(typeof gd2.revision==="number")accountRevision=gd2.revision;
-     baseSnapshot=clone(account);}
+     baseSnapshot=normalizeSettings(account);}
  }catch(e){}
- var device=guestLoad()||snapshot();       /* 5B: device settings already applied */
+ var device=guestLoad()||snapshot();
  var decidedRaw=lsGet(DECIDED_PREFIX+user.id+":"+DEV),decided=!!decidedRaw;
- if(account&&meaningful(device)&&!sameSettings(device,account)&&!decided){
-   var choice=await askMerge(account);     /* 4C: ask the user */
-   if(!choice){/* not now: keep device settings, ask again next load */}
-   else{lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
-   if(choice==="account"){
-     applySnapshot(account); /* 6A: applied in place, never a reload */
-   }else{
-     lastSent="";scheduleSave();           /* device wins -> save to account */
-   }}
- }else if(account&&(!meaningful(device)||sameSettings(device,account)||decidedRaw!=="device")){
-   /* Account extra must reach DRMSettings.get() on every load (chat
-      prefs etc.), not only on a fresh device. Old decided="1" records
-      predate storing the choice; account was the dialog default. */
-   if(account.extra&&typeof account.extra==="object"){extra=account.extra;applyExtra();}
-   if(!meaningful(device))applySnapshot(account);
- }else if(!account&&meaningful(device)){
-   lastSent="";scheduleSave();             /* first login: device settings go to account */
+ deviceOverlay=loadOverlay();
+ var overlayPending=!overlayIsEmpty(deviceOverlay);
+ if(!accountLoaded){
+  /* Offline / server error: keep local values, keep the overlay,
+     never save a whole snapshot blind. Retry fetches the base
+     first, then layers the overlay on it. */
+  prevLocal=stripSecrets(clone(snapshot()));
+  if(overlayPending)setSaveState("error",true);
+  lsDel(GUEST_PREFIX+DEV);
+  return;
  }
+ if(meaningful(account)&&meaningful(device)&&!sameSettings(device,account)&&!decided&&!overlayPending){
+   var choice=await askMerge(account);     /* 4C: ask the user */
+   if(!choice){
+     /* Not now: device keys ride as an unsaved overlay over the
+        account base; ask again next load, overwrite nothing. */
+     deviceOverlay=presentOverlay(device);pruneOverlay();
+     applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+   }else{
+     lsSet(DECIDED_PREFIX+user.id+":"+DEV,choice);
+     if(choice==="account"){
+       clearOverlay();
+       applySnapshot(account); /* applied in place, never a reload */
+     }else{
+       deviceOverlay=presentOverlay(device);pruneOverlay();
+       applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+       flushSave(); /* Saved only after server OK, Retry on failure */
+     }
+   }
+ }else if(decidedRaw==="device"){
+   /* 7A core fix: "This device" reload starts from the ACCOUNT
+      base with the device overlay on top — never from defaults —
+      so the next toggle cannot overwrite the account set. A legacy
+      device copy (pre-overlay) contributes only its present keys. */
+   if(!overlayPending&&meaningful(device)&&!sameSettings(device,account)){
+     deviceOverlay=presentOverlay(device);pruneOverlay();
+   }
+   applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+ }else if(account){
+   /* Account base (+ any unsaved overlay from a failed save). */
+   applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+ }else if(meaningful(device)){
+   /* First login, no account copy yet: device keys become the
+      overlay over an empty base and save to the account. */
+   deviceOverlay=presentOverlay(device);pruneOverlay();
+   applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+   flushSave();
+ }else{
+   applySnapshot(applyOverlay(baseSnapshot,deviceOverlay));
+ }
+ prevLocal=stripSecrets(clone(snapshot()));
  lsDel(GUEST_PREFIX+DEV);                  /* logged-in copy lives in the account */
+ /* An overlay that survived a reload was never confirmed by the
+    server: surface Retry instead of pretending it saved. */
+ if(overlayPending&&!overlayIsEmpty(deviceOverlay))setSaveState("error",true);
 }
 window.DRMSettings={
  get:function(k){return extra[k];},
@@ -828,10 +1060,12 @@ window.DRMSettings={
      }catch(e){
        applySnapshot(clone(prev));
        clearTimeout(saveTimer);saveTimer=null;
+       recordLocalChange();
        throw e;
      }
    }
-   accountRevision=0;baseSnapshot=null;lastSent="";
+   accountRevision=0;baseSnapshot=emptySettings();clearOverlay();
+   prevLocal=stripSecrets(clone(snapshot()));
    return prev;
  },
  restore:async function(prev){
@@ -839,9 +1073,13 @@ window.DRMSettings={
    clearTimeout(saveTimer);saveTimer=null;
    applySnapshot(clone(prev));
    clearTimeout(saveTimer);saveTimer=null;
-   lastSent="";
-   if(user)await saveNow(stripSecrets(snapshot()),false);
-   else guestSave();
+   if(user){
+     deviceOverlay=presentOverlay(stripSecrets(clone(prev)));
+     pruneOverlay();
+     prevLocal=stripSecrets(clone(snapshot()));
+     var restored=await saveNow(); /* Saved/Retry status via setSaveState */
+     if(!restored)throw new Error("restore save failed");
+   }else guestSave();
  },
  user:function(){return user;},
  bindAccount:bindAccount,

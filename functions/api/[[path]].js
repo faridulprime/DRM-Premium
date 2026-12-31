@@ -1,6 +1,7 @@
 import { deleteCard, syncReleaseYear } from "../_video-card.js";
+import { notifyFollowersOfUpload } from "../_follower-notifications.js";
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
-const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","telegram","stats","dmca","title","content","terms","privacy","legal","shared","docs","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","telegram","stats","dmca","title","content","terms","privacy","legal","shared","docs","telegram-bot","scripts","dist","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -104,6 +105,349 @@ function builderStyleOK(item){
  return true;
 }
 function sectionOK(d){if(!d||typeof d!=="object")return null;const title=typeof d.title==="string"?d.title.trim():"";if(!title||title.length>60)return null;const sortBy=["release_date","rating","title"].includes(d.sort_by)?d.sort_by:"release_date";const sortDir=d.sort_dir==="asc"?"asc":"desc";let cats=Array.isArray(d.categories)?d.categories.filter(c=>typeof c==="string"&&c.trim().length>0&&c.trim().length<=50).map(c=>c.trim()):[];if(!cats.length||cats.includes("all"))cats=["all"];const limit=Number.isFinite(Number(d.card_limit))?Math.max(1,Math.min(60,Math.floor(Number(d.card_limit)))):30;const visible=d.visible===false||d.visible===0?0:1;return {title,sort_by:sortBy,sort_dir:sortDir,categories:JSON.stringify(cats),card_limit:limit,visible};}
+/* Server catalogue pagination + search (big-errors 1A): GET /api/videos
+   never returns the whole table. page/limit (offset overrides the page
+   start for section Show-more steps), q (every word must match, ranked
+   exact-title-first like search/search.js), category / categories,
+   filters (the homepage folder groups, ANDed), ids (Saved, caller order
+   preserved), sort/dir, and counts=<group> for folder count pills.
+   Folder predicates mirror homepage.js matchesFolder() over the fields
+   upload stores (description "Country: X | Genre: Y | Audio: Z |
+   Cast: W"), so a count pill promises exactly what the filter opens. */
+const CATALOGUE_GROUPS=new Set(["all-movies","dubbed-movies","country","collections","genre","subtitles","year"]);
+const FOLDER_COUNT_LABELS={
+ "all-movies":["Bangla Movies","Bengali Movies India","Bollywood","Telugu Movies","Tamil Movies","Malayalam Movies","Kannada Movies","Hollywood","Marathi Movies","Punjabi Movies","Korean Movies","Japanese Movies","Chinese Movies","Other Industries"],
+ "dubbed-movies":["Bangla Dubbed","Hindi Dubbed","English Dubbed","Other Dubbed"],
+ country:["Bangladesh","India","United States","United Kingdom","South Korea","Japan","China","Hong Kong","Taiwan","France","Germany","Italy","Spain","Turkey","Iran","Thailand","Indonesia","Malaysia","Australia","Canada","Other Countries"],
+ collections:["Movie Franchises","Movie Series","Cinematic Universe","Sequels","Prequels","Standalone Collections","Award Winners","DRM Editor Picks"],
+ genre:["Action","Adventure","Animation","Comedy","Crime","Drama","Documentary","Fantasy","Historical","Horror","Mystery","Romance","Science Fiction","Thriller","War","Western","Musical","Family","Biography","Sports","Superhero","Psychological","Noir","Disaster","Music"],
+ subtitles:["Bangla","English","Hindi","Arabic","Spanish","French","Other Subtitles"]
+};
+const catalogueSlug=s=>String(s||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const catalogueLike=s=>"%"+String(s).replace(/[\\%_]/g,"\\$&")+"%";
+const CAT_DESC="lower(coalesce(description,''))";
+const CAT_HAY="(lower(coalesce(title,''))||' '||"+CAT_DESC+")";
+/* One "Key: value" segment of the composed description, lowercased. */
+function catalogueSeg(name){
+ const rest="substr("+CAT_DESC+",instr("+CAT_DESC+",'"+name+":')+"+(name.length+1)+")";
+ return "(case when instr("+CAT_DESC+",'"+name+":')=0 then '' else trim(substr("+rest+",1,case when instr("+rest+",'|')>0 then instr("+rest+",'|')-1 else length("+rest+") end)) end)";
+}
+/* Comma/slash token list (genre, country) as ",a,b," for exact-token LIKE,
+   so genre Music never matches Musical. */
+const catalogueTokens=seg=>"(','||replace(replace(replace("+seg+",' / ',','),'/',','),', ',',')||',')";
+function catalogueCategoryPred(value,binds){
+ const slug=catalogueSlug(value);if(!slug)return "1=0";
+ binds.push(slug,slug);
+ return "(lower(coalesce(category_slug,''))=? or replace(replace(lower(coalesce(category,'')),' ','-'),'_','-')=?)";
+}
+function catalogueFolderPred(f,binds){
+ if(!f||!CATALOGUE_GROUPS.has(f.group))return null;
+ const label=String(f.canonical||f.label||"").trim().slice(0,60);
+ const key=label.toLowerCase().replaceAll("_"," ");
+ const like=(expr,needle)=>{binds.push(catalogueLike(needle));return expr+" like ? escape '\\'";};
+ const audioSeg=catalogueSeg("audio"),genreSeg=catalogueSeg("genre"),countrySeg=catalogueSeg("country");
+ const audioHas=lang=>like("("+audioSeg+"||' '||"+CAT_HAY+")",lang);
+ const countryIs=name=>{binds.push("%,"+name+",%");return catalogueTokens(countrySeg)+" like ?";};
+ if(f.group==="year"||f.year){
+  const y=String(f.year||label);
+  if(!/^\d{4}$/.test(y))return "1=0";
+  binds.push(y);return "substr(coalesce(release_date,''),1,4)=?";
+ }
+ if(f.group==="genre"){
+  const wants=key==="science fiction"?["science fiction","sci-fi"]:[key];
+  const parts=wants.map(w=>{binds.push("%,"+w+",%");return catalogueTokens(genreSeg)+" like ?";});
+  parts.push(catalogueCategoryPred(label,binds));
+  return "("+parts.join(" or ")+")";
+ }
+ if(f.group==="country"){
+  if(key==="other countries"){
+   const known=FOLDER_COUNT_LABELS.country.slice(0,-1).map(c=>c.toLowerCase());
+   binds.push(...known);
+   return "("+countrySeg+"<>'' and "+countrySeg+" not in ("+known.map(()=>"?").join(",")+"))";
+  }
+  return countryIs(key);
+ }
+ if(f.group==="dubbed-movies"){
+  const dubbed="("+like(CAT_HAY,"dubbed")+" or "+like(CAT_HAY,"dual audio")+" or "+like(CAT_HAY,"multi audio")+")";
+  const lang=key.replace(/\s*dubbed$/,"").trim();
+  if(lang==="other")return "("+dubbed+" and not ("+audioHas("bangla")+" or "+audioHas("bengali")+" or "+audioHas("hindi")+" or "+audioHas("english")+"))";
+  const langPred=lang==="bangla"?"("+audioHas("bangla")+" or "+audioHas("bengali")+")":audioHas(lang);
+  return "("+dubbed+" and "+langPred+")";
+ }
+ if(f.group==="subtitles"){
+  const sub="("+["subtitle","subtitles","esub","bsub","subbed"].map(w=>like(CAT_HAY,w)).join(" or ")+")";
+  const lang=key.replace(/\s*subtitles?$/,"").trim();
+  if(lang==="other")return "("+sub+" and not ("+["bangla","bengali","english","hindi","arabic","spanish","french"].map(w=>like(CAT_HAY,w)).join(" or ")+"))";
+  const langPred=lang==="bangla"?"("+like(CAT_HAY,"bangla")+" or "+like(CAT_HAY,"bengali")+")":like(CAT_HAY,lang);
+  return "("+sub+" and "+langPred+")";
+ }
+ if(f.group==="collections"){
+  if(key.includes("editor"))return "coalesce(featured,0)<>0";
+  if(key.includes("award"))return "coalesce(rating,0)>=8.5";
+  if(key.includes("series"))return "(lower(coalesce(category_slug,'')) in ('web-series','tv-show') or "+like(CAT_HAY,"series")+" or "+like(CAT_HAY,"season")+" or "+like(CAT_HAY,"episode")+")";
+  if(/franchise|universe|sequel|prequel/.test(key)){
+   const title="lower(coalesce(title,''))";
+   return "("+like(CAT_HAY,key.replace(/s$/,""))+" or "+["part","chapter","sequel","prequel"].map(w=>like(title,w)).join(" or ")+")";
+  }
+  return "("+catalogueCategoryPred(label,binds)+" or "+like(CAT_HAY,key)+")";
+ }
+ /* all-movies children are film industries. */
+ const industry={
+  "bangla movies":()=>"("+audioHas("bangla")+" or "+audioHas("bengali")+" or "+countryIs("bangladesh")+")",
+  "bengali movies india":()=>"("+audioHas("bangla")+" or "+audioHas("bengali")+") and "+countryIs("india"),
+  "bollywood":()=>"("+like(audioSeg,"hindi")+" or ("+countryIs("india")+" and "+like(CAT_HAY,"hindi")+"))",
+  "hollywood":()=>"("+like(audioSeg,"english")+" or "+countryIs("united states")+")",
+  "korean movies":()=>"("+like(audioSeg,"korean")+" or "+countryIs("south korea")+")",
+  "japanese movies":()=>"("+like(audioSeg,"japanese")+" or "+countryIs("japan")+")",
+  "chinese movies":()=>"("+like(audioSeg,"chinese")+" or "+countryIs("china")+" or "+countryIs("hong kong")+" or "+countryIs("taiwan")+")"
+ };
+ if(industry[key])return "("+industry[key]()+")";
+ if(key==="other industries")return "(not ("+Object.values(industry).map(fn=>fn()).join(" or ")+"))";
+ const lang=key.replace(/\s*movies?$/,"").trim();
+ return lang?audioHas(lang):"1=0";
+}
+function catalogueScopeWhere(u,full,opts){
+ const binds=[];const parts=["published=1","coalesce(approval_status,'approved')='approved'"];
+ const category=(u.searchParams.get("category")||"").trim();
+ if(category&&category!=="all")parts.push(catalogueCategoryPred(category,binds));
+ const categories=(u.searchParams.get("categories")||"").split(",").map(s=>s.trim()).filter(s=>s&&s!=="all").slice(0,10);
+ if(categories.length)parts.push("("+categories.map(c=>catalogueCategoryPred(c,binds)).join(" or ")+")");
+ let filters=[];
+ try{filters=JSON.parse(u.searchParams.get("filters")||"[]");}catch{filters=null;}
+ if(!Array.isArray(filters)||filters.length>7)return null;
+ for(const f of filters){
+  if(opts&&opts.excludeGroup&&f&&f.group===opts.excludeGroup)continue;
+  const pred=catalogueFolderPred(f,binds);
+  if(pred===null)return null;
+  parts.push(pred);
+ }
+ const ids=(u.searchParams.get("ids")||"").split(",").map(s=>s.trim()).filter(s=>/^[A-Za-z0-9_-]{1,64}$/.test(s)).slice(0,1000);
+ if(ids.length){binds.push(","+ids.join(",")+",");parts.push("instr(?,','||id||',')>0");}
+ if(!opts||opts.includeQ!==false){
+  const q=(u.searchParams.get("q")||"").toLowerCase().trim().slice(0,160);
+  const words=q?q.split(/\s+/).slice(0,8):[];
+  const hay="(lower(coalesce(title,''))||' '||lower(coalesce(category,''))||' '||lower(coalesce(category_slug,''))||' '||"+CAT_DESC+"||' '||lower(coalesce(actor_name,''))"+(full?"||' '||lower(coalesce(storyline,''))||' '||lower(coalesce(cast_json,''))":"")+"||' '||coalesce(release_date,''))";
+  for(const w of words){
+   binds.push(catalogueLike(w),catalogueLike(w));
+   parts.push("("+hay+" like ? escape '\\' or exists(select 1 from video_links vl where vl.video_id=videos.id and lower(vl.quality) like ? escape '\\'))");
+  }
+ }
+ return {sql:parts.join(" and "),binds,ids};
+}
+function catalogueRank(u,full){
+ const q=(u.searchParams.get("q")||"").toLowerCase().trim().slice(0,160);
+ if(!q)return null;
+ const words=q.split(/\s+/).slice(0,8),binds=[];
+ const title="lower(coalesce(title,''))";
+ const like=(expr,needle)=>{binds.push(catalogueLike(needle));return expr+" like ? escape '\\'";};
+ binds.push(q);
+ const exact="trim("+title+")=?";
+ binds.push(catalogueLike(q).replace(/^%/,""));
+ const prefix=title+" like ? escape '\\'";
+ const contains=like(title,q);
+ const allTitle="("+words.map(w=>like(title,w)).join(" and ")+")";
+ const anyTitle="("+words.map(w=>like(title,w)).join(" or ")+")";
+ const castExpr="(lower(coalesce(actor_name,''))"+(full?"||' '||lower(coalesce(cast_json,''))":"")+"||' '||"+catalogueSeg("cast")+")";
+ const anyCast="("+words.map(w=>like(castExpr,w)).join(" or ")+")";
+ const genreExpr="(lower(coalesce(category,''))||' '||lower(coalesce(category_slug,''))||' '||"+catalogueSeg("genre")+")";
+ const anyGenre="("+words.map(w=>like(genreExpr,w)).join(" or ")+")";
+ const storyExpr="("+CAT_DESC+(full?"||' '||lower(coalesce(storyline,''))":"")+")";
+ const anyStory="("+words.map(w=>like(storyExpr,w)).join(" or ")+")";
+ return {binds,sql:"case when "+exact+" then 1000 when "+prefix+" then 700 when "+contains+" then 500 when "+allTitle+" then 400 when "+anyTitle+" then 300 when "+anyCast+" then 200 when "+anyGenre+" then 150 when "+anyStory+" then 100 else 50 end"};
+}
+/* Did-you-mean over the filtered scope (search/search.js algorithm):
+   only paid on a weak/no-result search, titles only leave the server
+   as the single suggestion. */
+function catalogueSuggestion(q,rows){
+ if(q.length<3)return null;
+ const norm=t=>String(t||"").toLowerCase().replace(/\([^)]*\)/g," ").replace(/[^\p{L}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
+ const dist=(a,b)=>{
+  if(Math.abs(a.length-b.length)>3)return 99;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+   const cur=[i];
+   for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+   prev=cur;
+  }
+  return prev[b.length];
+ };
+ const maxDist=q.length<=4?1:q.length<=8?2:3;
+ let best=null,bestScore=Infinity;
+ for(const v of rows){
+  const title=norm(v.title);
+  if(!title||title===q)continue;
+  let d=dist(q,title);
+  for(const word of title.split(" "))if(word.length>=3)d=Math.min(d,dist(q,word));
+  let prefix=0;
+  while(prefix<Math.min(q.length,title.length)&&q[prefix]===title[prefix])prefix++;
+  const score=d-(prefix>=4?0.5:0);
+  if(d<=maxDist&&score<bestScore){best=v;bestScore=score;}
+ }
+ return best;
+}
+async function catalogueQuery(env,u){
+ await ensureTrailerColumn(env).catch(()=>{});
+ const countsGroup=(u.searchParams.get("counts")||"").trim();
+ if(countsGroup){
+  if(!CATALOGUE_GROUPS.has(countsGroup))return {error:"Unknown folder group."};
+  const labels=countsGroup==="year"
+   ?Array.from({length:78},(_,i)=>String(2027-i))
+   :FOLDER_COUNT_LABELS[countsGroup];
+  const attempt=async()=>{
+   const scope=catalogueScopeWhere(u,true,{includeQ:false,excludeGroup:countsGroup});
+   const totalScope=catalogueScopeWhere(u,true,{includeQ:false});
+   if(!scope||!totalScope)return null;
+   const predBinds=[];
+   const sums=labels.map((label,i)=>{
+    const pred=catalogueFolderPred({group:countsGroup,canonical:label,year:countsGroup==="year"?label:undefined},predBinds);
+    return "sum(case when "+pred+" then 1 else 0 end) as c"+i;
+   });
+   const row=await env.DB.prepare("SELECT "+sums.join(",")+" FROM videos WHERE "+scope.sql).bind(...predBinds,...scope.binds).first();
+   const totalRow=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE "+totalScope.sql).bind(...totalScope.binds).first();
+   const counts={};
+   labels.forEach((label,i)=>{counts[label]=Number(row?.["c"+i]||0);});
+   return {group:countsGroup,total:Number(totalRow?.n||0),counts};
+  };
+  const out=await attempt();
+  return out||{error:"Invalid filters."};
+ }
+ const limitRaw=Number(u.searchParams.get("limit"));
+ const limit=Number.isFinite(limitRaw)&&limitRaw>0?Math.min(60,Math.floor(limitRaw)):24;
+ const pageRaw=Number(u.searchParams.get("page"));
+ const page=Number.isFinite(pageRaw)&&pageRaw>0?Math.floor(pageRaw):1;
+ const offsetRaw=Number(u.searchParams.get("offset"));
+ const offset=u.searchParams.has("offset")&&Number.isFinite(offsetRaw)&&offsetRaw>=0?Math.floor(offsetRaw):(page-1)*limit;
+ const sort=(u.searchParams.get("sort")||"").trim();
+ const dir=(u.searchParams.get("dir")||"").trim()==="asc"?"asc":"desc";
+ const q=(u.searchParams.get("q")||"").toLowerCase().trim().slice(0,160);
+ const attempt=async(full)=>{
+  const where=catalogueScopeWhere(u,full,{});
+  if(!where)return null;
+  const rank=q?catalogueRank(u,full):null;
+  const cols=full
+   ?"id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count"
+   :"id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at";
+  let order;
+  if(rank)order="_rank desc,coalesce(rating,0) desc,(release_date is null or release_date='') asc,release_date desc,id asc";
+  else if(where.ids.length)order="instr(?,','||id||',') asc";
+  else if(sort==="release_date")order="(release_date is null or release_date='') asc,release_date "+dir+",featured desc,sort_order asc,created_at desc,id asc";
+  else if(sort==="rating")order="coalesce(rating,0) "+dir+",featured desc,sort_order asc,created_at desc,id asc";
+  else if(sort==="title")order="lower(coalesce(title,'')) "+dir+",id asc";
+  else if(sort==="created_at")order="created_at "+dir+",id asc";
+  else order="featured desc,sort_order asc,created_at desc,id asc";
+  const totalRow=await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE "+where.sql).bind(...where.binds).first();
+  const orderBinds=rank?[]:(where.ids.length?[","+where.ids.join(",")+","]:[]);
+  const r=await env.DB.prepare("SELECT "+cols+(rank?", ("+rank.sql+") AS _rank":"")+" FROM videos WHERE "+where.sql+" ORDER BY "+order+" LIMIT ? OFFSET ?")
+   .bind(...(rank?rank.binds:[]),...where.binds,...orderBinds,limit,offset).all();
+  return {total:Number(totalRow?.n||0),rows:r.results||[]};
+ };
+ let result;
+ try{result=await attempt(true);}
+ catch(e){
+  if(!/storyline|runtime|cast_json|trailer_url|no such column/i.test(String(e?.message||e)))throw e;
+  result=await attempt(false);
+ }
+ if(!result)return {error:"Invalid filters."};
+ const items=result.rows;
+ const topRank=items.length?Number(items[0]._rank||0):0;
+ for(const v of items){
+  delete v._rank;
+  let cast=[];try{cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{cast=[]}
+  if(!Array.isArray(cast))cast=[];
+  v.cast=cast.slice(0,1);
+  v.cast_names=cast.map(c=>c?[c.name,c.character].filter(Boolean).join(" "):"").filter(Boolean).join(", ");
+  delete v.cast_json;
+ }
+ /* Quality NAMES only (never links), for this page's ids only. */
+ if(items.length){
+  try{
+   const qrows=(await env.DB.prepare("SELECT video_id,quality FROM video_links WHERE video_id IN ("+items.map(()=>"?").join(",")+") ORDER BY sort_order").bind(...items.map(v=>v.id)).all()).results||[];
+   const byId={};for(const l of qrows)(byId[l.video_id]=byId[l.video_id]||[]).push(l.quality);
+   for(const v of items)v.quality_names=(byId[v.id]||[]).join(" ");
+  }catch(e){console.warn("quality lookup failed",String(e?.message||e));}
+ }
+ let suggestion=null;
+ if(q&&offset===0&&(!result.total||topRank<=150)){
+  const scope=catalogueScopeWhere(u,true,{includeQ:false});
+  if(scope){
+   const rows=(await env.DB.prepare("SELECT id,title,thumbnail_url,rating,category,release_date FROM videos WHERE "+scope.sql).bind(...scope.binds).all().catch(()=>({results:[]}))).results||[];
+   suggestion=catalogueSuggestion(q,rows);
+   if(suggestion&&items.some(v=>v.id===suggestion.id))suggestion=null;
+  }
+ }
+ return {items,total:result.total,page:Math.floor(offset/limit)+1,limit,offset,
+  has_more:offset+items.length<result.total,
+  next_page:offset+items.length<result.total?Math.floor(offset/limit)+2:null,
+  ...(q?{suggestion}:{})};
+}
+/* True Related, server-scored (content-detail 3A): shared cast / genre /
+   category / year over the whole catalogue, zero-score titles fill the
+   remaining slots newest-first. The homepage no longer holds every
+   title in the browser, so this cannot be scored client-side. */
+async function relatedVideos(env,v){
+ const seg=(name)=>{
+  const m=String(v.description||"").match(new RegExp(name+":\\s*([^|]+)","i"));
+  return m?m[1].trim():"";
+ };
+ let cast=[];try{cast=Array.isArray(v.cast)?v.cast:(v.cast_json?JSON.parse(v.cast_json):[]);}catch{cast=[]}
+ const castNames=[...new Set([
+  ...(Array.isArray(cast)?cast.map(c=>c&&c.name):[]),
+  v.actor_name,
+  ...seg("Cast").split(",")
+ ].map(s=>String(s||"").trim().toLowerCase()).filter(Boolean))].slice(0,8);
+ const genres=[...new Set(String(v.genre||seg("Genre")||"").toLowerCase().replace(/science fiction/g,"sci-fi")
+  .split(/[,/]/).map(g=>g.trim()).filter(Boolean))].slice(0,6);
+ const year=/^\d{4}$/.test(String(v.release_date||"").slice(0,4))?Number(String(v.release_date).slice(0,4)):0;
+ const attempt=async(full)=>{
+  const binds=[];
+  const like=(expr,needle)=>{binds.push(catalogueLike(needle));return expr+" like ? escape '\\'";};
+  const castCheck=()=>{
+   if(!castNames.length)return "0";
+   const expr="(lower(coalesce(actor_name,''))"+(full?"||' '||lower(coalesce(cast_json,''))":"")+"||' '||"+catalogueSeg("cast")+")";
+   return "("+castNames.map(n=>like(expr,n)).join(" or ")+")";
+  };
+  const castScore=()=>{
+   if(!castNames.length)return "0";
+   const expr="(lower(coalesce(actor_name,''))"+(full?"||' '||lower(coalesce(cast_json,''))":"")+"||' '||"+catalogueSeg("cast")+")";
+   return "min("+castNames.map(n=>"(case when "+like(expr,n)+" then 1 else 0 end)").join("+")+",2)*40";
+  };
+  const genreCheck=()=>{
+   if(!genres.length)return "0";
+   return "("+genres.map(g=>{
+    const wants=g==="sci-fi"?["sci-fi","science fiction"]:[g];
+    return "("+wants.map(w=>{binds.push("%,"+w+",%");return catalogueTokens(catalogueSeg("genre"))+" like ?";}).join(" or ")+")";
+   }).join(" or ")+")";
+  };
+  const genreScore=()=>{
+   if(!genres.length)return "0";
+   return "min("+genres.map(g=>{
+    const wants=g==="sci-fi"?["sci-fi","science fiction"]:[g];
+    return "(case when ("+wants.map(w=>{binds.push("%,"+w+",%");return catalogueTokens(catalogueSeg("genre"))+" like ?";}).join(" or ")+") then 1 else 0 end)";
+   }).join("+")+",2)*30";
+  };
+  const categoryCheck=()=>{
+   if(!v.category)return "0";
+   binds.push(String(v.category).toLowerCase());
+   return "lower(coalesce(category,''))=?";
+  };
+  const yearScore=()=>{
+   if(!year)return "0";
+   binds.push(String(year),String(year-1),String(year+1),String(year-3),String(year+3));
+   return "(case when substr(coalesce(release_date,''),1,4)=? then 15 when substr(coalesce(release_date,''),1,4) in (?,?) then 8 when substr(coalesce(release_date,''),1,4) between ? and ? then 4 else 0 end)";
+  };
+  const score="("+castScore()+"+"+genreScore()+"+(case when "+categoryCheck()+" then 25 else 0 end)+"+yearScore()+")";
+  const reason="(case when "+castCheck()+" then 'Same cast' when "+genreCheck()+" then 'Same genre' when "+categoryCheck()+" then 'Same category' when "+(year?(binds.push(String(year)),"substr(coalesce(release_date,''),1,4)=?"):"0")+" then 'Same year' else '' end)";
+  binds.push(v.id);
+  const cols="id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at"+(full?",trailer_url":"");
+  const r=await env.DB.prepare("SELECT "+cols+", "+score+" AS _score, "+reason+" AS related_reason FROM videos WHERE published=1 AND coalesce(approval_status,'approved')='approved' AND id<>? ORDER BY _score desc,(release_date is null or release_date='') asc,release_date desc,coalesce(rating,0) desc,id asc LIMIT 30").bind(...binds).all();
+  return (r.results||[]).map(x=>{delete x._score;return x;});
+ };
+ try{return await attempt(true);}
+ catch(e){
+  if(!/cast_json|trailer_url|no such column/i.test(String(e?.message||e)))throw e;
+  return attempt(false);
+ }
+}
 async function adminsExist(DB){const r=await DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner','admin')").first();return Number(r.n)>0}
 async function getSession(req,env){const token=cookieToken(req);if(!token)return null;const now=Math.floor(Date.now()/1000);return await env.DB.prepare("SELECT u.id,u.email,u.username,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await hash(token),now).first()}
 /* D1 caps bound variables per statement (100). Every IN (...) built from a
@@ -506,20 +850,44 @@ async function activeRestriction(env,userId){
  return await env.DB.prepare("SELECT restriction_type,expires_at,reason,created_at FROM user_restrictions WHERE user_id=? AND (expires_at IS NULL OR expires_at>?)").bind(userId,now).first();
 }
 const restrictionJson=r=>r?{type:r.restriction_type,expiresAt:r.expires_at,reason:r.reason,createdAt:r.created_at}:null;
-/* Block = full separation, both directions (Facebook-style): if either
-   side blocked the other, profiles and people-search hide each other
-   and follow/message answer a generic not-found, never revealing the
-   block. Staff moderation surfaces are unaffected. */
-async function blockBetween(env,aId,bId){
- if(!aId||!bId||aId===bId)return false;
- try{const r=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE (user_id=? AND peer_id=?) OR (user_id=? AND peer_id=?)").bind(aId,bId,bId,aId).all();return (r.results||[]).some(x=>x.blocked);}catch{return false}
+/* 6A peerVisibility (gallery site-big-errors-10): ONE central server
+   guard for every peer-to-peer surface — presence, profile, follow,
+   thread, thread-search, composer/send, reactions, unread/read-all,
+   avatar, card react, follower notifications. Block = full
+   separation both directions: neither side sees presence or the
+   thread, and contact answers a generic not-found that never reveals
+   the block. Restrict is directional: the restrictor keeps their
+   Restricted folder readable/searchable; the restricted side loses
+   presence + contact (same generic not-found). Exempt by design:
+   own-state cleanup (unblock/flag toggles, delete-chat-for-me,
+   remove-for-me, removing my own reaction, deleting my own message)
+   and safety reports — blocking must never trap either side. */
+function peerVisibilityFromRows(viewerId,peerId,rows){
+ const mine=(rows||[]).find(r=>r.user_id===viewerId&&r.peer_id===peerId);
+ const theirs=(rows||[]).find(r=>r.user_id===peerId&&r.peer_id===viewerId);
+ const blockedByViewer=!!mine?.blocked,blockedByPeer=!!theirs?.blocked;
+ const restrictedByViewer=!!mine?.restricted,restrictedByPeer=!!theirs?.restricted;
+ const blocked=blockedByViewer||blockedByPeer;
+ return {blocked,blockedByViewer,blockedByPeer,restrictedByViewer,restrictedByPeer,
+  canContact:!blocked&&!restrictedByPeer,canSeePresence:!blocked&&!restrictedByPeer};
 }
-/* Restrict is directional (Facebook): the restrictor's folder keeps the
-   thread readable/searchable; the restricted side is not told and gets
-   the same generic not-found as a block on message surfaces. */
-async function restrictedBy(env,restrictorId,restrictedId){
- if(!restrictorId||!restrictedId||restrictorId===restrictedId)return false;
- try{const r=await env.DB.prepare("SELECT restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(restrictorId,restrictedId).first();return !!r?.restricted;}catch{return false}
+const PEER_VISIBILITY_OK=peerVisibilityFromRows(null,null,[]);
+async function peerVisibilityRows(env,viewerId,peerIds){
+ const ids=[...new Set((peerIds||[]).filter(id=>id&&id!==viewerId))];
+ if(!viewerId||!ids.length)return [];
+ const sql=cols=>"SELECT user_id,peer_id,"+cols+" FROM conversation_flags WHERE (user_id=? AND peer_id IN (SELECT value FROM json_each(?))) OR (peer_id=? AND user_id IN (SELECT value FROM json_each(?)))";
+ const binds=[viewerId,JSON.stringify(ids),viewerId,JSON.stringify(ids)];
+ try{return (await env.DB.prepare(sql("blocked,restricted")).bind(...binds).all()).results||[];}
+ catch{try{return (await env.DB.prepare(sql("blocked")).bind(...binds).all()).results||[];}catch{return[]}}
+}
+async function peerVisibility(env,viewerId,peerId){
+ if(!viewerId||!peerId||viewerId===peerId)return PEER_VISIBILITY_OK;
+ return peerVisibilityFromRows(viewerId,peerId,await peerVisibilityRows(env,viewerId,[peerId]));
+}
+async function peerVisibilityMap(env,viewerId,peerIds){
+ const rows=await peerVisibilityRows(env,viewerId,peerIds),out={};
+ for(const id of new Set(peerIds||[]))if(id&&id!==viewerId)out[id]=peerVisibilityFromRows(viewerId,id,rows);
+ return out;
 }
 // Mini audio player: preference key is user:<id> when logged in, else the
 // server-signed drm_guest cookie identity (per browser, issued when
@@ -1019,8 +1387,11 @@ async function handle(req,env){
    reactor="guest:"+id;
    guestCookie="drm_guest="+id+"."+await goSign(env,"guest."+id)+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000";
   }
-  const exists=await env.DB.prepare("SELECT id FROM videos WHERE id=? AND published=1").bind(vid).first();
+  const exists=await env.DB.prepare("SELECT id,owner_id FROM videos WHERE id=? AND published=1").bind(vid).first();
   if(!exists)return fail("Not found.",404);
+  /* 6A: a signed-in user separated by a block cannot react to the
+     uploader's card (guests have no peer identity to guard). */
+  if(sessionUser&&exists.owner_id&&exists.owner_id!==sessionUser.id&&(await peerVisibility(env,sessionUser.id,exists.owner_id)).blocked)return fail("Not found.",404);
   const mine=await env.DB.prepare("SELECT video_id FROM card_reactions WHERE video_id=? AND user_id=?").bind(vid,reactor).first();
   if(mine)await env.DB.prepare("DELETE FROM card_reactions WHERE video_id=? AND user_id=?").bind(vid,reactor).run();
   else await env.DB.prepare("INSERT OR IGNORE INTO card_reactions(video_id,user_id,created_at) VALUES(?,?,?)").bind(vid,reactor,Math.floor(Date.now()/1000)).run();
@@ -1075,30 +1446,22 @@ async function handle(req,env){
   delete v.cast_json;delete v.owner_id;
   await markReacted([v]);
   try{const byId=await videoLinksById(env,[v.id]);v.video_links=(byId[v.id]||[]).map(l=>({id:l.id,quality:l.quality,size:l.size||"",go:l.go}));}catch(e){console.warn("video_links lookup failed",String(e?.message||e));v.video_links=[];}
+  try{v.related=await relatedVideos(env,v);}catch(e){console.warn("related lookup failed",String(e?.message||e));v.related=[];}
   return json(v);
  }
- if(p[0]==="videos"&&p.length===1&&m==="GET"){const loadVideos=async()=>{await ensureTrailerColumn(env).catch(()=>{});let r;try{r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,storyline,runtime,cast_json,trailer_url,created_at,(SELECT COUNT(*) FROM card_reactions cr WHERE cr.video_id=videos.id) AS react_count FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}catch(e){if(!/storyline|runtime|cast_json|trailer_url|no such column/i.test(String(e?.message||e)))throw e;r=await env.DB.prepare("SELECT id,title,category,category_slug,thumbnail_url,description,featured,published,release_date,rating,actor_name,actor_photo,created_at FROM videos WHERE published=1 AND COALESCE(approval_status,'approved')='approved' ORDER BY featured DESC,sort_order ASC,created_at DESC").all();}
-  /* Light list: grid/search/filter fields only. Full cast (photos)
-     and download links are fetched per card from GET
-     /api/videos/:id when the detail opens. Lead cast member and
-     cast names stay so the card actor row and search are unchanged. */
-  for(const v of (r.results||[])){let cast=[];try{cast=v.cast_json?JSON.parse(v.cast_json):[]}catch{cast=[]}if(!Array.isArray(cast))cast=[];v.cast=cast.slice(0,1);v.cast_names=cast.map(c=>c?[c.name,c.character].filter(Boolean).join(" "):"").filter(Boolean).join(", ");delete v.cast_json;}
-  /* Quality NAMES only (never links) so search "1080p" matches;
-     the list stays light, links still load per card. Named
-     quality_names, NOT quality: the card badge reads description/
-     title for its type (WEB-DL etc.) and must never see this list. */
-  try{const q=(await env.DB.prepare("SELECT video_id,quality FROM video_links ORDER BY sort_order").all()).results||[];const byId={};for(const l of q){(byId[l.video_id]=byId[l.video_id]||[]).push(l.quality);}for(const v of (r.results||[]))v.quality_names=(byId[v.id]||[]).join(" ");}catch(e){console.warn("quality lookup failed",String(e?.message||e));}
-  return r.results||[]};
-  /* reacted_by_me is per-identity, so it is stamped AFTER the shared
-     cached list is read; the cached body itself stays identity-free
-     and identity responses are no-store. */
-  const res=await cachedPublicList(req,sessionUser,"videos",loadVideos);
+ if(p[0]==="videos"&&p.length===1&&m==="GET"){
+  /* 1A server pagination + search: one page only, envelope
+     {items,total,page,limit,offset,has_more,next_page[,suggestion]},
+     or {group,total,counts} for counts=<folder group>. The old
+     whole-catalogue array response is deleted. reacted_by_me is
+     per-identity, stamped on this page only; identity responses are
+     no-store, anonymous pages keep the 20s shared-cache permission. */
+  const data=await catalogueQuery(env,u);
+  if(data.error)return fail(data.error,400);
+  if(Array.isArray(data.items))await markReacted(data.items);
   const rid=await reactorId().catch(()=>null);
-  if(!rid)return res;
-  const rows=await res.clone().json().catch(()=>null);
-  if(!Array.isArray(rows))return res;
-  await markReacted(rows);
-  return json(rows)}
+  return rid?json(data):publicListResponse(req,sessionUser,JSON.stringify(data));
+ }
  if(p[0]==="categories"&&m==="GET"){
   const loadCategories=async()=>{
    const r=await env.DB.prepare("SELECT id,slug,name,sort_order FROM categories ORDER BY sort_order,name").all();
@@ -1360,7 +1723,8 @@ async function handle(req,env){
      (moderation); their uploads stay live in the grids. */
   const viewer0=await getSession(req,env);
   if(!["owner","moderator","admin"].includes(viewer0?.role)){const ban=await activeRestriction(env,row.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("User not found.",404);}
-  if(viewer0&&await blockBetween(env,viewer0.id,row.id))return fail("User not found.",404);
+  const viewerVis=viewer0?await peerVisibility(env,viewer0.id,row.id):PEER_VISIBILITY_OK;
+  if(viewerVis.blocked)return fail("User not found.",404);
   const upOffset=Math.min(1000000,Math.max(0,Math.floor(Number(u.searchParams.get("offset")||0))||0));
   const upTotal=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM videos WHERE owner_id=? AND published=1 AND COALESCE(approval_status,'approved')='approved'").bind(row.id).first())?.n||0);
   await ensureTrailerColumn(env).catch(()=>{});
@@ -1371,7 +1735,7 @@ async function handle(req,env){
   if(viewer&&viewer.id!==row.id){try{isFollowing=!!await env.DB.prepare("SELECT 1 AS x FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id,row.id).first();}catch{}
    /* 9A More Sheet: the Mute row must open in its real state. */
    try{const fl=await env.DB.prepare("SELECT muted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(viewer.id,row.id).first();isMuted=!!fl?.muted;}catch{}}
-  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,online:!!row.online,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing,is_muted:isMuted}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
+  return json({user:{id:row.id,username:row.username,role:row.role||"user",name:String(row.full_name||"").trim()||row.username,bio:(viewer&&viewer.id===row.id)||row.bio_public!==0?(row.bio||""):"",location:(viewer&&viewer.id===row.id)||row.location_public!==0?(row.location||""):"",joined:Number(row.created_at)||0,avatar_url:row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.avatar_updated||0):null,online:!!row.online&&viewerVis.canSeePresence,followers:counts.followers,following:(viewer&&viewer.id===row.id)?counts.following:null},viewer:viewer?{id:viewer.id,username:viewer.username,is_self:viewer.id===row.id,is_following:isFollowing,is_muted:isMuted}:null,uploads:ups,uploads_total:upTotal,uploads_offset:upOffset,uploads_has_more:upOffset+ups.length<upTotal});
  }
  if(p[0]==="public-profile"&&p[1]==="search"&&p.length===2&&m==="GET"){
   const uname=String(u.searchParams.get("u")||"").trim().toLowerCase();
@@ -1380,7 +1744,7 @@ async function handle(req,env){
   if(!row)return fail("User not found.",404);
   const viewer0=await getSession(req,env);
   if(!["owner","moderator","admin"].includes(viewer0?.role)){const ban=await activeRestriction(env,row.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("User not found.",404);}
-  if(viewer0&&await blockBetween(env,viewer0.id,row.id))return fail("User not found.",404);
+  if(viewer0&&(await peerVisibility(env,viewer0.id,row.id)).blocked)return fail("User not found.",404);
   const q=String(u.searchParams.get("q")||"").trim().slice(0,120);
   const terms=q.split(/\s+/).filter(Boolean).slice(0,6);
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
@@ -1409,7 +1773,11 @@ async function handle(req,env){
   if(viewer&&rows.length){try{const mr=(await env.DB.prepare("SELECT following_id FROM user_follows WHERE follower_id=?").bind(viewer.id).all()).results||[];mine=new Set(mr.map(x=>x.following_id));}catch{}}
   const counts=await followCounts(env,target.id);
   const fTotal=type==="followers"?counts.followers:counts.following;
-  return json({type,username:target.username,followers:counts.followers,following:counts.following,total:fTotal,offset:fOffset,has_more:fOffset+rows.length<fTotal,users:rows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,bio:x.bio||"",avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,followed_at:Number(x.followed_at)||0,online:!!x.online,is_self:!!viewer&&viewer.id===x.id,is_following:mine.has(x.id)}))});
+  /* 6A: stale follow edges across a block never list, and a peer who
+     restricted the owner shows no presence here either. */
+  const fVis=await peerVisibilityMap(env,viewer.id,rows.map(x=>x.id));
+  const visibleRows=rows.filter(x=>!(fVis[x.id]||PEER_VISIBILITY_OK).blocked);
+  return json({type,username:target.username,followers:counts.followers,following:counts.following,total:fTotal,offset:fOffset,has_more:fOffset+rows.length<fTotal,users:visibleRows.map(x=>({id:x.id,username:x.username,role:x.role||"user",name:String(x.full_name||"").trim()||x.username,bio:x.bio||"",avatar_url:x.avatar_key?"/api/admin/users/"+encodeURIComponent(x.id)+"/avatar?v="+Number(x.avatar_updated||0):null,followed_at:Number(x.followed_at)||0,online:!!x.online&&(fVis[x.id]||PEER_VISIBILITY_OK).canSeePresence,is_self:!!viewer&&viewer.id===x.id,is_following:mine.has(x.id)}))});
  }
  if(p[0]==="follows"&&p.length===1&&(m==="POST"||m==="DELETE")){
   const viewer=await getSession(req,env);if(!viewer)return fail("Please sign in to follow people.",401);
@@ -1418,7 +1786,7 @@ async function handle(req,env){
   if(target.id===viewer.id)return fail("You cannot follow yourself.",400);
   /* Banned accounts are gone from social surfaces: no new follow. */
   if(m==="POST"){const ban=await activeRestriction(env,target.id).catch(()=>null);if(ban?.restriction_type==="ban")return fail("That user was not found.",404);}
-  if(await blockBetween(env,viewer.id,target.id))return fail("That user was not found.",404);
+  if((await peerVisibility(env,viewer.id,target.id)).blocked)return fail("That user was not found.",404);
   let following=false;
   if(m==="POST"){
    const now=Math.floor(Date.now()/1000);
@@ -1545,8 +1913,7 @@ async function handle(req,env){
   if(!peer)return fail("That user was not found.",404);
   const peerRestriction=await activeRestriction(env,peerId).catch(()=>null);
   if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
-  if(await blockBetween(env,user.id,peerId))return fail("That user was not found.",404);
-  if(await restrictedBy(env,peerId,user.id))return fail("That user was not found.",404);
+  if(!(await peerVisibility(env,user.id,peerId)).canContact)return fail("That user was not found.",404);
   const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
   const like="%"+escLike(q.toLowerCase())+"%";
   const pair="((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND lower(body) LIKE ? ESCAPE '\\'";
@@ -1585,7 +1952,7 @@ async function handle(req,env){
   const peerRestriction=await activeRestriction(env,to).catch(()=>null);
   if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
   if(peerRestriction?.restriction_type==="suspend")return fail("This user is temporarily unavailable.",403);
-  if(await blockBetween(env,user.id,to))return fail("That user was not found.",404);
+  if(!(await peerVisibility(env,user.id,to)).canContact)return fail("That user was not found.",404);
   const replyTo=String(d?.reply_to_id||"").trim()||null;
   if(replyTo){
    const orig=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))").bind(replyTo,user.id,to,to,user.id).first();
@@ -1629,17 +1996,24 @@ async function handle(req,env){
     const pr=await inQuery(env,peerIds,ph=>"SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(EXISTS(SELECT 1 FROM visitor_presence vp WHERE vp.presence_key='u:'||u.id AND vp.last_seen>="+(Math.floor(Date.now()/1000)-30)+")) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id IN ("+ph+")");
     for(const x of pr)peers[x.id]=x;
    }
+   /* 6A: a peer who blocked me vanishes from every folder (no row,
+      no preview, no presence, no unread); a peer who restricted me
+      keeps the row but loses presence + read receipts. My own
+      blocked/restricted/spam folders stay manageable. */
+   const visMap=await peerVisibilityMap(env,user.id,peerIds);
    const convs=[];
    for(const r of rows){
-    const pid=r.peer_id,px=peers[pid]||{},fl=flags[pid]||{};
-    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,peer_online:!!px.online && !fl.blocked,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:r.read_at?Number(r.read_at):null,unread:Number(r.unread_count||0)});
+    const pid=r.peer_id,px=peers[pid]||{},fl=flags[pid]||{},vis=visMap[pid]||PEER_VISIBILITY_OK;
+    if(vis.blockedByPeer)continue;
+    convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,peer_online:!!px.online&&vis.canSeePresence,last_body:r.body,last_at:Number(r.created_at),last_sender_id:r.sender_id,last_read_at:(r.read_at&&!vis.restrictedByPeer)?Number(r.read_at):null,unread:(fl.blocked||fl.spam||fl.restricted)?0:Number(r.unread_count||0)});
    }
   /* Blocked/Restricted/Spam/Archived lists also show flagged accounts
      with no message history (e.g. blocked before ever chatting). */
   for(const pid of Object.keys(flags)){
    if(convs.some(c=>c.peer_id===pid)||!peers[pid])continue;
-   const px=peers[pid],fl=flags[pid];
-   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,peer_online:!!px.online && !fl.blocked,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
+   const px=peers[pid],fl=flags[pid],vis=visMap[pid]||PEER_VISIBILITY_OK;
+   if(vis.blockedByPeer)continue;
+   convs.push({muted:!!fl.muted,archived:!!fl.archived,blocked:!!fl.blocked,spam:!!fl.spam,restricted:!!fl.restricted,folder:folderOf(fl),peer_id:pid,peer_name:drmDisplayName(px.full_name,px.serial),peer_username:px.username||"",peer_role:px.role||"user",peer_avatar_url:px.avatar_key?"/api/admin/users/"+encodeURIComponent(pid)+"/avatar?v="+Number(px.avatar_updated||0):null,peer_online:!!px.online&&vis.canSeePresence,last_body:"",last_at:Number(fl.updated_at||0),last_sender_id:null,last_read_at:null,unread:0});
   }
    convs.sort((a,b)=>b.last_at-a.last_at);
    const receiptPeerIds=[...new Set(convs.filter(c=>c.last_sender_id===user.id&&c.last_read_at).map(c=>c.peer_id))];
@@ -1661,6 +2035,14 @@ async function handle(req,env){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const peerId=(u.searchParams.get("with")||"").trim();
   if(!peerId)return fail("Choose a conversation.",400);
+  /* 6A: the whole thread (latest, older cursor and around window)
+     sits behind peerVisibility — blocked either way or restricted
+     by the peer answers the same generic not-found as send/search,
+     and a banned peer's thread is gone too. My own restrict keeps
+     the thread readable (Restricted folder). */
+  if(!(await peerVisibility(env,user.id,peerId)).canContact)return fail("That user was not found.",404);
+  const peerRestriction=await activeRestriction(env,peerId).catch(()=>null);
+  if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
   const peer=await env.DB.prepare("SELECT u.id,u.username,u.role,u.rowid AS serial,up.full_name,up.avatar_key,up.updated_at AS avatar_updated,(EXISTS(SELECT 1 FROM visitor_presence vp WHERE vp.presence_key='u:'||u.id AND vp.last_seen>=?) AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=u.id AND bf.peer_id=? AND bf.blocked=1)) AS online FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(Math.floor(Date.now()/1000)-30,user.id,peerId).first();
   if(!peer)return fail("That user was not found.",404);
    /* Newest page first (the old ASC LIMIT 200 hid every message after the
@@ -1682,10 +2064,6 @@ async function handle(req,env){
    const aroundId=(u.searchParams.get("around")||"").trim();
    let aroundTarget=null;
    if(aroundId){
-    const peerRestriction=await activeRestriction(env,peerId).catch(()=>null);
-    if(peerRestriction?.restriction_type==="ban")return fail("That user was not found.",404);
-    if(await blockBetween(env,user.id,peerId))return fail("That user was not found.",404);
-    if(await restrictedBy(env,peerId,user.id))return fail("That user was not found.",404);
     aroundTarget=await env.DB.prepare("SELECT id,created_at FROM messages WHERE id=? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(aroundId,user.id,peerId,peerId,user.id,user.id).first();
     if(!aroundTarget)return fail("That message was not found.",404);
    }
@@ -1725,15 +2103,15 @@ async function handle(req,env){
  if(p[0]==="messages"&&p[1]==="unread-count"&&m==="GET"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   let n=null;
-  try{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1 OR f.spam=1 OR f.restricted=1)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=m.recipient_id AND mr.message_id=m.id)").bind(user.id).first();}
-  catch{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1)) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=m.recipient_id AND mr.message_id=m.id)").bind(user.id).first();}
+  try{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1 OR f.spam=1 OR f.restricted=1)) AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=m.sender_id AND bf.peer_id=m.recipient_id AND bf.blocked=1) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=m.recipient_id AND mr.message_id=m.id)").bind(user.id).first();}
+  catch{n=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages m WHERE m.recipient_id=? AND m.read_at IS NULL AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=m.recipient_id AND f.peer_id=m.sender_id AND (f.muted=1 OR f.blocked=1)) AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=m.sender_id AND bf.peer_id=m.recipient_id AND bf.blocked=1) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=m.recipient_id AND mr.message_id=m.id)").bind(user.id).first();}
   return json({unread:Number(n?.n||0)});
  }
  if(p[0]==="messages"&&p[1]==="read-all"&&m==="POST"){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const now=Math.floor(Date.now()/1000);
-  try{await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=messages.recipient_id AND f.peer_id=messages.sender_id AND (f.blocked=1 OR f.spam=1 OR f.restricted=1))").bind(now,user.id,user.id).run();}
-  catch{await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=messages.recipient_id AND f.peer_id=messages.sender_id AND f.blocked=1)").bind(now,user.id,user.id).run();}
+  try{await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=messages.recipient_id AND f.peer_id=messages.sender_id AND (f.blocked=1 OR f.spam=1 OR f.restricted=1)) AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=messages.sender_id AND bf.peer_id=messages.recipient_id AND bf.blocked=1)").bind(now,user.id,user.id).run();}
+  catch{await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND read_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) AND NOT EXISTS (SELECT 1 FROM conversation_flags f WHERE f.user_id=messages.recipient_id AND f.peer_id=messages.sender_id AND f.blocked=1) AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=messages.sender_id AND bf.peer_id=messages.recipient_id AND bf.blocked=1)").bind(now,user.id,user.id).run();}
   return json({ok:true});
  }
  /* Messages (0021): chat row menu actions (Facebook exact copy). */
@@ -1743,10 +2121,16 @@ async function handle(req,env){
   if(!peerId||peerId===user.id)return fail("Choose a conversation.",400);
   const peer=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(peerId).first();
   if(!peer)return fail("That user was not found.",404);
+  /* 6A: flag toggles / delete-for-me / report stay available (own
+     state + safety), but mark-read must never leak Seen across a
+     block/restrict and delete-for-everyone cannot wipe the other
+     side's history while separated. */
+  const actionVis=await peerVisibility(env,user.id,peerId);
+  if(action==="delete-chat-everyone"&&!actionVis.canContact)return fail("That user was not found.",404);
   const now=Math.floor(Date.now()/1000);
   const setFlag=async(col,val)=>{await env.DB.prepare("INSERT INTO conversation_flags(user_id,peer_id,"+col+",updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id,peer_id) DO UPDATE SET "+col+"=excluded."+col+",updated_at=excluded.updated_at").bind(user.id,peerId,val,now).run();};
   if(action==="mark-unread"){await env.DB.prepare("UPDATE messages SET read_at=NULL WHERE id=(SELECT id FROM messages WHERE recipient_id=? AND sender_id=? AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id) ORDER BY created_at DESC LIMIT 1)").bind(user.id,peerId,user.id).run();}
-  else if(action==="mark-read"){let flagged=false;try{const fl=await env.DB.prepare("SELECT blocked,spam,restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first();flagged=!!(fl&&(fl.blocked||fl.spam||fl.restricted));}catch{const fl=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first().catch(()=>null);flagged=!!fl?.blocked;}if(!flagged)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();}
+  else if(action==="mark-read"){let flagged=!actionVis.canContact;try{const fl=await env.DB.prepare("SELECT blocked,spam,restricted FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first();flagged=flagged||!!(fl&&(fl.blocked||fl.spam||fl.restricted));}catch{const fl=await env.DB.prepare("SELECT blocked FROM conversation_flags WHERE user_id=? AND peer_id=?").bind(user.id,peerId).first().catch(()=>null);flagged=flagged||!!fl?.blocked;}if(!flagged)await env.DB.prepare("UPDATE messages SET read_at=? WHERE recipient_id=? AND sender_id=? AND read_at IS NULL").bind(now,user.id,peerId).run();}
   else if(action==="mute")await setFlag("muted",1);
   else if(action==="unmute")await setFlag("muted",0);
   else if(action==="archive")await setFlag("archived",1);
@@ -1825,9 +2209,12 @@ async function handle(req,env){
  if(p[0]==="messages"&&p[1]&&p[2]==="reactions"&&(m==="POST"||m==="DELETE")){
   const user=await getSession(req,env);if(!user)return fail("Please sign in.",401);
   const mid=p[1];
-  const msg=await env.DB.prepare("SELECT id FROM messages WHERE id=? AND (sender_id=? OR recipient_id=?) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(mid,user.id,user.id,user.id).first();
+  const msg=await env.DB.prepare("SELECT id,sender_id,recipient_id FROM messages WHERE id=? AND (sender_id=? OR recipient_id=?) AND NOT EXISTS (SELECT 1 FROM message_removed mr WHERE mr.user_id=? AND mr.message_id=messages.id)").bind(mid,user.id,user.id,user.id).first();
   if(!msg)return fail("That message was not found.",404);
   if(m==="DELETE"){await env.DB.prepare("DELETE FROM message_reactions WHERE message_id=? AND user_id=?").bind(mid,user.id).run();return json({ok:true});}
+  /* 6A: reacting is contact — blocked/restricted-by-peer is closed. */
+  const reactPeerId=msg.sender_id===user.id?msg.recipient_id:msg.sender_id;
+  if(!(await peerVisibility(env,user.id,reactPeerId)).canContact)return fail("That message was not found.",404);
   const d=await readBody(req),emoji=String(d?.emoji||"");
   if(!["\u{1F44D}","\u2764\uFE0F","\u{1F606}","\u{1F62E}","\u{1F622}","\u{1F621}"].includes(emoji))return fail("Choose a reaction.",400);
   const now=Math.floor(Date.now()/1000);
@@ -1878,14 +2265,17 @@ async function handle(req,env){
    const actionClause="((n.type='pending_upload' AND v.approval_status='pending') OR (n.type='pending_edit' AND EXISTS(SELECT 1 FROM pending_edits pe WHERE pe.video_id=n.video_id)) OR (n.read_at IS NULL AND (n.type LIKE '%report%' OR n.type LIKE '%apply%' OR n.type LIKE '%application%' OR n.type LIKE '%approval%')))";
    const escLike=t=>t.replace(/[\\%_]/g,c=>"\\"+c);
    const like="%"+escLike(q)+"%";
-   const where=["n.user_id=?"],binds=[nUser.id];
+   /* 6A/8A: follow-family rows from a peer separated by a block
+      (either direction) never list and never count toward the bell. */
+   const blockHidden="NOT (n.type IN ('follow','follower_upload') AND n.actor_id IS NOT NULL AND EXISTS (SELECT 1 FROM conversation_flags cf WHERE cf.blocked=1 AND ((cf.user_id=n.user_id AND cf.peer_id=n.actor_id) OR (cf.user_id=n.actor_id AND cf.peer_id=n.user_id))))";
+   const where=["n.user_id=?",blockHidden],binds=[nUser.id];
    if(unreadOnly)where.push("n.read_at IS NULL");
    if(actionOnly)where.push(actionClause);
    if(q){where.push("(lower(COALESCE(n.title,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.body,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(n.type,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(v.title,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(v.category,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(u.username,'')) LIKE ? ESCAPE '\\' OR lower(COALESCE(up.full_name,'')) LIKE ? ESCAPE '\\')");binds.push(like,like,like,like,like,like,like);}
    const fromWhere="FROM notifications n LEFT JOIN videos v ON v.id=n.video_id LEFT JOIN users u ON u.id=n.actor_id LEFT JOIN user_profiles up ON up.user_id=n.actor_id WHERE "+where.join(" AND ");
    const rows=(await env.DB.prepare("SELECT n.*,EXISTS(SELECT 1 FROM pending_edits pe WHERE pe.video_id=n.video_id) AS has_pending_edit,v.title AS video_title,v.thumbnail_url,v.category,v.release_date,v.rating,v.actor_name,v.approval_status,u.username AS actor_username,u.role AS actor_role,u.rowid AS actor_serial,up.full_name AS actor_full_name,up.avatar_key AS actor_avatar_key,up.updated_at AS actor_avatar_updated "+fromWhere+" ORDER BY n.created_at DESC LIMIT 50 OFFSET ?").bind(...binds,offset).all()).results||[];
    const matchCount=(q||unreadOnly||actionOnly)?await env.DB.prepare("SELECT COUNT(*) AS n "+fromWhere).bind(...binds).first():null;
-   const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(n.read_at IS NULL) AS unread,SUM(n.read_at IS NULL AND (n.type LIKE '%pending%' OR n.type LIKE '%report%' OR n.type LIKE '%apply%' OR n.type LIKE '%application%' OR n.type LIKE '%approval%')) AS action_unread,SUM(CASE WHEN "+actionClause+" THEN 1 ELSE 0 END) AS action_total FROM notifications n LEFT JOIN videos v ON v.id=n.video_id WHERE n.user_id=?").bind(nUser.id).first();
+   const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(n.read_at IS NULL) AS unread,SUM(n.read_at IS NULL AND (n.type LIKE '%pending%' OR n.type LIKE '%report%' OR n.type LIKE '%apply%' OR n.type LIKE '%application%' OR n.type LIKE '%approval%')) AS action_unread,SUM(CASE WHEN "+actionClause+" THEN 1 ELSE 0 END) AS action_total FROM notifications n LEFT JOIN videos v ON v.id=n.video_id WHERE n.user_id=? AND "+blockHidden).bind(nUser.id).first();
    const total=Number(counts?.total||0),unread=Number(counts?.unread||0),action_unread=Number(counts?.action_unread||0),action_total=Number(counts?.action_total||0);
    const search_total=matchCount?Number(matchCount.n||0):total;
    return json({notifications:rows.map(r=>({...r,actor_name:r.actor_id?drmDisplayName(r.actor_full_name,r.actor_serial):"",actor_avatar_url:r.actor_avatar_key?"/api/admin/users/"+encodeURIComponent(r.actor_id)+"/avatar?v="+Number(r.actor_avatar_updated||0):null})),unread,action_unread,action_total,total,search_total,q,has_more:offset+rows.length<search_total});
@@ -1960,6 +2350,8 @@ async function handle(req,env){
     if(cat&&(cat.name!==target.category||cat.slug!==target.category_slug))await env.DB.prepare("UPDATE videos SET category=?,category_slug=? WHERE id=?").bind(cat.name,cat.slug,id).run().catch(()=>{});}
    await env.DB.prepare("UPDATE notifications SET read_at=? WHERE video_id=? AND type='pending_upload' AND read_at IS NULL").bind(Date.now(),id).run().catch(()=>{});
    if(target.owner_id&&target.owner_id!==mUser.id)await notify(env,[target.owner_id],verdict,id,target.title,verdict==="approved"?"Your upload was approved and is now live.":"Your upload was rejected by a moderator.",mUser.id);
+   /* 8A: approval is the moment followers hear about the upload. */
+   if(verdict==="approved")await notifyFollowersOfUpload(env,{ownerId:target.owner_id,videoId:id,title:target.title});
    bumpPublicLists();return json({ok:true,id,approval_status:verdict});
   }
   return fail("Moderation route not found.",404);
@@ -1969,6 +2361,9 @@ async function handle(req,env){
     behind it, guests/members got 401 and the avatar rendered blank. */
  if(p[0]==="admin"&&p[1]==="users"&&p.length===4&&p[3]==="avatar"&&m==="GET"){
   if(!env.PROFILE_ASSETS)return fail("Profile image storage is not configured.",503);
+  /* 6A: public for guests, closed across a block for signed-in peers. */
+  const avatarViewer=cookieToken(req)?await getSession(req,env):null;
+  if(avatarViewer&&avatarViewer.id!==p[2]&&(await peerVisibility(env,avatarViewer.id,p[2])).blocked)return fail("Profile image not found.",404);
   const target=await env.DB.prepare("SELECT up.avatar_key FROM users u LEFT JOIN user_profiles up ON up.user_id=u.id WHERE u.id=?").bind(p[2]).first();
   if(!target?.avatar_key)return fail("Profile image not found.",404);
   const object=await env.PROFILE_ASSETS.getWithMetadata(target.avatar_key,"text");if(!object?.value)return fail("Profile image not found.",404);
@@ -2195,7 +2590,7 @@ async function handle(req,env){
  if(p[0]==="admin"&&p[1]==="active-users"&&m==="GET"){
   if(!["owner","admin","moderator"].includes(user.role))return fail("Only the Owner and Admins can view the active users list.",403);
   const now=Math.floor(Date.now()/1000);await env.DB.prepare("DELETE FROM visitor_presence WHERE last_seen<?").bind(now-45).run();
-  const rows=await env.DB.prepare("SELECT u.id,u.username,u.email,u.role,up.full_name,up.avatar_key,up.updated_at AS profile_updated_at,p.guest_label,p.last_seen FROM visitor_presence p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN user_profiles up ON up.user_id=u.id WHERE p.last_seen>=? AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.user_id=p.user_id AND bf.peer_id=? AND bf.blocked=1) ORDER BY CASE WHEN u.role IN ('owner','admin') THEN 0 WHEN u.id IS NOT NULL THEN 1 ELSE 2 END,p.last_seen DESC").bind(now-30,user.id).all();
+  const rows=await env.DB.prepare("SELECT u.id,u.username,u.email,u.role,up.full_name,up.avatar_key,up.updated_at AS profile_updated_at,p.guest_label,p.last_seen FROM visitor_presence p LEFT JOIN users u ON u.id=p.user_id LEFT JOIN user_profiles up ON up.user_id=u.id WHERE p.last_seen>=? AND NOT EXISTS (SELECT 1 FROM conversation_flags bf WHERE bf.blocked=1 AND ((bf.user_id=p.user_id AND bf.peer_id=?) OR (bf.user_id=? AND bf.peer_id=p.user_id))) ORDER BY CASE WHEN u.role IN ('owner','admin') THEN 0 WHEN u.id IS NOT NULL THEN 1 ELSE 2 END,p.last_seen DESC").bind(now-30,user.id,user.id).all();
   const result={admins:[],members:[],guests:[]};for(const row of rows.results||[]){const displayName=String(row.full_name||"").trim()||row.username||row.email,avatar_url=row.avatar_key?"/api/admin/users/"+encodeURIComponent(row.id)+"/avatar?v="+Number(row.profile_updated_at||0):null;if(row.role==="owner"||row.role==="admin"||row.role==="moderator")result.admins.push({id:row.id,name:displayName,email:row.email,role:row.role,avatar_url,last_seen:Number(row.last_seen)});else if(row.id)result.members.push({id:row.id,name:displayName,email:row.email,role:"user",avatar_url,last_seen:Number(row.last_seen)});else result.guests.push({name:row.guest_label||"Guest",role:"guest",last_seen:Number(row.last_seen)});}
   /* Email rule: staff emails visible to Owner + Moderator, member
      emails Owner only, Admin sees no emails. */
@@ -2274,6 +2669,9 @@ async function handle(req,env){
    if(made&&(made.name!==finalCatName||made.slug!==finalCatSlug)){finalCatName=made.name;finalCatSlug=made.slug;await env.DB.prepare("UPDATE videos SET category=?,category_slug=? WHERE id=?").bind(finalCatName,finalCatSlug,vid).run().catch(()=>{});}}
   try{const ts=Math.floor(now/1000);await env.DB.prepare("INSERT OR IGNORE INTO movie_metadata(video_id,created_at,updated_at) VALUES(?,?,?)").bind(vid,ts,ts).run();if(rd)await env.DB.prepare("UPDATE movie_metadata SET release_year=?,updated_at=? WHERE video_id=?").bind(Number(rd.slice(0,4)),ts,vid).run();}catch(e){console.warn("Movie library migration is not applied; movie metadata row will be created on first Movie library edit.");}
   if(isPending){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",vid,d.title.trim(),"New upload awaiting approval",user.id);}
+  /* 8A: a direct Owner/Moderator publish is live now, so followers
+     hear about it now; a pending Admin upload waits for approval. */
+  else if(published===1)await notifyFollowersOfUpload(env,{ownerId:user.id,videoId:vid,title:d.title.trim()});
   bumpPublicLists();return json({ok:true,id:vid,approval_status:approval,trailer_url:trailerUrl,category:{slug:finalCatSlug,name:finalCatName}},201)}
  if(p[0]==="admin"&&p[1]==="videos"&&p.length===4&&p[3]==="edit-data"&&m==="GET"){
   /* Prefill for the upload page in edit mode: every field plus raw
@@ -2375,6 +2773,10 @@ async function handle(req,env){
   await env.DB.prepare("DELETE FROM pending_edits WHERE video_id=?").bind(p[2]).run().catch(()=>{});
   await env.DB.prepare("DELETE FROM notifications WHERE video_id=? AND type='pending_edit' AND read_at IS NULL").bind(p[2]).run().catch(()=>{});
   if(isAdminEdit&&wasStatus!=="pending"){const mods=(await env.DB.prepare("SELECT id FROM users WHERE role IN ('owner','moderator')").all()).results||[];await notify(env,mods.map(x=>x.id),"pending_upload",p[2],pay.title,"Edited upload awaiting approval",user.id);}
+  /* 8A: an approved draft going live for the first time notifies
+     followers (the helper dedupes the same card, so publish
+     toggling cannot spam). */
+  if(existing.published!==1&&nextPublished===1&&nextStatus==="approved")await notifyFollowersOfUpload(env,{ownerId:existing.owner_id,videoId:p[2],title:pay.title});
   bumpPublicLists();return json({ok:true,approval_status:nextStatus,published:nextPublished,trailer_url:pay.trailer_url,changes});
  }
  // Backfill (2026-12-14): owner-only. Fills storyline/runtime/cast_json
