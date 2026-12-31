@@ -434,66 +434,6 @@ if(suSocialWrap){
  });
 }
 
-/* Directional social tooltips (2026-12-02, design 4 - JS portal): one line, and may
-   extend outside the card. A single fixed tooltip lives in the dialog (top layer)
-   so the card's overflow:hidden and the red panel cannot clip it. */
-const suTip=document.querySelector("#suTooltip");
-const suTipData={
- facebook:{cls:"su-tip-facebook",pos:"left"},
- google:{cls:"su-tip-google",pos:"top"},
- telegram:{cls:"su-tip-telegram",pos:"right"}
-};
-function suTipKey(icon){
- if(icon.classList.contains("su-social-google"))return "google";
- const href=icon.dataset.href||"";
- if(href.includes("facebook"))return "facebook";
- if(href.includes("t.me"))return "telegram";
- return null;
-}
-let suTipTimer=null;
-function suShowTip(icon){
- if(!suTip)return;
- clearTimeout(suTipTimer);
- const key=suTipKey(icon); if(!key)return;
- const data=suTipData[key];
- suTip.textContent=icon.dataset.tip||"";
- suTip.className="su-tooltip "+data.cls;
- suTip.hidden=false;
- const dlgEl=document.querySelector("#signupDialog");
- const r=icon.getBoundingClientRect();
- const dr=dlgEl?dlgEl.getBoundingClientRect():{left:0,top:0};
- const tw=suTip.offsetWidth, th=suTip.offsetHeight;
- const gap=8;
- let x,y;
- if(data.pos==="left"){ x=(r.left-dr.left)-gap-tw; y=(r.top-dr.top)+(r.height-th)/2; }
- else if(data.pos==="right"){ x=(r.right-dr.left)+gap; y=(r.top-dr.top)+(r.height-th)/2; }
- else { x=(r.left-dr.left)+(r.width-tw)/2; y=(r.top-dr.top)-gap-th; }
- suTip.style.left=Math.round(x)+"px";
- suTip.style.top=Math.round(y)+"px";
- suTip.classList.add("su-show");
- suTipTimer=setTimeout(suHideTip,3000); /* auto-hide after 3s, mobile + PC */
-}
-function suHideTip(){ clearTimeout(suTipTimer); if(suTip){suTip.classList.remove("su-show"); suTip.hidden=true;} }
-const suTipWrap=document.querySelector("#suContainer");
-if(suTipWrap){
- suTipWrap.addEventListener("mouseover",e=>{
-  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
-  if(icon&&!icon.contains(e.relatedTarget))suShowTip(icon);
- });
- suTipWrap.addEventListener("click",e=>{
-  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
-  if(icon)suShowTip(icon);
- });
- suTipWrap.addEventListener("mouseout",e=>{
-  const icon=e.target?.closest?.(".su-social-icon[data-tip]");
-  if(icon&&!icon.contains(e.relatedTarget))suHideTip();
- });
- document.addEventListener("scroll",suHideTip,true);
- window.addEventListener("resize",suHideTip);
- const suDlg=document.querySelector("#signupDialog");
- if(suDlg)suDlg.addEventListener("close",suHideTip);
-}
-
 /* 9 custom: normal eye on every password field, manual show/hide only —
    no auto-mask. Reopening any panel starts masked: maskAllPasswords()
    runs on dialog open/close and on sign-in/sign-up mode switch. */

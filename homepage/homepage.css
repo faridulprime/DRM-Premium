@@ -148,7 +148,6 @@ body.movies-open .folder-nav-panel:not([hidden]){position:fixed;left:50%;bottom:
 /* Html background owner is shared/site-shell.css (#1c1c1d); the home
    pages keep the header colour #252728 for overscroll, scoped here. */
 html:has(body.home-page){background:#252728}
-/* [data-tip] tooltips: shared/site-shell.css + shared/utils.js (3s auto-hide). */
 
 html[data-theme="dark"] body.home-page *:hover{text-shadow:none}
 
@@ -404,7 +403,6 @@ html[data-theme] body #movieLibraryCategories .folder-nav-folder{font-size:15px}
    light shadow + subtle ring so it separates from the page/posters behind. */
 
 
-/* Mobile error hunt (2026-12-17): no sticky hover tooltips on touch. */
 /* Mobile Movies panel (moved after desktop generations: responsive
    rules win by order at equal specificity, no force flags needed). */
 @media(max-width:760px){

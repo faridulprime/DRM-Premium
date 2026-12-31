@@ -260,7 +260,7 @@ function hctl(kind,m,mine){
  const who=mine?((me&&(me.display_name||me.name||me.username))||"you"):currentPeerName;
  const label=kind==="more"?"More actions for message from "+who+": "+m.body:tips[kind];
  const extra=kind==="more"?' aria-haspopup="menu" aria-expanded="false" aria-controls="msgMsgMenu"':kind==="react"?' aria-haspopup="menu" aria-expanded="false" aria-controls="msgReactPop"':"";
- return '<button type="button" class="msg-dock-hctl" data-hctl="'+kind+'" data-mid="'+DRMUtils.esc(m.id)+'" data-tip="'+tips[kind]+'" data-tip-pos="above" aria-label="'+DRMUtils.esc(label)+'"'+extra+'>'+svgs[kind]+'</button>';
+ return '<button type="button" class="msg-dock-hctl" data-hctl="'+kind+'" data-mid="'+DRMUtils.esc(m.id)+'" aria-label="'+DRMUtils.esc(label)+'"'+extra+'>'+svgs[kind]+'</button>';
 }
 function renderThread(msgs,opts={}){
  threadMsgs=msgs;

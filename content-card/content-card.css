@@ -100,7 +100,8 @@
    uiux-errors-5 (owner order 2026-12-26: react icon + icon bg whole
    thing copied as-is). Pill sits right, above the genre badge
    (bottom-right), clear gap, never overlapping. Card flip kept. */
-.video-card.drm-card .card-react{position:absolute;z-index:5;right:8px;bottom:40px;height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 17px 0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(22,24,26,.6);color:#fff;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.video-card.drm-card .card-react{position:absolute;z-index:5;right:8px;bottom:40px;height:36px;max-width:calc(100% - 84px);display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(22,24,26,.6);color:#fff;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);font-size:13.5px;font-weight:800;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.video-card.drm-card .card-react-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .video-card.drm-card .card-react:active{transform:scale(.94)}
 .video-card.drm-card .card-react svg{color:#ff4d6d;transition:transform .2s;flex:none}
 .video-card.drm-card .card-react.on{background:rgba(255,45,85,.32);border-color:rgba(255,120,150,.65)}

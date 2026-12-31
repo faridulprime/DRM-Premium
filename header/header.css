@@ -69,7 +69,7 @@ html[data-theme] body>header.topbar>#mobileIconRow.mobile-icon-row{grid-column:1
 html[data-theme] body header.topbar>#mobileIconRow.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open,#notificationButton.open){background:#243a52;color:#5aa7ff}
 html[data-theme] body header.topbar>#mobileIconRow.mobile-icon-row>:is(#messengerButton.active,#messengerButton.open) svg path{fill:#5aa7ff}
 html[data-theme] body>header.topbar>#mobileIconRow.mobile-icon-row:not(:has(>:not([hidden]))){display:none}
-#menuToggle[data-tip]::after{display:none;content:none}}
+}
 .topbar{
   display:flex;flex-wrap:nowrap;
   gap:18px;

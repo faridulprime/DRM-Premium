@@ -9,7 +9,7 @@
   "use strict";
   const $ = s => document.querySelector(s);
   const esc = s => window.DRMUtils ? window.DRMUtils.esc(s) : String(s ?? "");
-  const fmt = n => Number(n || 0).toLocaleString("en-US");
+  const fmt = n => { n = Number(n || 0); if (Math.abs(n) >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,"") + "M"; if (Math.abs(n) >= 1e4) return (n/1e3).toFixed(1).replace(/\.0$/,"") + "K"; return n.toLocaleString("en-US"); }; /* 5B compact */
   const countryName = code => {
     if (!code) return "Unknown";
     try { return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code; }

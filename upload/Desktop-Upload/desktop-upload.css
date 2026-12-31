@@ -21,7 +21,7 @@ input{font-family:inherit;color:inherit}
 @media(max-width:760px){[data-view="desktop"]{display:none}}
 @media(min-width:761px){[data-view="mobile"]{display:none}}
 /* ---- rail ---- */
-.rail{position:sticky;top:16px;background:#252728;border:1px solid var(--bd);border-radius:20px;padding:20px 16px}
+.rail{position:sticky;top:80px;background:#252728;border:1px solid var(--bd);border-radius:20px;padding:20px 16px}
 .rail-brand{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .rail-brand b{color:var(--acc)}
 .rail .up-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:22px}
@@ -128,7 +128,7 @@ h2 span{color:var(--acc)}
 .btn-ghost{background:transparent;border:1.5px solid var(--bd);border-radius:14px;padding:14px 22px;font-size:15px;font-weight:700;min-height:52px}
 .btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
 /* ---- preview ---- */
-.prev-wrap{position:sticky;top:16px}
+.prev-wrap{position:sticky;top:80px}
 .prev-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .prev-head .pl{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
 /* 9A Live Duplicate Radar (gallery uiux-errors-10b .status/.chip) */
@@ -200,9 +200,8 @@ h2 span{color:var(--acc)}
 .up-profile{position:fixed;top:64px;bottom:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:#252728;padding:56px 16px 28px;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility .35s;visibility:hidden}
 .up-profile{right:0;width:308px;border-left:1px solid var(--bd);transform:translateX(102%)}
 .up-profile.is-open{transform:translateX(0);visibility:visible}
-.up-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
-.stage{transition:padding .35s cubic-bezier(.16,1,.3,1)}
-body.up-profile-open .stage{padding-right:340px}
+/* 1A Drawer overlay + backdrop blur (all modes): drawer floats over studio, never pushes it. */
+.up-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
 .up-close{position:absolute;top:12px;right:12px;width:36px;height:36px;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ff4d4d,#d61f2c);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(214,31,44,.4),inset 0 1px 0 rgba(255,255,255,.25);font-size:18px;line-height:1}
 .up-close:hover{background:linear-gradient(145deg,#ff6666,#e02635)}
 .up-backdrop.is-open{opacity:1;pointer-events:auto}

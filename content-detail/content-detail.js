@@ -262,7 +262,7 @@ function detailHTML(v){
     only when a trailer exists; opens the card modal player. */
  const trailerId=window.DRMContentCard?.trailerId?window.DRMContentCard.trailerId(v.trailer_url):"";
  const trailerBtn=trailerId?`<button type="button" class="detail-trailer-play" data-trailer-id="${trailerId}" data-trailer-title="${DRMUtils.esc(v.title)}" aria-label="Play trailer of ${DRMUtils.esc(v.title)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>`:"";
- const editPen=v.can_edit?`<a class="detail-edit-pen" href="/upload?edit=${DRMUtils.esc(encodeURIComponent(v.id))}" aria-label="Edit this card" title="Edit this card">${ICON_PEN}<span class="tip">Edit this card</span></a>`:"";
+ const editPen=v.can_edit?`<a class="detail-edit-pen" href="/upload?edit=${DRMUtils.esc(encodeURIComponent(v.id))}" aria-label="Edit this card">${ICON_PEN}</a>`:"";
  return editPen+`<div class="sheet-grid"><div class="sheet-left"><div class="sheet-poster"><div class="poster-card"><img class="sheet-poster-img" src="${DRMUtils.esc(mainPoster.src)}"${mainPoster.attrs} alt="" decoding="async" onerror="this.remove()">${spBadges}${trailerBtn}</div></div><div class="detail-ad" hidden aria-label="Advertisement"></div><div class="detail-ad" hidden aria-label="Advertisement"></div></div>`
   +`<div class="sheet-body"><h3 id="detailTitle">${DRMUtils.esc(v.title)}</h3>`
   +(sub?`<div class="sub">${DRMUtils.esc(sub)}</div>`:"")

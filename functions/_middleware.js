@@ -2,12 +2,12 @@
  * Global DRM page shell assets.
  * API and other non-HTML responses pass through unchanged.
  */
-const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-50-layout3a">';
+const SHELL_CSS = '<link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-51-layout10c">';
 /* Shared helpers (DRMUtils.esc / DRMUtils.timeAgo). Classic script in
    <head> on purpose: it must execute before every page/component
    script — defer, classic, and the public-profile inline script
    alike. Bump this version after editing shared/utils.js. */
-const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-4"></script>';
+const UTILS_SCRIPT = '<script src="/shared/utils.js?v=utils-5-layout10c"></script>';
 const SETTINGS_SCRIPT = '<script src="/shared/user-settings.js?v=uset-16-uiux10h" defer></script>';
 const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer></script>';
 

@@ -33,6 +33,8 @@
       "<scr" + "ipt>(function(){var realOpen=window.open.bind(window);window.open=function(){if(navigator.userActivation&&navigator.userActivation.isActive)return realOpen.apply(null,arguments);return{closed:false,focus:function(){},close:function(){},blur:function(){},location:{href:''},document:{write:function(){},close:function(){}}}};document.addEventListener('click',function(e){if(!e.isTrusted){e.preventDefault();e.stopPropagation();}},true);})();</scr" + "ipt></head><body>" +
       "<scr" + "ipt>atOptions={key:'" + cfg.detailBannerKey + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</scr" + "ipt>" +
       "<scr" + "ipt data-cfasync=false src='" + src + "'></scr" + "ipt></body></html>";
+    var avail = slot.clientWidth || w;
+    if (avail < w) { var sc = avail / w; frame.style.transform = "scale(" + sc + ")"; frame.style.transformOrigin = "top left"; slot.style.height = Math.round(h * sc) + "px"; }
     slot.appendChild(frame);
   }
 
