@@ -66,8 +66,9 @@ button). An Admin update of a live card waits in `pending_edits`
 for Moderator/Owner approval — the old version stays live.
 Desktop sheet max 1180×680; the poster is an inset premium card that
 scrolls up with the content (not sticky); the scrollbar is hidden but
-scrolling works. Mobile poster is a tall portrait card (~70% width,
-max 280px, 2/3 aspect) below the close button. Badges one per corner
+scrolling works; a bottom fade + "More below" pill (4B) shows while
+more content is below. Mobile poster is compact (3B: ~46% width,
+max 190px, 2/3 aspect) so title + download fit the first screen. Badges one per corner
 on the poster and on related cards: rating top-left, quality top-right
 (real data only), type bottom-left, category bottom-right; views only
 if the API provides them. Related is 3A True Related
@@ -91,7 +92,7 @@ Poster sizing: stored `thumbnail_url` is usually TMDB `w500`
 `posterSrc()` in `content-detail.js` swaps the `/t/p/<size>/`
 segment and emits `srcset` capped at the stored width — main poster
 w342/w500 (w780 only if stored was `original`, which previously
-loaded full-size), `sizes="(max-width:760px) min(70vw,280px),
+loaded full-size), `sizes="(max-width:760px) min(46vw,190px),
 372px"`, eager + `decoding=async`; related posters w185/w342,
 `sizes="(max-width:760px) 30vw, 140px"`, still `loading=lazy` +
 `decoding=async`. Nothing loads larger than before; non-TMDB URLs

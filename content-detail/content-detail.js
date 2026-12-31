@@ -253,11 +253,11 @@ function detailHTML(v){
   views?`<span class="bdg sp-views${category?" sp-views-sub":""}">${ICON_EYE} ${DRMUtils.esc(views)} views</span>`:"",
   category?`<span class="bdg sp-type">${DRMUtils.esc(String(category))}</span>`:"",
   genre?`<span class="bdg b-cat sp-cat">${DRMUtils.esc(genre.split(",")[0].trim())}</span>`:""].join("");
- /* Main poster shows ~292-372px wide on desktop, min(70%,280px) on
+ /* Main poster shows ~292-372px wide on desktop, min(46%,190px) on
     mobile: w342 covers 1x, w500 retina mobile / most desktop, w780
     only when the stored URL was original (retina desktop). Eager
     (default) — it is the dialog's main visual. */
- const mainPoster=posterSrc(thumb(v),[500,780],500,"(max-width:760px) min(70vw,280px), 372px");
+ const mainPoster=posterSrc(thumb(v),[500,780],500,"(max-width:760px) min(46vw,190px), 372px");
  /* 2A-modified: centre glass trailer play on the detail poster,
     only when a trailer exists; opens the card modal player. */
  const trailerId=window.DRMContentCard?.trailerId?window.DRMContentCard.trailerId(v.trailer_url):"";
@@ -302,7 +302,7 @@ function openContentDetail(v){
     bd.innerHTML=detailHTML(v);
     if(window.DRMDetailAd&&window.DRMDetailAd.mount)bd.querySelectorAll(".detail-ad,.detail-ad-mobile").forEach(function(el){window.DRMDetailAd.mount(el)});
     if(window.DRMContentCard&&window.DRMContentCard.fitAll)window.DRMContentCard.fitAll(bd);
-    dlg.scrollTop=st;
+    dlg.scrollTop=st;requestAnimationFrame(updateDetailMoreHint);
    }
   }).catch(()=>{v._detailLoading=false;detailLoadFailed(v);});
  }
@@ -327,6 +327,7 @@ function openContentDetail(v){
     title's scroll position. Related switches (wasOpen) too. */
  if(!wasOpen){drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}
  dialog.scrollTop=0;
+ requestAnimationFrame(updateDetailMoreHint);
 }
 /* Animated sheet close + session cleanup. stripUrl is only for the
    no-history-entry fallback; popstate paths clean their landing
@@ -372,6 +373,13 @@ window.addEventListener("popstate",()=>{
  if(stateToken||detailHistoryClosePending)stripDetailEntry();
  detailHistoryToken=null;detailHistoryClosePending=false;
 });
+/* 4B: show fade + More pill only while desktop detail has more
+   content below the fold; hide at bottom or when nothing scrolls. */
+function updateDetailMoreHint(){
+ const dialog=$("#contentDetailDialog"),hint=dialog?.querySelector(".detail-more-hint");if(!dialog||!hint)return;
+ const more=dialog.open&&window.innerWidth>760&&dialog.scrollHeight-dialog.clientHeight-dialog.scrollTop>24;
+ hint.hidden=!more;
+}
 function initContentDetail(){
  const dialog=$("#contentDetailDialog");
  dialog?.addEventListener("cancel",e=>{e.preventDefault();closeContentDetail();});
@@ -400,6 +408,9 @@ function initContentDetail(){
   }
  });
  bindDialogScroll(dialog);
+ dialog?.addEventListener("scroll",updateDetailMoreHint,{passive:true});
+ window.addEventListener("resize",updateDetailMoreHint);
+ dialog?.querySelector(".detail-more-pill")?.addEventListener("click",()=>{dialog.scrollBy({top:Math.round(dialog.clientHeight*.7),behavior:"smooth"});});
  $("#detailBody")?.addEventListener("click",async e=>{
   const trailer=e.target.closest(".detail-trailer-play");
   if(trailer){e.preventDefault();e.stopPropagation();window.DRMContentCard?.openTrailer(trailer.dataset.trailerId,trailer.dataset.trailerTitle,trailer);return;}
