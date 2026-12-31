@@ -1,19 +1,13 @@
 /* Brand logo mark: design 12 Cinema Ticket (logo-designs-20), exact
    shapes in brand/logo.svg; shown before the wordmark via ::before so
-   every .brand-title surface carries it. Wordmark: design 17 Terminal
-   Cursor (title-examples-20),
-   exact values. One owner: this file. Every page showing .brand-title
-   loads it; no page folder may copy these rules. Page-scoped size tweaks
-   (signup mobile header) stay in that page folder, loading after this.
-   Header size 14.5px; .brand-title-lg = headline clamp(25px,6.6vw,41px). */
-.brand-title{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;font-weight:600;letter-spacing:-.04em;line-height:1.12;white-space:nowrap;color:#f5f6f7;font-size:14.5px}
-.brand-title .bt-a,.brand-title .bt-b,.brand-title .bt-dot,.brand-title .bt-c{display:inline-block}
-.brand-title .bt-b,.brand-title .bt-dot{color:#00e676}
-.brand-title .bt-c{color:#65676b;margin-left:.3em;font-size:.9em}
-.brand-title .bt-cursor{display:inline-block;width:.52em;height:.95em;background:#3fb68b;margin-left:.28em;vertical-align:-.12em;animation:bt-blink 1.15s steps(1) infinite}
-@keyframes bt-blink{50%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.brand-title .bt-cursor{animation:none}}
-html.drm-reduce-motion .brand-title .bt-cursor{animation:none}
+   every .brand-title surface carries it. Wordmark: Aurora Gradient
+   (title-designs-20 #11), animated gradient; PC font #13 Cascadia Code
+   17px/600/-0.02em, mobile font #7 Trebuchet Soft 15.5px/800/-0.01em;
+   </> slightly smaller (.82em). One owner: this file. */
+.brand-title{font-family:"Cascadia Code",Consolas,monospace;font-weight:600;letter-spacing:-.02em;line-height:1.12;white-space:nowrap;font-size:17px;background:linear-gradient(90deg,#00e676,#22d3ee,#a78bfa,#f472b6,#00e676);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bt-aurora 4s linear infinite}
+@keyframes bt-aurora{to{background-position:240% 0}}
+.brand-title .bt-c{margin-left:.3em;font-size:.82em}
+@media(max-width:760px){.brand-title{font-family:"Trebuchet MS","Segoe UI",sans-serif;font-weight:800;letter-spacing:-.01em}.brand-title:not(.brand-title-lg):not(.brand-title-sm){font-size:15.5px}}
 .brand-title-lg{font-size:clamp(25px,6.6vw,41px)}
 .brand-title-sm{font-size:12px}
 /* Suffix pill after the wordmark (Messages / Suspended variants). The

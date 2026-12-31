@@ -232,5 +232,4 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
    360px with nothing outside the screen. Signed-in unchanged. */
 @media(max-width:760px){
  html[data-theme]:not(.hdr-signed-in) body>header.topbar{padding-inline:12px;column-gap:8px}
- html:not(.hdr-signed-in) body header.topbar .brand-title{font-size:12.5px}
 }

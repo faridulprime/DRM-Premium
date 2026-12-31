@@ -45,14 +45,7 @@ The homepage header lives here. One component = this folder only.
   `.topbar`. Html background is owned by `shared/site-shell.css`.
 
 ## Current design
-- Brand title: design **17 Terminal Cursor** (title-examples-20) — text
-  wordmark "DRM– Premium. </>", mono stack
-  `ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace`, weight 600,
-  letter-spacing -.04em, header size **14.5px**, DRM– `#f5f6f7`,
-  Premium/dot hacker green `#00e676`, `</>` `#65676b` .9em, cursor block .52em×.95em
-  `#3fb68b` blinking `1.15s steps(1)` (off under Reduce motion /
-  prefers-reduced-motion). `.brand-title-lg` = headline
-  `clamp(25px,6.6vw,41px)`. Old SVG logo wordmark deleted from brand
+- Brand title: **Aurora Gradient** (title-designs-20 #11), animated gradient; PC Cascadia Code 17px/600, mobile Trebuchet MS 15.5px/800, `</>` .82em. `.brand-title-lg` = headline `clamp(25px,6.6vw,41px)`. Old SVG logo wordmark deleted from brand
   spots. The wordmark CSS itself lives in `brand/brand-title.css`
   (moved 2026-12-18; the public-profile/poster-finder copies were
   deleted) — every wordmark page loads that file, including this
