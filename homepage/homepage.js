@@ -871,9 +871,10 @@ async function refreshInboxBadge(){try{const d=await fetch("/api/messages/unread
  if(lastUnreadCount!==null&&n>lastUnreadCount&&!suppressAutoOpen){
   const dnd=typeof chatSetting==="function"&&chatSetting("chatDnd")===true;
   if(!dnd&&typeof chatPlaySound==="function")chatPlaySound();
-  const dock=$("#dockWindow"),panel=$("#messengerPanel");
+  const dock=$("#dockWindow"),panel=$("#messengerPanel"),notif=$("#notificationPanel");
   const popupOff=typeof chatSetting==="function"&&chatSetting("chatPopup")===false;
-  if(!dnd&&!popupOff&&(!dock||dock.hidden)&&(!panel||panel.hidden)&&typeof msgDockOpen==="function"){
+  /* 9B: auto-open never yanks an open Chats/Notifications panel. */
+  if(!dnd&&!popupOff&&(!dock||dock.hidden)&&(!panel||panel.hidden)&&(!notif||notif.hidden)&&typeof msgDockOpen==="function"){
    try{const cd=await fetch("/api/messages/conversations",{credentials:"same-origin"}).then(r=>r.json());const list=cd.conversations||cd||[];const c=list.find(x=>x.unread>0&&!x.muted&&!x.blocked&&!x.spam&&!x.restricted);if(c)msgDockOpen(c.peer_id,c.peer_name,c.peer_avatar_url||"");}catch{}
   }
  }

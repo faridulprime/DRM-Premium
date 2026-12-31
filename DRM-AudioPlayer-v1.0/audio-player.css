@@ -227,9 +227,20 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:focus-visible,header:is(.
  header:is(.topbar,.top)>.drm-audio-player .dap-timeline{padding-block:8px;margin-block:-8px}
  header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-height:min(340px,calc(100dvh - 250px))}
 }
-@media(max-height:500px) and (orientation:landscape){
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex}
- header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-height:calc(100dvh - 130px)}
+/* Layout round 7A Slim Landscape Bar: in short landscape the
+   player is just its play capsule in the one slim header bar —
+   seek timeline, repeat and volume leave the bar (they return in
+   portrait/desktop); prev/play/next/playlist stay. Replaces the
+   old landscape rule that kept the full two-row player. */
+@media(max-height:500px) and (orientation:landscape) and (min-width:761px){
+ header:is(.topbar,.top)>.drm-audio-player{flex:none;width:auto;min-width:0}
+ header:is(.topbar,.top)>.drm-audio-player .dap-timeline{display:none}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:8px;min-height:36px;padding:2px 8px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:30px;height:30px;min-width:30px;min-height:30px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{width:36px;height:36px;min-width:36px;min-height:36px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-repeat,
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:none}
+ header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-height:calc(100dvh - 80px)}
 }
 
 /* Guest order (2027-01-01): audio directly below header, search below

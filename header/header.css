@@ -199,11 +199,16 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
 #messengerButton svg{width:20px;height:20px;flex:none;display:block}
 #messengerButton.open svg path,#messengerButton.active svg path{fill:#5aa7ff}
 
-/* Mobile error hunt (2026-12-17): landscape phones get the mobile header
-   rows instead of a crushed desktop bar; 320px logo keeps its shape. */
+/* Layout round 7A Slim Landscape Bar: short landscape screens get
+   ONE slim bar (menu, title, search, audio play capsule, flip /
+   account) instead of stacked header+audio+search rows eating half
+   the 360px height. Replaces the old wrap-to-two-rows rule whole.
+   Search sizing lives in search/, audio slimming in
+   DRM-AudioPlayer-v1.0/, flip size in homepage-login/. */
 @media(max-height:500px) and (orientation:landscape) and (min-width:761px){
- html[data-theme] body>header.topbar{flex-wrap:wrap;row-gap:6px;height:auto;padding-block:8px}
- html[data-theme] body header.topbar .drm-audio-player{flex:1 1 240px;min-width:215px}
+ html[data-theme] body>header.topbar{flex-wrap:nowrap;height:52px;min-height:52px;padding:6px 14px;gap:10px}
+ html[data-theme] body header.topbar>#menuToggle{inline-size:36px;block-size:36px;min-inline-size:36px;min-block-size:36px;flex:0 0 36px}
+ html[data-theme] body header.topbar .account-controls{position:static;transform:none;margin-right:0}
 }
 
 /* Profile alert dot: blue = normal news, yellow = action needed

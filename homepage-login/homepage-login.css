@@ -138,6 +138,11 @@ html.hdr-signed-in .hlogin-flip-wrap{display:none}
  html[data-theme] body header.topbar>.hlogin-flip-wrap{grid-column:3/5;grid-row:1;justify-self:end;margin:0}
  .hlogin-flip{width:102px;height:33px;min-width:102px;min-height:33px;font-size:12px;padding:0 8px}
 }
+/* Layout round 7A Slim Landscape Bar: flip button at its mobile
+   size inside the single slim landscape bar. */
+@media(max-height:500px) and (orientation:landscape) and (min-width:761px){
+ .hlogin-flip{width:102px;height:33px;min-width:102px;min-height:33px;font-size:12px;padding:0 8px}
+}
 /* Login window opened by the flip button. Bottom: Access button,
    directly below it plain-text Create A Account (not a button). */
 .hlogin-backdrop{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px;box-sizing:border-box}

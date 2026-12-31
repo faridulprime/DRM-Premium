@@ -181,7 +181,7 @@ h2 span{color:var(--acc)}
 .altthumb.sel{border-color:var(--acc);box-shadow:0 0 0 2.5px rgba(255,176,32,.45)}
 .alt-empty{font-size:12px;color:var(--mut);line-height:1.55}
 .altnote{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.55}
-@media(min-width:761px) and (max-width:940px){.prev-body{flex-direction:column}.altrail{width:100%}.altrail .rail-list{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:761px) and (max-width:1240px){.prev-body{flex-direction:column}.altrail{width:100%}.altrail .rail-list{grid-template-columns:repeat(4,1fr)}}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:16px}
 .modal.open{display:grid}
@@ -265,7 +265,20 @@ body.up-profile-open .stage{padding-right:340px}
 .link-error{grid-column:2/-1;margin-top:8px;background:rgba(127,29,29,.38);border:1px solid rgba(248,113,113,.55);color:#fecaca;border-radius:12px;padding:10px 12px;font-size:13px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .link-error[hidden]{display:none}
 .linkrow .inp.invalid{border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
-@media (min-width:761px) and (max-width:1240px){
+/* Layout round 8B Sticky Preview Rail: tablet preview sits in a
+   300px left rail, sticky under the fixed header, form scrolls
+   beside it — poster never leaves the screen. Steps rail spans
+   the top. Below 900px the form column would squeeze the link
+   rows, so it stacks with one deterministic order (the old block
+   gave preview and links both order:2). */
+@media (min-width:900px) and (max-width:1240px){
+  .studio{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"rail rail" "prev main"}
+  .rail{grid-area:rail;position:static}
+  .rail .up-steps{grid-template-columns:repeat(6,1fr)}
+  .prev-wrap{grid-area:prev;position:sticky;top:80px;max-width:none;margin:0;width:auto}
+  .studio-main{grid-area:main}
+}
+@media (min-width:761px) and (max-width:899px){
   .studio{grid-template-columns:1fr}
   .rail{position:static}
   .rail .up-steps{grid-template-columns:repeat(6,1fr)}
@@ -273,7 +286,7 @@ body.up-profile-open .stage{padding-right:340px}
   .studio-main .head{order:0}
   .studio-main .panel-title{order:1}
   .prev-wrap{order:2;position:static;max-width:560px;margin:0 auto;width:100%}
-  .studio-main .panel-links{order:2}
+  .studio-main .panel-links{order:3}
   .studio-main .panel-details{order:4}
   .studio-main .panel-lang{order:5}
   .studio-main .final{order:6}

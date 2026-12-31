@@ -37,8 +37,12 @@ body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page 
 .empty{color:#B0B3B8;text-align:center;padding:28px 10px;font-size:15px}
 .badge{display:block;width:22px;height:22px;flex:none}
 @media(max-width:1000px){.cols{grid-template-columns:1fr}} /* 5B Early Stack: below 1000px one column, uploads never squeezed beside fixed 480px */
-@media(max-width:760px){.cover{height:180px}.avatar{width:128px;height:128px;font-size:48px}.avatar-online{border-width:3px}h1{font-size:26px}.head{margin-top:-20px}}
-@media(max-width:420px){.cover{height:132px}.avatar{width:80px;height:80px;font-size:34px}.avatar-online{border-width:2px}h1{font-size:21px}.head{margin-top:-14px}}
+/* Layout round 10A Fluid Clamp Profile: cover/avatar (and the
+   name, head overlap and active-badge ring with them) scale
+   fluidly with the screen — the old 420px step (avatar 128->80,
+   cover 180->132 in one jump) is deleted whole. Gallery values:
+   cover clamp(120px,38vw,180px), avatar clamp(84px,28vw,128px). */
+@media(max-width:760px){.cover{height:clamp(120px,38vw,180px)}.avatar{width:clamp(84px,28vw,128px);height:clamp(84px,28vw,128px);font-size:clamp(34px,11vw,48px)}.avatar-online{border-width:clamp(2px,.7vw,3px)}h1{font-size:clamp(21px,6vw,26px)}.head{margin-top:clamp(-20px,-4.7vw,-14px)}}
 
 
 /* Follows (0026): counts under the name, intro right below, list modal. */
