@@ -480,13 +480,23 @@ document.querySelectorAll(".su-password-wrap,.su-reset-passwrap").forEach(wrap=>
  input.addEventListener("blur",()=>setCaps(false));
 });
 /* 5A: mobile keyboard open -> Telegram strip moves away (CSS
-   .su-kb-open), form takes the full height. */
+   .su-kb-open), form takes the full height. Only when the viewport
+   REALLY shrinks (keyboard up): a plain field tap must not hide the
+   strip or move the switch line. Baseline = tallest viewport seen
+   with no input focused; keyboard = focused + height < 85% of it
+   (covers both visualViewport-only and layout-resize keyboards). */
 if(dialog&&container){
  const setKb=on=>container.classList.toggle("su-kb-open",!!on&&window.matchMedia("(max-width:760px)").matches);
- dialog.addEventListener("focusin",e=>{if(e.target.matches("input"))setKb(true);});
- dialog.addEventListener("focusout",e=>{if(!dialog.contains(e.relatedTarget)||!e.relatedTarget.matches?.("input"))setKb(false);});
- if(window.visualViewport)visualViewport.addEventListener("resize",()=>{
-  if(visualViewport.height>window.innerHeight*0.85)setKb(false);
- });
+ const viewH=()=>window.visualViewport?visualViewport.height:window.innerHeight;
+ let baseH=viewH();
+ const checkKb=()=>{
+  const a=document.activeElement;
+  if(!dialog.contains(a)||!a.matches||!a.matches("input")){baseH=Math.max(baseH,viewH());setKb(false);return;}
+  setKb(viewH()<baseH*0.85);
+ };
+ dialog.addEventListener("focusin",checkKb);
+ dialog.addEventListener("focusout",()=>setTimeout(checkKb,0));
+ if(window.visualViewport)visualViewport.addEventListener("resize",checkKb);
+ window.addEventListener("resize",checkKb);
 }
 syncInert();

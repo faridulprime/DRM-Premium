@@ -47,3 +47,10 @@ Mobile hunt 2026-12-17: landscape dialog scrolls instead of clipping; inactive f
   only + Tab trap + focus back to flip button; social icon row
   deleted (boxicons gone from this page); small field labels +
   username hint + inline SVG eye (`aria-pressed` from the start).
+- Switch-line fix 2027-01-01: field labels/hint (10A) made the mobile
+  form taller than the area above the Telegram strip, burying the
+  Already/Don't-have-account switch under the strip until a field tap
+  hid the strip. Now the main button + switch are bottom-anchored in
+  both modes (same button Y, switch right below it), spacing is
+  compact, dialog 688px, and `.su-kb-open` only fires when the
+  viewport really shrinks (keyboard up), never on a plain field tap.

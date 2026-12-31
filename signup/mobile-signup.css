@@ -4,7 +4,7 @@
    live ONLY in signup/. Desktop (>760px) untouched. Logic/fields unchanged. */
 .su-mobile-logo,.su-mobile-sub,.su-tg-split{display:none}
 @media(max-width:760px){
- #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(668px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none}
+ #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(688px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none}
  #signupDialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  #signupDialog .su-container{width:100%;height:100%;min-height:0;max-height:none;color:#222;border-radius:28px;background:#fff;box-shadow:none;font-family:"Montserrat","Hind Siliguri",sans-serif;overflow:hidden}
  /* Curtain with fixed anchors: everything in the form slides sideways
@@ -32,31 +32,37 @@
  #signupDialog .su-container.su-active .su-sign-in button.su-primary{opacity:0}
  /* Transparent form so the exiting pane stays visible under the entering
     one; the white comes from .su-container. */
- #signupDialog .su-container form{background:transparent;padding:24px 26px 20px;justify-content:flex-start;align-items:stretch;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box}
+ #signupDialog .su-container form{background:transparent;padding:18px 26px 14px;justify-content:flex-start;align-items:stretch;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box}
  #signupDialog .su-container form::-webkit-scrollbar{display:none}
+ #signupDialog .su-container form>*{flex:none}
  #signupDialog .su-container form>*:first-child{margin-top:0}
  #signupDialog .su-container form>*:last-child{margin-bottom:0}
- #signupDialog .su-container .su-form-container form h1{font-size:28px;line-height:1.2;font-weight:700;color:#222;margin:6px 0 4px;text-align:left}
+ #signupDialog .su-container .su-form-container form h1{font-size:28px;line-height:1.2;font-weight:700;color:#222;margin:2px 0 2px;text-align:left}
  #signupDialog .su-footnote{display:none}
- #signupDialog .su-container form>span{display:block;color:#777;font-size:13px;line-height:1.4;margin:0 0 10px}
- #signupDialog .su-field{margin:0 0 8px}
- #signupDialog .su-field>label{font-size:11px;margin:0 0 3px 2px}
- #signupDialog .su-field-hint{font-size:11px;margin:3px 0 0 2px}
- #signupDialog .su-container input{width:100%;height:44px;min-height:44px;background:#eee;border:0;border-radius:10px;padding:0 14px;margin:0;font-size:16px;color:#222;-webkit-text-fill-color:#222;box-sizing:border-box}
+ #signupDialog .su-container form>span{display:block;color:#777;font-size:13px;line-height:1.4;margin:0 0 8px}
+ #signupDialog .su-field{margin:0 0 7px}
+ #signupDialog .su-field>label{font-size:11px;line-height:1.25;margin:0 0 2px 2px}
+ #signupDialog .su-field-hint{font-size:11px;line-height:1.25;margin:2px 0 0 2px}
+ #signupDialog .su-container input{width:100%;height:43px;min-height:43px;background:#eee;border:0;border-radius:10px;padding:0 14px;margin:0;font-size:16px;color:#222;-webkit-text-fill-color:#222;box-sizing:border-box}
  #signupDialog .su-container input::placeholder{color:#888;-webkit-text-fill-color:#888}
  #signupDialog .su-container input:focus{outline:2px solid rgba(255,13,13,.4);outline-offset:0}
  #signupDialog .su-password-wrap{width:100%;margin:0}
  #signupDialog .su-password-wrap input{margin:0;padding:0 44px 0 14px}
  #signupDialog .su-container button.su-password-toggle{color:#666}
- #signupDialog .su-container button.su-primary{width:100%;height:48px;min-height:48px;margin-top:16px;border:0;border-radius:10px;background:rgb(255,13,13);color:#fff;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:0 20px;cursor:pointer}
+ #signupDialog .su-container button.su-primary{width:100%;height:48px;min-height:48px;margin-top:14px;border:0;border-radius:10px;background:rgb(255,13,13);color:#fff;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:0 20px;cursor:pointer}
  #signupDialog .su-container button.su-primary:active{transform:scale(.98)}
- #signupDialog .su-login-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:2px;width:100%}
+ #signupDialog .su-container .su-login-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:2px;width:100%;flex:1 1 auto}
  #signupDialog .su-container button.su-forgot{align-self:flex-start;border:0;border-radius:8px;background:none;color:#555;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:2px 0;margin:0;min-height:24px;cursor:pointer}
  #signupDialog .su-container button.su-forgot:active{background:rgba(0,0,0,.06)}
- #signupDialog .su-login-actions button.su-primary{margin-top:96px}
- #signupDialog .su-status{min-height:18px;font-size:13px;line-height:1.4;text-align:center;margin:8px 0 0;color:#333}
+ /* Button + switch anchored to the form bottom in BOTH modes: signup
+    button takes the free space above it, login actions grow and push
+    their button down — same Y, switch always right below the button,
+    never buried under the Telegram strip (labels/hint added height). */
+ #signupDialog .su-sign-up button.su-primary{margin-top:auto}
+ #signupDialog .su-login-actions button.su-primary{margin-top:auto}
+ #signupDialog .su-status{min-height:18px;font-size:13px;line-height:1.4;text-align:center;margin:6px 0 0;color:#333}
  #signupDialog .su-status.su-error{color:#d21f1f}
- #signupDialog .su-switch{display:block;width:100%;margin-top:10px;padding:6px 0;text-align:center;color:#555;font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;border-radius:12px;cursor:pointer}
+ #signupDialog .su-switch{display:block;width:100%;margin-top:6px;padding:5px 0;text-align:center;color:#555;font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;border-radius:12px;cursor:pointer}
  #signupDialog .su-switch:active{background:rgba(0,0,0,.06)}
  #signupDialog .su-switch-accent{color:rgb(255,13,13);font-weight:700}
  /* Bottom toggle strip: Patel red, fixed — never slides with the form */
