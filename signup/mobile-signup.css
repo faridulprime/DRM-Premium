@@ -10,7 +10,7 @@
  #signupDialog .su-toggle-container{display:none}
  #signupDialog .su-form-container{width:100%;left:0;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
  #signupDialog .su-sign-up{transform:none;opacity:0;visibility:hidden;pointer-events:none}
- #signupDialog .su-container.su-active .su-sign-up{transform:none;opacity:1;pointer-events:auto;z-index:5}
+ #signupDialog .su-container.su-active .su-sign-up{transform:none;opacity:1;visibility:visible;pointer-events:auto;z-index:5}
  #signupDialog .su-container.su-active .su-sign-in{opacity:0;visibility:hidden;pointer-events:none}
  #signupDialog .su-container form{background:transparent;padding:26px 22px 22px;justify-content:flex-start;align-items:stretch;height:100%;box-sizing:border-box}
  #signupDialog .su-mobile-logo{position:relative;width:46px;height:46px;border-radius:50%;margin:16px auto 26px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#38e1ff);color:#fff;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(0,0,0,.35);flex:none}
