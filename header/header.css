@@ -226,3 +226,11 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
 .slim-bar-dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#00e676;border:1.5px solid #252728}
 .slim-bar-dot[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.slim-bar{transition:none}}
+
+/* Guest header (flip button, 2027-01-01): tighter mobile padding/gap
+   and smaller premium title so menu + title + 102px flip button fit
+   360px with nothing outside the screen. Signed-in unchanged. */
+@media(max-width:760px){
+ html[data-theme]:not(.hdr-signed-in) body>header.topbar{padding-inline:12px;column-gap:8px}
+ html:not(.hdr-signed-in) body header.topbar .brand-title{font-size:12.5px}
+}

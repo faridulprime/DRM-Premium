@@ -143,3 +143,12 @@ mark.search-mark{background:rgba(0,230,118,.35);color:#eafff3;border-radius:3px;
 .search-dym-meta{display:block;font-size:13px;color:#9da1a6}
 @media(max-width:760px){.search-dym-poster{width:60px;height:80px}.search-dym-title{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.search-dym{transition:none}}
+
+/* Guest order (2027-01-01): header -> audio -> search. Desktop flex
+   order puts search after audio; mobile guest search bar is always
+   visible in the row below the audio player (no toggle needed). */
+@media(min-width:761px){html:not(.hdr-signed-in) body .topbar .yt-search{order:2}}
+@media(max-width:760px){
+ html[data-theme]:not(.hdr-signed-in) body header.topbar>#mobileSearchToggle{display:none}
+ html[data-theme]:not(.hdr-signed-in) body header.topbar>form.yt-search.global-search{grid-column:1/-1;grid-row:4;display:flex}
+}

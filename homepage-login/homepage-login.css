@@ -5,8 +5,8 @@
 /* Upload page hides #headerLoginForm with a body.upload-page-scoped
    rule in upload/ that outranks this by specificity + load order. */
 #headerLoginForm.hlogin{
- display:flex;align-items:center;gap:8px;
- flex:0 1 auto;margin:0;padding:0;
+ display:flex;flex-direction:column;align-items:stretch;gap:10px;
+ width:100%;margin:18px 0 0;padding:0;
  background:transparent;border:0;border-radius:0;
  box-shadow:none;
  position:relative;box-sizing:border-box;
@@ -15,17 +15,14 @@
 html.hdr-signed-in #headerLoginForm.hlogin{display:none}
 #headerLoginForm.hlogin .hlogin-field{
  position:relative;display:flex;align-items:center;gap:8px;
- flex:1 1 150px;width:180px;max-width:180px;min-width:0;
+ flex:none;width:100%;max-width:none;min-width:0;
  min-height:38px;height:38px;padding:0 6px 0 14px;margin:0;
  background:#2a2b2c;border-top:1px solid #363738;border-bottom:1px solid #363738;
 
  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35);
  box-sizing:border-box;transition:border-color .18s,box-shadow .18s,background .18s}
-#headerLoginForm.hlogin .hlogin-field:first-of-type{
- border-left:1px solid #363738;border-radius:999px 0 0 999px}
-#headerLoginForm.hlogin .hlogin-field+.hlogin-field{
- border-left:1px solid #3e4042;border-right:1px solid #363738;
- border-radius:0 999px 999px 0;margin-left:-8px}
+#headerLoginForm.hlogin .hlogin-field{
+ border-left:1px solid #363738;border-right:1px solid #363738;border-radius:999px}
 #headerLoginForm.hlogin .hlogin-ficon{width:17px;height:17px;flex:none;color:#9a9da2;fill:none;stroke:currentColor}
 #headerLoginForm.hlogin .hlogin-field:focus-within .hlogin-ficon{color:#2d88ff}
 #headerLoginForm.hlogin .hlogin-field input{
@@ -50,7 +47,7 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
 #headerLoginForm.hlogin .hlogin-eye svg{width:19px;height:19px;fill:none;stroke:currentColor}
 #headerLoginForm.hlogin .hlogin-btn{
  position:relative;overflow:hidden;flex:none;
- min-height:38px;height:38px;margin:0;padding:0 26px;border:0;
+ width:100%;min-height:42px;height:42px;margin:4px 0 0;padding:0 26px;border:0;
  background:#0866ff;background-color:#0866ff;background-image:none;border-radius:999px;
  color:#fff;font:700 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
  white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -67,75 +64,14 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
 #headerLoginForm.hlogin .hlogin-field.error{
  border-color:#ff4d4d;box-shadow:0 0 0 2px rgba(255,77,77,.35);animation:hlogin-shake .3s}
 @keyframes hlogin-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-#headerLoginForm.hlogin .hlogin-status{
- top:calc(100% + 8px);right:0;z-index:110;
- max-width:min(360px,80vw);font-size:13px;}
+#headerLoginForm.hlogin .hlogin-status{font-size:13px;text-align:center}
 #headerLoginForm.hlogin .hlogin-status:empty{display:none}
 #headerLoginForm.hlogin .hlogin-status.error{color:#ff6b6b}
-/* Narrow PC: capsule shrinks, fields share the space. */
-@media(max-width:1250px){
- #headerLoginForm.hlogin .hlogin-field{flex-basis:120px;width:120px}
- #headerLoginForm.hlogin .hlogin-btn{padding:0 18px}
-}
-/* Mobile: below the audio player — Email and Password side by side
-   inside their own capsule background; Login/Join button separate
-   below, outside that background, as its own pill. */
-@media(max-width:760px){
- html[data-theme] body header.topbar>#headerLoginForm.hlogin:not([hidden]){
-  grid-column:1/-1;grid-row:5;justify-self:stretch;
-  width:100%;max-width:none;margin:8px 0 0}
- /* Form itself transparent: fields row is its own capsule, button sits
-    outside that background, separate below. */ #headerLoginForm.hlogin{
-  flex-direction:row;flex-wrap:wrap;align-items:stretch;
-  /* No gap: fields are exactly 50% + 50%, so any column gap wraps
-     Password onto its own row. Button spacing is its margin-top. */
-  gap:0;column-gap:0;row-gap:0;
-  padding:0;border:0;border-radius:0;
-  background:transparent;box-shadow:none}
- /* Fields own the whole first row: fixed 50% basis each, so the button
-    can never squeeze into their row (flex-basis:0 let it). */ #headerLoginForm.hlogin .hlogin-field{
-  flex:0 0 50%;flex-basis:50%;width:50%;max-width:50%;min-width:0;order:1;
-  min-height:38px;height:38px;padding:0 4px 0 12px;gap:5px;
-  background:#2a2b2c;border-top:1px solid #363738;border-bottom:1px solid #363738;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35)}
- #headerLoginForm.hlogin .hlogin-field:first-of-type{
-  border-left:1px solid #363738;border-radius:999px 0 0 999px}
- #headerLoginForm.hlogin .hlogin-field+.hlogin-field{
-  border-left:1px solid #3e4042;border-top:1px solid #363738;
-  border-right:1px solid #363738;border-radius:0 999px 999px 0;padding-right:6px;margin-left:0}
- #headerLoginForm.hlogin .hlogin-ficon{width:15px;height:15px}
- #headerLoginForm.hlogin .hlogin-field input{font-size:16px;min-height:32px}
- #headerLoginForm.hlogin .hlogin-field input::placeholder{font-size:14px}
- #headerLoginForm.hlogin .hlogin-eye{width:36px;height:36px;min-width:36px;min-height:36px;flex:none}
- #headerLoginForm.hlogin .hlogin-eye svg{width:17px;height:17px}
- /* Small button below the fields row, right-aligned under Password:
-    order 2 + fields taking 100% of row 1 forces the wrap. */ #headerLoginForm.hlogin .hlogin-btn{order:2;flex:0 0 38%;flex-basis:38%;width:38%;max-width:38%;min-height:38px;height:38px;margin:8px 0 0 auto;padding:0 12px;border-radius:999px}
-}
-@media(prefers-reduced-motion:reduce){
- #headerLoginForm.hlogin *,#headerLoginForm.hlogin{animation:none;transition:none}
-}
-
-/* Component ownership phase 2 (2026-12-15): moved verbatim from navigation.css/touch-targets.css/header.css; this component is styled only here. */
-body:has(#headerLoginForm[hidden]),body:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]){padding-top:0}
-@media(min-width:1101px){.topbar #headerLoginForm[hidden]{visibility:hidden}}
-
-@media(max-width:760px){html body:has(#headerLoginForm:not([hidden])) header.topbar{min-height:182px}}
-@media(max-width:760px){.home-page:has(#profileMenuToggle:not([hidden])):has(#headerLoginForm[hidden]) .topbar{min-height:128px}}
-@media (max-width:760px){.home-page:has(#headerLoginForm[hidden]) .topbar{min-height:86px}}
-
-/* Mobile error hunt (2026-12-17): at 320px the two fields stack so
-   placeholders never clip. */
-@media(max-width:340px){
- #headerLoginForm.hlogin{flex-wrap:wrap}
-
- #headerLoginForm.hlogin .hlogin-field{flex:1 1 100%;width:100%}
-}
-
 /* Forgot password link + reset modal (2026-12-26). Frosted menu
    theme tokens, same design language as every other menu. */
 #headerLoginForm.hlogin .hlogin-forgot{flex:none;background:none;border:0;padding:0 2px;color:#b0b3b8;font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;white-space:nowrap}
 #headerLoginForm.hlogin .hlogin-forgot:hover{color:#e4e6eb;text-decoration:underline}
-@media(max-width:760px){#headerLoginForm.hlogin .hlogin-forgot{order:3;margin:8px auto 0}}
+
 .hreset-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px;box-sizing:border-box}
 .hreset-backdrop[hidden]{display:none}
 .hreset-modal{position:relative;width:min(380px,100%);box-sizing:border-box;padding:26px 24px 22px;color:#e4e6eb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--drm-menu-bg,rgba(28,28,29,.85));border:var(--drm-menu-border,1px solid rgba(255,255,255,.09));border-radius:var(--drm-menu-radius,18px);backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));-webkit-backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));box-shadow:0 24px 60px rgba(0,0,0,.55)}
@@ -172,3 +108,47 @@ body:has(#headerLoginForm[hidden]),body:has(#profileMenuToggle:not([hidden])):ha
 .hreset-modal .otp-timer button.otp-ready{background:#00e676;color:#062b18;font-weight:900}
 .hreset-modal .otp-valid-wrap{margin-top:7px}
 .hreset-modal .otp-valid-chip{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(28,28,29,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;color:#f2f3f5}
+
+/* Guest flip button (design 05 Neon Terminal, owner pick 2027-01-01):
+   whole button neon-flicker flips Access (red text, white pill) <->
+   Get Started (black text, green pill), then a premium blade sweeps
+   across, then it flips again. No reduced-motion gate (owner order:
+   animation must run). Guest only; signed-in header unchanged. */
+.hlogin-flip-wrap{flex:none;margin-left:auto;display:flex;align-items:center}
+html.hdr-signed-in .hlogin-flip-wrap{display:none}
+.hlogin-flip{position:relative;overflow:hidden;box-sizing:border-box;
+ width:110px;height:36px;min-width:110px;min-height:36px;margin:0;padding:0 10px;
+ border:0;border-radius:999px;cursor:pointer;white-space:nowrap;
+ background:#ffffff;color:#e8112d;
+ font:800 13px/1 ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+ letter-spacing:-.02em;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 22px rgba(255,255,255,.22);
+ transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+.hlogin-flip.face-b{background:#00e676;color:#000000;
+ box-shadow:0 0 0 1px rgba(0,230,118,.55),0 6px 24px rgba(0,230,118,.45)}
+.hlogin-flip:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
+.hlogin-flip .hlogin-flip-label{position:relative;z-index:1}
+.hlogin-flip.anim{animation:hloginNeonFlip .9s ease}
+@keyframes hloginNeonFlip{0%,100%{filter:brightness(1)}18%{filter:brightness(2.2);transform:scale(1.05)}30%{filter:brightness(.4)}48%{filter:brightness(2.6)}62%{filter:brightness(.6);transform:scale(.96)}82%{filter:brightness(1.7)}}
+.hlogin-flip::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.95) 42%,#ffffff 50%,rgba(255,255,255,.95) 58%,transparent);
+ filter:drop-shadow(0 0 6px rgba(255,255,255,.9));opacity:0;pointer-events:none;z-index:2}
+.hlogin-flip.blade::before{animation:hloginBlade .72s cubic-bezier(.65,0,.25,1) forwards}
+@keyframes hloginBlade{0%{opacity:0;transform:translateX(-180%) skewX(-24deg)}12%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(430%) skewX(-24deg)}}
+@media(max-width:760px){
+ html[data-theme] body header.topbar>.hlogin-flip-wrap{grid-column:3/5;grid-row:1;justify-self:end;margin:0}
+ .hlogin-flip{width:102px;height:33px;min-width:102px;min-height:33px;font-size:12px;padding:0 8px}
+}
+/* Login window opened by the flip button. Bottom: Access button,
+   directly below it plain-text Create A Account (not a button). */
+.hlogin-backdrop{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px;box-sizing:border-box}
+.hlogin-backdrop[hidden]{display:none}
+.hlogin-modal{position:relative;width:min(380px,100%);box-sizing:border-box;padding:26px 24px 22px;color:#e4e6eb;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ background:var(--drm-menu-bg,rgba(28,28,29,.85));border:var(--drm-menu-border,1px solid rgba(255,255,255,.09));
+ border-radius:var(--drm-menu-radius,18px);backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));
+ -webkit-backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.hlogin-modal .brand-title{font-size:13.5px}
+.hlogin-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:15px;font-weight:700;background:linear-gradient(180deg,#ff4d4d,#d61f2c);box-shadow:0 6px 16px rgba(214,31,44,.4)}
+#headerLoginForm.hlogin .hlogin-create{display:block;text-align:center;color:#e4e6eb;font:600 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-decoration:none;padding:2px 0}
+#headerLoginForm.hlogin .hlogin-create:hover{text-decoration:underline}
+#headerLoginForm.hlogin .hlogin-forgot{align-self:center}

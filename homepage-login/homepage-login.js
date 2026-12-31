@@ -2,6 +2,55 @@
    Submit/login logic stays in homepage/homepage.js (submitHeaderLogin). */
 (function(){
  var form=document.getElementById("headerLoginForm");if(!form)return;
+ /* Guest flip button: neon flicker flip (900ms, name+colour swap at
+    600ms) -> blade sweep (720ms) -> flip again, no gap, no
+    reduced-motion gate. Pauses on hover/focus and while the login
+    window is open. Click opens the login window. */
+ var flip=document.getElementById("guestFlipButton"),
+     backdrop=document.getElementById("hloginBackdrop");
+ if(flip&&backdrop){
+  var label=flip.querySelector(".hlogin-flip-label"),faceB=false,paused=false,timers=[];
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function cycle(){
+   if(paused)return;
+   flip.classList.remove("blade");void flip.offsetWidth;
+   flip.classList.add("anim");
+   later(function(){
+    faceB=!faceB;
+    label.textContent=faceB?"Get Started":"Access";
+    flip.classList.toggle("face-b",faceB);
+   },600);
+   later(function(){
+    flip.classList.remove("anim");void flip.offsetWidth;
+    flip.classList.add("blade");
+   },900);
+   later(cycle,1620);
+  }
+  function pause(){paused=true;clearTimers();flip.classList.remove("anim","blade");}
+  function resume(){if(!backdrop.hidden)return;paused=false;clearTimers();cycle();}
+  flip.addEventListener("mouseenter",pause);
+  flip.addEventListener("mouseleave",resume);
+  flip.addEventListener("focus",pause);
+  flip.addEventListener("blur",resume);
+  function openWindow(){
+   pause();backdrop.hidden=false;document.body.style.overflow="hidden";
+   var idf=document.getElementById("headerEmail");if(idf)idf.focus();
+  }
+  function closeWindow(){
+   backdrop.hidden=true;document.body.style.overflow="";resume();
+  }
+  flip.addEventListener("click",openWindow);
+  document.getElementById("hloginClose").addEventListener("click",closeWindow);
+  backdrop.addEventListener("click",function(e){if(e.target===backdrop)closeWindow();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!backdrop.hidden)closeWindow();});
+  /* Signed in (form hidden by setSignedIn): close the window. */
+  if(window.MutationObserver){
+   new MutationObserver(function(){if(form.hidden&&!backdrop.hidden)closeWindow();})
+    .observe(form,{attributes:true,attributeFilter:["hidden"]});
+  }
+  cycle();
+ }
  var pass=document.getElementById("headerPassword"),eye=document.getElementById("headerPasswordEye");
  form.querySelectorAll("input").forEach(function(input){
   input.addEventListener("input",function(){

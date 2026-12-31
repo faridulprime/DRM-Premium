@@ -9,9 +9,16 @@ appears load these files (homepage header, guest public-profile
 header). Signup/messages/profile/upload stopped loading them
 2026-12-18 — no form markup there (upload hides the injected form).
 
-- Design: Soft Capsule; fields and button are **38px** high, desktop
-  and mobile. Placeholder: **Email/Username** — either works,
-  case-insensitively.
+- Guest header: flip button (design 05 Neon Terminal, owner pick
+  2027-01-01) — whole-button neon flicker flip Access (red text,
+  white pill) <-> Get Started (black text, green pill), then a blade
+  sweep, then flip again; no reduced-motion gate. Mobile 33x102px,
+  PC 36x110px. Click opens the login window: fields, Access button at
+  the bottom, plain-text "Create A Account" (not a button) directly
+  below it, then Forgot password. Signed-in header unchanged.
+  Guest order: header -> audio -> search.
+- Fields: Soft Capsule, **38px** high. Placeholder:
+  **Email/Username** — either works, case-insensitively.
 - Failure feedback is inside the button only: red ✕ **Wrong** (green
   ✓ **Done** on success, spinner while checking). It must **never**
   reveal whether the email/username or the password was wrong — that

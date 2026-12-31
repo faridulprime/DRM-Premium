@@ -231,3 +231,8 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:focus-visible,header:is(.
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex}
  header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-height:calc(100dvh - 130px)}
 }
+
+/* Guest order (2027-01-01): audio directly below header, search below
+   audio. Signed-in layout unchanged. */
+@media(min-width:761px){html:not(.hdr-signed-in) header.topbar>.drm-audio-player{order:1}}
+@media(max-width:760px){html:not(.hdr-signed-in) body header.topbar>.drm-audio-player{grid-row:3;margin-top:12px}}
