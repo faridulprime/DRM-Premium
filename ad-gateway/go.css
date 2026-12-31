@@ -47,11 +47,13 @@ body{margin:0;min-height:100dvh;background:#1c1c1d;color:#e5e8eb;font-family:"Se
 
 .go-side{display:none}
 @media (min-width:1100px){
-.go-side{position:fixed;top:50%;transform:translateY(-50%);width:160px;height:600px;z-index:1}
+/* Layout 7A Height-Capped Side Ads (gallery exact): height follows
+   the window (100dvh - 36px), capped at the 600px creative. */
+.go-side{position:fixed;top:50%;transform:translateY(-50%);width:160px;height:calc(100dvh - 36px);max-height:600px;overflow:hidden;z-index:1}
 .go-side:not([hidden]){display:block}
 .go-side-left{left:max(16px,calc(50% - 440px))}
 .go-side-right{right:max(16px,calc(50% - 440px))}
-.go-side iframe{display:block;width:160px;height:600px;border:0}
+.go-side iframe{display:block;width:160px;height:100%;border:0}
 }
 
 /* 10B Inline Recovery Card — gallery uiux-errors-10 exact values

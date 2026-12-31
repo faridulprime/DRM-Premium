@@ -74,10 +74,17 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
 
 .hreset-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px;box-sizing:border-box}
 .hreset-backdrop[hidden]{display:none}
-.hreset-modal{position:relative;width:min(380px,100%);box-sizing:border-box;padding:26px 24px 22px;color:#e4e6eb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--drm-menu-bg,rgba(28,28,29,.85));border:var(--drm-menu-border,1px solid rgba(255,255,255,.09));border-radius:var(--drm-menu-radius,18px);backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));-webkit-backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));box-shadow:0 24px 60px rgba(0,0,0,.55)}
+/* Layout 10A Scrollable Sheet Modal (gallery .modal/.mbody/.mfoot
+   exact): modal capped to the visible area, body scrolls inside,
+   submit pinned in the footer — keyboard can never hide it. */
+.hreset-modal{position:relative;width:min(380px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;padding:0;color:#e4e6eb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--drm-menu-bg,rgba(28,28,29,.85));border:var(--drm-menu-border,1px solid rgba(255,255,255,.09));border-radius:var(--drm-menu-radius,18px);backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));-webkit-backdrop-filter:var(--drm-menu-blur,blur(22px) saturate(1.5));box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.hreset-form{display:flex;flex-direction:column;min-height:0;max-height:100%}
+.hreset-body{padding:22px 20px;overflow-y:auto;scrollbar-width:none;min-height:0}
+.hreset-body::-webkit-scrollbar{display:none}
+.hreset-foot{flex:none;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);background:rgba(28,28,29,.85)}
 .hreset-modal h2{margin:0 32px 6px 0;font-size:20px}
 .hreset-sub{margin:0 0 18px;color:#b0b3b8;font-size:14px;line-height:1.45}
-.hreset-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:15px;font-weight:700;background:linear-gradient(180deg,#ff4d4d,#d61f2c);box-shadow:0 6px 16px rgba(214,31,44,.4)}
+.hreset-close{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:15px;font-weight:700;background:linear-gradient(180deg,#ff4d4d,#d61f2c);box-shadow:0 6px 16px rgba(214,31,44,.4)}
 .hreset-field{display:block;margin:0 0 12px}
 .hreset-field span{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:#b0b3b8}
 .hreset-field input{width:100%;box-sizing:border-box;height:42px;padding:0 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:#e4e6eb;font-size:16px;outline:0}
@@ -91,7 +98,7 @@ html.hdr-signed-in #headerLoginForm.hlogin{display:none}
 .hreset-eye svg{width:19px;height:19px;fill:none;stroke:currentColor}
 .hreset-status{min-height:20px;margin:4px 0 10px;font-size:13.5px;color:#7ee2a8}
 .hreset-status.error{color:#ff6b6b}
-.hreset-btn{width:100%;height:42px;border:0;border-radius:12px;background:#0866ff;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.hreset-btn{width:100%;height:44px;border:0;border-radius:12px;background:#0866ff;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 .hreset-btn:hover:not(:disabled){background:#0657d6}
 .hreset-btn:disabled{opacity:.6;cursor:wait}
 /* 9A OTP Frosted Timer Pill (gallery uiux-errors-10c .ringwrap/.ring/

@@ -71,6 +71,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:absolute;z-in
    opacity/transform at all. No other sheet targets .dap-volume-pop,
    so normal declarations here are cascade-safe. */
 header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{opacity:1;visibility:visible;transform:translate(-50%,0)}
+header:is(.topbar,.top)>.drm-audio-player .dap-volume-label{display:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:96px;display:flex;align-items:center;justify-content:center;width:100%}
 header:is(.topbar,.top)>.drm-audio-player .dap-mute-pop{width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%}
 header:is(.topbar,.top)>.drm-audio-player .dap-mute-pop svg{width:16px;height:16px}
@@ -134,16 +135,31 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
 @media(min-width:761px){
  header.topbar:has(>.drm-audio-player.is-ready){height:auto;min-height:64px;padding-top:8px;padding-bottom:0}
 }
-/* Tablet / narrow desktop 761-1240px — 3B Inline Expanding Volume
-   Slider (gallery uiux-errors-10c): the speaker stays in the capsule;
-   click (never hover) expands the slider inline inside the capsule,
-   0 -> 130px / opacity, .3s, exactly as the gallery. The capsule
-   itself widens to hold it (player max-width grows while open, the
-   search column shrinks). Controls shrink to 28px (play 34px) so the
-   closed capsule with the speaker still fits 220px. The vertical
-   popup and its in-popup mute button do not exist in this range —
-   mute is slider-to-0 here; the speaker click toggles the slider. */
-@media(min-width:761px) and (max-width:1240px){
+/* 1A Compact Priority Header (gallery layout-errors-10): at
+   761-1100px volume is the gallery floating overlay (210px,
+   padding 14px, radius 16px, rgba(37,39,40,.94), .25s) anchored
+   under the speaker — opening it moves nothing, search keeps its
+   width. This replaces the old inline-expanding slider in this
+   range whole (player no longer widens to 356px). Controls stay
+   28px (play 34px) and the timeline 34px ends so the closed
+   capsule fits 220px, exactly as the gallery frame. */
+@media(min-width:761px) and (max-width:1100px){
+ header:is(.topbar,.top)>.drm-audio-player{grid-column:4;grid-row:1;justify-self:stretch;width:100%;min-width:0;max-width:220px;margin:0;padding:0}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:4px;padding:2px 6px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:28px;height:28px;min-width:28px;min-height:28px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{width:34px;height:34px;min-width:34px;min-height:34px}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex;align-items:center}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:210px;flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px;border-radius:16px;background:rgba(37,39,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 45px rgba(0,0,0,.55);transition:opacity .25s,visibility 0s .25s,transform .25s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{transform:translate(-50%,0);transition:opacity .25s,visibility 0s,transform .25s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-label{display:block;flex:1 0 100%;font-size:14px;color:#e5e8eb}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:auto;width:auto;flex:1;min-width:0}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume{width:100%;transform:none}
+ header:is(.topbar,.top)>.drm-audio-player .dap-timeline{grid-template-columns:34px minmax(0,1fr) 34px;gap:8px}
+}
+/* 1101-1240px keeps the 3B Inline Expanding Volume Slider (gallery
+   uiux-errors-10c): click expands the slider inline 0 -> 130px,
+   .3s; mute is slider-to-0 here. */
+@media(min-width:1101px) and (max-width:1240px){
  header:is(.topbar,.top)>.drm-audio-player{grid-column:4;grid-row:1;justify-self:stretch;width:100%;min-width:0;max-width:220px;margin:0;padding:0;transition:max-width .3s}
  header:is(.topbar,.top)>.drm-audio-player:has(.dap-volume-wrap.is-open){max-width:356px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls{gap:4px;padding:2px 6px}

@@ -121,13 +121,16 @@ nav a{font-size:14px}
 #movieLibraryGrid{order:2}
 #movieLibraryMore{order:3}
 .movie-library-home-count{display:none}
-body.movies-open .folder-nav-tabs{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:300;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;border-radius:999px;max-width:calc(100vw - 20px)}
+/* Layout 6A Single-Row Scroll Dock (gallery .docktabs.scroll exact):
+   tabs never wrap to a second row; the dock scrolls sideways inside
+   its frosted pill, so the panel/chat-head offsets never move. */
+body.movies-open .folder-nav-tabs{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:300;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;align-items:center;gap:26px;padding:4px 10px;background:rgba(37,39,40,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);border-radius:999px;max-width:calc(100vw - 20px)}
 .folder-nav-tab{cursor:pointer;white-space:nowrap;appearance:none;font:600 13px "Libre Franklin",Manrope,Sora,sans-serif;letter-spacing:.01em;transition:background .2s ease,color .2s ease;width:auto;height:auto;}
 .folder-nav-tab::after{content:none}
 .folder-nav-tab:hover{transform:none}
 
 .folder-nav-tab .tab-label{display:inline;position:static;opacity:1;visibility:visible;background:none;border:0;padding:0;font:inherit;color:inherit;transform:none;pointer-events:none}
-body.movies-open .folder-nav-panel:not([hidden]){position:fixed;left:50%;bottom:112px;top:auto;transform:translateX(-50%);z-index:299;width:min(1080px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;background:#252728;border:1px solid #2e2e30;border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:folder-nav-slide-up 450ms cubic-bezier(.22,1,.36,1)}
+body.movies-open .folder-nav-panel:not([hidden]){position:fixed;left:50%;bottom:104px;top:auto;transform:translateX(-50%);z-index:299;width:min(1080px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;background:#252728;border:1px solid #2e2e30;border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);animation:folder-nav-slide-up 450ms cubic-bezier(.22,1,.36,1)}
 @keyframes folder-nav-slide-up{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
 .folder-nav-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px}
 .folder-nav-panel-close{border:0;background:transparent;color:#f4f4f4;font-size:18px;cursor:pointer}
@@ -276,12 +279,6 @@ html body .folder-nav-tabs .folder-nav-chevron{display:none}
 }
 body.home-page{padding-top:0}
 
-html body .folder-nav-tabs{
-  flex-wrap:nowrap;
-  border-radius:0;
-
-}
-
 .tab-water-ripple{
   position:absolute;left:var(--ripple-x,50%);top:var(--ripple-y,50%);width:10px;height:10px;
   border:1px solid rgba(231,239,255,.78);border-radius:50%;pointer-events:none;
@@ -297,14 +294,11 @@ html body .folder-nav-tabs{
 @media(prefers-reduced-motion:reduce){.tab-water-ripple{animation-name:tab-water-drop-reduced;animation-duration:.28s}}
 @media(prefers-reduced-motion:reduce){@keyframes tab-water-drop-reduced{0%{opacity:.5;transform:translate(-50%,-50%) scale(.18)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}}
 
-html[data-theme] body #movieLibraryCategories .folder-nav-tabs{
-  gap:clamp(18px,3.4vw,36px);padding:0 4px;
-  border:0;background:transparent;box-shadow:none;
-}
+
 html[data-theme] body #movieLibraryCategories .folder-nav-tabs .folder-nav-tab{
   position:relative;isolation:isolate;overflow:hidden;
   display:inline-flex;align-items:center;gap:8px;
-  min-height:50px;padding:12px 0 15px;
+  min-height:50px;padding:12px 2px;
   border:0;border-radius:0;background:transparent;
   color:#A6A4A6;box-shadow:none;
   text-shadow:none;

@@ -652,7 +652,7 @@ function applyAuroraDock(){
  if(!document.body.classList.contains("movies-open"))return;
  document.querySelectorAll(".folder-nav-panel,.folder-nav-tab-wrap").forEach(panel=>{
   if(panel.hidden)return;
-  set(panel,"position","fixed");set(panel,"left","50%");set(panel,"bottom","96px");set(panel,"top","auto");
+  set(panel,"position","fixed");set(panel,"left","50%");set(panel,"bottom","104px");set(panel,"top","auto");
   set(panel,"transform","translateX(-50%)");set(panel,"z-index","299");
   set(panel,"width","min(1080px,calc(100vw - 32px))");set(panel,"max-width","calc(100vw - 32px)");
   set(panel,"max-height","min(62vh,560px)");set(panel,"overflow","auto");

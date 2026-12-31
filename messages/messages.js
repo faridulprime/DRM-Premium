@@ -182,6 +182,12 @@ $("#msgRailTabs").addEventListener("click",e=>{
  railFilter=b.dataset.railFilter;peerMenuClose();renderRail();
 });
 $("#msgRailSearch").addEventListener("input",e=>{railQuery=e.target.value;renderRail();});
+/* Layout 9A: tablet avatar-rail toggle (88px <-> 300px). */
+$("#msgRailToggle")?.addEventListener("click",()=>{
+ const layout=document.querySelector(".msg-layout"),open=layout.classList.toggle("rail-open"),btn=$("#msgRailToggle");
+ btn.setAttribute("aria-expanded",String(open));
+ btn.setAttribute("aria-label",open?"Collapse conversation list":"Expand conversation list");
+});
 
 /* ---- 4A Glass Compose Sheet (page) ---- */
 let composeRecent=[],composeTimer=null,composeSeq=0;

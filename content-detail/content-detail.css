@@ -96,7 +96,11 @@
 .backup-link svg{width:16px;height:16px;flex:none}
 .dsec{margin-top:24px}
 .content-detail-dialog .dsec h3{font-size:16px;font-weight:850;color:#f2f3f5;margin:0 0 13px}
-.detail-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(96px,100%),1fr));gap:12px}
+/* 3A Fixed 4-Column Related (gallery layout-errors-10): desktop
+   Related is always 4 columns (gap 14px) so cards stay large and
+   badges readable; mobile keeps its 2-column rule below. The old
+   auto-fill minmax(96px,1fr) root is deleted. */
+.detail-related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .content-detail-dialog .detail-related-card{background:transparent;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;min-width:0}
 .rel-thumb{position:relative;display:block;border-radius:10px;overflow:hidden;aspect-ratio:2/3;background:#1c1c1d;border:1px solid rgba(255,255,255,.08)}
 .rel-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -125,9 +129,11 @@
 .content-detail-dialog .detail-trailer-play:hover{transform:translate(-50%,-50%) scale(1.08);background:rgba(28,28,29,.85)}
 .content-detail-dialog .detail-trailer-play:focus-visible{outline:2px solid #00e676;outline-offset:3px}
 .content-detail-dialog :is(.ghost,.dl,.hero-dl-btn,.detail-related-card):focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
-/* ===== Desktop >760px: wider landscape sheet, poster full height =====
-   The poster card is one dialog-height tall (not stretched over the
-   whole scroll height, which zoom-cropped it) and is NOT sticky:
+/* ===== Desktop >760px: wider landscape sheet, true 2:3 poster =====
+   2A (gallery layout-errors-10): the poster column keeps the real
+   2:3 poster ratio (aspect-ratio on the card, gallery padding
+   22px 6px 22px 22px, radius 22px) instead of stretching one
+   dialog-height tall and cropping both sides. It is NOT sticky:
    scrolling down carries it up with the rest of the content.
    Scrollbar hidden, still scrollable. */
 @media(min-width:761px){
@@ -135,8 +141,8 @@
  .content-detail-dialog::-webkit-scrollbar{display:none;width:0;height:0}
  .detail-body{min-height:calc(var(--detail-h) - 2px)}
  .sheet-grid{grid-template-columns:clamp(320px,34%,400px) minmax(0,1fr);align-items:start;min-height:calc(var(--detail-h) - 2px)}
- .sheet-poster{position:relative;height:calc(var(--detail-h) - 2px);min-height:0;box-sizing:border-box;padding:22px 6px 22px 22px;background:radial-gradient(420px 520px at 45% 38%,rgba(255,255,255,.09),transparent 65%)}
- .poster-card{position:relative;inset:auto;height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.24);background:#2b2d2f;box-shadow:0 28px 60px rgba(0,0,0,.62),0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+ .sheet-poster{position:relative;min-height:0;box-sizing:border-box;padding:22px 6px 22px 22px;background:radial-gradient(420px 520px at 45% 38%,rgba(255,255,255,.09),transparent 65%)}
+ .poster-card{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:2/3;border-radius:22px;border:1px solid rgba(255,255,255,.24);background:#2b2d2f;box-shadow:0 28px 60px rgba(0,0,0,.62),0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
  .poster-card::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 32%,transparent 52%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 -70px 90px rgba(0,0,0,.28)}
  .poster-card::after{background:linear-gradient(0deg,rgba(0,0,0,.62),transparent 42%)}
  .sheet-poster-img{object-position:center 20%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}

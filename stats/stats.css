@@ -1,4 +1,8 @@
 /* Owner download stats (/stats). Component-owned: stats/ only.
+   5A Weekly Aggregated Bars (gallery layout-errors-10): 90 days /
+   All time aggregate into weekly bars in stats.js; bars are
+   flex:1/min-width:0 with the gallery 5px gap so the chart can
+   never overflow the panel.
    6A Tap Readout (gallery uiux-errors-10f, modified): unselected
    bars are white tinting into a blue gradient as they get taller
    (--st-bar-bg is set per bar by height in stats.js); the tapped
@@ -20,8 +24,8 @@ body{margin:0;background:#1c1c1d;color:#e5e8eb;font-family:"Segoe UI Historic","
 .st-panel h2{margin:0 0 14px;font-size:19px}
 .st-readout{background:#242526;border:1px solid rgba(255,255,255,.11);border-radius:12px;padding:10px 12px;font-weight:700;min-height:44px;display:flex;align-items:center}
 .st-readout span{color:#5aa7ff}
-.st-chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding:14px 4px 0;border-bottom:1px solid rgba(255,255,255,.13)}
-.st-bar{flex:1;min-width:3px;min-height:12px;border:0;padding:0;cursor:pointer;background:var(--st-bar-bg,#fff);border-radius:8px 8px 3px 3px}
+.st-chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding:14px 4px 0;border-bottom:1px solid rgba(255,255,255,.13)}
+.st-bar{flex:1;min-width:0;min-height:12px;border:0;padding:0;cursor:pointer;background:var(--st-bar-bg,#fff);border-radius:8px 8px 3px 3px}
 .st-bar.is-selected{background:#0866ff}
 .st-bar:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
 .st-chart-axis{display:flex;justify-content:space-between;gap:8px;color:#b0b3b8;font-size:12px;margin:6px 0 16px}

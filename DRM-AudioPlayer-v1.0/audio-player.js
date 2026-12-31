@@ -67,7 +67,7 @@ var lastLocalSave=0,lastServerSave=0,volumeSaveTimer=null,lastVolume=0.8;
    level as the user's volume. */
 var duckState=null,duckFadeTimer=null,duckVolume=null;
 
-function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--volume",(v*100)+"%");}
+function setVolumeUI(v){volumeEl.value=String(v);volumeEl.style.setProperty("--volume",(v*100)+"%");var pct=document.getElementById("dapVolumePct");if(pct)pct.textContent=String(Math.round(v*100));}
 function clampVolume(v){v=Number(v);if(!Number.isFinite(v))return 0.8;return Math.min(1,Math.max(0,v));}
 function currentTrack(){return tracks[currentIndex]||null;}
 function currentTrackId(){var t=currentTrack();return t?t.id:null;}
@@ -601,8 +601,8 @@ document.addEventListener("keydown",function(ev){
    Mute lives inside the popup (dapMutePop) since the icon click
    pins/unpins the popup. */
 var volumePop=volumeWrap?volumeWrap.querySelector(".dap-volume-pop"):null;
-/* 3B (gallery uiux-errors-10c): at 761-1240px the slider expands
-   inline inside the capsule (CSS width/opacity .3s) — the vertical
+/* At 761-1240px CSS owns the volume motion (1A overlay .25s at
+   761-1100px, 3B inline slider .3s at 1101-1240px) — the vertical
    popup's WAAPI translate(-50%,...) motion must not run there. */
 function volumeInline(){return window.matchMedia("(min-width:761px) and (max-width:1240px)").matches;}
 var volumeFadeTimer=null,volumePinned=false,volumeClosing=false;
@@ -659,7 +659,7 @@ function closeVolume(){
   cancelVolumeAnimations();
  };
  cancelVolumeAnimations();
- if(volumeInline())done(); /* CSS .3s width/opacity transition closes it */
+ if(volumeInline())done(); /* CSS transition (overlay/inline) closes it */
  else if(volumePop&&!panelReducedMotion()&&volumePop.animate){
   var a=volumePop.animate([{opacity:1,transform:"translate(-50%,0) scale(1)"},{opacity:0,transform:"translate(-50%,14px) scale(.975)"}],{duration:350,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
   a.onfinish=done;

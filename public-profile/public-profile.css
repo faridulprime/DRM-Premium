@@ -136,9 +136,12 @@ html,body{overflow-x:clip}
 .btn.sm{min-height:36px}
 
 /* Uploads use the shared content-card grid: 6 per row desktop,
-   2 per row mobile (content-card.css owns the columns). */
-.uploads{margin:16px 0 48px;padding:0 22px}
-@media(max-width:760px){.uploads{padding:0 12px}}
+   2 per row mobile (content-card.css owns the columns).
+   4A Align to Wrap (gallery layout-errors-10): uploads sit in the
+   same 1180px / 16px-padding wrap as cover/head/cols, so both
+   edges line up at every width. The old full-width 22px (mobile
+   12px) root is deleted. */
+.uploads{max-width:1180px;margin:16px auto 48px;padding:0 16px}
 
 /* Load more pagination (2026-12-26) */
 .load-more-wrap{display:flex;justify-content:center;margin:22px 0 4px}

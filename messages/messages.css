@@ -1,6 +1,21 @@
 /* Messages inbox + homepage Chats panel/dock. Online People list: messages/online-people/. */
 .messages-page{background:#1c1c1d;color:#f2f5fa;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif;min-height:100vh}
 .msg-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;max-width:1080px;margin:0 auto;padding:104px 16px 40px}
+.msg-rail-toggle{display:none}
+/* Layout 9A Collapsible Avatar Rail (gallery .msgpage/.rail exact):
+   761-960px the list is an 88px avatar rail, toggle expands it to
+   300px with names; the thread keeps the rest either way. */
+@media(min-width:761px) and (max-width:960px){
+ .msg-layout{grid-template-columns:88px minmax(0,1fr);transition:.3s}
+ .msg-layout.rail-open{grid-template-columns:300px minmax(0,1fr)}
+ .msg-rail-toggle{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;background:#3b3d3e;color:#e2e5e9;display:grid;place-items:center;cursor:pointer}
+ .msg-rail-toggle:hover{background:#4f5051}
+ .msg-layout .msg-convs-head{justify-content:center;padding:16px 10px 12px}
+ .msg-layout.rail-open .msg-convs-head{justify-content:flex-start;flex-wrap:wrap;padding:16px 18px 12px}
+ .msg-layout:not(.rail-open) .msg-convs-head h1,.msg-layout:not(.rail-open) .msg-rail-chip,.msg-layout:not(.rail-open) .msg-new-btn,.msg-layout:not(.rail-open) .msg-rail-search,.msg-layout:not(.rail-open) .msg-rail-tabs{display:none}
+ .msg-layout:not(.rail-open) .msg-conv{justify-content:center;gap:11px;padding:7px;border-radius:12px}
+ .msg-layout:not(.rail-open) .msg-conv-copy,.msg-layout:not(.rail-open) .msg-conv-side{display:none}
+}
 .msg-convs{background:#252728;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;height:calc(100vh - 150px);display:flex;flex-direction:column}
 .msg-convs-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #2a2a2a}
 .msg-convs-head h1{margin:0;font-size:17px}
@@ -284,6 +299,8 @@
 .msg-dock-body::-webkit-scrollbar-thumb:hover,.msg-panel-list::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38)}
 .msg-dock-body::-webkit-scrollbar-track,.msg-panel-list::-webkit-scrollbar-track{background:transparent}
 .msg-chat-head{position:fixed;right:40px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:150;width:48px;height:48px}
+/* Layout 6A: folder dock open -> chat head sits above it (104px). */
+@media(min-width:761px){body.movies-open .msg-chat-head{bottom:104px}}
 .msg-chat-head[hidden]{display:none}
 .msg-chat-head-avatar{appearance:none;width:48px;height:48px;min-width:48px;max-width:48px;min-height:48px;max-height:48px;aspect-ratio:1;flex:none;border:0;border-radius:50%;background:#3A3B3C;color:#E4E6EB;display:grid;place-items:center;font-size:18px;font-weight:700;overflow:hidden;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);padding:0}
 .msg-chat-head-avatar>span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden}
@@ -355,9 +372,11 @@
    button needed 4px to centre on the 36px field); tool width stays
    32px so the 40px tools group still fits its one GIF button exactly. */
 @media(max-width:760px){html body.home-page .msg-dock .msg-dock-ctl,html body.home-page .msg-dock .msg-dock-send{width:40px;height:40px;min-height:40px}html body.home-page .msg-dock .msg-dock-send{margin-bottom:0}html body.home-page .msg-dock .msg-dock-tools{height:40px}html body.home-page .msg-dock .msg-dock-tool{height:40px;min-height:40px}html body.home-page .msg-dock .msg-dock-fieldwrap{min-height:36px;margin-bottom:2px}html body.home-page .msg-dock .msg-dock-fieldwrap textarea{padding-top:8px;padding-bottom:8px}html body.home-page .msg-dock .msg-dock-emoji{width:36px;height:36px;min-width:36px;min-height:36px}}
-@media(max-width:760px){html body.home-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}html body.home-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}}
-@media(max-width:760px){html body.home-page .msg-dock .msg-dock-hctl{width:40px;height:40px;min-height:40px}}
-@media(max-width:760px){html body.home-page .msg-dock-bubblewrap{max-width:calc(100% - 132px)}}
+/* Layout 8A Overlay Actions (gallery .bacts exact): tap a bubble and
+   react/reply/more float over its top edge; no 132px side reserve. */
+@media(max-width:760px){html body.home-page .msg-dock-row{position:relative}html body.home-page .msg-dock-hoverctl{position:absolute;top:-20px;right:6px;z-index:5;display:flex;gap:4px;background:rgba(28,28,29,.92);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(5px);transition:.2s}html body.home-page .msg-dock-row.theirs .msg-dock-hoverctl{right:auto;left:44px}html body.home-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;visibility:visible;pointer-events:auto;transform:none}}
+@media(max-width:760px){html body.home-page .msg-dock .msg-dock-hctl{width:34px;height:34px;min-height:34px;background:#3a3b3c;color:#fff}}
+@media(max-width:760px){html body.home-page .msg-dock-bubblewrap{max-width:78%}}
 @media(max-width:760px){.msg-row-menu button,.msg-confirm-actions button{height:44px;min-height:44px}}
 @media(max-width:420px){.msg-panel{right:8px;left:8px;width:auto}}
 .msg-panel-close{display:none}
@@ -730,9 +749,11 @@
 .msg-dock-row.is-search-hit .msg-dock-bubble{box-shadow:0 0 0 2px #ffd60a}
 @media(max-width:760px){
  .messages-page .msg-dock-bubblewrap{max-width:82%}
- .messages-page .msg-dock-hoverctl{opacity:0;pointer-events:none;gap:2px}
- .messages-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;pointer-events:auto}
- .messages-page .msg-dock-hctl{width:40px;height:40px;min-height:40px}
+ .messages-page .msg-dock-row{position:relative}
+ .messages-page .msg-dock-hoverctl{position:absolute;top:-20px;right:6px;z-index:5;display:flex;gap:4px;background:rgba(28,28,29,.92);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,.5);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(5px);transition:.2s}
+ .messages-page .msg-dock-row.theirs .msg-dock-hoverctl{right:auto;left:44px}
+ .messages-page .msg-dock-row.actions-open .msg-dock-hoverctl{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+ .messages-page .msg-dock-hctl{width:34px;height:34px;min-height:34px;background:#3a3b3c;color:#fff}
  .msg-conv-menu{width:36px;height:36px}
  .msg-new-btn{padding:8px 12px}
 }

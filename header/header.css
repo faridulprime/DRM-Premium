@@ -133,7 +133,20 @@ html[data-theme="dark"] body :is(.yt-menu-trigger) svg{width:24px;height:24px;fi
 
 html[data-theme="dark"] body>header.topbar{box-sizing:border-box;width:100%;max-width:100%;}
 html[data-theme="dark"] body .topbar .account-controls{gap:8px}
-@media(min-width:761px) and (max-width:1100px){html body .topbar .account-controls{margin-right:-10px}}
+/* 1A Compact Priority Header (gallery layout-errors-10): at
+   761-1100px the role badge collapses to the gallery 12px dot
+   (role colour + ring) so search/audio keep their width in the
+   one header row; the badge text stays in the DOM for assistive
+   tech. Volume is an overlay in this range (audio-player.css),
+   never inline, so opening it cannot shrink search. */
+@media(min-width:761px) and (max-width:1100px){
+ html body .topbar .account-controls{margin-right:-10px}
+ html.hdr-signed-in #headerRoleBadge{width:12px;height:12px;flex:none;padding:0;border-color:transparent;font-size:0;color:transparent}
+ html.hdr-signed-in #headerRoleBadge.role-badge--owner{background:#b794e0;box-shadow:0 0 0 3px rgba(183,148,224,.25)}
+ html.hdr-signed-in #headerRoleBadge.role-badge--moderator{background:#ffd97a;box-shadow:0 0 0 3px rgba(255,217,122,.25)}
+ html.hdr-signed-in #headerRoleBadge.role-badge--admin{background:#a7d8b7;box-shadow:0 0 0 3px rgba(167,216,183,.25)}
+ html.hdr-signed-in #headerRoleBadge.role-badge--member{background:#c6d8ea;box-shadow:0 0 0 3px rgba(198,216,234,.25)}
+}
 @media(min-width:1101px){html body .topbar .account-controls{position:absolute;
     right:16px;
     top:50%;
