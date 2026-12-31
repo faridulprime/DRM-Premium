@@ -109,8 +109,7 @@
  #signupDialog .su-container button.su-hidden{padding:10px 38px;min-height:44px;border-radius:9px;border:1.5px solid #fff;background:transparent;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-top:0;cursor:pointer}
  /* z-index must stay above the active form or the form covers the button
     and swallows its taps (2026-12-15 bug). */
- #signupDialog .su-close{top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.06);color:#222;-webkit-text-fill-color:#222;opacity:1;font-size:19px;z-index:2001;pointer-events:auto;touch-action:manipulation}
- #signupDialog .su-close:hover,#signupDialog .su-close:focus-visible{background:rgba(0,0,0,.1);color:#000;-webkit-text-fill-color:#000;opacity:1}
+ #signupDialog .su-close{top:10px;right:10px;width:36px;height:36px;border-radius:50%;opacity:1;font-size:19px;z-index:2001;pointer-events:auto;touch-action:manipulation}
  /* 5A keyboard open: Telegram strip moves away, form takes full
     height so button/switch stay reachable above the keyboard. */
  #signupDialog .su-container.su-kb-open .su-toggle-container{display:none}
