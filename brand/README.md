@@ -24,3 +24,8 @@ the same Monogram D (title-error picks 2027-01-01).
 - `brand` is a reserved username (`functions/api/[[path]].js`) and a
   known segment in `functions/_middleware.js`, so `/brand` can never
   be a public profile.
+
+- `og-image.png` / `apple-touch-icon.png` at repo root are stored
+  base64-encoded (binary cannot be pushed with current tooling);
+  `functions/_middleware.js` decodes them to real PNG at serve time,
+  same as `sound-effect/*.ogg`.

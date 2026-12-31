@@ -14,7 +14,8 @@ const SHELL_SCRIPT = '<script src="/shared/site-shell.js?v=site-shell-22" defer>
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   if (path === "/sitemap.xml") return sitemapXml(context);
-  if (path.startsWith("/sound-effect/") && path.endsWith(".ogg")) return soundEffect(context, path);
+  if (path.startsWith("/sound-effect/") && path.endsWith(".ogg")) return base64Asset(context, "audio/ogg");
+  if (path === "/og-image.png" || path === "/apple-touch-icon.png") return base64Asset(context, "image/png");
   if (path.startsWith("/title/")) return titlePage(context, path);
   const known = new Set(["","admin","homepage","homepage-login","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","telegram","stats","dmca","terms","privacy","legal","title","content","search","shared","sound-effect","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
@@ -218,9 +219,10 @@ async function sitemapXml(context) {
   return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
 
-/* Sound effects are stored base64-encoded in sound-effect/ (the
-   GitHub tooling here cannot push binary); decode to real audio. */
-async function soundEffect(context, path) {
+/* Sound effects and the brand PNGs (og-image / apple-touch-icon)
+   are stored base64-encoded (the GitHub tooling here cannot push
+   binary); decode to the real bytes at serve time. */
+async function base64Asset(context, contentType) {
   const url = new URL(context.request.url); url.search = "";
   const r = await context.env.ASSETS.fetch(new Request(url, context.request));
   if (!r.ok) return r;
@@ -229,6 +231,6 @@ async function soundEffect(context, path) {
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new Response(bytes, { headers: { "content-type": "audio/ogg", "cache-control": "public, max-age=86400" } });
+    return new Response(bytes, { headers: { "content-type": contentType, "cache-control": "public, max-age=86400" } });
   } catch (e) { return r; }
 }
