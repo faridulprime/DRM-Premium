@@ -2,6 +2,17 @@
    Submit/login logic stays in homepage/homepage.js (submitHeaderLogin). */
 (function(){
  var form=document.getElementById("headerLoginForm");if(!form)return;
+ /* 8B: Tab stays inside the open window. */
+ function trapTab(container,e){
+  if(e.key!=="Tab")return;
+  var els=Array.prototype.filter.call(
+   container.querySelectorAll("button,a[href],input,[tabindex]"),
+   function(el){return !el.disabled&&el.offsetParent!==null&&el.tabIndex>=0;});
+  if(!els.length)return;
+  var first=els[0],last=els[els.length-1];
+  if(e.shiftKey&&(document.activeElement===first||!container.contains(document.activeElement))){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&(document.activeElement===last||!container.contains(document.activeElement))){e.preventDefault();first.focus();}
+ }
  /* Guest flip button: neon flicker flip (900ms, name+colour swap at
     600ms) -> blade sweep (720ms) -> flip again, no gap, no
     reduced-motion gate. Pauses on hover/focus and while the login
@@ -35,11 +46,19 @@
   flip.addEventListener("blur",resume);
   function openWindow(){
    pause();backdrop.hidden=false;document.body.style.overflow="hidden";
-   var idf=document.getElementById("headerEmail");if(idf)idf.focus();
+   /* 8B: autofocus only on desktop — mobile keyboard must not
+      cover the window on open. */
+   if(window.matchMedia("(min-width:761px)").matches){
+    var idf=document.getElementById("headerEmail");if(idf)idf.focus();
+   }else{
+    var modal=document.getElementById("hloginModal");if(modal)modal.focus({preventScroll:true});
+   }
   }
   function closeWindow(){
    backdrop.hidden=true;document.body.style.overflow="";resume();
+   flip.focus({preventScroll:true});
   }
+  backdrop.addEventListener("keydown",function(e){trapTab(document.getElementById("hloginModal"),e);});
   flip.addEventListener("click",openWindow);
   document.getElementById("hloginClose").addEventListener("click",closeWindow);
   backdrop.addEventListener("click",function(e){if(e.target===backdrop)closeWindow();});
@@ -114,18 +133,40 @@
       rSubmit=document.getElementById("hresetSubmit"),rResend=document.getElementById("hresetResend"),
       rTimerWrap=document.getElementById("hresetTimer"),
       rTimer=window.DRMUtils.otpTimer(rTimerWrap),
-      rSub=document.getElementById("hresetSub"),sent=false;
+      rSub=document.getElementById("hresetSub"),sent=false,done=false;
   function setStatus(msg,err){rStatus.textContent=msg||"";rStatus.classList.toggle("error",!!err);}
   var rEye=document.getElementById("hresetPasswordEye");
   bindEye(rPass,rEye);
   function maskReset(){setPasswordVisible(rPass,rEye,false);}
   function openReset(){
-   maskReset();
+   maskReset();done=false;rSubmit.textContent="Send code";setStatus("");
    var idf=document.getElementById("headerEmail");
    if(idf&&idf.value.includes("@"))rEmail.value=idf.value.trim();
    bd.hidden=false;document.body.style.overflow="hidden";rEmail.focus();
   }
-  function closeReset(){maskReset();rTimer.stop();bd.hidden=true;document.body.style.overflow="";}
+  function closeReset(){
+   maskReset();rTimer.stop();bd.hidden=true;
+   document.body.style.overflow=backdrop&&!backdrop.hidden?"hidden":"";
+   forgot.focus({preventScroll:true});
+  }
+  bd.addEventListener("keydown",function(e){trapTab(bd.querySelector(".hreset-modal"),e);});
+  /* 2A caps pill on the reset password too. */
+  var rCaps=document.getElementById("hresetCapsPill");
+  if(rCaps&&rPass){
+   var setRCaps=function(on){
+    rCaps.classList.toggle("on",!!on);
+    rCaps.setAttribute("aria-hidden",on?"false":"true");
+    var w=rPass.closest(".hreset-passwrap");if(w)w.classList.toggle("caps-on",!!on);
+   };
+   ["keydown","keyup","click"].forEach(function(ev){
+    rPass.addEventListener(ev,function(e){if(e.getModifierState)setRCaps(e.getModifierState("CapsLock"));});
+   });
+   rPass.addEventListener("blur",function(){setRCaps(false);});
+  }
+  [rEmail,rCode,rPass].forEach(function(input){
+   if(input)input.addEventListener("input",function(){input.classList.remove("su-invalid");input.removeAttribute("aria-invalid");});
+  });
+  function markBad(input){if(input){input.classList.add("su-invalid");input.setAttribute("aria-invalid","true");}}
   forgot.addEventListener("click",openReset);
   document.getElementById("hresetClose").addEventListener("click",closeReset);
   bd.addEventListener("click",function(e){if(e.target===bd)closeReset();});
@@ -138,7 +179,7 @@
   }
   async function sendCode(){
    var email=rEmail.value.trim();
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus("Enter a valid email address.",true);return false;}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){markBad(rEmail);setStatus("Enter a valid email address.",true);return false;}
    rSubmit.disabled=true;rTimer.setLocked(true);setStatus("Sending code…");
    try{
     var d=await post("/api/auth/reset-otp",{email:email});
@@ -153,16 +194,17 @@
   rResend.addEventListener("click",sendCode);
   rForm.addEventListener("submit",async function(e){
    e.preventDefault();
+   if(done){closeReset();return;}
    if(!sent){await sendCode();return;}
-   if(!/^[0-9]{6}$/.test(rCode.value.trim())){setStatus("Enter the 6-digit code from your email.",true);return;}
-   if(rPass.value.length<8){setStatus("New password must be at least 8 characters.",true);return;}
+   if(!/^[0-9]{6}$/.test(rCode.value.trim())){markBad(rCode);setStatus("Enter the 6-digit code from your email.",true);return;}
+   if(rPass.value.length<8){markBad(rPass);setStatus("New password must be at least 8 characters.",true);return;}
    rSubmit.disabled=true;setStatus("Updating password…");
    try{
     var d=await post("/api/auth/reset-verify",{email:rEmail.value.trim(),code:rCode.value.trim(),password:rPass.value});
     setStatus(d.message||"Password updated. Sign in with your new password.");
     rForm.reset();sent=false;rTimer.stop();rStep2.hidden=true;rTimerWrap.hidden=true;rEmail.readOnly=false;
-    rSubmit.textContent="Send code";
-    setTimeout(closeReset,1600);
+    /* 7A: no auto-close — Done button, message stays readable. */
+    done=true;rSubmit.textContent="Done";rSubmit.focus({preventScroll:true});
    }catch(err){setStatus(err.message,true);}
    finally{rSubmit.disabled=false;}
   });

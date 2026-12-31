@@ -28,11 +28,24 @@ const suReturn=(()=>{
 })();
 
 /* ================= SECTION: Dialog open / close ================= */
-function setMode(mode){maskAllPasswords();container.classList.toggle("su-active",mode==="signup");}
+/* 3A: inactive form/panel is inert — Tab only reaches what is
+   visible. On mobile the right toggle panel (Telegram strip) is the
+   one always shown, so it never goes inert there. */
+function syncInert(){
+ const signup=container.classList.contains("su-active"),mobile=window.matchMedia("(max-width:760px)").matches;
+ const signIn=container.querySelector(".su-sign-in"),signUp=container.querySelector(".su-sign-up"),
+  left=container.querySelector(".su-toggle-left"),right=container.querySelector(".su-toggle-right");
+ if(signIn)signIn.inert=signup;
+ if(signUp)signUp.inert=!signup;
+ if(left)left.inert=mobile?true:!signup;
+ if(right)right.inert=mobile?false:signup;
+}
+window.addEventListener("resize",syncInert);
+function setMode(mode){maskAllPasswords();container.classList.toggle("su-active",mode==="signup");syncInert();}
 function openSignup(mode){
  if(!dialog)return;
  maskAllPasswords();
- setMode(mode||"signup");
+ setMode(mode||"signup");syncInert();
  if(dialog.open)return;
  dialog.showModal();
  /* No autofocus on entry (2026-12-14): focusing an input opens the phone
@@ -124,6 +137,16 @@ $("#signupSidebarBackdrop")?.addEventListener("click",()=>{
  document.body.classList.remove("sidebar-open");
  $("#signupSidebar")?.classList.remove("mobile-open");
  $("#signupSidebarBackdrop").hidden=true;
+});
+
+/* 4A: wrong field gets a red ring + aria-invalid; typing clears it. */
+function markInvalid(input,on){
+ if(!input)return;
+ input.classList.toggle("su-invalid",!!on);
+ if(on)input.setAttribute("aria-invalid","true");else input.removeAttribute("aria-invalid");
+}
+document.querySelectorAll("#signupDialog input,#suResetDialog input").forEach(input=>{
+ input.addEventListener("input",()=>markInvalid(input,false));
 });
 
 /* ---- Sign Up: two steps in one window (2026-12-02, design 3) ----
@@ -227,10 +250,10 @@ async function requestRegCode(){
   email=$("#suRegEmail").value.trim(),username=$("#suRegUsername").value.trim(),password=$("#suRegPassword").value,repeatPassword=$("#suRegPasswordRepeat").value;
  resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
  status.classList.remove("su-error");status.textContent="";$("#suRegDeliveryHint").hidden=true;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";status.classList.add("su-error");return;}
- if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username must be 3–30 characters; use only English letters, numbers and underscores.";status.classList.add("su-error");return;}
- if(password.length<8||password.length>200){status.textContent="Password must be at least 8 and at most 200 characters.";status.classList.add("su-error");return;}
- if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){markInvalid($("#suRegEmail"),true);status.textContent="Enter a valid email address.";status.classList.add("su-error");return;}
+ if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){markInvalid($("#suRegUsername"),true);status.textContent="Username must be 3–30 characters; use only English letters, numbers and underscores.";status.classList.add("su-error");return;}
+ if(password.length<8||password.length>200){markInvalid($("#suRegPassword"),true);status.textContent="Password must be at least 8 and at most 200 characters.";status.classList.add("su-error");return;}
+ if(password!==repeatPassword){markInvalid($("#suRegPassword"),true);markInvalid($("#suRegPasswordRepeat"),true);status.textContent="Passwords do not match.";status.classList.add("su-error");return;}
  button.disabled=true;button.textContent="Sending…";suRegTimer.setLocked(true);
  try{
   let data,ownerSetup=false;
@@ -247,7 +270,7 @@ async function requestRegCode(){
   }
   $("#suRegisterForm").dataset.ownerSetup=ownerSetup?"true":"false";
   $("#suRegFootnote").innerHTML=ownerSetup?"After verification, the Owner account will be created as the first account in this environment.":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
-  $("#suRegOtpGroup").hidden=false;$("#suOtpIntro").hidden=false;$("#suOtpEmail").textContent=email;container.classList.add("su-otp-mode");
+  document.querySelectorAll(".su-sign-up .su-field").forEach(f=>f.inert=true);$("#suRegOtpGroup").hidden=false;$("#suOtpIntro").hidden=false;$("#suOtpEmail").textContent=email;container.classList.add("su-otp-mode");
   suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});
   syncOtpCode();setOtpState("idle");
   suRegStep="verify";suRegTimer.start();
@@ -288,7 +311,8 @@ async function verifyRegCode(){
   window.location.assign(suReturn||"/");
  }catch(error){
   stopOtpProgress();setOtpState("error");suOtpStage?.classList.add("is-shaking");suOtpInputs.forEach(input=>input.classList.add("is-error"));status.textContent=error.message;status.classList.add("su-error");
-  suOtpErrorTimer=setTimeout(()=>{if(suOtpStage?.dataset.state!=="error")return;suOtpInputs.forEach(input=>{input.value="";input.classList.remove("is-filled","is-error");});syncOtpCode();resetOtpEffects();setOtpState("idle");},2000);
+  /* 6A: digits stay — red shake + message only; editing a digit
+     clears the error state (clearOtpError on input). */
  }finally{suOtpVerifying=false;suRegTimer.setLocked(false);button.disabled=false;button.textContent="VERIFY";}
 }
 
@@ -296,7 +320,7 @@ function suRegAction(){ if(suRegStep==="verify")verifyRegCode(); else requestReg
 function editRegistrationDetails(){
  if(suOtpVerifying||$("#suRegSendCode")?.disabled)return;
  resetOtpEffects();setOtpState("idle");suOtpInputs.forEach(input=>input.classList.remove("is-error"));
- suRegStep="signup";suRegTimer.stop();container.classList.remove("su-otp-mode");$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
+ suRegStep="signup";suRegTimer.stop();container.classList.remove("su-otp-mode");document.querySelectorAll(".su-sign-up .su-field").forEach(f=>f.inert=false);$("#suOtpIntro").hidden=true;$("#suRegOtpGroup").hidden=true;
  $("#suRegDeliveryHint").hidden=true;$("#suRegStatus").classList.remove("su-error");$("#suRegStatus").textContent="";
  $("#suRegFootnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";
  delete $("#suRegisterForm").dataset.ownerSetup;
@@ -308,7 +332,9 @@ async function submitLogin(e){
  e.preventDefault();
  const form=e.currentTarget,button=$("#suLoginButton"),status=$("#suLoginStatus"),
   identifier=$("#suLoginIdentifier").value.trim(),password=$("#suLoginPassword").value;
- status.classList.remove("su-error");status.textContent="";button.disabled=true;button.textContent="...";
+ status.classList.remove("su-error");status.textContent="";
+ if(!identifier||!password){markInvalid($("#suLoginIdentifier"),!identifier);markInvalid($("#suLoginPassword"),!password);status.textContent="Enter your email/username and password.";status.classList.add("su-error");return;}
+ button.disabled=true;button.textContent="...";
  try{
   const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({identifier,password})});
   const data=await res.json().catch(()=>({}));
@@ -329,7 +355,7 @@ async function submitLogin(e){
    Server response is generic whether the email exists or not. ---- */
 const suResetDialog=$("#suResetDialog");
 const suResetTimer=window.DRMUtils.otpTimer($("#suResetTimer"));
-let suResetSent=false;
+let suResetSent=false,suResetDone=false;
 function suResetStatus(message,error){
  const status=$("#suResetStatus");
  if(status){status.textContent=message||"";status.classList.toggle("su-error",!!error);}
@@ -338,7 +364,7 @@ function openSuReset(){
  if(!suResetDialog)return;
  maskAllPasswords();
  const identifier=$("#suLoginIdentifier")?.value.trim()||"",email=$("#suResetEmail");
- suResetSent=false;suResetTimer.stop();
+ suResetSent=false;suResetDone=false;suResetTimer.stop();
  $("#suResetStep2").hidden=true;$("#suResetTimer").hidden=true;
  email.readOnly=false;
  email.value=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)?identifier:"";
@@ -349,7 +375,7 @@ function openSuReset(){
  if(!suResetDialog.open)suResetDialog.showModal();
  (email.value?$("#suResetSubmit"):email).focus({preventScroll:true});
 }
-function closeSuReset(){maskAllPasswords();suResetTimer.stop();if(suResetDialog?.open)suResetDialog.close();}
+function closeSuReset(){maskAllPasswords();suResetTimer.stop();if(suResetDialog?.open)suResetDialog.close();$("#suForgotPassword")?.focus({preventScroll:true});}
 async function suResetPost(path,body){
  const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});
  const data=await res.json().catch(()=>({}));
@@ -358,7 +384,7 @@ async function suResetPost(path,body){
 }
 async function suResetSendCode(){
  const email=$("#suResetEmail").value.trim(),submit=$("#suResetSubmit");
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){suResetStatus("Enter a valid email address.",true);return false;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){markInvalid($("#suResetEmail"),true);suResetStatus("Enter a valid email address.",true);return false;}
  submit.disabled=true;suResetTimer.setLocked(true);suResetStatus("Sending code…");
  try{
   const data=await suResetPost("/api/auth/reset-otp",{email});
@@ -376,10 +402,11 @@ suResetDialog?.addEventListener("click",e=>{if(e.target===suResetDialog)closeSuR
 $("#suResetResend")?.addEventListener("click",suResetSendCode);
 $("#suResetForm")?.addEventListener("submit",async e=>{
  e.preventDefault();
+ if(suResetDone){closeSuReset();return;}
  if(!suResetSent){await suResetSendCode();return;}
  const email=$("#suResetEmail").value.trim(),code=$("#suResetCode").value.trim(),password=$("#suResetPassword").value,submit=$("#suResetSubmit");
- if(!/^\d{6}$/.test(code)){suResetStatus("Enter the 6-digit code from your email.",true);return;}
- if(password.length<8||password.length>200){suResetStatus("New password must be at least 8 characters.",true);return;}
+ if(!/^\d{6}$/.test(code)){markInvalid($("#suResetCode"),true);suResetStatus("Enter the 6-digit code from your email.",true);return;}
+ if(password.length<8||password.length>200){markInvalid($("#suResetPassword"),true);suResetStatus("New password must be at least 8 characters.",true);return;}
  submit.disabled=true;suResetStatus("Updating password…");
  try{
   const data=await suResetPost("/api/auth/reset-verify",{email,code,password});
@@ -387,7 +414,8 @@ $("#suResetForm")?.addEventListener("submit",async e=>{
   const identifier=$("#suLoginIdentifier");
   if(identifier)identifier.value=email;
   $("#suLoginPassword").value="";
-  setTimeout(closeSuReset,1600);
+  /* 7A: no auto-close — Done button, message stays readable. */
+  suResetDone=true;submit.textContent="Done";submit.focus({preventScroll:true});
  }catch(err){suResetStatus(err.message,true);}
  finally{submit.disabled=false;}
 });
@@ -420,20 +448,6 @@ $("#suLoginForm")?.addEventListener("submit",submitLogin);
  }catch{openSignupWithHandoff(signupHandoff);}
 })();
 
-/* Social icons (2026-12-02): plain spans (no <a>) so the glyph never changes
-   colour on hover. Delegated on the signup container so it covers both forms. */
-const suSocialWrap=document.querySelector("#suContainer");
-if(suSocialWrap){
- suSocialWrap.addEventListener("click",e=>{
-  const icon=e.target?.closest?.(".su-social-icon[data-href]");
-  if(icon)window.open(icon.dataset.href,"_blank","noopener");
- });
- suSocialWrap.addEventListener("keydown",e=>{
-  const icon=e.target?.closest?.(".su-social-icon[data-href]");
-  if(icon&&(e.key==="Enter"||e.key===" ")){e.preventDefault();window.open(icon.dataset.href,"_blank","noopener");}
- });
-}
-
 /* 9 custom: normal eye on every password field, manual show/hide only —
    no auto-mask. Reopening any panel starts masked: maskAllPasswords()
    runs on dialog open/close and on sign-in/sign-up mode switch. */
@@ -441,8 +455,8 @@ function setSuPasswordVisible(btn,show){
  const input=document.querySelector("#"+btn.dataset.target);
  if(!input)return;
  input.type=show?"text":"password";
- const icon=btn.querySelector("i");
- if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
+ btn.querySelectorAll(".su-eye-open").forEach(p=>p.hidden=!show);
+ btn.querySelectorAll(".su-eye-off").forEach(p=>p.hidden=show);
  btn.setAttribute("aria-label",show?"Hide password":"Show password");
  btn.setAttribute("aria-pressed",show?"true":"false");
 }
@@ -455,3 +469,24 @@ document.querySelectorAll(".su-password-toggle").forEach(function(btn){
   if(input)setSuPasswordVisible(btn,input.type==="password");
  });
 });
+
+/* 2A Caps pill on every password field (signup, sign-in, reset):
+   real modifier state, pill inside the field before the eye. */
+document.querySelectorAll(".su-password-wrap,.su-reset-passwrap").forEach(wrap=>{
+ const input=wrap.querySelector("input"),pill=wrap.querySelector(".su-caps-pill");
+ if(!input||!pill)return;
+ const setCaps=on=>{pill.classList.toggle("on",!!on);pill.setAttribute("aria-hidden",on?"false":"true");wrap.classList.toggle("caps-on",!!on);};
+ ["keydown","keyup","click"].forEach(ev=>input.addEventListener(ev,e=>{if(e.getModifierState)setCaps(e.getModifierState("CapsLock"));}));
+ input.addEventListener("blur",()=>setCaps(false));
+});
+/* 5A: mobile keyboard open -> Telegram strip moves away (CSS
+   .su-kb-open), form takes the full height. */
+if(dialog&&container){
+ const setKb=on=>container.classList.toggle("su-kb-open",!!on&&window.matchMedia("(max-width:760px)").matches);
+ dialog.addEventListener("focusin",e=>{if(e.target.matches("input"))setKb(true);});
+ dialog.addEventListener("focusout",e=>{if(!dialog.contains(e.relatedTarget)||!e.relatedTarget.matches?.("input"))setKb(false);});
+ if(window.visualViewport)visualViewport.addEventListener("resize",()=>{
+  if(visualViewport.height>window.innerHeight*0.85)setKb(false);
+ });
+}
+syncInert();

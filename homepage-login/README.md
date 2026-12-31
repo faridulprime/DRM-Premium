@@ -30,3 +30,8 @@ header). Signup/messages/profile/upload stopped loading them
   disabled, then the green Resend code button, plus the
   `✓ Code valid · 10:00` chip counting down to expiry. One driver:
   `DRMUtils.otpTimer` in `shared/utils.js`; styling stays here.
+- Auth errors 2027-01-01: login window autofocus desktop only (8B),
+  Tab trap inside, close returns focus to the flip button; reset is
+  the same white/red design as signup reset (7A) with a Done button
+  (no auto-close), caps pill on its password (2A), red ring on the
+  wrong field (4A), timer pill white/red (6A).

@@ -37,3 +37,13 @@ Mobile hunt 2026-12-17: landscape dialog scrolls instead of clipping; inactive f
   disabled, then the green Resend code button, plus the
   `✓ Code valid · 10:00` chip counting down to expiry. One driver:
   `DRMUtils.otpTimer` in `shared/utils.js`; styling stays here.
+- Auth errors 1A–10A (8B) 2027-01-01: no glow anywhere, grey circle
+  close; caps pill on every password field; inactive form/panel
+  `inert`; status space reserved + red ring/`aria-invalid` on the
+  wrong field; mobile keyboard hides the Telegram strip
+  (`.su-kb-open`); wrong OTP keeps its digits, timer pill white/red;
+  reset is one white/red design everywhere (signup + homepage) with a
+  Done button, never auto-close; homepage login autofocus desktop
+  only + Tab trap + focus back to flip button; social icon row
+  deleted (boxicons gone from this page); small field labels +
+  username hint + inline SVG eye (`aria-pressed` from the start).
