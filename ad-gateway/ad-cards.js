@@ -1,6 +1,7 @@
-/* Homepage ad cards (2026-12-19, owner order) — 4A Frosted Fit Mat
-   (gallery uiux-errors-10d): fitMat() scales each fixed-size
-   creative to fit whole inside the mat, never center-cropped.
+/* Homepage ad cards (2026-12-19, owner order) — full-bleed cover
+   (2026-12-31, replacing 4A Frosted Fit Mat): fitCover() scales
+   each fixed-size creative to cover the whole poster card, never
+   smaller than the card, on mobile and PC.
    Replaces the old
    popup-style homepage ads (Social Bar / In-Page Push, deleted
    2026-12-31 — pop formats live only on /go). Ad cards sit inside the real card grids wearing
@@ -38,7 +39,8 @@
   var AD_GUARD = "<scr" + "ipt>(function(){var realOpen=window.open.bind(window);" +
     "window.open=function(){if(navigator.userActivation&&navigator.userActivation.isActive)return realOpen.apply(null,arguments);" +
     "return{closed:false,focus:function(){},close:function(){},blur:function(){},location:{href:''},document:{write:function(){},close:function(){}}}};" +
-    "document.addEventListener('click',function(e){if(!e.isTrusted){e.preventDefault();e.stopPropagation();}},true);})();</scr" + "ipt>";
+    "document.addEventListener('click',function(e){if(!e.isTrusted){e.preventDefault();e.stopPropagation();}},true);"+
+    "document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG')t.style.visibility='hidden';},true);})();</scr" + "ipt>";
   function adFrame(w, h) {
     var frame = document.createElement("iframe");
     frame.title = "Advertisement";
@@ -52,7 +54,7 @@
     return frame;
   }
   function adDoc(body) {
-    return "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>" +
+    return "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:#1c1c1d}</style>" +
       AD_GUARD + "</head><body>" + body + "</body></html>";
   }
 
@@ -95,25 +97,24 @@
     slot.appendChild(frame);
   }
 
-  /* 4A Fit Mat: scale = min(availW/creativeW, availH/creativeH)
-     with the gallery 18px mat padding on every side, so the whole
-     creative is always visible. Radius is divided by the scale so
-     it stays a visual 12px. Re-fits on every card resize. */
+  /* Full-bleed cover: scale = max(slotW/creativeW, slotH/creativeH)
+     with no padding, so the creative always covers the entire
+     poster card edge to edge (overflow cropped by the slot, like
+     object-fit:cover). Re-fits on every card resize. */
   var observedSlots = new Set();
-  function fitMat(slot) {
+  function fitCover(slot) {
     if (!slot.isConnected) { unobserveSlot(slot); return; }
     var el = slot.querySelector("iframe.ad-card-frame, ins.ad-card-ins");
     if (!el) return;
     var cw = Number(el.dataset.creativeWidth) || 300;
     var ch = Number(el.dataset.creativeHeight) || 250;
-    var availW = slot.clientWidth - 36, availH = slot.clientHeight - 36;
+    var availW = slot.clientWidth, availH = slot.clientHeight;
     if (availW <= 0 || availH <= 0) return;
-    var scale = Math.min(availW / cw, availH / ch);
+    var scale = Math.max(availW / cw, availH / ch);
     el.style.transform = "translate(-50%,-50%) scale(" + scale + ")";
-    el.style.borderRadius = (12 / scale) + "px";
   }
   var matObserver = ("ResizeObserver" in window) ? new ResizeObserver(function (entries) {
-    entries.forEach(function (en) { fitMat(en.target); });
+    entries.forEach(function (en) { fitCover(en.target); });
   }) : null;
   function observeSlot(slot) {
     if (!matObserver || observedSlots.has(slot)) return;
@@ -201,7 +202,7 @@
         var ref = real[positions[i]];
         if (ref) grid.insertBefore(makeAdCard(), ref);
       }
-      grid.querySelectorAll(".ad-card-slot").forEach(fitMat);
+      grid.querySelectorAll(".ad-card-slot").forEach(fitCover);
     });
   }
 
