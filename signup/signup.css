@@ -58,8 +58,8 @@
 /* 6A Identifier + Forgot (gallery uiux-errors-10 #6A exact values:
    .row space-between/margin-top:11px, .btn.ghost.small geometry.
    Desktop card is white, so the ghost alpha colours are inverted
-   (black alpha + #333 text); mobile-signup.css restores the gallery
-   white-alpha values on the dark Midnight Orbit card. */
+   (black alpha + #333 text); mobile-signup.css restyles it as a plain
+   link on the white Horizontal Curtain pane. */
 .su-login-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:11px;width:100%}
 .su-login-actions .su-primary{margin-top:0}
 .su-container button.su-forgot{border:1px solid rgba(0,0,0,.14);background:rgba(0,0,0,.05);color:#333;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;margin:0;text-transform:none;letter-spacing:0}

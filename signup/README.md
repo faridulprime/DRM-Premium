@@ -7,10 +7,11 @@ All signup CSS lives in this folder; no other folder may style it.
   login/register design. This page has its own topbar and its own
   drawer copy in the HTML (it loads `sidebar/desktop-sidebar/
   desktop-sidebar.css`); it does not use the shared `header/`.
-- `mobile-signup.css/js` — mobile (≤760px) design **07 Midnight Orbit**:
-  compact 43px pill fields, progress dots, password strength, compact
-  mobile header and minimal landing, strong backdrop blur. Desktop is
-  unchanged by these files.
+- `mobile-signup.css/js` — mobile (≤760px) design **02 Horizontal Curtain**
+  (gallery `mobile-auth-10`) with Code With Patel colours: white pane,
+  `#eee` inputs, red `rgb(255,13,13)` button, red toggle strip at the
+  bottom, form panes curtain-slide left/right. Compact mobile header and
+  landing in the same colours. Desktop is unchanged by these files.
 - Username autofill is disabled (`autocomplete="off"`) because Chrome
   filled the username field with the email address — do not remove it.
 - The page must not raise the phone keyboard automatically on entry.
