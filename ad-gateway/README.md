@@ -77,13 +77,15 @@ the `video_links` row. The raw URL is released only by
   `detail-ad.js` (tag in `homepage/homepage.html` only). Desktop
   only — mobile (<=760px) never loads it and the slot stays hidden;
   staff bypass like every format; injected once per detail open.
-- **Social Bar** (`socialBarScriptUrl`) loads via `social-bar.js`,
-  whose tags sit just above `</body>` in `homepage/homepage.html` and
-  `public-profile/public-profile.html` only — deliberately not on
-  `/go`, `/upload`, `/messages`, `/profile` or `/signup`.
-- **Monetag In-Page Push** (`monetagInPagePush`, zone `12519364`)
-  loads with the Social Bar via the same `social-bar.js` loader on
-  homepage + public profiles only, `dataset.zone` pattern.
+- **Homepage/profile pop formats: none.** Adsterra Social Bar and
+  Monetag In-Page Push were deleted 2026-12-31 (loader, config and
+  page tags) after creatives in the in-grid ad cards fired
+  popunders/redirects ("25 pop-ups blocked" / "Redirect blocked").
+  Pop formats live only on `/go`. In-grid ad cards and the detail
+  banner mount in sandboxed iframes with a pop/redirect guard
+  (`ad-cards.js` / `detail-ad.js`): programmatic `window.open` and
+  synthetic clicks are swallowed, top navigation needs a real user
+  tap, and a real tap on a creative still opens the advertiser.
 - **Monetag Vignette** (`monetagVignette`, zone `12519369`) and
   **Monetag OnClick** (`monetagOnClick`, zone `12519371`) load only
   on `/go` on a real wait, same rule as the Adsterra popunder;

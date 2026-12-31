@@ -3,7 +3,7 @@
    the detail dialog, beside Related as the sheet scrolls.
    Rules: desktop only (<=760px never loads, slot stays hidden),
    staff bypass (owner/admin/moderator never load it, same cached-
-   role + /api/auth/me fallback as social-bar.js, ad-free on
+   role + /api/auth/me fallback, ad-free on
    uncertainty), injected once per detail open (the slot element is
    rebuilt with the detail body, so each open gets one fresh load —
    never a duplicate inside the same slot). */
@@ -25,8 +25,12 @@
     frame.width = String(w);
     frame.height = String(h);
     frame.setAttribute("scrolling", "no");
+    /* Same pop/redirect sandbox + guard as ad-cards.js (2026-12-31):
+       no programmatic popunder/top-redirect, real tap still opens. */
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
     frame.style.cssText = "display:block;width:" + w + "px;height:" + h + "px;border:0";
-    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>" +
+      "<scr" + "ipt>(function(){var realOpen=window.open.bind(window);window.open=function(){if(navigator.userActivation&&navigator.userActivation.isActive)return realOpen.apply(null,arguments);return{closed:false,focus:function(){},close:function(){},blur:function(){},location:{href:''},document:{write:function(){},close:function(){}}}};document.addEventListener('click',function(e){if(!e.isTrusted){e.preventDefault();e.stopPropagation();}},true);})();</scr" + "ipt></head><body>" +
       "<scr" + "ipt>atOptions={key:'" + cfg.detailBannerKey + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</scr" + "ipt>" +
       "<scr" + "ipt data-cfasync=false src='" + src + "'></scr" + "ipt></body></html>";
     slot.appendChild(frame);

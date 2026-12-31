@@ -1,13 +1,13 @@
 /* Ad config — the ONE place ad settings live (2026-12-18).
-   Adsterra: socialBarScriptUrl loads on the homepage and public
-   profiles via social-bar.js; popunderScriptUrl, nativeScriptUrl and
+   Adsterra: popunderScriptUrl, nativeScriptUrl and
    bannerScriptUrl load ONLY on the /go gateway via go.js, and only
-   on a real countdown wait (never staff / cap window).
+   on a real countdown wait (never staff / cap window). Homepage /
+   profile pop formats (Social Bar, In-Page Push) were deleted
+   2026-12-31 (owner order: homepage popup ads OFF, pops only /go).
    detailBanner* is the 300x250 banner in the desktop content-detail
    left column under the poster (detail-ad.js; desktop only, staff
    bypass, injected once per detail open).
-   Monetag: monetagInPagePush loads with the Social Bar on the
-   homepage and public profiles; monetagVignette and
+   Monetag: monetagVignette and
    monetagOnClick load ONLY on /go on a real wait (OnClick also
    device-capped once per frequencyCapSeconds). Each Monetag entry
    is the dataset.zone pattern: { zone, src }.
@@ -18,7 +18,6 @@
 window.DRMAdConfig = {
   countdownSeconds: 8,
   frequencyCapSeconds: 600,
-  socialBarScriptUrl: "" /* OFF 2026-12-19 owner order: no popup-style ads on homepage; ad cards replace them */,
   popunderScriptUrl: "https://aarems.org/1/384565946eea2f2da4d6bd17fbd0e4c7",
   nativeScriptUrl: "https://bancadeltempoidea.org/21/4e154dfafaffadf41841be53c01280dc",
   nativeContainerId: "container-4e154dfafaffadf41841be53c01280dc",
@@ -34,13 +33,11 @@ window.DRMAdConfig = {
   sideBannerHeight: 600,
   detailBannerWidth: 300,
   detailBannerHeight: 250,
-  monetagInPagePush: { zone: "", src: "" } /* OFF 2026-12-19 owner order, same reason */,
   monetagVignette: { zone: "12519369", src: "https://n6wxm.com/vignette.min.js" },
   monetagOnClick: { zone: "12519371", src: "https://al5sm.com/tag.min.js" },
   /* Homepage ad cards (ad-cards.js): one entry per provider, rotated
-     per slot + per page load. type "banner" = atOptions iframe
-     (key/script/width/height); type "script" = plain zone script
-     (script, optional zone/containerId). Empty = no ad cards. */
+     per slot + per page load. Every provider mounts in a sandboxed
+     iframe (ad-cards.js pop/redirect guard). Empty = no ad cards. */
   /* Only providers that actually fill are in rotation (owner report
      2026-12-19: two blank, unclickable cards). Held out until they
      fill: Adsterra 160x300 (key aa64b122ab001595b1d85419a9d1be98,

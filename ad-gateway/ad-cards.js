@@ -2,8 +2,8 @@
    (gallery uiux-errors-10d): fitMat() scales each fixed-size
    creative to fit whole inside the mat, never center-cropped.
    Replaces the old
-   popup-style homepage ads (Social Bar / In-Page Push, now OFF in
-   ad-config.js). Ad cards sit inside the real card grids wearing
+   popup-style homepage ads (Social Bar / In-Page Push, deleted
+   2026-12-31 — pop formats live only on /go). Ad cards sit inside the real card grids wearing
    the real card design (content-card classes), with NO quality /
    rating / category badges and one small "Ad" badge top-right.
    Placement: desktop (6/row) one ad card per row at a staggered
@@ -13,7 +13,7 @@
    Providers rotate per slot and per page load (ad-config.js
    adCardProviders) so the same ad does not repeat. Staff bypass:
    owner/admin/moderator never see or load ad cards (same cached-
-   role + /api/auth/me rule as social-bar.js; ad-free on
+   role + /api/auth/me rule; ad-free on
    uncertainty). No providers configured = no ad cards at all. */
 (function () {
   "use strict";
@@ -25,6 +25,36 @@
   var rotation = Math.floor(Math.random() * providers.length);
   var slotSeq = 0;
   var allowed = null; /* null = undecided, true/false once known */
+  /* Pop/redirect guard (2026-12-31, owner screenshot: "25 pop-ups
+     blocked" + "Redirect blocked" on homepage visit): ad creatives
+     in these srcdoc iframes fired programmatic popunders and top
+     redirects. Every ad iframe is sandboxed (no top navigation
+     except by real user activation) and this guard, injected before
+     the ad script, silently swallows window.open / synthetic clicks
+     that are not a real user gesture — so Chrome never shows its
+     blocked pop-up/redirect toast. A real tap on the creative still
+     opens the advertiser page. */
+  var AD_SANDBOX = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation";
+  var AD_GUARD = "<scr" + "ipt>(function(){var realOpen=window.open.bind(window);" +
+    "window.open=function(){if(navigator.userActivation&&navigator.userActivation.isActive)return realOpen.apply(null,arguments);" +
+    "return{closed:false,focus:function(){},close:function(){},blur:function(){},location:{href:''},document:{write:function(){},close:function(){}}}};" +
+    "document.addEventListener('click',function(e){if(!e.isTrusted){e.preventDefault();e.stopPropagation();}},true);})();</scr" + "ipt>";
+  function adFrame(w, h) {
+    var frame = document.createElement("iframe");
+    frame.title = "Advertisement";
+    frame.setAttribute("scrolling", "no");
+    frame.setAttribute("sandbox", AD_SANDBOX);
+    frame.className = "ad-card-frame";
+    frame.style.width = w + "px";
+    frame.style.height = h + "px";
+    frame.dataset.creativeWidth = String(w);
+    frame.dataset.creativeHeight = String(h);
+    return frame;
+  }
+  function adDoc(body) {
+    return "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>" +
+      AD_GUARD + "</head><body>" + body + "</body></html>";
+  }
 
   function isStaffCached() {
     var current = window.__currentUser;
@@ -39,80 +69,30 @@
 
   function mountBanner(slot, p) {
     var w = Number(p.width) || 300, h = Number(p.height) || 250;
-    var frame = document.createElement("iframe");
-    frame.title = "Advertisement";
-    frame.setAttribute("scrolling", "no");
-    frame.className = "ad-card-frame";
-    frame.style.width = w + "px";
-    frame.style.height = h + "px";
-    frame.dataset.creativeWidth = String(w);
-    frame.dataset.creativeHeight = String(h);
-    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+    var frame = adFrame(w, h);
+    frame.srcdoc = adDoc(
       "<scr" + "ipt>atOptions={key:'" + p.key + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</scr" + "ipt>" +
-      "<scr" + "ipt data-cfasync=false src='" + p.script + "'></scr" + "ipt></body></html>";
+      "<scr" + "ipt data-cfasync=false src='" + p.script + "'></scr" + "ipt>");
     slot.appendChild(frame);
-  }
-
-  function mountExoclick(slot, p) {
-    var ins = document.createElement("ins");
-    ins.className = "eas6a97888e2 ad-card-ins";
-    ins.dataset.zoneid = String(p.zoneid);
-    ins.dataset.creativeWidth = "300";
-    ins.dataset.creativeHeight = "250";
-    slot.appendChild(ins);
-    var s = document.createElement("script");
-    s.async = true;
-    s.type = "application/javascript";
-    s.src = "https://a.magsrv.com/ad-provider.js";
-    s.onload = function () { (window.AdProvider = window.AdProvider || []).push({ serve: {} }); };
-    slot.appendChild(s);
   }
 
   function mountJuicy(slot, p) {
     /* JuicyAds code uses a fixed ins id, so each slot gets its own
        iframe document (same pattern as banner) to avoid duplicate ids. */
-    var frame = document.createElement("iframe");
-    frame.title = "Advertisement";
-    frame.setAttribute("scrolling", "no");
-    frame.className = "ad-card-frame";
-    frame.style.width = "300px";
-    frame.style.height = "262px";
-    frame.dataset.creativeWidth = "300";
-    frame.dataset.creativeHeight = "262";
-    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+    var frame = adFrame(300, 262);
+    frame.srcdoc = adDoc(
       "<scr" + "ipt data-cfasync=false async src='https://poweredby.jads.co/js/jads.js'></scr" + "ipt>" +
       "<ins id='" + p.zoneid + "' data-width='300' data-height='262'></ins>" +
-      "<scr" + "ipt data-cfasync=false async>(adsbyjuicy=window.adsbyjuicy||[]).push({adzone:" + Number(p.zoneid) + "});</scr" + "ipt></body></html>";
+      "<scr" + "ipt data-cfasync=false async>(adsbyjuicy=window.adsbyjuicy||[]).push({adzone:" + Number(p.zoneid) + "});</scr" + "ipt>");
     slot.appendChild(frame);
   }
 
   function mountClickadilla(slot, p) {
-    var frame = document.createElement("iframe");
-    frame.title = "Advertisement";
-    frame.setAttribute("scrolling", "no");
-    frame.className = "ad-card-frame";
-    frame.style.width = "300px";
-    frame.style.height = "250px";
-    frame.dataset.creativeWidth = "300";
-    frame.dataset.creativeHeight = "250";
-    frame.srcdoc = "<!doctype html><html><head><meta charset=utf-8><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>" +
+    var frame = adFrame(300, 250);
+    frame.srcdoc = adDoc(
       "<scr" + "ipt async src='https://js.wpadmngr.com/static/adManager.js' data-admpid='" + p.admpid + "'></scr" + "ipt>" +
-      "<div data-banner-id='" + p.bannerid + "'></div></body></html>";
+      "<div data-banner-id='" + p.bannerid + "'></div>");
     slot.appendChild(frame);
-  }
-
-  function mountScript(slot, p) {
-    if (p.containerId) {
-      var box = document.createElement("div");
-      box.id = p.containerId + "-" + slotSeq;
-      slot.appendChild(box);
-    }
-    var s = document.createElement("script");
-    s.async = true;
-    s.setAttribute("data-cfasync", "false");
-    if (p.zone) s.dataset.zone = String(p.zone);
-    s.src = p.script;
-    slot.appendChild(s);
   }
 
   /* 4A Fit Mat: scale = min(availW/creativeW, availH/creativeH)
@@ -162,11 +142,12 @@
       '<div class="meta">Sponsored</div></div>';
     card.querySelector(".title").textContent = title;
     var slot = card.querySelector(".ad-card-slot");
+    /* Only sandboxed-iframe providers mount. Page-DOM script
+       injection (old exoclick/script types) was deleted 2026-12-31:
+       a script in the page can popunder/redirect with no sandbox. */
     if (p.type === "banner" && p.key && /^https:\/\//i.test(p.script || "")) mountBanner(slot, p);
-    else if (p.type === "exoclick" && p.zoneid) mountExoclick(slot, p);
     else if (p.type === "juicyads" && p.zoneid) mountJuicy(slot, p);
     else if (p.type === "clickadilla" && p.bannerid) mountClickadilla(slot, p);
-    else if (/^https:\/\//i.test(p.script || "")) mountScript(slot, p);
     observeSlot(slot);
     return card;
   }

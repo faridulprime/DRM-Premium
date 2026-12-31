@@ -339,8 +339,8 @@ async function pendingEditDuplicate(env,vid,pay){
    only by POST /api/go/<token>/resolve after the countdown, or at
    once for staff (owner/admin/moderator) and inside the 10-minute
    frequency-cap cookie window. Ad scripts live in
-   ad-gateway/ad-config.js (Adsterra popunder here, Social Bar on
-   homepage/public profiles; staff never load either). */
+   ad-gateway/ad-config.js (Adsterra popunder here only; no pop
+   formats on homepage/profiles; staff never load ads). */
 const GO_COUNTDOWN_SECONDS=8,GO_CAP_SECONDS=600,GO_COOKIE="drm_ad_seen";
 async function goSign(env,payload){
  const secret=String(env.SESSION_SECRET||"drm-go-gateway");
