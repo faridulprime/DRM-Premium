@@ -7,13 +7,32 @@
  #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(668px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none}
  #signupDialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
  #signupDialog .su-container{width:100%;height:100%;min-height:0;max-height:none;color:#222;border-radius:28px;background:#fff;box-shadow:none;font-family:"Montserrat","Hind Siliguri",sans-serif;overflow:hidden}
- /* Curtain: signup pane slides in from the right, login pane slides out left */
- #signupDialog .su-form-container{top:0;left:0;width:100%;height:calc(100% - 196px);overflow:hidden;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s linear .65s}
- #signupDialog .su-sign-in{z-index:2;transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s}
- #signupDialog .su-sign-up{z-index:5;transform:translateX(100%);opacity:0;visibility:hidden;pointer-events:none}
- #signupDialog .su-container.su-active .su-sign-up{animation:none;transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s}
- #signupDialog .su-container.su-active .su-sign-in{transform:translateX(-100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s linear .65s}
- #signupDialog .su-container form{background:#fff;padding:24px 26px 20px;justify-content:flex-start;align-items:stretch;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box}
+ /* Curtain with fixed anchors: everything in the form slides sideways
+    EXCEPT the main button, which stays in place (only its label crossfades
+    between the two stacked buttons at the same position). The bottom
+    Telegram strip below never moves either. Containers themselves do not
+    transform; their children do, so the button is left behind. */
+ #signupDialog .su-form-container{top:0;left:0;width:100%;height:calc(100% - 196px);overflow:hidden;transform:none;opacity:1}
+ #signupDialog .su-sign-in{z-index:2;visibility:visible;pointer-events:auto;transition:visibility 0s}
+ #signupDialog .su-sign-up{z-index:5;visibility:hidden;pointer-events:none;transition:visibility 0s linear .65s}
+ #signupDialog .su-container.su-active .su-sign-up{animation:none;visibility:visible;pointer-events:auto;transition:visibility 0s}
+ #signupDialog .su-container.su-active .su-sign-in{visibility:hidden;pointer-events:none;transition:visibility 0s linear .65s}
+ /* Sliding parts: every form child except the primary button (login's
+    button sits inside .su-login-actions, so only Forgot slides there). */
+ #signupDialog .su-form-container form>*:not(.su-primary):not(.su-login-actions),#signupDialog .su-login-actions>.su-forgot{transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1)}
+ #signupDialog .su-sign-in form>*:not(.su-primary):not(.su-login-actions),#signupDialog .su-sign-in .su-login-actions>.su-forgot{transform:none;opacity:1}
+ #signupDialog .su-sign-up form>*:not(.su-primary):not(.su-login-actions){transform:translateX(calc(100vw - 24px));opacity:0}
+ #signupDialog .su-container.su-active .su-sign-up form>*:not(.su-primary):not(.su-login-actions){transform:none;opacity:1}
+ #signupDialog .su-container.su-active .su-sign-in form>*:not(.su-primary):not(.su-login-actions),#signupDialog .su-container.su-active .su-sign-in .su-login-actions>.su-forgot{transform:translateX(calc(-100vw + 24px));opacity:0}
+ /* Main button: fixed in place, label crossfades */
+ #signupDialog .su-form-container button.su-primary{transition:opacity .35s ease,transform .15s ease}
+ #signupDialog .su-sign-in button.su-primary{opacity:1}
+ #signupDialog .su-sign-up button.su-primary{opacity:0}
+ #signupDialog .su-container.su-active .su-sign-up button.su-primary{opacity:1}
+ #signupDialog .su-container.su-active .su-sign-in button.su-primary{opacity:0}
+ /* Transparent form so the exiting pane stays visible under the entering
+    one; the white comes from .su-container. */
+ #signupDialog .su-container form{background:transparent;padding:24px 26px 20px;justify-content:flex-start;align-items:stretch;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box}
  #signupDialog .su-container form::-webkit-scrollbar{display:none}
  #signupDialog .su-container form>*:first-child{margin-top:0}
  #signupDialog .su-container form>*:last-child{margin-bottom:0}
@@ -36,12 +55,12 @@
  #signupDialog .su-status.su-error{color:#d21f1f}
  #signupDialog .su-switch{display:block;width:100%;margin-top:10px;padding:6px 0;text-align:center;color:#555;font-size:13px;font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;background:none;border:0;cursor:pointer}
  #signupDialog .su-switch-accent{color:rgb(255,13,13);font-weight:700}
- /* Bottom toggle strip: Patel red, panels curtain across with the form */
+ /* Bottom toggle strip: Patel red, fixed — never slides with the form */
  #signupDialog .su-toggle-container{display:block;position:absolute;left:0;right:0;top:auto;bottom:0;width:100%;height:196px;overflow:hidden;border-radius:0;z-index:10;transform:none;transition:none}
  #signupDialog .su-container.su-active .su-toggle-container{transform:none}
  #signupDialog .su-toggle{left:0;width:100%;height:100%;background:rgba(255,4,4,.952);color:#fff;transform:none;transition:none}
  #signupDialog .su-container.su-active .su-toggle{transform:none}
- #signupDialog .su-toggle-panel{width:100%;height:100%;padding:14px 18px;text-align:center;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s linear .65s}
+ #signupDialog .su-toggle-panel{width:100%;height:100%;padding:14px 18px;text-align:center;transition:none}
  #signupDialog .su-toggle-panel>h1,#signupDialog .su-toggle-panel>p,#signupDialog .su-toggle-panel>button.su-hidden{display:none}
  /* Bottom design 07 Split Backup/Stack (gallery mobile-auth-bottom-10) */
  #signupDialog .su-tg-split{display:grid;grid-template-columns:.9fr 1.3fr;gap:10px;width:100%;text-align:left}
@@ -57,10 +76,10 @@
  #signupDialog .su-container .su-toggle-panel h1{font-size:22px;line-height:1.25;color:#fff;margin:0}
  #signupDialog .su-toggle-panel p{font-size:13px;line-height:1.45;color:#fff;margin:8px 0 12px}
  #signupDialog .su-toggle-panel .drm-name,#signupDialog .su-toggle-panel .drm-name span{color:#fff}
- #signupDialog .su-toggle-right{right:auto;left:0;transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s}
- #signupDialog .su-toggle-left{left:0;transform:translateX(100%);opacity:0;visibility:hidden;pointer-events:none}
- #signupDialog .su-container.su-active .su-toggle-right{transform:translateX(-100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s linear .65s}
- #signupDialog .su-container.su-active .su-toggle-left{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .65s cubic-bezier(.7,0,.2,1),visibility 0s}
+ /* Both panels carry the identical Telegram split, so one stays put for
+    both modes and the other is never shown on mobile: no strip motion. */
+ #signupDialog .su-toggle-right{right:auto;left:0;transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:none}
+ #signupDialog .su-toggle-left{display:none}
  #signupDialog .su-container button.su-hidden{padding:10px 38px;min-height:44px;border-radius:9px;border:1.5px solid #fff;background:transparent;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-top:0;cursor:pointer}
  /* z-index must stay above the active form or the form covers the button
     and swallows its taps (2026-12-15 bug). */

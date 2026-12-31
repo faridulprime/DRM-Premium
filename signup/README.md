@@ -9,8 +9,11 @@ All signup CSS lives in this folder; no other folder may style it.
   desktop-sidebar.css`); it does not use the shared `header/`.
 - `mobile-signup.css/js` — mobile (≤760px) design **02 Horizontal Curtain**
   (gallery `mobile-auth-10`) with Code With Patel colours: white pane,
-  `#eee` inputs, red `rgb(255,13,13)` button, red toggle strip at the
-  bottom, form panes curtain-slide left/right. Compact mobile header and
+  `#eee` inputs, red `rgb(255,13,13)` button, red Telegram strip at the
+  bottom (design 07 Split Backup/Stack). On Sign In/Sign Up switch,
+  everything in the form curtain-slides left/right EXCEPT the main button
+  and the bottom Telegram strip, which stay fixed (button label
+  crossfades in place). Compact mobile header and
   landing in the same colours. Desktop is unchanged by these files.
 - Username autofill is disabled (`autocomplete="off"`) because Chrome
   filled the username field with the email address — do not remove it.
