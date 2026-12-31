@@ -331,7 +331,7 @@
 .msg-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .msg-confirm-actions button{height:36px;padding:0 16px;border:0;border-radius:6px;background:#3b3d3e;color:#e2e5e9;font-size:15px;font-weight:600;cursor:pointer}
 .msg-confirm-actions button:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
-.msg-row-menu{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+.msg-row-menu{box-sizing:border-box;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .msg-dock-peer{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;cursor:pointer}
 .msg-menu-divider{height:1px;margin:6px 8px;background:#3e4042}
 .msg-dock-head{gap:2px}
