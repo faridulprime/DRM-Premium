@@ -6,11 +6,11 @@
  html:has(body.upload-page),body.upload-page{overflow-x:clip;background:#000}
  /* Page-scoped (body.upload-page) so the Apple Inset topbar/body and
     hidden header extras win by scope + load order (this sheet loads
-    after header/search/audio/homepage-login), no forcing needed. */
+    after header/search/audio), no forcing needed. */
  html[data-theme] body.upload-page{padding-top:62px;background:#000;color:#e4e6eb;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
  body.upload-page .stage :is(h2,h3,h4){color:#e4e6eb}
  html[data-theme] body.upload-page header.topbar{height:62px;min-height:62px;padding:12px 16px;gap:10px;background:rgba(28,28,30,.96);border-bottom:0}
- html[data-theme] body.upload-page header.topbar :is(.yt-search,.drm-audio-player,#headerLoginForm,.hlogin-flip-wrap,#mobileSearchToggle,#mobileIconRow,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none}
+ html[data-theme] body.upload-page header.topbar :is(.yt-search,.drm-audio-player,.guest-flip-wrap,#mobileSearchToggle,#mobileIconRow,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none}
  html[data-theme] body.upload-page header.topbar .yt-menu-trigger{box-shadow:none}
  html[data-theme] body.upload-page header.topbar .yt-menu-trigger svg{width:20px;height:20px}
  html[data-theme] body.upload-page header.topbar .account-controls>#profileMenuToggle.profile-menu-toggle>.header-profile-arrow{display:none}

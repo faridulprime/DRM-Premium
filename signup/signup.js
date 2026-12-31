@@ -42,6 +42,7 @@ function syncInert(){
 }
 window.addEventListener("resize",syncInert);
 function setMode(mode){maskAllPasswords();container.classList.toggle("su-active",mode==="signup");syncInert();}
+window.DRMOpenAuthPanel=function(mode){openSignup(mode);};
 function openSignup(mode){
  if(!dialog)return;
  maskAllPasswords();
@@ -71,7 +72,7 @@ function closeSignup(){
  if(!dialog?.open||dialogClosing)return;
  dialogClosing=true;
  let finished=false;
- const finish=()=>{if(finished)return;finished=true;if(dialog.open)dialog.close();dialogClosing=false;};
+ const finish=()=>{if(finished)return;finished=true;if(dialog.open)dialog.close();dialogClosing=false;document.dispatchEvent(new CustomEvent("drm-auth-panel:closed"));};
  if(!dialog.animate){finish();return;}
  const animation=dialog.animate(
   [{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(14px) scale(.975)"}],
@@ -351,7 +352,7 @@ async function submitLogin(e){
 
 /* ---- Forgot password (6A): reset modal, prefilled with the sign-in
    identifier when it is an email. Same endpoints/flow as the header
-   reset modal (homepage-login): email -> 6-digit code -> new password.
+   reset modal email -> 6-digit code -> new password.
    Server response is generic whether the email exists or not. ---- */
 const suResetDialog=$("#suResetDialog");
 const suResetTimer=window.DRMUtils.otpTimer($("#suResetTimer"));
@@ -430,8 +431,10 @@ $("#suOtpEdit")?.addEventListener("click",editRegistrationDetails);
 $("#suRegisterForm")?.addEventListener("submit",e=>{e.preventDefault();suRegAction();});
 $("#suLoginForm")?.addEventListener("submit",submitLogin);
 
-/* ---- Session restore: signed-in users see a note; everyone else gets the popup on load ---- */
-(async()=>{
+/* ---- Session restore: only the /signup page auto-opens the panel
+   and shows the signed-in note. On other header pages the panel
+   stays closed until the guest flip button opens it. ---- */
+if(document.body.classList.contains("signup-page"))(async()=>{
  try{
   const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);
   if(access?.restricted){if(signupHandoff)signupHandoff.password="";location.replace("/");return;}
@@ -439,8 +442,8 @@ $("#suLoginForm")?.addEventListener("submit",submitLogin);
   if(me.authenticated){
    /* 7A: already signed in with a return-to — go straight back. */
    if(suReturn){if(signupHandoff)signupHandoff.password="";location.replace(suReturn);return;}
-   $("#suSignedInName").textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";
-   $("#suSignedIn").hidden=false;$("#suIntro").hidden=true;$("#headerSigninButton").hidden=true;
+   const _sn=$("#suSignedInName");if(_sn)_sn.textContent=me.user?.username?"@"+me.user.username:me.user?.email||"";
+   if($("#suSignedIn"))$("#suSignedIn").hidden=false;if($("#suIntro"))$("#suIntro").hidden=true;if($("#headerSigninButton"))$("#headerSigninButton").hidden=true;
    if(signupHandoff)signupHandoff.password="";
    return;
   }

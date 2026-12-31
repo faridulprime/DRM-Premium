@@ -51,10 +51,9 @@ the previous black/radial cover (`.cover.is-empty`).
 - Right: notification bell (exact copy of the homepage desktop bell,
   `notifications/` component, 20px right edge on mobile). Signed-in
   only; hidden for guests.
-- Guests instead see the Soft Capsule login form at the right edge
-  (`homepage-login/` component; mobile: full-width row under
-  menu+logo). Both fields empty → ✕ Wrong, then signup; success
-  reloads the page. The form never reveals which field was wrong.
+- Guests instead see the flip button (Access/Get Started) at the
+  right edge; click opens the signup special panel
+  (`signup/auth-panel.html`). Login errors stay generic.
 - Audio player (`DRM-AudioPlayer-v1.0/`, `<!--DRM-AUDIO-PLAYER-->`)
   shows for guests and signed-in users; it scrolls away with the page
   (no sticky player).

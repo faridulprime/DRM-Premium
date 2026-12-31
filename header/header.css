@@ -217,7 +217,7 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
    account) instead of stacked header+audio+search rows eating half
    the 360px height. Replaces the old wrap-to-two-rows rule whole.
    Search sizing lives in search/, audio slimming in
-   DRM-AudioPlayer-v1.0/, flip size in homepage-login/. */
+   DRM-AudioPlayer-v1.0/, flip size below. */
 @media(max-height:500px) and (orientation:landscape) and (min-width:761px){
  html[data-theme] body>header.topbar{flex-wrap:nowrap;height:52px;min-height:52px;padding:6px 14px;gap:10px}
  html[data-theme] body header.topbar>#menuToggle{inline-size:36px;block-size:36px;min-inline-size:36px;min-block-size:36px;flex:0 0 36px}
@@ -255,4 +255,39 @@ html[data-theme] body header.topbar .account-controls>#profileMenuToggle.profile
    its width instead of shrinking the title. */
 @media(max-width:380px){
  html[data-theme] body>header.topbar{grid-template-columns:40px minmax(0,1fr) 36px auto;padding-inline:12px;column-gap:8px}
+}
+
+/* Guest flip button (design 05 Neon Terminal, owner pick 2027-01-01):
+   whole button neon-flicker flips Access (red text, white pill) <->
+   Get Started (black text, green pill), then a premium blade sweeps
+   across, then it flips again. No reduced-motion gate (owner order:
+   animation must run). Guest only; signed-in header unchanged. */
+.guest-flip-wrap{flex:none;margin-left:0;display:flex;align-items:center}
+html.hdr-signed-in .guest-flip-wrap{display:none}
+.guest-flip{position:relative;overflow:hidden;box-sizing:border-box;
+ width:110px;height:36px;min-width:110px;min-height:36px;margin:0;padding:0 10px;
+ border:0;border-radius:999px;cursor:pointer;white-space:nowrap;
+ background:#ffffff;color:#e8112d;
+ font:800 13px/1 ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+ letter-spacing:-.02em;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 22px rgba(255,255,255,.22);
+ transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+.guest-flip.face-b{background:#00e676;color:#000000;
+ box-shadow:0 0 0 1px rgba(0,230,118,.55),0 6px 24px rgba(0,230,118,.45)}
+.guest-flip:focus-visible{outline:2px solid #5aa7ff;outline-offset:2px}
+.guest-flip .guest-flip-label{position:relative;z-index:1}
+.guest-flip.anim{animation:guestNeonFlip .9s ease}
+@keyframes guestNeonFlip{0%,100%{filter:brightness(1)}18%{filter:brightness(2.2);transform:scale(1.05)}30%{filter:brightness(.4)}48%{filter:brightness(2.6)}62%{filter:brightness(.6);transform:scale(.96)}82%{filter:brightness(1.7)}}
+.guest-flip::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.95) 42%,#ffffff 50%,rgba(255,255,255,.95) 58%,transparent);
+ filter:drop-shadow(0 0 6px rgba(255,255,255,.9));opacity:0;pointer-events:none;z-index:2}
+.guest-flip.blade::before{animation:guestBlade .72s cubic-bezier(.65,0,.25,1) forwards}
+@keyframes guestBlade{0%{opacity:0;transform:translateX(-180%) skewX(-24deg)}12%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(430%) skewX(-24deg)}}
+@media(max-width:760px){
+ html[data-theme] body header.topbar>.guest-flip-wrap{grid-column:3/5;grid-row:1;justify-self:end;margin:0}
+ .guest-flip{width:102px;height:33px;min-width:102px;min-height:33px;font-size:12px;padding:0 8px}
+}
+/* Layout round 7A Slim Landscape Bar: flip button at its mobile
+   size inside the single slim landscape bar. */
+@media(max-height:500px) and (orientation:landscape) and (min-width:761px){
+ .guest-flip{width:102px;height:33px;min-width:102px;min-height:33px;font-size:12px;padding:0 8px}
 }

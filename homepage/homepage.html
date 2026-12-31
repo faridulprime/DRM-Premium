@@ -27,10 +27,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&display=optional" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@700;800&family=Montserrat:wght@300;400;500;600;700&display=optional" rel="stylesheet">
 <script>document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";</script>
 <style id="hdrCritical"><!--DRM-HEADER-CSS--></style>
-<script src="/header/header.js?v=header-03"></script>
+<script src="/header/header.js?v=header-04-authpanel"></script>
 <link rel="stylesheet" href="/homepage/homepage.css?v=color-home-164-title">
 <link rel="stylesheet" href="/homepage/folders/folders-navigation.css?v=folders-nav-1-uiux10h">
 <link rel="stylesheet" href="/site-builder/site-builder.css?v=site-builder-01">
@@ -41,7 +41,7 @@
 <script src="/shared/theme-mode.js?v=drm-dark-only-02" defer></script>
 <link rel="stylesheet" href="/shared/site-shell.css?v=site-shell-52-tap">
 <link rel="stylesheet" href="/brand/brand-title.css?v=brand-8">
-<link rel="stylesheet" href="/header/header.css?v=header-31-title">
+<link rel="stylesheet" href="/header/header.css?v=header-32-authpanel">
 <link rel="stylesheet" href="/search/search.css?v=search-20-title">
 <link rel="stylesheet" href="/sidebar/desktop-sidebar/desktop-sidebar.css?v=sidebar-26-tap">
 <link rel="stylesheet" href="/cast/cast.css?v=cast-09-layout4a">
@@ -49,17 +49,16 @@
 <link rel="stylesheet" href="/content-card/content-card.css?v=content-card-23-layout10c">
 <link rel="stylesheet" href="/profile-complete-bar/profile-complete-bar.css?v=profile-complete-bar-3">
 <link rel="stylesheet" href="/profile-menu/profile-menu.css?v=profile-menu-16">
-<link rel="stylesheet" href="/signup/signup.css?v=su-51-auth10">
+<link rel="stylesheet" href="/signup/signup.css?v=su-52-authpanel">
 <link rel="stylesheet" href="/DRM-AudioPlayer-v1.0/audio-player.css?v=dap-68-layout7b">
-<link rel="stylesheet" href="/homepage-login/homepage-login.css?v=hlogin-28-auth10">
-<link rel="stylesheet" href="/homepage-login/login-feedback.css?v=hlogin-12">
+<link rel="stylesheet" href="/signup/mobile-signup.css?v=msu-21-noblank">
 <link rel="stylesheet" href="/toast-popup/toast-popup.css?v=toast-11-layout6a">
 <link rel="stylesheet" href="/dropdown/dropdown.css?v=dropdown-6">
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="home-page">
 <!--DRM-HEADER-->
-<script src="/header/header.js?v=header-03"></script>
+<script src="/header/header.js?v=header-04-authpanel"></script>
 <!--DRM-PROFILE-COMPLETE-BAR-->
 <!--DRM-SIDEBAR-->
 <!--DRM-PROFILE-MENU-->
@@ -159,21 +158,6 @@
   <div id="videoRows"></div><button id="loadMoreVideos" class="secondary load-more-videos" type="button" hidden>Show more videos</button><p id="emptyState" class="empty" hidden>No videos found.</p>
 </section>
 </main>
-<!-- ================= SECTION: Register dialog (in-page) ================= -->
-<dialog id="registerDialog" class="register-dialog" aria-labelledby="registerTitle">
- <form id="registerForm" class="register-form" novalidate>
-  <button class="register-close" id="registerClose" type="button" aria-label="Close">×</button>
-  <p class="eyebrow"><span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> ACCOUNT</p><h2 id="registerTitle">Create your account</h2>
-  <p class="register-intro">Verify your email to create a new user account.</p>
-  <label>Email address<input id="registerEmail" type="email" maxlength="254" autocomplete="email" required placeholder="name@example.com"></label>
-  <label>Username<input id="registerUsername" type="text" minlength="3" maxlength="30" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" placeholder="3–30 characters; English letters, numbers or _"></label>
-  <label for="registerPassword">Password</label><div class="su-password-wrap"><input id="registerPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="At least 8 characters"><button type="button" class="su-password-toggle" data-target="registerPassword" aria-label="Show password"><i class="bx bxs-hide"></i></button></div><label for="registerPasswordRepeat">Password Repeat</label><div class="su-password-wrap"><input id="registerPasswordRepeat" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="Re-enter password"><button type="button" class="su-password-toggle" data-target="registerPasswordRepeat" aria-label="Show password"><i class="bx bxs-hide"></i></button></div>
-  <div id="registerOtpGroup" hidden><label>Email verification code<input id="registerCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code"></label><p class="register-hint">Enter the 6-digit code sent to your email. The code is valid for 10 minutes.</p><p id="registerDeliveryHint" class="register-delivery-hint" role="status" aria-live="polite" hidden>If you do not find the OTP in your primary inbox, also check the Spam or Junk folder, and the Promotions folder if needed.</p></div>
-  <p id="registerStatus" class="register-status" role="status" aria-live="polite"></p>
-  <div class="register-actions"><button id="registerSendCode" class="register-primary" type="button">Send verification code</button><button id="registerVerify" class="register-primary" type="submit" hidden>Verify & create account</button></div>
-  <p class="register-footnote">for <span class="su-footnote-link" role="link" tabindex="0"><b>Admin Role</b></span> please contact our developer.</p>
- </form>
-</dialog>
 <!-- ================= SECTION: Player dialog ================= -->
 <!--DRM-CONTENT-DETAIL-->
 <!--DRM-CAST-->
@@ -215,7 +199,7 @@
 <script src="/profile-menu/profile-menu.js?v=profile-menu-5" defer></script>
 <script src="/dropdown/dropdown.js?v=dropdown-05" defer></script>
 <script src="/profile-complete-bar/profile-complete-bar.js?v=profile-complete-bar-2" defer></script>
-<script src="/homepage/homepage.js?v=home-169-title" defer></script>
+<script src="/homepage/homepage.js?v=home-170-authpanel" defer></script>
 <script src="/site-builder/site-builder.js?v=site-builder-02" defer></script>
 <script src="/messages/messenger.js?v=messenger-18-layout10c" defer></script>
 <script src="/search/search.js?v=search-11-uiux10h" defer></script>
@@ -225,7 +209,7 @@
 <script src="/homepage/folders/folders-navigation.js?v=movie-library-10-uiux10h" defer></script>
 <script src="/shared/site-shell.js?v=site-shell-22" defer></script>
 <script src="/DRM-AudioPlayer-v1.0/audio-player.js?v=dap-60-layout1a" defer></script>
-<script src="/homepage-login/homepage-login.js?v=hlogin-17-auth10" defer></script><script src="/homepage-login/login-feedback.js?v=hlogin-11" defer></script>
+<script src="/signup/signup.js?v=su-32-authpanel" defer></script><script src="/signup/mobile-signup.js?v=msu-5-curtain" defer></script>
 <!--DRM-NOTIFICATIONS--><script src="/ad-gateway/ad-config.js?v=go-15" defer></script>
 <link rel="stylesheet" href="/ad-gateway/ad-cards.css?v=adcards-4">
 <script src="/ad-gateway/ad-cards.js?v=adcards-9" defer></script>

@@ -57,8 +57,8 @@ injected from their own folders.
   blinking cursor), styled in `header/header.css` — not an SVG logo.
   The hero markup exists but `.hero{display:none}` in `homepage.css`
   hides it, so the page opens on the content sections.
-- Login is the Soft Capsule form from `homepage-login/`, injected
-  through the header fragment; this folder does not own it.
+- Guest login/signup is the signup special panel (`signup/auth-panel.html`),
+  opened by the header flip button; this folder does not own it.
 - Pending cards in the Movies panel: Owner/Moderator see all pending;
   an Admin sees only their own pending cards (API-scoped, links
   included). Banned and suspended accounts both get the full-screen

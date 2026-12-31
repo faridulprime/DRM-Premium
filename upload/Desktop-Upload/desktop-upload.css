@@ -281,7 +281,7 @@ h2 span{color:var(--acc)}
   .studio-main .final{order:6}
 }
 @media(min-width:761px) and (max-width:1240px){header.topbar{padding:0 14px;gap:20px}}
-body.upload-page header.topbar :is(.yt-search,.drm-audio-player,#headerLoginForm,.hlogin-flip-wrap,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}body.upload-page header.topbar #profileMenuToggle{display:grid;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+body.upload-page header.topbar :is(.yt-search,.drm-audio-player,.guest-flip-wrap,#headerRoleBadge,#uploadButton,#messengerButton,#notificationButton){display:none}header.topbar .account-controls{display:flex;align-items:center;margin-left:auto}body.upload-page header.topbar #profileMenuToggle{display:grid;position:relative}header.topbar #headerProfileAvatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 h2 .head-desk{color:inherit}
 /* Panel shadow system (2026-12-17): every floating window/panel gets a
    light shadow + subtle ring so it separates from the page/posters behind. */

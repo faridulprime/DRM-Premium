@@ -64,7 +64,7 @@ whole — do not blend it back.
 The override sweep (2026-12-17) deleted the external `!important`
 rules that used to defeat this design; there are none left to fight.
 Mobile rules stay scoped `html[data-theme] body.upload-page …` so
-they win over `header.css` / `search.css` / `homepage-login.css` by
+they win over `header.css` / `search.css` / `header.css` by
 specificity + load order on this page only — removing the scoping
 silently breaks the design again. Do not re-add `!important` here;
 fix the competing rule in its own folder (root rule 7). Bump

@@ -15,8 +15,7 @@ go only to its own folder and read that folder's README first.
 |---|---|---|
 | `homepage/` | Homepage — `homepage.html/css/js`, `folders/folders-service.js`, `folders/folders-navigation.js`, `folders/folders-taxonomy.json`. Chat panel/dock markup lives in `homepage.html`; logic in `messages/messenger.js`, CSS in `messages/`; Website Builder in `site-builder/` | `/` |
 | `brand/` | Wordmark component — `brand-title.css` (design 17 Terminal Cursor + suffix pill); every page showing the wordmark loads it, no copies | — |
-| `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, login slot, Upload/Messenger/Notification/Profile) | — |
-| `homepage-login/` | Soft Capsule login form + login feedback — injected into the header and the guest public-profile header | — |
+| `header/` | Header — `header.html/css/js` (menu, logo, search slot, audio player slot, guest flip button Access/Get Started, Upload/Messenger/Notification/Profile) | — |
 | `sidebar/` | Navigation drawer — desktop in `sidebar/desktop-sidebar/`, mobile in `sidebar/mobile-sidebar/` (Frosted Glass, **230px**) | — |
 | `upload/` | Upload page: `Desktop-Upload/` (markup, logic, desktop CSS) + `Mobile-Upload/` (mobile Apple Inset CSS) + `poster-finder/` (shared poster-search client and standalone page) | `/upload`, `/drmfinder` (old `/poster-finder` also works) |
 | `messages/` | `/messages` page + all chat CSS; "Find people online" view in `messages/online-people/` (no separate page) | `/messages` |
@@ -24,7 +23,7 @@ go only to its own folder and read that folder's README first.
 | `emoji-picker/` | Emoji picker UI — `emoji-picker.css/js`; data (`emoji.json`, `order.json`, PNG artwork) lives in `assets/emoji/` | — |
 | `profile/` | Own profile page (`/profile`, `profile.css`) + profile menu (`profile-menu.html/css/js`) + profile-complete bar (`profile-complete-bar.html/css/js`, injected into the homepage) | `/profile` |
 | `public-profile/` | Public profile — `public-profile.html/css` (logic is inline in the HTML) | `/<username>` |
-| `signup/` | Signup/Login page + mobile Midnight Orbit (`mobile-signup.css/js`) | `/signup` |
+| `signup/` | Signup/Login page + the single site-wide auth panel (`auth-panel.html`, Patel curtain mobile) opened by the guest flip button on every header page | `/signup` |
 | `DRM-AudioPlayer-v1.0/` | Soft Capsule audio player — html/css/js + `audio-catalog.js` | — |
 | `audio/` | Song files (binary, added on GitHub) + `catalog.json` manifest; playlist auto-discovers them | `/audio/<file>` |
 | `content-card/` | ALL content cards — `content-card.html/css/js` | — |

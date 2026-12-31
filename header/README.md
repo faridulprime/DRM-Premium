@@ -4,8 +4,10 @@ The homepage header lives here. One component = this folder only.
 
 ## Files
 - `header.html` — the whole header markup (menu button, logo, and the
-  `<!--DRM-SEARCH-->`, `<!--DRM-AUDIO-PLAYER-->` and
-  `<!--DRM-HOMEPAGE-LOGIN-->` slots, plus account controls:
+  `<!--DRM-SEARCH-->`, `<!--DRM-AUDIO-PLAYER-->` slot, the guest flip button
+  (Access/Get Started, design 05) and the
+  `<!--DRM-AUTH-PANEL-->` slot (signup special panel), plus
+  account controls:
   Owner badge / Upload / Messenger / Notification / Profile).
   `homepage/homepage.html` and `upload/Desktop-Upload/desktop-upload.html` contain only the
   `<!--DRM-HEADER-->` placeholder; middleware injects this markup.
@@ -13,20 +15,23 @@ The homepage header lives here. One component = this folder only.
   (the upload page hiding homepage-only parts is the one exception).
   Middleware inlines the critical part at `<!--DRM-HEADER-CSS-->` for
   first paint; the full file also loads as a late link.
-- `header.js` — signed-in state restore in `<head>` and role badge /
-  avatar after the header. Pages load it in both places.
+- `header.js` — signed-in state restore in `<head>`, role badge /
+  avatar after the header, and the guest flip button cycle
+  (click opens `window.DRMOpenAuthPanel("signin")`, fallback
+  `/signup`). Pages load it in both places.
 
 ## What still lives elsewhere
 - Header click wiring (menu toggle, Messenger/notification panels,
-  profile menu, header login submit) is in `homepage/homepage.js`,
+  profile menu) is in `homepage/homepage.js`,
   wired to the sidebar/panels/drawer. Moving it risks init order.
 - The upload page reuses this header; homepage-only parts (search,
-  audio player, login form, role badge, Upload/Messenger/Notification
+  audio player, guest flip button, role badge, Upload/Messenger/Notification
   icons) are hidden by `upload/Desktop-Upload/desktop-upload.css` + `upload/Mobile-Upload/mobile-upload.css`, leaving menu, logo and
   profile. Menu/profile clicks use upload's own wiring with the shared
   ids `menuToggle` / `profileMenuToggle`.
 - Other pages deliberately do not use this header: messages, profile,
-  public-profile and Poster Finder have minimal brand + back headers,
+  Poster Finder has a minimal brand + back header (public-profile
+  uses this shared header),
   and signup has its own topbar with its own wiring. Giving them this
   header would leave controls unwired (no homepage.js there).
 

@@ -87,7 +87,7 @@
      start() on a successful send; stop() when the flow closes or
      resets; setLocked(true) while a verify/send is in flight so the
      tick cannot re-enable the button mid-request. Styling lives in
-     each surface's owner folder (signup/, homepage-login/). */
+     the owner folder (signup/). */
   function otpTimer(wrap) {
     if (!wrap) return { start: function(){}, stop: function(){}, setLocked: function(){}, cooling: function(){ return false; } };
     var btn = wrap.querySelector("[data-otp-resend]"),

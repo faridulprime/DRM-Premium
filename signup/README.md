@@ -1,8 +1,18 @@
 # Signup
 
-The `/signup` page (signup + login) and the homepage register dialog.
+The `/signup` page and the single site-wide auth panel. The old
+`homepage-login/` panel and the dead homepage register dialog were
+deleted permanently 2027-01-01 (owner order): every guest header
+flip button (Access/Get Started) now opens this special panel.
 All signup CSS lives in this folder; no other folder may style it.
 
+- `auth-panel.html` — the panel fragment (dialog + reset dialog),
+  middleware-injected at `<!--DRM-AUTH-PANEL-->` into the shared
+  header (homepage, public profile) and `/signup`. Logic
+  `signup.js` (`window.DRMOpenAuthPanel(mode)`), styles
+  `signup.css` + `mobile-signup.css`; pages showing the header
+  load all four. Auto-open + signed-in note run only on `/signup`
+  (`body.signup-page`).
 - `signup.html/css/js` — the page. Desktop keeps the sliding
   login/register design. This page has its own topbar and its own
   drawer copy in the HTML (it loads `sidebar/desktop-sidebar/
@@ -21,11 +31,11 @@ All signup CSS lives in this folder; no other folder may style it.
 - Login errors stay generic (never reveal whether email/username or
   password was wrong).
 - Sign-in takes Email/Username in one field (`#suLoginIdentifier`,
-  sent as `identifier`, same as header login) with a Forgot password?
+  sent as `identifier`) with a Forgot password?
   ghost button beside Sign In (6A). It opens the reset dialog
   (`#suResetDialog`, gallery sheet/field/green-button values),
   prefilled with the identifier when it is an email; same
-  reset-otp/reset-verify flow as the header modal.
+  reset-otp/reset-verify flow.
 - 7A return-to: `/signup?returnTo=/<username>&intent=follow|message`
   (only a plain profile path is honoured) sends the user back to that
   profile after signup, login, or when already signed in, carrying
@@ -42,9 +52,8 @@ Mobile hunt 2026-12-17: landscape dialog scrolls instead of clipping; inactive f
   `inert`; status space reserved + red ring/`aria-invalid` on the
   wrong field; mobile keyboard hides the Telegram strip
   (`.su-kb-open`); wrong OTP keeps its digits, timer pill white/red;
-  reset is one white/red design everywhere (signup + homepage) with a
-  Done button, never auto-close; homepage login autofocus desktop
-  only + Tab trap + focus back to flip button; social icon row
+  reset is one white/red design everywhere with a
+  Done button, never auto-close; social icon row
   deleted (boxicons gone from this page); small field labels +
   username hint + inline SVG eye (`aria-pressed` from the start).
 - Switch-line fix 2027-01-01: field labels/hint (10A) made the mobile

@@ -1,0 +1,133 @@
+<!-- Signup special panel (Patel curtain): single auth panel site-wide.
+     Middleware injects at DRM-AUTH-PANEL (header pages + /signup).
+     Logic: signup.js + mobile-signup.js; styles: signup.css + mobile-signup.css. -->
+<dialog id="signupDialog" class="signup-dialog" tabindex="-1" aria-label="Sign up or sign in">
+<!-- ---- Close button (.su-close) ---- -->
+  <span class="su-close" id="suClose" role="button" tabindex="0" aria-label="Close">×</span>
+<!-- ---- Sliding card (.su-container) ---- -->
+  <div class="su-container" id="suContainer">
+    <div class="su-form-container su-sign-up">
+<!-- ---- Register form (4 fields) ---- -->
+      <form id="suRegisterForm">
+        <div class="su-mobile-logo" aria-hidden="true">D–</div>
+        <h1>Create Account</h1>
+        <p class="su-mobile-sub">One account. Every movie.</p>
+        <div class="su-otp-intro" id="suOtpIntro" hidden>
+          <h1>Verify your email</h1>
+          <p>A 6-digit code was sent to <strong id="suOtpEmail"></strong>.</p>
+        </div>
+        <span>Register with E-mail</span>
+        <div class="su-field"><label for="suRegEmail">Email</label><input id="suRegEmail" type="email" maxlength="254" autocomplete="email" required placeholder="input your email"></div>
+        <div class="su-field"><label for="suRegUsername">Username</label><input id="suRegUsername" type="text" minlength="3" maxlength="30" autocomplete="off" data-lpignore="true" required pattern="[A-Za-z0-9_]{3,30}" placeholder="set a username" aria-describedby="suUsernameHint"><small class="su-field-hint" id="suUsernameHint">3–30 characters · English letters, numbers, _</small></div>
+        <div class="su-field"><label for="suRegPassword">Password</label><div class="su-password-wrap">
+          <input id="suRegPassword" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="new password">
+          <span class="su-caps-pill" aria-hidden="true">⇪ CAPS ON</span><button type="button" class="su-password-toggle" data-target="suRegPassword" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="su-eye-open" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" hidden/><circle class="su-eye-open" cx="12" cy="12" r="3.2" hidden/><path class="su-eye-off" d="M4 4l16 16"/><path class="su-eye-off" d="M9.9 5.2A9.4 9.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3.3 4M6 7.5A16.8 16.8 0 0 0 2.5 12S6 19 12 19c1.4 0 2.7-.4 3.9-1"/><path class="su-eye-off" d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg></button>
+        </div></div>
+        <div class="su-field"><label for="suRegPasswordRepeat">Repeat password</label><div class="su-password-wrap">
+          <input id="suRegPasswordRepeat" type="password" minlength="8" maxlength="200" autocomplete="new-password" required placeholder="repeat password">
+          <span class="su-caps-pill" aria-hidden="true">⇪ CAPS ON</span><button type="button" class="su-password-toggle" data-target="suRegPasswordRepeat" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="su-eye-open" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" hidden/><circle class="su-eye-open" cx="12" cy="12" r="3.2" hidden/><path class="su-eye-off" d="M4 4l16 16"/><path class="su-eye-off" d="M9.9 5.2A9.4 9.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3.3 4M6 7.5A16.8 16.8 0 0 0 2.5 12S6 19 12 19c1.4 0 2.7-.4 3.9-1"/><path class="su-eye-off" d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg></button>
+        </div></div>
+        <div class="su-otp-group" id="suRegOtpGroup" hidden>
+          <div class="su-otp-stage" id="suOtpStage" data-state="idle">
+            <div class="su-otp-digits" id="suOtpDigits" role="group" aria-label="6-digit email verification code">
+              <input class="su-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5 of 6">
+              <input class="su-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6 of 6">
+            </div>
+            <div class="su-otp-orbit" id="suOtpOrbit" aria-hidden="true"></div>
+            <div class="su-otp-loading" aria-hidden="true"><span class="su-otp-spinner"><span id="suOtpPercent" class="su-otp-percent">0</span></span><span>Verifying code</span></div>
+            <div class="su-otp-success" role="status" aria-live="polite"><span class="su-otp-success-flash" aria-hidden="true"></span><span class="su-otp-confetti-layer" id="suOtpConfetti" aria-hidden="true"></span><span class="su-otp-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 16.5 13.4 23 25 9"/></svg></span><span class="su-otp-success-label">Verified</span></div>
+          </div>
+          <input id="suRegCode" type="hidden" autocomplete="one-time-code">
+          <p class="su-hint" id="suRegDeliveryHint" hidden>Enter the 6-digit code sent to your email. If you do not receive it, check your Spam folder.</p>
+          <div class="otp-timer" id="suRegTimer"><svg class="otp-ring" width="54" height="54" aria-hidden="true"><circle class="otp-ring-bg" cx="27" cy="27" r="22"></circle><circle class="otp-ring-fg" data-otp-ring cx="27" cy="27" r="22" stroke-dasharray="138" stroke-dashoffset="0"></circle></svg><div><button id="suRegResend" class="su-resend" type="button" data-otp-resend disabled>Resend code · <span data-otp-sec>30</span>s</button><div class="otp-valid-wrap"><span class="otp-valid-chip" data-otp-valid>✓ Code valid · <span data-otp-valid-time>10:00</span></span></div></div></div>
+          <button id="suOtpEdit" class="su-otp-edit" type="button">Change account details</button>
+        </div>
+        <button id="suRegSendCode" class="su-primary" type="button">SIGN UP</button>
+        <p class="su-status" id="suRegStatus" role="status" aria-live="polite"></p>
+        <p class="su-footnote" id="suRegFootnote">for <span class="su-footnote-link" role="link" tabindex="0"><b>Admin Role</b></span> please contact our developer.</p>
+        <button type="button" class="su-switch" data-su-switch="signin">Already have an account? Sign In</button>
+      </form>
+    </div>
+    <div class="su-form-container su-sign-in">
+<!-- ---- Login form ---- -->
+      <form id="suLoginForm">
+        <div class="su-mobile-logo" aria-hidden="true">D–</div>
+        <h1>Sign In</h1>
+        <p class="su-mobile-sub">One account. Every movie.</p>
+        <span>Login with Email / Username</span>
+        <div class="su-field"><label for="suLoginIdentifier">Email / Username</label><input id="suLoginIdentifier" type="text" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Email / Username"></div>
+        <div class="su-field"><label for="suLoginPassword">Password</label><div class="su-password-wrap">
+          <input id="suLoginPassword" type="password" autocomplete="current-password" required placeholder="Password">
+          <span class="su-caps-pill" aria-hidden="true">⇪ CAPS ON</span><button type="button" class="su-password-toggle" data-target="suLoginPassword" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="su-eye-open" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" hidden/><circle class="su-eye-open" cx="12" cy="12" r="3.2" hidden/><path class="su-eye-off" d="M4 4l16 16"/><path class="su-eye-off" d="M9.9 5.2A9.4 9.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3.3 4M6 7.5A16.8 16.8 0 0 0 2.5 12S6 19 12 19c1.4 0 2.7-.4 3.9-1"/><path class="su-eye-off" d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg></button>
+        </div></div>
+        <div class="su-login-actions">
+          <button type="button" class="su-forgot" id="suForgotPassword">Forgot password?</button>
+          <button id="suLoginButton" class="su-primary" type="submit">Sign In</button>
+        </div>
+        <p class="su-status" id="suLoginStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="su-switch" data-su-switch="signup">Don&rsquo;t have an account? Sign Up</button>
+      </form>
+<!-- ---- Toggle panel (red) ---- -->
+    </div>
+    <div class="su-toggle-container">
+      <div class="su-toggle">
+        <div class="su-toggle-panel su-toggle-left">
+          <h1>Welcome Back</h1>
+          <p>Sign in to continue watching <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span></p>
+          <button class="su-hidden" id="suLoginBtn" type="button">Sign In</button>
+          <div class="su-tg-split" aria-label="Telegram links">
+            <a class="su-tg-big" href="https://t.me/DRM_Backup" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>DRM Backup</b><small>Backup Channel</small></span></a>
+            <div class="su-tg-stack">
+              <a class="su-tg-row" href="https://t.me/DRM_Premium" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>Official Channel</b></span></a>
+              <a class="su-tg-row" href="https://t.me/DRM_Office_Bot" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>DRM Office</b><small>Bot</small></span></a>
+              <a class="su-tg-row" href="https://t.me/TF_Faridul" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>Designer &amp; Coder</b></span></a>
+            </div>
+          </div>
+        </div>
+        <div class="su-toggle-panel su-toggle-right">
+          <h1>Hello, Movie Lover</h1>
+          <p>Join <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span> to watch, save and share your favourite movies</p>
+          <button class="su-hidden" id="suRegisterBtn" type="button">Sign Up</button>
+          <div class="su-tg-split" aria-label="Telegram links">
+            <a class="su-tg-big" href="https://t.me/DRM_Backup" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>DRM Backup</b><small>Backup Channel</small></span></a>
+            <div class="su-tg-stack">
+              <a class="su-tg-row" href="https://t.me/DRM_Premium" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>Official Channel</b></span></a>
+              <a class="su-tg-row" href="https://t.me/DRM_Office_Bot" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>DRM Office</b><small>Bot</small></span></a>
+              <a class="su-tg-row" href="https://t.me/TF_Faridul" target="_blank" rel="noopener"><span class="su-tg-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18 6.6c.4-.3-.1-.5-.6-.2L6.9 13 2.4 11.6c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1.7 1Z"/></svg></span><span class="su-tg-tx"><b>Designer &amp; Coder</b></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- ---- Success view (#suSuccess, dead code) ---- -->
+    <div class="su-success" id="suSuccess" hidden>
+      <h1 id="suSuccessTitle">Account created successfully</h1>
+      <p id="suSuccessText">Welcome to <span class="drm-name"><span class="drm-main">DRM–</span><span class="drm-accent">Premium. &lt;/&gt;</span></span>.</p>
+      <button id="suContinue" class="su-primary" type="button">Continue to DRM– Premium. &lt;/&gt;</button>
+    </div>
+  </div>
+  </dialog>
+<!-- ================= SECTION: Password reset dialog (6A) ================= -->
+<dialog id="suResetDialog" class="su-reset-dialog" aria-labelledby="suResetTitle">
+  <form id="suResetForm" class="su-reset-sheet" novalidate>
+   <div class="su-reset-body">
+    <div class="su-reset-head">
+      <b id="suResetTitle">Password reset</b>
+      <button type="button" class="su-reset-close" id="suResetClose" aria-label="Close">×</button>
+    </div>
+    <p class="su-reset-muted" id="suResetSub">A 6-digit code will be sent to this address:</p>
+    <label class="su-reset-label" for="suResetEmail">Email</label><input class="su-reset-field" id="suResetEmail" type="email" maxlength="254" autocomplete="email" placeholder="Email">
+    <div id="suResetStep2" hidden>
+      <label class="su-reset-label" for="suResetCode">6-digit code</label><input class="su-reset-field" id="suResetCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+      <label class="su-reset-label" for="suResetPassword">New password</label><div class="su-reset-passwrap"><input class="su-reset-field" id="suResetPassword" type="password" maxlength="200" autocomplete="new-password" placeholder="New password (at least 8 characters)"><span class="su-caps-pill" aria-hidden="true">⇪ CAPS ON</span><button type="button" class="su-password-toggle" data-target="suResetPassword" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="su-eye-open" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" hidden/><circle class="su-eye-open" cx="12" cy="12" r="3.2" hidden/><path class="su-eye-off" d="M4 4l16 16"/><path class="su-eye-off" d="M9.9 5.2A9.4 9.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-3.3 4M6 7.5A16.8 16.8 0 0 0 2.5 12S6 19 12 19c1.4 0 2.7-.4 3.9-1"/><path class="su-eye-off" d="M9.9 9.9a3.2 3.2 0 0 0 4.2 4.2"/></svg></button></div>
+    </div>
+    <p class="su-reset-note" id="suResetStatus" role="status" aria-live="polite"></p>
+    <div class="otp-timer" id="suResetTimer" hidden><svg class="otp-ring" width="54" height="54" aria-hidden="true"><circle class="otp-ring-bg" cx="27" cy="27" r="22"></circle><circle class="otp-ring-fg" data-otp-ring cx="27" cy="27" r="22" stroke-dasharray="138" stroke-dashoffset="0"></circle></svg><div><button id="suResetResend" class="su-reset-resend" type="button" data-otp-resend disabled>Resend code · <span data-otp-sec>30</span>s</button><div class="otp-valid-wrap"><span class="otp-valid-chip" data-otp-valid>✓ Code valid · <span data-otp-valid-time>10:00</span></span></div></div></div>
+   </div>
+   <div class="su-reset-actions"><button type="submit" class="su-reset-submit" id="suResetSubmit">Send code</button></div>
+  </form>
+</dialog>

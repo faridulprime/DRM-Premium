@@ -13,3 +13,36 @@ try{var r=document.documentElement;if(r.dataset.hdrRole){var labels={owner:"Owne
 ["messengerButton","notificationButton","profileMenuToggle"].forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=false;});
 var up=document.getElementById("uploadButton");if(up)up.hidden=!r.classList.contains("hdr-staff");}}catch(e){}
 }
+/* Guest flip button (design 05 Neon Terminal): neon-flicker flip
+   Access (red/white) <-> Get Started (black/green), blade sweep,
+   repeat, no reduced-motion gate. Click opens the signup special
+   panel (signup/auth-panel.html) in Sign In mode on every header
+   page. Pauses on hover/focus and while the panel is open. */
+(function(){
+ var flip=document.getElementById("guestFlipButton");if(!flip||flip._flipBound)return;flip._flipBound=true;
+ var label=flip.querySelector(".guest-flip-label"),faceB=false,paused=false,timers=[];
+ function later(fn,ms){timers.push(setTimeout(fn,ms));}
+ function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+ function panelOpen(){var d=document.getElementById("signupDialog");return !!(d&&d.open);}
+ function cycle(){
+  if(paused||panelOpen())return;
+  flip.classList.remove("blade");void flip.offsetWidth;
+  flip.classList.add("anim");
+  later(function(){faceB=!faceB;label.textContent=faceB?"Get Started":"Access";flip.classList.toggle("face-b",faceB);},600);
+  later(function(){flip.classList.remove("anim");void flip.offsetWidth;flip.classList.add("blade");},900);
+  later(cycle,1620);
+ }
+ function pause(){paused=true;clearTimers();flip.classList.remove("anim","blade");}
+ function resume(){if(panelOpen())return;paused=false;clearTimers();cycle();}
+ flip.addEventListener("mouseenter",pause);
+ flip.addEventListener("mouseleave",resume);
+ flip.addEventListener("focus",pause);
+ flip.addEventListener("blur",resume);
+ flip.addEventListener("click",function(){
+  pause();
+  if(window.DRMOpenAuthPanel){window.DRMOpenAuthPanel("signin");}
+  else{location.href="/signup";}
+ });
+ document.addEventListener("drm-auth-panel:closed",function(){resume();flip.focus({preventScroll:true});});
+ cycle();
+})();

@@ -956,7 +956,7 @@ function accountAge(ts){const raw=Number(ts||Date.now()),createdAt=raw<1e12?raw*
 function renderAdminActivity(items){const el=$("#adminActivity");if(!el)return;if(!items.length){el.innerHTML='<p class="admin-empty">No Admins yet.</p>';return;}el.innerHTML=items.map(x=>'<div class="report-row"><div class="report-label"><span>'+DRMUtils.esc(x.email)+' · '+(x.role==="owner"?"Owner":x.role==="moderator"?"Moderator":"Admin")+'<small class="account-age">Account age: '+accountAge(x.created_at)+'</small></span><strong>'+bn(x.post_count)+' posts</strong></div><div class="report-track"><i style="width:'+Math.max(2,Math.round(Number(x.post_count||0)/Math.max(1,...items.map(a=>Number(a.post_count||0)))*100))+'%"></i></div></div>').join("");}
 function renderBars(el,items,labelKey,valueKey){if(!items.length){el.innerHTML='<p class="admin-empty">No data yet.</p>';return;}const max=Math.max(1,...items.map(x=>Number(x[valueKey]||0)));el.innerHTML=items.map(x=>{const n=Number(x[valueKey]||0),w=Math.max(2,Math.round(n/max*100));return '<div class="report-row"><div class="report-label"><span>'+DRMUtils.esc(x[labelKey]||"Other")+'</span><strong>'+bn(n)+'</strong></div><div class="report-track"><i style="width:'+w+'%"></i></div></div>';}).join("");}
 
-function setSignedIn(user){const prevId=window.__currentUser?.id||null,newId=user?.id||null;if(prevId!==newId){/* Account switch/logout without reload: the previous user's notifications, message drafts and unread count must not leak into the next identity. */window.resetNotifications?.();window.resetMessengerIdentity?.();lastUnreadCount=null;}window.__currentUser=user||null;const root=document.documentElement;root.classList.toggle("hdr-signed-in",!!user);root.classList.toggle("hdr-staff",!!(user&&["owner","admin","moderator"].includes(user.role)));root.classList.toggle("hdr-owner",!!(user&&user.role==="owner"));if(user)root.dataset.hdrRole=user.role;else delete root.dataset.hdrRole;try{if(user)localStorage.setItem("drm-header-state",JSON.stringify({role:user.role,avatar:(JSON.parse(localStorage.getItem("drm-header-state")||"null")||{}).avatar||""}));else localStorage.removeItem("drm-header-state");}catch(e){}const form=$("#headerLoginForm"),toggle=$("#profileMenuToggle");if(form)form.hidden=!!user;if(toggle)toggle.hidden=!user;const mb=$("#messengerButton");if(mb)mb.hidden=!user;const nb=$("#notificationButton");if(nb)nb.hidden=!user;if(user)window.loadNotifications?.();const rb=$("#headerRoleBadge");if(rb){const labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};if(user&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="role-badge header-role-badge role-badge--"+(user.role==="user"?"member":user.role);}else rb.hidden=true;}window.DRMProfileMenu?.setSignedIn(user);if(!user){renderAccountProfile(null,null);msgPanelOpen(false);msgDockClose();}else loadAccountProfile(user);const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}if(user&&!inboxPoll){refreshInboxBadge();inboxPoll=setInterval(refreshInboxBadge,5000);}else if(!user&&inboxPoll){clearInterval(inboxPoll);inboxPoll=null;}if(user)window.DRMSettings?.bindAccount?.(user);}
+function setSignedIn(user){const prevId=window.__currentUser?.id||null,newId=user?.id||null;if(prevId!==newId){/* Account switch/logout without reload: the previous user's notifications, message drafts and unread count must not leak into the next identity. */window.resetNotifications?.();window.resetMessengerIdentity?.();lastUnreadCount=null;}window.__currentUser=user||null;const root=document.documentElement;root.classList.toggle("hdr-signed-in",!!user);root.classList.toggle("hdr-staff",!!(user&&["owner","admin","moderator"].includes(user.role)));root.classList.toggle("hdr-owner",!!(user&&user.role==="owner"));if(user)root.dataset.hdrRole=user.role;else delete root.dataset.hdrRole;try{if(user)localStorage.setItem("drm-header-state",JSON.stringify({role:user.role,avatar:(JSON.parse(localStorage.getItem("drm-header-state")||"null")||{}).avatar||""}));else localStorage.removeItem("drm-header-state");}catch(e){}const toggle=$("#profileMenuToggle");if(toggle)toggle.hidden=!user;const mb=$("#messengerButton");if(mb)mb.hidden=!user;const nb=$("#notificationButton");if(nb)nb.hidden=!user;if(user)window.loadNotifications?.();const rb=$("#headerRoleBadge");if(rb){const labels={owner:"Owner",moderator:"Moderator",admin:"Admin",user:"Member"};if(user&&labels[user.role]){rb.hidden=false;rb.textContent=labels[user.role];rb.className="role-badge header-role-badge role-badge--"+(user.role==="user"?"member":user.role);}else rb.hidden=true;}window.DRMProfileMenu?.setSignedIn(user);if(!user){renderAccountProfile(null,null);msgPanelOpen(false);msgDockClose();}else loadAccountProfile(user);const up=$("#uploadButton");if(up)up.hidden=!(user&&["owner","admin","moderator"].includes(user.role));if(user&&!suspensionPoll)suspensionPoll=setInterval(checkAccountAccess,5000);else if(!user&&suspensionPoll){clearInterval(suspensionPoll);suspensionPoll=null;}if(user&&!inboxPoll){refreshInboxBadge();inboxPoll=setInterval(refreshInboxBadge,5000);}else if(!user&&inboxPoll){clearInterval(inboxPoll);inboxPoll=null;}if(user)window.DRMSettings?.bindAccount?.(user);}
 let accountProfileData=null;
 function renderAccountProfile(user,profile){accountProfileData={user,profile};window.DRMProfileMenu?.setIdentity(user,profile);const avatar=profile?.avatar_url||"/assets/icons/default-avatar.svg";const headerImg=$("#headerProfileAvatar");if(headerImg)headerImg.src=avatar;try{const _s=JSON.parse(localStorage.getItem("drm-header-state")||"null");if(_s&&user){_s.avatar=profile?.avatar_url||"";localStorage.setItem("drm-header-state",JSON.stringify(_s));}}catch(e){}}
 async function loadAccountProfile(user){try{const response=await fetch("/api/profile",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Profile unavailable");const data=await response.json();renderAccountProfile(user,data.profile||{});const prof=data.profile||{};if(user&&!String(prof.full_name||"").trim()&&window.DRMToast?.showNamePrompt){window.DRMToast.showNamePrompt(prof.serial,async name=>{const cur=await fetch("/api/profile",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(d=>d.profile||{});const res=await fetch("/api/profile",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({full_name:name,bio:cur.bio||"",date_of_birth:cur.date_of_birth||"",gender:cur.gender||"",location:cur.location||""})});if(!res.ok)throw new Error("save failed");renderAccountProfile(user,{...cur,full_name:name});});}}catch{renderAccountProfile(user,null);}}
@@ -1073,71 +1073,6 @@ async function checkAccountAccess(){
 $("#suspensionCheckButton")?.addEventListener("click",checkAccountAccess);
 async function restoreAccount(){try{const access=await fetch("/api/auth/access-state",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(access.restricted){setSignedIn(null);showSuspensionScreen(access.restriction);return;}const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());setSignedIn(me.authenticated?me.user:null);}catch{setSignedIn(null);}}
 /* ================= SECTION: Register + header login (auth) ================= */
-async function requestRegistrationCode(){
- const button=$("#registerSendCode"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value,repeatPassword=$("#registerPasswordRepeat").value;
- status.classList.remove("error");status.textContent="";$("#registerDeliveryHint").hidden=true;
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";status.classList.add("error");return;}
- if(!/^[A-Za-z0-9_]{3,30}$/.test(username)){status.textContent="Username must be 3–30 characters; use only English letters, numbers and underscores.";status.classList.add("error");return;}
- if(password.length<8||password.length>200){status.textContent="Password must be at least 8 and at most 200 characters.";status.classList.add("error");return;}
- if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("error");return;}
- button.disabled=true;button.textContent="Sending…";
- try{let data,ownerSetup=false;const authState=await fetch("/api/auth/status",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).catch(()=>null);if(authState?.configured===false){const ownerRes=await fetch("/api/auth/owner-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email})});const ownerData=await ownerRes.json().catch(()=>({}));if(ownerRes.ok){ownerSetup=true;data=ownerData;}}if(!ownerSetup){const res=await fetch("/api/auth/register-otp",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password})});data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not send the verification code.");}$("#registerForm").dataset.ownerSetup=ownerSetup?"true":"false";$("#registerForm .register-footnote").innerHTML=ownerSetup?"After verification, the Owner account will be created as the first account in this environment.":"for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";$("#registerOtpGroup").hidden=false;$("#registerVerify").hidden=false;$("#registerCode").required=true;status.textContent=data.message||(ownerSetup?"The Owner verification code has been sent by email.":"A verification code has been sent by email.");$("#registerDeliveryHint").hidden=false;$("#registerCode").focus();}
- catch(error){$("#registerDeliveryHint").hidden=true;status.textContent=error.message;status.classList.add("error");}
- finally{button.disabled=false;button.textContent="Resend code";}
-}
-async function submitRegistration(e){
- e.preventDefault();const button=$("#registerVerify"),status=$("#registerStatus"),email=$("#registerEmail").value.trim(),username=$("#registerUsername").value.trim(),password=$("#registerPassword").value,repeatPassword=$("#registerPasswordRepeat").value,code=$("#registerCode").value.trim();
- status.classList.remove("error");status.textContent="";
- if(!/^\d{6}$/.test(code)){status.textContent="Enter the 6-digit code from your email.";status.classList.add("error");return;}
- if(password!==repeatPassword){status.textContent="Passwords do not match.";status.classList.add("error");return;}
- button.disabled=true;button.textContent="Verifying…";
- try{const ownerSetup=$("#registerForm").dataset.ownerSetup==="true",endpoint=ownerSetup?"/api/auth/setup":"/api/auth/register-verify",res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email,username,password,code})}),data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Could not create the account.");const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());if(!me.authenticated)throw new Error("Account created, but the login session did not start. Please log in.");$("#registerDialog").close();$("#registerForm").reset();delete $("#registerForm").dataset.ownerSetup;$("#registerForm .register-footnote").innerHTML="for <span class=\"su-footnote-link\" role=\"link\" tabindex=\"0\"><b>Admin Role</b></span> please contact our developer.";$("#registerOtpGroup").hidden=true;$("#registerVerify").hidden=true;$("#registerCode").required=false;$("#registerSendCode").textContent="Send verification code";$("#headerLoginForm").reset();setSignedIn(me.user);$("#headerLoginStatus").textContent=ownerSetup?"Owner account created successfully.":"Account created successfully.";window.DRMProfileCompleteBar?.show();}
- catch(error){status.textContent=error.message;status.classList.add("error");}
- finally{button.disabled=false;button.textContent="Verify & create account";}
-}
-async function submitHeaderLogin(e){
- e.preventDefault();
- const form=e.currentTarget,button=$("#headerLoginButton"),status=$("#headerLoginStatus"),email=$("#headerEmail").value.trim(),password=$("#headerPassword").value;
- const fb=window.DRMLoginFeedback;
- status.classList.remove("error");status.textContent="";
- if(!email&&!password){
-  /* Both fields empty: show the ✕ Wrong notice first, then take the
-     guest to signup. Typing in either field cancels the trip. */
-  if(fb)fb.error();else{status.textContent="Email and password are required.";status.classList.add("error");}
-  clearTimeout(submitHeaderLogin._signupTimer);
-  const cancelSignup=()=>clearTimeout(submitHeaderLogin._signupTimer);
-  $("#headerEmail").addEventListener("input",cancelSignup,{once:true});
-  $("#headerPassword").addEventListener("input",cancelSignup,{once:true});
-  submitHeaderLogin._signupTimer=setTimeout(()=>{location.href="/signup";},1400);
-  return;
- }
- if(!email||!password){if(fb)fb.error();else{status.textContent="Email and password are required.";status.classList.add("error");}return;}
- if(fb)fb.checking();else{button.disabled=true;button.textContent="…";}
- try{
-  const res=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({identifier:email,password})});
-  const data=await res.json().catch(()=>({}));
-  /* Correct password but restricted account: show the real reason +
-     expiry on the suspension screen, not the generic Wrong. */
-  if(!res.ok&&data.restricted&&data.restriction){if(fb)fb.reset();form.reset();showSuspensionScreen(data.restriction);return;}
-  /* Generic failure only: never reveal identifier-vs-password. */
-  if(!res.ok)throw new Error("Wrong");
-  const me=await fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.json());
-  if(!me.authenticated)throw new Error("Wrong");
-  form.reset();status.textContent="";
-  if(fb)fb.success();
-  setTimeout(()=>setSignedIn(me.user),650);
- }catch(err){
-  if(fb)fb.error();
-  else{status.textContent="Could not log in.";status.classList.add("error");button.disabled=false;button.textContent=button.dataset.idleLabel||"Login/Join";}
- }
-}
-/* Profile complete bar: profile-complete-bar/profile-complete-bar.js (window.DRMProfileCompleteBar). */
-/* ================= SECTION: Init + event listeners ================= */
-/* ================= SECTION: Sidebar social icons ================= */
-/* Sidebar social icons (2026-12-03): the same Patel-style icons as the signup
-   dialog, in the sidebar "Follow Us" section. NO tooltips: hovering shows
-   nothing. Facebook/Telegram open their link on click. Email copies the
-   address to the clipboard and shows the toast-popup Top Banner. */
 async function drmCopyText(text){
  try{await navigator.clipboard.writeText(text);return true;}
  catch(e){
@@ -1217,44 +1152,10 @@ async function init(){
   apply();mq.addEventListener?mq.addEventListener("change",apply):mq.addListener(apply);
  })();
 
- $("#headerLoginForm").addEventListener("submit",submitHeaderLogin);
- $("#registerClose")?.addEventListener("click",()=>drmDialogClose($("#registerDialog")));
- $("#registerDialog")?.addEventListener("click",e=>{if(e.target===$("#registerDialog"))drmDialogClose($("#registerDialog"));});
- $("#registerDialog")?.addEventListener("keydown",e=>{
-  if(e.key!=="Backspace")return;
-  const target=e.target;
-  const editable=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target?.isContentEditable;
-  if(!editable)e.preventDefault();
- });
- $("#registerSendCode")?.addEventListener("click",requestRegistrationCode);
- $("#registerForm")?.addEventListener("submit",submitRegistration);
-/* Dialog footnote "Admin Role" is a span (same as /signup): open Telegram on click / Enter / Space. */
-document.addEventListener("click",e=>{if(e.target?.closest?.("#registerForm .su-footnote-link"))window.open("https://t.me/TF_Faridul","_blank","noopener");});
-document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.("#registerForm .su-footnote-link")){e.preventDefault();window.open("https://t.me/TF_Faridul","_blank","noopener");}});
-/* 9 custom: normal eye, manual show/hide only — no auto-mask.
-   Closing the register dialog re-masks, so reopening starts masked. */
-function setRegisterPasswordVisible(btn,show){
- const input=document.querySelector("#"+btn.dataset.target);
- if(!input)return;
- input.type=show?"text":"password";
- const icon=btn.querySelector("i");
- if(icon)icon.className=show?"bx bxs-show":"bx bxs-hide";
- btn.setAttribute("aria-label",show?"Hide password":"Show password");
- btn.setAttribute("aria-pressed",show?"true":"false");
-}
-document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(btn){
- btn.addEventListener("click",function(){
-  const input=document.querySelector("#"+btn.dataset.target);
-  if(input)setRegisterPasswordVisible(btn,input.type==="password");
- });
-});
-$("#registerDialog")?.addEventListener("close",function(){
- document.querySelectorAll("#registerForm .su-password-toggle").forEach(function(btn){setRegisterPasswordVisible(btn,false);});
-});
  $("#menuToggle")?.addEventListener("click",e=>{const mobile=window.matchMedia("(max-width: 760px)").matches;openAccountMenu(mobile?e.currentTarget.getAttribute("aria-expanded")!=="true":!document.body.classList.contains("sidebar-open"));});
  initSlimBar();
  initSidebarSocial();
- document.addEventListener("drm-profile-menu:logout",()=>{$("#headerLoginForm")?.reset();setSignedIn(null);openAccountMenu(false);});
+ document.addEventListener("drm-profile-menu:logout",()=>{setSignedIn(null);openAccountMenu(false);});
  $("#sidebarBackdrop")?.addEventListener("click",()=>openAccountMenu(false));
  document.addEventListener("pointerdown",e=>{
   const sidebar=$("#ytSidebar"),toggle=$("#menuToggle");
