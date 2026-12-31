@@ -322,7 +322,11 @@ function openContentDetail(v){
  const u=new URL(location);u.searchParams.set("v",v.id);
  if(wasOpen&&detailHistoryToken)history.replaceState(detailHistoryState(detailHistoryToken),"",u);
  else{detailHistoryToken="d"+(++detailHistorySeq)+"-"+Date.now().toString(36);history.pushState(detailHistoryState(detailHistoryToken),"",u);}
- if(wasOpen){dialog.scrollTop=0;}else{drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}
+ /* Every open starts at the top: a closed <dialog> keeps its
+    scrollTop, so a fresh open otherwise inherits the previous
+    title's scroll position. Related switches (wasOpen) too. */
+ if(!wasOpen){drmDialogOpen(dialog);const closeBtn=dialog.querySelector(".close");if(closeBtn)closeBtn.focus({preventScroll:true});}
+ dialog.scrollTop=0;
 }
 /* Animated sheet close + session cleanup. stripUrl is only for the
    no-history-entry fallback; popstate paths clean their landing
