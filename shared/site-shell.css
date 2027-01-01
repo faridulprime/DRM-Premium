@@ -61,9 +61,12 @@ html{background:#1c1c1d;scroll-padding-top:12px}
    own rounded :active/:hover background. Buttons also must not
    text-select blue on hold; inputs/text stay selectable. */
 html{-webkit-tap-highlight-color:transparent}
-:is(a,button,[role="button"],input,select,textarea,label,summary){-webkit-tap-highlight-color:transparent}
-:is(a,button,[role="button"],summary){touch-action:manipulation}
-:is(button,[role="button"]){-webkit-user-select:none;user-select:none}
+:where(a,button,[role="button"],input,select,textarea,label,summary){-webkit-tap-highlight-color:transparent}
+/* :where = zero specificity: this global default must never beat a
+   component class (equal-specificity :is loaded later killed the
+   Sections pill touch-action:none, so mobile drag scrolled instead). */
+:where(a,button,[role="button"],summary){touch-action:manipulation}
+:where(button,[role="button"]){-webkit-user-select:none;user-select:none}
 body{margin:0}
 /* Justified force: [hidden] must beat component display values
    (grid/flex on the icon buttons), which the UA rule cannot. */

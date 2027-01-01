@@ -229,6 +229,9 @@ function bindSectionTriggerDrag(trig){
   if(e.button!==undefined&&e.button!==0)return;
   const r=trig.getBoundingClientRect();
   drag={id:e.pointerId,type:e.pointerType,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,armed:e.pointerType==="mouse",moved:false,timer:0};
+  /* Capture now, not on first move: touch moves keep targeting the pill
+     even when the finger slides off it during the hold/drag. */
+  try{trig.setPointerCapture(e.pointerId);}catch(err){}
   if(e.pointerType!=="mouse"){
    drag.timer=setTimeout(()=>{if(!drag)return;drag.armed=true;trig.classList.add("is-armed");try{navigator.vibrate&&navigator.vibrate(12);}catch(err){}},350);
   }
@@ -238,7 +241,7 @@ function bindSectionTriggerDrag(trig){
   const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy,dist=Math.hypot(dx,dy);
   if(!drag.armed){if(dist>10){clearTimeout(drag.timer);drag=null;}return;}
   if(!drag.moved&&dist<=(drag.type==="mouse"?5:2))return;
-  if(!drag.moved){drag.moved=true;trig.classList.remove("is-armed");trig.classList.add("is-dragging");try{trig.setPointerCapture(e.pointerId);}catch(err){}}
+  if(!drag.moved){drag.moved=true;trig.classList.remove("is-armed");trig.classList.add("is-dragging");}
   e.preventDefault();place(drag.ox+dx,drag.oy+dy);
  });
  const end=e=>{
