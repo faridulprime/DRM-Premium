@@ -11,7 +11,7 @@
    column count is measured (computed grid-template-columns), never
    assumed 6 — one ad card per row at a staggered column cycling
    cols, cols-1, cols-2 so it never lines up with the row above or
-   below, at 4/5/6/8 columns alike; window resize re-measures and
+   below, at 4/5/6 columns alike; window resize re-measures and
    re-places. Mobile (2/row) ad cards after 12, then 7, then 13,
    then 6 real cards (owner order 2026-12-19: irregular spacing).
    Node reuse (2A, same gallery): grid changes MOVE the existing ad

@@ -47,7 +47,7 @@ because they are wired to the detail popup, cast window and moderation.
 The upload page's live preview card is separate markup in `upload/`.
 
 ## Current design
-PC design 01 Aurora Glass, mobile design 19 Bubble Pop. Grid: homepage ≥1920px 8 per row (6B), PC 6, 1025–1240px 5, 761–1024px 4 (1A Stepped),
+PC design 01 Aurora Glass, mobile design 19 Bubble Pop. Grid: PC max 6 per row (never 8), 1025–1240px 5, 761–1024px 4 (1A Stepped),
 mobile 2 per row; mobile title reserves 2 lines (2A). Real data only — no fake numbers.
 Badges, one per corner, never two in one corner: rating top-left,
 quality type top-right (e.g. `4K WEB-DL`, from the quality field /
