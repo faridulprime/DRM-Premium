@@ -293,7 +293,7 @@
 .msg-dock-tool:hover{background:var(--drm-menu-hover);border-radius:8px;transition:none}
 .msg-dock-tool svg{display:block}
 .msg-dock-fieldwrap{border-radius:18px;align-items:flex-end}
-.msg-dock-fieldwrap textarea{padding:8px 4px 8px 12px;line-height:20px}
+.msg-dock-fieldwrap textarea{padding:8px 4px 8px 12px;line-height:20px;min-height:36px}
 .msg-dock-send{width:28px;height:28px;margin-bottom:4px}
 .msg-dock-body,.msg-panel-list{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
 .msg-dock-body::-webkit-scrollbar,.msg-panel-list::-webkit-scrollbar{width:4px}
