@@ -3,6 +3,11 @@
    the dock's exact markup/classes (react/reply/more, seen, grouping)
    so page and dock are one thread at two sizes. Polls every 10s. */
 const $=s=>document.querySelector(s);
+/* Keyboard fit: 100dvh is the layout viewport; the on-screen keyboard
+   shrinks only the visual viewport and covered the composer/compose
+   sheet. Pin page + compose wrap to the visual viewport while shrunk. */
+function msgPageFit(){const vv=window.visualViewport,shrunk=vv&&vv.height<window.innerHeight-80;const page=document.querySelector(".messages-page");if(page)page.style.height=shrunk?vv.height+"px":"";const wrap=document.querySelector("#msgComposeWrap.msg-compose-page");if(wrap){wrap.style.height=shrunk?vv.height+"px":"";wrap.style.top=shrunk?vv.offsetTop+"px":"";}}
+if(window.visualViewport){window.visualViewport.addEventListener("resize",msgPageFit);window.visualViewport.addEventListener("scroll",msgPageFit);}
 async function api(path,opts={}){const r=await fetch("/api/"+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d}
 function notice(m){const n=$("#msgNotice");n.textContent=m;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
 let me=null,ownAvatar="/assets/icons/default-avatar.svg",currentPeer=null,peerDrafts={},currentPeerName="",currentPeerAvatar="",pollTimer=null,lastThreadKey="",sending=false;

@@ -36,7 +36,7 @@
 #notificationPanel #notificationOptionsMenu,#notificationPanel #notificationSettings{
   position:absolute;top:52px;right:12px;width:300px;background:#252728;border-radius:8px;
   box-shadow:var(--drm-panel-shadow);
-  padding:8px;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+  padding:8px;max-height:calc(100dvh - 124px);overflow-y:auto;overscroll-behavior:contain}
 #notificationPanel #notificationOptionsMenu{z-index:5}
 #notificationPanel #notificationSettings{z-index:6;color:#e5e8eb}
 #notificationPanel #notificationOptionsMenu[hidden],#notificationPanel #notificationSettings[hidden]{display:none}
@@ -72,7 +72,7 @@
 #notificationPanel .notif-cnt{background:#ffd60a;color:#241d00;border-radius:99px;padding:1px 7px;font-size:11px;margin-left:5px}
 
 /* List */
-#notificationList{flex:0 1 auto;min-height:0;max-height:calc(100vh - 190px);overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden}
+#notificationList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden}
 #notificationPanel .notif-section{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 12px 6px;font-size:17px;line-height:1.2;font-weight:600;color:#e5e8eb}
 /* 8A Honest Label (gallery uiux-errors-10h .blue exact): Show all N
@@ -135,7 +135,7 @@
     cursor:pointer;opacity:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   #notificationPanel .notif-row:hover .notif-row-more,
   #notificationPanel .notif-row:focus-within .notif-row-more{opacity:1}
-  #notificationPanel .notif-row-menu{display:block;position:absolute;top:calc(50% + 20px);right:12px;z-index:6;width:220px;
+  #notificationPanel .notif-row-menu{display:block;position:absolute;top:calc(50% + 20px);right:12px;z-index:6;width:220px;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;
     background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;
     box-shadow:var(--drm-panel-shadow)}
   #notificationPanel .notif-row-menu[hidden]{display:none}
@@ -148,7 +148,7 @@
 /* Notification detail */
 #notifDetail{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1300;display:grid;place-items:center;padding:16px}
 #notifDetail[hidden]{display:none}
-#notifDetail .notif-detail-card{width:440px;max-width:100%;background:#252728;border-radius:12px;padding:20px;
+#notifDetail .notif-detail-card{width:440px;max-width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:#252728;border-radius:12px;padding:20px;
   box-shadow:var(--drm-panel-shadow)}
 #notifDetail .notif-detail-top{display:flex;gap:14px}
 #notifDetail .notif-detail-poster{width:96px;height:138px;object-fit:cover;border-radius:8px;flex:0 0 auto}
@@ -200,7 +200,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel #notificationSettings{top:56px;right:8px;width:min(300px,calc(100vw - 32px))}
   #notificationPanel .notif-filters{margin:6px 8px 2px}
   #notificationPanel .notif-pill{min-height:40px}
-  #notificationList{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;padding-bottom:12px}
+  #notificationList{padding-bottom:12px}
   #notificationPanel .notif-section{padding:12px 12px 6px;font-size:17px;font-weight:600}
   #notificationPanel .notif-row{position:relative;align-items:flex-start;gap:12px;padding:10px 8px;padding-right:48px;
     border-radius:8px;min-height:0}
@@ -215,7 +215,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel .notif-row-more{display:grid;place-items:center;position:absolute;top:50%;right:8px;
     transform:translateY(-50%);width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:0;
     border-radius:50%;background:#3a3b3c;color:#b0b3b8;font-size:15px;letter-spacing:1px;cursor:pointer;z-index:2}
-  #notificationPanel .notif-row-menu{display:block;position:absolute;top:44px;right:12px;z-index:6;width:220px;
+  #notificationPanel .notif-row-menu{display:block;position:absolute;top:44px;right:12px;z-index:6;width:220px;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;
     background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;
     box-shadow:var(--drm-panel-shadow)}
   #notificationPanel .notif-row-menu[hidden]{display:none}
@@ -225,7 +225,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
   #notificationPanel .notif-row-menu button:active{background:#3b3d3e}
   .notif-actions .notif-btn{height:44px;min-height:44px}
   #notifDetail{padding:10px}
-  #notifDetail .notif-detail-card{padding:16px;max-height:calc(100dvh - 20px);overflow-y:auto}
+  #notifDetail .notif-detail-card{padding:16px}
   #notifDetail .notif-detail-poster{width:80px;height:115px}
   #notifDetail #notifDetailClose{width:40px;height:40px;min-width:40px;min-height:40px;flex:none}
 }
@@ -245,7 +245,7 @@ body:is(.home-page,.public-profile-page) #notificationButton:focus:not(:focus-vi
 @media(max-width:760px){#notificationPanel .notif-row-menu .notif-menu-link{height:44px}}
 
 /* Row menu portal: fixed on body so the scroll list never clips it */
-.notif-row-menu-portal{position:fixed;z-index:10002;width:220px;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.notif-row-menu-portal{position:fixed;z-index:10002;width:220px;max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);padding:8px;box-shadow:var(--drm-panel-shadow);font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .notif-row-menu-portal button,.notif-row-menu-portal .notif-menu-link{display:flex;width:100%;height:36px;align-items:center;border:0;background:transparent;border-radius:8px;padding:0 8px;font-size:15px;font-weight:500;color:#e5e8eb;cursor:pointer;text-align:left;text-decoration:none;box-sizing:border-box}
 .notif-row-menu-portal button:hover,.notif-row-menu-portal .notif-menu-link:hover{background:var(--drm-menu-hover)}
 .notif-row-menu-portal .notif-menu-ic{display:inline-grid;place-items:center;width:22px;flex:none}

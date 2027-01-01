@@ -219,15 +219,17 @@ function createPicker(opts){
   if(sec)gridEl.scrollTo({top:sec.offsetTop,behavior:"smooth"});
   setActive(b.dataset.section);
  });
+ function fit(){var vv=window.visualViewport;if(!openState||!vv||window.innerWidth>760||vv.height>=window.innerHeight-80){el.style.bottom="";el.style.height="";return;}el.style.bottom=Math.max(8,window.innerHeight-(vv.offsetTop+vv.height)+8)+"px";el.style.height="min(313px,"+Math.max(0,vv.height-16)+"px)";}
+ if(window.visualViewport){window.visualViewport.addEventListener("resize",fit);window.visualViewport.addEventListener("scroll",fit);}
  function open(){
-  if(openState)return;openState=true;
+  if(openState)return;openState=true;fit();
   caret=(input.selectionStart!=null)?{s:input.selectionStart,e:input.selectionEnd}:null;
   el.hidden=false;
   load().then(renderAll);
   renderAll();
   searchInput.value="";searchQ="";renderGrid();
  }
- function close(){if(!openState)return;openState=false;el.hidden=true;}
+ function close(){if(!openState)return;openState=false;el.hidden=true;fit();}
  function toggle(){if(openState)close();else open();}
  button.addEventListener("click",function(e){e.stopPropagation();toggle();});
  searchInput.addEventListener("input",function(){

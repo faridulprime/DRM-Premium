@@ -28,7 +28,9 @@
 .su-container button{background-color:rgb(255,13,13);color:#fff;font-size:12px;padding:10px 45px;border:1px solid transparent;border-radius:999px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:10px;cursor:pointer}
 .su-container button:disabled{opacity:.65;cursor:default}
 .su-container button.su-hidden{background-color:transparent;border-color:#fff}
-.su-container form{background-color:#fff;display:flex;align-items:center;flex-direction:column;padding:24px 40px;height:100%;overflow-y:auto;box-sizing:border-box;scrollbar-width:none}
+.su-container form{background-color:#fff;display:flex;align-items:center;flex-direction:column;padding:24px 40px;height:100%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;scrollbar-width:none}
+/* Children never flex-shrink to fit a short card: the form scrolls. */
+.su-container form>*{flex:none;max-width:100%}
 .su-container form::-webkit-scrollbar{display:none}
 .su-container form>*:first-child{margin-top:auto}
 .su-container form>*:last-child{margin-bottom:auto}
@@ -106,13 +108,16 @@
 .su-container.su-active .su-toggle-container{transform:translateX(-100%);border-radius:20px}
 .su-toggle{background-color:rgba(255,4,4,.952);height:100%;color:#fff;position:relative;left:-100%;width:200%;transform:translateX(0);transition:all .6s ease-in-out}
 .su-container.su-active .su-toggle{transform:translateX(50%)}
-.su-toggle-panel{position:absolute;width:50%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:0 30px;text-align:center;top:0;transform:translateX(0);transition:all .6s ease-in-out}
+.su-toggle-panel{position:absolute;width:50%;height:100%;display:flex;align-items:center;justify-content:safe center;flex-direction:column;padding:18px 30px;text-align:center;top:0;transform:translateX(0);transition:all .6s ease-in-out;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.su-toggle-panel::-webkit-scrollbar{display:none}
+.su-toggle-panel>*{flex:none;max-width:100%}
 .su-container .su-toggle-panel h1{font-size:26px;line-height:1.25;color:#fff}
 .su-toggle-left{transform:translateX(-200%)}
 .su-container.su-active .su-toggle-left{transform:translateX(0)}
 .su-toggle-right{right:0;transform:translateX(0)}
 .su-success[hidden]{display:none}
-.su-success{position:absolute;inset:0;z-index:2000;background:#fff;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:10px}
+.su-success{position:absolute;inset:0;z-index:2000;background:#fff;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:40px;gap:10px;overflow-y:auto;overscroll-behavior:contain}
+.su-success>*{flex:none;max-width:100%}
 .su-container .su-success h1{font-size:26px;color:#222}
 .su-success p{font-size:14px;color:#555}
 
@@ -122,7 +127,9 @@
    panel buttons were 49px higher (301px), login form SIGN IN was 25px higher (325px).
    translateY moves only the button, not the centred layout around it.
    Desktop only — on mobile the red panel is hidden and forms are top-aligned. ---- */
-@media(min-width:761px){
+/* Short viewport: card is capped and the form scrolls, so the
+   fixed translateY would push buttons past the scroll end/clip. */
+@media(min-width:761px) and (min-height:561px){
   .su-container #suLoginBtn{transform:translateY(49px)}
   .su-container #suRegisterBtn{transform:translateY(49px)}
   .su-container .su-login-actions{transform:translateY(25px)}

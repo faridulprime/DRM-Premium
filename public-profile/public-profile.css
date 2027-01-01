@@ -8,7 +8,7 @@ a{color:#4599FF;text-decoration:none}
    gradient (.cover values: saturate(1.15), gradient .05 -> .82,
    blur(1px)). No uploads -> .is-empty keeps the previous cover. */
 .cover{height:clamp(180px,23.7vw,350px);border-radius:0 0 8px 8px;background:#000;position:relative;overflow:hidden}
-.cover-collage{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.cover-collage{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .cover-collage img{display:block;width:100%;height:100%;min-width:0;object-fit:cover;filter:saturate(1.15)}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,28,29,.05),rgba(28,28,29,.82));backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
 .cover.is-empty::after{background:radial-gradient(600px 220px at 70% 20%,rgba(255,46,77,.25),transparent 60%);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -17,9 +17,9 @@ a{color:#4599FF;text-decoration:none}
 /* Facebook active badge (2026-12-26 capture): 32x32 on 168px avatar (19.05%), 4px #252728 border, #3fbb46 core; scales with avatar. */
 .avatar-online{position:absolute;right:5.1%;bottom:5.1%;width:19.05%;aspect-ratio:1;box-sizing:border-box;border:4px solid #252728;border-radius:999px;background:#3fbb46;z-index:2}
 .avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
-.namebox{flex:1;min-width:220px;padding-bottom:14px}
-h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sub{color:#B0B3B8;font-size:15px;margin-top:3px}
+.namebox{flex:1 1 220px;min-width:0;padding-bottom:14px}
+h1{margin:0;font-size:32px;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.sub{color:#B0B3B8;font-size:15px;margin-top:3px;overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;padding-bottom:18px;align-items:center;min-width:0}.actions .btn{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn .follow-icon{width:16px;height:16px;flex:none;display:block;filter:brightness(0) invert(1);pointer-events:none}
 body.public-profile-page .btn{border:0;border-radius:8px;padding:6px 16px;line-height:1.35;font-size:15px;font-weight:600;cursor:pointer;background:#3A3B3C;color:#E4E6EB;text-shadow:none;box-shadow:none}
@@ -29,7 +29,7 @@ body.public-profile-page .btn:hover{background:#4E4F50}body.public-profile-page 
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;white-space:nowrap;padding:12px 16px;border-radius:6px;font-size:15px;font-weight:600;color:#B0B3B8;cursor:pointer}
 .tab:hover{background:#3b3d3e}.tab.on{color:#2D88FF;box-shadow:inset 0 -3px #2D88FF;border-radius:0}
-.cols{display:grid;grid-template-columns:480px 1fr;gap:16px;margin-top:16px;align-items:start}
+.cols{display:grid;grid-template-columns:480px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .card{background:#252728;border-radius:8px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .card h2{margin:0 0 12px;font-size:20px}
 .row{display:flex;gap:10px;align-items:center;color:#E4E6EB;font-size:15px;padding:5px 0}
@@ -137,13 +137,13 @@ body.public-profile-page .btn.load-more{min-height:40px;padding:8px 26px;border-
 /* 8A Unfollow Glass Sheet (gallery uiux-errors-10b .sheetwrap/.sheet
    values verbatim; fixed to the viewport bottom, 560px cap desktop). */
 .uf-backdrop{position:fixed;inset:0;z-index:70;background:rgba(10,10,11,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
-.uf-sheet{width:min(560px,100%);background:rgba(37,39,40,.92);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid rgba(255,255,255,.11);border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:uf-up .25s ease;color:#f2f4f5}
+.uf-sheet{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:rgba(37,39,40,.92);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid rgba(255,255,255,.11);border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:uf-up .25s ease;color:#f2f4f5}
 @keyframes uf-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .uf-grab{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 12px}
 .uf-who{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .uf-avatar{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#3A3B3C;border:1px solid rgba(255,255,255,.11)}
 .uf-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.uf-who b{font-size:16px}
+.uf-who>div{min-width:0}.uf-who b{font-size:16px;overflow-wrap:anywhere}
 .uf-sub{color:#a7adb3;font-size:13px;margin-top:2px}
 .uf-actions{display:flex;align-items:center;gap:10px}
 body.public-profile-page .uf-sheet .btn{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.09);border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px;min-height:40px}
@@ -155,7 +155,7 @@ body.public-profile-page .uf-sheet .btn.danger:hover{background:rgba(255,92,92,.
    .status values verbatim; fixed to the viewport bottom like the
    8A sheet, 560px cap desktop). */
 .pm-backdrop{position:fixed;inset:0;z-index:70;background:rgba(10,10,11,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
-.pm-sheet{width:min(560px,100%);background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:pm-up .28s ease;color:#f5f5f7}
+.pm-sheet{width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:pm-up .28s ease;color:#f5f5f7}
 @keyframes pm-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(min-width:761px){.pm-backdrop{align-items:center;padding:16px}}
 .pm-item{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:12px 10px;border-radius:12px;font:inherit;font-size:15px;cursor:pointer}

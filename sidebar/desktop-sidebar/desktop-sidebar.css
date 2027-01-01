@@ -43,7 +43,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
   text-align:center;font-size:var(--duss-icon-size-sidebar-glyph,20px);color:#E2E5EB}
 .sidebar-heading{padding:8px 12px 10px;font-size:16px;font-weight:700;color:#E2E5EB}
 
-.drm-follow-icons{display:flex;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
+.drm-follow-icons{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;margin:4px 0 6px;padding:0 12px}
 .drm-follow-icons .drm-follow-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;
   width:42px;height:42px;margin:0;border:0;background:none;color:#E8EDF5;font-size:22px;line-height:1;cursor:pointer;text-decoration:none}
 .drm-follow-icons .drm-follow-icon i{font-size:22px;line-height:1}
@@ -55,7 +55,7 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
 .drm-backup-link i{font-size:18px;color:#2AABEE;flex:none;margin-top:0;line-height:1}
 /* Hover fill/radius formerly painted by the deleted site-wide force. */
 .drm-backup-link:hover{border-color:rgba(42,171,238,.8);background:#3b3d3e;border-radius:8px;transition:none}
-.drm-backup-copy{display:flex;flex-direction:column;gap:1px}
+.drm-backup-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
 .drm-backup-copy strong{font-size:13px;font-weight:700;color:#E4E6EB}
 .drm-backup-copy small{font-size:11.5px;font-weight:500;color:#B0B3B8;margin-top:6px;margin-left:-34px}
 
@@ -188,4 +188,4 @@ button.drm-settings-sync-link{width:100%;font:inherit;text-align:left;cursor:poi
 @media(min-width:761px){
   body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar{top:74px}
 }
-body:is(.home-page,.public-profile-page,.upload-page) #ytSidebar .side-link>span:not(.side-icon){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yt-sidebar .side-link>span:not(.side-icon){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

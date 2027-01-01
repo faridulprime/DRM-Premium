@@ -29,7 +29,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-progress-fill{position:absolute;l
 header:is(.topbar,.top)>.drm-audio-player .dap-progress-fill::after{content:"";position:absolute;right:-4px;top:50%;width:9px;height:9px;transform:translateY(-50%);border-radius:50%;background:#d9edff;box-shadow:0 0 0 3px rgba(85,170,255,.18),0 0 10px var(--dap-blue)}
 header:is(.topbar,.top)>.drm-audio-player .dap-progress:focus-visible{outline:2px solid var(--dap-blue);outline-offset:2px}
 /* Capsule control group */
-header:is(.topbar,.top)>.drm-audio-player .dap-controls{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,20px);width:max-content;max-width:100%;min-height:38px;margin:0 auto;padding:2px 15px;border:1px solid var(--dap-line);border-radius:40px;background:rgba(0,0,0,.09)}
+header:is(.topbar,.top)>.drm-audio-player .dap-controls{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,20px);width:max-content;max-width:100%;min-height:38px;margin:0 auto;padding:2px 15px;border:1px solid var(--dap-line);border-radius:40px;background:rgba(0,0,0,.09)}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;min-width:34px;min-height:34px;margin:0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#d7dce0;cursor:pointer;box-shadow:none;opacity:1;transition:background-color .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button:hover,header:is(.topbar,.top)>.drm-audio-player .dap-controls button:focus-visible{background:var(--dap-hover);color:#fff;outline:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-controls button svg{width:17px;height:17px;display:block}
@@ -58,7 +58,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-repeat.is-rotating svg{animation:
 header:is(.topbar,.top)>.drm-audio-player .dap-playlist[aria-expanded="true"]{background:rgba(85,170,255,.16);color:var(--dap-blue)}
 /* Volume popup (vertical, Soft Capsule) */
 header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{position:relative;display:flex;align-items:center}
-header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:absolute;z-index:70;top:43px;bottom:auto;left:50%;transform:translate(-50%,0);transform-origin:50% 0;width:46px;height:auto;flex-direction:column;gap:6px;background:#222528;border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;padding:10px 6px 8px;box-shadow:var(--drm-panel-shadow)}
+header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{position:absolute;z-index:70;max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain;top:43px;bottom:auto;left:50%;transform:translate(-50%,0);transform-origin:50% 0;width:46px;height:auto;flex-direction:column;gap:6px;background:#222528;border:1px solid rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;padding:10px 6px 8px;box-shadow:var(--drm-panel-shadow)}
 /* Hover opens (.is-open via JS); click pins it open (.is-pinned, no
    auto-close) until clicked again / outside click / Escape. Hover-only:
    4s after the mouse leaves icon+popup it closes; timer paused while
@@ -81,7 +81,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-volume::-moz-range-thumb{width:11
 header:is(.topbar,.top)>.drm-audio-player .dap-error{display:none;font-size:12.5px;color:#ffb3a8;text-align:center}
 header:is(.topbar,.top)>.drm-audio-player .dap-error:not([hidden]){display:block}
 /* Playlist popup (Soft Capsule surface; Patel open/close animation in JS) */
-header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 12px);right:0;left:auto;width:min(320px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(340px,calc(100dvh - 230px));padding:8px;background:#202326;border:1px solid rgba(255,255,255,.15);border-radius:11px;box-shadow:var(--drm-panel-shadow);color:#cbd1d6;z-index:80;text-align:left;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{position:absolute;top:calc(100% + 12px);right:0;left:auto;width:min(320px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(340px,max(96px,calc(100dvh - 230px)));padding:8px;background:#202326;border:1px solid rgba(255,255,255,.15);border-radius:11px;box-shadow:var(--drm-panel-shadow);color:#cbd1d6;z-index:80;text-align:left;overflow-y:auto;overscroll-behavior:contain;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
 header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel::-webkit-scrollbar{display:none;width:0;height:0}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 4px;font:700 12px/1.2 "Manrope","Hind Siliguri",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#a9d6ff}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-count{font-weight:600;color:#89939c;text-transform:none;letter-spacing:0}
@@ -109,7 +109,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-artist{display:block;overflow:
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-dur{flex:0 0 auto;color:#89939c;font:600 11px/1 "Manrope",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 3A Skip Notice (gallery uiux-errors-10h .pill.redp exact): the
    failed track's row carries this red Unavailable pill. */
-header:is(.topbar,.top)>.drm-audio-player .dap-pl-unavailable{display:inline-flex;gap:6px;align-items:center;flex:none;background:rgba(229,72,77,.15);color:#ffb3b6;border:1px solid rgba(229,72,77,.4);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+header:is(.topbar,.top)>.drm-audio-player .dap-pl-unavailable{min-width:0;overflow-wrap:anywhere;display:inline-flex;gap:6px;align-items:center;flex:none;background:rgba(229,72,77,.15);color:#ffb3b6;border:1px solid rgba(229,72,77,.4);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;}
 /* Owner star ranking (kept functionality; star hover animation kept) */
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-star{position:relative;flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;border:0;background:transparent;cursor:pointer}
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-star svg{width:22px;height:22px;display:block;fill:rgba(243,240,237,.08);stroke:rgba(243,240,237,.45);stroke-width:1.1;transition:fill .18s ease,stroke .18s ease,transform .18s ease}
@@ -119,8 +119,8 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 svg,header:is(.top
 header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-1 .dap-pl-rank-num,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-2 .dap-pl-rank-num,header:is(.topbar,.top)>.drm-audio-player .dap-pl-star.rank-3 .dap-pl-rank-num{position:absolute;inset:0;display:grid;place-items:center;font:800 11px/1 "Manrope",sans-serif;color:#fff}
 /* Rank popup design 03 Soft Neumorphic, colour 01 Graphite Lift
    (picked 2026-12-16): no text, compact 168px pill. */
-header:is(.topbar,.top)>.drm-audio-player .dap-rank-menu{position:absolute;left:40px;width:168px;padding:5px 10px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#36393f;box-shadow:10px 12px 28px rgba(0,0,0,.62),-6px -6px 18px rgba(255,255,255,.09);z-index:90;text-align:center}
-header:is(.topbar,.top)>.drm-audio-player .dap-rank-stars{display:flex;gap:8px;justify-content:center;align-items:flex-start}
+header:is(.topbar,.top)>.drm-audio-player .dap-rank-menu{position:absolute;left:40px;width:168px;max-width:calc(100% - 48px);padding:5px 10px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#36393f;box-shadow:10px 12px 28px rgba(0,0,0,.62),-6px -6px 18px rgba(255,255,255,.09);z-index:90;text-align:center}
+header:is(.topbar,.top)>.drm-audio-player .dap-rank-stars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-start}
 header:is(.topbar,.top)>.drm-audio-player .dap-rank-star{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;max-width:44px;max-height:44px;padding:0;border:0;border-radius:50%;background:#36393f;cursor:pointer;box-shadow:5px 6px 14px rgba(0,0,0,.62),-4px -4px 10px rgba(255,255,255,.09);transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
 header:is(.topbar,.top)>.drm-audio-player .dap-rank-star:hover{transform:translateY(-2px)}
 header:is(.topbar,.top)>.drm-audio-player .dap-rank-star:active{transform:scale(.92)}
@@ -149,7 +149,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:28px;height:28px;min-width:28px;min-height:28px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{width:34px;height:34px;min-width:34px;min-height:34px}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex;align-items:center}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:210px;flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px;border-radius:16px;background:rgba(37,39,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 45px rgba(0,0,0,.55);transition:opacity .25s,visibility 0s .25s,transform .25s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:min(210px,calc(100vw - 32px));flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px;border-radius:16px;background:rgba(37,39,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 45px rgba(0,0,0,.55);transition:opacity .25s,visibility 0s .25s,transform .25s}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{transform:translate(-50%,0);transition:opacity .25s,visibility 0s,transform .25s}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-label{display:block;flex:1 0 100%;font-size:14px;color:#e5e8eb}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:auto;width:auto;flex:1;min-width:0}
@@ -165,7 +165,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-rank-err{margin-top:6px;text-alig
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button{width:28px;height:28px;min-width:28px;min-height:28px}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button.dap-play{width:34px;height:34px;min-width:34px;min-height:34px}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap{display:flex;align-items:center}
- header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:210px;flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px;border-radius:16px;background:rgba(37,39,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 45px rgba(0,0,0,.55);transition:opacity .25s,visibility 0s .25s,transform .25s}
+ header:is(.topbar,.top)>.drm-audio-player .dap-volume-pop{top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:min(210px,calc(100vw - 32px));flex-direction:row;flex-wrap:wrap;gap:8px;padding:14px;border-radius:16px;background:rgba(37,39,40,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 45px rgba(0,0,0,.55);transition:opacity .25s,visibility 0s .25s,transform .25s}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-wrap.is-open .dap-volume-pop{transform:translate(-50%,0);transition:opacity .25s,visibility 0s,transform .25s}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-label{display:block;flex:1 0 100%;font-size:14px;color:#e5e8eb}
  header:is(.topbar,.top)>.drm-audio-player .dap-volume-track{height:auto;width:auto;flex:1;min-width:0}
@@ -230,7 +230,7 @@ header:is(.topbar,.top)>.drm-audio-player .dap-pl-star:focus-visible,header:is(.
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button{position:relative}
  header:is(.topbar,.top)>.drm-audio-player .dap-controls button::after{content:"";position:absolute;inset:-6px}
  header:is(.topbar,.top)>.drm-audio-player .dap-timeline{padding-block:8px;margin-block:-8px}
- header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-height:min(340px,calc(100dvh - 250px))}
+ header:is(.topbar,.top)>.drm-audio-player .dap-playlist-panel{max-height:min(340px,max(96px,calc(100dvh - 250px)))}
 }
 /* Layout round 7A Slim Landscape Bar: in short landscape the
    player is just its play capsule in the one slim header bar —

@@ -16,6 +16,8 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .profile-card{padding:var(--drm-size-card-padding-lg);border:1px solid var(--drm-color-profile-card-border, #303030);border-radius:13px;background:#252728;box-shadow:0 24px 70px var(--drm-color-profile-card-shadow, #0005)}
 /* ================= SECTION: Avatar ================= */
 .avatar-section{display:flex;align-items:center;gap:19px}
+.avatar-copy{min-width:0;overflow-wrap:anywhere}
+.avatar-actions{flex-wrap:wrap}
 .avatar-copy strong{font-size:14px}
 .avatar-preview{width:var(--drm-size-profile-avatar-size);height:var(--drm-size-profile-avatar-size);display:grid;place-items:center;flex:none;overflow:hidden;border:1px solid var(--drm-color-profile-avatar-border, #444);border-radius:50%;background:linear-gradient(145deg,var(--drm-color-profile-avatar-bg-start, #282e34),var(--drm-color-profile-avatar-bg-end, #17191c));color:var(--drm-color-profile-avatar-text, #c8d3df);font-size:29px;font-weight:600}
 .avatar-preview img{width:100%;height:100%;object-fit:cover}.avatar-copy p{margin:5px 0 9px;font-size:14px;line-height:1.5;color:var(--drm-color-profile-muted, #929292);}
@@ -25,7 +27,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .avatar-copy small{display:block;margin-top:7px;font-size:12px;color:var(--drm-color-profile-muted, #777);}
 .profile-divider{height:1px;margin:25px 0;background:var(--drm-color-profile-divider, #2a2a2a)}
 /* ================= SECTION: Profile fields ================= */
-.profile-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
+.profile-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
 .profile-field{display:grid;gap:var(--drm-size-field-gap);min-width:0}.profile-field.full{grid-column:1/-1}
 .profile-field>span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--drm-color-profile-label, #d8d8d8);font-weight:600}
 .profile-visibility{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--drm-color-profile-muted, #999);cursor:pointer}.profile-visibility input{width:16px;height:16px;min-height:0;padding:0;accent-color:#00e676;cursor:pointer}
@@ -112,7 +114,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 
 /* 10A Skeleton + Locked Save (gallery uiux-errors-10d .skel/.field/
    .status values verbatim; skeleton mirrors the real field grid). */
-.profile-skeleton{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
+.profile-skeleton{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;row-gap:var(--drm-size-form-row-gap)}
 .profile-skeleton[hidden],.profile-fields[hidden]{display:none}
 .profile-skel{height:46px;border-radius:12px;background:linear-gradient(100deg,#2c2c2e 35%,#48484a 50%,#2c2c2e 65%);background-size:220% 100%;animation:profile-skel 1.2s infinite}
 @keyframes profile-skel{to{background-position:-220% 0}}
@@ -132,7 +134,7 @@ body.profile-page{margin:0;min-height:100vh;background:#1c1c1d;color:var(--profi
 .avatar-opt-chip[hidden]{display:none}
 .avatar-crop-backdrop{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .avatar-crop-backdrop[hidden]{display:none}
-.avatar-crop-sheet{width:min(380px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:14px;box-shadow:0 18px 42px rgba(0,0,0,.35);color:#f2f2f3}
+.avatar-crop-sheet{width:min(380px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:rgba(28,28,29,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:14px;box-shadow:0 18px 42px rgba(0,0,0,.35);color:#f2f2f3}
 .avatar-crop-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;font-size:13px;color:#9da1a6}
 .avatar-crop-file .avatar-opt-chip{margin-top:0}
 .avatar-crop-stage{position:relative;width:min(300px,72vw);aspect-ratio:1;margin:8px auto;overflow:hidden;border-radius:14px;background:#000;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}

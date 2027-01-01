@@ -33,9 +33,31 @@
       "<scr" + "ipt>(function(){var realOpen=window.open.bind(window);window.open=function(){if(navigator.userActivation&&navigator.userActivation.isActive)return realOpen.apply(null,arguments);return{closed:false,focus:function(){},close:function(){},blur:function(){},location:{href:''},document:{write:function(){},close:function(){}}}};document.addEventListener('click',function(e){if(!e.isTrusted){e.preventDefault();e.stopPropagation();}},true);})();</scr" + "ipt></head><body>" +
       "<scr" + "ipt>atOptions={key:'" + cfg.detailBannerKey + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</scr" + "ipt>" +
       "<scr" + "ipt data-cfasync=false src='" + src + "'></scr" + "ipt></body></html>";
-    var avail = slot.clientWidth || w;
-    if (avail < w) { var sc = avail / w; frame.style.transform = "scale(" + sc + ")"; frame.style.transformOrigin = "top left"; slot.style.height = Math.round(h * sc) + "px"; }
     slot.appendChild(frame);
+    /* Fit to the slot width, and refit on every later width change
+       (resize/rotation/detail re-layout): the one-shot fit left a
+       stale scale + slot height behind. Height changes we make
+       re-fire the observer, so only a width change refits. */
+    var lastAvail = -1;
+    function fit() {
+      if (!slot.isConnected) { if (ro) ro.disconnect(); return; }
+      var avail = slot.clientWidth;
+      if (!avail || avail === lastAvail) return;
+      lastAvail = avail;
+      if (avail < w) {
+        var sc = avail / w;
+        frame.style.transform = "scale(" + sc + ")";
+        frame.style.transformOrigin = "top left";
+        slot.style.height = Math.round(h * sc) + "px";
+      } else {
+        frame.style.transform = "";
+        slot.style.height = h + "px";
+      }
+    }
+    var ro = null;
+    if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(slot); }
+    else window.addEventListener("resize", fit);
+    fit();
   }
 
   function mount(slot) {

@@ -15,9 +15,12 @@
     btn.appendChild(accent);
   });
   /* Mobile drag: hold anywhere except a field and push the panel
-     up/down — essential once the keyboard is open. Keyboard itself
-     only opens on a field tap (openSignup focuses the dialog, and
-     signup.js does not autofocus fields on mobile).
+     up/down — essential once the keyboard is open. A gesture that
+     starts inside the form (or Telegram strip) scrolls it first (touch-action:
+     none on the container used to block that entirely); only the
+     movement the form cannot consume at its edge drags the panel.
+     Keyboard itself only opens on a field tap (openSignup focuses
+     the dialog, and signup.js does not autofocus fields on mobile).
      Tap on buttons/links still works: drag starts only after an
      8px vertical move, then the following click is suppressed. */
   var mq = window.matchMedia('(max-width:760px)');
@@ -40,7 +43,8 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.target === dialog) return; /* backdrop tap closes */
     if (e.target.closest('input,textarea,select,[contenteditable]')) return;
-    drag = { id: e.pointerId, startY: e.clientY, startOffset: offsetY, active: false };
+    drag = { id: e.pointerId, startY: e.clientY, lastY: e.clientY, active: false,
+             form: e.target.closest ? e.target.closest('form,.su-toggle-panel') : null };
   });
   dialog.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -53,9 +57,16 @@
       if (dialog.getAnimations) dialog.getAnimations().forEach(function (a) { a.cancel(); });
       dialog.classList.add('su-dragging');
       try { dialog.setPointerCapture(e.pointerId); } catch (err) {}
+      drag.lastY = drag.startY + (dy > 0 ? 8 : -8); /* eat the threshold */
     }
-    offsetY = clampY(drag.startOffset + dy);
-    applyY();
+    var step = e.clientY - drag.lastY;
+    drag.lastY = e.clientY;
+    if (drag.form && step) {
+      var before = drag.form.scrollTop;
+      drag.form.scrollTop = before - step;
+      step += drag.form.scrollTop - before; /* leftover the form could not take */
+    }
+    if (step) { offsetY = clampY(offsetY + step); applyY(); }
     e.preventDefault();
   }, { passive: false });
   function endDrag(e) {
@@ -72,11 +83,28 @@
   dialog.addEventListener('click', function (e) {
     if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
   }, true);
-  /* Fresh position every open; re-clamp when keyboard/viewport changes. */
+  /* Fresh position every open; re-clamp when keyboard/viewport changes.
+     --su-visible-h tracks the visual viewport so the panel height
+     fits above the keyboard instead of centring behind it (100dvh
+     does not shrink for the keyboard on every browser). */
+  function syncVisible() {
+    if (mq.matches && window.visualViewport) {
+      dialog.style.setProperty('--su-visible-h', window.visualViewport.height + 'px');
+    } else {
+      dialog.style.removeProperty('--su-visible-h');
+    }
+  }
   new MutationObserver(function () {
-    if (dialog.open) { offsetY = 0; applyY(); }
+    if (dialog.open) { offsetY = 0; applyY(); syncVisible(); }
   }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
-  function reclamp() { if (dialog.open && mq.matches) { offsetY = clampY(offsetY); applyY(); } }
+  function reclamp() {
+    syncVisible();
+    if (dialog.open && mq.matches) { offsetY = clampY(offsetY); applyY(); }
+  }
   window.addEventListener('resize', reclamp);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', reclamp);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', reclamp);
+    window.visualViewport.addEventListener('scroll', reclamp);
+  }
+  syncVisible();
 }());

@@ -44,14 +44,14 @@
      above the field when there is more room there. */
   function place(root, menu) {
     var rect = root.getBoundingClientRect();
-    menu.style.minWidth = rect.width + "px";
+    menu.style.minWidth = Math.min(rect.width, Math.max(0, window.innerWidth - 16)) + "px";
     menu.style.maxHeight = "";
     var menuW = menu.offsetWidth;
     var menuH = Math.min(menu.scrollHeight, 352);
     var below = window.innerHeight - rect.bottom - 16;
     var above = rect.top - 16;
     var flip = menuH > below && above > below;
-    var avail = Math.max(96, flip ? above : below);
+    var avail = Math.max(0, flip ? above : below);
     menu.style.maxHeight = Math.min(352, avail) + "px";
     menuH = Math.min(menu.scrollHeight, avail, 352);
     root.classList.toggle("flip-up", flip);

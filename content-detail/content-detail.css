@@ -13,7 +13,7 @@
 .detail-body{animation:detailPop .28s cubic-bezier(.2,1.2,.3,1)}
 @keyframes detailPop{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.detail-body{animation:none}}
-.sheet-grid{display:grid;grid-template-columns:300px 1fr;gap:0}
+.sheet-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0}
 .sheet-poster{position:relative;min-height:450px;background:#2b2d2f;overflow:hidden}
 .poster-card{position:absolute;inset:0;overflow:hidden}
 .sheet-poster-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -37,7 +37,7 @@
    left column under the poster, beside Related as the sheet scrolls.
    Hidden until the loader confirms desktop + non-staff; mobile never
    loads it and never shows the slot. */
-.detail-ad{width:300px;height:250px;margin:18px auto 22px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.detail-ad{width:300px;max-width:100%;height:250px;margin:18px auto 22px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
 .detail-ad[hidden]{display:none}
 .detail-ad-mobile{display:none}
 .sheet-body{padding:26px 28px 28px;min-width:0}
@@ -49,7 +49,7 @@
 .fact.gold{color:#ffd34d}
 .syn{color:#cfd4da;line-height:1.75;font-size:14.5px;margin:16px 0 0;overflow-wrap:anywhere}
 .cast{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
-.cast .person{display:flex;align-items:center;gap:9px;min-width:0}
+.cast .person{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%}
 .cast .av{width:42px;height:42px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.3);flex:none;display:grid;place-items:center;background:#2a2f3a}
 .cast .av img{width:100%;height:100%;object-fit:cover;display:block}
 .cast .av-fallback{font-weight:800;font-size:16px;color:#e5e8eb}
@@ -77,7 +77,7 @@
 .content-detail-dialog .dl{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:#2e3031;color:#fff;font-weight:700;margin-top:8px;text-decoration:none}
 .content-detail-dialog .dl:first-child{margin-top:0}
 .content-detail-dialog .dl.best{background:#00e676;color:#062b18;border-color:#00e676}
-.dl-left{display:inline-flex;align-items:center;gap:8px;flex:none}
+.dl-left{display:inline-flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;flex-wrap:wrap}
 .dl-right{min-width:0;text-align:right;overflow-wrap:anywhere}
 .hero-dl-muted{color:#9aa0a6;font-size:12.5px;line-height:1.55;margin:8px 0 12px}
 .hero-dl-btn{display:inline-flex;border:1px solid rgba(255,255,255,.14);background:#3b3d3e;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none}
@@ -86,7 +86,7 @@
 .hero-dl-btn-blue{background:#0866ff;border-color:#0866ff}
 @media(prefers-reduced-motion:reduce){.detail-edit-pen{transition:none}}
 .sheet-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
-.content-detail-dialog .ghost{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#e8eaed;font-weight:750;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.content-detail-dialog .ghost{max-width:100%;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#e8eaed;font-weight:750;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .content-detail-dialog .ghost:hover{background:rgba(255,255,255,.08)}
 .ghost svg{width:15px;height:15px}
 .dshare-note{color:#9fd6a4;font-size:13px;font-weight:600}

@@ -3,7 +3,7 @@
    background #252728, radius 12, search row 340x36 padding-inline 8,
    emoji grid area 340x265, bottom category bar overlaid on grid foot. */
 /* ---- picker (floating popover above the composer) ---- */
-.emoji-picker{position:absolute;right:-14px;bottom:calc(100% + 2px);z-index:210;width:340px;max-width:calc(100vw - 16px);height:min(313px,calc(100dvh - 24px));color:#e2e5e9;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.emoji-picker{position:absolute;right:-14px;bottom:calc(100% + 2px);z-index:210;width:340px;max-width:calc(100vw - 16px);height:min(313px,calc(100dvh - 70px));color:#e2e5e9;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .emoji-picker[hidden]{display:none}
 .emoji-picker-card{height:calc(100% - 12px);display:flex;flex-direction:column;overflow:hidden;background:var(--drm-menu-bg);border:var(--drm-menu-border);border-radius:var(--drm-menu-radius);backdrop-filter:var(--drm-menu-blur);-webkit-backdrop-filter:var(--drm-menu-blur);box-shadow:var(--drm-panel-shadow)}
 .emoji-picker-tail{position:absolute;right:20px;bottom:0;width:21px;height:12px;display:block;transform:scaleX(-1);filter:drop-shadow(rgba(0,0,0,.35) 0 2px 3px)}

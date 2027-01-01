@@ -561,7 +561,7 @@
 /* Dock head name menu exact (2026-12-17): Facebook card 344x302,
    bg #252728, radius 12, item 328x36 margin-inline 8 padding 8,
    dividers margin 8 (8+7*36+2*17+8=302), tail arrow on top. */
-#msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:visible;padding:8px 0;border-radius:12px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1)}
+#msgDockHeadMenu{width:344px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:8px 0;border-radius:12px;background:#252728;box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1)}
 #msgDockHeadMenu button{width:calc(100% - 16px);height:36px;min-height:36px;margin:0 8px;padding:8px;box-sizing:border-box;border-radius:8px;font-size:15px;font-weight:400;line-height:20px;color:#e2e5e9}
 #msgDockHeadMenu button:hover,#msgDockHeadMenu button:focus-visible{background:var(--drm-menu-hover);transition:none}
 #msgDockHeadMenu .msg-menu-divider{margin:8px;background:#3e4042}
@@ -597,7 +597,6 @@
  .msg-panel-row .msg-panel-rowmenu{opacity:1;visibility:visible}
 }
 @media(max-height:500px){
- #msgDockHeadMenu{overflow-y:auto;overscroll-behavior:contain}
  .msg-panel-foot{display:none}
 }
 
@@ -657,7 +656,7 @@
 .msg-compose-wrap[hidden]{display:none}
 .msg-compose-page{position:fixed;z-index:400;justify-content:center}
 .msg-compose-page .msg-compose-sheet{width:min(440px,100vw)}
-.msg-compose-sheet{width:100%;max-height:92%;overflow-y:auto;overscroll-behavior:contain;background:rgba(37,39,40,.92);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid rgba(255,255,255,.11);border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:msg-compose-up .25s ease;color:#f2f4f5;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-compose-sheet{width:100%;max-height:min(92%,calc(100dvh - 16px));overflow-y:auto;overscroll-behavior:contain;background:rgba(37,39,40,.92);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid rgba(255,255,255,.11);border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:msg-compose-up .25s ease;color:#f2f4f5;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 @keyframes msg-compose-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .msg-compose-grab{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 12px}
 .msg-compose-sheet h4{margin:0 0 4px;font-size:16px}
@@ -761,7 +760,7 @@
 .msg-link{color:#5aa7ff;font-weight:700;cursor:pointer;word-break:break-all;text-decoration:none}
 .msg-link:hover{text-decoration:underline}
 .msg-dock-row.mine .msg-link{color:#fff;text-decoration:underline}
-.msg-link-sheet{position:fixed;z-index:230;width:260px;max-width:calc(100vw - 16px);border-radius:18px;background:rgba(28,28,29,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);color:#f2f3f5;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
+.msg-link-sheet{position:fixed;z-index:230;width:260px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;border-radius:18px;background:rgba(28,28,29,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);color:#f2f3f5;font-family:"Segoe UI Historic","Segoe UI",Helvetica,Arial,sans-serif}
 .msg-link-sheet[hidden]{display:none}
 .msg-link-sheet button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:11px;color:inherit;font:inherit;cursor:pointer}
 .msg-link-sheet button:hover{background:rgba(90,167,255,.15)}

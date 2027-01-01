@@ -4,7 +4,7 @@
    live ONLY in signup/. Desktop (>760px) untouched. Logic/fields unchanged. */
 .su-mobile-logo,.su-mobile-sub,.su-tg-split{display:none}
 @media(max-width:760px){
- #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(669px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none;transform:translateY(var(--su-drag-y,0px));will-change:transform}
+ #signupDialog{width:calc(100vw - 32px);max-width:calc(100vw - 32px);height:min(669px,calc(var(--su-visible-h,100dvh) - 24px));max-height:calc(var(--su-visible-h,100dvh) - 24px);margin:auto;overflow:visible;border-radius:28px;box-shadow:none;transform:translateY(var(--su-drag-y,0px));will-change:transform}
  /* Drag anywhere except fields (mobile-signup.js): touch-action none
     on the panel so vertical pushes move it instead of scrolling;
     fields keep native touch so tap opens the keyboard normally. */
@@ -86,7 +86,9 @@
  #signupDialog .su-container.su-active .su-toggle-container{transform:none}
  #signupDialog .su-toggle{left:0;width:100%;height:100%;background:rgba(255,4,4,.952);color:#fff;transform:none;transition:none}
  #signupDialog .su-container.su-active .su-toggle{transform:none}
- #signupDialog .su-toggle-panel{width:100%;height:100%;padding:14px 18px;text-align:center;transition:none}
+ #signupDialog .su-toggle-panel{width:100%;height:100%;padding:14px 18px;text-align:center;transition:none;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+ #signupDialog .su-toggle-panel::-webkit-scrollbar{display:none}
+ #signupDialog .su-tg-split{flex:none}
  #signupDialog .su-toggle-panel>h1,#signupDialog .su-toggle-panel>p,#signupDialog .su-toggle-panel>button.su-hidden{display:none}
  /* Bottom design 07 Split Backup/Stack (gallery mobile-auth-bottom-10) */
  #signupDialog .su-tg-split{display:grid;grid-template-columns:.9fr 1.3fr;gap:10px;width:100%;text-align:left}
@@ -139,7 +141,7 @@
  #signupDialog .su-container .su-otp-digit{flex-basis:35px;width:35px;height:44px;font-size:18px}
 }
 @media(max-width:760px) and (max-height:560px){
- #signupDialog{height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
+ #signupDialog{height:calc(var(--su-visible-h,100dvh) - 16px);max-height:calc(var(--su-visible-h,100dvh) - 16px)}
  #signupDialog .su-form-container{height:calc(100% - 176px)}
  #signupDialog .su-toggle-container{height:176px}
  #signupDialog .su-toggle-panel{padding:12px 16px}
