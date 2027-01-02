@@ -17,7 +17,7 @@ import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
 import { deleteCard, syncReleaseYear } from "./_video-card.js";
 import { notifyFollowersOfUpload } from "./_follower-notifications.js";
-import { ensureRecruitment, recruitOpen, applicationText, applicationKeyboard, verdictApplication, sendLaunchPost, postLaunchToChannels, seatCounts } from "./_recruitment.js";
+import { ensureRecruitment, recruitOpen, applicationText, applicationKeyboard, verdictApplication, sendLaunchPost, postLaunchToChannels, postMaintenanceToChannel, seatCounts } from "./_recruitment.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
@@ -1249,6 +1249,14 @@ export async function onRequest(context) {
     const channels = await postLaunchToChannels(context.env).catch((e) =>
       [{ channel: "@DRM_Premium", status: "failed", error: String(e?.message || e) }]);
     return Response.json({ ok: channels.some((c) => c.status === "posted" || c.status === "already"), channels });
+  }
+  /* Fixed-content, once-only maintenance notice (2027-01-02).
+     Same dedupe pattern as the launch trigger above: this endpoint
+     can only ever cause that one post to @DRM_Premium. */
+  if (url.searchParams.get("channelpost") === "maintenance") {
+    const result = await postMaintenanceToChannel(context.env).catch((e) =>
+      ({ status: "failed", error: String(e?.message || e) }));
+    return Response.json({ ok: result.status === "posted" || result.status === "already", result });
   }
   /* Setup endpoints change bot config: Owner only, proven by the same
      webhook secret Telegram sends us. No secret, no setup. */

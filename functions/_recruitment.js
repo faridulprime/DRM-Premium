@@ -291,3 +291,34 @@ export async function postLaunchToChannels(env, { force = false } = {}) {
   }
   return results;
 }
+
+/* Maintenance notice (2027-01-02, owner picked cover example 2):
+   one short English post to the official channel, cover photo with
+   the text as caption (under the 1024 caption limit). Deduped via
+   telegram_channel_launch under a distinct key, claimed before
+   sending so concurrent triggers cannot double-post; a failed send
+   releases the claim so the next trigger retries. */
+export async function postMaintenanceToChannel(env) {
+  await ensureRecruitment(env);
+  const key = "@DRM_Premium:maintenance-2027-01-02";
+  const claim = await env.DB.prepare(
+    "INSERT OR IGNORE INTO telegram_channel_launch(channel,message_id,sent_at,version) VALUES(?,NULL,?,2)"
+  ).bind(key, Math.floor(Date.now() / 1000)).run();
+  if (!claim.meta.changes) {
+    const row = await env.DB.prepare("SELECT message_id FROM telegram_channel_launch WHERE channel=?").bind(key).first().catch(() => null);
+    return { status: "already", message_id: row?.message_id ?? null };
+  }
+  const caption = "🔧 A short pause.\n\nDRM– Premium is temporarily offline while we prepare the Developer apply page.\n\nWe will be back in 3–4 hours — stronger, faster, and ready for you.\n\nThank you for your patience.\ndrmpremium.bond/developer";
+  const r = await tgApi(env, "sendPhoto", {
+    chat_id: "@DRM_Premium",
+    photo: "https://drmpremium.bond/developer/maintenance-cover.png",
+    caption,
+  });
+  if (!r.ok) {
+    await env.DB.prepare("DELETE FROM telegram_channel_launch WHERE channel=?").bind(key).run().catch(() => {});
+    return { status: "failed", error: r.description || "send failed" };
+  }
+  await env.DB.prepare("UPDATE telegram_channel_launch SET message_id=? WHERE channel=?")
+    .bind(r.result?.message_id ?? null, key).run().catch(() => {});
+  return { status: "posted", message_id: r.result?.message_id ?? null };
+}
