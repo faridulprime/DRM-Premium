@@ -1,0 +1,80 @@
+/* Recruitment Program 2027 (/developer). Midnight-blue matching
+   cover 01-DRM: bg #050B18, accent #4A9DFF, card #0E1A30,
+   border rgba(74,157,255,.25), muted #A9B8D0. Own component:
+   nothing outside developer/ styles this page. */
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at 85% 0%,rgba(74,157,255,.19),transparent 60%),#050B18;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100dvh}
+.dev-wrap{max-width:980px;margin:0 auto;padding:22px 18px 48px}
+.dev-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dev-deadline{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#4A9DFF;border:1px solid rgba(74,157,255,.4);border-radius:999px;padding:7px 14px;background:#0E1A30}
+.dev-hero{text-align:center;margin-top:34px}
+.dev-kicker{letter-spacing:.42em;font-size:11.5px;font-weight:700;color:#4A9DFF;margin:0 0 14px}
+.dev-hero h1{margin:0;font-size:clamp(38px,7vw,62px);font-weight:800;letter-spacing:-.035em;line-height:1.06}
+.dev-hero h1 b{color:#4A9DFF;font-weight:inherit}
+.dev-sub{color:#A9B8D0;font-size:16.5px;line-height:1.6;max-width:640px;margin:16px auto 0}
+.dev-cover{display:block;width:100%;height:auto;border-radius:16px;border:1px solid rgba(74,157,255,.25);margin-top:26px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.dev-flow{display:flex;align-items:stretch;gap:12px;margin-top:18px}
+.dev-step{flex:1;display:flex;align-items:center;gap:14px;background:#0E1A30;border:1px solid rgba(74,157,255,.25);border-radius:14px;padding:16px 20px}
+.dev-step-n{font-size:34px;font-weight:800;color:#4A9DFF;letter-spacing:-.03em}
+.dev-step h3{margin:0 0 3px;font-size:17px}
+.dev-step p{margin:0;color:#A9B8D0;font-size:13.5px}
+.dev-arrow{align-self:center;color:#4A9DFF;font-size:22px}
+.dev-roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.dev-role{background:#0E1A30;border:1px solid rgba(74,157,255,.25);border-radius:16px;padding:24px}
+.dev-role-n{margin:0;font-size:56px;font-weight:800;color:#4A9DFF;letter-spacing:-.03em;line-height:1}
+.dev-role h2{margin:8px 0 8px;font-size:22px}
+.dev-role p{color:#A9B8D0;line-height:1.6;margin:0;font-size:15px}
+.dev-seats{margin-top:14px!important;color:#4A9DFF!important;font-weight:700;font-size:13px!important;letter-spacing:.04em}
+.dev-panel{background:#0E1A30;border:1px solid rgba(74,157,255,.25);border-radius:16px;padding:26px;margin-top:16px}
+.dev-panel h2{margin:0 0 16px;font-size:22px}
+.dev-muted{color:#A9B8D0}
+.dev-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dev-field{display:flex;flex-direction:column;gap:7px}
+.dev-field.wide{grid-column:1/-1}
+.dev-field label{font-size:13px;font-weight:700;color:#A9B8D0;letter-spacing:.02em}
+.dev-field input,.dev-field select,.dev-field textarea{background:#050B18;border:1px solid rgba(74,157,255,.35);border-radius:11px;color:#fff;padding:12px 14px;font:inherit;font-size:15px;outline:none;width:100%}
+.dev-field input:focus,.dev-field select:focus,.dev-field textarea:focus{border-color:#4A9DFF;box-shadow:0 0 0 3px rgba(74,157,255,.22)}
+.dev-field input[readonly]{color:#A9B8D0}
+.dev-field textarea{resize:vertical;min-height:96px}
+.dev-positions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dev-pos{border:1px solid rgba(74,157,255,.35);border-radius:12px;padding:15px;cursor:pointer;background:#050B18;display:flex;gap:11px;align-items:flex-start}
+.dev-pos input{margin-top:3px;accent-color:#4A9DFF;width:17px;height:17px;flex:none}
+.dev-pos b{display:block;font-size:15.5px}
+.dev-pos small{color:#A9B8D0;line-height:1.45;display:block;margin-top:3px}
+.dev-pos:has(input:checked){border-color:#4A9DFF;box-shadow:0 0 0 3px rgba(74,157,255,.22)}
+.dev-check{display:flex;gap:11px;align-items:flex-start;background:rgba(74,157,255,.08);border:1px solid rgba(74,157,255,.3);border-radius:12px;padding:14px;cursor:pointer;line-height:1.5;font-size:14.5px}
+.dev-check input{margin-top:2px;accent-color:#4A9DFF;width:18px;height:18px;flex:none}
+.dev-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#4A9DFF;color:#03101f;border:0;border-radius:999px;padding:14px 30px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none}
+.dev-btn:hover{background:#6db1ff}
+.dev-btn:disabled{opacity:.55;cursor:default}
+.dev-btn.ghost{background:transparent;color:#4A9DFF;border:1px solid rgba(74,157,255,.5)}
+.dev-btn.danger{background:transparent;color:#ff7a7a;border:1px solid rgba(255,122,122,.5)}
+.dev-btn.small{padding:9px 18px;font-size:13.5px}
+.dev-error{background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.45);color:#ffb3b3;border-radius:11px;padding:12px 15px;line-height:1.5}
+.dev-status{border:1px solid rgba(74,157,255,.35);border-radius:13px;padding:18px;background:#050B18}
+.dev-status b{font-size:17px}
+.dev-status p{color:#A9B8D0;line-height:1.6;margin:8px 0 0}
+.dev-pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:.05em;margin-left:8px;vertical-align:2px}
+.dev-pill.pending{background:rgba(255,196,0,.16);color:#ffc400}
+.dev-pill.approved{background:rgba(0,230,118,.15);color:#00e676}
+.dev-pill.rejected,.dev-pill.withdrawn{background:rgba(255,80,80,.15);color:#ff8a8a}
+.dev-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dev-app{border:1px solid rgba(74,157,255,.3);border-radius:13px;padding:18px;background:#050B18;margin-bottom:12px}
+.dev-app h3{margin:0 0 6px;font-size:16.5px}
+.dev-app p{margin:4px 0;color:#A9B8D0;line-height:1.55;font-size:14px;word-break:break-word}
+.dev-app p b{color:#fff}
+.dev-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px}
+.dev-channels a{background:#0E1A30;border:1px solid rgba(74,157,255,.25);border-radius:13px;padding:15px 17px;color:#fff;text-decoration:none}
+.dev-channels a:hover{border-color:#4A9DFF}
+.dev-channels small{display:block;color:#A9B8D0;font-size:12px;margin-bottom:4px}
+.dev-channels b{color:#4A9DFF;font-size:15px}
+.dev-foot{text-align:center;color:#A9B8D0;line-height:1.65;margin-top:30px;font-size:14.5px}
+.dev-foot b{color:#fff}
+@media(max-width:640px){
+ .dev-flow{flex-direction:column}
+ .dev-arrow{transform:rotate(90deg)}
+ .dev-roles,.dev-form,.dev-positions{grid-template-columns:1fr}
+ .dev-panel{padding:20px 16px}
+ .dev-role-n{font-size:44px}
+}

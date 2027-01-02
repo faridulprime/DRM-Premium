@@ -138,6 +138,16 @@
 <!-- ================= SECTION: Main content ================= -->
 <section id="moviesPanel" class="movies-panel" hidden aria-label="Movies"><div class="movies-panel-clip"><div class="movies-panel-inner"><div class="movies-panel-head"><h3 class="drm-section-title"><span class="sec-title-main">Movies</span></h3><span id="moviesCount" class="movies-count"></span><button id="moviesClose" class="movies-close" type="button" aria-label="Close Movies panel">&times;</button></div><div class="sec-glow-line" aria-hidden="true"></div><div id="movieLibraryDirectoryLayout" class="movie-library-directory-layout"><nav id="movieLibraryCategories" aria-label="Movie folders"></nav><div class="movie-library-home-toolbar"><span class="movie-library-search"><input id="movieLibrarySearch" type="search" placeholder="Search movies in this folder…" aria-label="Search movies in folders"><button type="button" id="movieLibrarySearchClear" class="movie-library-search-clear" aria-label="Clear search" hidden>&#10005;</button></span><span id="movieLibraryStatus" role="status"></span></div><div id="movieLibraryGrid" class="cards"></div><button id="movieLibraryMore" class="secondary load-more-videos" type="button" hidden>Show more videos</button></div><div id="pendingQueueBar" class="pending-queue-bar" hidden><div class="pending-queue-seg" role="group" aria-label="Pending queue filter"><button type="button" data-queue-filter="all" class="on" aria-pressed="true">All</button><button type="button" data-queue-filter="pending" aria-pressed="false">Pending (<span id="pendingQueueCount">0</span>)</button></div><span class="pending-queue-note" id="pendingQueueNote"></span></div><div class="cards" id="moviesCards"></div><button id="moviesMore" class="secondary load-more-videos" type="button" hidden>Show more videos</button></div></div></section>
 <main id="home">
+<link rel="stylesheet" href="/developer/launch-banner.css?v=developer-1">
+<div class="dev-banner" id="devLaunchBanner">
+ <a class="dev-banner-link" href="/developer" aria-label="Recruitment Program 2027 — apply for Administrator or Moderator">
+ <span class="dev-banner-n">500 + 50</span>
+ <span class="dev-banner-copy"><b>Recruitment Program 2027 is open</b><small>500 Administrators · 50 Moderators · Your uploads, your revenue · Apply free by 31 January</small></span>
+ <span class="dev-banner-cta">Apply</span>
+ </a>
+ <button class="dev-banner-x" type="button" aria-label="Dismiss">&times;</button>
+</div>
+<script src="/developer/launch-banner.js?v=developer-1" defer></script>
 <!-- ---- Hero (HIDDEN: theme.css .hero{display:none}) ---- -->
 <section class="hero" id="hero">
   <div class="hero-copy">

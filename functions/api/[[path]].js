@@ -1,7 +1,8 @@
 import { deleteCard, syncReleaseYear } from "../_video-card.js";
 import { notifyFollowersOfUpload } from "../_follower-notifications.js";
+import { RECRUIT_DEADLINE_MS, recruitOpen, ensureRecruitment, seatCounts, notifyUsers, staffSiteIds, notifyStaffTelegram, verdictApplication } from "../_recruitment.js";
 const COOKIE="frame_admin_session",VISITOR_COOKIE="frame_visitor_id",SESSION_SECONDS=604800,ITERATIONS=100000,LEGACY_ITERATIONS=210000;
-const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","telegram","stats","dmca","title","content","terms","privacy","legal","shared","docs","telegram-bot","scripts","dist","cast","src","owner","moderator","drmpremium","drm_premium","support","help","official","system"]);
+const RESERVED_USERNAMES=new Set(["admin","messages","profile","signup","upload","user","movies","api","assets","public","audio","functions","migrations","index","favicon","robots","sitemap","homepage","brand","toast-popup","header","sidebar","desktop-sidebar","mobile-sidebar","desktop-upload","mobile-upload","notifications","emoji-picker","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","poster-finder","drmfinder","drm-audioplayer-v1.0","content-card","content-detail","search","go","ad-gateway","telegram","stats","dmca","title","content","terms","privacy","legal","shared","docs","telegram-bot","scripts","dist","cast","src","owner","moderator","drmpremium","drm_premium","developer","support","help","official","system"]);
 
 const BUILDER_NODE_TYPES=new Set(["section","container","grid","column","text","heading","image","button","link","icon","card","list","divider","spacer","video","form","input","textarea","select","checkbox","navbar","footer","hero"]);
 const BUILDER_DEFAULT={schemaVersion:1,pages:[{id:"home",slug:"/",title:"Home",nodes:[]}],designTokens:{}};
@@ -1132,6 +1133,101 @@ async function handle(req,env){
   if(p[0]==="auth"&&p[1]==="me"&&m==="GET"){const u=await getSession(req,env);if(!u)return json({authenticated:false});const r=await activeRestriction(env,u.id);return json(r?{authenticated:false,restricted:true,restriction:restrictionJson(r)}:{authenticated:true,user:u})}
  if(p[0]==="auth"&&p[1]==="logout"&&m==="POST"){const t=cookieToken(req);if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await hash(t)).run();return json({ok:true},200,{"set-cookie":clearCookie()})}
  const sessionUser=await getSession(req,env);if(sessionUser){const restriction=await activeRestriction(env,sessionUser.id);if(restriction&&!(p[0]==="auth"&&p[1]==="access-state"))return json({error:"Account access is restricted.",restricted:true,restriction:restrictionJson(restriction)},423)}
+
+ /* Recruitment Program 2027 (/developer): public seat counts +
+    own application; apply/withdraw for members; verdict for
+    Owner/Moderator. Rules live in functions/_recruitment.js,
+    shared with the Telegram bot buttons. Banned/suspended
+    sessions already stopped at the restriction gate above. */
+ if(p[0]==="developer"&&p.length===1){
+  await ensureRecruitment(env);
+  const publicApp=a=>a?{id:a.id,position:a.position,full_name:a.full_name,experience:a.experience,availability:a.availability,category:a.category,telegram_username:a.telegram_username,status:a.status,created_at:Number(a.created_at),decided_at:a.decided_at?Number(a.decided_at):null}:null;
+  if(m==="GET"){
+   const seats=await seatCounts(env);
+   const out={ok:true,open:recruitOpen(),deadline:RECRUIT_DEADLINE_MS,seats,
+    me:sessionUser?{username:sessionUser.username,role:sessionUser.role}:null,
+    my_application:null,staff:null};
+   if(sessionUser){
+    out.my_application=publicApp(await env.DB.prepare(
+     "SELECT * FROM recruitment_applications WHERE user_id=? ORDER BY created_at DESC LIMIT 1").bind(sessionUser.id).first());
+    if(["owner","moderator"].includes(sessionUser.role)){
+     const pending=(await env.DB.prepare(
+      "SELECT a.*,u.username AS site_username FROM recruitment_applications a JOIN users u ON u.id=a.user_id WHERE a.status='pending' ORDER BY a.created_at ASC LIMIT 200").all()).results||[];
+     const counts=(await env.DB.prepare(
+      "SELECT status,COUNT(*) AS n FROM recruitment_applications GROUP BY status").all()).results||[];
+     out.staff={pending:pending.map(a=>({...publicApp(a),site_username:a.site_username})),
+      counts:Object.fromEntries(counts.map(c=>[c.status,Number(c.n)]))};
+    }
+   }
+   return json(out);
+  }
+  if(m==="POST"){
+   if(!sessionUser)return fail("Login required. Create a free account, then apply.",401);
+   const d=await readBody(req),action=String(d?.action||"");
+   if(action==="apply"){
+    if(!recruitOpen())return fail("Applications closed on 31 January 2027.",410);
+    if(["owner","moderator","admin"].includes(sessionUser.role))
+     return fail("You already hold a staff position on DRM– Premium.",409);
+    if(await ipRateLimited(env,req,"developer-apply:",5,3600))
+     return fail("Too many applications from this network. Try again later.",429);
+    const position=d?.position==="moderator"?"moderator":d?.position==="admin"?"admin":null;
+    const fullName=String(d?.full_name||"").trim().slice(0,80);
+    const experience=String(d?.experience||"").trim().slice(0,1500);
+    const availability=String(d?.availability||"").trim().slice(0,120);
+    const category=String(d?.category||"").trim().slice(0,80);
+    const tgUser=String(d?.telegram_username||"").trim().replace(/^@/,"").toLowerCase();
+    if(!position)return fail("Choose a position: Administrator or Moderator.",400);
+    if(fullName.length<3)return fail("Enter your full name.",400);
+    if(experience.length<10)return fail("Tell us your previous experience and how long you did it.",400);
+    if(!availability)return fail("Enter your daily availability.",400);
+    if(!category)return fail("Enter the content category you intend to upload.",400);
+    if(!/^[a-z0-9_]{5,32}$/.test(tgUser))return fail("Enter a valid Telegram username (5-32 letters, numbers or underscores).",400);
+    if(d?.confirm_hidden!==true)
+     return fail("Confirm that your Telegram profile picture and phone number are hidden. Applications without this are rejected.",400);
+    const mine=await env.DB.prepare(
+     "SELECT status,created_at FROM recruitment_applications WHERE user_id=? ORDER BY created_at DESC LIMIT 1").bind(sessionUser.id).first();
+    if(mine?.status==="pending")return fail("You already have a pending application. Withdraw it before applying again.",409);
+    if(mine?.status==="approved")return fail("Your application was already approved.",409);
+    const recent=await env.DB.prepare(
+     "SELECT COUNT(*) AS n FROM recruitment_applications WHERE user_id=? AND created_at>?").bind(sessionUser.id,Date.now()-86400000).first();
+    if(Number(recent?.n)>=3)return fail("Too many applications today. Try again tomorrow.",429);
+    const dupe=await env.DB.prepare(
+     "SELECT id FROM recruitment_applications WHERE telegram_username=? AND status='pending' AND user_id<>? LIMIT 1").bind(tgUser,sessionUser.id).first();
+    if(dupe)return fail("This Telegram username already has a pending application.",409);
+    const app={id:crypto.randomUUID(),user_id:sessionUser.id,position,full_name:fullName,
+     experience,availability,category,telegram_username:tgUser,status:"pending",created_at:Date.now()};
+    await env.DB.prepare(
+     "INSERT INTO recruitment_applications(id,user_id,position,full_name,experience,availability,category,telegram_username,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+     .bind(app.id,app.user_id,app.position,app.full_name,app.experience,app.availability,app.category,app.telegram_username,"pending",app.created_at).run();
+    const posLabel=position==="moderator"?"Moderator":"Administrator";
+    await notifyUsers(env,await staffSiteIds(env),"application",
+     `New ${posLabel} application`,
+     `${fullName} (@${sessionUser.username}) applied for ${posLabel}. Review at drmpremium.bond/developer`,sessionUser.id);
+    await notifyStaffTelegram(env,app,sessionUser.username);
+    return json({ok:true,application:publicApp(app)});
+   }
+   if(action==="withdraw"){
+    const mine=await env.DB.prepare(
+     "SELECT id FROM recruitment_applications WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 1").bind(sessionUser.id).first();
+    if(!mine)return fail("No pending application to withdraw.",404);
+    await env.DB.prepare(
+     "UPDATE recruitment_applications SET status='withdrawn',decided_at=? WHERE id=? AND status='pending'").bind(Date.now(),mine.id).run();
+    await env.DB.prepare(
+     "UPDATE notifications SET read_at=? WHERE type='application' AND actor_id=? AND read_at IS NULL").bind(Date.now(),sessionUser.id).run().catch(()=>{});
+    return json({ok:true});
+   }
+   if(action==="verdict"){
+    if(!["owner","moderator"].includes(sessionUser.role))return fail("Owner/Moderator only.",403);
+    const decision=d?.decision==="approved"?"approved":d?.decision==="rejected"?"rejected":null;
+    if(!decision||typeof d?.id!=="string")return fail("Invalid verdict.",400);
+    const r=await verdictApplication(env,d.id,decision,sessionUser.id);
+    if(!r.ok)return fail(r.error,r.status||400);
+    return json({ok:true,application:publicApp(r.app),seats:await seatCounts(env)});
+   }
+   return fail("Unknown action.",400);
+  }
+  return fail("Method not allowed.",405);
+ }
 
  /* Security Vault (3A): change password + active sessions, Settings
     sheet Account section. Signed-in only (restriction gate above

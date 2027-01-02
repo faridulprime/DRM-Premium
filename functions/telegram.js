@@ -17,6 +17,7 @@ import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
 import { deleteCard, syncReleaseYear } from "./_video-card.js";
 import { notifyFollowersOfUpload } from "./_follower-notifications.js";
+import { ensureRecruitment, recruitOpen, applicationText, applicationKeyboard, verdictApplication, sendLaunchPost, seatCounts } from "./_recruitment.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
@@ -412,6 +413,9 @@ const HELP = [
   "/search title words — find cards",
   "/deletecard &lt;id&gt; — delete a card (owner-level, confirm button)",
   "/announce text — notify all site users (owner-level)",
+  "/applications — pending Recruitment 2027 applications",
+  "/recruitment — launch post (anyone)",
+  "/launchpost — broadcast launch post once (owner-level)",
   "/audio — playlist: star rank 1/2/3, delete (owner-level)",
   "/addaudio Title | https://link — add track by link (owner-level)",
   "🎵 Send an audio file to this bot to add it to the playlist (owner-level, max 20 MB)",
@@ -865,6 +869,58 @@ const COMMANDS = {
     return `📣 Announcement sent to <b>${sent}</b> site users.`;
   } },
 
+  applications: { level: "moderator", run: async ({ env, chatId }) => {
+    await ensureRecruitment(env);
+    const rows = (await env.DB.prepare(
+      "SELECT a.*,u.username AS site_username FROM recruitment_applications a JOIN users u ON u.id=a.user_id WHERE a.status='pending' ORDER BY a.created_at ASC LIMIT 20"
+    ).all()).results || [];
+    if (!rows.length) return "📥 No pending applications.";
+    const seats = await seatCounts(env);
+    await reply(env, chatId, `📥 <b>${rows.length} pending application${rows.length === 1 ? "" : "s"}</b> (oldest first)\nSeats left — Administrators: ${seats.admin.remaining}/${seats.admin.total} · Moderators: ${seats.moderator.remaining}/${seats.moderator.total}`);
+    for (const a of rows)
+      await reply(env, chatId, applicationText(a, a.site_username), applicationKeyboard(a));
+    return null;
+  } },
+
+  recruitment: { level: "moderator", run: async ({ env, chatId }) => {
+    if (!recruitOpen()) return "📅 Recruitment Program 2027 applications closed on 31 January 2027.";
+    await sendLaunchPost(env, chatId);
+    return null;
+  } },
+
+  /* One-time broadcast of the launch post to everyone who has ever
+     started this bot (telegram_access + telegram_outsiders).
+     telegram_launch_sent dedupes: re-running only reaches people
+     who started the bot since, or whose send failed. Owner only —
+     there is deliberately no unauthenticated trigger. */
+  launchpost: { level: "owner", run: async ({ env, actor, chatId }) => {
+    if (!recruitOpen()) return "📅 Applications already closed — launch post not broadcast.";
+    await ensureRecruitment(env);
+    const ids = new Set();
+    for (const q of ["SELECT telegram_id FROM telegram_access", "SELECT telegram_id FROM telegram_outsiders"]) {
+      const rows = (await env.DB.prepare(q).all().catch(() => ({ results: [] }))).results || [];
+      for (const r of rows) if (r.telegram_id) ids.add(r.telegram_id);
+    }
+    let sent = 0, skipped = 0, failed = 0;
+    const list = [...ids];
+    for (let i = 0; i < list.length; i += 20) {
+      await Promise.all(list.slice(i, i + 20).map(async (id) => {
+        const claim = await env.DB.prepare(
+          "INSERT OR IGNORE INTO telegram_launch_sent(telegram_id,sent_at) VALUES(?,?)"
+        ).bind(id, nowSec()).run();
+        if (!claim.meta.changes) { skipped++; return; }
+        const r = await sendLaunchPost(env, id);
+        if (r.ok) sent++;
+        else {
+          failed++;
+          await env.DB.prepare("DELETE FROM telegram_launch_sent WHERE telegram_id=?").bind(id).run().catch(() => {});
+        }
+      }));
+    }
+    await audit(env, actor, "launchpost", `sent=${sent} skipped=${skipped} failed=${failed}`);
+    return `🚀 Launch post broadcast done.\n✅ Sent: <b>${sent}</b> · ⏭ Already had it: <b>${skipped}</b> · ❌ Failed: <b>${failed}</b>\nNew people who start the bot get it automatically on /start.`;
+  } },
+
   approve: { level: "moderator", run: (ctx) => verdict(ctx, "approved") },
   reject: { level: "moderator", run: (ctx) => verdict(ctx, "rejected") },
 };
@@ -1070,6 +1126,15 @@ export async function onRequestPost(context) {
         if (actor.level !== "owner" && actor.level !== "moderator") { await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Moderator-level only ⛔" }); return new Response("ok"); }
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id });
         if (cq.message?.chat?.id) await sendPendingPage(env, cq.message.chat.id, Math.max(0, parseInt(id, 10) || 0));
+      } else if ((action === "appok" || action === "appno") && id) {
+        const r = await verdictApplication(env, id, action === "appok" ? "approved" : "rejected", null);
+        const pos = r.app?.position === "moderator" ? "Moderator" : "Administrator";
+        const text = r.ok
+          ? (action === "appok" ? `✅ Approved — @${r.app.site_username} is now ${pos}` : `🚫 Rejected — @${r.app.site_username}`)
+          : `⚠️ ${r.error}`;
+        await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: text.slice(0, 190) });
+        if (cq.message?.chat?.id) await reply(env, cq.message.chat.id, esc(text));
+        await audit(env, actor, action === "appok" ? "application_approve" : "application_reject", `${id} ${r.ok ? "ok" : r.error}`);
       } else if ((action === "approve" || action === "reject") && id) {
         const out = await verdict({ env, actor, args: [id] }, action === "approve" ? "approved" : "rejected");
         await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: action === "approve" ? "Approved ✅" : "Rejected 🚫" });
@@ -1115,6 +1180,18 @@ export async function onRequestPost(context) {
   try {
     const actor = await resolveAccess(env, from);
     if (!actor) {
+      /* Recruitment: anyone starting the bot (or asking for
+         /recruitment) gets the launch post first. Other outsider
+         commands keep the sarcastic control-room reply below. */
+      const ocmd = (text.match(/^\/(start|recruitment)(?:@\w+)?(?:\s|$)/i) || [])[1];
+      if (ocmd && recruitOpen()) {
+        try {
+          await ensureRecruitment(env);
+          await env.DB.prepare("INSERT INTO telegram_outsiders(telegram_id,username,hits,last_at) VALUES(?,?,1,?) ON CONFLICT(telegram_id) DO UPDATE SET hits=hits+1,username=excluded.username,last_at=excluded.last_at").bind(from.id, cleanUsername(from.username), nowSec()).run();
+        } catch (e) { console.warn("outsider counter failed", String(e?.message || e)); }
+        await sendLaunchPost(env, chatId);
+        return new Response("ok");
+      }
       let count = 1;
       try {
         await env.DB.prepare("INSERT INTO telegram_outsiders(telegram_id,username,hits,last_at) VALUES(?,?,1,?) ON CONFLICT(telegram_id) DO UPDATE SET hits=hits+1,username=excluded.username,last_at=excluded.last_at").bind(from.id, cleanUsername(from.username), nowSec()).run();
@@ -1136,6 +1213,7 @@ export async function onRequestPost(context) {
       await reply(env, chatId, "⛔ Owner-level only.");
       return new Response("ok");
     }
+    if (name === "start" && recruitOpen()) await sendLaunchPost(env, chatId).catch(() => {});
     const out = await cmd.run({ env, actor, chatId, args: rest ? rest.split(/\s+/) : [], rest });
     if (out) await reply(env, chatId, out, ["start","help"].includes(name));
     if (name === "start" && actor.claimed && actor.username === "drm_mominur") {
@@ -1165,7 +1243,8 @@ export async function onRequest(context) {
       { command: "start", description: "Open control room" }, { command: "pending", description: "Pending uploads" },
       { command: "topcat", description: "Top categories" }, { command: "access", description: "Bot access list" },
       { command: "delivery", description: "Recent deliveries" }, { command: "report", description: "Today's report" },
-      { command: "search", description: "Find cards" }, { command: "audio", description: "Playlist rank/delete" }, { command: "help", description: "All commands" },
+      { command: "search", description: "Find cards" }, { command: "applications", description: "Pending applications" },
+      { command: "recruitment", description: "Recruitment launch post" }, { command: "audio", description: "Playlist rank/delete" }, { command: "help", description: "All commands" },
     ] });
     const menu = await tg(env, "setChatMenuButton", { menu_button: { type: "commands" } });
     const me = await tg(env, "getMe", {});

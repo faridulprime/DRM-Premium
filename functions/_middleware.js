@@ -30,11 +30,11 @@ export async function onRequest(context) {
   if (isInternalPath(path)) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
   if (path === "/sitemap.xml") return sitemapXml(context);
   if (path.startsWith("/sound-effect/") && path.endsWith(".ogg")) return base64Asset(context, "audio/ogg");
-  if (path === "/og-image.png" || path === "/apple-touch-icon.png") return base64Asset(context, "image/png");
+  if (path === "/og-image.png" || path === "/apple-touch-icon.png" || path === "/developer/cover.png") return base64Asset(context, "image/png");
   if (path.startsWith("/title/")) return titlePage(context, path);
-  const known = new Set(["","admin","homepage","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","telegram","stats","dmca","terms","privacy","legal","title","content","search","shared","sound-effect","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
+  const known = new Set(["","admin","homepage","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","telegram","stats","dmca","terms","privacy","legal","title","content","search","developer","shared","sound-effect","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
-  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/go":"/ad-gateway/go","/go/":"/ad-gateway/go","/stats":"/stats/stats","/stats/":"/stats/stats","/dmca":"/legal/dmca","/dmca/":"/legal/dmca","/terms":"/legal/terms","/terms/":"/legal/terms","/privacy":"/legal/privacy","/privacy/":"/legal/privacy","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
+  const pages = {"/":"/homepage/homepage","/index.html":"/homepage/homepage","/upload":"/upload/Desktop-Upload/desktop-upload","/upload/":"/upload/Desktop-Upload/desktop-upload","/go":"/ad-gateway/go","/go/":"/ad-gateway/go","/stats":"/stats/stats","/stats/":"/stats/stats","/dmca":"/legal/dmca","/dmca/":"/legal/dmca","/terms":"/legal/terms","/terms/":"/legal/terms","/privacy":"/legal/privacy","/privacy/":"/legal/privacy","/messages":"/messages/messages","/messages/":"/messages/messages","/profile":"/profile/profile","/signup":"/signup/signup","/developer":"/developer/developer","/developer/":"/developer/developer","/poster-finder":"/upload/poster-finder/poster-finder","/poster-finder/":"/upload/poster-finder/poster-finder","/drmfinder":"/upload/poster-finder/poster-finder","/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder":"/upload/poster-finder/poster-finder","/upload/drmfinder/":"/upload/poster-finder/poster-finder","/upload/drmfinder.html":"/upload/poster-finder/poster-finder"};
   let response;
   if (seg && !seg.includes("/") && !seg.includes(".") && !known.has(seg.toLowerCase())) {
     /* Real 404 for reserved names and usernames that do not exist,
@@ -212,6 +212,7 @@ async function sitemapXml(context) {
   const urls = [
     { loc: base + "/", freq: "daily", pri: "1.0" },
     { loc: base + "/signup", freq: "monthly", pri: "0.5" },
+    { loc: base + "/developer", freq: "weekly", pri: "0.8" },
     { loc: base + "/terms", freq: "monthly", pri: "0.3" },
     { loc: base + "/privacy", freq: "monthly", pri: "0.3" },
     { loc: base + "/dmca", freq: "monthly", pri: "0.3" }

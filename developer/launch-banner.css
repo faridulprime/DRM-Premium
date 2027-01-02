@@ -1,0 +1,16 @@
+/* Recruitment launch banner on the homepage (developer/ owns it).
+   Slim midnight-blue strip matching cover 01-DRM; dismissible and
+   auto-hidden after 31 January 2027 by launch-banner.js. */
+.dev-banner{display:flex;align-items:center;gap:14px;margin:14px auto 4px;max-width:1180px;width:calc(100% - 28px);
+ background:linear-gradient(90deg,#0E1A30,#050B18);border:1px solid rgba(74,157,255,.4);border-radius:14px;
+ padding:12px 16px;color:#fff;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dev-banner:hover{border-color:#4A9DFF}
+.dev-banner-link{display:flex;align-items:center;gap:14px;flex:1;min-width:0;color:#fff;text-decoration:none}
+.dev-banner-n{font-size:26px;font-weight:800;color:#4A9DFF;letter-spacing:-.03em;white-space:nowrap}
+.dev-banner-copy{flex:1;min-width:0;line-height:1.4}
+.dev-banner-copy b{display:block;font-size:15px}
+.dev-banner-copy small{color:#A9B8D0;font-size:12.5px}
+.dev-banner-cta{background:#4A9DFF;color:#03101f;font-weight:800;font-size:13.5px;border-radius:999px;padding:9px 18px;white-space:nowrap}
+.dev-banner-x{background:transparent;border:0;color:#A9B8D0;font-size:20px;line-height:1;cursor:pointer;padding:6px;flex:none}
+.dev-banner-x:hover{color:#fff}
+@media(max-width:640px){.dev-banner-n{font-size:20px}.dev-banner-cta{padding:8px 13px}}

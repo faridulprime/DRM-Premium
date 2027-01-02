@@ -1,0 +1,208 @@
+/* Recruitment Program 2027 — shared by the site API
+   (functions/api/[[path]].js, /api/developer) and the Telegram
+   control bot (functions/telegram.js) so the apply/verdict rules
+   exist exactly once. Tables are created lazily here and also
+   declared in migrations/0048_recruitment_applications.sql.
+   Applications: 1–31 January 2027, Asia/Dhaka. The deadline is
+   the end of 31 January in Dhaka = 2027-01-31T18:00:00Z. */
+export const RECRUIT_DEADLINE_MS = Date.UTC(2027, 0, 31, 18, 0, 0);
+export const RECRUIT_SEATS = { admin: 500, moderator: 50 };
+export const recruitOpen = () => Date.now() < RECRUIT_DEADLINE_MS;
+export const escHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let ready = false;
+export async function ensureRecruitment(env) {
+  if (ready) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS recruitment_applications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      position TEXT NOT NULL CHECK (position IN ('admin','moderator')),
+      full_name TEXT NOT NULL,
+      experience TEXT NOT NULL DEFAULT '',
+      availability TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT '',
+      telegram_username TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending','approved','rejected','withdrawn')),
+      created_at INTEGER NOT NULL,
+      decided_at INTEGER,
+      decided_by TEXT
+    )`),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_recruit_user ON recruitment_applications(user_id, created_at DESC)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_recruit_pending ON recruitment_applications(status, created_at)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_recruit_tg ON recruitment_applications(telegram_username, status)"),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS telegram_launch_sent (
+      telegram_id INTEGER PRIMARY KEY,
+      sent_at INTEGER NOT NULL
+    )`),
+  ]);
+  ready = true;
+}
+
+export async function seatCounts(env) {
+  await ensureRecruitment(env);
+  const rows = (await env.DB.prepare(
+    "SELECT position, COUNT(*) AS n FROM recruitment_applications WHERE status='approved' GROUP BY position"
+  ).all()).results || [];
+  const approved = { admin: 0, moderator: 0 };
+  for (const r of rows) if (r.position in approved) approved[r.position] = Number(r.n) || 0;
+  return {
+    admin: { total: RECRUIT_SEATS.admin, approved: approved.admin, remaining: Math.max(0, RECRUIT_SEATS.admin - approved.admin) },
+    moderator: { total: RECRUIT_SEATS.moderator, approved: approved.moderator, remaining: Math.max(0, RECRUIT_SEATS.moderator - approved.moderator) },
+  };
+}
+
+export async function notifyUsers(env, userIds, type, title, body, actorId) {
+  const now = Date.now();
+  for (const uid of [...new Set((userIds || []).filter(Boolean))]) {
+    try {
+      await env.DB.prepare(
+        "INSERT INTO notifications(id,user_id,type,video_id,title,body,actor_id,created_at) VALUES(?,?,?,NULL,?,?,?,?)"
+      ).bind(crypto.randomUUID(), uid, type, title, body || "", actorId || null, now).run();
+    } catch (e) { console.warn("recruitment notify failed", String(e?.message || e)); }
+  }
+}
+
+export async function staffSiteIds(env) {
+  const rows = (await env.DB.prepare(
+    "SELECT id FROM users WHERE role IN ('owner','moderator')"
+  ).all().catch(() => ({ results: [] }))).results || [];
+  return rows.map((r) => r.id);
+}
+
+/* ---- Telegram ---- */
+export async function tgApi(env, method, payload) {
+  if (!env.TELEGRAM_BOT_TOKEN) return { ok: false, description: "bot not configured" };
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return await res.json().catch(() => ({ ok: false }));
+  } catch (e) { return { ok: false, description: String(e?.message || e) }; }
+}
+
+export function applicationText(app, siteUsername) {
+  const pos = app.position === "moderator" ? "Moderator" : "Administrator";
+  return [
+    `📥 <b>New ${pos} application</b>`,
+    `👤 ${escHtml(app.full_name)} (@${escHtml(siteUsername || "?")} on the website)`,
+    `📱 Telegram: @${escHtml(app.telegram_username)}`,
+    `🧭 Category: ${escHtml(app.category || "—")}`,
+    `🕐 Availability: ${escHtml(app.availability || "—")}`,
+    `💼 Experience: ${escHtml(String(app.experience || "—").slice(0, 600))}`,
+  ].join("\n");
+}
+
+export function applicationKeyboard(app) {
+  return { inline_keyboard: [[
+    { text: "✅ Approve", callback_data: `appok:${app.id}` },
+    { text: "🚫 Reject", callback_data: `appno:${app.id}` },
+  ]] };
+}
+
+/* New application -> every telegram_access owner/moderator, with
+   Approve/Reject buttons. Best-effort: a Telegram failure never
+   fails the application itself. */
+export async function notifyStaffTelegram(env, app, siteUsername) {
+  try {
+    const rows = (await env.DB.prepare(
+      "SELECT telegram_id FROM telegram_access WHERE level IN ('owner','moderator')"
+    ).all().catch(() => ({ results: [] }))).results || [];
+    const text = applicationText(app, siteUsername);
+    const kb = applicationKeyboard(app);
+    await Promise.all(rows.map((r) => tgApi(env, "sendMessage", {
+      chat_id: r.telegram_id, text, parse_mode: "HTML",
+      disable_web_page_preview: true, reply_markup: kb,
+    })));
+  } catch (e) { console.warn("recruitment telegram notify failed", String(e?.message || e)); }
+}
+
+/* One verdict path for the website panel and the bot buttons.
+   decision: 'approved' | 'rejected'. actorUserId is the site user
+   id of the decider when known (null from Telegram).
+   Approve never downgrades an owner/moderator, and the seat cap
+   is enforced inside the claiming UPDATE so two simultaneous
+   approvals cannot overshoot the last seat. */
+export async function verdictApplication(env, id, decision, actorUserId) {
+  await ensureRecruitment(env);
+  const app = await env.DB.prepare(
+    "SELECT a.*, u.username AS site_username, u.role AS site_role " +
+    "FROM recruitment_applications a JOIN users u ON u.id=a.user_id WHERE a.id=?"
+  ).bind(id).first();
+  if (!app) return { ok: false, status: 404, error: "Application not found." };
+  if (app.status !== "pending") return { ok: false, status: 409, error: `Already ${app.status}.`, app };
+  const now = Date.now();
+  let claim;
+  if (decision === "approved") {
+    claim = await env.DB.prepare(
+      "UPDATE recruitment_applications SET status='approved', decided_at=?, decided_by=? " +
+      "WHERE id=? AND status='pending' AND " +
+      "(SELECT COUNT(*) FROM recruitment_applications WHERE position=? AND status='approved') < ?"
+    ).bind(now, actorUserId || null, id, app.position, RECRUIT_SEATS[app.position]).run();
+    if (!claim.meta.changes) {
+      const again = await env.DB.prepare("SELECT status FROM recruitment_applications WHERE id=?").bind(id).first();
+      if (again && again.status !== "pending") return { ok: false, status: 409, error: `Already ${again.status}.`, app };
+      return { ok: false, status: 409, error: `All ${RECRUIT_SEATS[app.position]} ${app.position === "moderator" ? "Moderator" : "Administrator"} seats are filled.`, app };
+    }
+    /* Role: set to the applied position, never downgrade
+       owner/moderator (an admin approved as moderator rises). */
+    if (!["owner", "moderator"].includes(app.site_role)) {
+      await env.DB.prepare("UPDATE users SET role=? WHERE id=? AND role NOT IN ('owner','moderator')")
+        .bind(app.position, app.user_id).run();
+    }
+  } else {
+    claim = await env.DB.prepare(
+      "UPDATE recruitment_applications SET status='rejected', decided_at=?, decided_by=? WHERE id=? AND status='pending'"
+    ).bind(now, actorUserId || null, id).run();
+    if (!claim.meta.changes) return { ok: false, status: 409, error: "Already decided.", app };
+  }
+  /* Staff needs-action notifications for this applicant are done. */
+  await env.DB.prepare(
+    "UPDATE notifications SET read_at=? WHERE type='application' AND actor_id=? AND read_at IS NULL"
+  ).bind(now, app.user_id).run().catch(() => {});
+  const pos = app.position === "moderator" ? "Moderator" : "Administrator";
+  await notifyUsers(env, [app.user_id], "application",
+    decision === "approved" ? `Welcome — you are now ${pos === "Administrator" ? "an" : "a"} ${pos}` : "Application update",
+    decision === "approved"
+      ? `Your ${pos} application was approved. Your account now has ${pos} access on DRM– Premium.`
+      : `Your ${pos} application was not selected this time. You may apply again at drmpremium.bond/developer before 31 January 2027.`,
+    actorUserId || null);
+  return { ok: true, app: { ...app, status: decision } };
+}
+
+/* ---- Launch post ---- */
+export const LAUNCH_CAPTION = [
+  "🚀 <b>DRM– Premium. &lt;/&gt; — The Official Launch</b>",
+  "",
+  "Built for those who create. 804 days of engineering. One standard.",
+  "",
+  "👑 <b>500 Administrators</b> — your uploaded content, your revenue.",
+  "🛡 <b>50 Moderators</b> — your upload revenue, plus a share of 65% of the platform's own revenue, divided among all Moderators.",
+  "",
+  "Selection is by qualification and experience. Completely free to apply and join — anyone asking for payment is a fraud.",
+  "",
+  "📅 Apply 1–31 January 2027",
+  "⚠️ Before applying, hide your Telegram profile picture and phone number.",
+].join("\n");
+
+export async function sendLaunchPost(env, chatId) {
+  const kb = { inline_keyboard: [
+    [{ text: "🚀 Apply Now", url: "https://drmpremium.bond/developer" }],
+    [{ text: "Official Channel", url: "https://t.me/DRM_Premium" },
+     { text: "Backup Channel", url: "https://t.me/DRM_Backup" }],
+  ] };
+  const photo = await tgApi(env, "sendPhoto", {
+    chat_id: chatId,
+    photo: "https://drmpremium.bond/developer/cover.png",
+    caption: LAUNCH_CAPTION, parse_mode: "HTML", reply_markup: kb,
+  });
+  if (photo.ok) return photo;
+  return tgApi(env, "sendMessage", {
+    chat_id: chatId, text: LAUNCH_CAPTION, parse_mode: "HTML",
+    disable_web_page_preview: true, reply_markup: kb,
+  });
+}
