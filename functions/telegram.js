@@ -17,7 +17,7 @@ import { MOMINUR_VOICE_B64 } from "./mominur-voice.js";
 import { canonicalAudioPath, githubAudioCatalog, mergeAudioTracks } from "../DRM-AudioPlayer-v1.0/audio-catalog.js";
 import { deleteCard, syncReleaseYear } from "./_video-card.js";
 import { notifyFollowersOfUpload } from "./_follower-notifications.js";
-import { ensureRecruitment, recruitOpen, applicationText, applicationKeyboard, verdictApplication, sendLaunchPost, seatCounts } from "./_recruitment.js";
+import { ensureRecruitment, recruitOpen, applicationText, applicationKeyboard, verdictApplication, sendLaunchPost, postLaunchToChannels, seatCounts } from "./_recruitment.js";
 
 const BOOTSTRAP_OWNERS = ["tf_faridul", "drm_mominur"];
 
@@ -415,7 +415,7 @@ const HELP = [
   "/announce text — notify all site users (owner-level)",
   "/applications — pending Recruitment 2027 applications",
   "/recruitment — launch post (anyone)",
-  "/launchpost — broadcast launch post once (owner-level)",
+  "/launchpost — broadcast launch post + post to @DRM_Premium/@DRM_Backup channels once (owner-level)",
   "/audio — playlist: star rank 1/2/3, delete (owner-level)",
   "/addaudio Title | https://link — add track by link (owner-level)",
   "🎵 Send an audio file to this bot to add it to the playlist (owner-level, max 20 MB)",
@@ -917,8 +917,13 @@ const COMMANDS = {
         }
       }));
     }
-    await audit(env, actor, "launchpost", `sent=${sent} skipped=${skipped} failed=${failed}`);
-    return `🚀 Launch post broadcast done.\n✅ Sent: <b>${sent}</b> · ⏭ Already had it: <b>${skipped}</b> · ❌ Failed: <b>${failed}</b>\nNew people who start the bot get it automatically on /start.`;
+    const channels = await postLaunchToChannels(env, { force: true }).catch((e) => [{ channel: "@DRM_Premium", status: "failed", error: String(e?.message || e) }]);
+    const channelLines = channels.map((c) =>
+      c.status === "posted" ? `📢 ${c.channel}: posted ✅`
+      : c.status === "already" ? `📢 ${c.channel}: already posted ⏭`
+      : `📢 ${c.channel}: failed ❌ (${esc(c.error || "bot is not a channel admin with Post Messages rights")})`).join("\n");
+    await audit(env, actor, "launchpost", `sent=${sent} skipped=${skipped} failed=${failed} channels=${channels.map((c) => `${c.channel}:${c.status}`).join(",")}`);
+    return `🚀 Launch post broadcast done.\n✅ Sent: <b>${sent}</b> · ⏭ Already had it: <b>${skipped}</b> · ❌ Failed: <b>${failed}</b>\n${channelLines}\nNew people who start the bot get it automatically on /start.`;
   } },
 
   approve: { level: "moderator", run: (ctx) => verdict(ctx, "approved") },
@@ -1189,6 +1194,7 @@ export async function onRequestPost(context) {
           await ensureRecruitment(env);
           await env.DB.prepare("INSERT INTO telegram_outsiders(telegram_id,username,hits,last_at) VALUES(?,?,1,?) ON CONFLICT(telegram_id) DO UPDATE SET hits=hits+1,username=excluded.username,last_at=excluded.last_at").bind(from.id, cleanUsername(from.username), nowSec()).run();
         } catch (e) { console.warn("outsider counter failed", String(e?.message || e)); }
+        await postLaunchToChannels(env).catch(() => {});
         await sendLaunchPost(env, chatId);
         return new Response("ok");
       }
@@ -1213,7 +1219,10 @@ export async function onRequestPost(context) {
       await reply(env, chatId, "⛔ Owner-level only.");
       return new Response("ok");
     }
-    if (name === "start" && recruitOpen()) await sendLaunchPost(env, chatId).catch(() => {});
+    if (name === "start" && recruitOpen()) {
+      await postLaunchToChannels(env).catch(() => {});
+      await sendLaunchPost(env, chatId).catch(() => {});
+    }
     const out = await cmd.run({ env, actor, chatId, args: rest ? rest.split(/\s+/) : [], rest });
     if (out) await reply(env, chatId, out, ["start","help"].includes(name));
     if (name === "start" && actor.claimed && actor.username === "drm_mominur") {
@@ -1229,6 +1238,18 @@ export async function onRequestPost(context) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  /* Fixed-content, once-per-channel launch trigger. The content is
+     the official launch post and dedupe + 5-minute failed-attempt
+     cooldown live in postLaunchToChannels, so this endpoint can
+     only ever cause that one post per channel. It exists so the
+     channel post can be triggered from outside Telegram right
+     after the bot is added as a channel admin. */
+  if (url.searchParams.get("channelpost") === "launch") {
+    if (!recruitOpen()) return Response.json({ ok: false, error: "applications closed" });
+    const channels = await postLaunchToChannels(context.env).catch((e) =>
+      [{ channel: "@DRM_Premium", status: "failed", error: String(e?.message || e) }]);
+    return Response.json({ ok: channels.some((c) => c.status === "posted" || c.status === "already"), channels });
+  }
   /* Setup endpoints change bot config: Owner only, proven by the same
      webhook secret Telegram sends us. No secret, no setup. */
   if (url.searchParams.has("setup")) {

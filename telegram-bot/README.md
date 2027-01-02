@@ -71,6 +71,9 @@ talked to the bot: the grant waits in `telegram_grants` and is claimed
 | `/search title words` | moderator | Find cards by title (short ids for deletecard) |
 | `/deletecard <id>` | owner | Delete a card + its links, confirm-button first |
 | `/announce text` | owner | Notification to all site users |
+| `/recruitment` | anyone | Recruitment 2027 launch post (cover + Apply button) |
+| `/applications` | moderator | Pending Recruitment 2027 applications with Approve/Reject |
+| `/launchpost` | owner | One-time launch broadcast to everyone who started the bot, plus one post to each official channel (@DRM_Premium, @DRM_Backup) where the bot is admin with Post Messages rights; deduped in `telegram_channel_launch`, never double-posts. The channel post also fires automatically on any `/start` while applications are open, or via `GET /telegram?channelpost=launch` (fixed content, once per channel, 5-minute failed-attempt cooldown) |
 | `/audio` | owner | Playlist (design 07 Podium Sections): numbered 01.. same order as website, — TOP 3 — / — MORE TRACKS — separators, tap title opens 🥇🥈🥉 + Clear/Delete text buttons, rank swaps with the displaced track, Upload/Add-by-link buttons prefill the type bar |
 | `/addaudio Title \| https://link` | owner | Add a track by link |
 | send audio file | owner | Add track file to GitHub `audio/` (max 20 MB, needs `GITHUB_TOKEN` Pages secret: fine-grained, this repo only, Contents read/write) |

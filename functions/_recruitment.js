@@ -37,6 +37,15 @@ export async function ensureRecruitment(env) {
       telegram_id INTEGER PRIMARY KEY,
       sent_at INTEGER NOT NULL
     )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS telegram_channel_launch (
+      channel TEXT PRIMARY KEY,
+      message_id INTEGER,
+      sent_at INTEGER NOT NULL
+    )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS telegram_channel_attempt (
+      channel TEXT PRIMARY KEY,
+      attempted_at INTEGER NOT NULL
+    )`),
   ]);
   ready = true;
 }
@@ -205,4 +214,57 @@ export async function sendLaunchPost(env, chatId) {
     chat_id: chatId, text: LAUNCH_CAPTION, parse_mode: "HTML",
     disable_web_page_preview: true, reply_markup: kb,
   });
+}
+
+/* Official channels the bot posts the launch announcement to once
+   it has been added there as an admin with Post Messages rights.
+   chat_id accepts the public @username for channels. */
+export const LAUNCH_CHANNELS = ["@DRM_Premium", "@DRM_Backup"];
+
+/* Post the launch announcement to each official channel exactly
+   once. telegram_channel_launch is the dedupe claim: the row is
+   claimed BEFORE sending, so concurrent triggers (owner command +
+   automatic webhook trigger) cannot double-post; a failed send
+   releases the claim so the next trigger retries. A channel where
+   the bot is not an admin simply fails and stays retryable.
+   Returns [{channel, status: 'posted'|'already'|'failed', error?}]. */
+export async function postLaunchToChannels(env, { force = false } = {}) {
+  await ensureRecruitment(env);
+  const results = [];
+  for (const channel of LAUNCH_CHANNELS) {
+    /* Non-force triggers (public endpoint, /start) retry a failed
+       channel at most once per 5 minutes, so repeated hits cannot
+       hammer the Telegram API for a channel the bot cannot post to.
+       The owner /launchpost command forces an immediate retry. */
+    if (!force) {
+      const att = await env.DB.prepare(
+        "SELECT attempted_at FROM telegram_channel_attempt WHERE channel=?"
+      ).bind(channel).first().catch(() => null);
+      const done = await env.DB.prepare(
+        "SELECT channel FROM telegram_channel_launch WHERE channel=?"
+      ).bind(channel).first().catch(() => null);
+      if (done) { results.push({ channel, status: "already" }); continue; }
+      if (att && Date.now() / 1000 - att.attempted_at < 300) {
+        results.push({ channel, status: "cooldown" }); continue;
+      }
+    }
+    await env.DB.prepare(
+      "INSERT INTO telegram_channel_attempt(channel,attempted_at) VALUES(?,?) ON CONFLICT(channel) DO UPDATE SET attempted_at=excluded.attempted_at"
+    ).bind(channel, Math.floor(Date.now() / 1000)).run().catch(() => {});
+    const claim = await env.DB.prepare(
+      "INSERT OR IGNORE INTO telegram_channel_launch(channel,message_id,sent_at) VALUES(?,NULL,?)"
+    ).bind(channel, Math.floor(Date.now() / 1000)).run();
+    if (!claim.meta.changes) { results.push({ channel, status: "already" }); continue; }
+    const r = await sendLaunchPost(env, channel);
+    if (r.ok) {
+      await env.DB.prepare("UPDATE telegram_channel_launch SET message_id=? WHERE channel=?")
+        .bind(r.result?.message_id ?? null, channel).run().catch(() => {});
+      results.push({ channel, status: "posted", message_id: r.result?.message_id ?? null });
+    } else {
+      await env.DB.prepare("DELETE FROM telegram_channel_launch WHERE channel=?")
+        .bind(channel).run().catch(() => {});
+      results.push({ channel, status: "failed", error: r.description || "send failed" });
+    }
+  }
+  return results;
 }
