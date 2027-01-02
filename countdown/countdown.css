@@ -1,0 +1,28 @@
+/* DRM countdown overlay — example_5 Editorial / Slate.
+   Self-contained: delete this whole countdown/ folder to remove it;
+   any page that loads it then renders normally (missing assets are
+   harmless). Reuse on another page with the same two tags:
+     <link rel="stylesheet" href="/countdown/countdown.css">
+     <script src="/countdown/countdown.js" defer></script>
+   Optional overrides on the script tag: data-end="ISO-8601",
+   data-title, data-message. */
+body.drm-countdown-active{overflow:hidden}
+body.drm-countdown-active>*:not(.drm-countdown-overlay){
+  filter:blur(14px);opacity:.55;pointer-events:none;user-select:none;
+}
+.drm-countdown-overlay{
+  position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;
+  background:rgba(30,38,52,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  text-align:center;padding:24px;color:#fff;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.drm-countdown-brand{color:#94c5ff;font-weight:700;letter-spacing:.02em}
+.drm-countdown-title{
+  font-size:clamp(36px,7vw,64px);line-height:1.05;margin:8px 0;font-weight:800;
+}
+.drm-countdown-time{
+  font-size:clamp(52px,11vw,104px);line-height:1;font-weight:800;color:#94c5ff;
+  font-variant-numeric:tabular-nums;
+}
+.drm-countdown-labels{opacity:.8;letter-spacing:.35em;font-size:12px;margin:10px 0 0}
+.drm-countdown-message{opacity:.8;margin:18px 0 0;font-size:16px}
