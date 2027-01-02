@@ -30,7 +30,7 @@ export async function onRequest(context) {
   if (isInternalPath(path)) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
   if (path === "/sitemap.xml") return sitemapXml(context);
   if (path.startsWith("/sound-effect/") && path.endsWith(".ogg")) return base64Asset(context, "audio/ogg");
-  if (path === "/og-image.png" || path === "/apple-touch-icon.png" || path === "/developer/cover.png") return base64Asset(context, "image/png");
+  if (path === "/og-image.png" || path === "/apple-touch-icon.png" || path === "/developer/cover.png" || path === "/developer/maintenance-cover.png") return base64Asset(context, "image/png");
   if (path.startsWith("/title/")) return titlePage(context, path);
   const known = new Set(["","admin","homepage","brand","toast-popup","header","sidebar","upload","messages","notifications","emoji-picker","profile","profile-menu","profile-complete-bar","site-builder","public-profile","dropdown","signup","poster-finder","drmfinder","DRM-AudioPlayer-v1.0","content-card","content-detail","cast","go","ad-gateway","telegram","stats","dmca","terms","privacy","legal","title","content","search","developer","shared","sound-effect","assets","audio","src","functions","migrations","docs","user","movies","index.html","favicon.ico","robots.txt","sitemap.xml"]);
   const seg = path.replace(/^\/+|\/+$/g, "");
